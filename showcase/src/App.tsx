@@ -5,8 +5,25 @@ import { KitchenSink } from './pages/KitchenSink';
 import { Login } from './pages/Login';
 import { Print } from './pages/Print';
 import { TaskTool } from './pages/TaskTool';
+import { OpsFloor } from './pages/ops/OpsFloor';
+import { OpsQueue } from './pages/ops/OpsQueue';
+import { OpsRecord } from './pages/ops/OpsRecord';
+import { OpsTable } from './pages/ops/OpsTable';
 
-type Page = 'system' | 'login' | 'dashboard' | 'analytics' | 'task' | 'print';
+type Page =
+  | 'system'
+  | 'login'
+  | 'dashboard'
+  | 'analytics'
+  | 'task'
+  | 'print'
+  | 'ops-queue'
+  | 'ops-record'
+  | 'ops-table'
+  | 'ops-floor';
+
+// Real operations screens (ECH-527): they live in the operations profile.
+const OPERATIONS_PAGES: Page[] = ['task', 'ops-queue', 'ops-record', 'ops-table', 'ops-floor'];
 type Viewport = 'desktop' | 'tablet' | 'mobile';
 type Design = 'presentation' | 'operations';
 type Theme = 'light' | 'dark';
@@ -110,8 +127,9 @@ export default function App() {
               onChange={(event) => {
                 const next = event.target.value as Page;
                 setActivePage(next);
-                // The task tool scenario (D-65) lives inside the operations profile.
-                if (next === 'task') setDesign('operations');
+                // The task tool scenario (D-65) and the operations screens live
+                // inside the operations profile.
+                if (OPERATIONS_PAGES.includes(next)) setDesign('operations');
               }}
             >
               <option value="system">System matrix</option>
@@ -120,6 +138,12 @@ export default function App() {
               <option value="analytics">Charts and entities</option>
               <option value="task">Task tool</option>
               <option value="print">Print</option>
+              <optgroup label="Operations screens">
+                <option value="ops-queue">Job queue and peek</option>
+                <option value="ops-record">Project record</option>
+                <option value="ops-table">Table and density</option>
+                <option value="ops-floor">Shop floor, press screen</option>
+              </optgroup>
             </select>
           </label>
 
@@ -160,6 +184,10 @@ export default function App() {
           {activePage === 'analytics' && <Analytics />}
           {activePage === 'task' && <TaskTool />}
           {activePage === 'print' && <Print />}
+          {activePage === 'ops-queue' && <OpsQueue />}
+          {activePage === 'ops-record' && <OpsRecord />}
+          {activePage === 'ops-table' && <OpsTable />}
+          {activePage === 'ops-floor' && <OpsFloor />}
         </div>
       </main>
     </div>

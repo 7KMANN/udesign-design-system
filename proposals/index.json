@@ -1,0 +1,6 @@
+[
+  { "slug": "h-calm-workshop", "name": "Recommended. Calm Workshop", "pitch": "A's calm structure, B's density setting, C's warm identity: one white work panel on stone, 4/6/8 corners, 36px controls on a mouse.", "recommended": true },
+  { "slug": "a-quiet-canvas", "name": "A. Quiet Canvas", "pitch": "Linear-calm: one white work panel on a stone canvas, lines nearly disappear, keyboard first.", "recommended": false },
+  { "slug": "b-clear-ledger", "name": "B. Clear Ledger", "pitch": "GitHub-structured: lightly bordered 6px boxes with labelled headers and a density switch per view.", "recommended": false },
+  { "slug": "c-workshop", "name": "C. Workshop", "pitch": "UDesign blend: square frame, 2/4/6 corners only on what you touch, Montserrat page titles, comfortable 48px rows.", "recommended": false }
+]
