@@ -5,10 +5,27 @@ plan, not a decision. Nothing here is approved or released. Every change below s
 showcase page and needs Kaleb's approval in a browser, in both themes and at 375px, before it is
 recorded as `APPROVED D-nn` and released (AGENTS.md, "Changing this repository").
 
-**The look it plans for:** the owner's pick, **B. Clear Ledger with A. Quiet Canvas's cards**
-([b2]). A white page, light dividers, Geist with tabular figures, 6px corners, 32px controls on a
-mouse and 44px on touch, a row density per view (compact 36, default 44, comfortable 48, floor
-56), and cards with no border and no header band, one tone step off what they sit on.
+**The look it plans for:** written for **B. Clear Ledger with A. Quiet Canvas's cards** ([b2]): a
+white page, light dividers, Geist with tabular figures, 6px corners, 32px controls on a mouse and
+44px on touch, a row density per view (compact 36, default 44, comfortable 48, floor 56), and cards
+with no border and no header band, one tone step off what they sit on.
+
+**Owner answers, 2026-12-11 (Kaleb, in this session; not yet `APPROVED D-nn`, which still needs
+the built pages approved in the browser):**
+
+- **The pick moved to A. Quiet Canvas** (`proposals/a-quiet-canvas/`): "the more im looking at it
+  the more im liking the A So swithc to that". Where section 2.1's B2 values differ from A's
+  overlay (page and panel, row lines, density, control sizes), A's README is now the target and
+  2.1 must be re-derived from it before wave 1.
+- **Q1, library:** (b) the look first on today's Radix, new overlays and pickers on Base UI from
+  v4.1.0, the rest in v5.0.0.
+- **Q2, rows that hold pickers:** (a) the title is the open target stretched over the row, the
+  checkbox and pickers sit on top; a highlight (J and K) separate from the ticked selection.
+- **Q3, undo:** (b) apply at once, an 8 second "Annuler" toast, Ctrl+Z still works after it; ticks
+  in task lists keep the 3 second hold; deletes, invoices and money still ask first.
+- **Q4, cards:** (a) no card has a border; tone lives in badges, icons and figures; no nested cards
+  in operations.
+- **Q5, specimen grids:** not asked; the workbench assumes (a), labelled "Specimen".
 
 **Inputs.** Every file below was read in full. They are cited by tag.
 
