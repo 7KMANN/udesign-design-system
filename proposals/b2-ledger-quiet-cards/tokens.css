@@ -1,0 +1,277 @@
+/*
+ * The owner's pick (ECH-527, operations profile reskin): B. Clear Ledger with
+ * A. Quiet Canvas's cards.
+ * From B: a white page, light dividers, 32px controls on a mouse, 44px on touch, Geist with
+ * tabular figures, 6px corners, a row density per view (compact 36, default 44,
+ * comfortable 48, floor 56).
+ * From A: a card has no border and no header band. It is one tone step off what it sits on.
+ *
+ * An overlay: load it after dist/tokens.css. It overrides the operations profile only;
+ * presentation and the motion roles are untouched. Not released, not for products.
+ * Spec, contrast table and open issues: proposals/b2-ledger-quiet-cards/README.md.
+ */
+
+/* Light ------------------------------------------------------------------- */
+:root[data-design="operations"], .design-operations {
+  /* Surfaces: white page and sidebar, stone table headers, inset wells */
+  --background: #ffffff;
+  --card: #ffffff;
+  --popover: #ffffff;
+  --secondary: #f4f1ea;                       /* panel: secondary buttons share the table-header fill */
+  --muted: #f4f1ea;                           /* panel: table headers, the card tone too */
+  --surface-sunken: #efe9dd;                  /* panel-2: inset wells */
+  --surface-overlay: #ffffff;
+
+  /* Lines: the light divider everywhere, the strong line kept for fields */
+  --border-color: #e4ded0;                    /* presentation's border, already contrast-tested */
+  --border: var(--border-color);
+  --sidebar: #ffffff;
+  --sidebar-border: #e4ded0;
+  --sidebar-accent: #efe9dd;                  /* current nav item */
+
+  /* States: hover about 4% ink, pressed past the secondary fill */
+  --interactive-hover: #f8f6f1;
+  --interactive-pressed: #f0ebe1;
+
+  /* Cards (from A): no line, one tone step off the white page: the table-header tone.
+   * Inside a card the fills and the state ladder move one step down with it, so a
+   * secondary button, a hover and a press still show on the stone (A's canvas ladder).
+   * Read by the card rule at the end of this file. */
+  --card-surface: #f4f1ea;                    /* the card: stone on white, 1.13:1 */
+  --card-secondary: #e9e3d6;                  /* secondary and muted fills in a card */
+  --card-hover: #efe9dd;
+  --card-pressed: #e4ded0;
+  --card-muted-foreground: #685f52;           /* holds 4.5:1 on the card's pressed step */
+  --card-sunken: #efe9dd;                     /* a well in a card: B's inset, unchanged */
+  --card-selected: #ecdfc8;                   /* #f3ead9 is 1.06:1 on the stone; this is 1.17 */
+
+  /* Type: Geist throughout, figures in Geist tabular, mono for codes only */
+  --font-numeric: var(--font-body);
+  --font-numeric-variant: tabular-nums;
+  --text-display: 2rem;                       /* 32/40, 600: 2.29x body, breaks the 1.8x contract */
+  --text-h1: 1.5rem;                          /* 24/32, 600 */
+  --text-h2: 1.25rem;                         /* 20/28, 600 */
+  --text-h3: 1rem;                            /* 16/24, 600 */
+  --text-body: 0.875rem;                      /* 14/21 */
+  --text-display-fluid: var(--text-display);
+  --text-h1-fluid: var(--text-h1);
+  --text-sm-leading: 1.3125rem;               /* 14/21 */
+  --text-xs-leading: 1.125rem;                /* 12/18, secondary text */
+
+  /* Radius by role: checkbox 3, controls and cards 6. Overlays want 12, see README */
+  --radius-sm: 3px;
+  --radius: 6px;
+  --radius-lg: 6px;
+  --radius-overlay: 12px;                     /* new, nothing reads it yet */
+
+  /* Flat page; overlays only, with a 1px ring so they read in both themes */
+  --shadow-1: none;
+  --shadow-2: none;
+  --shadow-3: 0 0 0 1px rgba(27, 27, 27, 0.08), 0 12px 32px -8px rgba(27, 27, 27, 0.2);
+
+  /* Spacing and shell */
+  --surface-padding: 1rem;
+  --sidebar-width: 14rem;                     /* 224 from md, 256 from lg (below) */
+  --sidebar-border-width: 1px;
+  --toolbar-height: 3rem;
+  --toolbar-padding-x: 1rem;
+  --cell-padding-x: 1rem;                     /* edge cells; inner cells 12, see the table rules */
+  --cell-padding-y: 0.5rem;                   /* the row height sets the row, not the padding */
+  --control-padding-x: 0.75rem;
+  --control-padding-x-compact: 0.5rem;
+  --field-padding-x: 0.75rem;
+  --border-width: 1px;
+  --focus-ring-width: 2px;
+  --focus-ring-offset: -2px;                  /* drawn inside the control */
+  --content-max: 64rem;
+  --peek-width: 20rem;
+
+  /* Touch-safe defaults; a mouse from md goes smaller below */
+  --row-height: 2.75rem;                      /* default density 44 */
+  --row-height-head: var(--row-height);
+  --nav-item-height: var(--control-height);
+  --toolbar-control-height: var(--control-height);
+}
+
+/* Dark -------------------------------------------------------------------- */
+:root[data-design="operations"][data-theme="dark"], :root[data-design="operations"].dark, .design-operations[data-theme="dark"], .design-operations.dark, .dark .design-operations {
+  --background: #191714;
+  --card: #191714;
+  --popover: #211e1a;
+  --secondary: #2b2722;
+  --muted: #211e1a;                           /* table headers */
+  --muted-foreground: #c4b9a8;
+  --surface-sunken: #11100e;                  /* inset, darker than the page */
+  --surface-raised: #211e1a;
+  --surface-overlay: #211e1a;
+
+  --border-color: #474036;
+  --border: var(--border-color);
+  --sidebar: #191714;
+  --sidebar-border: #474036;
+  --sidebar-accent: #2b2722;
+
+  --interactive-hover: #221f1b;               /* about 4% panel over the page */
+  --interactive-pressed: #302b25;
+
+  /* Cards: one step lighter than the page, the table-header tone, as the stone card is in
+   * light. A darker card (#11100e) swallowed the inset wells and the ring tracks, which
+   * are #11100e too. Fields stay on the page colour, so they read as darker wells. */
+  --card-surface: #211e1a;                    /* 1.08:1 on the page */
+  --card-hover: #2b2722;                      /* 1.12:1 on the card; #26231e (1.06) was too faint */
+  --card-secondary: #302b25;                  /* past the hover, so a row and a button differ */
+  --card-pressed: #35302a;
+  --card-muted-foreground: #c4b9a8;
+  --card-sunken: #191714;                     /* a well in a card: back down to the page */
+  --card-selected: #382f25;                   /* B's selected, unchanged: 1.27:1 on the card */
+
+  --shadow-3: 0 0 0 1px rgba(244, 241, 234, 0.08), 0 12px 32px -8px rgba(0, 0, 0, 0.55);
+}
+
+/* ECHELON folds in: its 6px is md and its 48px rows are the comfortable step. The tick keeps
+ * a 44px target on every pointer, so its column does not move when controls go to 32. */
+:root[data-design="operations"] [data-scenario="task"], .design-operations [data-scenario="task"] {
+  --task-radius: var(--radius);
+  --task-row-height: 3rem;
+  --task-hit: 2.75rem;
+}
+
+/* Density per view: a region opts in with data-density ---------------------- */
+:root[data-design="operations"] [data-density="comfortable"], .design-operations [data-density="comfortable"] {
+  --row-height: 3rem;                         /* 48, ECHELON's rows */
+}
+:root[data-design="operations"] [data-density="floor"], .design-operations [data-density="floor"] {
+  --row-height: 3.5rem;                       /* 56, at the press */
+  --row-height-head: 2.75rem;
+  --control-height: 3rem;
+  --control-height-compact: 2.75rem;
+  --touch-target-min: 2.75rem;
+  --nav-item-height: 2.75rem;
+  --toolbar-height: 3.5rem;
+  --toolbar-control-height: 2.75rem;
+}
+
+/* The sidebar takes its full 256px once the work area can spare it (there is no icon rail yet). */
+@media (min-width: 64rem) {
+  :root[data-design="operations"], .design-operations {
+    --sidebar-width: 16rem;
+  }
+}
+
+/* A mouse from md: the Primer ladder, 28 / 32 / 40 */
+@media (min-width: 48rem) and (pointer: fine) {
+  :root[data-design="operations"], .design-operations {
+    --control-height: 2rem;                   /* 32 default */
+    --control-height-compact: 1.75rem;        /* 28 compact */
+    --touch-target-min: 2rem;                 /* the mouse floor, never on touch */
+    --nav-item-height: 2rem;
+    --toolbar-control-height: 2rem;
+    --row-height: 2.75rem;
+    --row-height-head: 2.25rem;               /* 36 on the muted fill */
+  }
+  :root[data-design="operations"] [data-density="compact"], .design-operations [data-density="compact"] {
+    --row-height: 2.25rem;                    /* 36, fine pointer only */
+    --row-height-head: 2rem;
+    --cell-padding-y: 0.375rem;
+  }
+  :root[data-design="operations"] [data-density="floor"], .design-operations [data-density="floor"] {
+    --control-height: 2.5rem;                 /* 40 large */
+    --control-height-compact: 2.5rem;
+    --touch-target-min: 2.5rem;
+    --nav-item-height: 2.5rem;
+    --toolbar-control-height: 2.5rem;
+  }
+  /* AppShellToolbar sets its children to the 28px compact height; a 48px header holds 32. */
+  :root[data-design="operations"] [data-slot="app-shell-toolbar"] > *, .design-operations [data-slot="app-shell-toolbar"] > * {
+    --control-height: var(--toolbar-control-height);
+    --touch-target-min: var(--toolbar-control-height);
+  }
+}
+
+/* Touch keeps the 44px floor (ban 20); every row is at least 48, the floor bigger still */
+@media (pointer: coarse) {
+  :root[data-design="operations"], .design-operations {
+    --control-height: 2.75rem;
+    --control-height-compact: 2.75rem;
+    --touch-target-min: 2.75rem;
+    --nav-item-height: 2.75rem;
+    --toolbar-control-height: 2.75rem;
+    --toolbar-height: 3.5rem;
+    --row-height: 3rem;
+    --row-height-head: 2.75rem;
+  }
+  :root[data-design="operations"] [data-density="compact"], .design-operations [data-density="compact"],
+  :root[data-design="operations"] [data-density="comfortable"], .design-operations [data-density="comfortable"] {
+    --row-height: 3rem;
+  }
+  :root[data-design="operations"] [data-density="floor"], .design-operations [data-density="floor"] {
+    --row-height: 4rem;
+    --control-height: 3.5rem;
+    --control-height-compact: 3.5rem;
+    --touch-target-min: 3.5rem;
+    --nav-item-height: 3.5rem;
+    --toolbar-control-height: 3.5rem;
+    --toolbar-height: 4rem;
+  }
+}
+
+/* Rules no token reaches yet. Each becomes a token or a component change at release
+ * (README, "Becomes a token at release"). Colours and sizes still come from tokens. */
+
+/* Type roles: 600 for titles, h2 and h3 on their tokens, label 12/16. */
+:root[data-design="operations"] .ud-display, .design-operations .ud-display { font-weight: var(--fw-semibold); line-height: 1.25; letter-spacing: -0.01em; }
+:root[data-design="operations"] .ud-h1, .design-operations .ud-h1 { font-weight: var(--fw-semibold); line-height: 1.3333; letter-spacing: -0.01em; }
+:root[data-design="operations"] .ud-h2, .design-operations .ud-h2 { font-size: var(--text-h2); line-height: 1.4; }
+:root[data-design="operations"] .ud-h3, .design-operations .ud-h3 { font-size: var(--text-h3); line-height: 1.5; }
+:root[data-design="operations"] .ud-label, .design-operations .ud-label { line-height: 1rem; }
+
+/* The card (from A): no border and no header band. The card is one tone step off the page,
+ * and inside it the fills, the wells and the state ladder step with it, so a secondary
+ * button, a row hover and a press still show. Fields and outline buttons keep the page
+ * colour (--background): white on the stone in light, a darker well in dark. --card is
+ * reset on the card itself, so what reads it inside (a choice, a sticky header) matches.
+ * The border stays, transparent, so nothing inside moves by a pixel. */
+:root[data-design="operations"] :is([data-slot="card"], .ud-card),
+.design-operations :is([data-slot="card"], .ud-card) {
+  --card: var(--card-surface);
+  --secondary: var(--card-secondary);
+  --muted: var(--card-secondary);
+  --interactive-hover: var(--card-hover);
+  --interactive-pressed: var(--card-pressed);
+  --interactive-selected: var(--card-selected);
+  --muted-foreground: var(--card-muted-foreground);
+  --surface-sunken: var(--card-sunken);
+  border-color: transparent;
+}
+
+/* Labels and state chips at 500, as Primer's Label: the word carries the state, not the weight. */
+:root[data-design="operations"] [data-slot="badge"], .design-operations [data-slot="badge"] {
+  font-weight: var(--fw-medium);
+}
+
+/* Fields at 32px: the native select's 8px block padding clips its value; the height centres it. */
+:root[data-design="operations"] [data-slot="native-select"] > select, .design-operations [data-slot="native-select"] > select {
+  padding-block: 0;
+}
+
+/* Tables: a 36px header on the muted fill; inside a card it sits on the card tone. */
+:root[data-design="operations"] [data-slot="table-head"], .design-operations [data-slot="table-head"] {
+  height: var(--row-height-head, var(--row-height));
+  background-color: var(--muted);
+}
+:root[data-design="operations"] [data-slot="card"] [data-slot="table-head"], .design-operations [data-slot="card"] [data-slot="table-head"] {
+  background-color: transparent;
+}
+/* Cells 12 apart, the first and last 16 from the edge. */
+:root[data-design="operations"] :is([data-slot="table-head"], [data-slot="table-cell"]):not(:first-child):not(:last-child),
+.design-operations :is([data-slot="table-head"], [data-slot="table-cell"]):not(:first-child):not(:last-child) {
+  --cell-padding-x: 0.75rem;
+}
+
+/* Focus drawn inside the control (Primer), with a band of the page colour so the ring
+ * reads on the accent fill too. */
+:root[data-design="operations"] [data-slot="button"]:focus-visible, .design-operations [data-slot="button"]:focus-visible {
+  outline-width: var(--focus-ring-width);
+  outline-offset: var(--focus-ring-offset);
+  box-shadow: inset 0 0 0 calc(var(--focus-ring-width) * 2) var(--background);
+}
