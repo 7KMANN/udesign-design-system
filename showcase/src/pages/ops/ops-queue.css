@@ -1,0 +1,192 @@
+/* Layout glue for the job queue and the project record (ECH-527). Tokens only.
+ * Each rule reads a token hook, so a proposal overlay restyles it: nothing here
+ * sets a colour, a radius or a size of its own beyond the hook's default.
+ * Selectors are doubled where they must win over a registry utility, because
+ * the showcase's Tailwind sheet loads after this one. */
+
+/* The inline showcase preview stands in for the browser window. From md the shell is
+ * a fixed viewport: inside the preview box it takes a fixed height, as the task tool's
+ * frame does, instead of the window's. A device or compare frame (?embed=1) is a window
+ * of its own, so there AppShell keeps its own height. Below md the page scrolls. */
+@media (min-width: 768px) {
+  .showcase-preview .oq-shell.oq-shell {
+    block-size: min(46rem, calc(100svh - 12rem));
+    min-block-size: 32rem;
+  }
+}
+
+/* Navigation: one item height for the sidebar and the phone sheet. A mouse from md
+ * may go below the touch floor (D-33); touch and phones keep it. */
+.oq-nav-item.oq-nav-item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-block-size: var(--nav-item-height, var(--control-height));
+  padding-inline: var(--space-2);
+  border-radius: var(--radius);
+}
+/* The current page: its own fill, weight and colour, so it never reads as a hover. */
+.oq-nav-item.oq-nav-item[aria-current="page"] {
+  background: var(--sidebar-accent);
+  color: var(--sidebar-accent-foreground);
+  font-weight: var(--fw-semibold);
+}
+.oq-nav-item.oq-nav-item[aria-current="page"]:active {
+  background: var(--interactive-pressed);
+}
+@media (max-width: 767.98px), (pointer: coarse) {
+  .oq-nav-item.oq-nav-item {
+    min-block-size: max(var(--nav-item-height, var(--control-height)), var(--touch-target-min));
+  }
+}
+.oq-peek-sheet.oq-peek-sheet {
+  inline-size: 100%;
+  max-inline-size: none;
+}
+.oq-nav-sheet.oq-nav-sheet {
+  inline-size: min(20rem, 85vw);
+  background: var(--sidebar);
+  color: var(--sidebar-foreground);
+}
+
+/* The job list. A row is two lines, a title and its meta, so its height is one
+ * row height plus a line: --row-height still sets the density. */
+.oq-list {
+  container: oq-list / inline-size;
+}
+.oq-row.oq-row {
+  position: relative;
+  min-block-size: calc(var(--row-height, var(--touch-target-min)) + var(--space-4));
+  border-block-end: var(--border-width, 1px) solid var(--border);
+}
+@media (max-width: 767.98px), (pointer: coarse) {
+  .oq-row.oq-row {
+    min-block-size: max(calc(var(--row-height, var(--touch-target-min)) + var(--space-4)), var(--touch-target-min));
+  }
+}
+/* Selected: a fill, a bar at the start edge and the text colour, never the fill alone. */
+.oq-row.oq-row[data-selected] {
+  background: var(--interactive-selected);
+  color: var(--interactive-selected-foreground);
+}
+.oq-row.oq-row[data-selected]:active {
+  background: var(--interactive-pressed);
+}
+.oq-row[data-selected]::before {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  inline-size: 2px;
+  background: var(--interactive-selected-border);
+}
+
+.oq-row-grid {
+  display: grid;
+  align-items: center;
+  column-gap: var(--space-4);
+  row-gap: 2px;
+  min-block-size: inherit;
+  padding-block: var(--space-2);
+  padding-inline: var(--cell-padding-x, 1rem);
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    "title title"
+    "meta meta"
+    "status assignee";
+}
+.oq-row-title { grid-area: title; flex-wrap: wrap; }
+.oq-row-meta { grid-area: meta; }
+.oq-row-title-text { min-inline-size: 0; }
+/* The meta line holds one line at every width: the client gives way first. */
+.oq-row-client {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* The title already says how many: below a full-width list the count waits for the peek. */
+.oq-row-qty { display: none; }
+.oq-row-status { grid-area: status; justify-self: start; }
+.oq-row-assignee { grid-area: assignee; justify-self: end; }
+
+/* From a split view up: status and assignee each hold a column, centred on both lines,
+ * so the avatar never makes a line taller. The title gives way first. */
+@container oq-list (min-width: 32rem) {
+  .oq-row-grid {
+    row-gap: 0;
+    column-gap: var(--space-3);
+    padding-block: var(--space-1);
+    grid-template-columns: minmax(0, 1fr) 9.5rem 6.5rem;
+    grid-template-areas:
+      "title status assignee"
+      "meta status assignee";
+  }
+  .oq-row-assignee { justify-self: start; }
+  .oq-row-title { flex-wrap: nowrap; }
+  .oq-row-title-text {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+@container oq-list (min-width: 50rem) {
+  .oq-row-qty { display: inline-flex; }
+}
+
+/* A page's content column inside its pane: centred, as wide as --content-max allows. */
+.oq-content {
+  inline-size: 100%;
+  max-inline-size: var(--content-max, none);
+  margin-inline: auto;
+}
+
+/* The record: a main column and a property column side by side from lg, the
+ * properties stacked under the main column below it. Flex, so a main column held
+ * to --content-max keeps its property column beside it. */
+.oq-record {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+.oq-record-main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+  min-inline-size: 0;
+}
+.oq-record-side {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: var(--space-4);
+  min-inline-size: 0;
+}
+@media (min-width: 1024px) {
+  .oq-record {
+    flex-direction: row;
+    align-items: flex-start;
+    justify-content: center;
+  }
+  .oq-record-main {
+    flex: 1 1 0;
+    max-inline-size: var(--content-max, none);
+  }
+  .oq-record-side {
+    flex: 0 0 18rem;
+  }
+}
+
+/* A keyboard key in the shortcut hint. */
+.oq-kbd {
+  display: inline-flex;
+  align-items: center;
+  min-inline-size: 1.25rem;
+  justify-content: center;
+  padding-inline: var(--space-1);
+  border: var(--border-width, 1px) solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--card);
+  font-family: var(--font-data);
+  font-size: var(--text-xs, 0.75rem);
+  line-height: var(--text-xs-leading, 1rem);
+}

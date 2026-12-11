@@ -1,5 +1,20 @@
 import AxeBuilder from "@axe-core/playwright"
 import { expect, test } from "@playwright/test"
+import type { Page } from "@playwright/test"
+import { readFileSync } from "node:fs"
+
+// The proposals the showcase lists (ECH-527). A proposal's stylesheet may not be written yet: the
+// tests below read only the <link>, never what it styles.
+const proposals = JSON.parse(readFileSync(new URL("../../proposals/index.json", import.meta.url), "utf8")) as {
+  slug: string
+  pitch: string
+  recommended: boolean
+}[]
+const recommended = (proposals.find((proposal) => proposal.recommended) ?? proposals[0])
+const newestRelease = async (page: Page) => {
+  await expect(page.getByTestId("tokens-select").locator("option")).not.toHaveCount(1)
+  return (await page.evaluate(() => (window as unknown as { UD_VERSIONS?: string[] }).UD_VERSIONS?.[0])) as string
+}
 
 const viewports = [
   { name: "mobile", width: 375, height: 812 },
@@ -211,4 +226,173 @@ test("motion tokens collapse to zero under prefers-reduced-motion, moment scale 
   // not just that the token layer can.
   await page.getByRole("combobox", { name: "Page" }).selectOption("system")
   await expect(page.getByTestId("motion-showcase")).toContainText(/prefers-reduced-motion.*currently reads\s*reduce/is)
+})
+
+// ECH-527: a proposal lays a second stylesheet over the tokens, over the worktree or a release.
+test("a proposal is an overlay: its link comes right after the tokens link", async ({ page }) => {
+  await page.goto("/")
+  const overlay = page.locator("#proposal-link")
+  await expect(overlay).toHaveCount(0)
+
+  await page.getByTestId("proposal-select").selectOption(recommended.slug)
+  await expect(overlay).toHaveAttribute("href", `../proposals/${recommended.slug}/tokens.css`)
+  const order = () =>
+    page.evaluate(() => {
+      const tokens = document.getElementById("tokens-link")!
+      const proposal = document.getElementById("proposal-link")!
+      return {
+        adjacent: tokens.nextElementSibling === proposal,
+        after: Boolean(tokens.compareDocumentPosition(proposal) & Node.DOCUMENT_POSITION_FOLLOWING),
+        tokens: tokens.getAttribute("href"),
+      }
+    })
+  expect(await order()).toEqual({ adjacent: true, after: true, tokens: "../dist/tokens.css" })
+  await expect(page.getByTestId("proposal-pitch")).toContainText(recommended.pitch)
+
+  // Over a release, the overlay stays where it is: the tokens change under it.
+  const release = await newestRelease(page)
+  await page.getByTestId("tokens-select").selectOption(release)
+  await expect(page.locator("#tokens-link")).toHaveAttribute("href", `../history/${release}/tokens.css`)
+  expect(await order()).toEqual({ adjacent: true, after: true, tokens: `../history/${release}/tokens.css` })
+
+  await page.getByTestId("proposal-select").selectOption("")
+  await expect(overlay).toHaveCount(0)
+  await expect(page.getByTestId("proposal-pitch")).toHaveCount(0)
+})
+
+test("the address holds the view, and the link alone reopens it", async ({ page, context }) => {
+  await page.goto("/")
+  await expect.poll(() => page.evaluate(() => location.search)).toMatch(
+    /^\?page=system&design=presentation&theme=light&viewport=(desktop|tablet|mobile)&tokens=current$/,
+  )
+
+  const release = await newestRelease(page)
+  await page.getByLabel("Page").selectOption("dashboard")
+  await page.getByTestId("theme-toggle").click()
+  await page.getByTestId("profile-toggle").click()
+  await page.getByLabel("Viewport").selectOption("mobile")
+  await page.getByTestId("tokens-select").selectOption(release)
+  await page.getByTestId("proposal-select").selectOption(recommended.slug)
+  const link = `?page=dashboard&design=operations&theme=dark&viewport=mobile&tokens=${release}&proposal=${recommended.slug}`
+  await expect.poll(() => page.evaluate(() => location.search)).toBe(link)
+
+  const reopened = await context.newPage()
+  await reopened.goto(`/${link}`)
+  await expect(reopened.locator("html")).toHaveAttribute("data-theme", "dark")
+  await expect(reopened.locator("html")).toHaveAttribute("data-design", "operations")
+  await expect(reopened.getByLabel("Page")).toHaveValue("dashboard")
+  await expect(reopened.getByLabel("Viewport")).toHaveValue("mobile")
+  await expect(reopened.getByTestId("tokens-select")).toHaveValue(release)
+  await expect(reopened.getByTestId("proposal-select")).toHaveValue(recommended.slug)
+  await expect(reopened.locator("#tokens-link")).toHaveAttribute("href", `../history/${release}/tokens.css`)
+  await expect(reopened.locator("#proposal-link")).toHaveAttribute("href", `../proposals/${recommended.slug}/tokens.css`)
+  expect(await reopened.evaluate(() => location.search)).toBe(link)
+
+  // Compare is part of the view too.
+  await reopened.getByTestId("compare-toggle").click()
+  await expect.poll(() => reopened.evaluate(() => location.search)).toBe(
+    `${link}&compare=1&frames=current:none,current:${recommended.slug}`,
+  )
+  const again = await context.newPage()
+  await again.goto(`/${link}&compare=1&frames=current:none,current:${recommended.slug}`)
+  await expect(again.getByTestId("compare-frame")).toHaveCount(2)
+  await expect(again.getByLabel("Frame 2 proposal")).toHaveValue(recommended.slug)
+})
+
+test("compare shows the showcase in frames at the viewport's true width", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 1000 })
+  await page.goto("/?viewport=desktop")
+  await page.getByTestId("compare-toggle").click()
+  await expect(page.getByTestId("compare-toggle")).toHaveAttribute("aria-pressed", "true")
+
+  const frames = page.getByTestId("compare-frame")
+  await expect(frames).toHaveCount(2)
+  for (const index of [0, 1]) {
+    await expect(frames.nth(index)).toHaveAttribute("src", /^\?embed=1&/)
+    await expect(frames.nth(index)).toHaveAttribute("width", "1200")
+  }
+  // Left: the worktree as it is. Right: the recommended proposal.
+  await expect(frames.nth(0)).not.toHaveAttribute("src", /proposal=/)
+  await expect(frames.nth(1)).toHaveAttribute("src", new RegExp(`&proposal=${recommended.slug}(&|$)`))
+
+  const left = frames.nth(0).contentFrame()
+  const right = frames.nth(1).contentFrame()
+  // Each frame loads the whole showcase, slow on a dev server busy with the axe scans above.
+  // Its own status says so until the frame answers.
+  await expect(page.getByRole("status").filter({ hasText: "Loading frame" })).toHaveCount(0, { timeout: 60_000 })
+  // Embedded, the showcase renders the preview alone.
+  await expect(right.locator(".showcase-embed")).toBeVisible()
+  await expect(right.getByTestId("theme-toggle")).toHaveCount(0)
+  await expect(left.locator("#proposal-link")).toHaveCount(0)
+  await expect(right.locator("#proposal-link")).toHaveAttribute("href", `../proposals/${recommended.slug}/tokens.css`)
+
+  // The frame is the device: its media queries answer to 1200px, then to 375px, not to the window.
+  const inside = (index: number) =>
+    frames.nth(index).evaluate((frame: HTMLIFrameElement) => [
+      frame.contentWindow!.innerWidth,
+      frame.contentWindow!.matchMedia("(min-width: 768px)").matches,
+    ])
+  await expect.poll(() => inside(0)).toEqual([1200, true])
+  await page.getByLabel("Viewport").selectOption("mobile")
+  await expect(frames.nth(0)).toHaveAttribute("width", "375")
+  await expect.poll(() => inside(0)).toEqual([375, false])
+  await expect.poll(() => inside(1)).toEqual([375, false])
+
+  // A theme flip reaches every frame in place, and the frames share one height.
+  await page.getByTestId("theme-toggle").click()
+  await expect(left.locator("html")).toHaveAttribute("data-theme", "dark")
+  await expect(right.locator("html")).toHaveAttribute("data-theme", "dark")
+  const heights = await frames.evaluateAll((list) => list.map((frame) => frame.parentElement!.getBoundingClientRect().height))
+  expect(heights[0]).toBeGreaterThan(400)
+  expect(heights[1]).toBe(heights[0])
+
+  // Each frame picks its own proposal.
+  await page.getByLabel("Frame 1 proposal").selectOption(recommended.slug)
+  await expect(left.locator("#proposal-link")).toHaveAttribute("href", `../proposals/${recommended.slug}/tokens.css`)
+
+  await page.getByRole("button", { name: "3 frames" }).click()
+  await expect(frames).toHaveCount(3)
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
+})
+
+test("the device frame view shows one frame at the viewport's true width", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 })
+  await page.goto("/?viewport=mobile")
+  await page.getByTestId("view-frame").click()
+  const frame = page.getByTestId("device-frame")
+  await expect(frame).toHaveAttribute("width", "375")
+  await expect(frame).toHaveAttribute("src", /^\?embed=1&/)
+  await expect(page.getByRole("status").filter({ hasText: "Loading frame" })).toHaveCount(0, { timeout: 60_000 })
+  await expect(frame.contentFrame().locator(".showcase-embed")).toBeVisible()
+  await expect.poll(() => frame.evaluate((element: HTMLIFrameElement) => element.contentWindow!.innerWidth)).toBe(375)
+  await expect.poll(() => page.evaluate(() => location.search)).toContain("&frame=1")
+})
+
+test("shortcuts switch the view, and keys typed in a field stay in the field", async ({ page }) => {
+  await page.goto("/")
+  const root = page.locator("html")
+
+  await page.keyboard.press("t")
+  await expect(root).toHaveAttribute("data-theme", "dark")
+  await page.keyboard.press("p")
+  await expect(root).toHaveAttribute("data-design", "operations")
+  await page.keyboard.press("]")
+  await expect(page.getByTestId("proposal-select")).toHaveValue(recommended.slug)
+  await page.keyboard.press("[")
+  await expect(page.getByTestId("proposal-select")).toHaveValue("")
+
+  const notes = page.getByRole("textbox", { name: "Notes" })
+  await notes.click()
+  await page.keyboard.type("tcp")
+  await expect(notes).toHaveValue("tcp")
+  await expect(root).toHaveAttribute("data-theme", "dark")
+  await expect(root).toHaveAttribute("data-design", "operations")
+  await expect(page.getByTestId("compare-frame")).toHaveCount(0)
+
+  await notes.blur()
+  await page.keyboard.press("c")
+  await expect(page.getByTestId("compare-frame")).toHaveCount(2)
+  await page.keyboard.press("c")
+  await expect(page.getByTestId("compare-frame")).toHaveCount(0)
+  await expect(page.getByText("Shortcuts:")).toBeVisible()
 })

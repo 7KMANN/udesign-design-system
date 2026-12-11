@@ -202,6 +202,33 @@
     "safe-area-bottom": { "$type": "string", "$value": "env(safe-area-inset-bottom, 0px)" }
   },
 
+  "hook": {
+    "$description": "Token hooks (ECH-527): geometry and text sizes the registry and the static classes read through a variable, so a profile, a scenario or an overlay stylesheet loaded after dist/tokens.css can change them. Every default reproduces the rendering from before the hook. Same in both profiles. build.mjs publishes each one at :root through HOOK_VAR, and fails on a hook the map does not name. Every component that reads one writes the default as its var() fallback, so a consumer on older tokens renders unchanged.",
+    "sidebar-width": { "$type": "dimension", "$description": "AppShell sidebar column from md, and ud-app-shell.", "$value": { "value": 14, "unit": "rem" } },
+    "sidebar-border-width": { "$type": "dimension", "$description": "AppShellSidebar right border from md.", "$value": { "value": 1, "unit": "px" } },
+    "toolbar-height": { "$type": "dimension", "$description": "AppShellToolbar minimum height.", "$value": "{responsive.control-height}" },
+    "toolbar-padding-x": { "$type": "dimension", "$description": "AppShellToolbar inline padding.", "$value": { "value": 1, "unit": "rem" } },
+    "shell-inset": { "$type": "dimension", "$description": "From md, the gap between the work area (toolbar and panes) and the shell edges on top, right and bottom. The sidebar side has none.", "$value": { "value": 0, "unit": "px" } },
+    "shell-radius": { "$type": "dimension", "$description": "From md, the outer corners of the work area: the toolbar's top corners and the panes' bottom corners.", "$value": { "value": 0, "unit": "px" } },
+    "shell-panel": { "$type": "string", "$description": "From md, the background of AppShellPanes, the work area.", "$value": "transparent" },
+    "row-height": { "$type": "dimension", "$description": "TableHead and TableCell height.", "$value": "{responsive.touch-target-min}" },
+    "cell-padding-x": { "$type": "dimension", "$description": "TableHead and TableCell inline padding.", "$value": { "value": 1, "unit": "rem" } },
+    "cell-padding-y": { "$type": "string", "$description": "TableCell block padding. Follows --surface-padding (D-28), 1rem where a profile leaves it unset.", "$value": "var(--surface-padding, 1rem)" },
+    "control-padding-x": { "$type": "dimension", "$description": "Button inline padding, default size.", "$value": { "value": 1, "unit": "rem" } },
+    "control-padding-x-compact": { "$type": "dimension", "$description": "Button inline padding, compact size.", "$value": { "value": 0.75, "unit": "rem" } },
+    "field-padding-x": { "$type": "dimension", "$description": "Input, Textarea, SelectTrigger and NativeSelect inline padding. NativeSelect keeps its chevron room on the right.", "$value": { "value": 0.75, "unit": "rem" } },
+    "text-sm": { "$type": "dimension", "$description": "Small text size: every text-sm in the registry.", "$value": { "value": 0.875, "unit": "rem" } },
+    "text-sm-leading": { "$type": "dimension", "$description": "Line height that goes with --text-sm, where the component sets no leading of its own.", "$value": { "value": 1.25, "unit": "rem" } },
+    "text-xs": { "$type": "dimension", "$description": "Extra small text size: every text-xs in the registry (Badge).", "$value": { "value": 0.75, "unit": "rem" } },
+    "text-xs-leading": { "$type": "dimension", "$description": "Line height that goes with --text-xs, where the component sets no leading of its own.", "$value": { "value": 1, "unit": "rem" } },
+    "border-width": { "$type": "dimension", "$description": "Hairline width, published for consumers and overlays.", "$value": { "value": 1, "unit": "px" } },
+    "focus-ring-width": { "$type": "dimension", "$description": "Focus ring width, published for consumers and overlays.", "$value": { "value": 2, "unit": "px" } },
+    "focus-ring-offset": { "$type": "dimension", "$description": "Focus ring offset, published for consumers and overlays.", "$value": { "value": 2, "unit": "px" } },
+    "nav-item-height": { "$type": "dimension", "$description": "Navigation items that apps and showcase pages build.", "$value": "{responsive.control-height}" },
+    "content-max": { "$type": "string", "$description": "Maximum inline size of a page's content column inside a pane.", "$value": "none" },
+    "peek-width": { "$type": "dimension", "$description": "Width of a side peek or detail pane from md.", "$value": { "value": 20, "unit": "rem" } }
+  },
+
   "motion": {
     "$description": "Semantic duration, easing, delay, loop, and press roles, selected by intent, never a raw millisecond value or curve. Identical in the brand and functional profiles: build.mjs reads this family from the base tree only, never from tokens/functional.tokens.json, so there is no override path for a profile to diverge on. Publishing more intents does not raise intensity - magnitude is capped separately (contract 'Motion' section, two axes). The interaction ceiling is 'slow': nothing a user is waiting on may run longer. 'ambient' and 'loop' are continuous non-interaction values and are exempt from that ceiling.",
     "duration": {

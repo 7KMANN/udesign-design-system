@@ -95,7 +95,7 @@ const STEP: Record<string, number> = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -
 // surface, never the colour alone, and keeps them while the group is disabled. A choice that
 // cannot be had is dashed, on the disabled surface, its label still readable.
 const buttonClass =
-  "flex h-[var(--control-height)] min-h-[var(--touch-target-min)] min-w-0 items-center justify-center rounded-[var(--radius)] border border-[var(--border-strong)] bg-[var(--card)] px-1 text-center text-sm font-semibold leading-tight text-[var(--card-foreground)] hover:bg-[var(--interactive-hover)] active:bg-[var(--interactive-pressed)] aria-checked:border-[var(--interactive-selected-border)] aria-checked:bg-[var(--interactive-selected)] aria-checked:text-[var(--interactive-selected-foreground)] aria-checked:ring-1 aria-checked:ring-inset aria-checked:ring-[var(--interactive-selected-border)] disabled:aria-[checked=false]:bg-[var(--interactive-disabled)] disabled:aria-[checked=false]:text-[var(--interactive-disabled-foreground)] data-[unavailable=true]:border-dashed"
+  "flex h-[var(--control-height)] min-h-[var(--touch-target-min)] min-w-0 items-center justify-center rounded-[var(--radius)] border border-[var(--border-strong)] bg-[var(--card)] px-1 text-center text-[length:var(--text-sm,0.875rem)] font-semibold leading-tight text-[var(--card-foreground)] hover:bg-[var(--interactive-hover)] active:bg-[var(--interactive-pressed)] aria-checked:border-[var(--interactive-selected-border)] aria-checked:bg-[var(--interactive-selected)] aria-checked:text-[var(--interactive-selected-foreground)] aria-checked:ring-1 aria-checked:ring-inset aria-checked:ring-[var(--interactive-selected-border)] disabled:aria-[checked=false]:bg-[var(--interactive-disabled)] disabled:aria-[checked=false]:text-[var(--interactive-disabled-foreground)] data-[unavailable=true]:border-dashed"
 
 // A swatch: the colour in a touch target, its name for a screen reader. Chosen draws a ring.
 const swatchClass =
@@ -270,7 +270,7 @@ const ChoiceGroup = React.forwardRef<HTMLDivElement, ChoiceGroupProps>(
           })}
         </div>
         {note ? (
-          <p id={noteId} data-slot="choice-group-note" className="text-sm leading-relaxed text-[var(--muted-foreground)]">
+          <p id={noteId} data-slot="choice-group-note" className="text-[length:var(--text-sm,0.875rem)] leading-relaxed text-[var(--muted-foreground)]">
             {note}
           </p>
         ) : null}

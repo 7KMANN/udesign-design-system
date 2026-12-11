@@ -154,3 +154,40 @@ test("the avatar is a brand-toned circle, and its large size is larger than its 
   const compiled = fs.readFileSync(path.join(root, "dist/tokens.css"), "utf8")
   assert.match(compiled, /\.ud-avatar\s*\{/)
 })
+
+// Token hooks (ECH-527): the static twin reads the same hooks as the React registry, each
+// with today's value as its fallback, and the shell's inset, radius and panel only from 768px.
+test("the static classes read the token hooks, with today's values as fallbacks", () => {
+  const plain = css.replace(/\/\*[\s\S]*?\*\//g, "")
+  const mdStart = plain.indexOf("@media (min-width: 768px) {\n  .ud-app-shell {")
+  assert.ok(mdStart > -1, "the shell's 768px block is missing")
+  const md = plain.slice(mdStart, plain.indexOf("\n}\n", mdStart))
+  const rule = (selector, source = plain) => {
+    const body = source.match(new RegExp(`(?:^|\\n)\\s*${selector.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\s*\\{([^{}]*)\\}`))?.[1]
+    assert.ok(body, `${selector} rule missing`)
+    return body
+  }
+  for (const [selector, declaration, source] of [
+    [".ud-btn", "padding: var(--space-2) var(--control-padding-x, 1rem)"],
+    [".ud-input", "padding: var(--space-2) var(--field-padding-x, 0.75rem)"],
+    [".ud-badge", "font-size: var(--text-xs, 0.75rem)"],
+    [".ud-table", "font-size: var(--text-sm, 0.875rem)"],
+    [".ud-table th", "height: var(--row-height, var(--touch-target-min))"],
+    [".ud-table th", "padding: 0 var(--cell-padding-x, 1rem)"],
+    [".ud-table td", "height: var(--row-height, var(--touch-target-min))"],
+    [".ud-table td", "padding: var(--cell-padding-y, var(--surface-padding, 1rem)) var(--cell-padding-x, 1rem)"],
+    [".ud-app-shell-toolbar", "min-height: var(--toolbar-height, var(--control-height))"],
+    [".ud-app-shell-toolbar", "padding-inline: var(--toolbar-padding-x, 1rem)"],
+    [".ud-app-shell", "grid-template-columns: var(--sidebar-width, 14rem) minmax(0, 1fr)", md],
+    [".ud-app-shell-sidebar, .ud-app-shell-sidebar:not(:popover-open)", "border-right: var(--sidebar-border-width, 1px) solid var(--sidebar-border)", md],
+    [".ud-app-shell-toolbar", "margin: var(--shell-inset, 0px) var(--shell-inset, 0px) 0 0", md],
+    [".ud-app-shell-toolbar", "border-radius: var(--shell-radius, 0px) var(--shell-radius, 0px) 0 0", md],
+    [".ud-app-shell-panes", "margin: 0 var(--shell-inset, 0px) var(--shell-inset, 0px) 0", md],
+    [".ud-app-shell-panes", "border-radius: 0 0 var(--shell-radius, 0px) var(--shell-radius, 0px)", md],
+    [".ud-app-shell-panes", "background: var(--shell-panel, transparent)", md],
+  ]) assert.ok(rule(selector, source).includes(declaration), `${selector} must declare ${declaration}`)
+  assert.equal(plain.slice(0, mdStart).includes("--shell-"), false, "the shell hooks apply from 768px only")
+  for (const hook of ["sidebar-width", "row-height", "cell-padding-x", "cell-padding-y", "control-padding-x", "field-padding-x", "toolbar-height", "toolbar-padding-x", "shell-inset", "shell-radius", "shell-panel", "text-sm", "text-xs"]) {
+    assert.doesNotMatch(plain, new RegExp(`var\\(--${hook}\\)`), `--${hook} is read with no fallback`)
+  }
+})

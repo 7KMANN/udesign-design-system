@@ -96,6 +96,35 @@ const RESPONSIVE_VAR = {
   'surface-padding': '--surface-padding',
 };
 
+// Token hooks (ECH-527): what the registry and css/components.css read through a variable so a
+// profile or an overlay can change it. Published at :root; every default is the old rendering.
+// A key under `hook` that this map does not name fails the build (formatHooks), never drops.
+const HOOK_VAR = {
+  'sidebar-width': '--sidebar-width',
+  'sidebar-border-width': '--sidebar-border-width',
+  'toolbar-height': '--toolbar-height',
+  'toolbar-padding-x': '--toolbar-padding-x',
+  'shell-inset': '--shell-inset',
+  'shell-radius': '--shell-radius',
+  'shell-panel': '--shell-panel',
+  'row-height': '--row-height',
+  'cell-padding-x': '--cell-padding-x',
+  'cell-padding-y': '--cell-padding-y',
+  'control-padding-x': '--control-padding-x',
+  'control-padding-x-compact': '--control-padding-x-compact',
+  'field-padding-x': '--field-padding-x',
+  'text-sm': '--text-sm',
+  'text-sm-leading': '--text-sm-leading',
+  'text-xs': '--text-xs',
+  'text-xs-leading': '--text-xs-leading',
+  'border-width': '--border-width',
+  'focus-ring-width': '--focus-ring-width',
+  'focus-ring-offset': '--focus-ring-offset',
+  'nav-item-height': '--nav-item-height',
+  'content-max': '--content-max',
+  'peek-width': '--peek-width',
+};
+
 const RADIUS_VAR = { sm: '--radius-sm', base: '--radius', lg: '--radius-lg', pill: '--radius-pill' };
 
 // Motion: general-purpose, available at bare :root regardless of data-game -
@@ -246,6 +275,38 @@ function formatResponsive(t) {
   return lines.join('\n');
 }
 
+function hookValue(token) {
+  const value = token.$value;
+  if (value && typeof value === 'object' && 'value' in value && 'unit' in value) return dim(value);
+  if (typeof value === 'string' && /^\{[^{}]+\}$/.test(value)) {
+    const [family, key] = value.slice(1, -1).split('.');
+    const name = family === 'responsive' ? RESPONSIVE_VAR[key] : family === 'hook' ? HOOK_VAR[key] : undefined;
+    if (!name) throw new Error(`hook token references ${value}, which has no published custom property`);
+    return `var(${name})`;
+  }
+  if (typeof value === 'string') return value;
+  throw new Error(`hook token has a value the build cannot write: ${JSON.stringify(value)}`);
+}
+
+// The hooks at :root, each with what reads it. A block that re-declares a profile's values
+// (.design-operations) declares again the hooks whose default is a var(), since a var()
+// resolves where it is declared: --cell-padding-y must follow that block's --surface-padding.
+function formatHooks(hooks, { varOnly = false } = {}) {
+  const unnamed = Object.keys(hooks ?? {}).filter((key) => !key.startsWith('$') && !HOOK_VAR[key]);
+  if (unnamed.length) throw new Error(`hook tokens missing from HOOK_VAR in build.mjs: ${unnamed.join(', ')}`);
+  const lines = [varOnly
+    ? '  /* Token hooks whose default is a var(), declared again so they resolve in this block */'
+    : '  /* Token hooks (ECH-527): each default is the rendering from before the hook */'];
+  for (const [key, cssVariable] of Object.entries(HOOK_VAR)) {
+    const token = hooks?.[key];
+    if (!token || token.$value === undefined) throw new Error(`hook token ${key} is missing from the token source`);
+    const value = hookValue(token);
+    if (varOnly && !value.includes('var(')) continue;
+    lines.push(`  ${cssVariable}: ${value};${varOnly ? '' : descriptionComment(token)}`);
+  }
+  return lines.join('\n');
+}
+
 function formatVarsBlock(t, baseTree, selector, { emitPrimitives = false, emitStructure = false } = {}) {
   const L = [];
   L.push(`${selector} {`);
@@ -382,6 +443,11 @@ function formatVarsBlock(t, baseTree, selector, { emitPrimitives = false, emitSt
   // its own responsive values (--surface-padding), or the fork silently drops.
   L.push('');
   L.push(formatResponsive(t));
+
+  // Every block that carries structure: the full set where primitives are (:root), the
+  // var() defaults again in the operations block, so .design-operations resolves them there.
+  L.push('');
+  L.push(formatHooks(t.hook ?? baseTree.hook, { varOnly: !emitPrimitives }));
 
   L.push('}');
   return L.join('\n');

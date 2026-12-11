@@ -21,8 +21,8 @@ Confidence labels: **[S]** read from source code or official token files (high).
 | **Superhuman** | Est. small [E] | Single-line rows, est. ~40px [E] | 14px rows, 16px email body [T, low] | Minimal; split-inbox tabs instead [E] | Whitespace, almost no borders [E] | Neutral greys (#F5F5F5, #EBEBEB) [T, low] | Opening a message replaces the list (keys o to open, u to go back) [T] |
 | **Things 3** | Est. ~6px on cards [E] | Est. ~32px; title plus small indicator icons [E] | System font [E] | Areas in bold, projects lighter [T] | Mostly white space, bold type, sparse colour [T] | Neutral white [T] | A to-do lifts into an editable card in place while the list fades. Notes, checklist, tags and deadline live only in the card [T] |
 | **Todoist** | Est. 4–6px [E] | Est. two lines: title plus a small metadata line [E] | Est. 14px [E] | Est. ~280px [E] | Est. hairlines, hover actions [E] | Est. neutral [E] | Task view: content on the left, attribute sidebar on the right [D]. Details in section 2 |
-| **Height** | — | — | — | — | — | — | Shut down 24 Sept 2025 [T]. Excluded |
-| *Linear (cross-reference)* | — | — | — | Sidebar dimmed so it recedes [D] | 2026 refresh: fewer dividers, softer and rounded [D] | Moved from cool bluish grey to warmer, less saturated grey; the team warns too warm looks muddy [D] | — |
+| **Height** | n/a | n/a | n/a | n/a | n/a | n/a | Shut down 24 Sept 2025 [T]. Excluded |
+| *Linear (cross-reference)* | n/a | n/a | n/a | Sidebar dimmed so it recedes [D] | 2026 refresh: fewer dividers, softer and rounded [D] | Moved from cool bluish grey to warmer, less saturated grey; the team warns too warm looks muddy [D] | n/a |
 
 **Where UDesign operations sits today** (lightness values computed by me, approximate):
 

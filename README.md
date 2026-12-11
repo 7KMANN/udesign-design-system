@@ -291,3 +291,25 @@ git push origin master --tags
 ## Showcase
 
 The Vite showcase demonstrates tokens and registry patterns across light and dark themes, both profiles, and responsive widths. It is a review surface, not a substitute for automated interaction, accessibility, and visual regression tests. It is also where a proposed scenario, token or variant is shown for the owner's visual approval before it is recorded or released.
+
+Run `npm run dev` and open the address it prints. The toolbar sets the profile, theme, page,
+viewport and view; the row above the preview sets what it is drawn with:
+
+- **Tokens:** the current worktree (`dist/tokens.css`) or a release snapshot (`history/<version>/tokens.css`).
+- **Proposal:** a candidate overlay from `proposals/index.json`, the recommended one first. It adds
+  `proposals/<slug>/tokens.css` as a second stylesheet right after the tokens, so it lays over the
+  worktree or any release, and its pitch shows above the preview. A proposal whose stylesheet is not
+  written yet changes nothing and says so.
+- **View:** *Inline* narrows a box inside the window, so the window's media queries still apply.
+  *Frame* shows the page in an iframe at the viewport's true width (1200, 768 or 375px), so a 375px
+  check sees a phone's media queries. *Compare* shows the same page in 2 or 3 such frames side by
+  side, each with its own Tokens and Proposal; it opens on the worktree beside the recommended
+  proposal. Frames wider than their column are scaled down, and all share one height.
+- **Shortcuts:** `t` theme, `p` profile, `c` compare, `[` and `]` the previous or next proposal (in
+  compare, the last frame's). They do nothing while focus is in a field.
+
+The address holds the whole view (`?page=ops-queue&design=operations&theme=dark&viewport=mobile&tokens=current&proposal=<slug>`,
+plus `frame=1` or `compare=1&frames=current:none,current:<slug>`), so a link reopens it exactly.
+`?embed=1` renders the preview alone; the frames use it. `npm run build-showcase` does not copy
+`dist/`, `history/` or `proposals/`: the built page links them as `../dist/`, `../history/` and
+`../proposals/`, so serve the repository root and open `/dist-showcase/`.

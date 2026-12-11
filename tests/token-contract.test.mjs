@@ -229,6 +229,62 @@ test('emits the responsive contract with mobile-safe values', () => {
   assert.match(dualCss, /--safe-area-bottom:\s*env\(safe-area-inset-bottom, 0px\)/);
 });
 
+// --- Token hooks (ECH-527) ---
+// Geometry and small text the components read through a variable, so a profile or an overlay
+// loaded after dist/tokens.css can change them. Each default is the rendering from before the hook.
+const HOOK_DEFAULTS = {
+  '--sidebar-width': '14rem',
+  '--sidebar-border-width': '1px',
+  '--toolbar-height': 'var(--control-height)',
+  '--toolbar-padding-x': '1rem',
+  '--shell-inset': '0px',
+  '--shell-radius': '0px',
+  '--shell-panel': 'transparent',
+  '--row-height': 'var(--touch-target-min)',
+  '--cell-padding-x': '1rem',
+  '--cell-padding-y': 'var(--surface-padding, 1rem)',
+  '--control-padding-x': '1rem',
+  '--control-padding-x-compact': '0.75rem',
+  '--field-padding-x': '0.75rem',
+  '--text-sm': '0.875rem',
+  '--text-sm-leading': '1.25rem',
+  '--text-xs': '0.75rem',
+  '--text-xs-leading': '1rem',
+  '--border-width': '1px',
+  '--focus-ring-width': '2px',
+  '--focus-ring-offset': '2px',
+  '--nav-item-height': 'var(--control-height)',
+  '--content-max': 'none',
+  '--peek-width': '20rem',
+};
+
+test('publishes every token hook at :root with its default, in both stylesheets', () => {
+  const sourceNames = Object.keys(baseTokens.hook).filter((key) => !key.startsWith('$')).map((key) => `--${key}`);
+  assert.deepEqual(sourceNames.sort(), Object.keys(HOOK_DEFAULTS).sort(), 'the hook group and this contract list the same tokens');
+  for (const [label, body] of [['tokens.css :root', presentationBlock], ['tokens-functional.css :root', block(functionalCss, ':root')]]) {
+    for (const [name, value] of Object.entries(HOOK_DEFAULTS)) assert.equal(varValue(body, name), value, `${name} in ${label}`);
+  }
+  // The operations profile changes no hook: it inherits the :root values.
+  assert.equal(Object.keys(functionalTokens.hook ?? {}).length, 0, 'operations overrides no hook today');
+});
+
+// A var() resolves where it is declared, so a nested .design-operations region declares the
+// hooks that read another variable again: --cell-padding-y then follows its 12px --surface-padding.
+test('the operations block declares again exactly the hooks whose default is a var()', () => {
+  const operations = block(dualCss, ':root[data-design="operations"], .design-operations');
+  const viaVar = Object.entries(HOOK_DEFAULTS).filter(([, value]) => value.startsWith('var('));
+  assert.deepEqual(viaVar.map(([name]) => name).sort(), ['--cell-padding-y', '--nav-item-height', '--row-height', '--toolbar-height']);
+  for (const [name, value] of Object.entries(HOOK_DEFAULTS)) {
+    assert.equal(varValue(operations, name), value.startsWith('var(') ? value : undefined, `${name} in the operations block`);
+  }
+});
+
+// data-density="compact" | "comfortable" | "floor" is a contract for overlays: until one defines
+// it, the attribute selects nothing.
+test('today\'s tokens define no density block', () => {
+  for (const css of [dualCss, functionalCss]) assert.doesNotMatch(css, /data-density/);
+});
+
 test('emits functional typography helpers in the combined stylesheet', () => {
   assert.match(
     dualCss,

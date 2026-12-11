@@ -46,7 +46,7 @@ const AlertTitle = React.forwardRef<HTMLParagraphElement, React.HTMLAttributes<H
 AlertTitle.displayName = "AlertTitle"
 
 const AlertDescription = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement>>(
-  ({ className, ...props }, ref) => <div ref={ref} className={cn("text-sm leading-relaxed", className)} {...props} />,
+  ({ className, ...props }, ref) => <div ref={ref} className={cn("text-[length:var(--text-sm,0.875rem)] leading-relaxed", className)} {...props} />,
 )
 AlertDescription.displayName = "AlertDescription"
 

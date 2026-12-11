@@ -33,8 +33,8 @@ const buttonVariants = {
 } as const
 
 const buttonSizes = {
-  compact: "h-[var(--control-height-compact)] max-md:min-h-[var(--touch-target-min)] [@media(pointer:coarse)]:min-h-[var(--touch-target-min)] px-3 text-sm",
-  default: "h-[var(--control-height)] min-h-[var(--touch-target-min)] px-4 py-2",
+  compact: "h-[var(--control-height-compact)] max-md:min-h-[var(--touch-target-min)] [@media(pointer:coarse)]:min-h-[var(--touch-target-min)] px-[var(--control-padding-x-compact,0.75rem)] text-[length:var(--text-sm,0.875rem)] leading-[var(--text-sm-leading,1.25rem)]",
+  default: "h-[var(--control-height)] min-h-[var(--touch-target-min)] px-[var(--control-padding-x,1rem)] py-2",
   icon: "size-[var(--touch-target-min)] p-0",
 } as const
 
@@ -45,6 +45,7 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
     return (
       <Comp
         ref={ref}
+        data-slot="button"
         aria-busy={pending || undefined}
         disabled={asChild ? undefined : disabled || pending}
         className={cn(

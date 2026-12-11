@@ -12,6 +12,9 @@
  * No rule here is scoped by profile: every difference between presentation and
  * operations arrives through a variable (--surface-padding, --shadow-2, --text-*,
  * --font-numeric*). Pin the profile once on <html data-design="...">.
+ * Geometry reads the token hooks (--sidebar-width, --row-height, --cell-padding-*,
+ * --control-padding-x, --field-padding-x, --shell-*), each with its default as the
+ * fallback, as the React registry does.
  */
 
 /* Button. One ud-btn-primary per screen, none in a repeated block (AGENTS.md rule 5). */
@@ -23,7 +26,7 @@
   gap: var(--space-2);
   height: var(--control-height);
   min-height: var(--touch-target-min);
-  padding: var(--space-2) var(--space-4);
+  padding: var(--space-2) var(--control-padding-x, 1rem);
   border: 1px solid transparent;
   border-radius: var(--radius);
   background: transparent;
@@ -100,7 +103,7 @@
   border-radius: var(--radius-pill);
   background: var(--tone-neutral-surface);
   color: var(--tone-neutral-foreground);
-  font-size: 0.75rem;
+  font-size: var(--text-xs, 0.75rem);
   font-weight: var(--fw-semibold);
   line-height: 1;
   white-space: nowrap;
@@ -121,7 +124,7 @@
   border-radius: var(--radius-pill);
   background: var(--tone-brand-surface);
   color: var(--tone-brand-foreground);
-  font-size: 0.875rem;
+  font-size: var(--text-sm, 0.875rem);
   font-weight: var(--fw-semibold);
   line-height: 1;
   user-select: none;
@@ -134,7 +137,7 @@
    Mark every column of figures ud-table-numeric, on its th and each td. */
 .ud-table-scroll { width: 100%; overflow-x: auto; }
 .ud-table-scroll:focus-visible { outline: 2px solid var(--interactive-focus); outline-offset: -2px; }
-.ud-table { width: 100%; border-collapse: collapse; caption-side: bottom; font-size: 0.875rem; }
+.ud-table { width: 100%; border-collapse: collapse; caption-side: bottom; font-size: var(--text-sm, 0.875rem); }
 .ud-table tr {
   border-bottom: 1px solid var(--border);
   transition: var(--motion-duration-instant) var(--motion-easing-standard);
@@ -143,16 +146,16 @@
 .ud-table tbody tr:last-child { border-bottom: 0; }
 .ud-table tbody tr:hover { background: var(--interactive-hover); }
 .ud-table th {
-  height: var(--touch-target-min);
-  padding: 0 var(--space-4);
+  height: var(--row-height, var(--touch-target-min));
+  padding: 0 var(--cell-padding-x, 1rem);
   text-align: left;
   vertical-align: middle;
   font-weight: var(--fw-medium);
   color: var(--muted-foreground);
 }
-.ud-table td { height: var(--touch-target-min); padding: var(--surface-padding, 1rem) var(--space-4); vertical-align: middle; }
+.ud-table td { height: var(--row-height, var(--touch-target-min)); padding: var(--cell-padding-y, var(--surface-padding, 1rem)) var(--cell-padding-x, 1rem); vertical-align: middle; }
 .ud-table tfoot { border-top: 1px solid var(--border); background: var(--muted); font-weight: var(--fw-medium); }
-.ud-table caption { margin-top: var(--space-4); font-size: 0.875rem; color: var(--muted-foreground); }
+.ud-table caption { margin-top: var(--space-4); font-size: var(--text-sm, 0.875rem); color: var(--muted-foreground); }
 .ud-table .ud-table-numeric { text-align: right; font-family: var(--font-numeric); font-variant-numeric: var(--font-numeric-variant); }
 
 /* Input, on <input> and <textarea>. */
@@ -162,7 +165,7 @@
   width: 100%;
   height: var(--control-height);
   min-height: var(--touch-target-min);
-  padding: var(--space-2) var(--space-3);
+  padding: var(--space-2) var(--field-padding-x, 0.75rem);
   border: 1px solid var(--input);
   border-radius: var(--radius);
   background: var(--background);
@@ -306,7 +309,9 @@ main:has(> :last-child > .ud-page-section-band:last-child) + .ud-contact-footer 
    in the toolbar, <button class="ud-btn ud-btn-ghost ud-app-shell-menu" type="button"
    popovertarget="nav">Menu</button>. From 768px the sidebar sits in its column and the
    menu button hides. On a desktop mouse the toolbar's controls go compact (36px).
-   At every width the toolbar keeps its own height and the panes take the rest of the screen. */
+   At every width the toolbar keeps its own height and the panes take the rest of the screen.
+   From 768px --shell-inset, --shell-radius and --shell-panel shape the work area (toolbar and
+   panes); their defaults, 0px, 0px and transparent, leave it edge to edge. */
 .ud-app-shell { display: grid; grid-template-rows: auto minmax(0, 1fr); min-height: 100svh; margin: 0; background: var(--background); color: var(--foreground); font-family: var(--font-body); font-variant-numeric: var(--font-numeric-variant); }
 .ud-app-shell-sidebar { background: var(--sidebar); color: var(--sidebar-foreground); }
 .ud-app-shell-sidebar:not(:popover-open) { display: none; }
@@ -319,8 +324,8 @@ main:has(> :last-child > .ud-page-section-band:last-child) + .ud-contact-footer 
   display: flex;
   align-items: center;
   gap: var(--space-2);
-  min-height: var(--control-height);
-  padding-inline: var(--space-4);
+  min-height: var(--toolbar-height, var(--control-height));
+  padding-inline: var(--toolbar-padding-x, 1rem);
   border-bottom: 1px solid var(--border);
   background: var(--card);
 }
@@ -328,10 +333,11 @@ main:has(> :last-child > .ud-page-section-band:last-child) + .ud-contact-footer 
 .ud-app-shell-pane { min-width: 0; border-top: 1px solid var(--border); }
 .ud-app-shell-pane:first-child { border-top: 0; }
 @media (min-width: 768px) {
-  .ud-app-shell { height: 100svh; grid-template-columns: 14rem minmax(0, 1fr); overflow: hidden; }
-  .ud-app-shell-sidebar, .ud-app-shell-sidebar:not(:popover-open) { display: block; position: static; inset: auto; width: auto; height: auto; margin: 0; padding: 0; border: 0; grid-row: span 2; overflow: hidden auto; border-right: 1px solid var(--sidebar-border); box-shadow: none; }
+  .ud-app-shell { height: 100svh; grid-template-columns: var(--sidebar-width, 14rem) minmax(0, 1fr); overflow: hidden; }
+  .ud-app-shell-sidebar, .ud-app-shell-sidebar:not(:popover-open) { display: block; position: static; inset: auto; width: auto; height: auto; margin: 0; padding: 0; border: 0; grid-row: span 2; overflow: hidden auto; border-right: var(--sidebar-border-width, 1px) solid var(--sidebar-border); box-shadow: none; }
   .ud-app-shell-menu { display: none; }
-  .ud-app-shell-panes { min-height: 0; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); grid-template-columns: var(--pane-columns, none); grid-template-rows: minmax(0, 1fr); }
+  .ud-app-shell-toolbar { margin: var(--shell-inset, 0px) var(--shell-inset, 0px) 0 0; border-radius: var(--shell-radius, 0px) var(--shell-radius, 0px) 0 0; }
+  .ud-app-shell-panes { min-height: 0; margin: 0 var(--shell-inset, 0px) var(--shell-inset, 0px) 0; border-radius: 0 0 var(--shell-radius, 0px) var(--shell-radius, 0px); background: var(--shell-panel, transparent); grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); grid-template-columns: var(--pane-columns, none); grid-template-rows: minmax(0, 1fr); }
   .ud-app-shell-pane { min-height: 0; overflow-y: auto; border-top: 0; border-left: 1px solid var(--border); }
   .ud-app-shell-pane:first-child { border-left: 0; }
 }

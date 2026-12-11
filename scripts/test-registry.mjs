@@ -166,7 +166,7 @@ assert.match(files["dialog.tsx"], /bg-\[var\(--backdrop\)\]\/60/)
 assert.match(files["native-select.tsx"], /<select\b/, "native-select must render the platform's select")
 assert.doesNotMatch(files["native-select.tsx"], /@radix-ui|"use client"/, "native-select must stay a plain native control")
 assert.match(files["native-select.tsx"], /appearance-none/, "native-select draws its own chevron in place of the platform's")
-assert.match(files["native-select.tsx"], /text-base[^"]*md:text-sm/, "native-select stays 16px below md, or iOS zooms the page on focus")
+assert.match(files["native-select.tsx"], /text-base[^"]*md:text-\[length:var\(--text-sm,0\.875rem\)\]/, "native-select stays 16px below md, or iOS zooms the page on focus")
 // Every field answers aria-invalid with the same boundary (contrast.test.mjs measures it).
 for (const name of ["input.tsx", "textarea.tsx", "select.tsx", "native-select.tsx"]) {
   assert.match(files[name], /aria-\[invalid=true\]:border-\[var\(--tone-danger-foreground\)\]/, `${name} must mark an invalid field`)
@@ -225,7 +225,7 @@ assert.doesNotMatch(Object.values(files).join("\n"), /--dialog-padding/, "--dial
 assert.doesNotMatch(files["card.tsx"], /\bp-6\b/, "a fixed p-6 ignores the operations padding")
 // D-28: table cells tighten vertically with the same variable; the 44px row floor stays.
 const tableCell = files["table.tsx"].match(/const TableCell[\s\S]*?\n\)/)?.[0] ?? ""
-assert.match(tableCell, /py-\[var\(--surface-padding,1rem\)\]/, "TableCell must read its vertical padding from --surface-padding")
+assert.match(tableCell, /py-\[var\(--cell-padding-y,var\(--surface-padding,1rem\)\)\]/, "TableCell must read its vertical padding from --surface-padding, through --cell-padding-y")
 assert.match(files["card.tsx"], /\[box-shadow:var\(--shadow-2\)\]/, "presentation cards float on --shadow-2 (D-27)")
 assert.match(files["badge.tsx"], /: "whitespace-nowrap leading-none"/, "a badge holds one line by default: a status breaking in two in a table column reads as broken")
 // D-47: asked, a long label wraps inside its container instead of running past its edge (ban 29).
@@ -238,6 +238,76 @@ for (const name of ["metric-card.tsx", "progress-ring.tsx", "table.tsx"]) {
 }
 for (const name of ["badge.tsx", "app-shell.tsx"]) {
   assert.match(files[name], /\[font-variant-numeric:var\(--font-numeric-variant\)\]/, `${name} must align figures in operations`)
+}
+
+// Token hooks (ECH-527): geometry and small text read through a variable, so a profile or an
+// overlay can change them. Each read carries today's value as its fallback, so a consumer on
+// older tokens renders unchanged, and the shell's inset, radius and panel apply from md only.
+const HOOKS = [
+  "sidebar-width", "sidebar-border-width", "toolbar-height", "toolbar-padding-x", "shell-inset", "shell-radius",
+  "shell-panel", "row-height", "cell-padding-x", "cell-padding-y", "control-padding-x", "control-padding-x-compact",
+  "field-padding-x", "text-sm", "text-sm-leading", "text-xs", "text-xs-leading", "border-width", "focus-ring-width",
+  "focus-ring-offset", "nav-item-height", "content-max", "peek-width",
+]
+const allSource = Object.values(files).join("\n")
+for (const hook of HOOKS) {
+  assert.doesNotMatch(allSource, new RegExp(`var\\(--${hook}\\)`), `a component reads --${hook} with no fallback; write today's value after the comma`)
+}
+for (const [file, literal] of [
+  ["app-shell.tsx", "md:grid-cols-[var(--sidebar-width,14rem)_minmax(0,1fr)]"],
+  ["app-shell.tsx", "border-r-[length:var(--sidebar-border-width,1px)]"],
+  ["app-shell.tsx", "min-h-[var(--toolbar-height,var(--control-height))]"],
+  ["app-shell.tsx", "px-[var(--toolbar-padding-x,1rem)]"],
+  ["app-shell.tsx", "md:mt-[var(--shell-inset,0px)]"],
+  ["app-shell.tsx", "md:mb-[var(--shell-inset,0px)]"],
+  ["app-shell.tsx", "md:rounded-t-[var(--shell-radius,0px)]"],
+  ["app-shell.tsx", "md:rounded-b-[var(--shell-radius,0px)]"],
+  ["app-shell.tsx", "md:bg-[var(--shell-panel,transparent)]"],
+  ["table.tsx", "h-[var(--row-height,var(--touch-target-min))] px-[var(--cell-padding-x,1rem)] text-left"],
+  ["table.tsx", "h-[var(--row-height,var(--touch-target-min))] px-[var(--cell-padding-x,1rem)] py-[var(--cell-padding-y,var(--surface-padding,1rem))]"],
+  ["button.tsx", "px-[var(--control-padding-x,1rem)] py-2"],
+  ["button.tsx", "px-[var(--control-padding-x-compact,0.75rem)]"],
+  ["input.tsx", "px-[var(--field-padding-x,0.75rem)]"],
+  ["textarea.tsx", "px-[var(--field-padding-x,0.75rem)]"],
+  ["select.tsx", "px-[var(--field-padding-x,0.75rem)]"],
+  ["native-select.tsx", "pl-[var(--field-padding-x,0.75rem)] pr-9"],
+  ["badge.tsx", "text-[length:var(--text-xs,0.75rem)]"],
+]) assert.ok(files[file].includes(literal), `${file} must read its token hook: ${literal}`)
+// The inset, radius and panel move nothing below md, where the shell is a scrolling page.
+const shellReads = [...files["app-shell.tsx"].matchAll(/"[^"\n]*"/g)].flatMap(([classes]) => classes.slice(1, -1).split(/\s+/)).filter((cls) => cls.includes("--shell-"))
+assert.equal(shellReads.length, 7, "the toolbar reads the inset and the radius, the panes the inset, the radius and the panel")
+for (const cls of shellReads) assert.match(cls, /^md:/, `app-shell.tsx reads a --shell-* hook below md: ${cls}`)
+// Every small text reads --text-sm or --text-xs. Its line height comes with it, unless the
+// element sets its own leading-*, which already overrode Tailwind's text-sm line height.
+assert.doesNotMatch(allSource, /(?:^|[\s"'`])(?:[\w-]+:)*text-(?:sm|xs)(?=[\s"'`]|$)/m, "a Tailwind text-sm or text-xs literal ignores the --text-sm and --text-xs hooks")
+// The avatar's size map holds the size alone; the root it lands on sets leading-none.
+assert.match(files["avatar.tsx"], /"[^"\n]*leading-none[^"\n]*"/, "the avatar root sets its own leading")
+for (const [name, source] of Object.entries(files)) {
+  if (name === "avatar.tsx") continue
+  for (const [classes] of source.matchAll(/"[^"\n]*text-\[length:var\(--text-sm,0\.875rem\)\][^"\n]*"/g)) {
+    for (const [, variant] of classes.matchAll(/((?:[\w-]+:)*)text-\[length:var\(--text-sm,0\.875rem\)\]/g)) {
+      assert.ok(
+        classes.includes(`${variant}leading-[var(--text-sm-leading,1.25rem)]`) || /(?:^|\s|")leading-(?!\[var\(--text-sm-leading)/.test(classes),
+        `${name}: ${variant}text-[length:var(--text-sm,...)] needs its line height, --text-sm-leading or the element's own leading-*`,
+      )
+    }
+  }
+}
+// The table's hairlines are the border role, not whatever colour the consumer's preflight sets
+// (Tailwind 3 draws a bare border-b in a cool grey, ban 10).
+for (const literal of ["[&_tr]:border-b [&_tr]:border-[var(--border)]", "border-t border-[var(--border)]", "border-b border-[var(--border)]"]) {
+  assert.ok(files["table.tsx"].includes(literal), `table.tsx draws a hairline without the border role: ${literal}`)
+}
+// data-slot names a component's parts, so an overlay stylesheet can reach them.
+for (const [file, slots] of [
+  ["app-shell.tsx", ["app-shell", "app-shell-sidebar", "app-shell-toolbar", "app-shell-panes", "app-shell-pane"]],
+  ["table.tsx", ["table", "table-header", "table-body", "table-row", "table-head", "table-cell"]],
+  ["card.tsx", ["card", "card-header", "card-title", "card-content", "card-footer"]],
+  ["button.tsx", ["button"]],
+  ["badge.tsx", ["badge"]],
+  ["input.tsx", ["input"]],
+]) {
+  for (const slot of slots) assert.ok(files[file].includes(`data-slot="${slot}"`), `${file} must mark data-slot="${slot}"`)
 }
 
 const core = registry.items.find((item) => item.name === "core")

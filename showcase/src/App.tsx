@@ -1,4 +1,6 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import type { ChangeEvent, CSSProperties } from 'react';
+import proposalIndex from '../../proposals/index.json';
 import { Analytics } from './pages/Analytics';
 import { Dashboard } from './pages/Dashboard';
 import { KitchenSink } from './pages/KitchenSink';
@@ -22,11 +24,40 @@ type Page =
   | 'ops-table'
   | 'ops-floor';
 
+const PAGES: Page[] = ['system', 'login', 'dashboard', 'analytics', 'task', 'print', 'ops-queue', 'ops-record', 'ops-table', 'ops-floor'];
 // Real operations screens (ECH-527): they live in the operations profile.
 const OPERATIONS_PAGES: Page[] = ['task', 'ops-queue', 'ops-record', 'ops-table', 'ops-floor'];
 type Viewport = 'desktop' | 'tablet' | 'mobile';
+const VIEWPORTS: Viewport[] = ['desktop', 'tablet', 'mobile'];
 type Design = 'presentation' | 'operations';
+const DESIGNS: Design[] = ['presentation', 'operations'];
 type Theme = 'light' | 'dark';
+const THEMES: Theme[] = ['light', 'dark'];
+/** The single view: the resized box, or one iframe at the viewport's true width. */
+type SingleView = 'inline' | 'frame';
+type ProposalStatus = 'none' | 'loading' | 'ready' | 'missing';
+
+interface Proposal {
+  slug: string;
+  name: string;
+  pitch: string;
+  recommended: boolean;
+}
+
+/** What one preview shows. The single view and every compare frame each hold one. */
+interface ViewState {
+  page: Page;
+  design: Design;
+  theme: Theme;
+  viewport: Viewport;
+  tokens: string;
+  proposal: string;
+}
+
+interface FrameChoice {
+  tokens: string;
+  proposal: string;
+}
 
 declare global {
   interface Window {
@@ -34,10 +65,44 @@ declare global {
   }
 }
 
-const VIEWPORT_WIDTHS: Record<Viewport, string> = {
-  desktop: '1200px',
-  tablet: '768px',
-  mobile: '375px',
+const VIEWPORT_PX: Record<Viewport, number> = {
+  desktop: 1200,
+  tablet: 768,
+  mobile: 375,
+};
+
+const CURRENT = 'current';
+const VERSION_PATTERN = /^v\d+\.\d+\.\d+$/;
+const SLUG_PATTERN = /^[a-z0-9][a-z0-9-]*$/;
+
+// The recommended proposal first, the rest in the index's order.
+const PROPOSALS: Proposal[] = (proposalIndex as Proposal[])
+  .filter((proposal) => SLUG_PATTERN.test(proposal.slug) && proposal.slug !== 'none')
+  .sort((a, b) => Number(b.recommended) - Number(a.recommended));
+const RECOMMENDED = (PROPOSALS.find((proposal) => proposal.recommended) ?? PROPOSALS[0])?.slug ?? '';
+const findProposal = (slug: string) => PROPOSALS.find((proposal) => proposal.slug === slug);
+const proposalLabel = (proposal: Proposal) =>
+  proposal.recommended && !/recommended/i.test(proposal.name) ? `${proposal.name} (recommended)` : proposal.name;
+
+const tokensHref = (tokens: string) => (tokens === CURRENT ? '../dist/tokens.css' : `../history/${tokens}/tokens.css`);
+const proposalHref = (slug: string) => `../proposals/${slug}/tokens.css`;
+const tokensLabel = (tokens: string) => (tokens === CURRENT ? 'current worktree' : tokens);
+
+// Same-origin messages between the showcase and the frames it embeds.
+const MESSAGE = {
+  state: 'ud-showcase:state',
+  ready: 'ud-showcase:ready',
+  status: 'ud-showcase:status',
+  key: 'ud-showcase:key',
+} as const;
+
+const oneOf = <T extends string>(value: unknown, allowed: readonly T[]): T | null =>
+  allowed.includes(value as T) ? (value as T) : null;
+const validTokens = (value: unknown): string | null =>
+  value === CURRENT || (typeof value === 'string' && VERSION_PATTERN.test(value)) ? value : null;
+const validProposal = (value: unknown): string | null => {
+  if (value === 'none' || value === '') return '';
+  return typeof value === 'string' && findProposal(value) ? value : null;
 };
 
 const getInitialViewport = (): Viewport => {
@@ -46,16 +111,266 @@ const getInitialViewport = (): Viewport => {
   return 'desktop';
 };
 
+function withThirdFrame(frames: FrameChoice[]): FrameChoice[] {
+  const shown = new Set(frames.map((frame) => frame.proposal));
+  const next = PROPOSALS.find((proposal) => !shown.has(proposal.slug))?.slug ?? '';
+  return [...frames, { tokens: CURRENT, proposal: next }];
+}
+
+// Turning compare on: the worktree as it is on the left, the recommended proposal on the right.
+const defaultFrames = (): FrameChoice[] => [
+  { tokens: CURRENT, proposal: '' },
+  { tokens: CURRENT, proposal: RECOMMENDED },
+];
+
+function parseFrames(value: string | null): FrameChoice[] | null {
+  if (!value) return null;
+  const frames = value.split(',').map((part) => {
+    const [tokens, proposal] = part.split(':');
+    const validT = validTokens(tokens);
+    const validP = validProposal(proposal ?? 'none');
+    return validT !== null && validP !== null ? { tokens: validT, proposal: validP } : null;
+  });
+  if (frames.length < 2 || frames.length > 3 || frames.some((frame) => frame === null)) return null;
+  return frames as FrameChoice[];
+}
+
+/** Today's defaults, unless the address names the view. */
+function readUrlState() {
+  const params = new URLSearchParams(window.location.search);
+  const page = oneOf(params.get('page'), PAGES) ?? 'system';
+  return {
+    embed: params.get('embed') === '1',
+    page,
+    design: oneOf(params.get('design'), DESIGNS) ?? (OPERATIONS_PAGES.includes(page) ? 'operations' : 'presentation'),
+    theme: oneOf(params.get('theme'), THEMES) ?? 'light',
+    viewport: oneOf(params.get('viewport'), VIEWPORTS) ?? getInitialViewport(),
+    tokens: validTokens(params.get('tokens')) ?? CURRENT,
+    proposal: validProposal(params.get('proposal')) ?? '',
+    single: (params.get('frame') === '1' ? 'frame' : 'inline') as SingleView,
+    compare: params.get('compare') === '1',
+    frames: parseFrames(params.get('frames')) ?? defaultFrames(),
+  };
+}
+
+function toQuery(view: ViewState): string {
+  return [
+    `page=${view.page}`,
+    `design=${view.design}`,
+    `theme=${view.theme}`,
+    `viewport=${view.viewport}`,
+    `tokens=${view.tokens}`,
+    ...(view.proposal ? [`proposal=${view.proposal}`] : []),
+  ].join('&');
+}
+
+const embedSrc = (view: ViewState) => `?embed=1&${toQuery(view)}`;
+
+function stepProposal(current: string, step: number): string {
+  const order = ['', ...PROPOSALS.map((proposal) => proposal.slug)];
+  const index = Math.max(0, order.indexOf(current));
+  return order[(index + step + order.length) % order.length];
+}
+
+// A shortcut never fires while focus is in a field, a list that is open, or a dialog.
+function isFieldTarget(target: EventTarget | null): boolean {
+  if (!(target instanceof Element)) return false;
+  return Boolean(
+    target.closest(
+      'input, textarea, select, [contenteditable=""], [contenteditable="true"], [role="combobox"], [role="listbox"], [role="textbox"], [role="searchbox"], [role="spinbutton"], [role="slider"], [role="menu"], [role="dialog"], [role="alertdialog"]',
+    ),
+  );
+}
+
+const SHORTCUT_KEYS = new Set(['t', 'p', 'c', '[', ']']);
+
+function shortcutFor(event: KeyboardEvent): string | null {
+  if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey || event.isComposing) return null;
+  if (isFieldTarget(event.target)) return null;
+  const key = event.key.length === 1 ? event.key.toLowerCase() : event.key;
+  return SHORTCUT_KEYS.has(key) ? key : null;
+}
+
+/**
+ * Points #tokens-link at the chosen tokens and lays the proposal over them: a second
+ * stylesheet, #proposal-link, directly after the tokens link. A proposal whose stylesheet is not
+ * written yet fails soft and reports "missing".
+ */
+function useStylesheets(tokens: string, proposal: string): ProposalStatus {
+  const [status, setStatus] = useState<ProposalStatus>(proposal ? 'loading' : 'none');
+
+  useEffect(() => {
+    const tokensLink = document.getElementById('tokens-link') as HTMLLinkElement | null;
+    const href = tokensHref(tokens);
+    if (tokensLink && tokensLink.getAttribute('href') !== href) tokensLink.setAttribute('href', href);
+
+    let overlay = document.getElementById('proposal-link') as HTMLLinkElement | null;
+    if (!proposal) {
+      overlay?.remove();
+      setStatus('none');
+      return;
+    }
+    if (!overlay) {
+      overlay = document.createElement('link');
+      overlay.id = 'proposal-link';
+      overlay.rel = 'stylesheet';
+    }
+    if (tokensLink && tokensLink.nextElementSibling !== overlay) tokensLink.after(overlay);
+    else if (!overlay.isConnected) document.head.appendChild(overlay);
+
+    const link = overlay;
+    const next = proposalHref(proposal);
+    if (link.getAttribute('href') !== next) {
+      link.dataset.state = 'loading';
+      link.setAttribute('href', next);
+    } else if (link.dataset.state !== 'missing' && link.sheet) {
+      link.dataset.state = 'ready';
+    }
+    const sync = () => setStatus((link.dataset.state as ProposalStatus | undefined) ?? 'loading');
+    const onLoad = () => {
+      link.dataset.state = 'ready';
+      sync();
+    };
+    const onError = () => {
+      link.dataset.state = 'missing';
+      sync();
+    };
+    link.addEventListener('load', onLoad);
+    link.addEventListener('error', onError);
+    sync();
+    return () => {
+      link.removeEventListener('load', onLoad);
+      link.removeEventListener('error', onError);
+    };
+  }, [tokens, proposal]);
+
+  return proposal ? status : 'none';
+}
+
+function TokenOptions({ versions }: { versions: string[] }) {
+  return (
+    <>
+      <option value={CURRENT}>Current worktree</option>
+      {versions.map((version) => (
+        <option key={version} value={version}>{version}</option>
+      ))}
+    </>
+  );
+}
+
+function ProposalOptions() {
+  return (
+    <>
+      <option value="">None</option>
+      {PROPOSALS.map((proposal) => (
+        <option key={proposal.slug} value={proposal.slug}>{proposalLabel(proposal)}</option>
+      ))}
+    </>
+  );
+}
+
+/**
+ * The showcase itself in an iframe (?embed=1) at the viewport's true width, so media queries answer
+ * as on the device. Scaled down with a transform when the column is narrower. The address is read
+ * once; every later change is posted into the running frame, so a theme flip repaints in place.
+ */
+function DeviceFrame({
+  view,
+  title,
+  index,
+  testId,
+  onStatus,
+}: {
+  view: ViewState;
+  title: string;
+  index: number;
+  testId: string;
+  onStatus?: (index: number, status: ProposalStatus) => void;
+}) {
+  const stageRef = useRef<HTMLDivElement>(null);
+  const frameRef = useRef<HTMLIFrameElement>(null);
+  const [src] = useState(() => embedSrc(view));
+  const [scale, setScale] = useState(1);
+  const [ready, setReady] = useState(false);
+  const width = VIEWPORT_PX[view.viewport];
+  const viewRef = useRef(view);
+  viewRef.current = view;
+
+  useLayoutEffect(() => {
+    const stage = stageRef.current;
+    if (!stage) return;
+    const measure = () => {
+      const available = stage.clientWidth;
+      if (available > 0) setScale(Math.min(1, available / width));
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(stage);
+    return () => observer.disconnect();
+  }, [width]);
+
+  const post = useCallback(() => {
+    frameRef.current?.contentWindow?.postMessage({ type: MESSAGE.state, state: viewRef.current }, window.location.origin);
+  }, []);
+
+  useEffect(post, [post, view.page, view.design, view.theme, view.viewport, view.tokens, view.proposal]);
+
+  useEffect(() => {
+    const onMessage = (event: MessageEvent) => {
+      if (event.origin !== window.location.origin || event.source !== frameRef.current?.contentWindow) return;
+      if (event.data?.type === MESSAGE.ready) {
+        setReady(true);
+        post();
+      }
+      if (event.data?.type === MESSAGE.status) onStatus?.(index, event.data.status as ProposalStatus);
+    };
+    window.addEventListener('message', onMessage);
+    return () => window.removeEventListener('message', onMessage);
+  }, [post, onStatus, index]);
+
+  return (
+    <div className="showcase-device-stage" ref={stageRef}>
+      <div
+        className="showcase-device"
+        style={{ inlineSize: `${Math.floor(width * scale)}px`, '--frame-scale': scale } as CSSProperties}
+        data-scale={scale.toFixed(2)}
+      >
+        {!ready && (
+          <p className="showcase-device-loading" role="status">
+            Loading frame
+          </p>
+        )}
+        <iframe
+          ref={frameRef}
+          src={src}
+          title={title}
+          width={width}
+          className="showcase-device-frame"
+          data-testid={testId}
+        />
+      </div>
+    </div>
+  );
+}
+
 export default function App() {
-  const [activePage, setActivePage] = useState<Page>('system');
-  const [viewport, setViewport] = useState<Viewport>(getInitialViewport);
+  const [initial] = useState(readUrlState);
+  const embed = initial.embed;
+  const [activePage, setActivePage] = useState<Page>(initial.page);
+  const [viewport, setViewport] = useState<Viewport>(initial.viewport);
   const [versions, setVersions] = useState<string[]>([]);
-  const [selectedVersionPath, setSelectedVersionPath] = useState('../dist/tokens.css');
-  const [design, setDesign] = useState<Design>('presentation');
-  const [theme, setTheme] = useState<Theme>('light');
+  const [tokens, setTokens] = useState(initial.tokens);
+  const [proposal, setProposal] = useState(initial.proposal);
+  const [design, setDesign] = useState<Design>(initial.design);
+  const [theme, setTheme] = useState<Theme>(initial.theme);
+  const [single, setSingle] = useState<SingleView>(initial.single);
+  const [compare, setCompare] = useState(initial.compare);
+  const [frames, setFrames] = useState<FrameChoice[]>(initial.frames);
+  const [frameStatus, setFrameStatus] = useState<ProposalStatus[]>([]);
+  const proposalStatus = useStylesheets(tokens, proposal);
 
   // v1.x snapshots only know the pre-D-07 names, so a comparison must speak their language.
-  const legacyTokens = selectedVersionPath.includes('/history/v1.');
+  const legacyTokens = tokens.startsWith('v1.');
 
   useEffect(() => {
     // design-ok: a documentation surface that shows both profiles (AGENTS.md rule 6).
@@ -71,20 +386,169 @@ export default function App() {
   }, [design, theme, legacyTokens]);
 
   useEffect(() => {
+    if (embed) return;
     const script = document.createElement('script');
     script.src = 'versions.js';
-    script.onload = () => setVersions(window.UD_VERSIONS ?? []);
+    script.onload = () => {
+      const list = window.UD_VERSIONS ?? [];
+      setVersions(list);
+      // A version the history does not hold falls back to the worktree instead of an unstyled page.
+      const known = (value: string) => value === CURRENT || list.includes(value);
+      setTokens((value) => (known(value) ? value : CURRENT));
+      setFrames((value) =>
+        value.every((frame) => known(frame.tokens))
+          ? value
+          : value.map((frame) => (known(frame.tokens) ? frame : { ...frame, tokens: CURRENT })),
+      );
+    };
     script.onerror = () => console.warn('Failed to load versions.js');
     document.head.appendChild(script);
     return () => script.remove();
+  }, [embed]);
+
+  // The address always names the view, so a link reopens it exactly.
+  useEffect(() => {
+    const view = toQuery({ page: activePage, design, theme, viewport, tokens, proposal });
+    const extra = embed
+      ? []
+      : [
+          ...(single === 'frame' ? ['frame=1'] : []),
+          ...(compare
+            ? ['compare=1', `frames=${frames.map((frame) => `${frame.tokens}:${frame.proposal || 'none'}`).join(',')}`]
+            : []),
+        ];
+    const query = `?${[...(embed ? ['embed=1'] : []), view, ...extra].join('&')}`;
+    if (window.location.search !== query) {
+      window.history.replaceState(window.history.state, '', `${window.location.pathname}${query}${window.location.hash}`);
+    }
+  }, [embed, activePage, design, theme, viewport, tokens, proposal, single, compare, frames]);
+
+  // Embedded: take the view from the showcase that frames this page, report the proposal's
+  // stylesheet, and hand shortcuts up so they work after a click inside a frame.
+  useEffect(() => {
+    if (!embed || window.parent === window) return;
+    const onMessage = (event: MessageEvent) => {
+      if (event.origin !== window.location.origin || event.source !== window.parent) return;
+      if (event.data?.type !== MESSAGE.state) return;
+      const next = event.data.state as Partial<ViewState>;
+      const page = oneOf(next.page, PAGES);
+      const nextDesign = oneOf(next.design, DESIGNS);
+      const nextTheme = oneOf(next.theme, THEMES);
+      const nextViewport = oneOf(next.viewport, VIEWPORTS);
+      const nextTokens = validTokens(next.tokens);
+      const nextProposal = validProposal(next.proposal);
+      if (page) setActivePage(page);
+      if (nextDesign) setDesign(nextDesign);
+      if (nextTheme) setTheme(nextTheme);
+      if (nextViewport) setViewport(nextViewport);
+      if (nextTokens !== null) setTokens(nextTokens);
+      if (nextProposal !== null) setProposal(nextProposal);
+    };
+    const onKeyDown = (event: KeyboardEvent) => {
+      const key = shortcutFor(event);
+      if (key) window.parent.postMessage({ type: MESSAGE.key, key }, window.location.origin);
+    };
+    window.addEventListener('message', onMessage);
+    window.addEventListener('keydown', onKeyDown);
+    window.parent.postMessage({ type: MESSAGE.ready }, window.location.origin);
+    return () => {
+      window.removeEventListener('message', onMessage);
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [embed]);
+
+  useEffect(() => {
+    if (embed && window.parent !== window) {
+      window.parent.postMessage({ type: MESSAGE.status, status: proposalStatus }, window.location.origin);
+    }
+  }, [embed, proposalStatus]);
+
+  const runShortcut = useCallback(
+    (key: string) => {
+      if (key === 't') setTheme((value) => (value === 'light' ? 'dark' : 'light'));
+      if (key === 'p') setDesign((value) => (value === 'presentation' ? 'operations' : 'presentation'));
+      if (key === 'c') setCompare((value) => !value);
+      if (key === '[' || key === ']') {
+        const step = key === ']' ? 1 : -1;
+        // In compare, the brackets step the last frame: the one that opens on the recommended proposal.
+        if (compare) {
+          setFrames((value) =>
+            value.map((frame, index) =>
+              index === value.length - 1 ? { ...frame, proposal: stepProposal(frame.proposal, step) } : frame,
+            ),
+          );
+        } else {
+          setProposal((value) => stepProposal(value, step));
+        }
+      }
+    },
+    [compare],
+  );
+
+  useEffect(() => {
+    if (embed) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      const key = shortcutFor(event);
+      if (key) runShortcut(key);
+    };
+    const onMessage = (event: MessageEvent) => {
+      if (event.origin !== window.location.origin || event.data?.type !== MESSAGE.key) return;
+      const source = event.source as Window | null;
+      if (!source || source === window || source.parent !== window) return;
+      if (SHORTCUT_KEYS.has(event.data.key)) runShortcut(event.data.key);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    window.addEventListener('message', onMessage);
+    return () => {
+      window.removeEventListener('keydown', onKeyDown);
+      window.removeEventListener('message', onMessage);
+    };
+  }, [embed, runShortcut]);
+
+  const handleFrameStatus = useCallback((index: number, status: ProposalStatus) => {
+    setFrameStatus((value) => {
+      if (value[index] === status) return value;
+      const next = [...value];
+      next[index] = status;
+      return next;
+    });
   }, []);
 
-  const handleVersionChange = (event: React.ChangeEvent<HTMLSelectElement>) => {
-    const path = event.target.value;
-    setSelectedVersionPath(path);
-    const stylesheet = document.getElementById('tokens-link') as HTMLLinkElement | null;
-    if (stylesheet) stylesheet.href = path;
+  const setFrameCount = (count: number) => {
+    setFrames((value) => (count === 3 && value.length === 2 ? withThirdFrame(value) : value.slice(0, count)));
   };
+
+  const updateFrame = (index: number, change: Partial<FrameChoice>) => {
+    setFrames((value) => value.map((frame, position) => (position === index ? { ...frame, ...change } : frame)));
+  };
+
+  const pageContent = (
+    <>
+      {activePage === 'system' && <KitchenSink />}
+      {activePage === 'login' && <Login />}
+      {activePage === 'dashboard' && <Dashboard />}
+      {activePage === 'analytics' && <Analytics />}
+      {activePage === 'task' && <TaskTool />}
+      {activePage === 'print' && <Print />}
+      {activePage === 'ops-queue' && <OpsQueue />}
+      {activePage === 'ops-record' && <OpsRecord />}
+      {activePage === 'ops-table' && <OpsTable />}
+      {activePage === 'ops-floor' && <OpsFloor />}
+    </>
+  );
+
+  if (embed) {
+    return (
+      <div className="showcase-embed" data-preview-viewport={viewport}>
+        {pageContent}
+      </div>
+    );
+  }
+
+  const shared = { page: activePage, design, theme, viewport };
+  const chosen = findProposal(proposal);
+  const width = VIEWPORT_PX[viewport];
+  const viewName = compare ? `compare, ${frames.length} frames` : single === 'frame' ? 'device frame' : 'preview';
 
   return (
     <div className="showcase-shell">
@@ -156,39 +620,180 @@ export default function App() {
             </select>
           </label>
 
-          <label className="showcase-field">
-            <span>Tokens</span>
-            <select value={selectedVersionPath} onChange={handleVersionChange}>
-              <option value="../dist/tokens.css">Current worktree</option>
-              {versions.map((version) => (
-                <option key={version} value={`../history/${version}/tokens.css`}>{version}</option>
-              ))}
-            </select>
-          </label>
+          <div className="showcase-field" role="group" aria-labelledby="showcase-view-label">
+            <span id="showcase-view-label">View</span>
+            <div className="showcase-segment">
+              <button
+                type="button"
+                aria-pressed={!compare && single === 'inline'}
+                data-testid="view-inline"
+                onClick={() => {
+                  setSingle('inline');
+                  setCompare(false);
+                }}
+              >
+                Inline
+              </button>
+              <button
+                type="button"
+                aria-pressed={!compare && single === 'frame'}
+                data-testid="view-frame"
+                onClick={() => {
+                  setSingle('frame');
+                  setCompare(false);
+                }}
+              >
+                Frame
+              </button>
+              <button
+                type="button"
+                aria-pressed={compare}
+                data-testid="compare-toggle"
+                onClick={() => setCompare((value) => !value)}
+              >
+                Compare
+              </button>
+            </div>
+          </div>
+
+          {compare && (
+            <div className="showcase-field" role="group" aria-labelledby="showcase-frames-label">
+              <span id="showcase-frames-label">Frames</span>
+              <div className="showcase-segment">
+                {[2, 3].map((count) => (
+                  <button
+                    key={count}
+                    type="button"
+                    aria-label={`${count} frames`}
+                    aria-pressed={frames.length === count}
+                    onClick={() => setFrameCount(count)}
+                  >
+                    {count}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
         </div>
       </header>
 
       <main className="showcase-workspace">
-        <p className="showcase-context" aria-live="polite">
-          {design} profile, {theme} theme, {VIEWPORT_WIDTHS[viewport]} preview,{' '}
-          {legacyTokens ? selectedVersionPath.split('/')[2] : 'current'} tokens
-        </p>
-        <div
-          className="showcase-preview"
-          data-preview-viewport={viewport}
-          style={{ maxInlineSize: VIEWPORT_WIDTHS[viewport] }}
-        >
-          {activePage === 'system' && <KitchenSink />}
-          {activePage === 'login' && <Login />}
-          {activePage === 'dashboard' && <Dashboard />}
-          {activePage === 'analytics' && <Analytics />}
-          {activePage === 'task' && <TaskTool />}
-          {activePage === 'print' && <Print />}
-          {activePage === 'ops-queue' && <OpsQueue />}
-          {activePage === 'ops-record' && <OpsRecord />}
-          {activePage === 'ops-table' && <OpsTable />}
-          {activePage === 'ops-floor' && <OpsFloor />}
+        <div className={`showcase-context-row${compare ? ' showcase-context-row--wide' : ''}`}>
+          {/* What the preview is drawn with. In compare, each frame's header holds its own pair. */}
+          {!compare && (
+            <div className="showcase-source">
+              <label className="showcase-field">
+                <span>Tokens</span>
+                <select
+                  value={tokens}
+                  data-testid="tokens-select"
+                  onChange={(event: ChangeEvent<HTMLSelectElement>) => setTokens(event.target.value)}
+                >
+                  <TokenOptions versions={versions} />
+                </select>
+              </label>
+
+              <label className="showcase-field showcase-field--wide">
+                <span>Proposal</span>
+                <select
+                  value={proposal}
+                  data-testid="proposal-select"
+                  onChange={(event: ChangeEvent<HTMLSelectElement>) => setProposal(event.target.value)}
+                >
+                  <ProposalOptions />
+                </select>
+              </label>
+            </div>
+          )}
+          <div className="showcase-context" aria-live="polite">
+            <p>
+              {design === 'presentation' ? 'Presentation' : 'Operations'} profile, {theme} theme, {width}px {viewName}
+              {!compare && `, ${tokens} tokens`}
+            </p>
+            {!compare && chosen && (
+              <p className="showcase-pitch" data-testid="proposal-pitch">
+                <strong>{chosen.name}.</strong> {chosen.pitch}
+                {proposalStatus === 'missing' && ' Its stylesheet is not written yet, so nothing changes.'}
+              </p>
+            )}
+          </div>
+          <p className="showcase-shortcuts">
+            Shortcuts: <kbd>t</kbd> theme, <kbd>p</kbd> profile, <kbd>c</kbd> compare, <kbd>[</kbd> <kbd>]</kbd> proposal
+          </p>
         </div>
+
+        {compare ? (
+          <section
+            className="showcase-compare"
+            aria-label="Compare frames"
+            data-testid="compare"
+            style={{ '--frame-count': frames.length } as CSSProperties}
+          >
+            {frames.map((frame, index) => {
+              const label = `Frame ${index + 1}`;
+              const info = findProposal(frame.proposal);
+              return (
+                <article className="showcase-compare-cell" key={index} aria-label={label}>
+                  <div className="showcase-frame-header">
+                    <strong className="showcase-frame-title">{label}</strong>
+                    <label className="showcase-field">
+                      <span>Tokens</span>
+                      <select
+                        aria-label={`${label} tokens`}
+                        value={frame.tokens}
+                        onChange={(event) => updateFrame(index, { tokens: event.target.value })}
+                      >
+                        <TokenOptions versions={versions} />
+                      </select>
+                    </label>
+                    <label className="showcase-field showcase-field--wide">
+                      <span>Proposal</span>
+                      <select
+                        aria-label={`${label} proposal`}
+                        value={frame.proposal}
+                        onChange={(event) => updateFrame(index, { proposal: event.target.value })}
+                      >
+                        <ProposalOptions />
+                      </select>
+                    </label>
+                    <p className="showcase-frame-pitch">
+                      {info
+                        ? info.pitch
+                        : frame.tokens === CURRENT
+                          ? 'No proposal: the current worktree as it is.'
+                          : `No proposal: the ${frame.tokens} tokens as released.`}
+                      {info && frameStatus[index] === 'missing' && ' Its stylesheet is not written yet, so nothing changes.'}
+                    </p>
+                  </div>
+                  <DeviceFrame
+                    view={{ ...shared, tokens: frame.tokens, proposal: frame.proposal }}
+                    title={`${label}: ${tokensLabel(frame.tokens)}, ${info ? info.name : 'no proposal'}`}
+                    index={index}
+                    testId="compare-frame"
+                    onStatus={handleFrameStatus}
+                  />
+                </article>
+              );
+            })}
+          </section>
+        ) : single === 'frame' ? (
+          <div className="showcase-single-frame">
+            <DeviceFrame
+              view={{ ...shared, tokens, proposal }}
+              title={`Device frame, ${width}px: ${tokensLabel(tokens)}, ${chosen ? chosen.name : 'no proposal'}`}
+              index={0}
+              testId="device-frame"
+            />
+          </div>
+        ) : (
+          <div
+            className="showcase-preview"
+            data-preview-viewport={viewport}
+            style={{ maxInlineSize: `${width}px` }}
+          >
+            {pageContent}
+          </div>
+        )}
       </main>
     </div>
   );

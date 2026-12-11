@@ -500,6 +500,20 @@ describe("UDesign page shells", () => {
     expect([...shell.classList].filter((c) => c.includes("grid-rows-"))).toEqual(["grid-rows-[auto_minmax(0,1fr)]"])
   })
 
+  // ECH-527: the shell reads its geometry from the token hooks, today's values as fallbacks,
+  // and its parts carry data-slot so an overlay stylesheet can reach them.
+  it("names its parts with data-slot and reads its geometry from the token hooks", () => {
+    const { container } = render(operationsScreen())
+    const shell = container.firstElementChild as HTMLElement
+    expect(shell).toHaveAttribute("data-slot", "app-shell")
+    expect(shell).toHaveClass("md:grid-cols-[var(--sidebar-width,14rem)_minmax(0,1fr)]")
+    expect(shell.querySelector("aside")).toHaveAttribute("data-slot", "app-shell-sidebar")
+    expect(shell.querySelector("header")).toHaveAttribute("data-slot", "app-shell-toolbar")
+    expect(shell.querySelector("header")).toHaveClass("min-h-[var(--toolbar-height,var(--control-height))]", "px-[var(--toolbar-padding-x,1rem)]")
+    expect(screen.getByRole("main")).toHaveAttribute("data-slot", "app-shell-panes")
+    for (const pane of screen.getAllByRole("region")) expect(pane).toHaveAttribute("data-slot", "app-shell-pane")
+  })
+
   it("lets the page scroll again on phones, where a fixed viewport traps content", () => {
     const { container } = render(operationsScreen())
     expect(container.firstElementChild).toHaveClass("min-h-svh")
@@ -625,6 +639,27 @@ describe("UDesign page shells", () => {
     )
   })
 
+  // ECH-527: data-slot names each part, so an overlay stylesheet can reach it, and every
+  // hairline is the border role rather than the colour a consumer's preflight sets.
+  it("names its parts with data-slot and draws its hairlines in the border role", () => {
+    const { container } = render(
+      <Table>
+        <TableHeader><TableRow><TableHead>Order</TableHead></TableRow></TableHeader>
+        <TableBody><TableRow><TableCell>UD-1042</TableCell></TableRow></TableBody>
+      </Table>,
+    )
+    const table = container.querySelector("table") as HTMLElement
+    expect(table).toHaveAttribute("data-slot", "table")
+    expect(table.querySelector("thead")).toHaveAttribute("data-slot", "table-header")
+    expect(table.querySelector("thead")).toHaveClass("[&_tr]:border-b", "[&_tr]:border-[var(--border)]")
+    expect(table.querySelector("tbody")).toHaveAttribute("data-slot", "table-body")
+    for (const row of table.querySelectorAll("tr")) expect(row).toHaveAttribute("data-slot", "table-row")
+    for (const row of table.querySelectorAll("tr")) expect(row).toHaveClass("border-b", "border-[var(--border)]")
+    expect(screen.getByText("Order")).toHaveAttribute("data-slot", "table-head")
+    expect(screen.getByText("UD-1042")).toHaveAttribute("data-slot", "table-cell")
+    expect(screen.getByText("UD-1042")).toHaveClass("h-[var(--row-height,var(--touch-target-min))]", "px-[var(--cell-padding-x,1rem)]", "py-[var(--cell-padding-y,var(--surface-padding,1rem))]")
+  })
+
   it("marks a numeric table column so each profile can render its figures", () => {
     render(
       <Table>
@@ -679,8 +714,10 @@ describe("NativeSelect", () => {
         <NativeSelect aria-label="Native">{options}</NativeSelect>
       </>,
     )
+    // Not the text size: the native field keeps 16px below md (iOS zoom), as Input does, and
+    // reads --text-sm from md, where SelectTrigger reads it at every width.
     const shared = [...screen.getByRole("combobox", { name: "Radix" }).classList].filter((c) =>
-      /^(?:h-|min-h-|rounded-|border|bg-|text-\[|duration-|ease-|hover:|active:bg-|focus-visible:|disabled:|aria-)/.test(c),
+      /^(?:h-|min-h-|rounded-|border|bg-|text-\[(?!length:)|duration-|ease-|hover:|active:bg-|focus-visible:|disabled:|aria-)/.test(c),
     )
     expect(shared.length).toBeGreaterThanOrEqual(15)
     const native = screen.getByRole("combobox", { name: "Native" })

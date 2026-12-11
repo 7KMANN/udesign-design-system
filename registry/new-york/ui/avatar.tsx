@@ -8,7 +8,7 @@ export interface AvatarProps {
 }
 
 const sizes = {
-  md: "size-8 text-sm",
+  md: "size-8 text-[length:var(--text-sm,0.875rem)]",
   lg: "size-10 text-base",
 } as const
 

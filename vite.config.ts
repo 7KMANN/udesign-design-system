@@ -3,6 +3,37 @@ import react from '@vitejs/plugin-react';
 import path from 'path';
 import fs from 'fs';
 
+const CONTENT_TYPES: Record<string, string> = {
+  '.css': 'text/css',
+  '.json': 'application/json',
+  '.md': 'text/markdown; charset=utf-8',
+};
+
+// Proposal overlays (proposals/<slug>/tokens.css) and their index, read by the showcase's Proposal
+// picker. A proposal that is not written yet answers 404, so its <link> fails soft instead of
+// receiving the page's HTML. The path stays inside proposals/.
+function serveProposal(urlPath: string, res: import('http').ServerResponse): boolean {
+  const root = path.resolve(__dirname, 'proposals');
+  let relative: string;
+  try {
+    relative = decodeURIComponent(urlPath.slice('/proposals/'.length));
+  } catch {
+    return false;
+  }
+  const filePath = path.resolve(root, relative);
+  if (!filePath.startsWith(root + path.sep)) return false;
+  if (!fs.existsSync(filePath) || !fs.statSync(filePath).isFile()) {
+    res.statusCode = 404;
+    res.setHeader('Content-Type', 'text/plain; charset=utf-8');
+    res.end('Not written yet');
+    return true;
+  }
+  res.setHeader('Content-Type', CONTENT_TYPES[path.extname(filePath)] ?? 'application/octet-stream');
+  res.setHeader('Cache-Control', 'no-cache');
+  res.end(fs.readFileSync(filePath));
+  return true;
+}
+
 export default defineConfig({
   resolve: {
     alias: {
@@ -44,6 +75,7 @@ export default defineConfig({
               return;
             }
           }
+          if (urlPath.startsWith('/proposals/') && serveProposal(urlPath, res)) return;
           next();
         });
       }

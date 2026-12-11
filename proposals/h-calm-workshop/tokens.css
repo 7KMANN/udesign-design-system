@@ -1,0 +1,238 @@
+/*
+ * Proposal "Calm Workshop" (h-calm-workshop), ECH-527: operations profile reskin.
+ * The recommended hybrid of docs/research/2026-12-ops-reskin/synthesis.md section 4:
+ * A's structure (stone canvas, a sidebar with no edge, one white inset work panel),
+ * B's density setting and tables, C's identity rules (warm stone, brass only on the
+ * commit action and selection, words-first status, square viewport edge).
+ *
+ * An overlay: load it after dist/tokens.css. It overrides the operations profile only
+ * and never touches presentation. Not released; no product may adopt it
+ * (proposals/README.md). Spec, contrast and open issues: README.md beside this file.
+ *
+ * Sections: 1 light, 2 dark, 3 scopes (sidebar, work panel), 4 density,
+ * 5 touch, 6 type helpers, 7 shell and card rules, 8 the task scenario folded in.
+ * Sections 3, 6 and 7 target data-slot attributes and ud-* helpers where no token
+ * exists yet; README "Becomes a token at release" lists each rule.
+ */
+
+/* 1. Operations, light ------------------------------------------------------ */
+:root[data-design="operations"], .design-operations {
+  /* Surfaces. The canvas holds the sidebar, which has no edge, and one white panel. */
+  --sidebar: var(--ud-panel);               /* was #ffffff */
+  --sidebar-border: transparent;            /* was #d6cdb9 */
+  --sidebar-accent: var(--ud-white);        /* was #efe9dd: the current item lifts to the panel's white */
+  --secondary: var(--ud-panel);             /* was #efe9dd: one step off a white card */
+  --muted-foreground: #6a6153;              /* was #706759: holds 4.5:1 on the pressed step too */
+
+  /* Lines. The divider is presentation's light one; inputs keep the strong one. */
+  --border-color: var(--ud-border);         /* was #d6cdb9, now #e4ded0 */
+
+  /* States. Hover is a quiet fill step, pressed one step deeper on every floor. */
+  --interactive-hover: var(--ud-panel-2);   /* was #e4ded0: canvas, sidebar and cards on the canvas */
+  --interactive-pressed: var(--ud-border);  /* was #d6cdb9 */
+  --sidebar-hover: var(--ud-panel-2);       /* new: hover in the sidebar */
+  --shell-panel-hover: var(--ud-panel);     /* new: hover inside the white work panel */
+  --shell-panel-secondary: var(--ud-panel-2); /* new: a secondary fill inside the panel */
+  --shell-panel-well: #f8f6f1;              /* new: a card inside the panel, one step off white */
+
+  /* Type. Figures in Geist with tabular numerals; mono stays for codes (--font-data). */
+  --font-numeric: var(--font-body);         /* was JetBrains Mono */
+  --font-numeric-variant: tabular-nums;
+  --text-display: 1.5rem;                   /* 24, 1.71x the body, inside the 1.8x contract */
+  --text-h1: 1.375rem;                      /* was 20 */
+  --text-h2: 1.125rem;                      /* was 17 */
+  --text-h3: 0.9375rem;                     /* 15, unchanged */
+  --text-body: 0.875rem;                    /* 14, unchanged */
+  --text-display-fluid: var(--text-display);
+  --text-h1-fluid: var(--text-h1);
+  --text-sm: 0.8125rem;                     /* was 14: secondary text 13/18 */
+  --text-sm-leading: 1.125rem;
+  --text-xs: 0.75rem;                       /* label 12/16, the text floor */
+  --text-xs-leading: 1rem;
+
+  /* Shape. Small radii by role; pills stay pills. */
+  --radius-sm: 4px;                         /* was 0: checkbox, tab, key cap */
+  --radius: 6px;                            /* was 0: controls, nav items, rows */
+  --radius-lg: 8px;                         /* was 0: cards, dialogs, the work panel */
+
+  /* Elevation. Flat on the page; overlays get shadow-3 plus a 1px ring. */
+  --shadow-3: 0 0 0 1px rgba(27,27,27,0.06), 0 12px 32px -8px rgba(27,27,27,0.2);
+
+  /* Space and size on a fine pointer. Section 5 restores 44 on touch (ban 20). */
+  --surface-padding: 16px;                  /* was 12 */
+  --control-height: 36px;                   /* was 44: today's ratified compact value */
+  --control-height-compact: 32px;           /* was 36 */
+  --touch-target-min: 36px;                 /* fine pointer only; 44 on touch */
+
+  /* Token hooks */
+  --sidebar-width: 15rem;                   /* 240, was 224 */
+  --sidebar-border-width: 0px;              /* was 1px: no edge, the panel's edge separates */
+  --toolbar-height: 44px;                   /* including its divider */
+  --toolbar-padding-x: 1rem;
+  --shell-inset: 8px;                       /* was 0 */
+  --shell-radius: 8px;                      /* was 0: --radius-lg */
+  --shell-panel: var(--card);               /* was transparent: the white work panel */
+  --row-height: 44px;                       /* default density */
+  --cell-padding-x: 1rem;
+  --cell-padding-y: 0.5rem;                 /* was 12: --row-height sets the height, this is the floor for 2-line cells */
+  --control-padding-x: 0.875rem;            /* was 16 */
+  --control-padding-x-compact: 0.625rem;    /* was 12 */
+  --nav-item-height: 32px;                  /* 44 on touch */
+  --content-max: 64rem;                     /* was none: the record's content column */
+  --peek-width: clamp(20rem, 30vw, 28rem);  /* was 20rem: 24rem at 1280, 28rem from 1500 */
+}
+
+/* 2. Operations, dark ------------------------------------------------------- */
+:root[data-design="operations"][data-theme="dark"], :root[data-design="operations"].dark, .design-operations[data-theme="dark"], .design-operations.dark, .dark .design-operations {
+  --sidebar: #11100e;                       /* was #13110f: the sidebar is the canvas */
+  --sidebar-border: transparent;            /* was #524a3e */
+  --sidebar-accent: #25211c;                /* unchanged: the current item */
+  --muted-foreground: #c4b9a8;              /* unchanged, restated over the light block */
+  --border-color: #474036;                  /* was #524a3e: presentation's dark divider */
+  --interactive-hover: #211e1a;             /* was #322d26 */
+  --interactive-pressed: #2b2722;           /* was #38322a */
+  --sidebar-hover: #1b1916;                 /* new */
+  --shell-panel-hover: #211e1a;             /* new: the same step inside the panel */
+  --shell-panel-secondary: #25211c;         /* new: --secondary, unchanged */
+  --shell-panel-well: #141210;              /* new: a card inside the panel, one step below it */
+  --shadow-3: 0 0 0 1px rgba(244,241,234,0.08), 0 12px 32px -8px rgba(0,0,0,0.55);
+}
+
+/* 3. Scopes: the sidebar and the work panel each have their own floor ------- */
+:root[data-design="operations"] [data-slot="app-shell-sidebar"],
+.design-operations [data-slot="app-shell-sidebar"] {
+  --interactive-hover: var(--sidebar-hover);
+}
+/* The work panel: the toolbar and the panes from md; below md the whole shell, full bleed.
+   Inside it the floor is the panel, so fields and outline buttons sit on it, and the
+   hover drops to the quiet step. */
+@media (min-width: 768px) {
+  :root[data-design="operations"] [data-slot="app-shell-toolbar"],
+  :root[data-design="operations"] [data-slot="app-shell-panes"],
+  .design-operations [data-slot="app-shell-toolbar"],
+  .design-operations [data-slot="app-shell-panes"] {
+    --background: var(--shell-panel);
+    --secondary: var(--shell-panel-secondary);
+    --interactive-hover: var(--shell-panel-hover);
+  }
+}
+@media (max-width: 767.98px) {
+  :root[data-design="operations"] [data-slot="app-shell"],
+  .design-operations [data-slot="app-shell"] {
+    --background: var(--shell-panel);
+    --secondary: var(--shell-panel-secondary);
+    --interactive-hover: var(--shell-panel-hover);
+  }
+}
+
+/* 4. Density: a setting on a region, not a style ---------------------------- */
+:root[data-design="operations"] [data-density="compact"],
+.design-operations [data-density="compact"] {
+  --row-height: 36px;                       /* fine pointer only; 44 on touch */
+  --cell-padding-y: 0.25rem;                /* the inline padding stays 16, so columns keep the title's edge */
+}
+:root[data-design="operations"] [data-density="comfortable"],
+.design-operations [data-density="comfortable"] {
+  --row-height: 48px;                       /* ECHELON's row */
+  --cell-padding-y: 0.5rem;
+}
+/* The press: bigger rows, controls and text, read at arm's length. */
+:root[data-design="operations"] [data-density="floor"],
+.design-operations [data-density="floor"] {
+  --row-height: 56px;
+  --cell-padding-y: 0.75rem;
+  --control-height: 56px;
+  --control-height-compact: 48px;
+  --touch-target-min: 48px;
+  --nav-item-height: 48px;
+  --toolbar-height: 56px;
+  --text-body: 1rem;
+  --text-sm: 0.9375rem;
+  --text-sm-leading: 1.375rem;
+  --text-xs: 0.8125rem;
+  --text-xs-leading: 1.125rem;
+  --text-h3: 1.0625rem;
+  --text-h2: 1.25rem;
+  --text-h1: 1.5rem;
+  --text-display: 1.75rem;                  /* 1.75x its 16px body */
+  --text-display-fluid: var(--text-display);
+  --text-h1-fluid: var(--text-h1);
+}
+
+/* 5. Touch: every control and row keeps the 44px floor (ban 20, D-33) -------- */
+@media (pointer: coarse) {
+  :root[data-design="operations"], .design-operations {
+    --control-height: 44px;
+    --control-height-compact: 44px;
+    --touch-target-min: 44px;
+    --row-height: 44px;
+    --nav-item-height: 44px;
+    --toolbar-height: 52px;
+  }
+  :root[data-design="operations"] [data-density="compact"],
+  .design-operations [data-density="compact"] {
+    --row-height: 44px;
+    --cell-padding-y: 0.5rem;
+  }
+  :root[data-design="operations"] [data-density="floor"],
+  .design-operations [data-density="floor"] {
+    --control-height: 56px;
+    --control-height-compact: 56px;
+    --touch-target-min: 56px;
+    --row-height: 64px;
+    --toolbar-height: 64px;
+  }
+}
+
+/* 6. Type helpers: 600 is the heaviest weight, headings tracked a little --- */
+:root[data-design="operations"] .ud-display, .design-operations .ud-display { font-weight: var(--fw-semibold); line-height: 1.3333; letter-spacing: -0.02em; }
+:root[data-design="operations"] .ud-h1, .design-operations .ud-h1 { font-weight: var(--fw-semibold); line-height: 1.2727; letter-spacing: -0.015em; }
+:root[data-design="operations"] .ud-h2, .design-operations .ud-h2 { font-size: var(--text-h2); line-height: 1.3333; letter-spacing: -0.01em; }
+:root[data-design="operations"] .ud-h3, .design-operations .ud-h3 { font-size: var(--text-h3); line-height: 1.3333; }
+:root[data-design="operations"] .ud-body, .design-operations .ud-body { font-size: var(--text-body); line-height: 1.4286; }
+:root[data-design="operations"] .ud-label, .design-operations .ud-label { font-size: var(--text-xs); line-height: var(--text-xs-leading); }
+:root[data-design="operations"] .ud-data, .design-operations .ud-data { font-size: var(--text-sm); line-height: var(--text-sm-leading); }
+
+/* 7. Shell and cards -------------------------------------------------------- */
+/* The shell sets the profile's body size, so a page that sets none reads 14/20. */
+:root[data-design="operations"] [data-slot="app-shell"],
+.design-operations [data-slot="app-shell"] {
+  font-size: var(--text-body);
+  line-height: 1.4286;
+}
+/* The work panel's edge: one light line around the toolbar and the panes together,
+   and the panes clip to its corners so a pane's own fill never squares them off. */
+@media (min-width: 768px) {
+  :root[data-design="operations"] [data-slot="app-shell-toolbar"],
+  .design-operations [data-slot="app-shell-toolbar"] {
+    border: var(--border-width, 1px) solid var(--border);
+  }
+  :root[data-design="operations"] [data-slot="app-shell-panes"],
+  .design-operations [data-slot="app-shell-panes"] {
+    border: var(--border-width, 1px) solid var(--border);
+    border-top-width: 0;
+    overflow: hidden;
+  }
+}
+/* Inside the white panel a card has no frame: it is a well one fill step off the panel,
+   so its own inset still reads as a container (containment, ban 29). On the canvas a
+   card keeps its white fill and the light divider. */
+:root[data-design="operations"] [data-slot="app-shell-panes"] [data-slot="card"],
+.design-operations [data-slot="app-shell-panes"] [data-slot="card"] {
+  border-color: transparent;
+  background: var(--shell-panel-well);
+}
+
+/* 8. The task scenario folds in: its radius is md, its row the comfortable step - */
+:root[data-design="operations"] [data-scenario="task"],
+.design-operations [data-scenario="task"] {
+  --task-radius: var(--radius);             /* 6, was its own 6px */
+  --task-row-height: 48px;                  /* = [data-density="comfortable"] */
+}
+
+/* 9. The platform select keeps its text whole at 32 and 36px: its block padding is a
+   literal 8px, so the height centres the value instead. Becomes --field-padding-y. */
+:root[data-design="operations"] [data-slot="native-select"] > select,
+.design-operations [data-slot="native-select"] > select {
+  padding-block: 0;
+}

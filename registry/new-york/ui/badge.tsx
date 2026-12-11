@@ -62,8 +62,9 @@ const Badge = React.forwardRef<HTMLSpanElement, BadgeProps>(
     return (
       <Comp
         ref={ref}
+        data-slot="badge"
         className={cn(
-          "inline-flex min-h-6 items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-semibold [font-variant-numeric:var(--font-numeric-variant)]",
+          "inline-flex min-h-6 items-center gap-1 rounded-full border px-2.5 py-0.5 text-[length:var(--text-xs,0.75rem)] font-semibold [font-variant-numeric:var(--font-numeric-variant)]",
           wrap ? "max-w-full whitespace-normal text-left leading-tight [overflow-wrap:anywhere]" : "whitespace-nowrap leading-none",
           toneClasses[tone][variant],
           className,
