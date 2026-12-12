@@ -19,7 +19,7 @@ const Slider = React.forwardRef<
       min={min}
       max={max}
       className={cn(
-        "relative flex w-full touch-none select-none items-center data-[disabled]:cursor-not-allowed",
+        "relative flex w-full cursor-pointer touch-none select-none items-center data-[disabled]:cursor-not-allowed",
         className,
       )}
       {...props}
@@ -34,9 +34,9 @@ const Slider = React.forwardRef<
           aria-label={ariaLabel}
           aria-labelledby={ariaLabelledBy}
           aria-valuetext={ariaValueText}
-          className="group relative flex size-[var(--touch-target-min)] items-center justify-center rounded-full [outline:2px_solid_transparent] focus-visible:outline focus-visible:outline-[length:var(--focus-ring-width,2px)] focus-visible:outline-offset-[length:var(--focus-ring-offset,2px)] focus-visible:outline-[color:var(--interactive-focus)] data-[disabled]:cursor-not-allowed"
+          className="group relative flex size-[var(--touch-target-min)] cursor-pointer items-center justify-center rounded-full [outline:2px_solid_transparent] focus-visible:outline focus-visible:outline-[length:var(--focus-ring-width,2px)] focus-visible:outline-offset-[length:var(--focus-ring-offset,2px)] focus-visible:outline-[color:var(--interactive-focus)] data-[disabled]:cursor-not-allowed"
         >
-          <span className="pointer-events-none block size-5 rounded-full border border-[var(--muted-foreground)] bg-[var(--background)] [box-shadow:var(--shadow-1)] transition-[transform,scale,background-color,border-color] duration-[var(--motion-duration-instant)] ease-[var(--motion-easing-standard)] group-active:scale-[var(--motion-press-scale)] group-active:bg-[var(--interactive-pressed)] group-data-[disabled]:border-[var(--interactive-disabled-foreground)] group-data-[disabled]:bg-[var(--interactive-disabled)]" />
+          <span className="pointer-events-none block size-5 rounded-full border border-[var(--muted-foreground)] bg-[var(--background)] [box-shadow:var(--shadow-1)] transition-[transform,scale,background-color,border-color] duration-[var(--motion-duration-instant)] ease-[var(--motion-easing-standard)] group-active:scale-[var(--motion-press-scale)] group-active:bg-[var(--interactive-pressed)] [.group[data-disabled]_&]:scale-100 [.group[data-disabled]_&]:border-[var(--interactive-disabled-foreground)] [.group[data-disabled]_&]:bg-[var(--interactive-disabled)]" />
         </SliderPrimitive.Thumb>
       ))}
     </SliderPrimitive.Root>

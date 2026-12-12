@@ -2390,7 +2390,8 @@ browser, both themes and 375px. Nothing here is released.
   sets the block size), and `rounded.sm` reads 7px, the presentation token since before this wave (it
   said 6px); "Theme behavior" becomes "Appearance: theme and density"; the responsive contract gains the
   32/44/40 table and the row hooks; the operations profile, task rules 1, 5 and 11, Containment and bans
-  20 and 33 follow D-69 to D-71. AGENTS.md rule 3 says what D-73 built. README: the static batch 1
+  20 and 33 follow D-69 to D-71; the ban 33 change amends D-50's ban 33: a padding role is geometry.
+  AGENTS.md rule 3 says what D-73 built. README: the static batch 1
   classes, the pointer and density sizes, the two missing hooks, and "Tailwind compatibility" now says
   Tailwind 4 only and maps the roles with `@theme inline` (a plain `@theme` resolves them at `:root`, so
   a region with its own profile or density kept the page's values).
@@ -2398,6 +2399,131 @@ browser, both themes and 375px. Nothing here is released.
   Login, Dashboard and Analytics stay on the showcase imitation (`showcase-card`, `showcase-badge`,
   `showcase-button`) and keep their "imitation" mark in the rail. The rebuild from registry parts moves
   to wave 2 (lead's reading of the plan's cut order: it was to go before W1-25's patterns).
+- **Δ-92 · A field's focus is its border in the focus colour.** `PROPOSED` (Kaleb, 2026-12-12, browsing
+  wave 1: "this double seelct bug is weird", his screenshot the record page's Due date field). Amends
+  DESIGN.md "Interaction states", where a field drew its ring inside its border. What drew the lines,
+  measured on `?page=ops-record` in both themes, by a mouse click and by Tab: the showcase's fallback
+  ring (`input:focus-visible`, 2px at a 2px offset) sat outside any cascade layer, so under Tailwind 4 it
+  beat the field's own utilities, which sit in one: a ring 2px outside the field, a gap, then the
+  field's 1px `--input` border with its own 2px inset ring inside it. Inside a workbench cell the
+  fallback is off, so the field pages looked right. Even alone, the inset ring inside a grey border read
+  as two lines. Now, as GitHub Primer and Linear draw it, the border itself takes the focus colour:
+  Input, Textarea, NativeSelect and the Select trigger draw a `--focus-ring-width` outline in
+  `--interactive-focus` at minus its width, over the border, as `ud-input` and `ud-native-select`
+  already did, so React and static draw the same pixels, and no box-shadow ring is left. It stays
+  inside the field's box, so a table cell, toolbar or sheet that clips cannot cut it. While an invalid
+  field has focus the ring covers its danger border (FieldError still says what is wrong, ban 11). It is
+  an outline, so forced colours keep it, in the system's highlight colour. The showcase's fallback ring
+  moves into Tailwind's base layer, so a component's own ring wins over it, as in a product. Same in
+  both profiles and themes, by mouse and keyboard. The date field's blue segment highlight is the
+  browser's own and is left alone.
+- **Δ-93 · The pointer says what a press does.** `PROPOSED` (Kaleb, 2026-12-12: "most buttons dont use
+  the clicl effect the mouse stays the same weird"). Tailwind 4's preflight sets `cursor: default` on a
+  `<button>`, so the React parts lost the hand the static `ud-btn` kept. Every enabled interactive part
+  shows the pointer: Button and IconButton (and so the Table's sort header and any trigger drawn as a
+  Button), the Tabs trigger, ChoiceGroup's choices, Checkbox, Switch, TaskCheck, the Select trigger and
+  its items, NativeSelect, Slider (the track and the thumb), the Dialog and Sheet close, NavItem,
+  NavGroup's heading and Pressable. A disabled one shows not-allowed and a pending Button progress, as
+  the static twins do. A disabled part no longer sets `pointer-events: none`, which hid any cursor: the
+  browser sends a disabled button no click, and its look holds, because `:active` matches a disabled
+  button on a real press in Chromium, Firefox and WebKit (measured): the disabled colours come after the
+  hover and press steps, and the press scale and the pressed fills apply to an enabled control only.
+  That also stops disabled Checkbox, Switch, TaskCheck, Slider, Select trigger and NativeSelect, and a
+  disabled chosen ChoiceGroup choice, from pressing, which they did (the Slider's tie is
+  `wave-1-approval.md` open issue 10). Static: `ud-btn:disabled`,
+  `ud-pressable:disabled`, `ud-nav-item:disabled`, a disabled `ud-native-select` and the disabled end
+  of `ud-pagination` show not-allowed; a pending `ud-btn` shows progress and no variant hovers or
+  presses it (its script ignores the click, as it ignored the key); `ud-native-select`'s select shows
+  the hand. `ud-btn[aria-disabled="true"]` without `aria-busy` still lets the pointer through, since it
+  may sit on a link the browser would follow. Pressed with a real mouse (down, no up) on every part:
+  each enabled one changes in all four quadrants, each disabled one does not in operations light (the
+  rules that withhold a press read no colour, so one quadrant holds them) (`tests/e2e/press.spec.ts`).
+- **Δ-94 · NavItem's press steps the fill; a disabled current item dims.** `PROPOSED` (Kaleb's press
+  remark above). NavItem's hover outranked its press, as `ud-nav-item`'s did, so pressing an item that
+  was not current showed only the 0.995 scale, which reads as nothing: hover now leaves a pressed,
+  disabled or current item alone, and the press shows `--interactive-pressed`, React and static. A
+  disabled current item keeps its tab fill and dims its label in React too
+  (`disabled:aria-[current=page]:`), as `ud-nav-item` already did.
+- **Δ-95 · The production table's selected row shows its fill.** `PROPOSED` (a review of the built pages,
+  2026-12-12, after Kaleb browsed wave 1; the approval walk-through's stop 2). The page's opaque row fill
+  `[&_tr[data-job]]:bg-[var(--card)]`, there so its two sticky columns hide what scrolls under them, has
+  specificity 0,2,1 and beat TableRow's `data-[state=selected]:` fill at 0,2,0, so a ticked row stayed
+  #ffffff light and #191714 dark. The page rule now skips a selected row
+  (`[&_tr[data-job]:not([data-state=selected])]:`); the selected fill (#f3ead9 light, #382f25 dark) shows,
+  and the two sticky cells inherit it. The hover rule still wins on an unselected row. Showcase only.
+- **Δ-96 · A select reads the canvas ladder.** `PROPOSED` (same review). A select rests on `--background`,
+  the canvas tone; in the work panel and in a Dialog or a Sheet, operations light's hover is
+  `--panel-hover`, the same #f4f1ea, so "Filter by status" and "Group by" showed no hover (measured,
+  rest and hover both rgb(244, 241, 234)). NativeSelect's `<select>`, SelectTrigger and the static
+  `.ud-native-select > select` set `--interactive-hover: var(--canvas-hover)` and
+  `--interactive-pressed: var(--canvas-pressed)` on themselves, as wave 1 plan 2.3 asks of a control on a
+  canvas-tone fill (TabsList, Checkbox and Switch already do): #efe9dd on #f4f1ea. The production table's
+  group heading row does the same for its toggle on the muted fill. Presentation and dark draw the same
+  values as before, since there the ladders alias. The NativeSelect and Select matrices, taken on the
+  page surface, did not move.
+- **Δ-97 · A sticky header keeps the focused row in view.** `PROPOSED` (same review; WCAG 2.4.11, AA).
+  Going back up the production table with Shift+Tab at 1280x800 and 1280x720, "Select UD-2047", "UD-2043"
+  and "UD-2059" landed with their top at 130 under a sticky header that ends at 167: 0% visible. `Table
+  stickyHeader` adds `scroll-pt-[var(--table-head-height,var(--row-height,var(--touch-target-min)))]` to
+  its scroll region, and `.ud-table-scroll:has(> .ud-table-sticky)` sets the same `scroll-padding-top`,
+  so the browser scrolls a focused control into view below the header. Measured after: over 44 steps,
+  default and compact, no control lands under it.
+- **Δ-98 · Static mask icons paint in forced colours.** `PROPOSED` (same review). In forced colours the
+  browser paints every background Canvas, so each icon a static class draws as a CSS mask over a
+  background vanished (`.ud-native-select::after` and `.ud-search::before` computed rgb(255, 255, 255)),
+  while the React twins keep their SVG icons. One `@media (forced-colors: active)` block in
+  `css/components.css` sets `forced-color-adjust: none` and `background: CanvasText` on every mask (the
+  badge icon, the sort arrows, the native select's chevron, the search magnifier, a done step's check,
+  the pagination and disclosure chevrons), GrayText on a disabled select's chevron and a pagination end
+  with nowhere to go, and keeps a done step's number hidden (Canvas behind a transparent figure). Every
+  class it covers is new in wave 1. `tests/component-css.test.mjs` fails on any future mask the block
+  does not cover.
+- **Δ-99 · The task panel's ticked step shows its check.** `PROPOSED` (same review; the approval
+  walk-through's stop 5). The page rule `.tt-subitems li[data-checked="true"] span` also reached TaskCheck's
+  box, a span inside the li, so the check on "Check the thickness on the spec sheet" was #685f52 on
+  #0f7a6c, about 1.2:1. Older than wave 1. The two rules now reach the step's own text only
+  (`li > span`: Shown and Content both render one); the check is white on #0f7a6c in light and ink on
+  #4fc7b2 in dark. Showcase only.
+- **Δ-100 · The Appearance example shows the density only where it applies.** `PROPOSED` (same review).
+  On `examples.html?screen=appearance&design=presentation` the Densité choice changed nothing:
+  presentation reads no density (D-70), and D-11 says no dead controls. `AppearanceSettings` takes
+  `density` (default `true`) and renders the Densité group only when it is true; the showcase passes it in
+  operations only, and the header comment says a presentation product passes `density={false}`. Its title
+  and description move from 4px to `--space-2` (D-50). `tests/e2e/showcase.spec.ts` sets the theme only
+  in presentation.
+- **Δ-101 · Selecting rows moves nothing.** `PROPOSED` (same review). The production table's view bar is
+  `min-h-[calc(var(--touch-target-min)+var(--space-2))]`, border-box, so with its 1px line it was 40 at
+  rest and 41 once the 32px bulk actions came in, and the table moved 1px (measured, the header's y 258.53
+  to 259.53). The minimum now adds the line, `+var(--border-width,1px)`, and the line reads the same hook:
+  41 in both states, 53 at 375. The eight ops-table page baselines move 1px down below the bar and were
+  regenerated after their diffs were read. Showcase only.
+- **Δ-102 · The table workbench's static tags carry their tone.** `PROPOSED` (same review). The static row
+  drew `<span class="ud-badge">` while the React row passes `tone` to StatusBadge; it now writes
+  `ud-badge ud-badge-<tone>`. No baseline holds the Table matrix. Showcase only.
+- **Δ-103 · The Appearance page paints a stored theme before React mounts.** `PROPOSED` (same review).
+  `showcase/examples.html` hard-coded `data-theme="light"` and read no `&theme=`, so a stored dark theme
+  painted light until React mounted (it waits for the fonts). With `screen=appearance`, its head script now
+  runs the string `appearanceScript("ud-appearance")` returns, as a product puts it in `<head>`
+  (`tests/components/wave1-finish.test.tsx` holds the two equal). That page's theme is switched with its
+  own Clair, Sombre and Système choices; the approval list says so.
+- **Δ-104 · The v4.0.0 consumer notes match the consumers.** `PROPOSED` (same review, checked in the
+  sibling repositories). CHANGELOG "Unreleased: v4.0.0" now says: `--sidebar-accent` in operations is the
+  current item's fill, not a hover tint (GlobalVision's shadcn Sidebar reads it for hover and active, so
+  until the rail in wave 4 its menu hover points at `--interactive-hover`); GlobalVision re-adds
+  `choice-group` (the Appearance example imports it), maps its Button sizes (sm to compact, lg to default,
+  icon-sm and icon-lg to icon) before re-adding, gets the plain `buttonVariants` through `table`, sets codes
+  in `--font-data` to keep them mono, and sees unsized text in AppShell move from 16px to 14/20; density
+  is set on `<html>` only (D-70; the region form is for documentation surfaces, Δ-64); Boutique's 49
+  wrapping buttons add `py-2`; UDesign Pages' `.ud-btn` sets its own size, and its three local badge
+  classes that set only `border-color` add a border, with a new `public/design-system/v4.0.0/` copy and
+  its two pins moved.
+- **Δ-105 · The records agree.** `PROPOSED` (same review). DESIGN.md task rule 5 said counts and codes
+  share one face; it now says counts take the body face and codes stay mono (`--font-data`), as D-69 and
+  D-65 departure 5 say. DESIGN.md's D-19 figures paragraph gains the D-69 note. D-69 "Keeps" no longer
+  lists ban 12 (D-72 amends it: a badge is a 4px tag) and says ban 33 is amended by Δ-90 (a padding role
+  is geometry); D-69's task bullet says the literal 6px corner (Δ-67) instead of "the profile's corners".
+  The approval list runs to this entry, has a line for Δ-92 to Δ-105, and marks open issue 10 fixed by
+  Δ-93.
 
 ### D-69 · The operations archetype is A. Quiet Canvas · `PROPOSED`
 
@@ -2423,7 +2549,7 @@ component code in wave 1's later slices, never a global sheet of slot selectors.
 - Sizes: 32px controls on a mouse from md, toolbars and the compact size included; 44 on touch and below
   768px; 40 on the floor. 44px rows, 36px header rows, a 44px toolbar, 16px padding, control padding 12
   (10 compact), a 2px focus ring at a 1px offset, content up to 64rem.
-- The task scenario reads the profile's corners and keeps a literal 44px row (D-65 keeps the density
+- The task scenario keeps a literal 6px corner (Δ-67) and a literal 44px row (D-65 keeps the density
   setting out of it).
 
 **The shell and its navigation (slice 2, W1-10, W1-11; wave 1 plan 3.9):**
@@ -2471,8 +2597,9 @@ component code in wave 1's later slices, never a global sheet of slot selectors.
 **Amends:** D-20 (an inset work panel, a sidebar without an edge); D-33 and ban 20 (32 on a mouse from
 md; 44 on touch and below 768; 40 on the floor); D-22 ("control height stays 44px" goes); D-41 and Δ-25
 (the close button's room at 32px, slice 4); D-65 departures 1, 5 and 11 into the base; the DESIGN.md
-"card" entry. **Keeps:** D-02, D-07, D-08, D-09, D-21, D-23 with bans 7 and 10, D-35, D-36, D-42, D-50,
-bans 12 and 24, Δ-22, Δ-23 and every motion role.
+"card" entry. **Keeps:** D-02, D-07, D-08, D-09, D-21, D-23 with bans 7 and 10, D-35, D-36, D-42, D-50
+(but its ban 33, amended by Δ-90), ban 24, Δ-22, Δ-23 and every motion role. Ban 12 is amended by D-72
+(Δ-105).
 
 **D-11 · `PROPOSED` superseded, pending Kaleb's own words.** D-11 is his dictated conviction: "UDesign
 values simplicity over minimalism", and "Density is not a fault in operations". A's calmer screen departs
@@ -2590,6 +2717,8 @@ presentation); the components follow in slice 4.
 - The icon colours read 3:1 on every surface a badge sits on, the words 4.5:1, all four quadrants
   (`tests/contrast.test.mjs`).
 
+**Amends:** ban 12 (a badge is a 4px tag, not a genuine pill) (Δ-105).
+
 ### D-73 · A pending button keeps focus · `PROPOSED` · amends AGENTS.md rule 3's wording
 
 **No owner words:** roadmap spec 2. A pending Button hides its label, shows a Spinner after
@@ -2641,4 +2770,4 @@ The icons are lucide's own paths as CSS masks, held equal to lucide-react by
 (Δ-89). Planner's reading: these are classes a generated page uses before React twins exist, so they
 follow the shipped roles and add none.
 
-The next derived ID is Δ-92.
+The next derived ID is Δ-106.

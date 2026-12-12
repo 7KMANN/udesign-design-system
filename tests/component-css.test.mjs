@@ -100,6 +100,35 @@ test("anything clickable has a pressed state (ban 16)", () => {
   assert.deepEqual(clickable.filter((c) => !hasState(c, ":active")), [])
 })
 
+// Δ-93: the pointer says what a press does, as on the React parts
+// (tests/components/cursor-and-press.test.tsx): the hand on whatever presses, not-allowed on a
+// disabled control, progress on a pending ud-btn. A disabled control keeps the pointer's events, so
+// its not-allowed shows; it is written after the hover and press rules, so it shows neither.
+test("whatever presses shows the hand, a disabled control not-allowed, a pending ud-btn progress (Δ-93)", () => {
+  const parts = (r) => r.selector.split(",").map((s) => s.trim())
+  const withCursor = (value) => rules.filter((r) => new RegExp(`cursor:\\s*${value}`).test(r.body)).flatMap(parts)
+  const hand = withCursor("pointer")
+  // The element an :active rule presses (an :active inside :not() is not a press). A ud-btn variant
+  // sits beside ud-btn; ud-native-select presses its wrapper, so the chevron moves, and its select
+  // takes the pointer.
+  const pressed = [...new Set(rules.flatMap(parts).filter((s) => /:active(?!\))/.test(s) && !s.includes("aria-busy")).map((s) => s.slice(0, s.search(/:active(?!\))/))))]
+  assert.ok(pressed.length >= 10, "expected the button, pressable, table, nav, pagination, disclosure and gallery presses")
+  // A variant or a state ([aria-current]) of a class takes the class's own cursor.
+  const base = (s) => s.replace(/^\.ud-btn-[a-z]+/, ".ud-btn").replace(/(\.ud-[a-z-]+)\[[^\]]*\]/g, "$1")
+  const shows = (s) => hand.includes(s) || hand.includes(base(s)) || hand.includes(`${s} > select`)
+  assert.deepEqual(pressed.filter((s) => !shows(s)), [], "a pressed element with no cursor: pointer")
+  const notAllowed = withCursor("not-allowed")
+  const disabled = [...new Set(rules.flatMap(parts).filter((s) => /:disabled$/.test(s)))]
+  assert.ok(disabled.length >= 5)
+  assert.deepEqual(disabled.filter((s) => !notAllowed.includes(s) && !notAllowed.includes(base(s))), [], "a disabled control with no cursor: not-allowed")
+  const hidden = rules.filter((r) => /pointer-events:\s*none/.test(r.body) && parts(r).some((s) => /:disabled$/.test(s)))
+  assert.deepEqual(hidden.map((r) => r.selector), [], "pointer-events: none hides a disabled control's cursor")
+  assert.ok(notAllowed.includes('.ud-pagination > a[aria-disabled="true"]'), "the disabled end of ud-pagination")
+  assert.ok(withCursor("progress").some((s) => s.startsWith('.ud-btn[aria-busy="true"]')), "a pending ud-btn shows progress")
+  const busy = rules.find((r) => r.selector === '.ud-btn[aria-busy="true"]')
+  assert.doesNotMatch(busy?.body ?? "", /pointer-events/, "a pending ud-btn keeps the pointer's events, so its progress shows")
+})
+
 test("press implies a focus-visible ring (AGENTS.md rule 2)", () => {
   const pressed = [...new Set(rules.filter((r) => r.selector.includes(":active")).flatMap((r) => r.selector.split(",").map((s) => classesIn(s)[0])))]
   assert.ok(pressed.length >= 2)
@@ -291,14 +320,18 @@ test("ud-btn-icon is a square at the control height, as Button size=\"icon\" is"
   assert.ok(css.indexOf(".ud-btn-icon {") > css.indexOf(".ud-btn {"), "declared after .ud-btn, so its padding wins")
 })
 
+// A ud-btn variant's hover and press skip a pending button, which keeps its rest look (D-73), and
+// :where() keeps the specificity a bare :hover or :active had.
+const notBusy = ':where(:not([aria-busy="true"]))'
+
 // W0-27: the accent's three steps. Pressed reads its own role and never fades the fill, which
 // took ink on it to 3.7:1.
 test("ud-btn-primary presses to --primary-pressed, with no opacity", () => {
-  const active = rules.find((r) => r.selector === ".ud-btn-primary:active")
+  const active = rules.find((r) => r.selector === `.ud-btn-primary:active${notBusy}`)
   assert.ok(active, ".ud-btn-primary:active rule missing")
   assert.match(active.body, /background:\s*var\(--primary-pressed\)/)
   assert.doesNotMatch(active.body, /opacity/)
-  assert.match(rules.find((r) => r.selector === ".ud-btn-primary:hover")?.body ?? "", /background:\s*var\(--primary-hover\)/)
+  assert.match(rules.find((r) => r.selector === `.ud-btn-primary:hover${notBusy}`)?.body ?? "", /background:\s*var\(--primary-hover\)/)
 })
 
 // W0-23: ghost and link have no surface at rest, so disabled draws none; they keep the disabled
@@ -426,16 +459,23 @@ test("ud-table-sort's arrows are lucide's own paths, as Table's icons", async ()
 // the width, shows a ring after --motion-delay-indicator and never greys the button out.
 test("ud-btn's secondary, destructive and link steps and its pending state follow Button", () => {
   const body = (selector) => rules.find((r) => r.selector === selector)?.body ?? assert.fail(`${selector} rule missing`)
-  assert.match(body(".ud-btn-secondary:hover"), /background:\s*var\(--secondary-hover\)/)
-  assert.match(body(".ud-btn-secondary:active"), /background:\s*var\(--secondary-pressed\)/)
+  assert.match(body(`.ud-btn-secondary:hover${notBusy}`), /background:\s*var\(--secondary-hover\)/)
+  assert.match(body(`.ud-btn-secondary:active${notBusy}`), /background:\s*var\(--secondary-pressed\)/)
   assert.match(body(".ud-btn-destructive"), /background:\s*var\(--destructive\);\s*color:\s*var\(--destructive-foreground\)/)
-  assert.match(body(".ud-btn-destructive:hover"), /background:\s*var\(--destructive-hover\)/)
-  assert.doesNotMatch(body(".ud-btn-destructive:hover"), /opacity/, "destructive hovers to its role, never by fading")
-  assert.match(body(".ud-btn-destructive:active"), /background:\s*var\(--destructive-pressed\)/)
-  assert.match(body(".ud-btn-link:hover"), /text-decoration-line:\s*underline/)
+  assert.match(body(`.ud-btn-destructive:hover${notBusy}`), /background:\s*var\(--destructive-hover\)/)
+  assert.doesNotMatch(body(`.ud-btn-destructive:hover${notBusy}`), /opacity/, "destructive hovers to its role, never by fading")
+  assert.match(body(`.ud-btn-destructive:active${notBusy}`), /background:\s*var\(--destructive-pressed\)/)
+  assert.match(body(`.ud-btn-link:hover${notBusy}`), /text-decoration-line:\s*underline/)
   assert.ok(hasState("ud-btn-link", ":active"), "the link presses")
-  for (const selector of [".ud-btn-secondary:hover", ".ud-btn-destructive:hover", ".ud-btn-link:hover"]) {
-    assert.match(css, new RegExp(`@media \\(hover: hover\\) \\{\\s*${selector.replace(/[.]/g, "\\.")} \\{`), `${selector} sits in @media (hover: hover)`)
+  for (const selector of [".ud-btn-secondary:hover", ".ud-btn-destructive:hover", ".ud-btn-link:hover"].map((s) => s + notBusy)) {
+    assert.match(css, new RegExp(`@media \\(hover: hover\\) \\{\\s*${selector.replace(/[.()[\]]/g, "\\$&")} \\{`), `${selector} sits in @media (hover: hover)`)
+  }
+  // Pending: no hover and no press on any variant, and the pointer shows progress (D-73).
+  for (const variant of ["primary", "secondary", "outline", "ghost", "destructive", "link"]) {
+    for (const state of [":hover", ":active"]) {
+      const bare = rules.filter((r) => r.selector.split(",").some((s) => s.trim() === `.ud-btn-${variant}${state}`))
+      assert.deepEqual(bare.map((r) => r.selector), [], `.ud-btn-${variant}${state} must skip a pending button`)
+    }
   }
   assert.match(body('.ud-btn[aria-busy="true"]'), /-webkit-text-fill-color:\s*transparent/)
   assert.match(body('.ud-btn[aria-busy="true"] > *'), /opacity:\s*0/)
@@ -617,4 +657,55 @@ test("each static batch 1 pattern has a workbench page under its future React na
     for (const cls of STATIC_PATTERNS[name]) assert.ok(source.includes(cls), `specs/${name}.tsx shows ${cls}`)
     assert.ok(!registryItems.includes(name), `${name} is in the registry now: move it to MIRROR`)
   }
+})
+
+// Δ-96: a select's rest fill is --background, the canvas tone, so in the work panel (whose hover is
+// that same tone in operations light) its hover showed nothing. Both twins read the canvas ladder.
+test("ud-native-select's select reads the canvas ladder, as NativeSelect and SelectTrigger do (Δ-96)", () => {
+  const select = rules.find((r) => r.selector === ".ud-native-select > select")?.body ?? assert.fail(".ud-native-select > select rule missing")
+  assert.match(select, /--interactive-hover:\s*var\(--canvas-hover\)/)
+  assert.match(select, /--interactive-pressed:\s*var\(--canvas-pressed\)/)
+  for (const item of ["native-select", "select"]) {
+    const react = fs.readFileSync(path.join(root, `registry/new-york/ui/${item}.tsx`), "utf8")
+    assert.ok(react.includes("[--interactive-hover:var(--canvas-hover)] [--interactive-pressed:var(--canvas-pressed)]"), `${item}.tsx reads the canvas ladder`)
+  }
+})
+
+// Δ-97 (WCAG 2.4.11): a sticky header keeps its height clear at the top of the scroll region, so a
+// control reached going back up lands below it.
+test("a sticky ud-table's region keeps the header's height clear, as Table stickyHeader does (Δ-97)", () => {
+  const scroll = rules.find((r) => r.selector === ".ud-table-scroll:has(> .ud-table-sticky)")?.body ?? assert.fail("sticky scroll padding rule missing")
+  assert.match(scroll, /scroll-padding-top:\s*var\(--table-head-height, var\(--row-height, var\(--touch-target-min\)\)\)/)
+  const react = fs.readFileSync(path.join(root, "registry/new-york/ui/table.tsx"), "utf8")
+  assert.ok(react.includes('stickyHeader && "scroll-pt-[var(--table-head-height,var(--row-height,var(--touch-target-min)))]"'), "Table stickyHeader sets the same scroll padding")
+})
+
+// Δ-98: forced colours paint every background Canvas, so an icon drawn as a mask over a background
+// vanishes. Every rule that draws a mask has its element in the forced-colours block, painted in
+// CanvasText with forced-color-adjust: none; a disabled end or select in GrayText.
+test("every static mask icon paints in the system's text colour under forced colours (Δ-98)", () => {
+  const start = css.indexOf("@media (forced-colors: active) {")
+  assert.ok(start >= 0, "no forced-colors block")
+  let depth = 0
+  let end = start
+  for (let i = css.indexOf("{", start); i < css.length; i++) {
+    if (css[i] === "{") depth++
+    else if (css[i] === "}" && --depth === 0) {
+      end = i
+      break
+    }
+  }
+  const block = css.slice(css.indexOf("{", start) + 1, end).replace(/\/\*[\s\S]*?\*\//g, "")
+  const inner = [...block.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map((m) => ({ selectors: m[1].split(",").map((s) => s.trim()), body: m[2] }))
+  const painted = inner.filter((r) => /forced-color-adjust:\s*none/.test(r.body) && /background:\s*CanvasText/.test(r.body)).flatMap((r) => r.selectors)
+  const masked = rules.filter((r) => /(?:^|[;\s])(?:-webkit-)?mask(?:-image)?\s*:/.test(r.body)).flatMap((r) => r.selector.split(",").map((s) => s.trim()))
+  assert.ok(masked.length >= 8, "the masks are found")
+  assert.deepEqual(masked.filter((selector) => !painted.some((p) => selector.endsWith(p))), [], "a mask with no forced-colours paint")
+  const gray = inner.filter((r) => /background:\s*GrayText/.test(r.body)).flatMap((r) => r.selectors)
+  for (const selector of [".ud-native-select:has(> select:disabled)::after", '.ud-pagination-prev[aria-disabled="true"]::before', '.ud-pagination-next[aria-disabled="true"]::after']) {
+    assert.ok(gray.includes(selector), `${selector} paints GrayText`)
+  }
+  const doneStep = inner.find((r) => r.selectors.includes('.ud-steps > li:has(~ li[aria-current="step"])::before'))?.body ?? assert.fail("the done step's number is not hidden")
+  assert.match(doneStep, /forced-color-adjust:\s*none/)
+  assert.match(doneStep, /color:\s*transparent/)
 })

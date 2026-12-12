@@ -51,16 +51,22 @@ test("a focus ring follows --focus-ring-offset and --focus-ring-width, React and
     expect(await style(control, "outline-width")).toBe("3px")
   }
 
-  // A field's ring is drawn inside it: it takes the width and ignores the offset.
+  // A field's focus is its border in the focus colour (Δ-92): an outline drawn at minus its width,
+  // over the border, React and static alike. It takes the width and ignores the offset, and no ring
+  // is drawn beside it.
   const field = await openWorkbench(page, "component=input")
   const input = cellOf(field, "react", { field: "filled" }, "focus-visible").locator("input")
   const staticInput = cellOf(field, "static", { field: "filled" }, "focus-visible").locator(".ud-input")
-  expect(await style(input, "box-shadow")).toMatch(/0px 0px 0px 2px inset/)
-  expect(await style(staticInput, "outline-offset")).toBe("-2px")
+  for (const control of [input, staticInput]) {
+    expect(await style(control, "outline-width")).toBe("2px")
+    expect(await style(control, "outline-offset")).toBe("-2px")
+    expect(await style(control, "box-shadow")).toBe("none")
+  }
   await page.addStyleTag({ content: ":root:root { --focus-ring-offset: 5px; --focus-ring-width: 3px; }" })
-  await expect.poll(() => style(input, "box-shadow")).toMatch(/0px 0px 0px 3px inset/)
-  expect(await style(staticInput, "outline-width")).toBe("3px")
-  expect(await style(staticInput, "outline-offset")).toBe("-3px")
+  for (const control of [input, staticInput]) {
+    await expect.poll(() => style(control, "outline-width")).toBe("3px")
+    expect(await style(control, "outline-offset")).toBe("-3px")
+  }
 })
 
 // W0-03: --border-width draws the surface hairlines, never a control's boundary. Wave 1 (D-70, plan
@@ -169,11 +175,12 @@ test("a text field shows its focus ring while the pointer is still down: Input, 
     await page.mouse.down()
     const ring = await field.evaluate((el) => {
       const s = getComputedStyle(el)
-      return { focusVisible: el.matches(":focus-visible"), boxShadow: s.boxShadow, outline: `${s.outlineStyle} ${s.outlineWidth}` }
+      return { focusVisible: el.matches(":focus-visible"), boxShadow: s.boxShadow, outline: `${s.outlineStyle} ${s.outlineWidth} ${s.outlineOffset}` }
     })
     await page.mouse.up()
     expect(ring.focusVisible, `${browserName}: ${kind} ${selector} matches :focus-visible on pointer down`).toBe(true)
-    if (kind === "react") expect(ring.boxShadow, `${selector}: the inset ring`).toMatch(/0px 0px 0px 2px inset/)
-    else expect(ring.outline, "ud-input: the inset ring").toBe("solid 2px")
+    // One line, the border in the focus colour (Δ-92), React and static alike.
+    expect(ring.outline, `${kind} ${selector}: the focus line over the border`).toBe("solid 2px -2px")
+    expect(ring.boxShadow, `${kind} ${selector}: no second ring`).toBe("none")
   }
 })

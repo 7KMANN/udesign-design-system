@@ -914,8 +914,9 @@ describe("NativeSelect", () => {
     expect(shared.length).toBeGreaterThanOrEqual(15)
     const native = screen.getByRole("combobox", { name: "Native" })
     expect([...native.classList]).toEqual(expect.arrayContaining(shared))
-    // The press scale sits on the wrapper, so the chevron moves with the field.
-    expect(native.parentElement).toHaveClass("has-[select:active]:scale-[var(--motion-press-scale)]")
+    // The press scale sits on the wrapper, so the chevron moves with the field; an enabled field's
+    // press only (Δ-93).
+    expect(native.parentElement).toHaveClass("has-[select:enabled:active]:scale-[var(--motion-press-scale)]")
   })
 
   it("marks an invalid field with the same boundary as every other field", () => {

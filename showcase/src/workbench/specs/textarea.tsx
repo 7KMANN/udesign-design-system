@@ -31,7 +31,7 @@ export default {
     'Rule 2: a pressed state',
     'Ban 11: never colour alone',
     'D-44: an invalid field draws its border in --tone-danger-foreground, 3:1',
-    'DESIGN.md: a field draws its focus ring inside its border',
+    'DESIGN.md: a field shows focus as one line, its border in the focus colour (Δ-92, proposed)',
     'D-69: one line is as tall as an Input',
   ],
   axes: [{ name: 'field', label: 'Field', values: FIELD }],

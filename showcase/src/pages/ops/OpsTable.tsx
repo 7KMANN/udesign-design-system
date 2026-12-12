@@ -73,12 +73,13 @@ const shellFit = 'min-h-full md:h-full [font-family:var(--font-body)]';
 // Where the table is wider than its pane (md to xl), the checkbox and the code stay
 // put while the rest scrolls under them: rows are opaque and those two cells take the
 // row's own background, so hover and selection still read across them. That sticky
-// first column is the page's own; the registry's comes in wave 3.
+// first column is the page's own; the registry's comes in wave 3. The page's opaque fill skips a
+// selected row, so TableRow's selected fill shows (Δ-95).
 const tableClass = [
   'border-separate border-spacing-0',
   '[--check-size:var(--touch-target-min)] md:[@media(pointer:fine)]:[--check-size:min(var(--touch-target-min),var(--row-height,var(--touch-target-min)))]',
   '[--check-col:calc(max(0px,var(--cell-padding-x,1rem)_-_(var(--check-size)_-_1.25rem)_/_2)_+_var(--check-size))]',
-  '[&_tr[data-job]]:bg-[var(--card)] [&_tr[data-job]>td:nth-child(-n+2)]:sticky [&_tr[data-job]>td:nth-child(-n+2)]:z-[1] [&_tr[data-job]>td:nth-child(-n+2)]:[background-color:inherit]',
+  '[&_tr[data-job]:not([data-state=selected])]:bg-[var(--card)] [&_tr[data-job]>td:nth-child(-n+2)]:sticky [&_tr[data-job]>td:nth-child(-n+2)]:z-[1] [&_tr[data-job]>td:nth-child(-n+2)]:[background-color:inherit]',
   '[&_tr[data-job]>td:first-child]:left-0 [&_tr[data-job]>td:nth-child(2)]:left-[var(--check-col)]',
   '[&_thead_th:nth-child(-n+2)]:z-[2] [&_thead_th:first-child]:left-0 [&_thead_th:nth-child(2)]:left-[var(--check-col)]',
   // Once the rest has scrolled under them, a line marks the edge of the columns that stay.
@@ -347,8 +348,9 @@ export function OpsTable() {
         return (
           <TableBody key={group.key} id={bodyId}>
             {grouped ? (
-              // A group heading is a body row at the row's height, never hovered (W1-18).
-              <TableRow data-row="group">
+              // A group heading is a body row at the row's height, never hovered (W1-18). Its toggle
+              // sits on the muted fill, so it reads the canvas ladder, as a tab in TabsList does (Δ-96).
+              <TableRow data-row="group" className="[--interactive-hover:var(--canvas-hover)] [--interactive-pressed:var(--canvas-pressed)]">
                 <TableHead scope="rowgroup" colSpan={groupBy === 'method' ? 6 : 7} className="bg-[var(--muted)] py-0">
                   {/* The label stays in view when the table scrolls sideways. */}
                   <span className="sticky left-[var(--cell-padding-x,1rem)] inline-flex">
@@ -522,11 +524,12 @@ export function OpsTable() {
 
         <AppShellPanes>
           <AppShellPane aria-label="Jobs" className="md:flex md:flex-col md:bg-[var(--card)] md:overflow-hidden">
-            {/* The view bar keeps one height in both states, so selecting rows never moves the table. */}
+            {/* The view bar keeps one height in both states, so selecting rows never moves the table:
+                its min-height is border-box, so it counts the buttons, the padding and its line (Δ-101). */}
             <div
               ref={barRef}
               tabIndex={-1}
-              className="flex min-h-[calc(var(--touch-target-min)+var(--space-2))] shrink-0 items-center gap-2 border-b border-[var(--border)] bg-[var(--card)] px-[var(--cell-padding-x,1rem)] py-1 focus-visible:[outline:2px_solid_transparent] max-md:sticky max-md:top-0 max-md:z-[2]"
+              className="flex min-h-[calc(var(--touch-target-min)+var(--space-2)+var(--border-width,1px))] shrink-0 items-center gap-2 border-b-[length:var(--border-width,1px)] border-[var(--border)] bg-[var(--card)] px-[var(--cell-padding-x,1rem)] py-1 focus-visible:[outline:2px_solid_transparent] max-md:sticky max-md:top-0 max-md:z-[2]"
             >
               {count ? (
                 <>

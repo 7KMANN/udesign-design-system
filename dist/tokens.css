@@ -855,8 +855,8 @@
  * Geometry reads the token hooks (--sidebar-width, --row-height, --table-head-height,
  * --cell-padding-*, --control-padding-x, --field-padding-*, --shell-*, --text-xs-leading),
  * each with its default as the fallback, as the React registry does. Every focus ring reads
- * --focus-ring-width, and an outside ring --focus-ring-offset; an inset ring (fields, the
- * table's scroll region) stays inside by its own width. --border-width is read by surface
+ * --focus-ring-width, and an outside ring --focus-ring-offset; a ring drawn inward (a field's,
+ * over its border, Δ-92; the table's scroll region) stays inside by its own width. --border-width is read by surface
  * hairlines only (ud-card, the ud-table rows): a control's boundary keeps a literal 1px, so
  * no token can remove it.
  * Every :hover rule sits inside @media (hover: hover), where Tailwind 4 puts React's hover:
@@ -872,7 +872,10 @@
    Pending (D-73), set by the page's script while its action runs: <button class="ud-btn
    ud-btn-primary" aria-busy="true" aria-disabled="true">Enregistrer</button>. The label turns
    transparent and keeps the width, a spinner shows after --motion-delay-indicator, and the button
-   keeps focus; the script ignores its clicks while aria-busy is "true". */
+   keeps focus; the script ignores its clicks while aria-busy is "true".
+   The pointer says what a press does, as Button's: the hand, not-allowed when disabled, progress
+   while pending. A disabled or pending button keeps the pointer's events so it can say so, and
+   neither hovers nor presses. */
 .ud-btn {
   position: relative;
   box-sizing: border-box;
@@ -901,45 +904,51 @@
 .ud-btn:active { transform: scale(var(--motion-press-scale)); }
 .ud-btn-primary { background: var(--primary); color: var(--primary-foreground); }
 @media (hover: hover) {
-  .ud-btn-primary:hover { background: var(--primary-hover); }
+  .ud-btn-primary:hover:where(:not([aria-busy="true"])) { background: var(--primary-hover); }
 }
-.ud-btn-primary:active { background: var(--primary-pressed); }
+.ud-btn-primary:active:where(:not([aria-busy="true"])) { background: var(--primary-pressed); }
 .ud-btn-secondary { background: var(--secondary); color: var(--secondary-foreground); }
 @media (hover: hover) {
-  .ud-btn-secondary:hover { background: var(--secondary-hover); }
+  .ud-btn-secondary:hover:where(:not([aria-busy="true"])) { background: var(--secondary-hover); }
 }
-.ud-btn-secondary:active { background: var(--secondary-pressed); }
+.ud-btn-secondary:active:where(:not([aria-busy="true"])) { background: var(--secondary-pressed); }
 .ud-btn-outline { border-color: var(--border); background: var(--background); }
 @media (hover: hover) {
-  .ud-btn-outline:hover, .ud-btn-ghost:hover { background: var(--interactive-hover); }
+  .ud-btn-outline:hover:where(:not([aria-busy="true"])), .ud-btn-ghost:hover:where(:not([aria-busy="true"])) { background: var(--interactive-hover); }
 }
-.ud-btn-outline:active, .ud-btn-ghost:active { background: var(--interactive-pressed); }
+.ud-btn-outline:active:where(:not([aria-busy="true"])), .ud-btn-ghost:active:where(:not([aria-busy="true"])) { background: var(--interactive-pressed); }
 .ud-btn-destructive { background: var(--destructive); color: var(--destructive-foreground); }
 @media (hover: hover) {
-  .ud-btn-destructive:hover { background: var(--destructive-hover); }
+  .ud-btn-destructive:hover:where(:not([aria-busy="true"])) { background: var(--destructive-hover); }
 }
-.ud-btn-destructive:active { background: var(--destructive-pressed); }
+.ud-btn-destructive:active:where(:not([aria-busy="true"])) { background: var(--destructive-pressed); }
 .ud-btn-link { text-underline-offset: 4px; }
 @media (hover: hover) {
-  .ud-btn-link:hover { text-decoration-line: underline; }
+  .ud-btn-link:hover:where(:not([aria-busy="true"])) { text-decoration-line: underline; }
 }
-.ud-btn-link:active { opacity: 0.8; }
-/* A pending button keeps its own colours (D-73): greying it out reads as "broken". */
+.ud-btn-link:active:where(:not([aria-busy="true"])) { opacity: 0.8; }
+/* A pending button keeps its own colours (D-73): greying it out reads as "broken". Written after the
+   hover and press rules, so a disabled button shows neither. aria-disabled without aria-busy may sit
+   on a link, which the browser would still follow: it lets the pointer through instead. */
 .ud-btn:disabled, .ud-btn[aria-disabled="true"]:where(:not([aria-busy="true"])) {
-  pointer-events: none;
   border-color: transparent;
   background: var(--interactive-disabled);
   color: var(--interactive-disabled-foreground);
+  transform: none;
 }
+.ud-btn:disabled { cursor: not-allowed; }
+.ud-btn[aria-disabled="true"]:where(:not([aria-busy="true"], :disabled)) { pointer-events: none; }
 /* Ghost and link have no surface, so disabled draws none: the disabled text colour only. */
 .ud-btn-ghost:disabled, .ud-btn-ghost[aria-disabled="true"], .ud-btn-link:disabled, .ud-btn-link[aria-disabled="true"] { background: transparent; }
+.ud-btn-link:disabled { text-decoration-line: none; opacity: 1; }
 /* An action shown by its icon alone: <button class="ud-btn ud-btn-ghost ud-btn-icon" aria-label="Enregistrer">,
    a square at --control-height, never under the touch floor, the twin of Button size="icon". */
 .ud-btn-icon { inline-size: var(--control-height); min-inline-size: var(--touch-target-min); padding-inline: 0; }
 /* Pending: the label goes transparent and keeps its width, its icons fade out, and the ring (the
-   ud-spinner's) takes the label's colour after --motion-delay-indicator. No hover and no press:
-   the pointer passes through, and the page's script ignores a key that activates it. */
-.ud-btn[aria-busy="true"] { pointer-events: none; -webkit-text-fill-color: transparent; }
+   ud-spinner's) takes the label's colour after --motion-delay-indicator. No hover and no press: the
+   pointer shows progress, and the page's script ignores a click or a key that activates it. */
+.ud-btn[aria-busy="true"] { -webkit-text-fill-color: transparent; }
+.ud-btn[aria-busy="true"]:where(:not(:disabled)) { cursor: progress; }
 .ud-btn[aria-busy="true"]:active { --motion-press-scale: 1; }
 .ud-btn[aria-busy="true"] > * { opacity: 0; }
 .ud-btn[aria-busy="true"]::after {
@@ -1020,7 +1029,8 @@ span.ud-skeleton { display: inline-block; vertical-align: middle; }
 }
 .ud-pressable:focus-visible { outline: var(--focus-ring-width, 2px) solid var(--interactive-focus); outline-offset: var(--focus-ring-offset, 2px); }
 .ud-pressable:active { transform: scale(var(--motion-press-scale-subtle)); background: var(--interactive-pressed); }
-.ud-pressable:disabled { pointer-events: none; background: var(--interactive-disabled); color: var(--interactive-disabled-foreground); }
+/* Disabled: not-allowed, and after the hover and press rules, so it neither hovers nor presses. */
+.ud-pressable:disabled { cursor: not-allowed; transform: none; background: var(--interactive-disabled); color: var(--interactive-disabled-foreground); }
 
 /* Card. One tone step off what it sits on (D-71): its edge is --card-border, transparent in
    operations, where no card has a border, and the neutral line in presentation. It floats on
@@ -1260,6 +1270,9 @@ span.ud-skeleton { display: inline-block; vertical-align: middle; }
 .ud-table caption { margin-top: var(--space-4); font-size: var(--text-sm, 0.875rem); color: var(--muted-foreground); }
 .ud-table .ud-table-numeric { text-align: right; font-family: var(--font-numeric); font-variant-numeric: var(--font-numeric-variant); }
 .ud-table-sticky thead th { position: sticky; top: 0; z-index: 1; background: var(--card-fill, var(--card)); }
+/* The header's height stays clear at the top of the region, so a control the keyboard reaches going
+   back up scrolls into view below the sticky header, never under it (WCAG 2.4.11, Δ-97). */
+.ud-table-scroll:has(> .ud-table-sticky) { scroll-padding-top: var(--table-head-height, var(--row-height, var(--touch-target-min))); }
 .ud-table .ud-table-group > th {
   height: var(--row-height, var(--touch-target-min));
   font-size: var(--text-xs, 0.75rem);
@@ -1375,8 +1388,13 @@ textarea.ud-input:not([rows]) { min-height: 6rem; }
   font-size: 1rem;
   line-height: 1.5rem;
   appearance: none;
+  cursor: pointer;
   transition: var(--motion-duration-instant) var(--motion-easing-standard);
   transition-property: background-color, color;
+  /* Its rest fill is the canvas tone, so it reads the canvas ladder wherever it sits: in the work
+     panel the panel's hover is that same tone (Δ-96). */
+  --interactive-hover: var(--canvas-hover);
+  --interactive-pressed: var(--canvas-pressed);
 }
 @media (min-width: 768px) {
   .ud-native-select > select { font-size: var(--text-sm, 0.875rem); line-height: var(--text-sm-leading, 1.25rem); }
@@ -1387,6 +1405,7 @@ textarea.ud-input:not([rows]) { min-height: 6rem; }
 .ud-native-select > select:active { background: var(--interactive-pressed); }
 .ud-native-select > select:focus-visible { outline: var(--focus-ring-width, 2px) solid var(--interactive-focus); outline-offset: calc(var(--focus-ring-width, 2px) * -1); }
 .ud-native-select > select:disabled { cursor: not-allowed; background: var(--interactive-disabled); color: var(--interactive-disabled-foreground); }
+.ud-native-select:has(> select:disabled) { transform: none; }
 .ud-native-select > select[aria-invalid="true"] { border-color: var(--tone-danger-foreground); }
 .ud-native-select option, .ud-native-select optgroup { background: var(--popover); color: var(--popover-foreground); }
 .ud-native-select::after {
@@ -1610,14 +1629,17 @@ main:has(> :last-child > .ud-page-section-band:last-child) + .ud-contact-footer 
 .ud-nav-item > svg { inline-size: 1rem; block-size: 1rem; flex-shrink: 0; }
 .ud-nav-item > span:not(.ud-counter) { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ud-nav-item > .ud-counter { margin-inline-start: auto; }
+/* Hover leaves a pressed, disabled or current item alone, so the press steps the fill. */
 @media (hover: hover) {
-  .ud-nav-item:not([aria-current="page"]):hover { background: var(--interactive-hover); }
+  .ud-nav-item:not(:disabled):not(:active):not([aria-current="page"]):hover { background: var(--interactive-hover); }
 }
 .ud-nav-item:active { transform: scale(var(--motion-press-scale-subtle)); background: var(--interactive-pressed); }
 .ud-nav-item[aria-current="page"] { background: var(--sidebar-accent); color: var(--sidebar-accent-foreground); font-weight: var(--fw-semibold); }
 .ud-nav-item[aria-current="page"]:active { background: var(--interactive-pressed); }
 .ud-nav-item:focus-visible { outline: var(--focus-ring-width, 2px) solid var(--interactive-focus); outline-offset: var(--focus-ring-offset, 2px); }
-.ud-nav-item:disabled { pointer-events: none; color: var(--interactive-disabled-foreground); }
+/* Disabled: not-allowed, no hover and no press, the label dimmed, the current item's too. */
+.ud-nav-item:disabled { cursor: not-allowed; transform: none; background: transparent; color: var(--interactive-disabled-foreground); }
+.ud-nav-item[aria-current="page"]:disabled { background: var(--sidebar-accent); }
 .ud-nav-group > * + * { margin-block-start: 1px; }
 .ud-nav-group > summary {
   box-sizing: border-box;
@@ -1825,7 +1847,7 @@ main:has(> :last-child > .ud-page-section-band:last-child) + .ud-contact-footer 
 .ud-pagination > a[aria-current="page"] { background: var(--interactive-selected); box-shadow: inset 0 0 0 1px var(--interactive-selected-border); font-weight: var(--fw-semibold); }
 .ud-pagination > a[href]:active { transform: scale(var(--motion-press-scale)); background: var(--interactive-pressed); }
 .ud-pagination > a[href]:focus-visible { outline: var(--focus-ring-width, 2px) solid var(--interactive-focus); outline-offset: var(--focus-ring-offset, 2px); }
-.ud-pagination > a[aria-disabled="true"] { pointer-events: none; color: var(--interactive-disabled-foreground); }
+.ud-pagination > a[aria-disabled="true"] { cursor: not-allowed; color: var(--interactive-disabled-foreground); }
 .ud-pagination-prev::before,
 .ud-pagination-next::after {
   content: "";
@@ -1883,6 +1905,32 @@ main:has(> :last-child > .ud-page-section-band:last-child) + .ud-contact-footer 
 .ud-disclosure > summary:active { background: var(--interactive-pressed); }
 .ud-disclosure > summary:focus-visible { outline: var(--focus-ring-width, 2px) solid var(--interactive-focus); outline-offset: var(--focus-ring-offset, 2px); }
 .ud-disclosure > :not(summary) { margin: 0; padding: var(--space-1) var(--space-2) var(--space-3); }
+
+/* Forced colours (Windows high contrast): the browser paints every background Canvas, so an icon
+   drawn as a mask over a background would vanish, where the React twins' SVG icons keep theirs. Each
+   mask paints in the system's text colour, GrayText where its control is unavailable; a done step
+   hides its number behind the check (Δ-98). */
+@media (forced-colors: active) {
+  .ud-badge-icon::before,
+  .ud-table-sort::after,
+  .ud-native-select::after,
+  .ud-search::before,
+  .ud-steps > li:has(~ li[aria-current="step"])::after,
+  .ud-pagination-prev::before,
+  .ud-pagination-next::after,
+  .ud-disclosure > summary::after {
+    forced-color-adjust: none;
+    background: CanvasText;
+  }
+  .ud-native-select:has(> select:disabled)::after,
+  .ud-pagination-prev[aria-disabled="true"]::before,
+  .ud-pagination-next[aria-disabled="true"]::after { background: GrayText; }
+  .ud-steps > li:has(~ li[aria-current="step"])::before {
+    forced-color-adjust: none;
+    color: transparent;
+    background: Canvas;
+  }
+}
 
 /* Gallery: a product's photos to swipe, with thumbnails named by their view (DESIGN.md "Showing
    photos"). The one skin for the React Gallery (registry gallery) and the plain-JS

@@ -2,7 +2,8 @@
 <!-- The reference screens from examples/, one per document, for tests/e2e/layout-audit.spec.ts.
      ?screen=operations or ?screen=presentation. The profile is pinned once, before first paint.
      ?screen=appearance is the Appearance settings section (examples/appearance-settings.tsx), in
-     operations unless &design=presentation: its choices set data-theme and data-density here. -->
+     operations unless &design=presentation: its choices set data-theme and data-density here, and
+     its own Clair, Sombre and Système choices switch the theme (&theme= is not read). -->
 <html lang="fr" data-theme="light">
 <head>
   <meta charset="UTF-8">
@@ -15,6 +16,13 @@
     const screen = query.get('screen');
     document.documentElement.dataset.design =
       screen === 'operations' || (screen === 'appearance' && query.get('design') !== 'presentation') ? 'operations' : 'presentation';
+    // The Appearance section sets the stored theme and density before the first paint, as a product
+    // does: this is appearanceScript('ud-appearance') from registry/new-york/ui/use-appearance.ts,
+    // word for word (tests/components/wave1-finish.test.tsx holds it equal). Without it a stored dark
+    // theme painted light until React mounted (Δ-103).
+    if (screen === 'appearance') {
+      (function(){var d=document.documentElement,s={};try{s=JSON.parse(localStorage.getItem("ud-appearance")||"null")||{}}catch(e){}var t=s.theme==="light"||s.theme==="dark"||s.theme==="system"?s.theme:"system";if(t==="system")t=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";d.setAttribute("data-theme",t);if(d.getAttribute("data-density")!=="floor")d.setAttribute("data-density",s.density==="compact"||s.density==="default"?s.density:"default")})()
+    }
   </script>
 </head>
 <body class="bg-background text-foreground">

@@ -798,8 +798,10 @@
 .tt-subitems { margin: 0; padding: 0; list-style: none; }
 .tt-subitems li { display: grid; grid-template-columns: var(--task-hit) minmax(0, 1fr); align-items: center; min-block-size: 40px; }
 .tt-subitems li .tt-check { block-size: 40px; }
-.tt-subitems span { font-size: 0.875rem; }
-.tt-subitems li[data-checked="true"] span { color: var(--muted-foreground); text-decoration: line-through; }
+/* The step's own text only (a direct child): TaskCheck's box is a span too, and its check must keep
+   its own colour on the ticked fill (Δ-99). */
+.tt-subitems li > span { font-size: 0.875rem; }
+.tt-subitems li[data-checked="true"] > span { color: var(--muted-foreground); text-decoration: line-through; }
 .tt-details { border-block-start: 1px solid var(--border-color); padding-block-start: var(--space-2); }
 .tt-details dl { display: grid; grid-template-columns: max-content 1fr; gap: var(--space-2) var(--space-4); margin: var(--space-2) 0 0; padding-inline-start: var(--space-3); font-size: 0.8125rem; }
 .tt-details dt { color: var(--muted-foreground); }

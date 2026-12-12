@@ -3,7 +3,7 @@
 Status: for Kaleb's review, nothing approved. Written 2026-12-12 for ECH-527 after the overnight build of
 wave 1, "The look" (v4.0.0, A. Quiet Canvas), on `feat/v4-waves`, as the uncommitted working tree on top
 of wave 0 (`3e85687`, v3.10.0, unreleased). Nothing is released, versioned, tagged, committed or pushed.
-Every record is `PROPOSED` in `docs/v2/DECISIONS.md` round 27 (D-69 to D-74, Δ-59 to Δ-91; D-11
+Every record is `PROPOSED` in `docs/v2/DECISIONS.md` round 27 (D-69 to D-74, Δ-59 to Δ-105; D-11
 `PROPOSED` superseded, pending your own words) until you approve the pages in the browser. The plan is
 [`wave-1-plan.md`](wave-1-plan.md); the changelog is `CHANGELOG.md` "Unreleased: v4.0.0". Wave 0's list,
 [`wave-0-approval.md`](wave-0-approval.md), waits too.
@@ -12,7 +12,8 @@ Every record is `PROPOSED` in `docs/v2/DECISIONS.md` round 27 (D-69 to D-74, Δ-
 
 - Restart the dev server first (`npm run dev`, port 3000): the toolchain move changed the packages
   (React 19, Tailwind 4, shadcn CLI 4).
-- Open each address in light and dark and at 375px. `&theme=dark` switches the theme, `&viewport=mobile`
+- Open each address in light and dark and at 375px. `&theme=dark` switches the theme (except on the
+  Appearance page of stop 10, which switches with its own Clair, Sombre and Système choices), `&viewport=mobile`
   gives 375px; on a quadrants page (`&quadrants=1`) presentation and operations, light and dark, sit side
   by side. AGENTS.md asks for both themes and 375px before approval.
 - The toolbar's new Density control (Default, Compact, Floor) is the app-wide setting a product puts in
@@ -34,7 +35,8 @@ Every record is `PROPOSED` in `docs/v2/DECISIONS.md` round 27 (D-69 to D-74, Δ-
 
 ## A walk-through, page by page
 
-The plan's checklist (section 9). Each stop, then `&theme=dark` and `&viewport=mobile`.
+The plan's checklist (section 9). Each stop, then `&theme=dark` and `&viewport=mobile`; stop 10's
+Appearance page takes its theme from its own Clair, Sombre and Système choices instead.
 
 1. Job queue: the work panel, the sidebar with NavItem and Counter, two-line rows without lines,
    badges as tags. http://localhost:3000/?page=ops-queue&design=operations&theme=light
@@ -52,7 +54,8 @@ The plan's checklist (section 9). Each stop, then `&theme=dark` and `&viewport=m
 8. Fields: http://localhost:3000/?component=input&quadrants=1
 9. Before and after: http://localhost:3000/?page=ops-queue&compare=1&frames=v3.10.0:none,current:none
    and http://localhost:3000/?page=ops-table&compare=1&frames=v3.10.0:none,current:none&design=operations&theme=dark
-10. The Appearance settings section and the static catalog:
+10. The Appearance settings section and the static catalog (switch the section's theme with its own
+    Clair, Sombre and Système choices; `&design=presentation` shows the theme choice only):
     http://localhost:3000/examples.html?screen=appearance and
     http://localhost:3000/?component=page-canvas&design=presentation&theme=light
 
@@ -104,9 +107,9 @@ Approve or reject each line. In brackets: the plan item, then its record.
 13. Static twins of the shell: the `ud-app-shell` panel, `ud-nav`, `ud-nav-item`, `ud-nav-group`,
     `ud-counter`. (W1-13, Δ-68) http://localhost:3000/?component=app-shell&quadrants=1 , static rows
 14. The Appearance settings section products copy, in fr-CA: "Apparence", "Thème" (Clair, Sombre,
-    Système), "Densité" (Standard, Compacte). (W1-14, D-70, Δ-70)
-    http://localhost:3000/examples.html?screen=appearance , then `&design=presentation`. This page has
-    no viewport key: narrow the window to 375px.
+    Système), "Densité" (Standard, Compacte), the Densité group in operations only. (W1-14, D-70,
+    Δ-70, Δ-100) http://localhost:3000/examples.html?screen=appearance , then `&design=presentation`
+    (the theme choice only). This page has no viewport key: narrow the window to 375px.
 15. The showcase has a Density control beside Theme (Default, Compact, Floor). The production table's
     "Compact rows" switch and the queue's density menu are gone. (W1-15, D-70, Δ-71)
     http://localhost:3000/?page=ops-table&design=operations
@@ -122,7 +125,8 @@ Approve or reject each line. In brackets: the plan item, then its record.
 18. A card's header can hold one secondary or ghost action on the title's line (CardAction,
     `ud-card-header`). (W1-16, Δ-73) card address
 19. Inside a Dialog or a Sheet, hover in operations light is #f4f1ea (was #efe9dd), as in the work
-    panel. (W1-16, Δ-73) http://localhost:3000/?component=dialog&design=operations&theme=light
+    panel; a select there hovers one step darker, #efe9dd, since it rests on #f4f1ea (Δ-96). (W1-16,
+    Δ-73) http://localhost:3000/?component=dialog&design=operations&theme=light
 20. MetricCard loses its tone fill and border in both profiles; its change shows in the tone with a sign
     and an arrow. (W1-17, D-71, Δ-77) http://localhost:3000/?component=metric-card&quadrants=1 , sheets `contact/09-card-and-metric-card-1.png` to `contact/09-card-and-metric-card-5.png`
 21. Table: 44px rows (36 compact), a 36px header, a light line under every body row but the last, the
@@ -190,6 +194,61 @@ Approve or reject each line. In brackets: the plan item, then its record.
     products too). (Δ-59) http://localhost:3000/?component=switch&quadrants=1 , Disabled column
 39. lucide-react 1.91 redraws a few icons by a pixel or two (Cog, Star, Search, the queue's nav icons).
     (Δ-59, Δ-84) http://localhost:3000/?component=alert&quadrants=1
+
+### Fixed after Kaleb's first look (2026-12-12)
+
+Your two remarks of 2026-12-12 (the Due date field drawn twice, the pointer that stayed an arrow), then
+what a review of the built pages found. Each is `PROPOSED` in round 27 (Δ-92 to Δ-105) and in CHANGELOG
+"Unreleased: v4.0.0". Your remark on the queue's tags (Embroidery, DTF) is not part of these fixes.
+
+From your remarks:
+
+- A focused field draws one 2px line, its border in the focus colour, by mouse and by keyboard, React
+  and static: no ring outside the field, none inside its border. (Δ-92)
+  http://localhost:3000/?page=ops-record&design=operations&theme=light , click the year in Due date
+  (in Chrome a click on the field's blank middle focuses nothing, before as now), then Tab through the
+  fields; http://localhost:3000/?component=input&quadrants=1 , Focus visible column (also `textarea`,
+  `native-select`, `select`)
+- Every enabled button, icon button, sort header, tab, choice, checkbox, switch, task tick, select and
+  its items, slider, close button, nav item, nav group heading and pressable row shows the hand, static
+  twins too; a disabled one shows not-allowed, a pending button the wait cursor. (Δ-93)
+  http://localhost:3000/?component=button&quadrants=1 , point at each column, React and static rows
+- A disabled Checkbox, Switch, task tick, Slider, Select, NativeSelect or chosen ChoiceGroup choice no
+  longer presses under the mouse (open issue 10). (Δ-93)
+  http://localhost:3000/?component=slider&quadrants=1 , press and hold in the Disabled column
+- A nav item steps to its pressed fill on a press (before, only a 0.995 scale showed); a disabled
+  current item dims its label in React too. (Δ-94)
+  http://localhost:3000/?component=nav-item&quadrants=1 , press and hold a label row, then see the
+  current row's Disabled column
+
+From the review:
+
+- Production table: a ticked row shows the selected fill, sticky cells included (it stayed white).
+  (Δ-95) http://localhost:3000/?page=ops-table&design=operations&theme=light , tick a row
+- Selects in the work panel, a Dialog or a Sheet show their hover in operations light, #efe9dd (rest
+  and hover were both #f4f1ea), and so does the table's group toggle. (Δ-96)
+  http://localhost:3000/?page=ops-queue&design=operations&theme=light , point at "Filter by status";
+  the table address, point at "Group by" and a group heading
+- Going back up the production table with Shift+Tab, the focused row never hides under the sticky
+  header. (Δ-97) the table address in a window about 720px tall: tick the last row's box, then press
+  Shift+Tab up the table
+- In forced colours (a Windows contrast theme) the static icons stay visible: the select chevron,
+  search magnifier, badge icons, sort arrows, pagination and disclosure chevrons, a done step's check.
+  (Δ-98) http://localhost:3000/?component=native-select&quadrants=1 , static rows, then `search`,
+  `pagination`, `disclosure`, `steps`, `badge` and `table`
+- Task tool: a ticked step in the detail panel shows its check (it was 1.2:1). (Δ-99)
+  http://localhost:3000/?page=task&design=operations&theme=light , open "Order DTF film"
+- The Appearance section in presentation shows the theme choice only; its title sits 8px over its
+  description. (Δ-100) http://localhost:3000/examples.html?screen=appearance&design=presentation
+- Production table: ticking a row no longer moves the table down 1px. (Δ-101) the table address, tick
+  a row and watch the column header
+- The table workbench's static step tags show their tones, as the React rows do. (Δ-102)
+  http://localhost:3000/?component=table&quadrants=1
+- The Appearance page opens in the theme you stored, with no light flash. (Δ-103)
+  http://localhost:3000/examples.html?screen=appearance , choose Sombre, then reload
+- No change on screen: the CHANGELOG's notes for GlobalVision, Boutique and UDesign Pages, and the
+  records that contradicted each other (codes stay mono, ban 12, ban 33, the task corner). (Δ-104,
+  Δ-105)
 
 ### No change on screen (approve as a batch)
 
@@ -355,7 +414,8 @@ Option images for these come later; answer from them. Each value is built but no
    state before the toolchain move.
 9. The registry install test likely fetches `utils` from ui.shadcn.com (inferred), so it is not fully
    offline.
-10. The Slider pairs `group-active` with `group-data-[disabled]`; the new guard does not flag that tie.
+10. Fixed by Δ-93: the Slider paired `group-active` with `group-data-[disabled]`, so a disabled slider
+    could press; the disabled rules now outrank the press.
 11. Seven files no slice edited are CRLF in the working tree while the index is LF, for example
     `showcase/src/pages/ops/queue-data.ts`, `showcase/src/workbench/example-kit.css` and
     `showcase/src/workbench/specs/checkbox.tsx`; git writes them as LF on commit (`eol=lf`).
@@ -365,7 +425,7 @@ Option images for these come later; answer from them. Each value is built but no
 14. The five new static patterns have no React twins until wave 3 (D-74); their workbench pages say so.
 15. `WAVE1_PENDING_HOOKS` in `scripts/test-registry.mjs` now holds only `sidebar-rail-width`, for the
     rail in wave 4.
-16. Still pending you: every D-69 to D-74 part, Δ-58 to Δ-91, W0-Q6, D-11, and all of wave 0
+16. Still pending you: every D-69 to D-74 part, Δ-58 to Δ-105, W0-Q6, D-11, and all of wave 0
     (round 26).
 
 ### Release order
@@ -392,6 +452,10 @@ Each was regenerated only after its diff was read; the reasons are the slices' o
   Badge, StatusBadge) and 34 page shots (tags for pills, centred select values, body-size labels).
 - **Slice 5, 1:** the Alert matrix, which gains its `ud-alert` row under every tone and layout; the
   React rows only move right with the wider label column.
-- **Total:** 192 regenerations (2 of them new files; some files were regenerated more than once) and
+- **After your browse, 8:** the ops-table page shots at 1440 and 375 in all four quadrants: everything
+  under the view bar moves 1px down, since the bar keeps its 41px (53 at 375) in both states (Δ-101).
+- **Total:** 200 regenerations (2 of them new files; some files were regenerated more than once) and
   16 deletions. Slice 5's final full run: 300 passed, 1 skipped (the live-proposal test, with no
   proposal live).
+- **Final check after the fixes (2026-12-12):** no baseline regenerated; the full suite, 397 tests:
+  396 passed, 1 skipped (the same live-proposal test).

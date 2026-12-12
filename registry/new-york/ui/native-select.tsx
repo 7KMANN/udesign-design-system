@@ -20,9 +20,9 @@ export interface NativeSelectProps extends Omit<React.SelectHTMLAttributes<HTMLS
 const NativeSelect = React.forwardRef<HTMLSelectElement, NativeSelectProps>(({ className, style, ...props }, ref) => (
   <div
     data-slot="native-select"
-    // The press scales the wrapper, so the chevron moves with the field.
+    // The press scales the wrapper, so the chevron moves with the field; a disabled select does not press.
     className={cn(
-      "relative w-full transition-[transform,scale] duration-[var(--motion-duration-instant)] ease-[var(--motion-easing-standard)] has-[select:active]:scale-[var(--motion-press-scale)]",
+      "relative w-full transition-[transform,scale] duration-[var(--motion-duration-instant)] ease-[var(--motion-easing-standard)] has-[select:enabled:active]:scale-[var(--motion-press-scale)]",
       className,
     )}
     style={style}
@@ -33,7 +33,9 @@ const NativeSelect = React.forwardRef<HTMLSelectElement, NativeSelectProps>(({ c
       className={cn(
         // text-base below md, as Input does: iOS zooms the page into a field under 16px. No block
         // padding: the platform centres its one line in the height, and padding clips it at 32px (W1-22).
-        "peer h-[var(--control-height)] min-h-[var(--touch-target-min)] w-full appearance-none rounded-[var(--radius)] border border-[var(--input)] bg-[var(--background)] py-0 pl-[var(--field-padding-x,0.75rem)] pr-9 text-base text-[var(--foreground)] transition-[background-color,color] duration-[var(--motion-duration-instant)] ease-[var(--motion-easing-standard)] hover:bg-[var(--interactive-hover)] active:bg-[var(--interactive-pressed)] focus-visible:[outline:2px_solid_transparent] focus-visible:ring-[length:var(--focus-ring-width,2px)] focus-visible:ring-inset focus-visible:ring-[var(--interactive-focus)] disabled:cursor-not-allowed disabled:bg-[var(--interactive-disabled)] disabled:text-[var(--interactive-disabled-foreground)] aria-[invalid=true]:border-[var(--tone-danger-foreground)] md:text-[length:var(--text-sm,0.875rem)] md:leading-[var(--text-sm-leading,1.25rem)]",
+        // Its rest fill is --background, the canvas tone, so its hover and press read the canvas ladder
+        // wherever it sits: in the work panel or a dialog the panel's hover is that same tone (Δ-96).
+        "peer h-[var(--control-height)] min-h-[var(--touch-target-min)] w-full cursor-pointer appearance-none rounded-[var(--radius)] border border-[var(--input)] bg-[var(--background)] py-0 pl-[var(--field-padding-x,0.75rem)] pr-9 text-base text-[var(--foreground)] transition-[background-color,color] duration-[var(--motion-duration-instant)] ease-[var(--motion-easing-standard)] [--interactive-hover:var(--canvas-hover)] [--interactive-pressed:var(--canvas-pressed)] hover:bg-[var(--interactive-hover)] active:bg-[var(--interactive-pressed)] focus-visible:outline focus-visible:outline-[length:var(--focus-ring-width,2px)] focus-visible:outline-offset-[calc(var(--focus-ring-width,2px)*-1)] focus-visible:outline-[color:var(--interactive-focus)] disabled:cursor-not-allowed disabled:bg-[var(--interactive-disabled)] disabled:text-[var(--interactive-disabled-foreground)] aria-[invalid=true]:border-[var(--tone-danger-foreground)] md:text-[length:var(--text-sm,0.875rem)] md:leading-[var(--text-sm-leading,1.25rem)]",
         // The platform draws the open list. Where it honours option colours (Windows,
         // Linux, Firefox) they follow the theme instead of a light default.
         "[&_optgroup]:bg-[var(--popover)] [&_optgroup]:text-[var(--popover-foreground)] [&_option]:bg-[var(--popover)] [&_option]:text-[var(--popover-foreground)]",

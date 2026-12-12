@@ -276,7 +276,7 @@
   outline-offset: 2px;
 }
 
-/* A field draws its ring inside its border (DESIGN.md "Interaction states"). */
+/* A field shows focus as one line over its border (DESIGN.md "Interaction states", Δ-92). */
 .showcase-field select:focus-visible {
   outline: 2px solid var(--interactive-focus, var(--ring));
   outline-offset: -2px;
@@ -1182,15 +1182,20 @@
   font-size: 0.78rem;
 }
 
-/* The showcase's fallback ring. Not inside a workbench cell (.wb-cell), which shows a component's own
-   ring as it ships, or its absence. :where() keeps the specificity this rule always had. */
-button:focus-visible:where(:not(.wb-cell *)),
-input:focus-visible:where(:not(.wb-cell *)),
-select:focus-visible:where(:not(.wb-cell *)),
-textarea:focus-visible:where(:not(.wb-cell *)),
-[tabindex]:focus-visible:where(:not(.wb-cell *)) {
-  outline: 2px solid var(--interactive-focus, var(--ring));
-  outline-offset: 2px;
+/* The showcase's fallback ring, for an element that draws none of its own. Not inside a workbench cell
+   (.wb-cell), which shows a component's own ring as it ships, or its absence. :where() keeps the
+   specificity this rule always had. In Tailwind's base layer, so a registry component's own ring, a
+   utility, wins over it, as in a product: unlayered, it drew a second ring 2px outside every field's
+   own (Kaleb's doubled Due date field, 2026-12-12). */
+@layer base {
+  button:focus-visible:where(:not(.wb-cell *)),
+  input:focus-visible:where(:not(.wb-cell *)),
+  select:focus-visible:where(:not(.wb-cell *)),
+  textarea:focus-visible:where(:not(.wb-cell *)),
+  [tabindex]:focus-visible:where(:not(.wb-cell *)) {
+    outline: 2px solid var(--interactive-focus, var(--ring));
+    outline-offset: 2px;
+  }
 }
 
 .scroll-zone {

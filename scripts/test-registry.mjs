@@ -351,7 +351,7 @@ for (const [file, literal] of [
   ["badge.tsx", "size-[calc(var(--text-sm-leading,1.25rem)_-_4px)]"],
 ]) assert.ok(files[file].includes(literal), `${file} must read its token hook: ${literal}`)
 // W0-02: every focus ring reads its width, and a ring drawn outside its control its offset.
-// The fields' rings are drawn inside (DESIGN.md "Interaction states"), so they read the width only.
+// A field's ring is drawn over its border (DESIGN.md "Interaction states", Δ-92), at minus its width.
 assert.doesNotMatch(allSource, /(?:^|[\s"'`])(?:[\w-]+:)*-?(?:outline-2|outline-offset-2)(?=[\s"'`]|$)/m, "a focus outline with a literal width or offset ignores --focus-ring-width and --focus-ring-offset")
 assert.doesNotMatch(allSource, /(?:^|[\s"'`])(?:[\w-]+:)*focus-visible:ring-\d(?=[\s"'`]|$)/m, "a focus ring with a literal width ignores --focus-ring-width")
 for (const [name, source] of Object.entries(files)) {
@@ -359,9 +359,25 @@ for (const [name, source] of Object.entries(files)) {
   if (!outline) continue
   assert.ok(source.includes("focus-visible:outline-[length:var(--focus-ring-width,2px)]"), `${name}: its focus outline must read --focus-ring-width`)
 }
+// Δ-92: a field's focus is one line, its border in the focus colour: an outline of --focus-ring-width
+// at minus its width, as ud-input's. Never a ring inside the border, which read as a second line, and
+// never an outside offset, which a clipping cell cuts.
+const FIELD_RING = "focus-visible:outline focus-visible:outline-[length:var(--focus-ring-width,2px)] focus-visible:outline-offset-[calc(var(--focus-ring-width,2px)*-1)] focus-visible:outline-[color:var(--interactive-focus)]"
 for (const name of ["input.tsx", "textarea.tsx", "select.tsx", "native-select.tsx"]) {
-  assert.ok(files[name].includes("focus-visible:ring-[length:var(--focus-ring-width,2px)] focus-visible:ring-inset"), `${name}: the field's inset ring must read --focus-ring-width`)
+  assert.ok(files[name].includes(FIELD_RING), `${name}: the field's focus must be its border in the focus colour (Δ-92)`)
+  assert.doesNotMatch(files[name], /focus-visible:ring-/, `${name}: a ring beside the field's border reads as a second line (Δ-92)`)
 }
+// Δ-93: the pointer says what a press does. Every interactive part names the hand and its disabled
+// cursor (tests/components/cursor-and-press.test.tsx computes them), and none sets pointer-events:
+// none when disabled, which hides any cursor; a disabled part withholds its press instead.
+for (const [name, parts] of Object.entries({
+  "button.tsx": 1, "tabs.tsx": 1, "choice-group.tsx": 2, "checkbox.tsx": 1, "switch.tsx": 1, "task-check.tsx": 1,
+  "select.tsx": 2, "native-select.tsx": 1, "slider.tsx": 2, "dialog.tsx": 1, "sheet.tsx": 1, "nav-item.tsx": 2, "pressable.tsx": 1,
+})) {
+  assert.ok((files[name].match(/(?:^|[\s"'`])cursor-pointer(?=[\s"'`])/g) ?? []).length >= parts, `${name}: each interactive part shows the pointer (Δ-93)`)
+}
+assert.doesNotMatch(allSource, /(?:disabled|data-\[disabled\]):pointer-events-none/, "a disabled part keeps the pointer's events, so its not-allowed shows (Δ-93)")
+assert.match(files["button.tsx"], /busy \? "cursor-progress/, "a pending Button shows progress (Δ-93)")
 // W0-03: --border-width is a surface hairline. These parts draw their edges and lines with it;
 // a control's boundary never does, so no token can take a field's or a checkbox's edge away
 // (DESIGN.md "Contrast and accessibility": a meaningful boundary holds 3:1).

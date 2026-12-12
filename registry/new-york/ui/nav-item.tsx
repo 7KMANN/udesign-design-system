@@ -42,9 +42,12 @@ const NavItem = React.forwardRef<HTMLButtonElement, NavItemProps>(
       className: cn(
         "flex h-[var(--nav-item-height,var(--control-height))] min-h-[var(--touch-target-min)] w-full cursor-pointer items-center gap-2 rounded-[var(--radius)] bg-transparent px-2 text-left text-[length:var(--text-body)] leading-[var(--text-body-leading,1.25rem)] text-inherit no-underline [&_svg]:size-4 [&_svg]:shrink-0",
         // The press and its easing in one string: Tailwind 4 scales through `scale`, 3 through `transform`.
-        "transition-[transform,scale,background-color] duration-[var(--motion-duration-instant)] ease-[var(--motion-easing-standard)] not-aria-[current=page]:hover:bg-[var(--interactive-hover)] active:scale-[var(--motion-press-scale-subtle)] active:bg-[var(--interactive-pressed)]",
-        "aria-[current=page]:bg-[var(--sidebar-accent)] aria-[current=page]:font-semibold aria-[current=page]:text-[var(--sidebar-accent-foreground)] aria-[current=page]:active:bg-[var(--interactive-pressed)]",
-        "focus-visible:outline focus-visible:outline-[length:var(--focus-ring-width,2px)] focus-visible:outline-offset-[length:var(--focus-ring-offset,2px)] focus-visible:outline-[color:var(--interactive-focus)] disabled:pointer-events-none disabled:text-[var(--interactive-disabled-foreground)]",
+        // Hover leaves a pressed, disabled or current item alone, so the press steps the fill: a hover
+        // that outranked it left only the 0.995 scale, which reads as nothing.
+        "transition-[transform,scale,background-color] duration-[var(--motion-duration-instant)] ease-[var(--motion-easing-standard)] hover:[&:not(:disabled):not(:active):not([aria-current=page])]:bg-[var(--interactive-hover)] active:scale-[var(--motion-press-scale-subtle)] active:bg-[var(--interactive-pressed)]",
+        "aria-[current=page]:bg-[var(--sidebar-accent)] aria-[current=page]:font-semibold aria-[current=page]:text-[var(--sidebar-accent-foreground)] aria-[current=page]:not-disabled:active:bg-[var(--interactive-pressed)]",
+        // Disabled: not-allowed, no press, and the label dims, the current item's too, as ud-nav-item's does.
+        "focus-visible:outline focus-visible:outline-[length:var(--focus-ring-width,2px)] focus-visible:outline-offset-[length:var(--focus-ring-offset,2px)] focus-visible:outline-[color:var(--interactive-focus)] disabled:cursor-not-allowed disabled:active:scale-100 disabled:bg-transparent disabled:text-[var(--interactive-disabled-foreground)] disabled:aria-[current=page]:text-[var(--interactive-disabled-foreground)]",
         className,
       ),
     }

@@ -18,13 +18,15 @@ const SelectValue = React.forwardRef<React.ElementRef<typeof SelectPrimitive.Val
 )
 SelectValue.displayName = SelectPrimitive.Value.displayName
 
+// The trigger's rest fill is --background, the canvas tone, so its hover and press read the canvas
+// ladder wherever it sits: in the work panel or a dialog the panel's hover is that same tone (Δ-96).
 const SelectTrigger = React.forwardRef<React.ElementRef<typeof SelectPrimitive.Trigger>, React.ComponentPropsWithoutRef<typeof SelectPrimitive.Trigger>>(
   ({ children, className, ...props }, ref) => (
     <SelectPrimitive.Trigger
       ref={ref}
       data-slot="select-trigger"
       className={cn(
-        "flex h-[var(--control-height)] min-h-[var(--touch-target-min)] w-full items-center justify-between rounded-[var(--radius)] border border-[var(--input)] bg-[var(--background)] px-[var(--field-padding-x,0.75rem)] py-[var(--field-padding-y,0.5rem)] text-[length:var(--text-sm,0.875rem)] leading-[var(--text-sm-leading,1.25rem)] text-[var(--foreground)] transition-[transform,scale,background-color,color] duration-[var(--motion-duration-instant)] ease-[var(--motion-easing-standard)] hover:bg-[var(--interactive-hover)] active:scale-[var(--motion-press-scale)] active:bg-[var(--interactive-pressed)] focus-visible:[outline:2px_solid_transparent] focus-visible:ring-[length:var(--focus-ring-width,2px)] focus-visible:ring-inset focus-visible:ring-[var(--interactive-focus)] disabled:cursor-not-allowed disabled:bg-[var(--interactive-disabled)] disabled:text-[var(--interactive-disabled-foreground)] aria-[invalid=true]:border-[var(--tone-danger-foreground)] [&>span]:truncate",
+        "flex h-[var(--control-height)] min-h-[var(--touch-target-min)] w-full cursor-pointer items-center justify-between rounded-[var(--radius)] border border-[var(--input)] bg-[var(--background)] px-[var(--field-padding-x,0.75rem)] py-[var(--field-padding-y,0.5rem)] text-[length:var(--text-sm,0.875rem)] leading-[var(--text-sm-leading,1.25rem)] text-[var(--foreground)] transition-[transform,scale,background-color,color] duration-[var(--motion-duration-instant)] ease-[var(--motion-easing-standard)] [--interactive-hover:var(--canvas-hover)] [--interactive-pressed:var(--canvas-pressed)] hover:bg-[var(--interactive-hover)] enabled:active:scale-[var(--motion-press-scale)] active:bg-[var(--interactive-pressed)] focus-visible:outline focus-visible:outline-[length:var(--focus-ring-width,2px)] focus-visible:outline-offset-[calc(var(--focus-ring-width,2px)*-1)] focus-visible:outline-[color:var(--interactive-focus)] disabled:cursor-not-allowed disabled:bg-[var(--interactive-disabled)] disabled:text-[var(--interactive-disabled-foreground)] aria-[invalid=true]:border-[var(--tone-danger-foreground)] [&>span]:truncate",
         className,
       )}
       {...props}
@@ -84,7 +86,7 @@ const SelectItem = React.forwardRef<React.ElementRef<typeof SelectPrimitive.Item
     <SelectPrimitive.Item
       ref={ref}
       data-slot="select-item"
-      className={cn("relative flex min-h-[var(--touch-target-min)] w-full cursor-default select-none items-center rounded-[var(--radius-sm)] py-2 pl-8 pr-2 text-[length:var(--text-sm,0.875rem)] leading-[var(--text-sm-leading,1.25rem)] [outline:2px_solid_transparent] focus:bg-[var(--interactive-selected)] focus:text-[var(--interactive-selected-foreground)] active:bg-[var(--interactive-pressed)] data-[disabled]:pointer-events-none data-[disabled]:text-[var(--interactive-disabled-foreground)]", className)}
+      className={cn("relative flex min-h-[var(--touch-target-min)] w-full cursor-pointer select-none items-center rounded-[var(--radius-sm)] py-2 pl-8 pr-2 text-[length:var(--text-sm,0.875rem)] leading-[var(--text-sm-leading,1.25rem)] [outline:2px_solid_transparent] focus:bg-[var(--interactive-selected)] focus:text-[var(--interactive-selected-foreground)] active:bg-[var(--interactive-pressed)] data-[disabled]:cursor-not-allowed data-[disabled]:active:bg-transparent data-[disabled]:text-[var(--interactive-disabled-foreground)]", className)}
       {...props}
     >
       <span className="absolute left-2 flex size-4 items-center justify-center"><SelectPrimitive.ItemIndicator data-slot="select-item-indicator"><Check className="size-4" /></SelectPrimitive.ItemIndicator></span>

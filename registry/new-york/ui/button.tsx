@@ -34,13 +34,18 @@ export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElemen
 // variant keeps a non-motion signal, because --motion-press-scale collapses to
 // 1 under prefers-reduced-motion and colour does not. Ghost and link have no
 // surface, so disabled draws none either: they keep the disabled text colour only.
+//
+// The pointer says what a press does: the hand on an enabled button, not-allowed on a disabled
+// one, progress on a pending one. A disabled button keeps the pointer's events, so it can say so;
+// the browser sends it no click, and its disabled colours, which Tailwind writes after hover and
+// active, hide those steps.
 const buttonVariants = {
   default: "bg-[var(--primary)] text-[var(--primary-foreground)] hover:bg-[var(--primary-hover)] active:bg-[var(--primary-pressed)]",
   secondary: "bg-[var(--secondary)] text-[var(--secondary-foreground)] hover:bg-[var(--secondary-hover)] active:bg-[var(--secondary-pressed)]",
   outline: "border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] hover:bg-[var(--interactive-hover)] active:bg-[var(--interactive-pressed)]",
   ghost: "text-[var(--foreground)] hover:bg-[var(--interactive-hover)] active:bg-[var(--interactive-pressed)] disabled:bg-transparent",
   destructive: "bg-[var(--destructive)] text-[var(--destructive-foreground)] hover:bg-[var(--destructive-hover)] active:bg-[var(--destructive-pressed)]",
-  link: "text-[var(--foreground)] underline-offset-4 hover:underline active:opacity-80 disabled:bg-transparent",
+  link: "text-[var(--foreground)] underline-offset-4 hover:underline active:opacity-80 disabled:bg-transparent disabled:no-underline disabled:opacity-100",
 } as const
 
 // One height (D-69). The label is the body size at weight 500 (W0-11): 14px in
@@ -81,7 +86,7 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
             : onClick
         }
         className={cn(
-          "relative inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-[var(--radius)] text-[length:var(--text-body,1rem)] leading-[var(--text-body-leading,1.5rem)] font-medium transition-[transform,scale,background-color,color,opacity] duration-[var(--motion-duration-instant)] ease-[var(--motion-easing-standard)] active:scale-[var(--motion-press-scale)] focus-visible:outline focus-visible:outline-[length:var(--focus-ring-width,2px)] focus-visible:outline-offset-[length:var(--focus-ring-offset,2px)] focus-visible:outline-[color:var(--interactive-focus)] disabled:pointer-events-none",
+          "relative inline-flex cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-[var(--radius)] text-[length:var(--text-body,1rem)] leading-[var(--text-body-leading,1.5rem)] font-medium transition-[transform,scale,background-color,color,opacity] duration-[var(--motion-duration-instant)] ease-[var(--motion-easing-standard)] active:scale-[var(--motion-press-scale)] focus-visible:outline focus-visible:outline-[length:var(--focus-ring-width,2px)] focus-visible:outline-offset-[length:var(--focus-ring-offset,2px)] focus-visible:outline-[color:var(--interactive-focus)] disabled:cursor-not-allowed disabled:active:scale-100",
           // A pending button keeps its own colours. Greying it out reads as
           // "broken", which is the opposite of what it is doing.
           busy ? "cursor-progress active:scale-100" : "disabled:bg-[var(--interactive-disabled)] disabled:text-[var(--interactive-disabled-foreground)]",

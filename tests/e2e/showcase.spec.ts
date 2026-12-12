@@ -505,8 +505,10 @@ test("the Tokens picker lists the frozen v3.10.0 and loads its file", async ({ p
 
 // The Appearance settings section products copy (examples/appearance-settings.tsx, W1-14, D-70), on
 // examples.html?screen=appearance: its choices write data-theme and data-density on <html> and keep them.
+// Presentation reads no density, so there the section offers the theme only (Δ-100).
 for (const design of ["operations", "presentation"] as const) {
-  test(`the Appearance settings example in ${design} sets the theme and density on <html>`, async ({ page }) => {
+  const density = design === "operations" ? "compact" : "default"
+  test(`the Appearance settings example in ${design} sets the theme${design === "operations" ? " and density" : ""} on <html>`, async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 812 })
     await page.goto(`/examples.html?screen=appearance&design=${design}`)
     await expect(page.getByRole("heading", { name: "Apparence" })).toBeVisible()
@@ -518,11 +520,12 @@ for (const design of ["operations", "presentation"] as const) {
     expect(results.violations.map((violation) => violation.id)).toEqual([])
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375)
     await page.getByRole("radio", { name: "Sombre" }).click()
-    await page.getByRole("radio", { name: /Compacte/ }).click()
-    await expect.poll(root).toEqual(["dark", "compact"])
+    if (design === "operations") await page.getByRole("radio", { name: /Compacte/ }).click()
+    else await expect(page.getByRole("radio", { name: /Compacte/ })).toHaveCount(0)
+    await expect.poll(root).toEqual(["dark", density])
     await page.reload()
     await expect(page.getByRole("heading", { name: "Apparence" })).toBeVisible()
-    await expect.poll(root).toEqual(["dark", "compact"])
+    await expect.poll(root).toEqual(["dark", density])
     await expect(page.getByRole("radio", { name: "Sombre" })).toBeChecked()
   })
 }

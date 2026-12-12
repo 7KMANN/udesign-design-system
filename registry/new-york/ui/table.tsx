@@ -19,10 +19,21 @@ export interface TableProps extends React.HTMLAttributes<HTMLTableElement> {
 // The scroll region takes focus so a keyboard can scroll a wide table; its ring is drawn inside
 // the region, as ud-table-scroll's is, so the pane's edge never clips it.
 // stickyHeader fills the header cells with the surface they sit on: --card-fill inside a Card (its
-// own fill, the canvas tone in the work panel), --card elsewhere.
+// own fill, the canvas tone in the work panel), --card elsewhere. It also keeps the header's height
+// clear at the top of the region (scroll-padding-top), so a control the keyboard reaches going back
+// up scrolls into view below the header, never under it (WCAG 2.4.11, Δ-97).
 const Table = React.forwardRef<HTMLTableElement, TableProps>(
   ({ className, scrollLabel = "Scrollable table", stickyHeader = false, ...props }, ref) => (
-    <div data-slot="table-container" aria-label={scrollLabel} className="relative w-full overflow-x-auto focus-visible:outline focus-visible:outline-[length:var(--focus-ring-width,2px)] focus-visible:outline-offset-[calc(var(--focus-ring-width,2px)*-1)] focus-visible:outline-[color:var(--interactive-focus)]" role="region" tabIndex={0}>
+    <div
+      data-slot="table-container"
+      aria-label={scrollLabel}
+      className={cn(
+        "relative w-full overflow-x-auto focus-visible:outline focus-visible:outline-[length:var(--focus-ring-width,2px)] focus-visible:outline-offset-[calc(var(--focus-ring-width,2px)*-1)] focus-visible:outline-[color:var(--interactive-focus)]",
+        stickyHeader && "scroll-pt-[var(--table-head-height,var(--row-height,var(--touch-target-min)))]",
+      )}
+      role="region"
+      tabIndex={0}
+    >
       <table
         ref={ref}
         data-slot="table"

@@ -183,7 +183,7 @@ What it changes, as rules:
 2. Kinds of work take the `--task-cat-*` family: `day`, `business`, `ideas`, `dev`. It is neither a tone (status) nor an entity (record type), and never stands in for either. Two slots stay free under a cap of six.
 3. A category hue may fill a repeated control, the checked `TaskCheck`, and may color text, the list header, on a card or page only. Every hue sits beside its word (ban 11).
 4. The all-clear mark is `--task-tick` (brass). It is not a control. The scenario adds no accent-filled control: its screens spend none.
-5. Counts are set with tabular figures (`font-variant-numeric: tabular-nums`). Since D-69 `--font-numeric` is Geist in operations, the body face, so counts and codes share one face. `PROPOSED D-69`
+5. Counts are set with tabular figures (`font-variant-numeric: tabular-nums`). Since D-69 `--font-numeric` is Geist in operations, the body face: counts take the body face; codes stay mono (`--font-data`, D-69). `PROPOSED D-69, Δ-105`
 6. A second-level rail may sit inside the operations pane. The `AppShell` stays.
 7. Under reduced motion a ticked row fades by opacity over `--task-fade-reduced` (120ms) instead of 0ms. Nothing slides; the check appears at once.
 8. Holds that are not motion are tokens: `--task-undo-window` (3s) holds a change before it is sent, and undo inside it sends nothing. `--task-hold` and `--task-leave` alias the `fast` and `standard` motion roles. A countdown drawn over the undo window runs `linear`; `udesign-check` passes exactly that.
@@ -324,13 +324,17 @@ Hover is supplemental. Every action must also work by keyboard and touch. Select
 
 A text field (Input, Textarea, `ud-input`) answers a press with its focus ring, which appears on pointer down; it has no pressed style of its own. `PROPOSED Δ-40`
 
-Focus indicators must remain visible in every profile and theme. Use at least a 2px outline with separation from the component edge when the surrounding colors could merge. Do not remove the browser outline without supplying an equivalent `:focus-visible` treatment. A field (input, textarea, select trigger) draws its ring inside its border, so a table cell, toolbar or sheet body that clips cannot cut it off. Any other control draws an outline with a transparent offset gap; a painted offset band (Tailwind 3's `ring-offset`, white by default) shows as a white stripe in dark themes.
+Focus indicators must remain visible in every profile and theme. Use at least a 2px outline with separation from the component edge when the surrounding colors could merge. Do not remove the browser outline without supplying an equivalent `:focus-visible` treatment. A field (Input, Textarea, NativeSelect, the select trigger, `ud-input`, `ud-native-select`) shows focus as one line: its border takes the focus colour, an outline of `--focus-ring-width` drawn at minus its width over the border, never a second ring inside or outside it. It stays inside the field's box, so a table cell, toolbar or sheet body that clips cannot cut it off, and forced colours keep it. `PROPOSED Δ-92` Any other control draws an outline with a transparent offset gap; a painted offset band (Tailwind 3's `ring-offset`, white by default) shows as a white stripe in dark themes.
+
+A focused control is never hidden under something that sticks: a table with a sticky header (`Table stickyHeader`, `ud-table-sticky`) keeps the header's height clear at the top of its scroll region (`scroll-padding-top`), so a control reached going back up scrolls into view below the header (WCAG 2.4.11). `PROPOSED Δ-97` Under forced colours an icon a static class draws as a CSS mask paints in `CanvasText`, `GrayText` where its control is unavailable, as the React twins' icons keep theirs. `PROPOSED Δ-98`
 
 Hover and pressed each differ from the page floor, from `--secondary`, and from each other, in every profile and theme; `tests/contrast.test.mjs` holds the ladder.
 
 Disabled controls use the disabled surface and foreground roles, preserve readable labels, and expose native `disabled` or `aria-disabled` semantics. Opacity alone is not a complete disabled treatment.
 
-A select control (`SelectTrigger`, `NativeSelect`) answers hover with `--interactive-hover`, as an outline button does. A field marked `aria-invalid="true"` (`Input`, `Textarea`, `SelectTrigger`, `NativeSelect`) draws its border in `--tone-danger-foreground`, 3:1 or better against the field in every state and against every surface a field sits on; `tests/contrast.test.mjs` holds it. `FieldError` says what is wrong, so the colour is never the only signal (ban 11). `APPROVED 2026-10-26 D-44`
+The pointer says what a press does: every enabled interactive part shows the hand (`cursor: pointer`), a disabled one `not-allowed`, a pending Button `progress`. A disabled part keeps the pointer's events, so its cursor shows, and keeps its disabled look under hover and press, since `:active` matches a disabled button on a real press. `PROPOSED Δ-93`
+
+A select control (`SelectTrigger`, `NativeSelect`) answers hover with `--interactive-hover`, as an outline button does. It rests on the canvas tone, so it scopes `--interactive-hover` and `--interactive-pressed` to the canvas ladder on itself (`ud-native-select` too) and hovers in the work panel and in a dialog, where the panel's hover is that same tone. `PROPOSED Δ-96` A field marked `aria-invalid="true"` (`Input`, `Textarea`, `SelectTrigger`, `NativeSelect`) draws its border in `--tone-danger-foreground`, 3:1 or better against the field in every state and against every surface a field sits on; `tests/contrast.test.mjs` holds it. `FieldError` says what is wrong, so the colour is never the only signal (ban 11). `APPROVED 2026-10-26 D-44`
 
 ## Contrast and accessibility
 
@@ -351,7 +355,7 @@ Respect `prefers-reduced-motion`. Animation may clarify a transition or progress
 
 Montserrat carries display headings in the presentation profile. Geist carries interface text, buttons included, and dense operations layouts. JetBrains Mono is limited to codes, identifiers, timestamps, and aligned numeric readouts.
 
-Figures go through one pair of roles, `--font-numeric` and `--font-numeric-variant`: `operations` renders them in JetBrains Mono with tabular figures so columns align, `presentation` keeps them proportional in Geist. In the registry, mark a column of figures with `TableHead numeric` and `TableCell numeric`. `APPROVED 2026-09-02 D-19`
+Figures go through one pair of roles, `--font-numeric` and `--font-numeric-variant`: `operations` renders them in JetBrains Mono with tabular figures so columns align, `presentation` keeps them proportional in Geist. In the registry, mark a column of figures with `TableHead numeric` and `TableCell numeric`. `APPROVED 2026-09-02 D-19` Since D-69, operations figures are in Geist with tabular digits, and JetBrains Mono (`--font-data`) is for codes. `PROPOSED D-69`
 
 Each screen has one `h1`, and heading levels never skip. A card's title is `h3` by default; `CardTitle as` sets the level its place in the outline needs.
 

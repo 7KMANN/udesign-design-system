@@ -229,7 +229,9 @@ describe("ChoiceGroup", () => {
     render(<Sizes />)
     expect(screen.getByRole("radio", { name: "S" })).toHaveClass(
       "active:scale-[var(--motion-press-scale)]",
-      "active:bg-[var(--interactive-pressed)]",
+      // Enabled only: :active matches a disabled button on a real press (Δ-93).
+      "enabled:active:bg-[var(--interactive-pressed)]",
+      "cursor-pointer",
       "transition-[transform,scale,background-color,border-color]",
       "focus-visible:outline-[color:var(--interactive-focus)]",
       "aria-checked:border-[var(--interactive-selected-border)]",

@@ -227,7 +227,8 @@ function StaticTable({ label }: { label: string }) {
               <td className={`whitespace-nowrap ${num}`}>{row.id}</td>
               <td className="whitespace-nowrap">{row.item}</td>
               <td>
-                <span className="ud-badge">{row.step}</span>
+                {/* The tone class, as the React row passes tone to StatusBadge (Δ-102). */}
+                <span className={`ud-badge ud-badge-${row.tone}`}>{row.step}</span>
               </td>
               <td className="ud-table-numeric">{row.pieces}</td>
             </tr>
