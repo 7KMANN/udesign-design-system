@@ -313,3 +313,15 @@ plus `frame=1` or `compare=1&frames=current:none,current:<slug>`), so a link reo
 `?embed=1` renders the preview alone; the frames use it. `npm run build-showcase` does not copy
 `dist/`, `history/` or `proposals/`: the built page links them as `../dist/`, `../history/` and
 `../proposals/`, so serve the repository root and open `/dist-showcase/`.
+
+**Component workbench** (ECH-527, `docs/research/2026-12-components/workbench.md`): `?component=<name>`
+opens one registry component's page in the preview, with a rail of components and pages. The Button
+page shows every variant, size and state at once, with the static `ud-btn` twin under each row and
+n/a with a reason where a state does not apply. Its address keys: `quadrants=1` (all four profile and
+theme pairs side by side), `surface=card|muted|sunken`, `density=compact|default|comfortable|floor`,
+`measure=1` (each control's width and height) and `size=<size>`. Hover, pressed and focus visible are
+forced by `showcase/src/workbench/force-states.ts`, which copies those rules onto attributes, including
+the tokens' and the proposal's. A new page is one file, `showcase/src/workbench/specs/<name>.tsx`;
+the format is at the top of `showcase/src/workbench/index.ts`. The showcase's own imitation classes
+are `showcase-card`, `showcase-badge` and `showcase-button`, so the shipped `ud-*` classes render as
+they ship, and every showcase document loads Geist, Montserrat and JetBrains Mono from local files.

@@ -1,0 +1,243 @@
+import AxeBuilder from "@axe-core/playwright"
+import { expect, test, type Locator, type Page } from "@playwright/test"
+
+// Workbench step 3 (ECH-527, docs/research/2026-12-components/workbench.md): a page for every
+// registry component past the Button, the card and the controls. These pages are example pages
+// (showcase/src/workbench/example-kit.tsx): one row per example, and a frame for what cannot be
+// drawn in a cell (an open overlay, a shell sized by the viewport). The coverage itself is
+// tests/workbench/coverage.test.ts; this file checks the pages in a browser.
+
+// The pick (proposals/index.json, recommended): every proposal check below uses it.
+const PICK = "a-quiet-canvas"
+const QUADRANTS = ["presentation-light", "presentation-dark", "operations-light", "operations-dark"] as const
+
+const PAGES: Record<string, string> = {
+  avatar: "Avatar",
+  "description-list": "DescriptionList",
+  dialog: "Dialog",
+  sheet: "Sheet",
+  tooltip: "Tooltip",
+  table: "Table",
+  field: "Field",
+  "empty-state": "EmptyState",
+  "responsive-collection": "ResponsiveCollection",
+  gallery: "Gallery",
+  "progress-ring": "ProgressRing",
+  "rolling-consistency-chip": "RollingConsistencyChip",
+  moment: "Moment",
+  spinner: "Spinner",
+  skeleton: "Skeleton",
+  lockup: "Lockup",
+  "page-canvas": "PageCanvas",
+  "app-shell": "AppShell",
+}
+const NAMES = Object.keys(PAGES)
+
+/**
+ * Defects these pages found in components as they ship (DESIGN.md "Contrast and accessibility":
+ * normal text needs 4.5:1). Listed and reported, not fixed in the showcase:
+ * - Table, current tokens, operations light: the header row is a TableRow, so it takes the hover
+ *   fill, and the header's --muted-foreground on --interactive-hover is 4.14:1.
+ * Remove a line when its component is fixed; a new violation fails the test.
+ */
+const KNOWN_AXE_DEFECTS = ["No density of its own", "Compact", "Default", "Comfortable", "Floor", "In a card"]
+  .map((example) => `table operations-light color-contrast react ${example} hover`)
+  .sort()
+
+/** Opens a workbench page and waits for the forced-state engine, the proposal overlay and the fonts. */
+async function openWorkbench(page: Page, query: string) {
+  await page.goto(`/?${query}`)
+  const bench = page.getByTestId("workbench")
+  // A page under the full suite's parallel load can take longer than the 5s default to draw.
+  await expect(bench).toBeVisible({ timeout: 30_000 })
+  if (query.includes("proposal=")) await expect(page.locator("#proposal-link")).toHaveAttribute("data-state", "ready", { timeout: 30_000 })
+  let last = -1
+  await expect
+    .poll(
+      async () => {
+        const count = Number(await bench.getAttribute("data-forced-rules"))
+        const held = count > 0 && count === last
+        last = count
+        return held
+      },
+      { intervals: [300], timeout: 30_000 },
+    )
+    .toBe(true)
+  await page.evaluate(() => document.fonts.ready)
+  await page.mouse.move(0, 0)
+  return bench
+}
+
+/** A frame of the page, once it has said it is ready and drawn its stage. */
+async function openFrame(page: Page, key: string, scope: Locator | Page = page) {
+  const element = scope.locator(`iframe[data-wbx-frame="${key}"]`).first()
+  await element.scrollIntoViewIfNeeded()
+  await expect(element).toHaveAttribute("data-ready", "", { timeout: 30_000 })
+  const frame = page.frameLocator(`iframe[data-wbx-frame="${key}"] >> nth=0`)
+  await expect(frame.locator(`[data-wbx-stage="${key}"]`)).toBeAttached({ timeout: 30_000 })
+  return { element, frame }
+}
+
+const frameRoot = async (element: Locator) =>
+  element.evaluate((node) => {
+    const doc = (node as HTMLIFrameElement).contentDocument!
+    return { design: doc.documentElement.dataset.design, theme: doc.documentElement.dataset.theme, width: doc.defaultView!.innerWidth }
+  })
+
+test.describe("workbench example pages", () => {
+  test("every page opens with its header, its examples and its rail entry", async ({ page }) => {
+    test.setTimeout(240_000)
+    const errors: string[] = []
+    page.on("pageerror", (error) => errors.push(error.message))
+    await page.setViewportSize({ width: 1280, height: 900 })
+    for (const name of NAMES) {
+      const bench = await openWorkbench(page, `component=${name}&design=operations&theme=light&proposal=${PICK}`)
+      await expect(bench.getByRole("heading", { level: 1 }), name).toHaveText(PAGES[name])
+      await expect(page.getByRole("navigation", { name: "Workbench" }).locator('[aria-current="page"]'), name).toContainText(PAGES[name])
+      // The header quotes the rule that governs the component.
+      await expect(bench.getByText("Governed by"), name).toBeVisible()
+      expect(await bench.locator('td[data-wb-cell][data-wb-kind="react"]').count(), `${name} draws its examples`).toBeGreaterThan(0)
+      // No example cell is empty: each draws its component, a frame or a note.
+      const empty = await bench
+        .locator('td[data-wb-cell][data-wb-kind="react"] .wbx-example')
+        .evaluateAll((nodes) => nodes.filter((node) => node.childElementCount === 0).length)
+      expect(empty, `${name} has an empty example`).toBe(0)
+    }
+    expect(errors).toEqual([])
+  })
+
+  test("an open overlay is drawn in a frame and follows the toolbar", async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 })
+    await openWorkbench(page, `component=dialog&design=operations&theme=light&proposal=${PICK}`)
+    const dialog = await openFrame(page, "dialog:Open")
+    await expect(dialog.frame.getByRole("dialog", { name: "Mobile-safe dialog" })).toBeVisible()
+    expect(await frameRoot(dialog.element)).toMatchObject({ design: "operations", theme: "light" })
+    // The theme shortcut reaches the frame by message, without a reload.
+    await page.keyboard.press("t")
+    await expect.poll(async () => (await frameRoot(dialog.element)).theme).toBe("dark")
+    const held = await openFrame(page, "dialog:Held while sending")
+    await expect(held.frame.getByRole("dialog", { name: "Send the order" })).toBeVisible()
+
+    await openWorkbench(page, `component=sheet&design=operations&theme=light`)
+    const sheet = await openFrame(page, "sheet:Open, right side")
+    await expect(sheet.frame.getByRole("dialog", { name: "Responsive sheet" })).toBeVisible()
+
+    await openWorkbench(page, `component=tooltip&design=presentation&theme=dark`)
+    const tooltip = await openFrame(page, "tooltip:Open")
+    await expect(tooltip.frame.getByRole("tooltip").first()).toBeVisible()
+    expect(await frameRoot(tooltip.element)).toMatchObject({ design: "presentation", theme: "dark" })
+  })
+
+  test("a shell frame keeps its width and pins its profile (rule 6)", async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 })
+    await openWorkbench(page, `component=app-shell&design=presentation&theme=dark&proposal=${PICK}`)
+    const desktop = await openFrame(page, "app-shell:Desktop, 1280px")
+    expect(await frameRoot(desktop.element)).toEqual({ design: "operations", theme: "dark", width: 1280 })
+    // Wider than the cell, so scaled down to fit, and the page says by how much.
+    await expect(page.locator(".wbx-frame-box", { has: desktop.element }).locator(".wbx-frame-meta")).toContainText("to fit the cell")
+    const phone = await openFrame(page, "app-shell:Phone, 375px")
+    expect((await frameRoot(phone.element)).width).toBe(375)
+    await expect(phone.frame.getByRole("button", { name: "Menu" })).toBeVisible()
+
+    await openWorkbench(page, `component=page-canvas&design=operations&theme=light`)
+    const canvas = await openFrame(page, "page-canvas:Desktop, 1280px")
+    expect(await frameRoot(canvas.element)).toMatchObject({ design: "presentation", theme: "light", width: 1280 })
+  })
+
+  test("the table shows each density, the pick's header and the selected row", async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 })
+    const bench = await openWorkbench(page, `component=table&design=operations&theme=light&proposal=${PICK}`)
+    const measure = (example: string, kind: "react" | "static") =>
+      bench
+        .locator(`td[data-wb-cell][data-wb-kind="${kind}"][data-example="${example}"][data-state="rest"] table`)
+        .first()
+        .evaluate((table) => {
+          const t = table as HTMLTableElement
+          const head = t.tHead!.rows[0].cells[0]
+          const [plain, selected] = [t.tBodies[0].rows[0], t.tBodies[0].rows[1]]
+          return {
+            head: head.getBoundingClientRect().height,
+            headLine: getComputedStyle(head).borderBottomWidth,
+            row: plain.getBoundingClientRect().height,
+            plain: getComputedStyle(plain).backgroundColor,
+            selected: getComputedStyle(selected).backgroundColor,
+            selectedState: selected.dataset.state,
+          }
+        })
+    const rows: number[] = []
+    for (const example of ["Compact", "Default", "Comfortable", "Floor"]) {
+      const react = await measure(example, "react")
+      rows.push(react.row)
+      expect(react.selectedState, example).toBe("selected")
+      expect(react.selected, `${example}: the selected row looks selected`).not.toBe(react.plain)
+    }
+    // A has one density on purpose: compact and comfortable keep the 44px row; only the floor
+    // steps up, to 56px (proposals/a-quiet-canvas/README.md).
+    expect(rows).toEqual([44, 44, 44, 56])
+    // A: a 36px column header with the one line under it, on the page and in a card.
+    for (const example of ["Default", "In a card"]) {
+      const view = await measure(example, "react")
+      expect(view.head, example).toBeCloseTo(36, 0)
+      expect(view.headLine, example).toBe("1px")
+    }
+    // The static twin follows the same density ladder.
+    const staticRows: number[] = []
+    for (const example of ["Compact", "Default", "Comfortable", "Floor"]) staticRows.push((await measure(example, "static")).row)
+    expect([...staticRows].sort((a, b) => a - b)).toEqual(staticRows)
+  })
+
+  test("no page scrolls sideways at 375, in either theme or profile", async ({ page }) => {
+    test.setTimeout(300_000)
+    await page.setViewportSize({ width: 375, height: 812 })
+    for (const view of [`design=operations&theme=dark&proposal=${PICK}`, "design=presentation&theme=light"]) {
+      for (const name of NAMES) {
+        await openWorkbench(page, `component=${name}&${view}`)
+        const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
+        expect(overflow, `${name} at 375, ${view}`).toBeLessThanOrEqual(0)
+      }
+    }
+  })
+
+  test("the System matrix links each section to its workbench pages", async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 })
+    await page.goto(`/?page=system&design=operations&theme=light&proposal=${PICK}`)
+    for (const name of NAMES) await expect(page.getByTestId(`workbench-link-${name}`).first(), name).toBeAttached()
+    const link = page.getByTestId("workbench-link-table").first()
+    await link.scrollIntoViewIfNeeded()
+    await link.click()
+    await expect(page).toHaveURL(/component=table/)
+    await expect(page).toHaveURL(new RegExp(`proposal=${PICK}`))
+    await expect(page.getByTestId("workbench").getByRole("heading", { level: 1 })).toHaveText("Table")
+  })
+
+  // One test per token set, so each fits its clock when the whole suite runs in parallel.
+  for (const proposal of ["", `&proposal=${PICK}`]) {
+    test(`every page passes axe in all four quadrants${proposal ? " with the pick" : ""}, but for known defects`, async ({ page }) => {
+      test.setTimeout(600_000)
+      await page.setViewportSize({ width: 1280, height: 900 })
+      const found = new Set<string>()
+      for (const name of NAMES) {
+        await openWorkbench(page, `component=${name}&design=operations&theme=light&quadrants=1${proposal}`)
+        for (const quadrant of QUADRANTS) {
+          // The frames are checked on their own: a frame's page is the showcase, checked elsewhere.
+          const result = await new AxeBuilder({ page }).include(`[data-quadrant="${quadrant}"]`).exclude("iframe").analyze()
+          for (const violation of result.violations) {
+            for (const node of violation.nodes) {
+              const cell = await page
+                .locator(node.target[0] as string)
+                .first()
+                .evaluate((element) => {
+                  const td = element.closest<HTMLElement>("td[data-wb-cell]")
+                  return td ? `${td.dataset.wbKind} ${td.dataset.example} ${td.dataset.state}` : "outside a cell"
+                })
+              found.add(`${name} ${quadrant} ${violation.id} ${cell}`)
+            }
+          }
+        }
+      }
+      // The known defects are in the current tokens only: under the pick the hover fill (#efe9dd) and
+      // the darker muted text (#685f52) hold 4.5:1 on the header row.
+      expect([...found].sort()).toEqual(proposal ? [] : KNOWN_AXE_DEFECTS)
+    })
+  }
+})

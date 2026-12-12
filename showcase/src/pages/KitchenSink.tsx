@@ -29,6 +29,12 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Textarea } from '@/components/ui/textarea';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
+import { COMPONENT_NAMES } from '../workbench';
+import { WorkbenchLinks } from '../workbench/example-kit';
+
+// Each section links to the workbench page of every component it samples (ECH-527, workbench plan
+// step 3): the page holds the examples, the matrix and the rules. A link shows once its page exists.
+const Pages = ({ names }: { names: readonly string[] }) => <WorkbenchLinks names={names} available={COMPONENT_NAMES} />;
 
 const TONES = [
   ['neutral', 'Neutral'],
@@ -212,6 +218,7 @@ export function KitchenSink() {
           </div>
           <p>Labels and markers preserve meaning without color perception.</p>
         </div>
+        <Pages names={['badge', 'status-badge', 'alert']} />
         <div className="tone-grid">
           {TONES.map(([tone, label]) => (
             <Card key={tone} className={`tone-card tone-${tone}`}>
@@ -250,6 +257,7 @@ export function KitchenSink() {
           </div>
           <p>These examples import the same source used to build the public registry.</p>
         </div>
+        <Pages names={['avatar', 'description-list', 'lockup', 'spinner', 'skeleton', 'pressable', 'task-check', 'page-canvas', 'app-shell']} />
 
         <div className="grid gap-4 md:grid-cols-2">
           <RegistryCard>
@@ -281,6 +289,7 @@ export function KitchenSink() {
               <div data-testid="narrow-card" className="w-40 rounded-[var(--radius)] border border-[var(--border)] p-3">
                 <RegistryBadge tone="info" wrap>Embroidered with each player&apos;s name</RegistryBadge>
               </div>
+              <Pages names={['button', 'icon-button', 'badge', 'status-badge', 'tooltip', 'alert', 'card']} />
             </CardContent>
           </RegistryCard>
 
@@ -316,6 +325,7 @@ export function KitchenSink() {
               </div>
               <Slider aria-label="Match threshold" defaultValue={[40]} />
               <Slider aria-label="Match threshold (disabled)" defaultValue={[60]} disabled />
+              <Pages names={['field', 'input', 'textarea', 'select', 'native-select', 'checkbox', 'switch', 'slider']} />
             </CardContent>
           </RegistryCard>
 
@@ -324,8 +334,9 @@ export function KitchenSink() {
               <CardTitle>Choices</CardTitle>
               <CardDescription>ChoiceGroup: one choice shown as buttons, in explicit columns, with a note under the group; as swatches; and as rows, each with its price at the end. A choice that cannot be had says so in words.</CardDescription>
             </CardHeader>
-            <CardContent>
+            <CardContent className="grid gap-4">
               <ChoicesDemo />
+              <Pages names={['choice-group']} />
             </CardContent>
           </RegistryCard>
 
@@ -345,6 +356,7 @@ export function KitchenSink() {
                   label: ['Front', 'Back', 'Detail'][i],
                 }))}
               />
+              <Pages names={['gallery']} />
             </CardContent>
           </RegistryCard>
 
@@ -379,6 +391,7 @@ export function KitchenSink() {
                 <TabsContent value="overview">Overview content</TabsContent>
                 <TabsContent value="activity">Activity content</TabsContent>
               </Tabs>
+              <Pages names={['dialog', 'sheet', 'tabs']} />
             </CardContent>
           </RegistryCard>
 
@@ -389,6 +402,7 @@ export function KitchenSink() {
               description="EmptyState keeps recovery guidance beside the empty result."
               action={<RegistryButton variant="secondary">Reset filters</RegistryButton>}
             />
+            <Pages names={['metric-card', 'empty-state']} />
           </div>
         </div>
 
@@ -401,6 +415,7 @@ export function KitchenSink() {
           )}
           mobile={<RegistryCard><CardContent className="p-4"><strong>Source-owned component</strong><p>Ready</p></CardContent></RegistryCard>}
         />
+        <Pages names={['responsive-collection', 'table']} />
       </section>
 
       <section className="preview-section" aria-labelledby="motion-heading" data-testid="motion-showcase">
@@ -426,6 +441,7 @@ export function KitchenSink() {
               <ProgressRing completed={3} total={5} label="3 of 5 closed" />
               <ProgressRing completed={7} total={7} label="7 of 7 closed" />
               <ProgressRing completed={0} total={4} label="0 of 4 closed" />
+              <Pages names={['progress-ring']} />
             </CardContent>
           </RegistryCard>
 
@@ -438,6 +454,7 @@ export function KitchenSink() {
               <RollingConsistencyChip count={4} window={7} />
               <RollingConsistencyChip count={0} window={7} />
               <RollingConsistencyChip count={7} window={7} />
+              <Pages names={['rolling-consistency-chip']} />
             </CardContent>
           </RegistryCard>
 
@@ -452,6 +469,7 @@ export function KitchenSink() {
             <CardContent className="flex flex-wrap items-center gap-6">
               <MomentDemo intensity={1} />
               <MomentDemo intensity={2} />
+              <Pages names={['moment']} />
             </CardContent>
           </RegistryCard>
         </div>

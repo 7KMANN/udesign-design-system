@@ -531,28 +531,31 @@
   color: var(--surface-console-foreground, var(--foreground));
 }
 
-.ud-card {
+/* The showcase-only imitation Card, Badge and Button (showcase/src/components/). Their classes carry
+   the showcase- prefix: named ud-card and ud-badge, they overrode the shipped static classes on
+   every showcase page (tests/e2e/workbench.spec.ts holds this). */
+.showcase-card {
   border: 1px solid var(--border-color);
   border-radius: var(--radius-lg);
   background: var(--card);
   color: var(--card-foreground);
 }
 
-.ud-card--padded {
+.showcase-card--padded {
   padding: var(--space-4);
 }
 
-.ud-card--raised {
+.showcase-card--raised {
   background: var(--surface-raised, var(--card));
   color: var(--surface-raised-foreground, var(--card-foreground));
 }
 
-.ud-card--sunken {
+.showcase-card--sunken {
   background: var(--surface-sunken, var(--muted));
   color: var(--surface-sunken-foreground, var(--foreground));
 }
 
-.ud-card--overlay {
+.showcase-card--overlay {
   background: var(--surface-overlay, var(--card));
   color: var(--surface-overlay-foreground, var(--card-foreground));
   box-shadow: var(--shadow-3);
@@ -568,7 +571,7 @@
   border-color: var(--tone-border);
 }
 
-.tone-card > span:not(.ud-badge) {
+.tone-card > span:not(.showcase-badge) {
   font-size: 0.78rem;
   line-height: 1.45;
 }
@@ -629,7 +632,7 @@
   --tone-solid-foreground: var(--tone-brand-solid-foreground, var(--primary-foreground));
 }
 
-.ud-badge {
+.showcase-badge {
   display: inline-flex;
   align-items: center;
   justify-self: start;
@@ -644,14 +647,14 @@
   font-weight: 700;
 }
 
-.ud-badge__marker {
+.showcase-badge__marker {
   inline-size: 0.45rem;
   block-size: 0.45rem;
   border-radius: var(--radius-pill);
   background: currentColor;
 }
 
-.ud-badge.tone-solid {
+.showcase-badge.tone-solid {
   border-color: var(--tone-solid);
   background: var(--tone-solid);
   color: var(--tone-solid-foreground);
@@ -708,7 +711,7 @@
   font-weight: 700;
 }
 
-.ud-button,
+.showcase-button,
 .touch-sample,
 .selection-row button {
   min-inline-size: var(--touch-target-min, 2.75rem);
@@ -720,7 +723,7 @@
   transition-property: background-color, color, border-color, transform;
 }
 
-.ud-button {
+.showcase-button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -728,38 +731,38 @@
   border: 1px solid transparent;
 }
 
-.ud-button--primary {
+.showcase-button--primary {
   background: var(--primary);
   color: var(--primary-foreground);
 }
 
-.ud-button--secondary {
+.showcase-button--secondary {
   border-color: var(--border-color);
   background: var(--secondary);
   color: var(--secondary-foreground);
 }
 
-.ud-button--outline {
+.showcase-button--outline {
   border-color: var(--border-strong);
   background: transparent;
   color: var(--foreground);
 }
 
-.ud-button:hover:not(:disabled),
+.showcase-button:hover:not(:disabled),
 .touch-sample:hover,
 .selection-row button:hover {
   background: var(--interactive-hover, var(--secondary));
   color: var(--foreground);
 }
 
-.ud-button:active:not(:disabled),
+.showcase-button:active:not(:disabled),
 .touch-sample:active,
 .selection-row button:active {
   background: var(--interactive-pressed, var(--muted));
   transform: translateY(1px);
 }
 
-.ud-button:disabled {
+.showcase-button:disabled {
   border-color: var(--interactive-disabled, var(--muted));
   background: var(--interactive-disabled, var(--muted));
   color: var(--interactive-disabled-foreground, var(--muted-foreground));
@@ -1133,11 +1136,13 @@
   font-size: 0.78rem;
 }
 
-button:focus-visible,
-input:focus-visible,
-select:focus-visible,
-textarea:focus-visible,
-[tabindex]:focus-visible {
+/* The showcase's fallback ring. Not inside a workbench cell (.wb-cell), which shows a component's own
+   ring as it ships, or its absence. :where() keeps the specificity this rule always had. */
+button:focus-visible:where(:not(.wb-cell *)),
+input:focus-visible:where(:not(.wb-cell *)),
+select:focus-visible:where(:not(.wb-cell *)),
+textarea:focus-visible:where(:not(.wb-cell *)),
+[tabindex]:focus-visible:where(:not(.wb-cell *)) {
   outline: 2px solid var(--interactive-focus, var(--ring));
   outline-offset: 2px;
 }
@@ -1178,7 +1183,7 @@ textarea:focus-visible,
 
   .search-field,
   .search-field input,
-  .dashboard-heading .ud-button {
+  .dashboard-heading .showcase-button {
     inline-size: 100%;
   }
 }
@@ -1194,7 +1199,7 @@ textarea:focus-visible,
     grid-template-columns: 1fr;
   }
 
-  .action-row .ud-button,
+  .action-row .showcase-button,
   .selection-row button {
     inline-size: 100%;
   }

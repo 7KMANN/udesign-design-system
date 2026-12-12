@@ -1,0 +1,151 @@
+import { Button } from '@/components/ui/button';
+import { Lockup } from '@/components/ui/lockup';
+import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
+import { examplePage, FramedExample } from '../example-kit';
+import type { ComponentSpec } from '../types';
+
+const keep = () => undefined;
+const noAutoFocus = (event: Event) => event.preventDefault();
+
+// Behind an open sheet in a frame: the page that opened it.
+const Behind = () => (
+  <div className="wbx-stage-page">
+    <h1 className="ud-h2">Order UD-1042</h1>
+    <p className="text-[var(--muted-foreground)]">The page that opened the sheet, under the backdrop.</p>
+    <Button variant="outline">Open sheet</Button>
+  </div>
+);
+
+const SECTIONS = ['Tableau', 'Commandes', 'Production', 'Soumissions', 'Clients'];
+
+// The phone navigation (D-36): the sidebar's nav, opened from the toolbar's menu button. Ghost, never the accent.
+const Nav = () => (
+  <nav aria-label="Principal" className="flex flex-col py-2">
+    {SECTIONS.map((section) => (
+      <Button
+        key={section}
+        variant="ghost"
+        className="justify-start px-4 aria-[current=page]:bg-[var(--sidebar-accent)] aria-[current=page]:font-semibold"
+        aria-current={section === 'Production' ? 'page' : undefined}
+      >
+        {section}
+      </Button>
+    ))}
+  </nav>
+);
+
+const Details = () => (
+  <>
+    <SheetHeader>
+      <SheetTitle>Responsive sheet</SheetTitle>
+      <SheetDescription>The panel is full width on mobile and bounded on larger screens.</SheetDescription>
+    </SheetHeader>
+    <SheetFooter>
+      <Button variant="secondary">Cancel</Button>
+      {/* The side panel's own accent (rule 5). */}
+      <Button>Save</Button>
+    </SheetFooter>
+  </>
+);
+
+export default examplePage({
+  name: 'sheet',
+  title: 'Sheet',
+  group: 'Overlays',
+  useWhen:
+    'A panel that slides over the page from one edge, with a title and a close button in its corner. Use it for details or a short task beside the page, and on phones for the navigation the sidebar holds on a desktop (side="left").',
+  source: 'registry/new-york/ui/sheet.tsx',
+  rules: [
+    'Rule 5: "A modal or side panel gets its own one."',
+    'D-36, DESIGN.md "Layout": "In operations below md, AppShellSidebar hides and the same navigation opens in a Sheet (side=\\"left\\")"',
+    'D-40: closeDisabled holds the close button while the action runs; hideClose removes it',
+    'D-41: "Only the title row keeps clear of the close button."',
+    'DESIGN.md "Layout": "Bottom actions include the safe-area inset."',
+  ],
+  examples: [
+    {
+      name: 'Trigger',
+      render: () => (
+        <div className="flex flex-wrap gap-2">
+          <Sheet>
+            <SheetTrigger asChild>
+              <Button variant="outline">Open sheet</Button>
+            </SheetTrigger>
+            <SheetContent closeLabel="Close sheet">
+              <SheetTitle>Responsive sheet</SheetTitle>
+              <SheetDescription>The panel is full width on mobile and bounded on larger screens.</SheetDescription>
+            </SheetContent>
+          </Sheet>
+          <Sheet>
+            <SheetTrigger asChild>
+              <Button variant="outline">Open the navigation</Button>
+            </SheetTrigger>
+            <SheetContent side="left" closeLabel="Fermer" className="w-[min(20rem,85vw)] bg-[var(--sidebar)] text-[var(--sidebar-foreground)]">
+              <SheetHeader>
+                <SheetTitle>
+                  <Lockup className="h-6" />
+                </SheetTitle>
+              </SheetHeader>
+              <Nav />
+            </SheetContent>
+          </Sheet>
+        </div>
+      ),
+    },
+    {
+      name: 'Open, right side',
+      render: () => (
+        <FramedExample component="sheet" example="Open, right side" title="Sheet, open on the right">
+          <Behind />
+          <Sheet open onOpenChange={keep}>
+            <SheetContent closeLabel="Close sheet" onOpenAutoFocus={noAutoFocus}>
+              <Details />
+            </SheetContent>
+          </Sheet>
+        </FramedExample>
+      ),
+    },
+    {
+      name: 'Open, left side, the phone navigation',
+      render: () => (
+        <FramedExample component="sheet" example="Open, left side, the phone navigation" title="Sheet, the navigation open on the left" width={375} height="36rem" pin="operations">
+          <Behind />
+          {/* Copied from examples/operations-queue.tsx: the same nav as the sidebar, in a left sheet. */}
+          <Sheet open onOpenChange={keep}>
+            <SheetContent
+              side="left"
+              closeLabel="Fermer"
+              onOpenAutoFocus={noAutoFocus}
+              className="w-[min(20rem,85vw)] bg-[var(--sidebar)] text-[var(--sidebar-foreground)]"
+            >
+              <SheetHeader>
+                <SheetTitle>
+                  <Lockup className="h-6" />
+                </SheetTitle>
+              </SheetHeader>
+              <Nav />
+            </SheetContent>
+          </Sheet>
+        </FramedExample>
+      ),
+    },
+    {
+      name: 'Open, bottom, phone',
+      render: () => (
+        <FramedExample component="sheet" example="Open, bottom, phone" title="Sheet, open at the bottom at 375px" width={375} height="32rem">
+          <Behind />
+          <Sheet open onOpenChange={keep}>
+            <SheetContent side="bottom" closeLabel="Close sheet" onOpenAutoFocus={noAutoFocus}>
+              <Details />
+            </SheetContent>
+          </Sheet>
+        </FramedExample>
+      ),
+    },
+  ],
+  notInMatrix: {
+    'Open in a cell':
+      'SheetContent renders its own portal to <body> and takes no container prop, so an open sheet cannot be drawn inside a grid cell. Each open state is a frame of its own.',
+    'Static twin': 'None ships: a sheet needs script for its focus trap and dismissal. The static shell opens its nav with the native popover instead (AppShell page).',
+  },
+}) satisfies ComponentSpec;

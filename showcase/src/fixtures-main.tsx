@@ -8,6 +8,7 @@ import { Gallery, type GalleryPhoto } from '@/components/ui/gallery';
 import { ContactFooter, PageCanvas, PageSection } from '@/components/ui/page-canvas';
 import { Sheet, SheetContent, SheetDescription, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import './index.css';
+import { fontsLoaded } from './fonts-loaded';
 
 const sizes = (n: number) => ['XS', 'S', 'M', 'L', 'XL', '2XL', '3XL', '4XL', '5XL', '6XL'].slice(0, n).map((s) => ({ value: s, label: s }));
 
@@ -241,8 +242,11 @@ function Footer() {
 const fixtures: Record<string, React.ComponentType> = { choices: Choices, 'choice-rows': ChoiceRows, footer: Footer, 'choices-phone': ChoicesPhone, 'choice-dialog': ChoiceDialog, galleries: Galleries, 'gallery-covered': CoveredGallery, specs: Specs };
 const Fixture = fixtures[new URLSearchParams(location.search).get('fixture') ?? ''] ?? (() => <p>Unknown fixture</p>);
 
-ReactDOM.createRoot(document.getElementById('root')!).render(
-  <React.StrictMode>
-    <Fixture />
-  </React.StrictMode>,
+// Render once the local fonts have loaded, so every measurement is taken in Geist.
+fontsLoaded().then(() =>
+  ReactDOM.createRoot(document.getElementById('root')!).render(
+    <React.StrictMode>
+      <Fixture />
+    </React.StrictMode>,
+  ),
 );

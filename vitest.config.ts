@@ -16,7 +16,8 @@ export default defineConfig({
   },
   test: {
     environment: "jsdom",
-    include: ["tests/components/**/*.test.tsx"],
+    // tests/workbench: the showcase workbench's own logic (the forced-state engine).
+    include: ["tests/components/**/*.test.tsx", "tests/workbench/**/*.test.ts"],
     setupFiles: ["tests/components/setup.ts"],
   },
 })

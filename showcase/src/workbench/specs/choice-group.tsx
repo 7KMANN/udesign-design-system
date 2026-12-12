@@ -1,0 +1,57 @@
+import { ChoiceGroup, type Choice, type ChoiceGroupProps } from '@/components/ui/choice-group';
+import type { ComponentSpec, MatrixCell } from '../types';
+
+// Rows: the real state of one choice. Blocks: the three variants. Each cell is a group of one
+// choice, so the forced state lands on that choice alone. The Disabled column is the group's own
+// disabled, which holds a chosen choice where it is (a group whose choice is saving).
+const CHOICE = ['chosen', 'not chosen', 'unavailable'] as const;
+const VARIANTS = ['button', 'swatch', 'rows'] as const satisfies readonly NonNullable<ChoiceGroupProps['variant']>[];
+
+const choiceFor = (cell: MatrixCell): Choice => ({
+  value: 'm',
+  label: cell.label,
+  disabled: cell.values.choice === 'unavailable',
+  // design-ok: a product colour, the swatch's own data (ban 3 allows it).
+  swatch: cell.values.variant === 'swatch' ? '#1f2a44' : undefined,
+  detail: cell.values.variant === 'rows' ? '$0.00' : undefined,
+});
+
+export default {
+  name: 'choice-group',
+  title: 'ChoiceGroup',
+  group: 'Fields',
+  useWhen:
+    "One choice from a few short options read at a glance: a garment's sizes, a product's options, its colours as swatches. Options chosen by what each carries, such as a price, are rows. A list past a dozen or so is a select.",
+  source: 'registry/new-york/ui/choice-group.tsx',
+  rules: [
+    'Rule 2: a pressed state',
+    'Ban 11: never colour alone',
+    'Ban 16: no control without a pressed state',
+    'Ban 20: 44px targets on touch',
+    'D-49: a few short options as buttons',
+    'D-59: options chosen by their detail are rows',
+    'DESIGN.md Interaction states: selected is more than a colour shift',
+  ],
+  axes: [
+    { name: 'choice', label: 'Choice', values: CHOICE },
+    { name: 'variant', label: 'Variant', values: VARIANTS },
+  ],
+  states: ['rest', 'hover', 'pressed', 'focus-visible', 'disabled'],
+  notInMatrix: {
+    Pending: 'A choice that saves holds the group with its disabled: the Disabled column.',
+    'Static row': 'No static choice group ships: it needs script for roving focus, the arrow keys and the column count (tests/component-css.test.mjs).',
+  },
+  label: 'Medium',
+  render: (cell) => (
+    <ChoiceGroup
+      aria-label="Size"
+      variant={cell.values.variant as ChoiceGroupProps['variant']}
+      choices={[choiceFor(cell)]}
+      value={cell.values.choice === 'chosen' ? 'm' : null}
+      disabled={cell.state === 'disabled'}
+      // Rows size as a block does, to their parent: a row's width, so the label and its detail share a line.
+      style={cell.values.variant === 'rows' ? { inlineSize: '14rem' } : undefined}
+    />
+  ),
+  measure: '[role="radio"]',
+} satisfies ComponentSpec;

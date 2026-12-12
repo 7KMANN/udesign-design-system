@@ -1,0 +1,213 @@
+/*
+ * The workbench's example pages (ECH-527, workbench plan step 3): the layout of an example row, the
+ * frames that hold an open overlay or a shell, and the links from the System matrix. Tokens only,
+ * motion roles only. Every control here has a hover, a pressed state, a :focus-visible ring and a
+ * --touch-target-min target (AGENTS.md rules 2 and 4). The components inside .wbx-example are the
+ * shipped ones: nothing here styles them. Class prefix: wbx-.
+ */
+
+/* An example matrix: the examples take the row's width instead of sizing the table to their
+   content. Scoped to tables that hold an example, so a component matrix keeps its own layout. */
+.wb-matrix:has(.wbx-example) {
+  inline-size: 100%;
+  table-layout: fixed;
+}
+
+.wb-matrix:has(.wbx-example) .wb-cell {
+  align-items: stretch;
+}
+
+.wb-matrix:has(.wbx-example) .wb-cell-body {
+  display: block;
+  min-inline-size: 0;
+}
+
+.wbx-example {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-2);
+  min-inline-size: 0;
+}
+
+/* A wrapper (a density view, a pinned width) never widens the cell: what is wider scrolls inside it. */
+.wbx-example > * {
+  min-inline-size: 0;
+}
+
+/* A narrow page: each example's name sits above it and the example takes the full width. */
+@container preview (max-width: 47.99rem) {
+  .wb-matrix:has(.wbx-example),
+  .wb-matrix:has(.wbx-example) > :is(thead, tbody),
+  .wb-matrix:has(.wbx-example) > :is(thead, tbody) > tr,
+  .wb-matrix:has(.wbx-example) > :is(thead, tbody) > tr > :is(th, td) {
+    display: block;
+    inline-size: auto;
+  }
+
+  /* The column headers stay for assistive technology; each state cell names itself below. */
+  .wb-matrix:has(.wbx-example) > thead {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .wb-matrix:has(.wbx-example) > tbody > tr > th {
+    padding-block-end: 0;
+    border-block-end: 0;
+    white-space: normal;
+  }
+
+  .wb-matrix:has(.wbx-example):has(> thead th:nth-child(3)) td[data-state]::before {
+    display: block;
+    margin-block-end: var(--space-1);
+    font-size: var(--text-xs);
+    line-height: var(--text-xs-leading);
+    font-weight: var(--fw-semibold);
+  }
+
+  .wb-matrix:has(.wbx-example):has(> thead th:nth-child(3)) td[data-state="rest"]::before {
+    content: "Rest";
+  }
+
+  .wb-matrix:has(.wbx-example):has(> thead th:nth-child(3)) td[data-state="hover"]::before {
+    content: "Hover";
+  }
+}
+
+.wbx-note {
+  margin: 0;
+  max-inline-size: 72ch;
+  color: var(--muted-foreground);
+  font-size: var(--text-xs);
+  line-height: var(--text-xs-leading);
+}
+
+/* Frames ------------------------------------------------------------------------------------- */
+
+.wbx-frame-box {
+  display: grid;
+  gap: var(--space-1);
+  min-inline-size: 0;
+}
+
+.wbx-frame-holder {
+  position: relative;
+  min-inline-size: 0;
+}
+
+.wbx-frame {
+  display: block;
+  inline-size: 100%;
+  max-inline-size: 100%;
+  block-size: 28rem;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius);
+  background: var(--background);
+}
+
+.wbx-frame-loading {
+  position: absolute;
+  inset-block-start: var(--space-3);
+  inset-inline-start: var(--space-3);
+  margin: 0;
+  color: var(--muted-foreground);
+  font-size: var(--text-sm);
+  line-height: var(--text-sm-leading);
+}
+
+.wbx-frame-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--space-3);
+  margin: 0;
+  color: var(--muted-foreground);
+  font-size: var(--text-xs);
+  line-height: var(--text-xs-leading);
+}
+
+/* In a frame: the showcase's page is hidden and the one example stands on a page of its own. */
+html[data-wbx-frame] #root {
+  display: none;
+}
+
+.wbx-stage {
+  min-block-size: 100svh;
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-body);
+  font-variant-numeric: var(--font-numeric-variant);
+}
+
+/* What sits behind an open overlay: the page that opened it. */
+.wbx-stage-page {
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  gap: var(--space-4);
+  max-inline-size: 40rem;
+  padding: var(--space-6);
+}
+
+.wbx-stage-page p {
+  margin: 0;
+}
+
+.wbx-stage-center {
+  display: grid;
+  place-items: center;
+  min-block-size: 100svh;
+  padding: var(--space-6);
+}
+
+/* Links --------------------------------------------------------------------------------------- */
+
+.wbx-link {
+  display: inline-flex;
+  align-items: center;
+  min-inline-size: var(--touch-target-min);
+  min-block-size: var(--touch-target-min);
+  padding-inline: var(--space-2);
+  border-radius: var(--radius);
+  color: var(--foreground);
+  font-size: var(--text-sm);
+  line-height: var(--text-sm-leading);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  transition:
+    background-color var(--motion-duration-fast) var(--motion-easing-standard),
+    transform var(--motion-duration-instant) var(--motion-easing-standard);
+}
+
+@media (hover: hover) {
+  .wbx-link:hover {
+    background: var(--interactive-hover);
+  }
+}
+
+.wbx-link:active {
+  background: var(--interactive-pressed);
+  transform: scale(var(--motion-press-scale));
+}
+
+.wbx-link:focus-visible {
+  outline: 2px solid var(--interactive-focus);
+  outline-offset: 2px;
+}
+
+.wbx-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--space-1);
+}
+
+.wbx-links-label {
+  margin-inline-end: var(--space-1);
+  color: var(--muted-foreground);
+  font-size: var(--text-sm);
+  line-height: var(--text-sm-leading);
+}

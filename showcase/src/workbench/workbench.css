@@ -1,0 +1,491 @@
+/*
+ * The component workbench's own chrome (ECH-527). Tokens only, motion roles only. Every control has
+ * a hover, a pressed state and a :focus-visible ring, and is at least --touch-target-min in both
+ * directions (AGENTS.md rules 1, 2 and 4). The specimens inside .wb-cell are the shipped components:
+ * nothing here styles them. Class prefix: wb-.
+ */
+
+.wb {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: var(--space-6);
+  padding: var(--content-gutter-mobile, 1rem);
+  /* A shell stand-in: what PageCanvas and AppShell set on a product's screen. */
+  font-family: var(--font-body);
+  font-variant-numeric: var(--font-numeric-variant);
+  color: var(--foreground);
+}
+
+@container preview (min-width: 56rem) {
+  .wb:not([data-embed]) {
+    grid-template-columns: 13rem minmax(0, 1fr);
+    padding: var(--space-6);
+  }
+}
+
+.wb-main {
+  display: grid;
+  gap: var(--space-6);
+  min-inline-size: 0;
+}
+
+/* Rail -------------------------------------------------------------------- */
+
+.wb-rail {
+  display: grid;
+  align-content: start;
+  gap: var(--space-4);
+  min-inline-size: 0;
+}
+
+.wb-rail-section,
+.wb-rail-group {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.wb-rail-heading,
+.wb-rail-group-name,
+.wb-control-label,
+.wb-kicker {
+  margin: 0;
+  color: var(--muted-foreground);
+  font-size: var(--text-xs);
+  line-height: var(--text-xs-leading);
+  font-weight: var(--fw-semibold);
+}
+
+.wb-rail-heading {
+  color: var(--foreground);
+  font-size: var(--text-sm);
+  line-height: var(--text-sm-leading);
+}
+
+.wb-rail-list {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.wb-rail-item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-1) var(--space-2);
+  inline-size: 100%;
+  min-block-size: var(--touch-target-min);
+  padding: var(--space-1) var(--space-3);
+  border: 0;
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--foreground);
+  font-size: var(--text-sm);
+  line-height: var(--text-sm-leading);
+  text-align: start;
+  cursor: pointer;
+}
+
+.wb-rail-markers {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+}
+
+.wb-marker {
+  padding-inline: var(--space-1);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  color: var(--muted-foreground);
+  font-size: var(--text-xs);
+  line-height: var(--text-xs-leading);
+}
+
+/* The current item: a fill and a 2px bar, never colour alone, never the accent (rule 5). */
+.wb-rail-item[aria-current="page"] {
+  background: var(--interactive-selected);
+  color: var(--interactive-selected-foreground);
+  box-shadow: inset 2px 0 0 var(--interactive-selected-border);
+}
+
+.wb-rail-item[aria-current="page"] .wb-marker {
+  color: inherit;
+}
+
+.wb-rail-note {
+  margin: var(--space-2) 0 0;
+  color: var(--muted-foreground);
+  font-size: var(--text-xs);
+  line-height: var(--text-xs-leading);
+}
+
+/* Narrow: the rail sits above the page and its lists wrap into rows. */
+@container preview (max-width: 55.99rem) {
+  .wb-rail {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+    padding-block-end: var(--space-4);
+    border-block-end: 1px solid var(--border-color);
+  }
+
+  .wb-rail-list {
+    display: flex;
+    flex-wrap: wrap;
+  }
+
+  .wb-rail-item {
+    inline-size: auto;
+  }
+}
+
+/* Header ------------------------------------------------------------------ */
+
+.wb-header {
+  display: grid;
+  gap: var(--space-2);
+  max-inline-size: 72ch;
+}
+
+.wb-title {
+  margin: 0;
+  font-size: var(--text-h1);
+  line-height: 1.2;
+  font-weight: var(--fw-semibold);
+}
+
+.wb-lede {
+  margin: 0;
+  font-size: var(--text-sm);
+  line-height: var(--text-sm-leading);
+}
+
+.wb-facts {
+  display: grid;
+  gap: var(--space-2);
+  margin: var(--space-2) 0 0;
+  font-size: var(--text-sm);
+  line-height: var(--text-sm-leading);
+}
+
+.wb-fact {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-1);
+}
+
+@container preview (min-width: 40rem) {
+  .wb-fact {
+    grid-template-columns: 8rem minmax(0, 1fr);
+    gap: var(--space-3);
+  }
+}
+
+.wb-fact dt {
+  color: var(--muted-foreground);
+  font-weight: var(--fw-semibold);
+}
+
+.wb-fact dd {
+  margin: 0;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+.wb-fact code {
+  font-family: var(--font-data);
+  font-size: var(--text-xs);
+}
+
+.wb-rules {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Controls ---------------------------------------------------------------- */
+
+.wb-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: var(--space-3) var(--space-4);
+}
+
+.wb-control {
+  display: grid;
+  gap: var(--space-1);
+  min-inline-size: 0;
+}
+
+.wb-segment {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+}
+
+.wb-segment button {
+  min-inline-size: var(--touch-target-min);
+  min-block-size: var(--touch-target-min);
+  padding-inline: var(--space-3);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius);
+  background: var(--background);
+  color: var(--foreground);
+  font-size: var(--text-sm);
+  line-height: var(--text-sm-leading);
+  cursor: pointer;
+}
+
+/* Chosen: a fill, a strong border and a 2px bar: more than a colour shift (DESIGN.md "Interaction states"). */
+.wb-segment button[aria-pressed="true"] {
+  border-color: var(--interactive-selected-border);
+  background: var(--interactive-selected);
+  color: var(--interactive-selected-foreground);
+  box-shadow: inset 0 -2px 0 var(--interactive-selected-border);
+  font-weight: var(--fw-semibold);
+}
+
+/* Every workbench control: hover, pressed, focus-visible. The pressed fill survives reduced motion. */
+.wb-rail-item,
+.wb-segment button {
+  transition:
+    background-color var(--motion-duration-fast) var(--motion-easing-standard),
+    color var(--motion-duration-fast) var(--motion-easing-standard),
+    transform var(--motion-duration-instant) var(--motion-easing-standard);
+}
+
+@media (hover: hover) {
+  .wb-rail-item:not([aria-current="page"]):hover,
+  .wb-segment button:not([aria-pressed="true"]):hover {
+    background: var(--interactive-hover);
+    color: var(--foreground);
+  }
+}
+
+.wb-rail-item:active,
+.wb-segment button:active {
+  background: var(--interactive-pressed);
+  color: var(--foreground);
+  transform: scale(var(--motion-press-scale));
+}
+
+.wb-rail-item:focus-visible,
+.wb-segment button:focus-visible,
+.wb-matrix-scroll:focus-visible {
+  position: relative;
+  z-index: 1;
+  outline: 2px solid var(--interactive-focus);
+  outline-offset: 2px;
+}
+
+/* Specimen ---------------------------------------------------------------- */
+
+.wb-specimen-section {
+  display: grid;
+  gap: var(--space-4);
+  min-inline-size: 0;
+}
+
+.wb-specimen-heading {
+  display: grid;
+  gap: var(--space-2);
+  max-inline-size: 72ch;
+}
+
+.wb-section-title {
+  margin: 0;
+  font-size: var(--text-h2);
+  line-height: 1.3;
+  font-weight: var(--fw-semibold);
+}
+
+.wb-note {
+  margin: 0;
+  color: var(--muted-foreground);
+  font-size: var(--text-sm);
+  line-height: var(--text-sm-leading);
+}
+
+.wb-quadrants {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 36rem), 1fr));
+  gap: var(--space-4);
+}
+
+/* A quadrant repaints with its own tokens: the classes on it redefine every custom property, so
+   these declarations resolve against the quadrant, not the page root. */
+.wb-quadrant {
+  display: grid;
+  align-content: start;
+  gap: var(--space-3);
+  min-inline-size: 0;
+  padding: var(--space-3);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius);
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-body);
+  font-variant-numeric: var(--font-numeric-variant);
+}
+
+.wb-quadrant.dark {
+  color-scheme: dark;
+}
+
+.wb-quadrant--root {
+  padding: 0;
+  border: 0;
+}
+
+.wb-quadrant-title {
+  margin: 0;
+  font-size: var(--text-sm);
+  line-height: var(--text-sm-leading);
+  font-weight: var(--fw-semibold);
+}
+
+.wb-specimen-region {
+  display: grid;
+  gap: var(--space-2);
+  min-inline-size: 0;
+}
+
+.wb-specimen {
+  min-inline-size: 0;
+}
+
+/* The surface the matrix sits on. Card is the registry Card (its own fill, border, radius, shadow). */
+.wb-surface {
+  display: grid;
+  gap: var(--space-4);
+  min-inline-size: 0;
+  padding: var(--space-3);
+  border-radius: var(--radius);
+}
+
+.wb-surface[data-surface="page"] {
+  padding: 0;
+  background: var(--background);
+  color: var(--foreground);
+}
+
+.wb-surface[data-surface="muted"] {
+  background: var(--muted);
+  color: var(--foreground);
+}
+
+.wb-surface[data-surface="sunken"] {
+  background: var(--surface-sunken);
+  color: var(--surface-sunken-foreground);
+}
+
+.wb-surface[data-surface="card"] {
+  padding: var(--surface-padding, var(--space-4));
+  border-radius: var(--radius-lg);
+}
+
+.wb-matrix-scroll {
+  min-inline-size: 0;
+  overflow-x: auto;
+  border-radius: var(--radius-sm);
+}
+
+/* The table's own text is set on its headers and notes only: a cell inherits the page's size, as a
+   control on a product's screen does, so a component that sets no size of its own shows it. */
+.wb-matrix {
+  inline-size: max-content;
+  border-collapse: collapse;
+}
+
+.wb-matrix caption {
+  padding-block-end: var(--space-2);
+  font-size: var(--text-sm);
+  line-height: var(--text-sm-leading);
+  font-weight: var(--fw-semibold);
+  text-align: start;
+}
+
+.wb-matrix th,
+.wb-matrix td {
+  min-inline-size: 5.5rem;
+  padding: var(--space-2);
+  border-block-end: 1px solid var(--border-color);
+  text-align: start;
+  vertical-align: middle;
+}
+
+.wb-matrix th,
+.wb-na,
+.wb-measure {
+  font-size: var(--text-xs);
+  line-height: var(--text-xs-leading);
+}
+
+.wb-matrix th:first-child {
+  inline-size: 11rem;
+}
+
+.wb-matrix thead th {
+  font-weight: var(--fw-semibold);
+  white-space: nowrap;
+}
+
+.wb-matrix tbody th {
+  font-weight: var(--fw-regular);
+  white-space: nowrap;
+}
+
+.wb-row-name {
+  display: block;
+  font-weight: var(--fw-semibold);
+}
+
+.wb-row-kind {
+  display: block;
+  font-family: var(--font-data);
+}
+
+/* The static twin's row reads as the second line of its variant: no rule between them. */
+.wb-matrix tr[data-wb-kind="react"]:has(+ tr[data-wb-kind="static"]) > * {
+  border-block-end-style: dashed;
+}
+
+/* The control, then its measure readout under it. */
+.wb-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.wb-cell-body {
+  display: flex;
+  align-items: center;
+}
+
+.wb-measure {
+  display: block;
+  margin-block-start: var(--space-1);
+  font-family: var(--font-data);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.wb-na {
+  display: block;
+  max-inline-size: 28ch;
+}
+
+.wb-na-mark {
+  font-weight: var(--fw-semibold);
+}
+
+.wb-not-in-matrix {
+  display: grid;
+  gap: var(--space-2);
+  max-inline-size: 72ch;
+}

@@ -4,9 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>UDesign Showcase & Previewer</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&family=Geist:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <!-- Montserrat, Geist and JetBrains Mono from local files (node_modules/@fontsource), never a font service. -->
+  <link rel="stylesheet" href="/src/fonts.css">
   <!-- Tokens style tag that can be hot-swapped for version testing, dynamically injected to prevent Vite bundling.
        A link to the showcase (?tokens=v3.9.0&proposal=<slug>&theme=dark) applies its stylesheets and theme
        before the first paint, so a compare frame never flashes the wrong tokens. App.tsx owns them after that. -->

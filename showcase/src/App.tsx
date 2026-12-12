@@ -11,6 +11,9 @@ import { OpsFloor } from './pages/ops/OpsFloor';
 import { OpsQueue } from './pages/ops/OpsQueue';
 import { OpsRecord } from './pages/ops/OpsRecord';
 import { OpsTable } from './pages/ops/OpsTable';
+import { COMPONENTS } from './workbench';
+import { Workbench, type WorkbenchPage } from './workbench/Workbench';
+import { defaultWorkbench, readWorkbench, validWorkbench, workbenchQuery, type WorkbenchView } from './workbench/params';
 
 type Page =
   | 'system'
@@ -27,6 +30,22 @@ type Page =
 const PAGES: Page[] = ['system', 'login', 'dashboard', 'analytics', 'task', 'print', 'ops-queue', 'ops-record', 'ops-table', 'ops-floor'];
 // Real operations screens (ECH-527): they live in the operations profile.
 const OPERATIONS_PAGES: Page[] = ['task', 'ops-queue', 'ops-record', 'ops-table', 'ops-floor'];
+// The pages as the workbench rail lists them. "imitation": built from the showcase-only Card, Badge
+// and Button (showcase/src/components/), renamed but not rebuilt from the registry yet.
+const RAIL_PAGES: WorkbenchPage[] = [
+  { id: 'system', label: 'System matrix' },
+  { id: 'login', label: 'Form and focus', marker: 'imitation' },
+  { id: 'dashboard', label: 'Metrics and collection', marker: 'imitation' },
+  { id: 'analytics', label: 'Charts and entities', marker: 'imitation' },
+  { id: 'task', label: 'Task tool' },
+  { id: 'print', label: 'Print' },
+  { id: 'ops-queue', label: 'Job queue and peek' },
+  { id: 'ops-record', label: 'Project record' },
+  { id: 'ops-table', label: 'Table and density' },
+  { id: 'ops-floor', label: 'Shop floor, press screen' },
+];
+// The Page select names a workbench component as component:<name>.
+const COMPONENT_OPTION = 'component:';
 type Viewport = 'desktop' | 'tablet' | 'mobile';
 const VIEWPORTS: Viewport[] = ['desktop', 'tablet', 'mobile'];
 type Design = 'presentation' | 'operations';
@@ -52,6 +71,8 @@ interface ViewState {
   viewport: Viewport;
   tokens: string;
   proposal: string;
+  /** ?component=<name> and the workbench's controls; null on a page. */
+  workbench: WorkbenchView | null;
 }
 
 interface FrameChoice {
@@ -150,6 +171,7 @@ function readUrlState() {
     single: (params.get('frame') === '1' ? 'frame' : 'inline') as SingleView,
     compare: params.get('compare') === '1',
     frames: parseFrames(params.get('frames')) ?? defaultFrames(),
+    workbench: readWorkbench(params),
   };
 }
 
@@ -161,6 +183,7 @@ function toQuery(view: ViewState): string {
     `viewport=${view.viewport}`,
     `tokens=${view.tokens}`,
     ...(view.proposal ? [`proposal=${view.proposal}`] : []),
+    ...workbenchQuery(view.workbench),
   ].join('&');
 }
 
@@ -313,7 +336,8 @@ function DeviceFrame({
     frameRef.current?.contentWindow?.postMessage({ type: MESSAGE.state, state: viewRef.current }, window.location.origin);
   }, []);
 
-  useEffect(post, [post, view.page, view.design, view.theme, view.viewport, view.tokens, view.proposal]);
+  const workbenchKey = workbenchQuery(view.workbench).join('&');
+  useEffect(post, [post, view.page, view.design, view.theme, view.viewport, view.tokens, view.proposal, workbenchKey]);
 
   useEffect(() => {
     const onMessage = (event: MessageEvent) => {
@@ -367,23 +391,30 @@ export default function App() {
   const [compare, setCompare] = useState(initial.compare);
   const [frames, setFrames] = useState<FrameChoice[]>(initial.frames);
   const [frameStatus, setFrameStatus] = useState<ProposalStatus[]>([]);
+  const [workbench, setWorkbench] = useState<WorkbenchView | null>(initial.workbench);
   const proposalStatus = useStylesheets(tokens, proposal);
 
   // v1.x snapshots only know the pre-D-07 names, so a comparison must speak their language.
   const legacyTokens = tokens.startsWith('v1.');
 
+  // The workbench's four quadrants are subtrees of a presentation light root, the one base every
+  // profile and theme can be drawn from (workbench/Workbench.tsx). The toolbar keeps its choice.
+  const quadrants = Boolean(workbench?.quadrants);
+  const rootDesign: Design = quadrants ? 'presentation' : design;
+  const rootTheme: Theme = quadrants ? 'light' : theme;
+
   useEffect(() => {
     // design-ok: a documentation surface that shows both profiles (AGENTS.md rule 6).
     document.documentElement.dataset.design = legacyTokens
-      ? { presentation: 'brand', operations: 'functional' }[design]
-      : design;
-    document.documentElement.dataset.theme = theme;
+      ? { presentation: 'brand', operations: 'functional' }[rootDesign]
+      : rootDesign;
+    document.documentElement.dataset.theme = rootTheme;
     // Pinned "on", not a showcase control: the showcase's job is to
     // demonstrate the gamification layer, so it always declares the
     // attribute the way a real consuming app would - see DESIGN.md
     // "data-game". This is not a toggle (ADR-0001 bans that).
     document.documentElement.dataset.game = 'on';
-  }, [design, theme, legacyTokens]);
+  }, [rootDesign, rootTheme, legacyTokens]);
 
   useEffect(() => {
     if (embed) return;
@@ -408,7 +439,7 @@ export default function App() {
 
   // The address always names the view, so a link reopens it exactly.
   useEffect(() => {
-    const view = toQuery({ page: activePage, design, theme, viewport, tokens, proposal });
+    const view = toQuery({ page: activePage, design, theme, viewport, tokens, proposal, workbench });
     const extra = embed
       ? []
       : [
@@ -421,7 +452,7 @@ export default function App() {
     if (window.location.search !== query) {
       window.history.replaceState(window.history.state, '', `${window.location.pathname}${query}${window.location.hash}`);
     }
-  }, [embed, activePage, design, theme, viewport, tokens, proposal, single, compare, frames]);
+  }, [embed, activePage, design, theme, viewport, tokens, proposal, workbench, single, compare, frames]);
 
   // Embedded: take the view from the showcase that frames this page, report the proposal's
   // stylesheet, and hand shortcuts up so they work after a click inside a frame.
@@ -443,6 +474,7 @@ export default function App() {
       if (nextViewport) setViewport(nextViewport);
       if (nextTokens !== null) setTokens(nextTokens);
       if (nextProposal !== null) setProposal(nextProposal);
+      if ('workbench' in next) setWorkbench(validWorkbench(next.workbench));
     };
     const onKeyDown = (event: KeyboardEvent) => {
       const key = shortcutFor(event);
@@ -522,7 +554,28 @@ export default function App() {
     setFrames((value) => value.map((frame, position) => (position === index ? { ...frame, ...change } : frame)));
   };
 
-  const pageContent = (
+  const openPage = (next: Page) => {
+    setWorkbench(null);
+    setActivePage(next);
+    // The task tool scenario (D-65) and the operations screens live inside the operations profile.
+    if (OPERATIONS_PAGES.includes(next)) setDesign('operations');
+  };
+
+  const pageContent = workbench ? (
+    <Workbench
+      view={workbench}
+      onChange={setWorkbench}
+      onOpenPage={(next) => {
+        const page = oneOf(next, PAGES);
+        if (page) openPage(page);
+      }}
+      pages={RAIL_PAGES}
+      embed={embed}
+      design={design}
+      theme={theme}
+      tokens={tokens}
+    />
+  ) : (
     <>
       {activePage === 'system' && <KitchenSink />}
       {activePage === 'login' && <Login />}
@@ -545,7 +598,7 @@ export default function App() {
     );
   }
 
-  const shared = { page: activePage, design, theme, viewport };
+  const shared = { page: activePage, design, theme, viewport, workbench };
   const chosen = findProposal(proposal);
   const width = VIEWPORT_PX[viewport];
   const viewName = compare ? `compare, ${frames.length} frames` : single === 'frame' ? 'device frame' : 'preview';
@@ -587,13 +640,15 @@ export default function App() {
           <label className="showcase-field">
             <span>Page</span>
             <select
-              value={activePage}
+              value={workbench ? `${COMPONENT_OPTION}${workbench.component}` : activePage}
               onChange={(event) => {
-                const next = event.target.value as Page;
-                setActivePage(next);
-                // The task tool scenario (D-65) and the operations screens live
-                // inside the operations profile.
-                if (OPERATIONS_PAGES.includes(next)) setDesign('operations');
+                const value = event.target.value;
+                if (value.startsWith(COMPONENT_OPTION)) {
+                  const component = value.slice(COMPONENT_OPTION.length);
+                  setWorkbench((current) => (current ? { ...current, component, block: '' } : defaultWorkbench(component)));
+                  return;
+                }
+                openPage(value as Page);
               }}
             >
               <option value="system">System matrix</option>
@@ -607,6 +662,13 @@ export default function App() {
                 <option value="ops-record">Project record</option>
                 <option value="ops-table">Table and density</option>
                 <option value="ops-floor">Shop floor, press screen</option>
+              </optgroup>
+              <optgroup label="Component workbench">
+                {COMPONENTS.map((spec) => (
+                  <option key={spec.name} value={`${COMPONENT_OPTION}${spec.name}`}>
+                    {spec.title}
+                  </option>
+                ))}
               </optgroup>
             </select>
           </label>
@@ -787,9 +849,10 @@ export default function App() {
           </div>
         ) : (
           <div
-            className="showcase-preview"
+            className={`showcase-preview${workbench ? ' showcase-preview--workbench' : ''}`}
             data-preview-viewport={viewport}
-            style={{ maxInlineSize: `${width}px` }}
+            // The workbench takes the whole window on a desktop: a matrix wants the room.
+            style={{ maxInlineSize: workbench && viewport === 'desktop' ? undefined : `${width}px` }}
           >
             {pageContent}
           </div>

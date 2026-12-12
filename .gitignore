@@ -9,3 +9,7 @@ test-results/
 
 # The print scenario shows its PDF pages as images in the showcase
 !showcase/public/print/*.png
+
+# Playwright screenshot baselines (tests/e2e/*-snapshots/) are versioned: a baseline that is not
+# committed cannot catch a change.
+!tests/e2e/*-snapshots/*.png
