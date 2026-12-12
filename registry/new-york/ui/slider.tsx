@@ -13,6 +13,7 @@ const Slider = React.forwardRef<
   return (
     <SliderPrimitive.Root
       ref={ref}
+      data-slot="slider"
       value={value}
       defaultValue={defaultValue}
       min={min}
@@ -23,18 +24,19 @@ const Slider = React.forwardRef<
       )}
       {...props}
     >
-      <SliderPrimitive.Track className="relative h-1.5 w-full grow overflow-hidden rounded-full bg-[var(--interactive-disabled)]">
-        <SliderPrimitive.Range className="absolute h-full rounded-full bg-[var(--primary)] data-[disabled]:bg-[var(--interactive-disabled-foreground)]" />
+      <SliderPrimitive.Track data-slot="slider-track" className="relative h-1.5 w-full grow overflow-hidden rounded-full bg-[var(--border)]">
+        <SliderPrimitive.Range data-slot="slider-range" className="absolute h-full rounded-full bg-[var(--interactive-selected-border)] data-[disabled]:bg-[var(--interactive-disabled-foreground)]" />
       </SliderPrimitive.Track>
       {thumbValues.map((_, index) => (
         <SliderPrimitive.Thumb
           key={index}
+          data-slot="slider-thumb"
           aria-label={ariaLabel}
           aria-labelledby={ariaLabelledBy}
           aria-valuetext={ariaValueText}
-          className="group relative flex size-[var(--touch-target-min)] items-center justify-center rounded-full outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--interactive-focus)] data-[disabled]:cursor-not-allowed"
+          className="group relative flex size-[var(--touch-target-min)] items-center justify-center rounded-full [outline:2px_solid_transparent] focus-visible:outline focus-visible:outline-[length:var(--focus-ring-width,2px)] focus-visible:outline-offset-[length:var(--focus-ring-offset,2px)] focus-visible:outline-[color:var(--interactive-focus)] data-[disabled]:cursor-not-allowed"
         >
-          <span className="pointer-events-none block size-5 rounded-full border border-[var(--border)] bg-[var(--background)] [box-shadow:var(--shadow-1)] transition-[transform,scale,background-color,border-color] duration-[var(--motion-duration-instant)] ease-[var(--motion-easing-standard)] group-active:scale-[var(--motion-press-scale)] group-active:bg-[var(--interactive-pressed)] group-data-[disabled]:border-[var(--interactive-disabled-foreground)] group-data-[disabled]:bg-[var(--interactive-disabled)]" />
+          <span className="pointer-events-none block size-5 rounded-full border border-[var(--muted-foreground)] bg-[var(--background)] [box-shadow:var(--shadow-1)] transition-[transform,scale,background-color,border-color] duration-[var(--motion-duration-instant)] ease-[var(--motion-easing-standard)] group-active:scale-[var(--motion-press-scale)] group-active:bg-[var(--interactive-pressed)] group-data-[disabled]:border-[var(--interactive-disabled-foreground)] group-data-[disabled]:bg-[var(--interactive-disabled)]" />
         </SliderPrimitive.Thumb>
       ))}
     </SliderPrimitive.Root>

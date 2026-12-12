@@ -17,13 +17,13 @@ const DescriptionList = React.forwardRef<HTMLDListElement, React.HTMLAttributes<
 DescriptionList.displayName = "DescriptionList"
 
 const DescriptionTerm = React.forwardRef<HTMLElement, React.HTMLAttributes<HTMLElement>>(({ className, ...props }, ref) => (
-  <dt ref={ref} className={cn("font-semibold", className)} {...props} />
+  <dt ref={ref} data-slot="description-term" className={cn("font-semibold", className)} {...props} />
 ))
 DescriptionTerm.displayName = "DescriptionTerm"
 
 // A long value wraps inside its column, never past the list's edge.
 const DescriptionDetails = React.forwardRef<HTMLElement, React.HTMLAttributes<HTMLElement>>(({ className, ...props }, ref) => (
-  <dd ref={ref} className={cn("m-0 min-w-0 text-[var(--muted-foreground)] [overflow-wrap:anywhere]", className)} {...props} />
+  <dd ref={ref} data-slot="description-details" className={cn("m-0 min-w-0 text-[var(--muted-foreground)] [overflow-wrap:anywhere]", className)} {...props} />
 ))
 DescriptionDetails.displayName = "DescriptionDetails"
 

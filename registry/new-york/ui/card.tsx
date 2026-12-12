@@ -3,7 +3,7 @@ import * as React from "react"
 import { cn } from "@/lib/utils"
 
 const Card = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement>>(
-  ({ className, ...props }, ref) => <div ref={ref} data-slot="card" className={cn("rounded-[var(--radius-lg)] border border-[var(--border)] bg-[var(--card)] text-[var(--card-foreground)] [box-shadow:var(--shadow-2)]", className)} {...props} />,
+  ({ className, ...props }, ref) => <div ref={ref} data-slot="card" className={cn("rounded-[var(--radius-lg)] border-[length:var(--border-width,1px)] border-[var(--border)] bg-[var(--card)] text-[var(--card-foreground)] [box-shadow:var(--shadow-2)]", className)} {...props} />,
 )
 Card.displayName = "Card"
 
@@ -21,7 +21,7 @@ const CardTitle = React.forwardRef<HTMLHeadingElement, CardTitleProps>(
 CardTitle.displayName = "CardTitle"
 
 const CardDescription = React.forwardRef<HTMLParagraphElement, React.HTMLAttributes<HTMLParagraphElement>>(
-  ({ className, ...props }, ref) => <p ref={ref} className={cn("text-[length:var(--text-sm,0.875rem)] leading-[var(--text-sm-leading,1.25rem)] text-[var(--muted-foreground)]", className)} {...props} />,
+  ({ className, ...props }, ref) => <p ref={ref} data-slot="card-description" className={cn("text-[length:var(--text-sm,0.875rem)] leading-[var(--text-sm-leading,1.25rem)] text-[var(--muted-foreground)]", className)} {...props} />,
 )
 CardDescription.displayName = "CardDescription"
 

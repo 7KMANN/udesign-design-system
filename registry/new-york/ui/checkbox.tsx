@@ -2,7 +2,7 @@
 
 import * as React from "react"
 import * as CheckboxPrimitive from "@radix-ui/react-checkbox"
-import { Check } from "lucide-react"
+import { Check, Minus } from "lucide-react"
 
 import { cn } from "@/lib/utils"
 
@@ -10,11 +10,16 @@ const Checkbox = React.forwardRef<React.ElementRef<typeof CheckboxPrimitive.Root
   ({ className, ...props }, ref) => (
     <CheckboxPrimitive.Root
       ref={ref}
-      className={cn("group inline-flex size-[var(--touch-target-min)] shrink-0 items-center justify-center rounded-[var(--radius)] transition-[transform,scale,background-color,color] duration-[var(--motion-duration-instant)] ease-[var(--motion-easing-standard)] active:scale-[var(--motion-press-scale)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--interactive-focus)] disabled:cursor-not-allowed [&:active>span]:bg-[var(--interactive-pressed)] [&[data-state=checked]:active>span]:border-[var(--primary-hover)] [&[data-state=checked]:active>span]:bg-[var(--primary-hover)]", className)}
+      data-slot="checkbox"
+      className={cn("group inline-flex size-[var(--touch-target-min)] shrink-0 items-center justify-center rounded-[var(--radius)] transition-[transform,scale,background-color,color] duration-[var(--motion-duration-instant)] ease-[var(--motion-easing-standard)] active:scale-[var(--motion-press-scale)] focus-visible:outline focus-visible:outline-[length:var(--focus-ring-width,2px)] focus-visible:outline-offset-[length:var(--focus-ring-offset,2px)] focus-visible:outline-[color:var(--interactive-focus)] disabled:cursor-not-allowed [&:active>span]:bg-[var(--interactive-pressed)] [&[data-state=checked]:active>span]:border-[var(--primary-hover)] [&[data-state=checked]:active>span]:bg-[var(--primary-hover)] [&[data-state=indeterminate]:active>span]:border-[var(--primary-hover)] [&[data-state=indeterminate]:active>span]:bg-[var(--primary-hover)]", className)}
       {...props}
     >
-      <span className="flex size-5 items-center justify-center rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--background)] text-[var(--primary-foreground)] group-data-[state=checked]:border-[var(--primary)] group-data-[state=checked]:bg-[var(--primary)] group-disabled:border-[var(--interactive-disabled-foreground)] group-disabled:bg-[var(--interactive-disabled)] group-disabled:text-[var(--interactive-disabled-foreground)]">
-        <CheckboxPrimitive.Indicator><Check className="size-4" /></CheckboxPrimitive.Indicator>
+      <span data-slot="checkbox-box" className="flex size-5 items-center justify-center rounded-[var(--radius-sm)] border border-[var(--border-strong)] bg-[var(--background)] text-[var(--primary-foreground)] group-data-[state=checked]:border-[var(--primary)] group-data-[state=checked]:bg-[var(--primary)] group-data-[state=indeterminate]:border-[var(--primary)] group-data-[state=indeterminate]:bg-[var(--primary)] group-disabled:border-[var(--interactive-disabled-foreground)] group-disabled:bg-[var(--interactive-disabled)] group-disabled:text-[var(--interactive-disabled-foreground)] [.group:disabled[data-state=checked]_&]:border-[var(--interactive-disabled-foreground)] [.group:disabled[data-state=checked]_&]:bg-[var(--interactive-disabled)] [.group:disabled[data-state=indeterminate]_&]:border-[var(--interactive-disabled-foreground)] [.group:disabled[data-state=indeterminate]_&]:bg-[var(--interactive-disabled)]">
+        {/* Checked draws the check; "some" (indeterminate) fills the same and draws a dash. */}
+        <CheckboxPrimitive.Indicator data-slot="checkbox-indicator">
+          <Check className="size-4 group-data-[state=indeterminate]:hidden" />
+          <Minus className="hidden size-4 group-data-[state=indeterminate]:block" />
+        </CheckboxPrimitive.Indicator>
       </span>
     </CheckboxPrimitive.Root>
   ),

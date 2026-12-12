@@ -82,7 +82,7 @@ export default examplePage({
   ],
   notInMatrix: {
     'Open in a cell':
-      'TooltipContent renders its own portal to <body> and takes no container prop: forced open in the page, it would take the page root\'s theme, not its quadrant\'s. Each open state is a frame of its own.',
+      'TooltipContent portals to <body> unless its container prop names another element (W0-07). Drawn in <body>, it takes the page root\'s theme, not its quadrant\'s, so the workbench still shows each open state as a frame of its own.',
     'Static twin': 'None ships: a tooltip needs script for its positioning.',
   },
 }) satisfies ComponentSpec;

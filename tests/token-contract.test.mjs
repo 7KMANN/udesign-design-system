@@ -241,11 +241,15 @@ const HOOK_DEFAULTS = {
   '--shell-radius': '0px',
   '--shell-panel': 'transparent',
   '--row-height': 'var(--touch-target-min)',
+  // W0-06: the column header row's own height, a body row's until set.
+  '--table-head-height': 'var(--row-height)',
   '--cell-padding-x': '1rem',
   '--cell-padding-y': 'var(--surface-padding, 1rem)',
   '--control-padding-x': '1rem',
   '--control-padding-x-compact': '0.75rem',
   '--field-padding-x': '0.75rem',
+  // W0-06: a field's block padding, so a shorter field keeps its value whole.
+  '--field-padding-y': '0.5rem',
   '--text-sm': '0.875rem',
   '--text-sm-leading': '1.25rem',
   '--text-xs': '0.75rem',
@@ -273,7 +277,7 @@ test('publishes every token hook at :root with its default, in both stylesheets'
 test('the operations block declares again exactly the hooks whose default is a var()', () => {
   const operations = block(dualCss, ':root[data-design="operations"], .design-operations');
   const viaVar = Object.entries(HOOK_DEFAULTS).filter(([, value]) => value.startsWith('var('));
-  assert.deepEqual(viaVar.map(([name]) => name).sort(), ['--cell-padding-y', '--nav-item-height', '--row-height', '--toolbar-height']);
+  assert.deepEqual(viaVar.map(([name]) => name).sort(), ['--cell-padding-y', '--nav-item-height', '--row-height', '--table-head-height', '--toolbar-height']);
   for (const [name, value] of Object.entries(HOOK_DEFAULTS)) {
     assert.equal(varValue(operations, name), value.startsWith('var(') ? value : undefined, `${name} in the operations block`);
   }

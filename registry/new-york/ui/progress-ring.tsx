@@ -31,6 +31,7 @@ const ProgressRing = React.forwardRef<SVGSVGElement, ProgressRingProps>(
     return (
       <svg
         ref={ref}
+        data-slot="progress-ring"
         role="img"
         aria-label={label}
         width={size}

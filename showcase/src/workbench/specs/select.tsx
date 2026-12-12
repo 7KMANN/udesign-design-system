@@ -23,7 +23,7 @@ export default {
   states: ['rest', 'hover', 'pressed', 'focus-visible', 'disabled'],
   notInMatrix: {
     Pending: 'A field has no pending state: the button that saves it shows the wait (rule 3).',
-    Open: 'The open list (SelectContent, SelectItem) portals to the page body, so a grid cell cannot hold it: workbench step 9 shows it in frames.',
+    Open: 'The open list (SelectContent, SelectItem) portals to the page body unless SelectContent\'s container prop names another element (W0-07): workbench step 9 shows it in frames.',
     'Static row': 'No static select ships: Radix behaviour, and a native select is ban 9 (tests/component-css.test.mjs).',
   },
   label: 'Garment size',

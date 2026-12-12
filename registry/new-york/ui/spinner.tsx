@@ -11,6 +11,7 @@ export interface SpinnerProps extends React.HTMLAttributes<HTMLSpanElement> {
 const Spinner = React.forwardRef<HTMLSpanElement, SpinnerProps>(({ className, label, size = "default", ...props }, ref) => (
   <span
     ref={ref}
+    data-slot="spinner"
     aria-hidden={label ? undefined : true}
     aria-label={label}
     role={label ? "status" : undefined}

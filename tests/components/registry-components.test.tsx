@@ -20,6 +20,7 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog"
 import { DescriptionDetails, DescriptionList, DescriptionTerm } from "@/components/ui/description-list"
+import { Field, FieldLabel } from "@/components/ui/field"
 import { IconButton } from "@/components/ui/icon-button"
 import { Input } from "@/components/ui/input"
 import { Lockup } from "@/components/ui/lockup"
@@ -242,6 +243,101 @@ describe("UDesign registry accessibility contracts", () => {
     thumb.focus()
     await user.keyboard("{ArrowRight}")
     expect(thumb).toHaveAttribute("aria-valuenow", "21")
+  })
+
+  // W0-07: an open overlay can be drawn inside a given element, such as a preview's frame, in
+  // place of <body>. The dialog's and the sheet's overlay go with their content.
+  it.each([
+    ["dialog", Dialog, DialogContent, DialogTitle, DialogDescription, "dialog-overlay"],
+    ["sheet", Sheet, SheetContent, SheetTitle, SheetDescription, "sheet-overlay"],
+  ] as const)("renders an open %s and its overlay inside the container it is given", (name, Root, Content, Title, Description, overlay) => {
+    const host = document.createElement("div")
+    document.body.appendChild(host)
+    render(
+      <Root open>
+        <Content container={host} closeLabel="Fermer"><Title>Envoi</Title><Description>La commande part.</Description></Content>
+      </Root>,
+    )
+    const dialog = screen.getByRole("dialog", { name: "Envoi" })
+    expect(host).toContainElement(dialog)
+    expect(dialog).toHaveAttribute("data-slot", `${name}-content`)
+    expect(host.querySelector(`[data-slot="${overlay}"]`)).not.toBeNull()
+    host.remove()
+  })
+
+  it("renders an open tooltip and an open select list inside the container they are given", () => {
+    const host = document.createElement("div")
+    document.body.appendChild(host)
+    render(
+      <TooltipProvider>
+        <Tooltip open>
+          <TooltipTrigger>Explain status</TooltipTrigger>
+          <TooltipContent container={host}>Current semantic state</TooltipContent>
+        </Tooltip>
+        <Select open defaultValue="a">
+          <SelectTrigger aria-label="Méthode"><SelectValue /></SelectTrigger>
+          <SelectContent container={host}><SelectItem value="a">Brodé</SelectItem></SelectContent>
+        </Select>
+      </TooltipProvider>,
+    )
+    expect(host.querySelector('[data-slot="tooltip-content"]')).toHaveTextContent("Current semantic state")
+    expect(host).toContainElement(screen.getByRole("listbox"))
+    expect(host.querySelector('[data-slot="select-content"]')).not.toBeNull()
+    host.remove()
+  })
+
+  // W0-01: the parts that wrap a Radix part pass their slot through to the element it renders.
+  it("names every part with data-slot, the wrapped Radix parts included", () => {
+    render(
+      <>
+        <Dialog>
+          <DialogTrigger>Open details</DialogTrigger>
+        </Dialog>
+        <Tabs defaultValue="one" aria-label="Vues">
+          <TabsList>
+            <TabsTrigger value="one">One</TabsTrigger>
+          </TabsList>
+          <TabsContent value="one">First panel</TabsContent>
+        </Tabs>
+        <Select defaultValue="a">
+          <SelectTrigger aria-label="Méthode"><SelectValue /></SelectTrigger>
+          <SelectContent><SelectItem value="a">Brodé</SelectItem></SelectContent>
+        </Select>
+        <Checkbox aria-label="Ship together" defaultChecked />
+        <Switch aria-label="Live updates" />
+        <Slider aria-label="Volume" defaultValue={[20]} />
+        <Textarea aria-label="Notes" />
+        <Pressable>Order UD-1042</Pressable>
+        <Skeleton className="h-4 w-16" />
+        <ProgressRing completed={3} total={5} label="3 of 5 closed" />
+      </>,
+    )
+    expect(screen.getByRole("button", { name: "Open details" })).toHaveAttribute("data-slot", "dialog-trigger")
+    expect(screen.getByRole("tablist").parentElement).toHaveAttribute("data-slot", "tabs")
+    expect(screen.getByRole("tablist")).toHaveAttribute("data-slot", "tabs-list")
+    expect(screen.getByRole("tab", { name: "One" })).toHaveAttribute("data-slot", "tabs-trigger")
+    expect(screen.getByRole("tabpanel")).toHaveAttribute("data-slot", "tabs-content")
+    const trigger = screen.getByRole("combobox", { name: "Méthode" })
+    expect(trigger).toHaveAttribute("data-slot", "select-trigger")
+    expect(trigger.querySelector('[data-slot="select-value"]')).toHaveTextContent("Brodé")
+    const checkbox = screen.getByRole("checkbox", { name: "Ship together" })
+    expect(checkbox).toHaveAttribute("data-slot", "checkbox")
+    expect(checkbox.querySelector('[data-slot="checkbox-box"] [data-slot="checkbox-indicator"]')).not.toBeNull()
+    expect(screen.getByRole("switch", { name: "Live updates" })).toHaveAttribute("data-slot", "switch")
+    expect(screen.getByRole("switch", { name: "Live updates" }).querySelector('[data-slot="switch-thumb"]')).not.toBeNull()
+    const slider = screen.getByRole("slider", { name: "Volume" })
+    expect(slider).toHaveAttribute("data-slot", "slider-thumb")
+    expect(slider.closest('[data-slot="slider"]')?.querySelector('[data-slot="slider-track"] > [data-slot="slider-range"]')).not.toBeNull()
+    expect(screen.getByRole("textbox", { name: "Notes" })).toHaveAttribute("data-slot", "textarea")
+    expect(screen.getByRole("button", { name: "Order UD-1042" })).toHaveAttribute("data-slot", "pressable")
+    expect(document.querySelector('[data-slot="skeleton"]')).not.toBeNull()
+    expect(screen.getByRole("img", { name: "3 of 5 closed" })).toHaveAttribute("data-slot", "progress-ring")
+  })
+
+  // Written before {...props}, so a caller's own data-slot wins.
+  it("lets a caller set its own data-slot", () => {
+    render(<Pressable data-slot="order-row">Order UD-1042</Pressable>)
+    expect(screen.getByRole("button", { name: "Order UD-1042" })).toHaveAttribute("data-slot", "order-row")
   })
 
   it("shows tooltip content from keyboard focus", async () => {
@@ -651,10 +747,11 @@ describe("UDesign page shells", () => {
     const table = container.querySelector("table") as HTMLElement
     expect(table).toHaveAttribute("data-slot", "table")
     expect(table.querySelector("thead")).toHaveAttribute("data-slot", "table-header")
-    expect(table.querySelector("thead")).toHaveClass("[&_tr]:border-b", "[&_tr]:border-[var(--border)]")
+    expect(table.querySelector("thead")).toHaveClass("[&_tr]:border-b-[length:var(--border-width,1px)]", "[&_tr]:border-[var(--border)]")
     expect(table.querySelector("tbody")).toHaveAttribute("data-slot", "table-body")
+    expect(table.parentElement).toHaveAttribute("data-slot", "table-container")
     for (const row of table.querySelectorAll("tr")) expect(row).toHaveAttribute("data-slot", "table-row")
-    for (const row of table.querySelectorAll("tr")) expect(row).toHaveClass("border-b", "border-[var(--border)]")
+    for (const row of table.querySelectorAll("tr")) expect(row).toHaveClass("border-b-[length:var(--border-width,1px)]", "border-[var(--border)]")
     expect(screen.getByText("Order")).toHaveAttribute("data-slot", "table-head")
     expect(screen.getByText("UD-1042")).toHaveAttribute("data-slot", "table-cell")
     expect(screen.getByText("UD-1042")).toHaveClass("h-[var(--row-height,var(--touch-target-min))]", "px-[var(--cell-padding-x,1rem)]", "py-[var(--cell-padding-y,var(--surface-padding,1rem))]")
@@ -802,6 +899,22 @@ describe("Avatar", () => {
     expect(classes.at(-1)).toBe("size-12")
   })
 
+  // W0-08: the ref reaches the span (DESIGN.md "Registry components must": forward refs).
+  it("forwards its ref to the span, and names its slot", () => {
+    const ref = React.createRef<HTMLSpanElement>()
+    const { container } = render(<Avatar ref={ref} name="Justin" />)
+    expect(ref.current).toBe(container.firstElementChild)
+    expect(ref.current?.tagName).toBe("SPAN")
+    expect(ref.current).toHaveAttribute("data-slot", "avatar")
+  })
+
+  it("draws nothing when there is no letter to show, and leaves the ref empty", () => {
+    const ref = React.createRef<HTMLSpanElement>()
+    const { container } = render(<Avatar ref={ref} name="  " />)
+    expect(container).toBeEmptyDOMElement()
+    expect(ref.current).toBeNull()
+  })
+
   it("draws nothing when there is no letter to show", () => {
     const { container, rerender } = render(<Avatar name="" />)
     expect(container).toBeEmptyDOMElement()
@@ -811,5 +924,77 @@ describe("Avatar", () => {
 
     rerender(<Avatar name={"\t\n "} size="lg" />)
     expect(container).toBeEmptyDOMElement()
+  })
+})
+
+// Wave 0, slice 2 (docs/research/2026-12-components/wave-0-plan.md 2.3).
+describe("Control states (wave 0)", () => {
+  // W0-16: "some" is filled like checked and draws a dash, so it never reads as checked or empty.
+  it("draws a dash for a partly checked checkbox, and the check only when it is checked", async () => {
+    const { container } = render(
+      <>
+        <Checkbox aria-label="Some sizes" checked="indeterminate" />
+        <Checkbox aria-label="All sizes" checked />
+      </>,
+    )
+    const removeStyles = await applyTailwind(container)
+    try {
+      const some = screen.getByRole("checkbox", { name: "Some sizes" })
+      expect(some).toHaveAttribute("aria-checked", "mixed")
+      expect(some.querySelector("svg.lucide-minus")).toBeVisible()
+      expect(some.querySelector("svg.lucide-check")).not.toBeVisible()
+      const all = screen.getByRole("checkbox", { name: "All sizes" })
+      expect(all.querySelector("svg.lucide-check")).toBeVisible()
+      expect(all.querySelector("svg.lucide-minus")).not.toBeVisible()
+    } finally {
+      removeStyles()
+    }
+  })
+
+  // W0-21: a field whose control is disabled gives its label the disabled foreground, not a fade.
+  it("gives a field's label the disabled colour when its control is disabled", async () => {
+    const { container } = render(
+      <>
+        <Field>
+          <FieldLabel htmlFor="w0-locked">Order number</FieldLabel>
+          <Input id="w0-locked" disabled defaultValue="UD-1042" />
+        </Field>
+        <Field>
+          <FieldLabel htmlFor="w0-open">Notes</FieldLabel>
+          <Input id="w0-open" />
+        </Field>
+      </>,
+    )
+    const removeStyles = await applyTailwind(container)
+    try {
+      const locked = getComputedStyle(screen.getByText("Order number"))
+      expect(locked.color).toBe("var(--interactive-disabled-foreground)")
+      expect(locked.cursor).toBe("not-allowed")
+      expect(locked.opacity).not.toBe("0.6")
+      expect(getComputedStyle(screen.getByText("Notes")).color).not.toBe("var(--interactive-disabled-foreground)")
+    } finally {
+      removeStyles()
+    }
+  })
+
+  // W0-21: a disabled tab and a disabled menu item use the disabled roles; opacity alone is not a
+  // complete disabled treatment (DESIGN.md "Interaction states").
+  it("disables a tab with the disabled roles, never by opacity", async () => {
+    const { container } = render(
+      <Tabs defaultValue="one" aria-label="Vues">
+        <TabsList>
+          <TabsTrigger value="one">One</TabsTrigger>
+          <TabsTrigger value="two" disabled>Two</TabsTrigger>
+        </TabsList>
+      </Tabs>,
+    )
+    const removeStyles = await applyTailwind(container)
+    try {
+      const tab = getComputedStyle(screen.getByRole("tab", { name: "Two" }))
+      expect(tab.opacity).not.toBe("0.5")
+      expect(tab.color).toBe("var(--interactive-disabled-foreground)")
+    } finally {
+      removeStyles()
+    }
   })
 })

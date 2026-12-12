@@ -7,13 +7,13 @@ const VARIANTS = ['default', 'secondary', 'outline', 'ghost', 'destructive', 'li
   ButtonProps['variant']
 >[];
 
-// No static class ships for IconButton: tests/component-css.test.mjs says "a .ud-btn with an
-// aria-label covers it", so the static row shows exactly that, with the four ud-btn variants.
+// The static twin of IconButton is ud-btn-icon on a ud-btn with an aria-label (W0-26): a square
+// touch target, as Button size="icon" is, with the four ud-btn variants.
 const STATIC_CLASS: Partial<Record<(typeof VARIANTS)[number], string>> = {
-  default: 'ud-btn ud-btn-primary',
-  secondary: 'ud-btn ud-btn-secondary',
-  outline: 'ud-btn ud-btn-outline',
-  ghost: 'ud-btn ud-btn-ghost',
+  default: 'ud-btn ud-btn-primary ud-btn-icon',
+  secondary: 'ud-btn ud-btn-secondary ud-btn-icon',
+  outline: 'ud-btn ud-btn-outline ud-btn-icon',
+  ghost: 'ud-btn ud-btn-ghost ud-btn-icon',
 };
 
 const icon = <Save aria-hidden="true" className="size-4" />;
@@ -53,7 +53,7 @@ export default {
     />
   ),
   staticTwin: {
-    label: 'Static ud-btn with an aria-label',
+    label: 'Static ud-btn-icon with an aria-label',
     classes: (values) => STATIC_CLASS[values.variant as (typeof VARIANTS)[number]] ?? null,
     rowNotApplicable: (values) =>
       STATIC_CLASS[values.variant as (typeof VARIANTS)[number]]

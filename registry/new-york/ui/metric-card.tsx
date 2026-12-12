@@ -20,11 +20,11 @@ const metricTones: Record<MetricTone, string> = {
 
 const MetricCard = React.forwardRef<HTMLDivElement, MetricCardProps>(
   ({ className, detail, label, tone = "neutral", value, ...props }, ref) => (
-    <Card ref={ref} className={cn(metricTones[tone], className)} {...props}>
-      <CardHeader className="pb-2"><p className="text-[length:var(--text-sm,0.875rem)] leading-[var(--text-sm-leading,1.25rem)] font-medium">{label}</p></CardHeader>
+    <Card ref={ref} data-tone={tone} className={cn(metricTones[tone], className)} {...props}>
+      <CardHeader className="pb-2"><p data-slot="metric-card-label" className="text-[length:var(--text-sm,0.875rem)] leading-[var(--text-sm-leading,1.25rem)] font-medium">{label}</p></CardHeader>
       <CardContent>
-        <p className="[font-family:var(--font-numeric)] [font-variant-numeric:var(--font-numeric-variant)] text-2xl font-semibold">{value}</p>
-        {detail ? <div className="mt-1 text-[length:var(--text-sm,0.875rem)] leading-[var(--text-sm-leading,1.25rem)]">{detail}</div> : null}
+        <p data-slot="metric-card-value" className="[font-family:var(--font-numeric)] [font-variant-numeric:var(--font-numeric-variant)] text-2xl font-semibold">{value}</p>
+        {detail ? <div data-slot="metric-card-detail" className="mt-1 text-[length:var(--text-sm,0.875rem)] leading-[var(--text-sm-leading,1.25rem)]">{detail}</div> : null}
       </CardContent>
     </Card>
   ),

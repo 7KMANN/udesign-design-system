@@ -65,7 +65,8 @@ const Badge = React.forwardRef<HTMLSpanElement, BadgeProps>(
         data-slot="badge"
         className={cn(
           "inline-flex min-h-6 items-center gap-1 rounded-full border px-2.5 py-0.5 text-[length:var(--text-xs,0.75rem)] font-semibold [font-variant-numeric:var(--font-numeric-variant)]",
-          wrap ? "max-w-full whitespace-normal text-left leading-tight [overflow-wrap:anywhere]" : "whitespace-nowrap leading-none",
+          // One line reads --text-xs-leading: inside min-h-6 the badge stays 24px tall.
+          wrap ? "max-w-full whitespace-normal text-left leading-tight [overflow-wrap:anywhere]" : "whitespace-nowrap leading-[var(--text-xs-leading,1rem)]",
           toneClasses[tone][variant],
           className,
         )}

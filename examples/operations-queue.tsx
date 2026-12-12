@@ -173,7 +173,7 @@ export function OperationsQueue() {
             </div>
           </div>
           {lines.map((l) => (
-            <Card key={l.name} className="border-0 border-b">
+            <Card key={l.name} className="border-0 border-b border-[var(--border)]">
               <CardHeader className="flex-row items-start justify-between">
                 <div>
                   <CardTitle>{l.name}</CardTitle>

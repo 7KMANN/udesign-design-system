@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils"
 
 const PageCanvas = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement>>(
   ({ className, ...props }, ref) => (
-    <div ref={ref} className={cn("min-h-svh bg-[var(--background)] text-[var(--foreground)]", className)} {...props} />
+    <div ref={ref} data-slot="page-canvas" className={cn("min-h-svh bg-[var(--background)] text-[var(--foreground)]", className)} {...props} />
   ),
 )
 PageCanvas.displayName = "PageCanvas"
@@ -38,6 +38,7 @@ const PageSection = React.forwardRef<HTMLElement, PageSectionProps>(
   ({ children, className, compact, variant = "canvas", ...props }, ref) => (
     <section
       ref={ref}
+      data-slot="page-section"
       // ContactFooter reads data-band: a page that ends with a band keeps one rule, the band's.
       data-band={variant === "band" ? "" : undefined}
       className={cn(
@@ -62,7 +63,7 @@ export interface PageHeaderProps extends React.HTMLAttributes<HTMLElement> {
 // right, in one row at least a touch target high, so the row keeps its height whoever is on the
 // page, with or without the action. It sits on PageSection's column and gutters.
 const PageHeader = React.forwardRef<HTMLElement, PageHeaderProps>(({ action, children, className, ...props }, ref) => (
-  <header ref={ref} className={cn("py-[clamp(var(--space-4),4vw,var(--space-6))]", className)} {...props}>
+  <header ref={ref} data-slot="page-header" className={cn("py-[clamp(var(--space-4),4vw,var(--space-6))]", className)} {...props}>
     <div className="mx-auto flex min-h-[var(--touch-target-min)] w-full max-w-6xl items-center justify-between gap-4 px-[var(--content-gutter-mobile)] sm:px-[var(--space-8)]">
       <div className="flex min-w-0 items-center">{children}</div>
       {/* The action never wraps: the row stays one row. */}
@@ -97,7 +98,7 @@ const afterBand =
 const ContactFooter = React.forwardRef<HTMLElement, ContactFooterProps>(({ address, className, email, phone, ...props }, ref) => {
   const links = [phone, email].filter((link): link is ContactLink => Boolean(link))
   return (
-    <footer ref={ref} className={cn("border-t border-[var(--border)] py-[clamp(var(--space-4),4vw,var(--space-6))]", afterBand, className)} {...props}>
+    <footer ref={ref} data-slot="contact-footer" className={cn("border-t border-[var(--border)] py-[clamp(var(--space-4),4vw,var(--space-6))]", afterBand, className)} {...props}>
       <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-x-6 px-[var(--content-gutter-mobile)] sm:px-[var(--space-8)]">
         <p className="ud-label">{address}</p>
         {links.length ? (
@@ -107,7 +108,7 @@ const ContactFooter = React.forwardRef<HTMLElement, ContactFooterProps>(({ addre
                 {i > 0 ? <span aria-hidden="true">·</span> : null}
                 <a
                   href={link.href}
-                  className="inline-flex min-h-[var(--touch-target-min)] items-center rounded-[var(--radius-sm)] underline-offset-4 transition-[background-color] duration-[var(--motion-duration-instant)] ease-[var(--motion-easing-standard)] hover:underline active:bg-[var(--interactive-pressed)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[color:var(--interactive-focus)]"
+                  className="inline-flex min-h-[var(--touch-target-min)] items-center rounded-[var(--radius-sm)] underline-offset-4 transition-[background-color] duration-[var(--motion-duration-instant)] ease-[var(--motion-easing-standard)] hover:underline active:bg-[var(--interactive-pressed)] focus-visible:outline focus-visible:outline-[length:var(--focus-ring-width,2px)] focus-visible:outline-offset-[length:var(--focus-ring-offset,2px)] focus-visible:outline-[color:var(--interactive-focus)]"
                 >
                   {link.label}
                 </a>

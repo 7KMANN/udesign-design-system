@@ -84,26 +84,22 @@ const PAGES: PageSpec[] = [
 ]
 
 /**
- * Defects the workbench found in these components as they ship (axe, per quadrant). Listed and
+ * Defects the workbench finds in these components as they ship (axe, per quadrant). Listed and
  * reported, not fixed in the showcase. Remove a line when its component is fixed; a new violation
- * fails the test.
- * - Tabs, an inactive trigger pressed: --muted-foreground on --interactive-pressed, 4.14:1 in
- *   presentation light, 3.52:1 in operations light (the pick lifts operations to 4.5:1 or more).
- *   DESIGN.md "Contrast and accessibility": normal text needs 4.5:1.
+ * fails the test. None today: the inactive tab's pressed text was the last (W0-14).
  */
 const KNOWN_AXE_DEFECTS: Record<string, Record<string, string[]>> = {
-  "": { tabs: ["operations-light color-contrast react inactive pressed", "presentation-light color-contrast react inactive pressed"] },
-  [PICK]: { tabs: ["presentation-light color-contrast react inactive pressed"] },
+  "": {},
+  [PICK]: {},
 }
 
 /**
- * Touch targets under 44px at 375px (ban 20). The static stand-in for IconButton, a ud-btn with an
- * aria-label (tests/component-css.test.mjs), has a min-height but no min-width: under the pick its
- * padding leaves it 42px wide. Remove the entry when it is fixed.
+ * Touch targets under 44px at 375px (ban 20). None today: the static icon button is ud-btn-icon,
+ * a 44px square (W0-26). A new one fails the test.
  */
 const KNOWN_SMALL_TARGETS: Record<string, Record<string, number>> = {
   "": {},
-  [PICK]: { "icon-button": 4 * 5 },
+  [PICK]: {},
 }
 
 /** Opens a workbench page and waits for the forced-state engine, the proposal overlay and the fonts. */
@@ -277,6 +273,111 @@ test("the real states: checked, mixed, invalid, selected, chosen, held, busy", a
   await expect(pending).toHaveAccessibleName("Save")
 })
 
+// Wave 0, slice 2: control states (docs/research/2026-12-components/wave-0-plan.md 2.3) ----------
+
+const fillOf = (control: Locator) => control.evaluate((el) => getComputedStyle(el).backgroundColor)
+
+/** A role's value as the quadrant computes it: a probe painted with it, read and removed. */
+const roleIn = (quadrant: Locator, property: string, role: string) =>
+  quadrant.locator("td[data-wb-cell]").first().evaluate(
+    (td, { property, role }) => {
+      const probe = document.createElement("span")
+      probe.style.setProperty(property, `var(${role})`)
+      td.appendChild(probe)
+      const value = getComputedStyle(probe).getPropertyValue(property)
+      probe.remove()
+      return value
+    },
+    { property, role },
+  )
+
+// W0-19: the selected fill no longer hides the press. With reduced motion the press scale is 1, so
+// the fill is the only pressed signal left, and it must differ from rest.
+test("a selected tab and a chosen choice show their press, with reduced motion", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" })
+  for (const [component, values, control] of [
+    ["tabs", { selected: "active" }, '[role="tab"]'],
+    ["choice-group", { choice: "chosen", variant: "button" }, '[role="radio"]'],
+    ["choice-group", { choice: "chosen", variant: "rows" }, '[role="radio"]'],
+  ] as const) {
+    const bench = await openWorkbench(page, `component=${component}&quadrants=1`)
+    await settle(page)
+    for (const quadrant of QUADRANTS) {
+      const scope = bench.locator(`[data-quadrant="${quadrant}"]`)
+      const restFill = await fillOf(cellOf(scope, "react", values, "rest").locator(control))
+      const pressedFill = await fillOf(cellOf(scope, "react", values, "pressed").locator(control))
+      expect(pressedFill, `${component} ${JSON.stringify(values)} ${quadrant}`).not.toBe(restFill)
+      expect(pressedFill, `${component} ${quadrant}: the pressed role`).toBe(await roleIn(scope, "background-color", "--interactive-pressed"))
+    }
+  }
+})
+
+// W0-20: a checked control that is disabled takes the disabled roles; the glyph, the dash and the
+// thumb's place still say its state.
+test("a checked or on control that is disabled takes the disabled fill", async ({ page }) => {
+  const parts: [string, Record<string, string>, string, string?][] = [
+    ["checkbox", { checked: "checked" }, '[data-slot="checkbox-box"]'],
+    ["checkbox", { checked: "indeterminate" }, '[data-slot="checkbox-box"]'],
+    ["switch", { checked: "on" }, '[role="switch"]', "::after"],
+    ...["day", "business", "ideas", "dev"].map((hue): [string, Record<string, string>, string] => ["task-check", { checked: "checked", hue }, '[data-slot="task-check-box"]']),
+  ]
+  for (const [component, values, part, pseudo] of parts) {
+    const bench = await openWorkbench(page, `component=${component}&quadrants=1`)
+    await settle(page)
+    for (const quadrant of QUADRANTS) {
+      const scope = bench.locator(`[data-quadrant="${quadrant}"]`)
+      const read = (state: string) =>
+        cellOf(scope, "react", values, state)
+          .locator(part)
+          .evaluate((el, pseudo) => {
+            const style = getComputedStyle(el, pseudo ?? null)
+            return { fill: style.backgroundColor, border: style.borderTopColor }
+          }, pseudo)
+      const disabled = await read("disabled")
+      const name = `${component} ${JSON.stringify(values)} ${quadrant}`
+      expect(disabled.fill, name).toBe(await roleIn(scope, "background-color", "--interactive-disabled"))
+      expect(disabled.border, name).toBe(await roleIn(scope, "border-top-color", "--interactive-disabled-foreground"))
+      expect(disabled.fill, `${name}: differs from the enabled fill`).not.toBe((await read("rest")).fill)
+    }
+  }
+})
+
+// W0-21: a disabled tab is not faded; it takes the disabled text colour, and the active one the
+// disabled fill as well.
+test("a disabled tab uses the disabled roles, not opacity", async ({ page }) => {
+  const bench = await openWorkbench(page, "component=tabs&quadrants=1")
+  await settle(page)
+  for (const quadrant of QUADRANTS) {
+    const scope = bench.locator(`[data-quadrant="${quadrant}"]`)
+    for (const selected of ["active", "inactive"]) {
+      const tab = await cellOf(scope, "react", { selected }, "disabled")
+        .locator('[role="tab"]')
+        .evaluate((el) => ({ opacity: getComputedStyle(el).opacity, color: getComputedStyle(el).color, fill: getComputedStyle(el).backgroundColor }))
+      expect(tab.opacity, `${quadrant} ${selected}`).toBe("1")
+      expect(tab.color, `${quadrant} ${selected}`).toBe(await roleIn(scope, "color", "--interactive-disabled-foreground"))
+      if (selected === "active") expect(tab.fill, quadrant).toBe(await roleIn(scope, "background-color", "--interactive-disabled"))
+    }
+  }
+})
+
+// W0-25: ud-input's text is Input's, 16px on a phone (iOS does not zoom) and the small size from 768px.
+for (const [width, viewport] of [
+  [1280, "desktop"],
+  [375, "mobile"],
+] as const) {
+  test(`ud-input text matches Input at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 })
+    for (const component of ["input", "textarea"]) {
+      const bench = await openWorkbench(page, `component=${component}&viewport=${viewport}`)
+      const text = (cell: Locator) => cell.evaluate((el) => ({ size: getComputedStyle(el).fontSize, leading: getComputedStyle(el).lineHeight }))
+      const react = await text(cellOf(bench, "react", { field: "filled" }, "rest").locator(component))
+      const twin = await text(cellOf(bench, "static", { field: "filled" }, "rest").locator(".ud-input"))
+      expect(twin, component).toEqual(react)
+      expect(react.size, component).toBe(width < 768 ? "16px" : "14px")
+    }
+  })
+}
+
 // The engine on the selector shapes these components use ----------------------------------------
 
 for (const { name, query, values, state, real, target, painted } of [
@@ -290,6 +391,9 @@ for (const { name, query, values, state, real, target, painted } of [
   { name: "Select trigger hover", query: "select", values: { field: "chosen" }, state: "hover", real: ["hover"], target: '[role="combobox"]', painted: '[role="combobox"]' },
   { name: "ChoiceGroup row focus visible", query: "choice-group", values: { choice: "chosen", variant: "rows" }, state: "focus-visible", real: ["focus", "focus-visible"], target: '[role="radio"]', painted: '[role="radio"]' },
   { name: "Tabs inactive pressed", query: "tabs", values: { selected: "inactive" }, state: "pressed", real: ["active"], target: '[role="tab"]', painted: '[role="tab"]' },
+  // [&[data-state=active]:active] and [&[aria-checked=true]:active] (W0-19): the selected press.
+  { name: "Tabs active pressed", query: "tabs", values: { selected: "active" }, state: "pressed", real: ["active"], target: '[role="tab"]', painted: '[role="tab"]' },
+  { name: "ChoiceGroup chosen button pressed", query: "choice-group", values: { choice: "chosen", variant: "button" }, state: "pressed", real: ["active"], target: '[role="radio"]', painted: '[role="radio"]' },
 ]) {
   test(`a forced cell shows the real state: ${name}`, async ({ page }) => {
     const bench = await openWorkbench(page, `component=${query}`)

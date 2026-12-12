@@ -82,8 +82,16 @@ const RENDERS_PRESSABLE = /<button\b|<select\b|<a\b[^>]*\bhref=|role="button"|["
 // (const DialogTrigger = DialogPrimitive.Trigger) renders the consumer's own
 // element, so its press state belongs to that element.
 const RENDERS_PRESSABLE_JSX = /<button\b|<select\b|role="button"|["']button["']|<\w+Primitive\.(?:Root|Trigger|Item|Thumb|Close)\b/
+// A wrapper that only names its slot (props, ref) => <XPrimitive.Trigger ref={ref}
+// data-slot="..." {...props} /> is that same pass-through: no class of its own, so the
+// press is the consumer's element's.
+const PASS_THROUGH = /^React\.forwardRef<[^\n]*>\(\s*\(props, ref\) => <\w+Primitive\.\w+ ref=\{ref\} data-slot="[a-z-]+" \{\.\.\.props\} \/>,?\s*\)/
 const components = Object.entries(sources).flatMap(([file, source]) =>
-  source.split(/(?=React\.forwardRef)/).slice(1).map((chunk, i) => [`${file}#${i + 1}`, chunk]),
+  source
+    .split(/(?=React\.forwardRef)/)
+    .slice(1)
+    .map((chunk, i) => [`${file}#${i + 1}`, chunk])
+    .filter(([, chunk]) => !PASS_THROUGH.test(chunk)),
 )
 
 // Fail-closed, same shape as EXEMPT: a pressable component with no press state

@@ -16,25 +16,11 @@ const ROOT_OF: Record<(typeof QUADRANTS)[number], string> = {
 }
 
 /**
- * Defects the workbench found in the Button as it ships, in both light quadrants, with and without
- * the pick, A (DESIGN.md "Contrast and accessibility": normal text needs 4.5:1). The workbench shows
- * components as they ship, so they are listed here and reported, not fixed in the showcase:
- * - the accent's hover, --primary-foreground on --primary-hover: 4.17:1;
- * - the accent's pressed, the same pair at opacity 0.9: 3.7:1;
- * - destructive pressed, opacity 0.8: 4.11:1.
- * Remove a line when its component is fixed; a new violation fails the test.
+ * Defects the workbench finds in the Button as it ships (DESIGN.md "Contrast and accessibility":
+ * normal text needs 4.5:1), listed so a new one fails the test. None today: the accent's hover and
+ * pressed and the destructive pressed were the last (W0-27, W0-28).
  */
-const KNOWN_AXE_DEFECTS = (["presentation-light", "operations-light"] as const)
-  .flatMap((quadrant) => [
-    ...["default", "compact"].flatMap((size) => [
-      `${quadrant} color-contrast react default ${size} hover`,
-      `${quadrant} color-contrast react default ${size} pressed`,
-      `${quadrant} color-contrast react destructive ${size} pressed`,
-    ]),
-    `${quadrant} color-contrast static default default hover`,
-    `${quadrant} color-contrast static default default pressed`,
-  ])
-  .sort()
+const KNOWN_AXE_DEFECTS: string[] = []
 
 /** Opens the workbench and waits for the forced-state engine, the proposal overlay and the fonts. */
 async function openWorkbench(page: Page, query: string) {
@@ -547,3 +533,62 @@ for (const proposal of ["", PICK]) {
     })
   })
 }
+
+// Wave 0, slices 2 and 3 (docs/research/2026-12-components/wave-0-plan.md 2.3 and 2.4) -----------
+
+/** A role's value as a quadrant computes it: a probe painted with it, read and removed. */
+const roleIn = (quadrant: Locator, role: string) =>
+  quadrant.locator("td[data-wb-cell]").first().evaluate((td, role) => {
+    const probe = document.createElement("span")
+    probe.style.backgroundColor = `var(${role})`
+    td.appendChild(probe)
+    const value = getComputedStyle(probe).backgroundColor
+    probe.remove()
+    return value
+  }, role)
+
+// W0-27, W0-28: three steps on the solid buttons, none faded. Hover and pressed read their own
+// roles, React and ud-btn-primary alike, in every quadrant.
+test("the accent and destructive buttons press to their own roles, never by fading", async ({ page }) => {
+  const bench = await openWorkbench(page, "component=button&quadrants=1&size=default")
+  await page.evaluate(() =>
+    Promise.all(document.getAnimations().filter((a) => a instanceof CSSTransition).map((a) => a.finished.catch(() => undefined))),
+  )
+  for (const quadrant of QUADRANTS) {
+    const scope = bench.locator(`[data-quadrant="${quadrant}"]`)
+    const look = (kind: "react" | "static", variant: string, state: string) =>
+      scope
+        .locator(`td[data-wb-cell][data-wb-kind="${kind}"][data-variant="${variant}"][data-size="default"][data-state="${state}"] button`)
+        .evaluate((el) => ({ fill: getComputedStyle(el).backgroundColor, opacity: getComputedStyle(el).opacity }))
+    for (const kind of ["react", "static"] as const) {
+      expect(await look(kind, "default", "hover"), `${quadrant} ${kind} hover`).toEqual({ fill: await roleIn(scope, "--primary-hover"), opacity: "1" })
+      expect(await look(kind, "default", "pressed"), `${quadrant} ${kind} pressed`).toEqual({ fill: await roleIn(scope, "--primary-pressed"), opacity: "1" })
+    }
+    expect(await look("react", "destructive", "pressed"), `${quadrant} destructive pressed`).toEqual({ fill: await roleIn(scope, "--destructive-pressed"), opacity: "1" })
+  }
+})
+
+// W0-23: ghost and link have no surface at rest, so disabled draws none; ud-btn-ghost the same.
+test("a disabled ghost or link button draws no box, React and static", async ({ page }) => {
+  const bench = await openWorkbench(page, "component=button&quadrants=1")
+  const fills = await bench
+    .locator('td[data-wb-cell][data-state="disabled"]:is([data-variant="ghost"], [data-variant="link"]):not([data-wb-na]) button')
+    .evaluateAll((els) => els.map((el) => getComputedStyle(el).backgroundColor))
+  // ghost and link, React at three sizes and ud-btn-ghost at one, in four quadrants.
+  expect(fills.length).toBe(4 * (2 * 3 + 1))
+  for (const fill of fills) expect(fill).toBe("rgba(0, 0, 0, 0)")
+})
+
+// W0-24, D-33: the link takes its height from its size, so a compact link is as tall as every other
+// compact button on a desk (36px), and 44px on a phone (the touch target test above).
+test("a compact link is as tall as the other compact buttons at 1280", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 })
+  const bench = await openWorkbench(page, "component=button&quadrants=1&viewport=desktop")
+  for (const quadrant of QUADRANTS) {
+    const heights = await bench
+      .locator(`[data-quadrant="${quadrant}"] td[data-wb-cell][data-wb-kind="react"][data-size="compact"][data-state="rest"] button`)
+      .evaluateAll((els) => els.map((el) => [el.closest("td")!.dataset.variant, (el as HTMLElement).offsetHeight] as const))
+    expect(heights.length, quadrant).toBe(6)
+    for (const [variant, height] of heights) expect(height, `${quadrant} ${variant}`).toBe(36)
+  }
+})

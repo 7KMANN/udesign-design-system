@@ -103,7 +103,7 @@ function QuestionCard({ question, hue, onDone }: { question: Question; hue: Task
           option.recommended ? (
             <Button key={option.label} size="compact" variant="secondary" onClick={() => onDone(`Answered: ${option.label}`)}>
               {option.label}
-              <span className="rounded border border-[var(--border-strong)] px-1 text-xs text-[var(--muted-foreground)]">Recommended</span>
+              <span className="rounded-[var(--radius)] border border-[var(--border-strong)] px-1 text-xs text-[var(--muted-foreground)]">Recommended</span>
             </Button>
           ) : (
             <Button key={option.label} size="compact" variant="ghost" onClick={() => onDone(`Answered: ${option.label}`)}>

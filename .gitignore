@@ -1,5 +1,6 @@
 node_modules/
 dist-showcase/
+dist-e2e/
 playwright-report/
 test-results/
 *.png

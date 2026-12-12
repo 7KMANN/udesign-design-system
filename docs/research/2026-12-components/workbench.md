@@ -73,10 +73,11 @@ about 1 to 2 days.
 | `showcase/examples.html` | `src/examples-main.tsx` | The two reference screens from `examples/` (`OperationsQueue`, `PresentationOrder`), `?screen=operations` or `presentation`, for `layout-audit.spec.ts`. No fonts. |
 | `showcase/static-gallery.html` | none (plain HTML) | `dist/ud-gallery.js` with Swiper's bundle, as UDesign Pages links it. Two galleries, one built at runtime, a covered-photo gallery, a native `<dialog>`. |
 
-`vite.config.ts`: root `showcase/`, port 3000 (`dev:test` uses 4173 for Playwright). Aliases
+`vite.config.ts`: root `showcase/`, port 3000. Playwright does not use the dev server: `scripts/e2e-server.mjs`
+builds every `showcase/*.html` once and serves the build with `vite preview` on 4173 (`E2E_PORT`). Aliases
 `@/components/ui` to `registry/new-york/ui` and `@/lib/utils` to `registry/test-support/utils.ts`, so
-the showcase imports the registry source directly. A middleware serves `/dist/`, `/history/`,
-`/vendor/swiper/` and `/proposals/` from the repository; a proposal not written yet answers 404 so its
+the showcase imports the registry source directly. A middleware, in both the dev and the preview server,
+serves `/dist/`, `/history/`, `/vendor/swiper/` and `/proposals/` from the repository; a proposal not written yet answers 404 so its
 link fails soft. Swiper is pre-bundled so a fixture does not reload under a test. The build goes to
 `dist-showcase/` and does not copy `dist/`, `history/` or `proposals/`.
 

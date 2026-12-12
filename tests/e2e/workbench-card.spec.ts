@@ -20,25 +20,14 @@ const OPTIONS = ["a", "b", "c"]
 /**
  * Defects the Card page finds in controls as they ship (DESIGN.md "Contrast and accessibility":
  * normal text needs 4.5:1), listed so a new one fails the test. Remove a line when it is fixed.
- * - the accent's hover (4.17:1) and pressed (3.7:1), React and ud-btn-primary, on and off a card;
- * - destructive pressed (4.11:1);
- * - --muted-foreground on --interactive-pressed: an inactive Tabs trigger and a Pressable row's
- *   second line, 4.14:1 in presentation, 3.52:1 in operations; in operations hover, 4.14:1, fails
- *   the row too. The pick's lighter operations ladder and darker muted text clear all of these.
+ * - Operations light, current tokens: --muted-foreground (#706759) on --interactive-pressed, 3.52:1,
+ *   and on --interactive-hover, 4.15:1, a Pressable row's second line, React and ud-pressable. The
+ *   pick's lighter ladder and darker muted text clear them; they wait for v4.0.0 (W0-14).
  */
 function knownDefects(proposal: string) {
   const both = (kind: string, holds: string, state: string) => WHERE.map((where) => `${kind} ${holds} ${where} ${state}`)
-  const shared = [
-    ...["hover", "pressed"].flatMap((state) => [...both("react", "accent", state), ...both("static", "accent", state)]),
-    ...both("react", "destructive", "pressed"),
-  ]
-  const mutedOnPressed = [...both("react", "tabs", "pressed"), ...both("react", "row", "pressed"), ...both("static", "row", "pressed")]
-  const mutedOnHover = [...both("react", "row", "hover"), ...both("static", "row", "hover")]
-  const operations = proposal ? shared : [...shared, ...mutedOnPressed, ...mutedOnHover]
-  return [
-    ...[...shared, ...mutedOnPressed].map((where) => `presentation-light color-contrast ${where}`),
-    ...operations.map((where) => `operations-light color-contrast ${where}`),
-  ].sort()
+  const mutedOnFills = ["hover", "pressed"].flatMap((state) => [...both("react", "row", state), ...both("static", "row", state)])
+  return (proposal ? [] : mutedOnFills.map((where) => `operations-light color-contrast ${where}`)).sort()
 }
 
 /** Opens the workbench and waits for the forced-state engine, the proposal overlay and the fonts. */

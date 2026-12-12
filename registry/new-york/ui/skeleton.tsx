@@ -22,6 +22,7 @@ const Skeleton = React.forwardRef<HTMLDivElement, SkeletonProps>(({ asChild = fa
   return (
     <Comp
       ref={ref}
+      data-slot="skeleton"
       aria-hidden="true"
       className={cn("rounded-[var(--radius)] bg-[var(--muted)] motion-safe:animate-pulse [animation-duration:var(--motion-duration-ambient)]", className)}
       {...props}

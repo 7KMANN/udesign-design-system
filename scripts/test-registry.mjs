@@ -227,7 +227,7 @@ assert.doesNotMatch(files["card.tsx"], /\bp-6\b/, "a fixed p-6 ignores the opera
 const tableCell = files["table.tsx"].match(/const TableCell[\s\S]*?\n\)/)?.[0] ?? ""
 assert.match(tableCell, /py-\[var\(--cell-padding-y,var\(--surface-padding,1rem\)\)\]/, "TableCell must read its vertical padding from --surface-padding, through --cell-padding-y")
 assert.match(files["card.tsx"], /\[box-shadow:var\(--shadow-2\)\]/, "presentation cards float on --shadow-2 (D-27)")
-assert.match(files["badge.tsx"], /: "whitespace-nowrap leading-none"/, "a badge holds one line by default: a status breaking in two in a table column reads as broken")
+assert.match(files["badge.tsx"], /: "whitespace-nowrap leading-\[var\(--text-xs-leading,1rem\)\]"/, "a badge holds one line by default: a status breaking in two in a table column reads as broken")
 // D-47: asked, a long label wraps inside its container instead of running past its edge (ban 29).
 assert.match(files["badge.tsx"], /wrap\?: boolean/)
 assert.match(files["badge.tsx"], /wrap \? "max-w-full whitespace-normal[^"]*\[overflow-wrap:anywhere\]"/, "a wrapping badge must stay inside its container")
@@ -245,13 +245,35 @@ for (const name of ["badge.tsx", "app-shell.tsx"]) {
 // older tokens renders unchanged, and the shell's inset, radius and panel apply from md only.
 const HOOKS = [
   "sidebar-width", "sidebar-border-width", "toolbar-height", "toolbar-padding-x", "shell-inset", "shell-radius",
-  "shell-panel", "row-height", "cell-padding-x", "cell-padding-y", "control-padding-x", "control-padding-x-compact",
-  "field-padding-x", "text-sm", "text-sm-leading", "text-xs", "text-xs-leading", "border-width", "focus-ring-width",
-  "focus-ring-offset", "nav-item-height", "content-max", "peek-width",
+  "shell-panel", "row-height", "table-head-height", "cell-padding-x", "cell-padding-y", "control-padding-x",
+  "control-padding-x-compact", "field-padding-x", "field-padding-y", "text-sm", "text-sm-leading", "text-xs",
+  "text-xs-leading", "border-width", "focus-ring-width", "focus-ring-offset", "nav-item-height", "content-max", "peek-width",
 ]
+const tokenHooks = Object.keys(JSON.parse(fs.readFileSync(path.join(root, "tokens/udesign.tokens.json"), "utf8")).hook).filter((key) => !key.startsWith("$"))
+assert.deepEqual([...HOOKS].sort(), [...tokenHooks].sort(), "this list and the token source's hook group name the same hooks")
 const allSource = Object.values(files).join("\n")
 for (const hook of HOOKS) {
   assert.doesNotMatch(allSource, new RegExp(`var\\(--${hook}\\)`), `a component reads --${hook} with no fallback; write today's value after the comma`)
+}
+// W0-05: a hook nobody reads is a promise nothing keeps. Every hook has a reader in the registry
+// or in css/components.css, but the screen hooks: screens read them today
+// (showcase/src/pages/ops), and each one's registry part arrives in the wave named here. When the
+// part lands, its hook leaves this list.
+const SCREEN_HOOKS = {
+  "nav-item-height": "NavItem, wave 1",
+  "content-max": "the record page, wave 4",
+  "peek-width": "Peek, wave 4",
+}
+const staticCss = fs.readFileSync(path.join(root, "css/components.css"), "utf8")
+const opsScreens = fs.readdirSync(path.join(root, "showcase/src/pages/ops")).map((file) => fs.readFileSync(path.join(root, "showcase/src/pages/ops", file), "utf8")).join("\n")
+for (const hook of HOOKS) {
+  const read = new RegExp(`var\\(--${hook}[,)]`)
+  if (SCREEN_HOOKS[hook]) {
+    assert.doesNotMatch(allSource + staticCss, read, `--${hook} has a reader now; take it out of SCREEN_HOOKS (${SCREEN_HOOKS[hook]})`)
+    assert.match(opsScreens, read, `--${hook} is a screen hook, but no ops screen reads it`)
+  } else {
+    assert.match(allSource + staticCss, read, `--${hook} is published, but neither the registry nor css/components.css reads it`)
+  }
 }
 for (const [file, literal] of [
   ["app-shell.tsx", "md:grid-cols-[var(--sidebar-width,14rem)_minmax(0,1fr)]"],
@@ -263,16 +285,43 @@ for (const [file, literal] of [
   ["app-shell.tsx", "md:rounded-t-[var(--shell-radius,0px)]"],
   ["app-shell.tsx", "md:rounded-b-[var(--shell-radius,0px)]"],
   ["app-shell.tsx", "md:bg-[var(--shell-panel,transparent)]"],
-  ["table.tsx", "h-[var(--row-height,var(--touch-target-min))] px-[var(--cell-padding-x,1rem)] text-left"],
+  ["table.tsx", "h-[var(--table-head-height,var(--row-height,var(--touch-target-min)))] px-[var(--cell-padding-x,1rem)] text-left"],
   ["table.tsx", "h-[var(--row-height,var(--touch-target-min))] px-[var(--cell-padding-x,1rem)] py-[var(--cell-padding-y,var(--surface-padding,1rem))]"],
   ["button.tsx", "px-[var(--control-padding-x,1rem)] py-2"],
   ["button.tsx", "px-[var(--control-padding-x-compact,0.75rem)]"],
-  ["input.tsx", "px-[var(--field-padding-x,0.75rem)]"],
-  ["textarea.tsx", "px-[var(--field-padding-x,0.75rem)]"],
-  ["select.tsx", "px-[var(--field-padding-x,0.75rem)]"],
-  ["native-select.tsx", "pl-[var(--field-padding-x,0.75rem)] pr-9"],
+  ["input.tsx", "px-[var(--field-padding-x,0.75rem)] py-[var(--field-padding-y,0.5rem)]"],
+  ["textarea.tsx", "px-[var(--field-padding-x,0.75rem)] py-[var(--field-padding-y,0.5rem)]"],
+  ["select.tsx", "px-[var(--field-padding-x,0.75rem)] py-[var(--field-padding-y,0.5rem)]"],
+  ["native-select.tsx", "py-[var(--field-padding-y,0.5rem)] pl-[var(--field-padding-x,0.75rem)] pr-9"],
   ["badge.tsx", "text-[length:var(--text-xs,0.75rem)]"],
+  ["badge.tsx", "leading-[var(--text-xs-leading,1rem)]"],
 ]) assert.ok(files[file].includes(literal), `${file} must read its token hook: ${literal}`)
+// W0-02: every focus ring reads its width, and a ring drawn outside its control its offset.
+// The fields' rings are drawn inside (DESIGN.md "Interaction states"), so they read the width only.
+assert.doesNotMatch(allSource, /(?:^|[\s"'`])(?:[\w-]+:)*-?(?:outline-2|outline-offset-2)(?=[\s"'`]|$)/m, "a focus outline with a literal width or offset ignores --focus-ring-width and --focus-ring-offset")
+assert.doesNotMatch(allSource, /(?:^|[\s"'`])(?:[\w-]+:)*focus-visible:ring-\d(?=[\s"'`]|$)/m, "a focus ring with a literal width ignores --focus-ring-width")
+for (const [name, source] of Object.entries(files)) {
+  const outline = source.includes("focus-visible:outline-[color:")
+  if (!outline) continue
+  assert.ok(source.includes("focus-visible:outline-[length:var(--focus-ring-width,2px)]"), `${name}: its focus outline must read --focus-ring-width`)
+}
+for (const name of ["input.tsx", "textarea.tsx", "select.tsx", "native-select.tsx"]) {
+  assert.ok(files[name].includes("focus-visible:ring-[length:var(--focus-ring-width,2px)] focus-visible:ring-inset"), `${name}: the field's inset ring must read --focus-ring-width`)
+}
+// W0-03: --border-width is a surface hairline. These parts draw their edges and lines with it;
+// a control's boundary never does, so no token can take a field's or a checkbox's edge away
+// (DESIGN.md "Contrast and accessibility": a meaningful boundary holds 3:1).
+const bareBorder = (source) =>
+  [...source.matchAll(/"[^"\n]*"/g)]
+    .flatMap(([classes]) => classes.slice(1, -1).split(/\s+/))
+    .filter((cls) => /^(?:.*:)?border(?:-[xytrbl])?(?:-[1-9]\d*)?$/.test(cls))
+for (const name of ["card.tsx", "table.tsx", "alert.tsx", "dialog.tsx", "sheet.tsx"]) {
+  assert.deepEqual(bareBorder(files[name]), [], `${name} draws a hairline with a literal width; read --border-width`)
+  assert.ok(files[name].includes("-[length:var(--border-width,1px)]"), `${name} must draw its hairlines with --border-width`)
+}
+for (const name of ["checkbox.tsx", "input.tsx", "textarea.tsx", "native-select.tsx", "select.tsx", "choice-group.tsx", "switch.tsx"]) {
+  assert.doesNotMatch(files[name], /--border-width/, `${name} draws a control's boundary, which no token may remove`)
+}
 // The inset, radius and panel move nothing below md, where the shell is a scrolling page.
 const shellReads = [...files["app-shell.tsx"].matchAll(/"[^"\n]*"/g)].flatMap(([classes]) => classes.slice(1, -1).split(/\s+/)).filter((cls) => cls.includes("--shell-"))
 assert.equal(shellReads.length, 7, "the toolbar reads the inset and the radius, the panes the inset, the radius and the panel")
@@ -295,19 +344,142 @@ for (const [name, source] of Object.entries(files)) {
 }
 // The table's hairlines are the border role, not whatever colour the consumer's preflight sets
 // (Tailwind 3 draws a bare border-b in a cool grey, ban 10).
-for (const literal of ["[&_tr]:border-b [&_tr]:border-[var(--border)]", "border-t border-[var(--border)]", "border-b border-[var(--border)]"]) {
+for (const literal of [
+  "[&_tr]:border-b-[length:var(--border-width,1px)] [&_tr]:border-[var(--border)]",
+  "border-t-[length:var(--border-width,1px)] border-[var(--border)]",
+  "border-b-[length:var(--border-width,1px)] border-[var(--border)]",
+]) {
   assert.ok(files["table.tsx"].includes(literal), `table.tsx draws a hairline without the border role: ${literal}`)
 }
-// data-slot names a component's parts, so an overlay stylesheet can reach them.
-for (const [file, slots] of [
-  ["app-shell.tsx", ["app-shell", "app-shell-sidebar", "app-shell-toolbar", "app-shell-panes", "app-shell-pane"]],
-  ["table.tsx", ["table", "table-header", "table-body", "table-row", "table-head", "table-cell"]],
-  ["card.tsx", ["card", "card-header", "card-title", "card-content", "card-footer"]],
-  ["button.tsx", ["button"]],
-  ["badge.tsx", ["badge"]],
-  ["input.tsx", ["input"]],
-]) {
-  for (const slot of slots) assert.ok(files[file].includes(`data-slot="${slot}"`), `${file} must mark data-slot="${slot}"`)
+// W0-30's audit: the source compiles the same in Tailwind 3 (this repository) and Tailwind 4 (the
+// products). Checked against Tailwind 4.1 output, in every registry file and every example:
+// - A border width names its colour on the same element. Tailwind 3 draws a bare `border` in its
+//   grey, Tailwind 4 in currentColor. Three files take the colour from a map applied to the same
+//   element, and every entry of that map names one.
+// - A removed outline is a transparent one, `[outline:2px_solid_transparent]`, never
+//   `outline-none`: Tailwind 4 makes that `outline-style: none` and sets --tw-outline-style to
+//   none, which hides the ring in forced colours and hides a focus outline drawn on the same
+//   element (the slider thumb's).
+// - No bare `ring` or `rounded`: their width (3px against 1px) and radius differ between the two.
+const auditSources = {
+  ...files,
+  ...Object.fromEntries(fs.readdirSync(path.join(root, "examples")).filter((f) => f.endsWith(".tsx")).map((f) => [`examples/${f}`, fs.readFileSync(path.join(root, "examples", f), "utf8")])),
+}
+const classLists = (source) => [...source.matchAll(/"[^"\n]*"|`[^`]*`/g)].map(([s]) => s.slice(1, -1).split(/\s+/).filter(Boolean))
+const BORDER_WIDTH = /^(?:.*:)?border(?:-[xytrbl])?(?:-[1-9]\d*|-\[(?:length:[^\]]+|\d[^\]]*)\])?$/
+const BORDER_COLOUR = /^(?:.*:)?border(?:-[xytrbl])?-(?:\[(?!length:|\d)[^\]]+\]|transparent|current)$/
+const COLOUR_FROM = {
+  "alert.tsx": () => [...files["alert.tsx"].matchAll(/^\s+\w+: "([^"]*)",?$/gm)].map(([, classes]) => classes),
+  "badge.tsx": () => [...files["badge.tsx"].matchAll(/^\s+(?:subtle|solid|outline): "([^"]*)",?$/gm)].map(([, classes]) => classes),
+  "sheet.tsx": () => [files["sheet.tsx"].match(/data-slot="sheet-content"\s+className=\{cn\("([^"]*)"/)?.[1] ?? ""],
+}
+for (const [name, source] of Object.entries(auditSources)) {
+  const uncoloured = classLists(source).filter((list) => list.some((cls) => BORDER_WIDTH.test(cls)) && !list.some((cls) => BORDER_COLOUR.test(cls)))
+  if (COLOUR_FROM[name]) {
+    const maps = COLOUR_FROM[name]()
+    assert.ok(maps.length > 0, `${name}: the map that colours its border is missing`)
+    for (const classes of maps) assert.ok(classes.split(/\s+/).some((cls) => BORDER_COLOUR.test(cls)), `${name}: a map entry names no border colour: ${classes}`)
+  } else {
+    assert.deepEqual(uncoloured.map((list) => list.join(" ")), [], `${name}: a border width with no colour on the same element`)
+  }
+  const all = classLists(source).flat()
+  assert.deepEqual(all.filter((cls) => /^(?:.*:)?outline-none$/.test(cls)), [], `${name}: outline-none; use [outline:2px_solid_transparent]`)
+  assert.deepEqual(all.filter((cls) => /^(?:.*:)?(?:ring|rounded)$/.test(cls)), [], `${name}: a bare ring or rounded; name its width or radius`)
+}
+assert.match(files["slider.tsx"], /\[outline:2px_solid_transparent\] focus-visible:outline /, "the slider thumb's outline must survive Tailwind 4")
+
+// W0-10: a row lights on hover in the body only, as ud-table's does, and a selected row keeps
+// its fill under the pointer.
+assert.ok(files["table.tsx"].includes("[tbody>&:not([data-state=selected])]:hover:bg-[var(--interactive-hover)]"), "TableRow takes hover in the body only")
+assert.doesNotMatch(files["table.tsx"], /(?:^|\s|")hover:bg-/, "a header or footer TableRow must not take the hover fill")
+
+// data-slot names a component's parts, so an overlay stylesheet can reach them (W0-01, after
+// shadcn's convention). Every part that renders an element carries one, written before
+// {...props} so a caller can still set its own. Fail-closed both ways: a file with no entry, a
+// slot the file does not write, a slot the map does not list, and an exported part with no slot
+// all fail.
+const SLOTS = {
+  "alert.tsx": ["alert", "alert-title", "alert-description"],
+  "app-shell.tsx": ["app-shell", "app-shell-sidebar", "app-shell-toolbar", "app-shell-panes", "app-shell-pane"],
+  "avatar.tsx": ["avatar"],
+  "badge.tsx": ["badge"],
+  "button.tsx": ["button"],
+  "card.tsx": ["card", "card-header", "card-title", "card-description", "card-content", "card-footer"],
+  "checkbox.tsx": ["checkbox", "checkbox-box", "checkbox-indicator"],
+  "choice-group.tsx": ["choice-group", "choice-group-items", "choice-group-item", "choice-group-mark", "choice-label", "choice-detail", "choice-group-note"],
+  "description-list.tsx": ["description-list", "description-term", "description-details"],
+  "dialog.tsx": ["dialog-trigger", "dialog-close", "dialog-overlay", "dialog-content", "dialog-header", "dialog-footer", "dialog-title", "dialog-description"],
+  "empty-state.tsx": ["empty-state", "empty-state-icon", "empty-state-title", "empty-state-description", "empty-state-action"],
+  "field.tsx": ["field", "field-label", "field-description", "field-error"],
+  "gallery.tsx": ["gallery"],
+  "icon-button.tsx": [],
+  "input.tsx": ["input"],
+  "lockup.tsx": ["lockup"],
+  "metric-card.tsx": ["metric-card-label", "metric-card-value", "metric-card-detail"],
+  "moment.tsx": ["moment"],
+  "native-select.tsx": ["native-select", "native-select-control", "native-select-icon"],
+  "page-canvas.tsx": ["page-canvas", "page-section", "page-header", "contact-footer"],
+  "pressable.tsx": ["pressable"],
+  "progress-ring.tsx": ["progress-ring"],
+  "responsive-collection.tsx": ["responsive-collection"],
+  "rolling-consistency-chip.tsx": [],
+  "select.tsx": ["select-group", "select-value", "select-trigger", "select-scroll-up-button", "select-scroll-down-button", "select-content", "select-viewport", "select-label", "select-item", "select-item-indicator", "select-separator"],
+  "sheet.tsx": ["sheet-trigger", "sheet-close", "sheet-overlay", "sheet-content", "sheet-header", "sheet-footer", "sheet-title", "sheet-description"],
+  "skeleton.tsx": ["skeleton"],
+  "slider.tsx": ["slider", "slider-track", "slider-range", "slider-thumb"],
+  "spinner.tsx": ["spinner"],
+  "status-badge.tsx": [],
+  "switch.tsx": ["switch", "switch-thumb"],
+  "table.tsx": ["table-container", "table", "table-header", "table-body", "table-footer", "table-row", "table-head", "table-cell", "table-caption"],
+  "tabs.tsx": ["tabs", "tabs-list", "tabs-trigger", "tabs-content"],
+  "task-check.tsx": ["task-check", "task-check-box"],
+  "textarea.tsx": ["textarea"],
+  "tooltip.tsx": ["tooltip-trigger", "tooltip-content"],
+}
+// An item that renders another item is that part and keeps its slot (wave-0-plan.md section 4).
+// MetricCard keeps "card", so a rule for cards still reaches it, and names its tone.
+const WEARS = { IconButton: ["button", "<Button"], StatusBadge: ["badge", "<Badge"], RollingConsistencyChip: ["badge", "<Badge"], MetricCard: ["card", "<Card"] }
+// Exports that render no element of their own (a provider, a root that only holds state, a
+// portal), and exports that are not components.
+const NO_ELEMENT = ["Dialog", "DialogPortal", "Sheet", "SheetPortal", "Select", "Tooltip", "TooltipProvider"]
+const NOT_COMPONENTS = ["toneClasses", "buttonSizes", "buttonVariants"]
+const kebab = (name) => name.replace(/([a-z0-9])([A-Z])/g, "$1-$2").toLowerCase()
+const uiDir = path.join(root, "registry/new-york/ui")
+const tsxFiles = fs.readdirSync(uiDir).filter((file) => file.endsWith(".tsx")).sort()
+assert.deepEqual(tsxFiles, Object.keys(SLOTS).sort(), "every registry component file has a data-slot entry, and only those")
+for (const file of tsxFiles) {
+  const source = fs.readFileSync(path.join(uiDir, file), "utf8")
+  const written = [...source.matchAll(/data-slot="([a-z-]+)"/g)].map((m) => m[1])
+  for (const slot of SLOTS[file]) assert.ok(written.includes(slot), `${file} must mark data-slot="${slot}"`)
+  assert.deepEqual(written.filter((slot) => !SLOTS[file].includes(slot)), [], `${file} writes a slot the map does not list`)
+  const exported = [...source.matchAll(/^export \{([^}]*)\}/gm)].flatMap((m) => m[1].split(",").map((name) => name.trim()).filter(Boolean))
+  assert.ok(exported.length > 0, `${file} exports nothing the guard can read`)
+  for (const name of exported) {
+    if (NOT_COMPONENTS.includes(name)) continue
+    if (NO_ELEMENT.includes(name)) {
+      assert.match(source, new RegExp(`const ${name} = \\w+Primitive\\.\\w+\\n`), `${name} is listed as rendering no element, but it is not a bare Radix part`)
+      continue
+    }
+    if (WEARS[name]) {
+      assert.ok(source.includes(WEARS[name][1]), `${name} must render ${WEARS[name][1].slice(1)}, whose slot "${WEARS[name][0]}" it wears`)
+      continue
+    }
+    assert.ok(SLOTS[file].includes(kebab(name)), `${file} exports ${name}, which renders no data-slot="${kebab(name)}"; add the slot, or list it as rendering no element`)
+  }
+}
+assert.match(files["metric-card.tsx"], /<Card ref=\{ref\} data-tone=\{tone\}/, "MetricCard names its tone on the card, so an overlay that restyles cards can keep it")
+
+// W0-34: every item is listed where people look for it. README names every registry item, and
+// DESIGN.md "Components" every component, each in backticks under its registry name.
+const readme = fs.readFileSync(path.join(root, "README.md"), "utf8")
+const designDoc = fs.readFileSync(path.join(root, "DESIGN.md"), "utf8")
+const componentsSection = designDoc.slice(designDoc.indexOf("\n## Components\n"), designDoc.indexOf("\n## Registry components\n"))
+assert.ok(componentsSection.length > 0, 'DESIGN.md has no "Components" section before "Registry components"')
+for (const item of registry.items) {
+  assert.ok(readme.includes(`\`${item.name}\``), `README.md does not name the registry item \`${item.name}\``)
+  if (/^registry:(?:ui|component)$/.test(item.type)) {
+    assert.ok(componentsSection.includes(`\`${item.name}\``), `DESIGN.md "Components" does not name \`${item.name}\`; add a line under "Every other item"`)
+  }
 }
 
 const core = registry.items.find((item) => item.name === "core")

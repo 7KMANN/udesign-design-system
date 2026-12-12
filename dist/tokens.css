@@ -42,20 +42,22 @@
   --on-light-photo: var(--ud-ink);
   --primary: var(--ud-accent);
   --primary-foreground: var(--ud-ink);
-  --primary-hover: var(--ud-accent-deep);
+  --primary-hover: #b38a58;
+  --primary-pressed: #a67d4d;
   --secondary: var(--ud-panel);
   --secondary-foreground: var(--ud-ink);
   --muted: var(--ud-panel);
-  --muted-foreground: #706759;
+  --muted-foreground: #685f52;
   --accent: var(--ud-accent-wash);
   --accent-foreground: var(--ud-ink);
   --border-color: var(--ud-border);
   --border: var(--border-color);
-  --border-strong: var(--ud-border-strong);
-  --input: var(--ud-border-strong);
+  --border-strong: var(--ud-muted);
+  --input: var(--ud-muted);
   --ring: var(--ud-accent-deep);
   --destructive: var(--ud-danger);
   --destructive-foreground: var(--ud-white);
+  --destructive-pressed: #9d342a;
   --sidebar: var(--ud-panel);
   --sidebar-foreground: var(--ud-ink);
   --sidebar-primary: var(--ud-accent);
@@ -223,22 +225,24 @@
   --shell-inset: 0px; /* From md, the gap between the work area (toolbar and panes) and the shell edges on top, right and bottom. The sidebar side has none. */
   --shell-radius: 0px; /* From md, the outer corners of the work area: the toolbar's top corners and the panes' bottom corners. */
   --shell-panel: transparent; /* From md, the background of AppShellPanes, the work area. */
-  --row-height: var(--touch-target-min); /* TableHead and TableCell height. */
+  --row-height: var(--touch-target-min); /* TableCell height, and TableHead's through --table-head-height. */
+  --table-head-height: var(--row-height); /* TableHead and ud-table th height: --row-height unless set. Like every hook whose default is a var(), it resolves where it is declared, so a region that sets its own --row-height sets this one too. */
   --cell-padding-x: 1rem; /* TableHead and TableCell inline padding. */
   --cell-padding-y: var(--surface-padding, 1rem); /* TableCell block padding. Follows --surface-padding (D-28), 1rem where a profile leaves it unset. */
   --control-padding-x: 1rem; /* Button inline padding, default size. */
   --control-padding-x-compact: 0.75rem; /* Button inline padding, compact size. */
   --field-padding-x: 0.75rem; /* Input, Textarea, SelectTrigger and NativeSelect inline padding. NativeSelect keeps its chevron room on the right. */
+  --field-padding-y: 0.5rem; /* Input, Textarea, SelectTrigger, NativeSelect and ud-input block padding, so a shorter field keeps its value whole. */
   --text-sm: 0.875rem; /* Small text size: every text-sm in the registry. */
   --text-sm-leading: 1.25rem; /* Line height that goes with --text-sm, where the component sets no leading of its own. */
   --text-xs: 0.75rem; /* Extra small text size: every text-xs in the registry (Badge). */
-  --text-xs-leading: 1rem; /* Line height that goes with --text-xs, where the component sets no leading of its own. */
-  --border-width: 1px; /* Hairline width, published for consumers and overlays. */
-  --focus-ring-width: 2px; /* Focus ring width, published for consumers and overlays. */
-  --focus-ring-offset: 2px; /* Focus ring offset, published for consumers and overlays. */
-  --nav-item-height: var(--control-height); /* Navigation items that apps and showcase pages build. */
-  --content-max: none; /* Maximum inline size of a page's content column inside a pane. */
-  --peek-width: 20rem; /* Width of a side peek or detail pane from md. */
+  --text-xs-leading: 1rem; /* Line height that goes with --text-xs: a one-line Badge and ud-badge. */
+  --border-width: 1px; /* Surface hairlines only: Card, Alert, the Dialog and Sheet edges, the Table's row, header and footer lines, ud-card and the ud-table rows. A control's boundary (a field, a checkbox, a choice, a switch) keeps a literal 1px, so no token can remove it. */
+  --focus-ring-width: 2px; /* Focus ring width: every focus ring in the registry and in the ud-* classes, the inset field rings included. */
+  --focus-ring-offset: 2px; /* Focus ring offset of every ring drawn outside its control, registry and ud-* classes. A ring drawn inside (fields, TaskCheck, the table's scroll region) reads only the width. */
+  --nav-item-height: var(--control-height); /* Navigation items that apps and showcase pages build. Read by screens, no registry part yet. */
+  --content-max: none; /* Maximum inline size of a page's content column inside a pane. Read by screens, no registry part yet. */
+  --peek-width: 20rem; /* Width of a side peek or detail pane from md. Read by screens, no registry part yet. */
 }
 
 :root[data-design="operations"], .design-operations {
@@ -251,7 +255,7 @@
   --popover-foreground: var(--ud-ink);
   --primary: var(--ud-accent);
   --primary-foreground: var(--ud-ink);
-  --primary-hover: var(--ud-accent-deep);
+  --primary-hover: #b38a58;
   --secondary: var(--ud-panel-2);
   --secondary-foreground: var(--ud-ink);
   --muted: var(--ud-panel-2);
@@ -261,7 +265,7 @@
   --border-color: var(--ud-border-strong);
   --border: var(--border-color);
   --border-strong: var(--ud-muted);
-  --input: var(--ud-border-strong);
+  --input: var(--ud-muted);
   --ring: var(--ud-accent-deep);
   --destructive: var(--ud-danger);
   --destructive-foreground: var(--ud-white);
@@ -327,6 +331,7 @@
   /* Token hooks whose default is a var(), declared again so they resolve in this block */
   --toolbar-height: var(--control-height);
   --row-height: var(--touch-target-min);
+  --table-head-height: var(--row-height);
   --cell-padding-y: var(--surface-padding, 1rem);
   --nav-item-height: var(--control-height);
 }
@@ -345,6 +350,7 @@
   --primary: var(--ud-accent-300);
   --primary-foreground: var(--ud-ink);
   --primary-hover: var(--ud-accent-400);
+  --primary-pressed: #c4a275;
   --secondary: #2b2722;
   --secondary-foreground: var(--ud-panel);
   --muted: #2b2722;
@@ -353,11 +359,12 @@
   --accent-foreground: var(--ud-panel);
   --border-color: #474036;
   --border: var(--border-color);
-  --border-strong: #695e4e;
-  --input: #695e4e;
+  --border-strong: #786c5a;
+  --input: #786c5a;
   --ring: var(--ud-accent-300);
   --destructive: #a14037;
   --destructive-foreground: var(--ud-white);
+  --destructive-pressed: #8e3830;
   --sidebar: #1b1916;
   --sidebar-foreground: var(--ud-panel);
   --sidebar-primary: var(--ud-accent-300);
@@ -474,6 +481,7 @@
   --primary: var(--ud-accent-300);
   --primary-foreground: var(--ud-ink);
   --primary-hover: var(--ud-accent-400);
+  --primary-pressed: #c4a275;
   --secondary: #25211c;
   --secondary-foreground: var(--ud-panel);
   --muted: #25211c;
@@ -487,6 +495,7 @@
   --ring: var(--ud-accent-300);
   --destructive: #a14037;
   --destructive-foreground: var(--ud-white);
+  --destructive-pressed: #8e3830;
   --sidebar: #13110f;
   --sidebar-foreground: var(--ud-panel);
   --sidebar-primary: var(--ud-accent-300);
@@ -689,9 +698,16 @@
  * No rule here is scoped by profile: every difference between presentation and
  * operations arrives through a variable (--surface-padding, --shadow-2, --text-*,
  * --font-numeric*). Pin the profile once on <html data-design="...">.
- * Geometry reads the token hooks (--sidebar-width, --row-height, --cell-padding-*,
- * --control-padding-x, --field-padding-x, --shell-*), each with its default as the
- * fallback, as the React registry does.
+ * Geometry reads the token hooks (--sidebar-width, --row-height, --table-head-height,
+ * --cell-padding-*, --control-padding-x, --field-padding-*, --shell-*, --text-xs-leading),
+ * each with its default as the fallback, as the React registry does. Every focus ring reads
+ * --focus-ring-width, and an outside ring --focus-ring-offset; an inset ring (fields, the
+ * table's scroll region) stays inside by its own width. --border-width is read by surface
+ * hairlines only (ud-card, the ud-table rows): a control's boundary keeps a literal 1px, so
+ * no token can remove it.
+ * Every :hover rule sits inside @media (hover: hover), where Tailwind 4 puts React's hover:
+ * classes, so a tap on a phone leaves no hover fill behind. Press and focus are not hover and
+ * stay outside it.
  */
 
 /* Button. One ud-btn-primary per screen, none in a repeated block (AGENTS.md rule 5). */
@@ -716,14 +732,18 @@
   transition: var(--motion-duration-instant) var(--motion-easing-standard);
   transition-property: transform, background-color, color, opacity;
 }
-.ud-btn:focus-visible { outline: 2px solid var(--interactive-focus); outline-offset: 2px; }
+.ud-btn:focus-visible { outline: var(--focus-ring-width, 2px) solid var(--interactive-focus); outline-offset: var(--focus-ring-offset, 2px); }
 .ud-btn:active { transform: scale(var(--motion-press-scale)); }
 .ud-btn-primary { background: var(--primary); color: var(--primary-foreground); }
-.ud-btn-primary:hover { background: var(--primary-hover); }
-.ud-btn-primary:active { background: var(--primary-hover); opacity: 0.9; }
+@media (hover: hover) {
+  .ud-btn-primary:hover { background: var(--primary-hover); }
+}
+.ud-btn-primary:active { background: var(--primary-pressed); }
 .ud-btn-secondary { background: var(--secondary); color: var(--secondary-foreground); }
 .ud-btn-outline { border-color: var(--border); background: var(--background); }
-.ud-btn-secondary:hover, .ud-btn-outline:hover, .ud-btn-ghost:hover { background: var(--interactive-hover); }
+@media (hover: hover) {
+  .ud-btn-secondary:hover, .ud-btn-outline:hover, .ud-btn-ghost:hover { background: var(--interactive-hover); }
+}
 .ud-btn-secondary:active, .ud-btn-outline:active, .ud-btn-ghost:active { background: var(--interactive-pressed); }
 .ud-btn:disabled, .ud-btn[aria-disabled="true"] {
   pointer-events: none;
@@ -731,6 +751,11 @@
   background: var(--interactive-disabled);
   color: var(--interactive-disabled-foreground);
 }
+/* Ghost has no surface, so disabled draws none: the disabled text colour only. */
+.ud-btn-ghost:disabled, .ud-btn-ghost[aria-disabled="true"] { background: transparent; }
+/* An action shown by its icon alone: <button class="ud-btn ud-btn-ghost ud-btn-icon" aria-label="Enregistrer">,
+   a square touch target, the twin of Button size="icon". */
+.ud-btn-icon { inline-size: var(--touch-target-min); padding-inline: 0; }
 
 /* Pressable: a clickable card, row or item, on an <a> or <button>, never a <div>.
    Declared before ud-card so `class="ud-pressable ud-card"` keeps the card's surface. */
@@ -750,8 +775,10 @@
   transition: var(--motion-duration-instant) var(--motion-easing-standard);
   transition-property: transform, background-color, border-color;
 }
-.ud-pressable:hover { background: var(--interactive-hover); }
-.ud-pressable:focus-visible { outline: 2px solid var(--interactive-focus); outline-offset: 2px; }
+@media (hover: hover) {
+  .ud-pressable:hover { background: var(--interactive-hover); }
+}
+.ud-pressable:focus-visible { outline: var(--focus-ring-width, 2px) solid var(--interactive-focus); outline-offset: var(--focus-ring-offset, 2px); }
 .ud-pressable:active { transform: scale(var(--motion-press-scale-subtle)); background: var(--interactive-pressed); }
 .ud-pressable:disabled { pointer-events: none; background: var(--interactive-disabled); color: var(--interactive-disabled-foreground); }
 
@@ -762,7 +789,7 @@
   flex-direction: column;
   gap: var(--space-3);
   padding: var(--surface-padding, 1.5rem);
-  border: 1px solid var(--border);
+  border: var(--border-width, 1px) solid var(--border);
   border-radius: var(--radius-lg);
   background: var(--card);
   color: var(--card-foreground);
@@ -782,7 +809,7 @@
   color: var(--tone-neutral-foreground);
   font-size: var(--text-xs, 0.75rem);
   font-weight: var(--fw-semibold);
-  line-height: 1;
+  line-height: var(--text-xs-leading, 1rem);
   white-space: nowrap;
   font-variant-numeric: var(--font-numeric-variant);
 }
@@ -813,17 +840,22 @@
    Rows have no press state; a clickable row is a ud-pressable inside a cell.
    Mark every column of figures ud-table-numeric, on its th and each td. */
 .ud-table-scroll { width: 100%; overflow-x: auto; }
-.ud-table-scroll:focus-visible { outline: 2px solid var(--interactive-focus); outline-offset: -2px; }
+.ud-table-scroll:focus-visible { outline: var(--focus-ring-width, 2px) solid var(--interactive-focus); outline-offset: calc(var(--focus-ring-width, 2px) * -1); }
 .ud-table { width: 100%; border-collapse: collapse; caption-side: bottom; font-size: var(--text-sm, 0.875rem); }
 .ud-table tr {
-  border-bottom: 1px solid var(--border);
+  border-bottom: var(--border-width, 1px) solid var(--border);
   transition: var(--motion-duration-instant) var(--motion-easing-standard);
   transition-property: background-color;
 }
 .ud-table tbody tr:last-child { border-bottom: 0; }
-.ud-table tbody tr:hover { background: var(--interactive-hover); }
+@media (hover: hover) {
+  .ud-table tbody tr:hover { background: var(--interactive-hover); }
+}
+/* A selected row (data-state="selected"): its fill, kept under the pointer, and a 2px bar at its start. */
+.ud-table tbody tr[data-state="selected"] { background: var(--interactive-selected); }
+.ud-table tbody tr[data-state="selected"] > :first-child { box-shadow: inset 2px 0 0 var(--interactive-selected-border); }
 .ud-table th {
-  height: var(--row-height, var(--touch-target-min));
+  height: var(--table-head-height, var(--row-height, var(--touch-target-min)));
   padding: 0 var(--cell-padding-x, 1rem);
   text-align: left;
   vertical-align: middle;
@@ -831,7 +863,7 @@
   color: var(--muted-foreground);
 }
 .ud-table td { height: var(--row-height, var(--touch-target-min)); padding: var(--cell-padding-y, var(--surface-padding, 1rem)) var(--cell-padding-x, 1rem); vertical-align: middle; }
-.ud-table tfoot { border-top: 1px solid var(--border); background: var(--muted); font-weight: var(--fw-medium); }
+.ud-table tfoot { border-top: var(--border-width, 1px) solid var(--border); background: var(--muted); font-weight: var(--fw-medium); }
 .ud-table caption { margin-top: var(--space-4); font-size: var(--text-sm, 0.875rem); color: var(--muted-foreground); }
 .ud-table .ud-table-numeric { text-align: right; font-family: var(--font-numeric); font-variant-numeric: var(--font-numeric-variant); }
 
@@ -842,17 +874,25 @@
   width: 100%;
   height: var(--control-height);
   min-height: var(--touch-target-min);
-  padding: var(--space-2) var(--field-padding-x, 0.75rem);
+  padding: var(--field-padding-y, 0.5rem) var(--field-padding-x, 0.75rem);
   border: 1px solid var(--input);
   border-radius: var(--radius);
   background: var(--background);
   color: var(--foreground);
   font: inherit;
+  /* 16px on a phone, so iOS does not zoom into the field (D-43); 14px from 768px, as Input. */
+  font-size: 1rem;
+  line-height: 1.5rem;
+}
+@media (min-width: 768px) {
+  .ud-input { font-size: var(--text-sm, 0.875rem); line-height: var(--text-sm-leading, 1.25rem); }
 }
 textarea.ud-input { height: auto; min-height: 6rem; }
 .ud-input::placeholder { color: var(--muted-foreground); }
-.ud-input:focus-visible { outline: 2px solid var(--interactive-focus); outline-offset: -2px; }
+.ud-input:focus-visible { outline: var(--focus-ring-width, 2px) solid var(--interactive-focus); outline-offset: calc(var(--focus-ring-width, 2px) * -1); }
 .ud-input:disabled { cursor: not-allowed; background: var(--interactive-disabled); color: var(--interactive-disabled-foreground); }
+/* An invalid field shows it, as Input does (D-44): set aria-invalid="true" on the field. */
+.ud-input[aria-invalid="true"] { border-color: var(--tone-danger-foreground); }
 
 /* DescriptionList: labels and their values read at a glance, such as a product's specifications.
    <dl class="ud-description-list"><dt>Tissu</dt><dd>Coton épais</dd></dl>: each label semibold
@@ -968,9 +1008,11 @@ main:has(> :last-child > .ud-page-section-band:last-child) + .ud-contact-footer 
   transition: var(--motion-duration-instant) var(--motion-easing-standard);
   transition-property: background-color;
 }
-.ud-contact-footer a:hover { text-decoration: underline; }
+@media (hover: hover) {
+  .ud-contact-footer a:hover { text-decoration: underline; }
+}
 .ud-contact-footer a:active { background: var(--interactive-pressed); }
-.ud-contact-footer a:focus-visible { outline: 2px solid var(--interactive-focus); outline-offset: 2px; }
+.ud-contact-footer a:focus-visible { outline: var(--focus-ring-width, 2px) solid var(--interactive-focus); outline-offset: var(--focus-ring-offset, 2px); }
 @media (min-width: 640px) {
   .ud-page-header, .ud-contact-footer { padding-inline: calc(max(0px, (100% - 72rem) / 2) + var(--space-8)); }
 }
@@ -1094,10 +1136,12 @@ main:has(> :last-child > .ud-page-section-band:last-child) + .ud-contact-footer 
   opacity: 0.8;
   transition: opacity var(--motion-duration-fast) var(--motion-easing-standard);
 }
-.ud-gallery-main .ud-gallery-whole:hover::before { opacity: 1; }
+@media (hover: hover) {
+  .ud-gallery-main .ud-gallery-whole:hover::before { opacity: 1; }
+}
 .ud-gallery-main .ud-gallery-whole:active { transform: scale(var(--motion-press-scale)); }
 .ud-gallery-main .ud-gallery-whole:active::before { opacity: 1; background: var(--interactive-pressed); }
-.ud-gallery-main .ud-gallery-whole:focus-visible { outline: 2px solid var(--interactive-focus); outline-offset: -2px; border-radius: var(--radius-pill); }
+.ud-gallery-main .ud-gallery-whole:focus-visible { outline: var(--focus-ring-width, 2px) solid var(--interactive-focus); outline-offset: calc(var(--focus-ring-width, 2px) * -1); border-radius: var(--radius-pill); }
 .ud-gallery-main .ud-gallery-whole svg { position: relative; width: 0.875rem; height: 0.875rem; }
 .ud-gallery-view {
   box-sizing: border-box;
@@ -1131,9 +1175,11 @@ main:has(> :last-child > .ud-page-section-band:last-child) + .ud-contact-footer 
   transition: var(--motion-duration-instant) var(--motion-easing-standard);
   transition-property: transform, background-color, border-color;
 }
-.ud-gallery-view .ud-gallery-view-close:hover { border-color: var(--border-strong); background: var(--interactive-hover); }
+@media (hover: hover) {
+  .ud-gallery-view .ud-gallery-view-close:hover { border-color: var(--border-strong); background: var(--interactive-hover); }
+}
 .ud-gallery-view .ud-gallery-view-close:active { transform: scale(var(--motion-press-scale)); background: var(--interactive-pressed); }
-.ud-gallery-view .ud-gallery-view-close:focus-visible { outline: 2px solid var(--interactive-focus); outline-offset: 2px; }
+.ud-gallery-view .ud-gallery-view-close:focus-visible { outline: var(--focus-ring-width, 2px) solid var(--interactive-focus); outline-offset: var(--focus-ring-offset, 2px); }
 .ud-gallery-view .ud-gallery-view-close svg { width: 1rem; height: 1rem; }
 .ud-gallery .swiper-button-prev,
 .ud-gallery .swiper-button-next {
@@ -1149,12 +1195,14 @@ main:has(> :last-child > .ud-page-section-band:last-child) + .ud-contact-footer 
   transition: var(--motion-duration-instant) var(--motion-easing-standard);
   transition-property: transform, background-color, border-color;
 }
-.ud-gallery .swiper-button-prev:hover,
-.ud-gallery .swiper-button-next:hover { border-color: var(--border-strong); background: var(--interactive-hover); }
+@media (hover: hover) {
+  .ud-gallery .swiper-button-prev:hover,
+  .ud-gallery .swiper-button-next:hover { border-color: var(--border-strong); background: var(--interactive-hover); }
+}
 .ud-gallery .swiper-button-prev:active,
 .ud-gallery .swiper-button-next:active { transform: scale(var(--motion-press-scale)); background: var(--interactive-pressed); }
 .ud-gallery .swiper-button-prev:focus-visible,
-.ud-gallery .swiper-button-next:focus-visible { outline: 2px solid var(--interactive-focus); outline-offset: 2px; }
+.ud-gallery .swiper-button-next:focus-visible { outline: var(--focus-ring-width, 2px) solid var(--interactive-focus); outline-offset: var(--focus-ring-offset, 2px); }
 /* Swiper centres an arrow by the icon's size; this centres the touch target. One class above
    Swiper's rule and the arrow rule of UDesign Pages' ud-gallery.css before v3.3.0, so it holds
    whichever of them a page links, and in any order. */
@@ -1193,9 +1241,11 @@ main:has(> :last-child > .ud-page-section-band:last-child) + .ud-contact-footer 
 }
 .ud-gallery-thumbs > .ud-gallery-thumb img { display: block; width: 100%; height: 100%; object-fit: contain; }
 .ud-gallery-thumbs > .ud-gallery-thumb[data-fit="cover"] img { object-fit: cover; }
-.ud-gallery-thumbs > .ud-gallery-thumb:hover { border-color: var(--border-strong); }
+@media (hover: hover) {
+  .ud-gallery-thumbs > .ud-gallery-thumb:hover { border-color: var(--border-strong); }
+}
 .ud-gallery-thumbs > .ud-gallery-thumb:active { transform: scale(var(--motion-press-scale)); background: var(--interactive-pressed); }
-.ud-gallery-thumbs > .ud-gallery-thumb:focus-visible { outline: 2px solid var(--interactive-focus); outline-offset: 2px; }
+.ud-gallery-thumbs > .ud-gallery-thumb:focus-visible { outline: var(--focus-ring-width, 2px) solid var(--interactive-focus); outline-offset: var(--focus-ring-offset, 2px); }
 .ud-gallery-thumbs > .ud-gallery-thumb[aria-pressed="true"] { border: 2px solid var(--interactive-selected-border); }
 
 

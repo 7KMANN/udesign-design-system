@@ -148,7 +148,7 @@ export default examplePage({
   ],
   notInMatrix: {
     'Open in a cell':
-      'DialogContent renders its own portal to <body> and takes no container prop, so an open dialog cannot be drawn inside a grid cell. Each open state is a frame: the showcase itself, at the frame\'s width, drawing only that dialog.',
+      'DialogContent portals to <body> unless its container prop names another element (W0-07); the overlay goes with it. The workbench still shows each open state as a frame: the showcase itself, at the frame\'s width, drawing only that dialog, because the dialog is placed against the viewport, not a grid cell.',
     'Static twin': 'None ships: a dialog needs script for its focus trap and dismissal (tests/component-css.test.mjs).',
   },
 }) satisfies ComponentSpec;

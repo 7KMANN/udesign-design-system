@@ -19,6 +19,7 @@ const Lockup = React.forwardRef<SVGSVGElement, LockupProps>(({ className, title 
   return (
     <svg
       ref={ref}
+      data-slot="lockup"
       xmlns="http://www.w3.org/2000/svg"
       viewBox={full ? "0 0 850.39 218.49" : "0 0 218.49 218.49"}
       role={title ? "img" : undefined}

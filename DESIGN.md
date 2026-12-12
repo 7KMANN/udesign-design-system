@@ -5,7 +5,8 @@ description: A semantic design foundation for expressive brand surfaces and dens
 
 colors:
   primary: "#c79f6b"
-  primary-hover: "#9e7545"
+  primary-hover: "#b38a58"
+  primary-pressed: "#a67d4d"
   ink: "#1b1b1b"
   body: "#1b1b1b"
   muted: "#8a8172"
@@ -244,7 +245,9 @@ Interface copy follows `udesign-ground-truth.md` §5 verbatim; the lines below p
 
 ### Core roles
 
-Use `--background`, `--foreground`, `--card`, `--card-foreground`, `--primary`, `--primary-foreground`, `--primary-hover`, `--secondary`, `--secondary-foreground`, `--muted`, `--muted-foreground`, `--border-color`, `--border-strong`, `--ring`, `--destructive`, `--primary-text`, `--highlight`, and `--client` for their named purposes.
+Use `--background`, `--foreground`, `--card`, `--card-foreground`, `--primary`, `--primary-foreground`, `--primary-hover`, `--primary-pressed`, `--secondary`, `--secondary-foreground`, `--muted`, `--muted-foreground`, `--border-color`, `--border-strong`, `--input`, `--ring`, `--destructive`, `--destructive-pressed`, `--primary-text`, `--highlight`, and `--client` for their named purposes.
+
+A solid button presses to its own role, never by fading: the accent steps from `--primary` to `--primary-hover` to `--primary-pressed`, the destructive fill from `--destructive` to `--destructive-pressed`. Each step shows against the one before, and the text on every step holds 4.5:1; `tests/contrast.test.mjs` holds both. `--border-strong` draws a boundary that identifies a control (a choice, a checkbox box) and `--input` a field's border, each 3:1 on the page, a card and a popover. `PROPOSED D-67`
 
 A role is either a fill or a foreground, never both (ban 28). `--primary`, `--secondary`, `--muted` and `--destructive` are fills and pair with their own `-foreground`. Accent text uses `--primary-text`. Destructive text and icons, such as a Delete item in a menu, use `--tone-danger-foreground`: `--destructive` as text is 2.6:1 on a dark popover.
 
@@ -308,6 +311,8 @@ Profile and theme determine the visual treatment. Component code selects only th
 Use `--interactive-hover`, `--interactive-pressed`, `--interactive-selected`, `--interactive-selected-foreground`, `--interactive-selected-border`, `--interactive-focus`, `--interactive-disabled`, and `--interactive-disabled-foreground`.
 
 Hover is supplemental. Every action must also work by keyboard and touch. Selected state needs more than a subtle color shift. Use a clear boundary, marker, or text state. Pressed state should be immediate and should not move surrounding layout.
+
+A text field (Input, Textarea, `ud-input`) answers a press with its focus ring, which appears on pointer down; it has no pressed style of its own. `PROPOSED Δ-40`
 
 Focus indicators must remain visible in every profile and theme. Use at least a 2px outline with separation from the component edge when the surrounding colors could merge. Do not remove the browser outline without supplying an equivalent `:focus-visible` treatment. A field (input, textarea, select trigger) draws its ring inside its border, so a table cell, toolbar or sheet body that clips cannot cut it off. Any other control draws an outline with a transparent offset gap; a painted offset band (Tailwind 3's `ring-offset`, white by default) shows as a white stripe in dark themes.
 
@@ -535,6 +540,32 @@ One gallery shows a product's photos everywhere: the registry `Gallery` (`galler
 Labels and their values read at a glance, such as a product's specifications, are a `DescriptionList` (`description-list`, static `ud-description-list`): each label semibold beside its muted value, on a grid as wide as the longest label and the rest, `--space-3` between rows and `--space-4` between the columns, within 72 characters. A long value wraps inside its column. A line without a label is a list, not a description. `APPROVED 2026-10-26 D-57`
 
 **`avatar`** (registry `Avatar`, static `ud-avatar`) is a person's first initial, uppercased with Quebec French rules, in a circle on the brand tone (`--tone-brand-surface`, `-border`, `-foreground`). **Use when** a person's name stands beside it, as a sender is signed: the name is always written next to it and the avatar never stands alone. It is decorative, `aria-hidden="true"`, since the name carries the meaning. With no letter to show (an empty or whitespace-only name) it renders nothing: the React `Avatar` returns null, and the static markup omits the element. Two sizes: `md` (2rem, the default) and `lg` (2.5rem, `ud-avatar-lg`). `APPROVED 2026-11-07 D-64`
+
+### Every other item
+
+One line for each registry item with no entry above, saying what it is for. The rules that bind them are the sections above and below: "Interaction states", "Contrast and accessibility" and "Registry components".
+
+- `button`: the action control. Its variants are the `button-primary`, `button-secondary` and `button-outline` entries above, and `ghost`, `destructive` and `link`.
+- `badge`: a short label in one tone, `subtle`, `solid` or `outline`. A status is the `status-badge` entry above.
+- `alert`: a message block in any tone (see "Feedback primitives").
+- `input`: a one-line text field.
+- `textarea`: a text field of several lines, which the person can resize.
+- `field`: a label, help text and error text around one control, tied to it for assistive technology.
+- `checkbox`: a box that is checked, unchecked or partly checked, with a 44px touch target.
+- `switch`: a setting that is on or off.
+- `slider`: a value picked along a range, with a 44px touch target.
+- `tooltip`: a short label shown on hover and on keyboard focus.
+- `tabs`: views of one area, switched in place.
+- `table`: rows of data under column headers. A wide table scrolls inside its own region.
+- `dialog` and `sheet`: a modal window, and a panel from an edge that is full width on a phone (see "Dialogs and sheets").
+- `icon-button`: an action shown by its icon alone, with a label for assistive technology that it requires.
+- `metric-card`: a figure and its change, positive, negative or neutral, kept apart from the status tones.
+- `empty-state`: what an empty collection shows, with an optional icon and the action that fills it.
+- `responsive-collection`: one collection with its desk and phone layouts given separately.
+- `lockup`: the logo, the `header-lockup` entry above.
+- `page-canvas` and `app-shell`: the page shells, one per profile (see "Profiles").
+- `task-check`: the tick of a task row, inside `data-scenario="task"` only (see "Task tool, D-65").
+- `progress-ring`, `rolling-consistency-chip` and `moment`: see "Motion primitives".
 
 ## Registry components
 

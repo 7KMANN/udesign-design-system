@@ -53,6 +53,44 @@ function assertPair(tree, foreground, background) {
   assert(ratio >= 4.5, `${foreground} on ${background} has ${ratio.toFixed(2)}:1 contrast`);
 }
 
+function ratioOf(tree, a, b) {
+  return contrast(resolveHex(tree, a), resolveHex(tree, b));
+}
+
+// Pairs that still fail with today's tokens and are fixed by a named later release. Each must keep
+// failing: if one starts to pass, the test says so, and the line comes out. Keyed by theme name.
+const PENDING_V4 = {
+  // W0-14: operations light keeps --muted-foreground #706759 on its #e4ded0 hover and #d6cdb9 pressed
+  // fills until v4.0.0 lightens the ladder (proposal A: pressed #e4ded0, muted text #685f52).
+  'functional light': [
+    ['role.muted-foreground', 'interactive.hover', 4.5],
+    ['role.muted-foreground', 'interactive.pressed', 4.5],
+    // W0-18: the slider's range on its track. Operations light draws the track in --border #d6cdb9,
+    // 2.61:1 under the range; A's --border #e4ded0 gives 3.08.
+    ['interactive.selected-border', 'role.border', 3],
+  ],
+};
+
+// W0-15, W0-17: boundaries the approved values do not clear on every surface. Kaleb approved #786c5a
+// for the dark boundaries (W0-Q1 (c)); on presentation dark's --muted (#2b2722) it is 2.89:1.
+// Listed so the gap stays visible; a value that clears it is a new decision.
+const KNOWN_BOUNDARY_GAPS = {
+  'brand dark': [
+    ['role.border-strong', 'role.muted', 3],
+    ['role.input', 'role.muted', 3],
+  ],
+};
+
+function assertOrPending(themeName, tree, foreground, background, minimum, lists = [PENDING_V4, KNOWN_BOUNDARY_GAPS]) {
+  const ratio = ratioOf(tree, foreground, background);
+  const known = lists.some((list) => (list[themeName] ?? []).some(([f, b]) => f === foreground && b === background));
+  if (known) {
+    assert(ratio < minimum, `${themeName}: ${foreground} on ${background} now passes (${ratio.toFixed(2)}:1): take it off the pending list`);
+  } else {
+    assert(ratio >= minimum, `${themeName}: ${foreground} on ${background} has ${ratio.toFixed(2)}:1 contrast, under ${minimum}:1`);
+  }
+}
+
 const functionalLight = merge(tokens, functional);
 const profiles = [
   ['brand light', tokens],
@@ -134,6 +172,49 @@ for (const [themeName, tree] of profiles) {
     ]) {
       const ratio = contrast(resolveHex(tree, 'tone.danger.foreground'), resolveHex(tree, surface));
       assert(ratio >= 3, `tone.danger.foreground on ${surface} has ${ratio.toFixed(2)}:1 contrast`);
+    }
+  });
+
+  // W0-14: quiet text sits on the hover and pressed fills too: an inactive tab, a pressed row's
+  // second line (markup the product writes, so only the token reaches it).
+  test(`${themeName} muted text holds 4.5:1 on the hover and pressed fills`, () => {
+    for (const fill of ['interactive.hover', 'interactive.pressed']) assertOrPending(themeName, tree, 'role.muted-foreground', fill, 4.5);
+  });
+
+  // W0-15, W0-16, W0-17: a boundary that identifies a control (a choice, a checkbox box) and a
+  // field's border read 3:1 on every surface a control sits on.
+  test(`${themeName} control boundaries and field borders meet 3:1 on every surface`, () => {
+    for (const boundary of ['role.border-strong', 'role.input']) {
+      for (const surface of ['role.background', 'role.card', 'role.muted', 'role.popover']) {
+        assertOrPending(themeName, tree, boundary, surface, 3);
+      }
+    }
+  });
+
+  // W0-18: the slider's range reads against its track and the surface; the thumb's ring against the track.
+  // W0-22: a selected row's bar reads on the selected fill.
+  test(`${themeName} slider parts and the selected row's bar meet 3:1`, () => {
+    for (const [mark, surface] of [
+      ['interactive.selected-border', 'role.border'],
+      ['interactive.selected-border', 'role.background'],
+      ['interactive.selected-border', 'role.card'],
+      ['role.muted-foreground', 'role.border'],
+      ['interactive.selected-border', 'interactive.selected'],
+    ]) assertOrPending(themeName, tree, mark, surface, 3);
+  });
+
+  // W0-27, W0-28: the solid buttons' three steps. Each keeps its text at 4.5:1 and each step shows
+  // against the one before it, so pressed never equals hover under reduced motion.
+  test(`${themeName} the accent and destructive buttons keep 4.5:1 at rest, hover and pressed`, () => {
+    for (const fill of ['role.primary', 'role.primary-hover', 'role.primary-pressed']) assertPair(tree, 'role.primary-foreground', fill);
+    for (const fill of ['role.destructive', 'role.destructive-pressed']) assertPair(tree, 'role.destructive-foreground', fill);
+    for (const [a, b] of [
+      ['role.primary', 'role.primary-hover'],
+      ['role.primary-hover', 'role.primary-pressed'],
+      ['role.destructive', 'role.destructive-pressed'],
+    ]) {
+      const ratio = ratioOf(tree, a, b);
+      assert(ratio >= 1.03, `${a} to ${b} is ${ratio.toFixed(2)}:1, indistinguishable`);
     }
   });
 

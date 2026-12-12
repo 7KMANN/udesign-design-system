@@ -142,6 +142,20 @@ Page shells, one per profile:
 
 `page-canvas` (`presentation`) and `app-shell` (`operations`).
 
+The logo, in `core`:
+
+- `lockup`: the UDesign logo, the brand tile and the outlined name drawn as one SVG that sizes by height.
+
+Installed by name, not in `core`:
+
+- `avatar`: a person's initial in a brand-toned circle, always beside their name, never alone.
+- `task-check`: the tick of a task row in the task tool scenario (D-65), rendered only inside `data-scenario="task"`.
+- `progress-ring`: a completion ring for a bounded set, with the figures written out, so the meaning never rests on colour or the arc alone.
+- `rolling-consistency-chip`: a count over a trailing window, such as "4 of the last 7", in place of a streak.
+- `moment`: a bounded reaction for a closed loop, for gamification only: inert without `data-game="on"`.
+
+Every part that renders an element names itself with `data-slot="<item>-<part>"` (`dialog-content`, `table-head`, `select-item`), after shadcn's convention, so an overlay stylesheet can reach it; static markup is reached by its `ud-*` class. A part that renders another item keeps that item's slot: `IconButton` is `button`, `StatusBadge` and `RollingConsistencyChip` are `badge`, and `MetricCard` is `card` with `data-tone`. A trigger or close used with `asChild` passes its slot to the child, so a `Button` inside `DialogTrigger asChild` is `dialog-trigger`. The slot is written before the caller's props, so a caller can set its own. `DialogContent`, `SheetContent`, `TooltipContent` and `SelectContent` take a `container` element to draw into in place of `<body>`.
+
 Generated JSON under `public/r/` is release output. Edit the registry source and rebuild instead of patching generated JSON.
 
 ## Semantic consumption
@@ -215,6 +229,25 @@ Registry controls and patterns use the shared responsive variables:
 
 Interactive targets must be at least `--touch-target-min`. On narrow screens, collections should switch from dense tables to cards or provide deliberate horizontal scrolling with useful sticky context. Dialogs must respect the mobile inline and block-size roles. Bottom actions must include the safe-area inset.
 
+## Token hooks
+
+A hook is a size a component reads, so a profile, a proposal overlay or a region of a screen can change it without editing the component. Each default reproduces today's look, and each reader writes that default after the comma (`var(--row-height, var(--touch-target-min))`), so a page whose tokens predate a hook looks the same. Set a hook on a region, never on one element inside a component. The source is the `hook` group of `tokens/udesign.tokens.json`; `scripts/test-registry.mjs` fails when a hook has no reader.
+
+| Hook | Default | Read by |
+|---|---|---|
+| `--sidebar-width`, `--sidebar-border-width`, `--toolbar-height`, `--toolbar-padding-x`, `--shell-inset`, `--shell-radius`, `--shell-panel` | 14rem, 1px, `--control-height`, 1rem, 0, 0, transparent | AppShell, `ud-app-shell-*` |
+| `--row-height`, `--table-head-height`, `--cell-padding-x`, `--cell-padding-y` | `--touch-target-min`, `--row-height`, 1rem, `--surface-padding` | Table, `ud-table` |
+| `--control-padding-x`, `--control-padding-x-compact` | 1rem, 0.75rem | Button, `ud-btn` |
+| `--field-padding-x`, `--field-padding-y` | 0.75rem, 0.5rem | Input, Textarea, Select, NativeSelect, `ud-input` |
+| `--text-sm`, `--text-sm-leading`, `--text-xs`, `--text-xs-leading` | 0.875rem, 1.25rem, 0.75rem, 1rem | small text in most parts; the `xs` pair in Badge, `ud-badge` |
+| `--border-width` | 1px | the hairlines of Card, Alert, Dialog, Sheet and Table, `ud-card`, `ud-table` |
+| `--focus-ring-width`, `--focus-ring-offset` | 2px, 2px | every focus ring |
+| `--nav-item-height`, `--content-max`, `--peek-width` | `--control-height`, none, 20rem | screens only, until their parts arrive (NavItem in wave 1, the record page and Peek in wave 4) |
+
+- `--border-width` thins surface hairlines only. A control's boundary (a field, a checkbox, a choice, a switch) keeps a literal 1px, so no token can take it away.
+- A focus ring drawn inside its control (a field, the table's scroll region) reads the width only.
+- A hook whose default is another variable resolves where it is declared. `--table-head-height` follows the profile's `--row-height`, but a region that sets its own `--row-height` sets `--table-head-height` too if its header should follow.
+
 ## Tailwind compatibility
 
 The semantic CSS works without Tailwind. Registry source is compatible with Tailwind 3 and Tailwind 4 because state and color decisions resolve through CSS variables instead of framework palette names.
@@ -269,6 +302,8 @@ npm run typecheck:registry
 npm run build-showcase
 npm run test:e2e
 ```
+
+`npm run test:e2e` builds the showcase once and serves the build on 127.0.0.1:4173 (`npm run serve:e2e`, `scripts/e2e-server.mjs`), with `dist/`, `history/` and `proposals/` copied when the run starts. Edits made during a run reach the next run. Set `E2E_PORT` to run on another port.
 
 Run `npm run dev` for visual review. Check every design and theme combination at desktop, tablet, and 375px mobile widths. Keyboard through all controls and confirm that focus remains visible.
 

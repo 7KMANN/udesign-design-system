@@ -46,7 +46,8 @@ class TokenTests(unittest.TestCase):
             self.assertEqual(self.t.color(name), base_hex(base), name)
 
     def test_values_the_mockup_prints_today_are_unchanged(self):
-        today = {'ink': '#1b1b1b', 'muted': '#706759', 'hairline': '#e4ded0', 'field': '#f4f1ea',
+        # muted follows presentation's --muted-foreground, #685f52 since D-67 (wave 0, W0-14; was #706759).
+        today = {'ink': '#1b1b1b', 'muted': '#685f52', 'hairline': '#e4ded0', 'field': '#f4f1ea',
                  'field-deep': '#e4ded0', 'card': '#f3ead9', 'accent': '#c79f6b'}
         self.assertEqual({k: self.t.color(k) for k in today}, today)
 

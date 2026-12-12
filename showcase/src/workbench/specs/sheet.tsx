@@ -145,7 +145,7 @@ export default examplePage({
   ],
   notInMatrix: {
     'Open in a cell':
-      'SheetContent renders its own portal to <body> and takes no container prop, so an open sheet cannot be drawn inside a grid cell. Each open state is a frame of its own.',
+      'SheetContent portals to <body> unless its container prop names another element (W0-07); the overlay goes with it. The workbench still shows each open state as a frame of its own, because a sheet docks to the viewport\'s edge, not a grid cell\'s.',
     'Static twin': 'None ships: a sheet needs script for its focus trap and dismissal. The static shell opens its nav with the native popover instead (AppShell page).',
   },
 }) satisfies ComponentSpec;

@@ -20,6 +20,7 @@ export default {
           DEFAULT: 'var(--primary)',
           foreground: 'var(--primary-foreground)',
           hover: 'var(--primary-hover)',
+          pressed: 'var(--primary-pressed)',
         },
         secondary: {
           DEFAULT: 'var(--secondary)',

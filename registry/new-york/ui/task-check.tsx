@@ -37,11 +37,12 @@ const TaskCheck = React.forwardRef<React.ElementRef<typeof CheckboxPrimitive.Roo
   ({ checked, onCheckedChange, hue, className, ...props }, ref) => (
     <CheckboxPrimitive.Root
       ref={ref}
+      data-slot="task-check"
       checked={checked}
       onCheckedChange={(value) => onCheckedChange(value === true)}
       data-hue={hue}
       className={cn(
-        "group inline-grid size-[var(--task-hit)] max-h-[var(--task-row-height)] shrink-0 cursor-pointer place-items-center rounded-[var(--task-radius)] focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[color:var(--interactive-focus)] disabled:cursor-not-allowed",
+        "group inline-grid size-[var(--task-hit)] max-h-[var(--task-row-height)] shrink-0 cursor-pointer place-items-center rounded-[var(--task-radius)] focus-visible:outline focus-visible:outline-[length:var(--focus-ring-width,2px)] focus-visible:[outline-offset:calc(var(--focus-ring-width,2px)*-1)] focus-visible:outline-[color:var(--interactive-focus)] disabled:cursor-not-allowed",
         HUE[hue],
         className,
       )}
@@ -49,7 +50,8 @@ const TaskCheck = React.forwardRef<React.ElementRef<typeof CheckboxPrimitive.Roo
     >
       <span
         aria-hidden="true"
-        className="grid size-[var(--task-box)] place-items-center rounded-[calc(var(--task-radius)-1px)] border-2 border-[color:var(--task-check-hue)] text-[color:var(--task-cat-on)] transition-[transform,scale,background-color,border-color,color] duration-[var(--motion-duration-instant)] ease-[var(--motion-easing-standard)] group-active:scale-[var(--motion-press-scale)] group-active:bg-[var(--interactive-pressed)] group-data-[state=checked]:bg-[var(--task-check-hue)] [@media(hover:hover)]:group-hover:group-data-[state=unchecked]:text-[color:var(--task-check-hue)] group-disabled:border-[var(--interactive-disabled-foreground)] group-disabled:bg-[var(--interactive-disabled)]"
+        data-slot="task-check-box"
+        className="grid size-[var(--task-box)] place-items-center rounded-[calc(var(--task-radius)-1px)] border-2 border-[color:var(--task-check-hue)] text-[color:var(--task-cat-on)] transition-[transform,scale,background-color,border-color,color] duration-[var(--motion-duration-instant)] ease-[var(--motion-easing-standard)] group-active:scale-[var(--motion-press-scale)] group-active:bg-[var(--interactive-pressed)] group-data-[state=checked]:bg-[var(--task-check-hue)] [@media(hover:hover)]:group-hover:group-data-[state=unchecked]:text-[color:var(--task-check-hue)] group-disabled:border-[var(--interactive-disabled-foreground)] group-disabled:bg-[var(--interactive-disabled)] [.group:disabled[data-state=checked]_&]:border-[var(--interactive-disabled-foreground)] [.group:disabled[data-state=checked]_&]:bg-[var(--interactive-disabled)] [.group:disabled[data-state=checked]_&]:text-[color:var(--interactive-disabled-foreground)]"
       >
         <svg viewBox="0 0 16 16" className="size-[70%] fill-none stroke-current [stroke-linecap:round] [stroke-linejoin:round] [stroke-width:2.6]">
           <path

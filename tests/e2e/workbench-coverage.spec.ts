@@ -35,14 +35,11 @@ const NAMES = Object.keys(PAGES)
 
 /**
  * Defects these pages found in components as they ship (DESIGN.md "Contrast and accessibility":
- * normal text needs 4.5:1). Listed and reported, not fixed in the showcase:
- * - Table, current tokens, operations light: the header row is a TableRow, so it takes the hover
- *   fill, and the header's --muted-foreground on --interactive-hover is 4.14:1.
- * Remove a line when its component is fixed; a new violation fails the test.
+ * normal text needs 4.5:1). Listed and reported, not fixed in the showcase. Remove a line when its
+ * component is fixed; a new violation fails the test. None left: the Table's header row took the
+ * hover fill (4.14:1 in operations light) until TableRow took hover in the body only (W0-10).
  */
-const KNOWN_AXE_DEFECTS = ["No density of its own", "Compact", "Default", "Comfortable", "Floor", "In a card"]
-  .map((example) => `table operations-light color-contrast react ${example} hover`)
-  .sort()
+const KNOWN_AXE_DEFECTS: string[] = []
 
 /** Opens a workbench page and waits for the forced-state engine, the proposal overlay and the fonts. */
 async function openWorkbench(page: Page, query: string) {
@@ -186,6 +183,48 @@ test.describe("workbench example pages", () => {
     expect([...staticRows].sort((a, b) => a - b)).toEqual(staticRows)
   })
 
+  // W0-22: a selected row is more than a colour shift. Its first cell draws a 2px bar at the row's
+  // start in --interactive-selected-border, and the pointer never hides the selection, React and static.
+  test("a selected table row draws a bar at its start and keeps its fill under the pointer", async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 })
+    const bench = await openWorkbench(page, "component=table&quadrants=1&viewport=desktop")
+    await page.evaluate(() =>
+      Promise.all(document.getAnimations().filter((a) => a instanceof CSSTransition).map((a) => a.finished.catch(() => undefined))),
+    )
+    for (const quadrant of QUADRANTS) {
+      for (const kind of ["react", "static"]) {
+        const read = (state: string) =>
+          bench
+            .locator(`[data-quadrant="${quadrant}"] td[data-wb-cell][data-wb-kind="${kind}"][data-example="Default"][data-state="${state}"] table`)
+            .evaluate((table) => {
+              const rows = [...(table as HTMLTableElement).tBodies[0].rows]
+              const selected = rows.find((row) => row.dataset.state === "selected")!
+              const plain = rows.find((row) => row !== selected)!
+              const probe = document.createElement("span")
+              probe.style.color = "var(--interactive-selected-border)"
+              table.appendChild(probe)
+              const bar = getComputedStyle(probe).color
+              probe.remove()
+              return {
+                fill: getComputedStyle(selected).backgroundColor,
+                plain: getComputedStyle(plain).backgroundColor,
+                first: getComputedStyle(selected.cells[0]).boxShadow,
+                second: getComputedStyle(selected.cells[1]).boxShadow,
+                bar,
+              }
+            })
+        const [rest, hover] = [await read("rest"), await read("hover")]
+        const name = `${quadrant} ${kind}`
+        // React's shadow utility lists Tailwind's empty ring layers first; the bar is the inset one.
+        expect(rest.first, name).toContain(`${rest.bar} 2px 0px 0px 0px inset`)
+        expect(rest.second, `${name}: one bar, on the first cell only`).not.toContain("inset")
+        expect(hover.fill, `${name}: hover keeps the selected fill`).toBe(rest.fill)
+        expect(hover.first, name).toBe(rest.first)
+        expect(hover.plain, `${name}: the other rows still light`).not.toBe(rest.plain)
+      }
+    }
+  })
+
   test("no page scrolls sideways at 375, in either theme or profile", async ({ page }) => {
     test.setTimeout(300_000)
     await page.setViewportSize({ width: 375, height: 812 })
@@ -235,9 +274,7 @@ test.describe("workbench example pages", () => {
           }
         }
       }
-      // The known defects are in the current tokens only: under the pick the hover fill (#efe9dd) and
-      // the darker muted text (#685f52) hold 4.5:1 on the header row.
-      expect([...found].sort()).toEqual(proposal ? [] : KNOWN_AXE_DEFECTS)
+      expect([...found].sort()).toEqual(KNOWN_AXE_DEFECTS)
     })
   }
 })

@@ -33,7 +33,7 @@ const Alert = React.forwardRef<HTMLDivElement, AlertProps>(
       ref={ref}
       data-slot="alert"
       role={role ?? (live ? liveRoles[live === true ? "polite" : live] : undefined)}
-      className={cn("relative w-full rounded-[var(--radius-lg)] border p-4 [&>svg]:absolute [&>svg]:left-4 [&>svg]:top-4 [&>svg~*]:pl-7", alertTones[tone], className)}
+      className={cn("relative w-full rounded-[var(--radius-lg)] border-[length:var(--border-width,1px)] p-4 [&>svg]:absolute [&>svg]:left-4 [&>svg]:top-4 [&>svg~*]:pl-7", alertTones[tone], className)}
       {...props}
     />
   ),
@@ -41,12 +41,12 @@ const Alert = React.forwardRef<HTMLDivElement, AlertProps>(
 Alert.displayName = "Alert"
 
 const AlertTitle = React.forwardRef<HTMLParagraphElement, React.HTMLAttributes<HTMLParagraphElement>>(
-  ({ className, ...props }, ref) => <p ref={ref} className={cn("mb-1 font-semibold leading-none", className)} {...props} />,
+  ({ className, ...props }, ref) => <p ref={ref} data-slot="alert-title" className={cn("mb-1 font-semibold leading-none", className)} {...props} />,
 )
 AlertTitle.displayName = "AlertTitle"
 
 const AlertDescription = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement>>(
-  ({ className, ...props }, ref) => <div ref={ref} className={cn("text-[length:var(--text-sm,0.875rem)] leading-relaxed", className)} {...props} />,
+  ({ className, ...props }, ref) => <div ref={ref} data-slot="alert-description" className={cn("text-[length:var(--text-sm,0.875rem)] leading-relaxed", className)} {...props} />,
 )
 AlertDescription.displayName = "AlertDescription"
 

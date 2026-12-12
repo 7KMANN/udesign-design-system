@@ -1747,3 +1747,301 @@ fixed or answered.
 
 **Approved:** by Kaleb on 2026-11-24, after review of the reference sheet and the header before and after
 ("Then i Approuve").
+
+---
+
+## Round 26 - 2026-12-11 (wave 0, ground)
+
+**Evidence:** the component workbench (ECH-527) measured every registry part and its static twin in
+four quadrants, and `docs/research/2026-12-components/wave-0-plan.md` section 2 checked each reported
+defect. Slice 1 of that plan changes nothing on screen in the shipped tokens except the static field's
+invalid border (Δ-39, which applies D-44) and the hover on a table's header row (Δ-38). Slices 2 and 3
+change what shows: the colour values and the two new tokens of D-67, and the state fixes Δ-42 to Δ-51.
+Slice 4 takes the parts of the toolchain work that hold under React 18 and Tailwind 3 (Δ-52, Δ-53; the
+move itself waits, Δ-58), and slice 5 the tests, item lists, spike and records (Δ-54 to Δ-57, D-68).
+Built on the branch `feat/v4-waves` overnight, unreleased.
+
+**Kaleb's answers, 2026-12-11, in the question dialog:** on the colour changes of slices 2 and 3 (W0-Q1),
+"Yes, build all as proposed"; on the overnight build, "All of the waves". Questions W0-Q2 to W0-Q6 were not
+put to him: the build takes the plan's recommendation for each, and he reviews them with the pages.
+
+**Status:** every entry in this round is `PROPOSED`, pending Kaleb's approval of the built pages in the
+browser. Until then they are open in the sense of `NEEDS-APPROVAL`: a later segment may not build on them
+as settled, and nothing here is released.
+
+### Derived in round 26, not asked
+
+- **Δ-30 · Every registry part names itself with `data-slot`.** `PROPOSED` (W0-01). `data-slot="<item>-<part>"`
+  on every part that renders an element, after shadcn's convention, written before `{...props}` so a caller
+  can set its own. It extends the slots the branch had already put on AppShell, Table, Card, Button, Badge
+  and Input. Parts that render no element get none (`Dialog`, `DialogPortal`, `Sheet`, `SheetPortal`,
+  `Select`, `Tooltip`, `TooltipProvider`). A part that renders another item keeps that item's slot:
+  IconButton is `button`, StatusBadge and RollingConsistencyChip are `badge`, MetricCard is `card` and adds
+  `data-tone`. To carry a slot, `DialogTrigger`, `DialogClose`, `SheetTrigger`, `SheetClose`, `Tabs`,
+  `TooltipTrigger`, `SelectGroup` and `SelectValue` became thin wrappers that forward their ref; they still
+  render what Radix renders. With `asChild`, the trigger's slot replaces the child's, as in shadcn. Held by
+  `scripts/test-registry.mjs`: a file with no entry, a slot the map does not list and an exported part with
+  no slot all fail.
+- **Δ-31 · The 25 token hooks change nothing by default.** `PROPOSED` (W0-Q4, by the plan's recommendation;
+  W0-06). The 23 hooks already on the branch, and two new ones: `--field-padding-y` (0.5rem, the block
+  padding of Input, Textarea, SelectTrigger, NativeSelect and `ud-input`, so a shorter field keeps its value
+  whole) and `--table-head-height` (`var(--row-height)`, read by TableHead and `ud-table th`). Each reader
+  writes the old value as its fallback. Compared on all 36 workbench pages, four quadrants each, with the
+  hooks set and with them unset on every part and twin: no part or twin moved a pixel. (The v3.9.0 token
+  file could not be used as the left side: the workbench's own labels read `--text-sm` and `--text-xs`,
+  which v3.9.0 lacks.) A hook whose default is another variable resolves where it is declared, so a region
+  that sets its own `--row-height` sets `--table-head-height` too if its header should follow.
+- **Δ-32 · Every focus ring reads `--focus-ring-width` and `--focus-ring-offset`.** `PROPOSED` (W0-02). The
+  hooks were published with no reader, so under proposal A the React button drew a 1px gap and `ud-btn` a
+  2px one. Defaults are today's 2px and 2px. A ring drawn inside its control (the fields, TaskCheck,
+  `ud-table-scroll`, the gallery's corner button) reads the width only, as DESIGN.md "Interaction
+  states" draws a field's ring inside its border. The close buttons of Dialog and Sheet keep their ring
+  and read its width.
+- **Δ-33 · `--border-width` draws surface hairlines, never a control's boundary.** `PROPOSED` (W0-03). Card,
+  Alert, Dialog and Sheet edges and the Table's lines read it, React and static (`ud-card`, `ud-table`). A
+  field, checkbox, choice or switch keeps a literal 1px: a boundary that identifies a control holds 3:1
+  (DESIGN.md "Contrast and accessibility") and no token may remove it. Held by `scripts/test-registry.mjs`
+  and `tests/component-css.test.mjs`.
+- **Δ-34 · A one-line badge reads `--text-xs-leading`.** `PROPOSED` (W0-04). Badge and `ud-badge` at one
+  line: the badge stays 24px tall in every quadrant (its `min-h-6` holds it), measured in Chromium. The
+  wrapped form keeps `leading-tight`: the hook would add about 1px a line, a visible change left for a
+  decision in slice 2.
+- **Δ-35 · Every hook has a reader, or is named as a screen hook.** `PROPOSED` (W0-05).
+  `--nav-item-height`, `--content-max` and `--peek-width` are read by the operations screens only; each is
+  listed with the wave that adds its part (NavItem in wave 1, the record page and Peek in wave 4). Any other
+  hook with no reader in the registry or `css/components.css` fails `scripts/test-registry.mjs`.
+- **Δ-36 · Overlay contents take a `container`.** `PROPOSED` (W0-07). `DialogContent`, `SheetContent`,
+  `TooltipContent` and `SelectContent` take `container?: HTMLElement | null` and draw into it in place of
+  `<body>`; the dialog's and the sheet's overlay go with it. Additive: without it nothing changes.
+- **Δ-37 · Avatar forwards its ref.** `PROPOSED` (W0-08). DESIGN.md "Registry components must" asks every
+  part to forward its ref; the ref reaches the span. A name with no letter still renders nothing (v3.7.1).
+- **Δ-38 · A table row lights on hover in the body only.** `PROPOSED` (W0-10). The header row took the hover
+  fill, and the header's muted text on it measured 4.15:1 in operations light, under 4.5:1 (DESIGN.md
+  "Contrast and accessibility"). `ud-table` already scoped hover to `tbody`. The plan's `[tbody>&]:hover`
+  sorted after the selected fill in Tailwind 3 and would have replaced it under the pointer, so the rule
+  also skips a selected row: `[tbody>&:not([data-state=selected])]:hover`. A selected row keeps its fill.
+  The six known axe lines of the workbench's table page are gone.
+- **Δ-39 · `ud-input` shows when it is invalid.** `PROPOSED` (W0-12). D-44 says every field shows when it is
+  invalid; the static twin kept its empty border (`#d6cdb9`) where Input draws the danger colour.
+  `.ud-input[aria-invalid="true"]` now takes `--tone-danger-foreground`, equal to Input's in all four
+  quadrants. Visible on the workbench input and textarea pages.
+- **Δ-40 · A text field answers a press with its focus ring.** `PROPOSED` (W0-13). Ban 16 asks every
+  interactive element for a pressed state. On pointer down, before the button comes back up, Chromium
+  matches `:focus-visible` on a text field and Input, Textarea and `ud-input` draw their 2px inset ring.
+  That ring is the field's press; no `:active` style is added. Held by `tests/e2e/workbench-hooks.spec.ts`.
+  The sentence for DESIGN.md "Interaction states" is shown with slice 2.
+- **Δ-41 · The table's lines are the border role.** `PROPOSED` (branch work, unreleased since v3.9.0). A bare
+  `border-b` took Tailwind 3's cool grey in a consumer, which ban 10 rules out; the header, row and footer
+  lines now name `--border`.
+
+- **Δ-42 · Checkbox: a 3:1 box, and a dash for "some".** `PROPOSED` (W0-16, W0-Q2 by the plan's
+  recommendation). The empty box drew `--border`, 1.15 to 2.18:1 against the page; it now draws
+  `--border-strong`, 3:1 or more with D-67's values. An indeterminate box drew the check on an empty box,
+  1.04 to 1.10:1 in dark and the same glyph as checked in light; it now fills like checked and draws lucide's
+  `Minus`, ink on the accent (7.05:1 light, 10.37:1 dark), and presses like checked. A checked box keeps the
+  accent in wave 0 (W0-Q3, by the plan's recommendation); the ink fill is shown beside it in wave 1, when
+  selection columns arrive.
+- **Δ-43 · The slider's parts at 3:1.** `PROPOSED` (W0-18). Track `--border` (was `--interactive-disabled`,
+  1.03 to 1.23:1), range `--interactive-selected-border` (was `--primary`, 2.09 and 2.44:1 in light), the
+  thumb's ring `--muted-foreground` (was `--border`), as the Switch's track. Measured: the range on its track
+  is 3.08:1 in presentation light and 6.15:1 or more in dark, 3.53:1 or more on every surface, and the thumb's
+  ring on the track 3.52:1 or more. Gap: in operations light the track is `--border` `#d6cdb9`, so the range on
+  it is 2.61:1 until v4.0.0 lightens `--border` (3.08:1 under proposal A). `tests/contrast.test.mjs` and
+  `tests/e2e/workbench-boundaries.spec.ts` list it.
+- **Δ-44 · A selected tab and a chosen choice show their press.** `PROPOSED` (W0-19). The selected fill
+  outranked `active:bg-[var(--interactive-pressed)]`, so only the 0.97 scale moved, and that is 1 under
+  reduced motion (ban 16, AGENTS.md rule 2). `[&[data-state=active]:active]` on TabsTrigger and
+  `[&[aria-checked=true]:active]` on a ChoiceGroup button and row take `--interactive-pressed`. The
+  selected text on it is 12.84:1 in presentation light and 11.23:1 in dark.
+- **Δ-45 · A checked or on control that is disabled takes the disabled roles.** `PROPOSED` (W0-20). DESIGN.md
+  "Interaction states": "Disabled controls use the disabled surface and foreground roles". A disabled checked
+  Checkbox and Switch kept the accent and TaskCheck its hue; they now take `--interactive-disabled` and
+  `--interactive-disabled-foreground` (TaskCheck's check too). The check, the dash and the Switch thumb's
+  place still say the state. ChoiceGroup keeps its chosen look on purpose (D-49).
+- **Δ-46 · Disabled without opacity: Tabs, SelectItem, FieldLabel.** `PROPOSED` (W0-21). "Opacity alone is
+  not a complete disabled treatment." A disabled tab (opacity 0.5) and select item (0.5) take
+  `--interactive-disabled-foreground`, and a disabled active tab the disabled fill. FieldLabel's
+  `peer-disabled:opacity-60` never matched (the label comes first and Input has no `peer` class); `Field` is
+  now `group/field`, and the label takes the disabled colour and cursor when the field holds a disabled
+  control (`group-has-[:disabled]/field`, Tailwind 3.4 and 4). No static rule: no static page in `examples/`
+  writes a label and a field, so `ud-label` beside a disabled `ud-input` waits for one.
+- **Δ-47 · A selected table row draws a bar at its start.** `PROPOSED` (W0-22). "Selected state needs more than
+  a subtle color shift": the selected fill is 1.02:1 on the page in presentation light. The first cell of a
+  selected row draws a 2px inset `--interactive-selected-border` bar (3.46:1 on the selected fill in light,
+  7.89:1 in dark); a box-shadow moves no layout. Hover already skips a selected row (Δ-38), so the plan's
+  `data-[state=selected]:hover` was not needed. `ud-table tbody tr[data-state="selected"]` takes the fill,
+  keeps it under the pointer and draws the same bar.
+- **Δ-48 · Disabled ghost and link buttons draw no box.** `PROPOSED` (W0-23). The base disabled fill put a
+  `#efe9dd` box on two variants that have no surface at rest, so a disabled link read as another control.
+  They add `disabled:bg-transparent` and keep the disabled text colour; `ud-btn-ghost` the same.
+- **Δ-49 · The link button's height follows its size.** `PROPOSED` (W0-24, D-33). The link variant's own
+  `h-auto min-h-[var(--touch-target-min)] px-1` kept a compact link at 44px on a desk, where every other
+  compact button is 36px, and its `px-1` never applied. It is gone: the size sets height, touch minimum and
+  padding, so a compact link is 36px on a fine pointer from md and 44px on touch (ban 20).
+- **Δ-50 · `ud-input` text matches Input.** `PROPOSED` (W0-25). It inherited 16px at every width; Input is
+  16px below 768px, so iOS does not zoom (D-43), and `--text-sm` from 768px. UDesign Pages' forms get 14px
+  text on a desk.
+- **Δ-51 · `ud-btn-icon`, the static icon button.** `PROPOSED` (W0-26, ban 20). A `ud-btn` holding only an
+  icon had a minimum height and no minimum width: 42px wide at 375 under the pick. `.ud-btn-icon` is
+  `inline-size: var(--touch-target-min); padding-inline: 0`, the twin of `Button size="icon"`, a 44px square.
+
+- **Δ-52 · A static hover applies only where the pointer can hover.** `PROPOSED` (W0-32). Every `:hover`
+  rule in `css/components.css` sits inside `@media (hover: hover)`: the button variants, `ud-pressable`, a
+  `ud-table` body row, the contact footer's links and the gallery's controls (a skin the React `Gallery`
+  shares). Tailwind 4 writes React's `hover:` classes inside the same media, so in a product the twins
+  agree on a touch screen: a tap leaves no hover fill behind. Nothing changes on a desk with a mouse: the
+  32 workbench baselines pass unchanged. The showcase still compiles React with Tailwind 3, whose `hover:`
+  has no media, so on a touch phone a React cell shows its hover where the static cell shows rest
+  (measured at 375 with touch emulated) until the showcase moves to Tailwind 4 (Δ-58). Held by
+  `tests/component-css.test.mjs`.
+- **Δ-53 · The registry compiles the same under Tailwind 3 and Tailwind 4.** `PROPOSED` (W0-30's audit, the
+  source fixes v3.x takes). The products compile this source with Tailwind 4, this repository with
+  Tailwind 3. Every class in the registry and the examples was compiled with both (Tailwind 4.1.13, read
+  from GlobalVision's install): of the 574 that Tailwind 3 compiles, Tailwind 4 drops none.
+  - `outline-none`, 8 uses (Input, Textarea, NativeSelect, SelectTrigger, SelectItem, the Dialog and
+    Sheet close buttons, the Slider thumb), is `[outline:2px_solid_transparent]`, which is what Tailwind
+    3's `outline-none` writes. Tailwind 4's `outline-none` writes `outline-style: none` and sets
+    `--tw-outline-style` to none on the element. So in a product the Slider thumb drew no focus outline
+    at all (measured in Chromium on Tailwind 4's output: `none`, now `solid 2px`), and in forced colours
+    the fields and the close buttons drew no focus indicator (now a 2px outline in the system colour).
+    Here the transparent outline sits at offset 0 instead of 2px and shows nowhere; the 32 workbench
+    baselines pass unchanged.
+  - A bare `border` is Tailwind 3's grey and Tailwind 4's `currentColor`. Every border width in the
+    registry names its colour on the same element, or takes it from a map applied to the same element
+    (Alert's tones, Badge's tones, SheetContent's base), and every entry of those maps names one. One
+    example Card now names `--border` beside its `border-b`, the colour it already drew.
+  - No bare `ring` is left: W0-02 gave each focus ring its width and colour. No bare `rounded` in the
+    registry (the plan's count of one was the word in a comment); `examples/task-tool-today.tsx` had one,
+    now `rounded-[var(--radius)]`.
+  - The 12 stacked variants give the same selector under both, but one: TaskCheck's hover preview
+    (`group-hover:group-data-[state=unchecked]:`), which Tailwind 4 reads as two tests on any `group`
+    above it and Tailwind 3 as one; the same element unless a TaskCheck sits inside another `group`.
+    `hover:` sits inside `@media (hover: hover)` under Tailwind 4 (Δ-52), and `scale-*` compiles to
+    `scale` (D-38 already covers it).
+
+  Held by `scripts/test-registry.mjs` over every registry file and every example: a border width with no
+  colour, `outline-none`, and a bare `ring` or `rounded` fail.
+- **Δ-54 · Browser tests for the task, print and operations pages.** `PROPOSED` (W0-33).
+  `tests/e2e/pages.spec.ts` opens `task`, `print`, `ops-queue`, `ops-record`, `ops-table` and `ops-floor`
+  alone (`embed=1`) at 1440 and 375 in all four quadrants (print in light only, and again with the print
+  media emulated), one test each: axe, no sideways scroll, every control 44px or more at 375, and a
+  full-page baseline (46 images). It found three defects, all in the showcase pages and none in a
+  registry part, and lists them so that a new one fails: on the task page 11 controls at 375 are 32px or
+  36px tall, from the page's own stylesheet (the scope switch, the two summary buttons under the date,
+  the answers on question cards), against ban 20; the task page's top heading is an h2 (axe
+  `page-has-heading-one`); the print page has no `<main>` when opened alone, since in the preview tool it
+  sits in the tool's own. A link inside a line of text is exempt from the target check, as WCAG 2.5.8
+  exempts it.
+- **Δ-55 · README and DESIGN.md name every item.** `PROPOSED` (W0-34). README's install section names
+  `lockup` (in `core`) and `avatar`, `task-check`, `progress-ring`, `rolling-consistency-chip` and
+  `moment` (installed by name), one line each. DESIGN.md "Components" gains "Every other item": the 25
+  items with no entry of their own, in 21 lines, each saying what the item is for, from its
+  `registry.json` description. No new rule. `scripts/test-registry.mjs` fails when README misses a
+  registry item or DESIGN.md "Components" misses a component.
+- **Δ-56 · The Base UI spike passes, under four conditions.** `PROPOSED` (W0-35; the evidence for wave 2's
+  base, roadmap Q1 (b)). Full result: `docs/research/2026-12-components/base-ui-spike.md`. A Base UI Menu
+  and Combobox (`@base-ui/react` 1.9.0) opened inside the registry's Radix `Dialog` and `Sheet` pass the
+  plan's checks 1 to 7 in Chromium and Firefox (1280 with a mouse, 375 with touch) and in WebKit at 1280,
+  with Radix unpatched, when every new overlay:
+  1. portals into the open dialog or sheet it sits in, which its wrapper finds itself;
+  2. positions `fixed`;
+  3. guards Escape in the capture phase, so one Escape closes the popup and not the dialog;
+  4. and `DialogContent` is centred with `inset-0 m-auto h-fit` in place of its translate, which clips
+     a popup portalled into it.
+
+  Condition 4 changes a shipped component: it is built and shown to Kaleb in wave 2 before it is
+  recorded. Base UI's default, a popup on `<body>`, fails checks 1 to 4 in every engine. Not settled: in
+  WebKit at 375 with touch, a tap on a combobox option does not select it, with or without a dialog on
+  the page; an iPhone check comes before wave 2 ships a combobox. Menu, Combobox and Popover add 73.7 KB
+  gzip to today's Radix set. Base UI's scroll lock sets no custom property, so D-45's registration does
+  not cover it: with classic scrollbars a modal menu costs two full-page style passes, and wave 2 picks
+  `html { scrollbar-gutter: stable }` or non-modal menus, each a decision for Kaleb. One class list
+  serves both bases under Tailwind 3 and 4 when written `data-[state=open]:x data-[open]:x`. The spike
+  ran outside the repository; section 14 of the result says how to rebuild it.
+- **Δ-57 · The browser tests run against a build of the showcase.** `PROPOSED` (repository tooling, in
+  support of wave 0; nothing installed changes). The dev server compiled each module on first request
+  and pushed a hot update into every open page when a file was saved during a run, and one random test
+  per run failed its 30s wait. `scripts/e2e-server.mjs` builds the showcase once (React's development
+  build, not minified) and serves it with `vite preview`; `dist/`, `history/` and `proposals/` are
+  copied when the run starts. `npm run dev:test` is now `npm run serve:e2e`, and `E2E_PORT` moves the
+  server off 4173. `npm run dev` is unchanged.
+- **Δ-58 · React 18 and Tailwind 3 stay supported through v3.x.** `PROPOSED` (W0-Q6, by the plan's
+  recommendation; not put to Kaleb). README "Compatibility target" keeps its promise until v4.0.0, a
+  breaking release already, drops it. So W0-29 (React 19), W0-30's move of the showcase to Tailwind 4 and
+  W0-31 (shadcn CLI 4) wait for v4.0.0; v3.x takes only what holds under both, Δ-52 and Δ-53. Until then
+  the showcase and the tests run Tailwind 3 and React 18 while the products run Tailwind 4 and React 19,
+  and `scripts/test-registry.mjs` holds the source to what compiles the same under both. Dropping the
+  promise in v4.0.0 needs Kaleb's answer.
+
+The next derived ID is Δ-59.
+
+**Held for a decision, not built in wave 0:**
+
+- W0-09, `StatusBadge` on `Spinner`: the Spinner's ring is 2px where StatusBadge draws 1px, a visible
+  change.
+- W0-11, the Button's default size setting its own text size: operations `--text-body` is 0.875rem
+  while a button inherits 16px today, so the operations buttons would shrink.
+- W0-04's wrapped badge: `--text-xs-leading` would add about 1px a line.
+- The React Table's scroll region draws no focus ring, where `ud-table-scroll` draws one (W0-02 lists
+  it); adding one is a look change.
+- W0-21's static label rule: no static page in `examples/` writes a label beside a `ud-input` yet.
+- The plan's `proposals/wave-0-fixes/` overlay: the fixes went into the code, so before and after come
+  from screenshots and the Tokens picker (v3.9.0 against the worktree).
+
+### D-67 · Contrast colours, and a pressed role for each solid button · `PROPOSED` · amends D-37
+
+**Question (W0-Q1, wave 0 plan section 7):** (a) three steps on the accent button, with a new pressed
+token, and a darker destructive press, with a new token; (b) presentation secondary text from `#706759`
+to `#685f52`, the value proposal A uses; (c) control boundaries and every field border at 3:1, `#8a8172`
+in light and `#786c5a` in dark.
+
+**Kaleb's answer, 2026-12-11, in the question dialog:** "Yes, build all as proposed". This records that
+answer; it becomes `APPROVED` only when he approves the built pages in the browser, both themes and 375px.
+
+**What changes (W0-14, W0-15, W0-17, W0-27, W0-28):**
+
+- **The accent button.** Ink on `--primary-hover` `#9e7545` was 4.17:1, and the press, `--primary-hover` at
+  opacity 0.9, 3.70:1. Light `--primary-hover` is `#b38a58` (5.49:1), and the new `--primary-pressed` is
+  `#a67d4d` light (4.64:1) and `#c4a275` dark (7.19:1); dark hover keeps `#d2b289`. Each step is 1.18:1 or
+  more from the one before, so pressed never equals hover under reduced motion. React and `ud-btn-primary`
+  press to `--primary-pressed` with no opacity. D-37 holds: `--ud-accent-deep` stays the light focus ring and
+  the selected border; it is no longer the hover. The Checkbox and Switch presses, which read
+  `--primary-hover` and hold no text, follow it.
+- **The destructive button.** Its press faded to opacity 0.8, 4.10 to 4.12:1 under white in light. The new
+  `--destructive-pressed` is `#9d342a` light (7.10:1) and `#8e3830` dark (7.61:1); the press darkens to it at
+  full opacity. Hover keeps opacity 0.9 (4.93 to 4.98:1).
+- **Secondary text.** Presentation light `--muted-foreground` is `#685f52`: 4.68:1 on `--interactive-pressed`,
+  5.19:1 on hover, 5.36:1 on the page. An inactive tab also takes `--foreground` when pressed, in every
+  profile. Operations light keeps `#706759` (4.15:1 on hover, 3.52:1 on pressed) until v4.0.0 lightens its
+  ladder; `tests/contrast.test.mjs` lists both pairs so they cannot pass unseen. Client PDFs read this role
+  (D-66), so their secondary text darkens the same way.
+- **Boundaries.** Presentation `--border-strong` (ChoiceGroup, the Checkbox box, the gallery's hover borders)
+  and `--input` in presentation and operations light take `#8a8172` light (`--ud-muted`: 3.28:1 on the
+  page, 3.84:1 on a card) and `#786c5a` dark (3.55:1 and 3.23:1), as operations' `--border-strong` already
+  was. Every field in every product gets a visibly darker outline. Gap: on presentation dark's `--muted`
+  (`#2b2722`) `#786c5a` is 2.89:1; `#7c705e` would clear it (3.06:1). Listed in the tests; a new value is a
+  new answer from Kaleb.
+
+**Not changed:** operations light `--interactive-hover` and `--interactive-pressed` (v4.0.0), proposal A's own
+`--input` (its overlay pins `#d6cdb9` in operations light, so under A that quadrant keeps the old field
+border until A's owner moves it).
+
+### D-68 · A labelled specimen grid in the preview tool may show the accent many times · `PROPOSED`
+
+**Question (roadmap Q5, wave 0 plan W0-Q5):** in the preview tool, may a labelled specimen grid show the
+accent button many times?
+
+**Not put to Kaleb.** The overnight build takes the plan's recommendation, (a), and he answers with the
+pages. There is no answer of his to quote yet.
+
+**Proposed: (a), yes.** A specimen grid in the preview tool is outside AGENTS.md rule 5's count: a matrix
+whose rows and columns name what each cell shows (the workbench's `?component=` pages and their
+quadrants), so one control can be judged in every state, size, profile and theme side by side. The Button
+matrix shows the accent fill in 108 cells per quadrant; split into a frame of its own, as (b) asks, the
+accent could no longer be compared with the other variants beside it. Everything else still spends one
+accent: built examples, the do and don't panels, the pages of the preview tool that stand for a screen,
+and every product screen.
+
+**Scope:** documentation surfaces only, as rule 6 lets a review or documentation surface switch profile.
+It is not a scenario and changes no budget anywhere a product runs. When Kaleb approves it, DESIGN.md
+"Emphasis and hierarchy" gains one line saying so.

@@ -1,4 +1,4 @@
-import { defineConfig } from 'vite';
+import { defineConfig, type Connect } from 'vite';
 import react from '@vitejs/plugin-react';
 import path from 'path';
 import fs from 'fs';
@@ -9,11 +9,16 @@ const CONTENT_TYPES: Record<string, string> = {
   '.md': 'text/markdown; charset=utf-8',
 };
 
+// Where dist/, history/ and proposals/ are read from: the repository, or under the browser tests the
+// copy scripts/e2e-server.mjs takes when a run starts, so a build or an edit during the run cannot
+// change what the suite reads.
+const filesRoot = process.env.UD_E2E_FILES || __dirname;
+
 // Proposal overlays (proposals/<slug>/tokens.css) and their index, read by the showcase's Proposal
 // picker. A proposal that is not written yet answers 404, so its <link> fails soft instead of
 // receiving the page's HTML. The path stays inside proposals/.
 function serveProposal(urlPath: string, res: import('http').ServerResponse): boolean {
-  const root = path.resolve(__dirname, 'proposals');
+  const root = path.resolve(filesRoot, 'proposals');
   let relative: string;
   try {
     relative = decodeURIComponent(urlPath.slice('/proposals/'.length));
@@ -34,6 +39,42 @@ function serveProposal(urlPath: string, res: import('http').ServerResponse): boo
   return true;
 }
 
+// Repository files the showcase pages ask for at runtime, read from disk on every request: the tokens
+// in dist/, release snapshots in history/, proposals, and Swiper's bundle. The dev server and
+// `vite preview` both use it; the browser tests serve a build through preview (scripts/e2e-server.mjs).
+const serveRepoFiles: Connect.NextHandleFunction = (req, res, next) => {
+  // Remove query params (like cache busters) for file path mapping
+  const urlPath = req.url ? req.url.split('?')[0] : '';
+
+  if (urlPath.startsWith('/dist/')) {
+    const filePath = path.resolve(filesRoot, 'dist', urlPath.slice(6));
+    if (fs.existsSync(filePath)) {
+      res.setHeader('Content-Type', filePath.endsWith('.js') ? 'text/javascript' : 'text/css');
+      res.end(fs.readFileSync(filePath));
+      return;
+    }
+  }
+  // Swiper's bundle, as a page without a build vendors it (showcase/static-gallery.html).
+  if (urlPath.startsWith('/vendor/swiper/')) {
+    const filePath = path.resolve(__dirname, 'node_modules/swiper', path.basename(urlPath));
+    if (fs.existsSync(filePath)) {
+      res.setHeader('Content-Type', filePath.endsWith('.js') ? 'text/javascript' : 'text/css');
+      res.end(fs.readFileSync(filePath));
+      return;
+    }
+  }
+  if (urlPath.startsWith('/history/')) {
+    const filePath = path.resolve(filesRoot, 'history', urlPath.slice(9));
+    if (fs.existsSync(filePath)) {
+      res.setHeader('Content-Type', 'text/css');
+      res.end(fs.readFileSync(filePath));
+      return;
+    }
+  }
+  if (urlPath.startsWith('/proposals/') && serveProposal(urlPath, res)) return;
+  next();
+};
+
 export default defineConfig({
   resolve: {
     alias: {
@@ -46,39 +87,11 @@ export default defineConfig({
     {
       name: 'serve-tokens',
       configureServer(server) {
-        server.middlewares.use((req, res, next) => {
-          // Remove query params (like cache busters) for file path mapping
-          const urlPath = req.url ? req.url.split('?')[0] : '';
-          
-          if (urlPath.startsWith('/dist/')) {
-            const filePath = path.resolve(__dirname, 'dist', urlPath.slice(6));
-            if (fs.existsSync(filePath)) {
-              res.setHeader('Content-Type', filePath.endsWith('.js') ? 'text/javascript' : 'text/css');
-              res.end(fs.readFileSync(filePath));
-              return;
-            }
-          }
-          // Swiper's bundle, as a page without a build vendors it (showcase/static-gallery.html).
-          if (urlPath.startsWith('/vendor/swiper/')) {
-            const filePath = path.resolve(__dirname, 'node_modules/swiper', path.basename(urlPath));
-            if (fs.existsSync(filePath)) {
-              res.setHeader('Content-Type', filePath.endsWith('.js') ? 'text/javascript' : 'text/css');
-              res.end(fs.readFileSync(filePath));
-              return;
-            }
-          }
-          if (urlPath.startsWith('/history/')) {
-            const filePath = path.resolve(__dirname, 'history', urlPath.slice(9));
-            if (fs.existsSync(filePath)) {
-              res.setHeader('Content-Type', 'text/css');
-              res.end(fs.readFileSync(filePath));
-              return;
-            }
-          }
-          if (urlPath.startsWith('/proposals/') && serveProposal(urlPath, res)) return;
-          next();
-        });
-      }
+        server.middlewares.use(serveRepoFiles);
+      },
+      configurePreviewServer(server) {
+        server.middlewares.use(serveRepoFiles);
+      },
     }
   ],
   root: path.resolve(__dirname, 'showcase'),
