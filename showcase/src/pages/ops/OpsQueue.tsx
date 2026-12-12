@@ -549,12 +549,15 @@ export function OpsQueue() {
                 <option value="all">All statuses</option>
                 {STATUS_ORDER.map((id) => <option key={id} value={id}>{STATUS[id].label}</option>)}
               </NativeSelect>
-              {/* The view sets the list's density; touch keeps its floor, so phones do without. */}
-              <NativeSelect aria-label="Row density" value={density} onChange={(event) => setDensity(event.target.value as Density)} className="shrink-0 max-md:hidden md:w-[11rem]">
-                <option value="">Standard rows</option>
-                <option value="compact">Compact rows</option>
-                <option value="comfortable">Comfortable rows</option>
-              </NativeSelect>
+              {/* The view sets the list's density; touch keeps its floor, so phones do without.
+                  data-density-control lets a density option take the control away (proposals/a-opt-density-*). */}
+              <span data-density-control="" className="contents">
+                <NativeSelect aria-label="Row density" value={density} onChange={(event) => setDensity(event.target.value as Density)} className="shrink-0 max-md:hidden md:w-[11rem]">
+                  <option value="">Standard rows</option>
+                  <option value="compact">Compact rows</option>
+                  <option value="comfortable">Comfortable rows</option>
+                </NativeSelect>
+              </span>
             </div>
           ) : null}
         </AppShellToolbar>

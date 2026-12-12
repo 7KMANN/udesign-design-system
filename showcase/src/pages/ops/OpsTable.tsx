@@ -3,7 +3,10 @@
 // semantic tokens, and every size it sets reads a token hook, so a proposal
 // stylesheet loaded after dist/tokens.css restyles it without touching this file.
 // The density control sets data-density on the table region; today's tokens define
-// no density, so the attribute changes nothing until a proposal does.
+// no density, so the attribute changes nothing until a proposal does. Three hooks let a
+// proposal stage the open density question (proposals/a-opt-density-*): the region is
+// marked data-big-table, the three-way control data-density-control, and a per-person
+// Compact switch (data-density-switch) waits hidden in the view bar until one shows it.
 import * as React from 'react';
 import { ArrowDown, ArrowUp, Check, ChevronDown, Menu, SlidersHorizontal } from 'lucide-react';
 
@@ -21,6 +24,7 @@ import { NativeSelect } from '@/components/ui/native-select';
 import { ResponsiveCollection } from '@/components/ui/responsive-collection';
 import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { StatusBadge } from '@/components/ui/status-badge';
+import { Switch } from '@/components/ui/switch';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import {
   formatCount,
@@ -196,6 +200,7 @@ function ViewControls({
   );
   const choices = (
     <ChoiceGroup
+      data-density-control=""
       aria-label={inSheet ? undefined : 'Row density'}
       aria-labelledby={inSheet ? densityId : undefined}
       choices={DENSITIES}
@@ -212,10 +217,33 @@ function ViewControls({
         {select}
       </Field>
       {/* The density sets the table's rows; a phone shows cards, so it has nothing to set there. */}
-      <Field className="max-md:hidden">
+      <Field data-density-control="" className="max-md:hidden">
         <span id={densityId} className="text-[length:var(--text-sm,0.875rem)] font-medium leading-none">Row density</span>
         {choices}
       </Field>
+    </div>
+  );
+}
+
+// A per-person switch for this table alone: on, its rows go compact. Hidden by default; the
+// density option "44 default, 36 toggle on big tables" shows it on a mouse from md. A real
+// table keeps the choice for each person; here it lasts as long as the page.
+function DensitySwitch({ density, onDensity }: { density: Density; onDensity: (d: Density) => void }) {
+  const id = React.useId();
+  return (
+    <div data-density-switch="" className="hidden shrink-0 items-center gap-2">
+      <Switch
+        id={id}
+        checked={density === 'compact'}
+        onCheckedChange={(on) => onDensity(on ? 'compact' : 'default')}
+        aria-describedby={`${id}-note`}
+      />
+      <label htmlFor={id} className="whitespace-nowrap font-medium text-[var(--foreground)]">
+        Compact rows
+      </label>
+      <span id={`${id}-note`} className="whitespace-nowrap text-[var(--muted-foreground)]">
+        for you, on this table
+      </span>
     </div>
   );
 }
@@ -584,32 +612,35 @@ export function OpsTable() {
                   </Button>
                 </>
               ) : (
-                <>
-                  <p className="flex min-w-0 flex-wrap items-baseline gap-x-4 text-[var(--muted-foreground)]">
-                    <span>
-                      <span className={`text-[var(--foreground)] ${num}`}>{formatCount(visible.length)}</span> jobs
-                    </span>
-                    <span>
-                      <span className={`text-[var(--foreground)] ${num}`}>{formatCount(pieces)}</span> pieces
-                    </span>
-                    <span className={`font-semibold text-[var(--foreground)] ${num}`}>{formatMoney(value)}</span>
-                  </p>
-                  {result ? (
-                    <p className="ml-auto flex min-w-0 items-center gap-2 text-[var(--tone-success-foreground)] max-md:hidden">
-                      <Check className="size-4 shrink-0" aria-hidden="true" />
-                      <span className="truncate">{result}</span>
-                    </p>
-                  ) : (
-                    <p className="ml-auto truncate text-[var(--muted-foreground)] max-lg:hidden">
-                      {grouped ? `Grouped by ${groupBy}, sorted` : 'Sorted'} by {SORT_NAMES[sort.key]}, {sort.dir === 'asc' ? 'lowest first' : 'highest first'}
-                    </p>
-                  )}
-                </>
+                <p className="flex min-w-0 flex-wrap items-baseline gap-x-4 text-[var(--muted-foreground)]">
+                  <span>
+                    <span className={`text-[var(--foreground)] ${num}`}>{formatCount(visible.length)}</span> jobs
+                  </span>
+                  <span>
+                    <span className={`text-[var(--foreground)] ${num}`}>{formatCount(pieces)}</span> pieces
+                  </span>
+                  <span className={`font-semibold text-[var(--foreground)] ${num}`}>{formatMoney(value)}</span>
+                </p>
               )}
+              {/* The bar's right end: the last result or the sort, then the density switch if a proposal shows it. */}
+              <div className="ml-auto flex min-w-0 items-center gap-4">
+                {count ? null : result ? (
+                  <p className="flex min-w-0 items-center gap-2 text-[var(--tone-success-foreground)] max-md:hidden">
+                    <Check className="size-4 shrink-0" aria-hidden="true" />
+                    <span className="truncate">{result}</span>
+                  </p>
+                ) : (
+                  <p className="min-w-0 truncate text-[var(--muted-foreground)] max-lg:hidden">
+                    {grouped ? `Grouped by ${groupBy}, sorted` : 'Sorted'} by {SORT_NAMES[sort.key]}, {sort.dir === 'asc' ? 'lowest first' : 'highest first'}
+                  </p>
+                )}
+                <DensitySwitch density={density} onDensity={setDensity} />
+              </div>
             </div>
 
-            {/* The region whose density the page controls. */}
-            <div data-density={density === 'default' ? undefined : density} className="md:min-h-0 md:flex-1">
+            {/* The region whose density the page controls. data-big-table marks a table with many
+                columns, the one kind of screen a density option may treat apart (proposals/a-opt-density-*). */}
+            <div data-big-table="" data-density={density === 'default' ? undefined : density} className="md:min-h-0 md:flex-1">
               {visible.length ? (
                 <ResponsiveCollection className={regionFit} desktop={table} mobile={cards} />
               ) : (

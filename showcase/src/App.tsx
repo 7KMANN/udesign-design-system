@@ -61,6 +61,9 @@ interface Proposal {
   name: string;
   pitch: string;
   recommended: boolean;
+  /** An option on a proposal for an open question: the question, and the option's own words. */
+  question?: string;
+  option?: string;
 }
 
 /** What one preview shows. The single view and every compare frame each hold one. */
@@ -600,6 +603,11 @@ export default function App() {
 
   const shared = { page: activePage, design, theme, viewport, workbench };
   const chosen = findProposal(proposal);
+  // Frames that all show options for one open question name it once, above them.
+  const frameInfo = frames.map((frame) => findProposal(frame.proposal));
+  const question = frameInfo.every((info) => info?.question && info.question === frameInfo[0]?.question)
+    ? frameInfo[0]?.question
+    : undefined;
   const width = VIEWPORT_PX[viewport];
   const viewName = compare ? `compare, ${frames.length} frames` : single === 'frame' ? 'device frame' : 'preview';
 
@@ -772,6 +780,11 @@ export default function App() {
               {design === 'presentation' ? 'Presentation' : 'Operations'} profile, {theme} theme, {width}px {viewName}
               {!compare && `, ${tokens} tokens`}
             </p>
+            {compare && question && (
+              <p className="showcase-pitch" data-testid="compare-question">
+                <strong>Open question: {question}.</strong> One option in each frame, all on A. None is decided.
+              </p>
+            )}
             {!compare && chosen && (
               <p className="showcase-pitch" data-testid="proposal-pitch">
                 <strong>{chosen.name}.</strong> {chosen.pitch}
@@ -793,11 +806,17 @@ export default function App() {
           >
             {frames.map((frame, index) => {
               const label = `Frame ${index + 1}`;
-              const info = findProposal(frame.proposal);
+              const info = frameInfo[index];
               return (
-                <article className="showcase-compare-cell" key={index} aria-label={label}>
+                <article className="showcase-compare-cell" key={index} aria-label={info?.option ? `${label}: ${info.option}` : label}>
                   <div className="showcase-frame-header">
-                    <strong className="showcase-frame-title">{label}</strong>
+                    {/* An option names its frame in its own words, the way the question puts it. */}
+                    <strong
+                      className={`showcase-frame-title${info?.option ? ' showcase-frame-title--option' : ''}`}
+                      data-testid="compare-frame-title"
+                    >
+                      {info?.option ?? label}
+                    </strong>
                     <label className="showcase-field">
                       <span>Tokens</span>
                       <select

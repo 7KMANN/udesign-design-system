@@ -198,10 +198,119 @@ test("in a card of the pick the ladder still shows against the card", async ({ p
   }
 })
 
-for (const proposal of ["", PICK]) {
-  test(`axe finds nothing on the Card page but the known defects${proposal ? `, with ${proposal}` : ""}`, async ({ page }) => {
+// The work panel surface (?surface=panel): the matrix inside stand-ins for AppShell's toolbar and
+// panes, so A's second ladder can be judged. proposals/a-quiet-canvas/tokens.css, rules 1 and 4:
+// the panel is white (#191714 dark), a card in it takes the canvas tone with no border, the fields
+// in that card turn white, the hover on the panel is #f4f1ea and the canvas ladder comes back in
+// the card.
+const PANEL = {
+  light: { panel: "rgb(255, 255, 255)", card: "rgb(244, 241, 234)", panelHover: "rgb(244, 241, 234)", cardHover: "rgb(239, 233, 221)" },
+  dark: { panel: "rgb(25, 23, 20)", card: "rgb(17, 16, 14)", panelHover: "rgb(33, 30, 26)", cardHover: "rgb(33, 30, 26)" },
+} as const
+
+/** Console errors and uncaught page errors, from now on. */
+function collectErrors(page: Page) {
+  const errors: string[] = []
+  page.on("console", (message) => {
+    if (message.type() === "error") errors.push(message.text())
+  })
+  page.on("pageerror", (error) => errors.push(error.message))
+  return errors
+}
+
+for (const theme of ["light", "dark"] as const) {
+  test(`on the work panel a card of the pick takes the canvas tone, ${theme}`, async ({ page }) => {
+    const errors = collectErrors(page)
     await page.setViewportSize({ width: 1280, height: 900 })
-    await openWorkbench(page, `component=card&quadrants=1&viewport=desktop${proposal ? `&proposal=${proposal}` : ""}`)
+    const bench = await openWorkbench(page, `component=card&design=operations&theme=${theme}&proposal=${PICK}&surface=panel`)
+    const option = page.getByTestId("wb-surface-panel")
+    await expect(option).toHaveText("Work panel")
+    await expect(option).toHaveAttribute("aria-pressed", "true")
+    await expect(page.getByTestId("panel-note")).toBeVisible()
+
+    // The stand-in carries AppShell's data-slot values, and the specimen sits in it.
+    const panes = bench.locator('[data-slot="app-shell"] > [data-slot="app-shell-panes"][data-surface="panel"]')
+    await expect(panes).toHaveCount(1)
+    await expect(panes.locator('[data-slot="app-shell-pane"] td[data-wb-cell]').first()).toBeAttached()
+    expect(await fill(panes)).toBe(PANEL[theme].panel)
+
+    const control = (holds: string, where: string, state: string) => cell(bench, "react", holds, where, state).locator("[data-wbc-control]")
+    const cardEl = cell(bench, "react", "secondary", "in a card", "rest").locator('[data-slot="card"]')
+    expect(await fill(cardEl)).toBe(PANEL[theme].card)
+    expect(await cardEl.evaluate((el) => getComputedStyle(el).borderTopColor)).toBe("rgba(0, 0, 0, 0)")
+    // Its fields turn white: the card sets --background to the panel's own fill.
+    expect(await fill(control("input", "in a card", "rest"))).toBe(PANEL[theme].panel)
+    // The panel's ladder on the panel, the canvas ladder back inside the card.
+    expect(await fill(control("ghost", "on the surface", "hover"))).toBe(PANEL[theme].panelHover)
+    expect(await fill(control("ghost", "in a card", "hover"))).toBe(PANEL[theme].cardHover)
+    for (const holds of ["secondary", "ghost", "row"]) {
+      for (const where of WHERE) {
+        const [rest, hover, pressed] = await Promise.all(["rest", "hover", "pressed"].map((state) => fill(control(holds, where, state))))
+        expect(new Set([rest, hover, pressed]).size, `${holds} ${where}: rest, hover and pressed differ`).toBe(3)
+      }
+    }
+    expect(errors).toEqual([])
+  })
+}
+
+test("on the work panel Q4's quiet cards take the panel's card tone, not white on white", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 })
+  const bench = await openWorkbench(page, `component=card&holds=tone&design=operations&theme=light&proposal=${PICK}&surface=panel`)
+  const read = (option: string, selector: string) =>
+    fill(bench.locator(`[data-wbc-q4="surface"] [data-option="${option}"] ${selector}`).first())
+  // Option a: the tone card and the metric are quiet cards, the same fill as the plain card beside them.
+  const plain = await read("a", ".wbc-plain")
+  expect(plain).toBe(PANEL.light.card)
+  expect(await read("a", ".wbc-tone")).toBe(plain)
+  expect(await read("a", ".wbc-metric")).toBe(plain)
+  // Options b and c keep their tone fill on the panel too.
+  for (const option of ["b", "c"]) expect(await read(option, ".wbc-tone"), option).not.toBe(plain)
+})
+
+test("in all four quadrants the work panel draws as its own root would", async ({ page }) => {
+  const errors = collectErrors(page)
+  await page.setViewportSize({ width: 1280, height: 900 })
+  const cardFill = (scope: Locator) => fill(cell(scope, "react", "secondary", "in a card", "rest").locator('[data-slot="card"]'))
+  const bench = await openWorkbench(page, `component=card&quadrants=1&proposal=${PICK}&surface=panel&viewport=desktop`)
+  await expect(bench.locator('[data-quadrant] [data-slot="app-shell-panes"][data-surface="panel"]')).toHaveCount(4)
+  expect(await cardFill(bench.locator('[data-quadrant="operations-light"]'))).toBe(PANEL.light.card)
+  expect(await cardFill(bench.locator('[data-quadrant="operations-dark"]'))).toBe(PANEL.dark.card)
+  const quadrants = Object.fromEntries(await Promise.all(QUADRANTS.map(async (quadrant) => [quadrant, await cardFill(bench.locator(`[data-quadrant="${quadrant}"]`))] as const)))
+  for (const [quadrant, root] of [
+    ["presentation-light", "design=presentation&theme=light"],
+    ["presentation-dark", "design=presentation&theme=dark"],
+    ["operations-light", "design=operations&theme=light"],
+    ["operations-dark", "design=operations&theme=dark"],
+  ] as const) {
+    const single = await openWorkbench(page, `component=card&proposal=${PICK}&surface=panel&viewport=desktop&${root}`)
+    expect(quadrants[quadrant], quadrant).toBe(await cardFill(single.locator('[data-quadrant="root"]')))
+  }
+  expect(errors).toEqual([])
+})
+
+test("without a proposal the work panel is today's pane: transparent, the card as on the page", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 })
+  const look = (bench: Locator) =>
+    cell(bench, "react", "secondary", "in a card", "rest")
+      .locator('[data-slot="card"]')
+      .evaluate((el) => {
+        const style = getComputedStyle(el)
+        return [style.backgroundColor, style.borderTopColor, style.borderTopWidth, style.borderRadius, style.boxShadow]
+      })
+  const onPage = await look(await openWorkbench(page, "component=card&design=operations&theme=light"))
+  const bench = await openWorkbench(page, "component=card&design=operations&theme=light&surface=panel")
+  expect(await fill(bench.locator('[data-slot="app-shell-panes"][data-surface="panel"]'))).toBe("rgba(0, 0, 0, 0)")
+  expect(await look(bench)).toEqual(onPage)
+})
+
+for (const [proposal, surface] of [
+  ["", ""],
+  [PICK, ""],
+  [PICK, "panel"],
+] as const) {
+  test(`axe finds nothing on the Card page but the known defects${proposal ? `, with ${proposal}` : ""}${surface ? `, on the ${surface} surface` : ""}`, async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 })
+    await openWorkbench(page, `component=card&quadrants=1&viewport=desktop${proposal ? `&proposal=${proposal}` : ""}${surface ? `&surface=${surface}` : ""}`)
     const found: string[] = []
     for (const quadrant of QUADRANTS) {
       const result = await new AxeBuilder({ page }).include(`[data-quadrant="${quadrant}"]`).analyze()
@@ -227,6 +336,8 @@ for (const [width, query] of [
   [375, "component=card&viewport=mobile"],
   [375, `component=card&design=operations&proposal=${PICK}&viewport=mobile`],
   [375, `component=card&design=operations&proposal=${PICK}&viewport=mobile&surface=card&density=compact`],
+  [1280, `component=card&quadrants=1&proposal=${PICK}&viewport=desktop&surface=panel`],
+  [375, `component=card&design=operations&proposal=${PICK}&viewport=mobile&surface=panel`],
 ] as const) {
   test(`at ${width}px nothing leaves its column${width === 375 ? " and every control is 44px" : ""}: ${query}`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 })

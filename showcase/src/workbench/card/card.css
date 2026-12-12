@@ -7,7 +7,9 @@
  * - the three answers to owner question Q4, scoped to .wbc-q4 .wbc-option[data-option]. They are
  *   options, not shipped: the registry Card and MetricCard, dist/tokens.css and the proposal
  *   overlays are unchanged. Each selector out-ranks the overlay's card rule, (0,3,0) at most, so an
- *   option draws the same with or without it.
+ *   option draws the same with or without it; option a's quiet card is the exception, said there.
+ *
+ * The exhibit's tables are the registry Table as it ships: the matrix styles only its own cells.
  */
 
 /* Controls in the matrix ---------------------------------------------------- */
@@ -171,8 +173,12 @@
 }
 
 /* Option a: no card carries tone. The tone card and the metric are quiet cards; the badge, the
-   icon and the change carry the tone, the change in its metric family (DESIGN.md "Metric roles"). */
-.wbc-q4 .wbc-option[data-option="a"] :is(.wbc-tone, .wbc-metric)[data-slot="card"] {
+   icon and the change carry the tone, the change in its metric family (DESIGN.md "Metric roles").
+   A quiet card is the plain card beside it, so this rule sits under the overlays' card rules,
+   (0,2,0) through :where(): on the work panel A gives every card its panel tone (#f4f1ea) and these
+   two take it too, instead of white on the white panel. It still out-ranks MetricCard's own tone
+   fill, one class. */
+:where(.wbc-q4 .wbc-option[data-option="a"]) :is(.wbc-tone, .wbc-metric)[data-slot="card"] {
   background-color: var(--card);
   color: var(--card-foreground);
 }
@@ -199,34 +205,4 @@
 /* Option b: a plain card inside a card steps one tone further, to the in-card secondary step. */
 .wbc-q4 .wbc-option[data-option="b"] .wbc-nest .wbc-plain[data-slot="card"] {
   background-color: var(--card-secondary, var(--muted));
-}
-
-/* Workaround, not a style. workbench.css sets `.wb-matrix th` and `.wb-matrix td` (padding,
-   min-width, a bottom rule, start alignment, a 12px nowrap header) for the matrix's own cells, and
-   those descendant rules also reach a table inside a cell: an engine defect, reported. These lines
-   give the shipped Table back what table.tsx gives it, read from the same tokens, and go once the
-   engine scopes its rules to its own cells. Out-ranks `.wb-matrix th:first-child`, (0,2,1). */
-.wbc-q4 .wbc-option :is([data-slot="table-head"], [data-slot="table-cell"]) {
-  min-inline-size: revert;
-  inline-size: revert;
-  border-block-end: revert;
-  font-size: revert;
-  line-height: revert;
-  white-space: revert;
-  text-align: revert;
-  padding-inline: var(--cell-padding-x, 1rem);
-}
-
-.wbc-q4 .wbc-option [data-slot="table-head"] {
-  padding-block: revert;
-  font-weight: var(--fw-medium);
-  text-align: left;
-}
-
-.wbc-q4 .wbc-option [data-slot="table-cell"] {
-  padding-block: var(--cell-padding-y, var(--surface-padding, 1rem));
-}
-
-.wbc-q4 .wbc-option :is([data-slot="table-head"], [data-slot="table-cell"]).text-right {
-  text-align: right;
 }

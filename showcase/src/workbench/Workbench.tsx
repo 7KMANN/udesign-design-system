@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 import { COMPONENTS, GROUPS, findComponent } from './index';
 import { installForcedStates, type ForceReport } from './force-states';
 import { Specimen } from './Matrix';
-import { DENSITIES, SURFACES, type Density, type Surface, type WorkbenchView } from './params';
+import { DENSITIES, SURFACES, SURFACE_LABEL, type Density, type Surface, type WorkbenchView } from './params';
 import './workbench.css';
 
 /**
@@ -231,7 +231,7 @@ export function Workbench({ view, onChange, onOpenPage, pages, embed, design, th
             id="wb-surface"
             label="Surface"
             value={view.surface}
-            options={SURFACES.map((value) => ({ value, label: sentence(value) }))}
+            options={SURFACES.map((value) => ({ value, label: SURFACE_LABEL[value] }))}
             onChange={(value) => set({ surface: value })}
           />
           <Segmented<Density>
@@ -276,6 +276,14 @@ export function Workbench({ view, onChange, onOpenPage, pages, embed, design, th
               rules onto an attribute; disabled and pending are the real props.
               {view.measure && ' Measure prints each control as width × height in CSS pixels, before any press scale.'}
             </p>
+            {view.surface === 'panel' && (
+              <p className="wb-note" data-testid="panel-note">
+                Work panel: the matrix sits in AppShell's work area, a toolbar strip over the panes, with their
+                data-slot and background, so a proposal's panel rules reach it as on a screen. With today's
+                tokens the panes are transparent: the matrix sits on the page tone. AppShell is operations
+                only (rule 6), so no proposal rule reaches the panel in presentation.
+              </p>
+            )}
             {view.quadrants && (
               <p className="wb-note">
                 All four: the page root is held at presentation light, the one base every quadrant can be drawn

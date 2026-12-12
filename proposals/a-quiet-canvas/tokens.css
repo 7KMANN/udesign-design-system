@@ -129,13 +129,16 @@
 }
 
 /* ------------------------------------------------------------------------------------------
- * Pointer and density. A mouse from md gets the 32/28 ladder; touch keeps 44 (ban 20).
- * Var-valued hooks are set to explicit sizes so they do not follow --control-height down.
+ * Pointer and density. A mouse from md gets one control height, 32: default, compact and
+ * every toolbar control (AppShellToolbar gives its children the compact height). Kaleb's
+ * answer of 2026-12-11, "32 everywhere on a mouse". Touch and below md keep 44 (ban 20);
+ * the floor density is 40. Var-valued hooks are set to explicit sizes so they do not
+ * follow --control-height down.
  * ---------------------------------------------------------------------------------------- */
 @media (min-width: 768px) and (pointer: fine) {
   :root[data-design="operations"], .design-operations {
     --control-height: 32px;
-    --control-height-compact: 28px;
+    --control-height-compact: 32px;
     --touch-target-min: 32px;
     --nav-item-height: 32px;
   }
@@ -158,7 +161,7 @@
 :root[data-design="operations"] [data-density="floor"], .design-operations [data-density="floor"] {
   --row-height: 56px;
   --control-height: 40px;
-  --control-height-compact: 36px;
+  --control-height-compact: 40px;             /* one height on a floor desk too, toolbar included */
   --touch-target-min: 40px;
   --nav-item-height: 40px;
   --toolbar-height: 56px;
@@ -263,7 +266,7 @@
   }
 }
 
-/* 6. The platform select keeps its text whole at 28 and 32px: its block padding is a literal. */
+/* 6. The platform select keeps its text whole at 32px: its block padding is a literal. */
 :root[data-design="operations"] [data-slot="native-select"] > select,
 .design-operations [data-slot="native-select"] > select {
   padding-block: 0;

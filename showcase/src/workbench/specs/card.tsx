@@ -7,7 +7,7 @@ import type { ComponentSpec, MatrixCell } from '../types';
 
 // The Card page (ECH-527, roadmap 4.2 item 1), the key component of the pick (A, Quiet Canvas). Each block is one
 // thing a card holds; its two rows are that thing on the surface (the Surface control picks page,
-// card, muted or sunken) and inside a registry Card, so the ladder inside a card is judged against
+// card, muted, sunken or the work panel) and inside a registry Card, so the ladder inside a card is judged against
 // the ladder outside it, state by state. The first block, tone, is owner question Q4: its three
 // options side by side (card/q4.tsx), built with page styles on this specimen only (card/card.css).
 

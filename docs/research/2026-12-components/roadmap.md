@@ -5,18 +5,27 @@ plan, not a decision. Nothing here is approved or released. Every change below s
 showcase page and needs Kaleb's approval in a browser, in both themes and at 375px, before it is
 recorded as `APPROVED D-nn` and released (AGENTS.md, "Changing this repository").
 
-**The look it plans for:** written for **B. Clear Ledger with A. Quiet Canvas's cards** ([b2]): a
-white page, light dividers, Geist with tabular figures, 6px corners, 32px controls on a mouse and
-44px on touch, a row density per view (compact 36, default 44, comfortable 48, floor 56), and cards
-with no border and no header band, one tone step off what they sit on.
+**The look it plans for:** written for **A. Quiet Canvas** ([a]): a stone canvas with one white
+work panel inset 8px, with 10px corners and a hairline rim; the sidebar on the canvas with no edge,
+its current item a white tab cut from the panel; no card borders, a card one tone step off what it
+sits on; Geist with tabular figures, mono for codes only; 4/6/10 corners; 32px controls on a mouse
+(toolbars and the compact size included) and 44 on touch; 44px rows and 36px header rows; a 44px
+toolbar; 16px padding. Row lines and density are still open (below).
 
-**Owner answers, 2026-12-11 (Kaleb, in this session; not yet `APPROVED D-nn`, which still needs
-the built pages approved in the browser):**
+**Owner answers, 2026-12-11 (Kaleb, in the question dialog; not yet `APPROVED D-nn`, which still
+needs the built pages approved in the browser):**
 
 - **The pick moved to A. Quiet Canvas** (`proposals/a-quiet-canvas/`): "the more im looking at it
-  the more im liking the A So swithc to that". Where section 2.1's B2 values differ from A's
-  overlay (page and panel, row lines, density, control sizes), A's README is now the target and
-  2.1 must be re-derived from it before wave 1.
+  the more im liking the A So swithc to that". This roadmap is re-derived from A; the values that
+  changed are listed at the end of 7.3. B2 stays a listed proposal ([b2]).
+- **Control size, "Button and field height on a mouse":** "32 everywhere on a mouse". One control
+  height for every control on a fine pointer from `md`, toolbars and the compact size included; 44
+  on touch and under 768px; 40 in the floor density. A as first built dropped to 28 in toolbars and
+  in the compact size: that is superseded.
+- **Row lines and density: open.** Kaleb asked to see the options before choosing. Row lines:
+  "Lists none, tables light", "No lines anywhere", "Light lines everywhere". Density: "44 default,
+  36 toggle on big tables", "One height, 44", "Set per screen by us". Each option is built as an
+  overlay in the showcase for him to compare. Questions Q6 and Q7 (section 6).
 - **Q1, library:** (b) the look first on today's Radix, new overlays and pickers on Base UI from
   v4.1.0, the rest in v5.0.0.
 - **Q2, rows that hold pickers:** (a) the title is the open target stretched over the row, the
@@ -38,7 +47,8 @@ the built pages approved in the browser):**
 | [trk] | `docs/research/2026-12-components/modern-trackers.md`: Linear, Plane, Attio, Notion, Geist |
 | [fnd] | `docs/research/2026-12-components/foundations.md`: shadcn, primitive libraries, the web platform |
 | [wb] | `docs/research/2026-12-components/workbench.md`: the showcase as a component workbench |
-| [b2] | `proposals/b2-ledger-quiet-cards/README.md`: the pick, as a token overlay |
+| [a] | `proposals/a-quiet-canvas/README.md` and `tokens.css`: the pick, as a token overlay ("issue n" is its "Needs a component change" list) |
+| [b2] | `proposals/b2-ledger-quiet-cards/README.md`: the earlier pick (B. Clear Ledger with A's cards), as a token overlay; still a listed proposal |
 | [syn] | `docs/research/2026-12-ops-reskin/synthesis.md`: the earlier token research |
 
 External claims carry a numbered source, `[S1]` and so on, listed with its URL in section 8.
@@ -48,7 +58,7 @@ nobody has tested yet.
 Words used below:
 
 - **Fine** means a mouse or trackpad on a screen 768px wide or more (`md`). **Touch** means a
-  touch pointer, or any screen under 768px. B's small sizes apply on fine only.
+  touch pointer, or any screen under 768px. A's 32px controls apply on fine only.
 - **Accent** is the one accent-filled control a screen may spend (AGENTS.md rule 5).
 - **Static twin** is the plain-CSS version of a component, for pages with no React.
 
@@ -139,29 +149,61 @@ ships: from v3.6.0 to v3.9.0 the component layer barely moved [oth].
 
 ### 2.1 Target baseline
 
-Every spec in 2.3 uses these values. Light / dark. Source: [b2], and [trk] section 2.
+Every spec in 2.3 uses these values. Light / dark. Source: [a], with Kaleb's control size answer
+applied, and `dist/tokens.css` where A keeps today's value. [trk] section 2 was written for B2;
+where it differs, A wins.
 
 | Role | Value |
 |---|---|
-| Page | #ffffff / #191714 |
-| Card (no border, no header band) | #f4f1ea / #211e1a: the table-header tone |
-| Inside a card | secondary #e9e3d6 / #302b25, hover #efe9dd / #2b2722, pressed #e4ded0 / #35302a, selected #ecdfc8 / #382f25, muted text #685f52 / #c4b9a8 |
-| On the page | hover #f8f6f1 / #221f1b, pressed #f0ebe1 / #302b25, selected #f3ead9 / #382f25 plus a 2px bar |
-| Divider | #e4ded0 / #474036, 1px |
-| Corners | 3 (checkbox, keyboard hint), 6 (controls, rows, cards, chips), 12 (overlays: menus, dialogs, toasts) |
-| Controls | small 28, medium 32 (default), large 40 on fine; 44 on touch |
-| Rows | compact 36 (fine only), default 44, comfortable 48, floor 56; table header 36 on fine |
-| Toolbar | 48 |
-| Padding | 16 in cards, dialogs and sheets |
-| Type | body 14/21, secondary 12/18, h3 16, h2 20, h1 24, all titles 600; Geist with tabular figures; mono for codes and IDs only |
-| Focus | 2px ring drawn inside, with a page-colour band |
-| Elevation | none on the page; overlays only, on `--shadow-3` with a 1px ring |
+| Canvas (the page) | #f4f1ea / #11100e (`--background`, today's value) |
+| Work panel | #ffffff / #191714 (`--card`, `--shell-panel`). From 768px: inset 8px from the top, right and bottom (`--shell-inset`), 10px corners (`--shell-radius`), a 1px rim #e4ded0 / #2b2722 (`--shell-edge`), contents clipped. Under 768px: full bleed, no inset, no corners |
+| Sidebar | on the canvas, #f4f1ea / #11100e, no edge (`--sidebar-border` transparent, width 0), 240 wide |
+| Current nav item | a white tab cut from the panel: #ffffff / #191714 (`--sidebar-accent` is `--card`). Never the accent |
+| On the canvas: sidebar, overlays, a card in the panel | hover #efe9dd / #211e1a, pressed #e4ded0 / #25211c (`--canvas-hover`, `--canvas-pressed`) |
+| In the panel: toolbar and panes | hover #f4f1ea / #211e1a, pressed #e4ded0 / #25211c (`--panel-hover`, `--panel-pressed`) |
+| Selected | #f3ead9 / #382f25 plus a 2px bar #9e7545 / #dec5a6 (`--interactive-selected`, `--interactive-selected-border`) |
+| Card on the canvas | #ffffff / #191714, no border, no header band |
+| Card in the panel | #f4f1ea / #11100e (`--panel-card`, the canvas tone), no border, no header band; fields inside turn #ffffff / #191714; the canvas ladder inside |
+| Secondary fill | #e9e3d6 / #2b2722, one value on every surface |
+| Muted fill and muted text | fill #f4f1ea / #211e1a; text #685f52 / #c4b9a8 |
+| Inset well | #efe9dd / #12100e (`--surface-sunken`, today's value) |
+| Overlays | menus, popovers and select lists on #ffffff / #191714 (`--popover`); dialogs and sheets on `--surface-raised`, #ffffff / #211e1a; the canvas ladder inside; 10px corners |
+| Divider | #e4ded0 / #474036, 1px: under the column header row, at the foot of the toolbar, on the seam between a list and its peek. No card borders. Rows: see the next line |
+| Row lines | **Open (Q6).** "Lists none, tables light": no line in lists such as the job queue; a 1px #e4ded0 / #474036 line under each row of a data table with many columns. "No lines anywhere" (A as built): no line in a pane (`--border-width: 0` inside panes, table rows transparent); only the column header keeps its line. "Light lines everywhere": B's 1px #e4ded0 / #474036 line under every row, on A's canvas and panel |
+| Field line | `--input` #d6cdb9 / #786c5a; `--border-strong` #8a8172 / #786c5a on hover, focus and emphasis |
+| Corners | 4 (`--radius-sm`: checkbox, keyboard hint), 6 (`--radius`: controls, nav items, chips, tooltips), 10 (`--radius-lg`: the panel, cards, alerts, menus, dialogs). Badges and counters stay pills. Controls at 4 is open (7.3, item 17) |
+| Controls | one height: 32 on a mouse from 768px, toolbars and the compact size included; 44 on touch and under 768px; 40 in the floor density (52 on touch). Inline padding 12 (10 compact) |
+| Rows | 44 (`--row-height`); column header rows 36 (A sets 36 for every pointer); a group heading in the body stays a 44 row; floor 56 (60 on touch) |
+| Density | **Open (Q7).** "44 default, 36 toggle on big tables": every screen opens at 44; a large table offers each person a Compact switch to 36 (fine only); floor 56. "One height, 44" (A as built): `data-density` compact and comfortable pinned to 44; floor 56. "Set per screen by us": each screen fixed at 36, 44 or 48 when it is built, no switch; floor 56 |
+| Nav items | 32 on a mouse, 44 on touch, 40 floor (52 on touch) |
+| Toolbar | 44, hairline included (56 in the floor density); a 44 view bar under it while a filter is set |
+| Padding | 16 in cards, dialogs and sheets (`--surface-padding`; 20 in the floor density); table cells 12 inline and 8 block (12 block in the floor density); a pane's content column at most 64rem |
+| Type | body 14/20, secondary 13/18, labels 12/16 (the floor); h3 14, h2 16, h1 20, display 24 at -0.02em; every title 600; Geist with tabular figures (`--font-numeric` is Geist); mono (`--font-data`) for codes such as J-2418 only. Floor density: body 16, secondary 14/20, h1 24 |
+| Focus | 2px ring at a 1px offset (`--focus-ring-width`, `--focus-ring-offset`) |
+| Elevation | none on the page; overlays only, on `--shadow-3`: a 1px ring (ink at 7% / #2b2722) plus soft layers |
+| Peek width | `min(50%, max(22rem, 100% - 44rem))` |
 | Motion | the existing roles: instant 70, fast 150, standard 250, emphasis 280, slow 350 (ceiling) |
 
 Binding on every row of the tables below: one accent-filled control per screen and none in chrome,
-navigation or a repeated block; a pressed state on everything interactive; `Button pending` on
-anything awaited; motion roles only; tokens only; `Pressable` for a clickable row or card, and no
-press on a `TableRow`.
+navigation or a repeated block (the current nav item and the selection are tone, never the accent);
+a pressed state on everything interactive; `Button pending` on anything awaited; motion roles only;
+tokens only; `Pressable` for a clickable row or card, a row that holds pickers opening through its
+title (Q2), and no press on a `TableRow`; one control height per pointer; no card border and no
+card inside a card in operations (Q4).
+
+**Where A's values meet** (read from the values, not yet seen in a browser; the Card page in 4.2
+settles each):
+
+- In dark, the muted fill, the canvas hover and the panel hover are one value, #211e1a. A control
+  drawn on the muted fill (filter chip, segmented track, a filled group band) has no hover step; in
+  light the panel hover equals the muted fill (#f4f1ea). Such a control needs its own ladder, or the
+  secondary fill (#e9e3d6 / #2b2722) as its rest.
+- In dark, a card in the panel (#11100e) is the inset well's tone (#12100e), so a well or a ring
+  track inside it disappears. [b2] saw this when it tried A's dark card (its option 1).
+- In dark, dialogs and sheets draw on #211e1a, which is also the hover A gives overlays: a hover
+  inside a dark dialog shows no step.
+- On a light card in the panel the selected fill is 1.06:1 against the card [a]: the 2px bar
+  carries the selection there.
 
 ### 2.2 Ranked list
 
@@ -174,7 +216,7 @@ Target specs are in 2.3, under the same number.
 
 | # | Component | Do | Today in the system | What products built instead | Best reference | Static twin for Pages | Wave |
 |---|---|---|---|---|---|---|---|
-| 1 | Card | Change | 1px border, `--shadow-2`, `--radius-lg` shared with Dialog; no card tokens, so the B2 overlay remaps 6 tokens through `[data-slot="card"]` [inv] | GlobalVision: 149 `<Card>` in 65 files (71 override it) plus about 103 hand-built bordered boxes in about 60 files [gv]. Boutique: 6 files. Pages: `card` family, 68 rules. Shop Floor `.panel.ud-card`, `.ud-card.list`. Status `.admin-card` [oth] | A's card and Linear's tone separation [syn]; not Primer's bordered card [pri] | Yes. `ud-card` exists; it must read the same card tokens | 1 |
+| 1 | Card | Change | 1px border, `--shadow-2`, `--radius-lg` shared with Dialog; no card tokens, so A's overlay reaches it through `[data-slot="card"]` rules [a] (the B2 draft remapped 6 tokens the same way [inv]) | GlobalVision: 149 `<Card>` in 65 files (71 override it) plus about 103 hand-built bordered boxes in about 60 files [gv]. Boutique: 6 files. Pages: `card` family, 68 rules. Shop Floor `.panel.ud-card`, `.ud-card.list`. Status `.admin-card` [oth] | A's card and Linear's tone separation [syn]; not Primer's bordered card [pri] | Yes. `ud-card` exists; it must read the same card tokens | 1 |
 | 2 | Button | Change | 6 variants; sizes `compact`, `default`, `icon`; `pending` sets native `disabled`, so focus leaves [inv] [fnd] | GlobalVision hybrid: 203 importers, 6 sizes, `sm` at 172 call sites, pending keeps focus [gv]. Shop Floor `.destr`, `.lnk`, `.step`, `ud-btn[aria-busy]`. Status `.sp-btn-*`. Pages: 47 `btn` rules; 3 generators redefine `ud-btn` in pixels [oth] | Primer Button [S3] | Yes. Add sizes, destructive, link, pending | 1 |
 | 3 | Table, then DataTable | Change, then add | Native table in a scroll region; selected row is a fill only; no sort, group, sticky header or selection column [inv] | GlobalVision: 6 implementations (leads, TanStack, 877 lines in 4 files; relation 643, hand-written; parcels 411; ECHELON project table 252; XKEYSCORE 315) and 21 more plain users; `aria-sort` 0 times [gv]. Showcase `SortHead`, `GroupToggle` (`OpsTable.tsx`) [inv]. Boutique `People`, `KitGrid`, `PagedList`. Parquet sticky, sortable tables. Status `.log-table` [oth] | Primer DataTable for read tables [S6]; GitHub Projects table for grouping and views [S11] | Yes. `ud-table` exists; add sticky header, sort header, selected row, pagination | 1 (Table), 3 (DataTable) |
 | 4 | Popover and Menu (dropdown, context) | Add | None [inv] | GlobalVision: stock shadcn `dropdown-menu.tsx` (266 lines), 24 menus in 22 files, a "More" trigger in 10 files, `popover` in 14 files; ECHELON 7 menus, re-declaring `data-scenario="task"` on portalled roots 7 times [gv]. Showcase hand-built `Menu` (`task-tool/parts.tsx`) [inv]. Status `.force-sel` [oth] | Primer ActionMenu for keys and rules [S4]; Linear for density [S62] | Later. A `popover` element plus a small script | 2 |
@@ -207,47 +249,65 @@ Each spec uses the baseline in 2.1. Sizes are fine / touch.
 
 **1. Card** (change, wave 1)
 
-- Reads its own tokens: `--card-surface`, `--card-border` (transparent in operations) and the
-  in-card ladder (`--card-secondary`, `--card-hover`, `--card-pressed`, `--card-selected`,
-  `--card-sunken`, `--card-muted-foreground`) [b2]. The static `ud-card` reads the same ones, so
-  no overlay rule is needed.
-- 6px corners (`--radius`, no longer `--radius-lg`, which overlays leave for `--radius-overlay`).
-  16px padding from a card token of its own, so a wider pane gutter does not widen every card
-  ([b2] issue 12). No shadow (ban 21). No header band. Fields inside keep the page colour.
+- One rule, A's: a card is one tone step off what it sits on. On the canvas it is white (#ffffff /
+  #191714); in the work panel it takes the canvas tone (#f4f1ea / #11100e), its fields turn white,
+  and the canvas ladder comes back inside it (hover #efe9dd / #211e1a, pressed #e4ded0 / #25211c)
+  [a].
+- Reads its own tokens: `--card-border` (transparent in operations) and a card-on-panel surface
+  role with its own hover and field tokens (A's `--panel-card`; [a] "Becomes a token at
+  release"). The static `ud-card` reads the same ones, so no overlay rule is needed.
+- 10px corners (`--radius-lg`, which A shares with the panel, alerts, menus and dialogs, so no
+  separate overlay radius is needed). 16px padding (`--surface-padding`). No shadow (ban 21). No
+  header band.
 - `CardHeader` gains an action slot: the title at left, one secondary or ghost action at right
   (never the accent: a card is a repeated block).
-- `bleed` under 544px runs it edge to edge with square corners ([b2] issue 13).
-- A clickable card is `Pressable` plus `Card`: hover and pressed from the in-card ladder, the
-  subtle press scale, the focus ring inside, selected as fill plus a 2px bar.
-- Open: tone cards and nesting (owner question Q4). Boards are the one place a card turns white
-  (spec 24).
+- Under 768px the panel goes full bleed and cards stay inset 16px with 10px corners, as A builds
+  them. B's `bleed` option (edge to edge, square corners, [b2] issue 13) is a call for the 375px
+  check.
+- A clickable card is `Pressable` plus `Card`: hover and pressed from the ladder of the surface it
+  sits on, the subtle press scale, the focus ring from the focus tokens, selected as fill plus a
+  2px bar (the bar carries it on a light card in the panel, 2.1).
+- Q4 answered (a): no card has a border, tone lives in badges, icons and figures, no card inside a
+  card. Open for the Card page: the dark well that matches a dark card (2.1, "Where A's values
+  meet"), and a card inside a dialog, which is white on white in light (the card rule only knows
+  the canvas and the panel). A board column is not a card, so
+  white cards on a stone column follow the same rule (spec 24).
 
 **2. Button** (change, wave 1)
 
-- `size`: `small` 28, `medium` 32 (default), `large` 40 on fine; 44 on touch. Icon buttons are
-  square at the same steps. Inline padding 8, 12, 16; icon gap 4, 8, 8; label 14px at weight 500
-  (Primer's sizes [S3]). Keep `compact` and `default` as aliases for one major release;
-  GlobalVision changes its 172 `sm` call sites to `small`.
+- One height, no size ladder (Kaleb, "32 everywhere on a mouse"): 32 on fine, 44 on touch and
+  under 768px, 40 in the floor density (52 on touch). Icon buttons are square at the same height.
+  Inline padding 12 (A's `--control-padding-x`), 10 for `compact`; icon gap 8; label 14px at
+  weight 500. `compact` keeps its name and only narrows the padding; nothing renders 28. The
+  `large` step is the floor density, not a prop. GlobalVision's 172 `sm` call sites map to
+  `compact` or the default; none keeps a smaller height.
 - Slots: leading icon, trailing icon, trailing action (a menu chevron).
 - States: rest; hover (in at once, out on `fast`, fine pointers only); pressed
-  (`--interactive-pressed` and the press scale, `instant`); focus (2px ring inside, reading
-  `--focus-ring-offset`); disabled (the disabled roles, never opacity alone); **pending** (label
-  turns transparent, spinner after `--motion-delay-indicator`, width kept, `aria-busy`, and
-  **focus stays on the button** through `aria-disabled`, as GlobalVision already does [gv] and as
-  Base UI's `focusableWhenDisabled` does [S58]); selected, for a toggle with `aria-pressed`
+  (`--interactive-pressed` and the press scale, `instant`); focus (2px ring at a 1px offset,
+  reading `--focus-ring-width` and `--focus-ring-offset`, as A's overlay already does); disabled
+  (the disabled roles, never opacity alone); **pending** (label turns transparent, spinner after
+  `--motion-delay-indicator`, width kept, `aria-busy`, and **focus stays on the button** through
+  `aria-disabled`, as GlobalVision already does [gv] and as Base UI's `focusableWhenDisabled` does
+  [S58]); selected, for a toggle with `aria-pressed`
   (today it changes nothing [wb]).
-- Secondary gets its own `--secondary-hover` and `--secondary-pressed`, so its hover goes the same
-  way on the page and on a card ([b2] issue 5).
+- Secondary gets its own `--secondary-hover` and `--secondary-pressed`. Under A one hover serves
+  rows and secondary buttons, so in light a secondary button lightens on hover and darkens on press
+  (#e9e3d6, #f4f1ea in the panel [a], #e4ded0), while in dark it darkens on hover and comes back a
+  little on press (#2b2722, #211e1a, #25211c). Two tokens of its own make it move the same way in
+  both themes ([b2] issue 5 found the same problem on B2's cards).
 - Keyboard: native button, Enter and Space.
 
 **3. Table, then DataTable** (wave 1 changes `Table`, wave 3 adds `DataTable`)
 
 Wave 1, the read table:
 
-- Rows from `--row-height`: 36 (fine only), 44, 48 or 56, set by `data-density` on the view.
-  Header 36 on fine and 44 on touch, on the muted fill (clear inside a card). Cells 14/21 (not
-  Primer's 12px [pri]), inner padding 12, first and last 16, 1px dividers, figures tabular and
-  right-aligned.
+- Rows from `--row-height`: 44, floor 56; whether a table also offers 36, or is fixed per screen,
+  is Q7 (2.1). Column header row 36, no fill, muted text at 500, one 1px divider under it [a]. A
+  sets 36 for every pointer; on touch the sort button in it still needs a 44 hit area, a check
+  for the 375px pass. Cells 14/20 (not Primer's 12px [pri]), padding 12 inline and 8 block (A's
+  `--cell-padding-x`, `--cell-padding-y`), figures tabular in Geist and right-aligned. Row lines
+  follow Q6, through A's wanted `--row-divider` and `--row-divider-width` ([a] issue 1), so a
+  table's line never rides on `--border-width`.
 - Selected row: the selected fill **and** a 2px bar in `--interactive-selected-border` at the
   leading edge, plus the checked box (DESIGN.md "Interaction states" asks for more than colour).
 - Sort header: a button inside the `<th>`, `aria-sort` on the `<th>`, the sorted column's label in
@@ -261,7 +321,8 @@ Wave 3, `DataTable` (TanStack Table 9, spec 3 continued):
 - When rows are selected the header row turns into "3 sélectionnées" plus ghost actions, announced,
   with focus recovered when it closes (Primer's pattern [S6]).
 - Group rows, sticky under the header: chevron, status icon and word, name, count, sums, a group
-  menu. Height 36 on fine (Linear [trk]) or 44 (GitHub [S11]): a workbench call.
+  menu. Height 44, as A builds a group heading in the body (and GitHub [S11]), or 36 (Linear
+  [trk]): a workbench call (7.3, item 14).
 - Skeleton rows exactly `--row-height` tall. Empty rows named by cause: no results (with "Effacer
   les filtres"), nothing yet, error with "Réessayer".
 - Row actions in the last column: one ghost action visible, the rest in a "•••" menu [S6].
@@ -274,13 +335,16 @@ Wave 3, `DataTable` (TanStack Table 9, spec 3 continued):
 
 **4. Popover and Menu** (add, wave 2)
 
-- Surface: `--popover`, a 1px ring plus `--shadow-3`, 12px corners, 6px inner padding, 4px from its
-  trigger, flips before it clips. Menus 200 to 400 wide.
+- Surface: `--popover` (#ffffff / #191714), a 1px ring plus `--shadow-3`, 10px corners
+  (`--radius-lg`), 6px inner padding, 4px from its trigger, flips before it clips. Menus 200 to 400
+  wide.
 - Items: 32 / 44 high, 16px icon column, 8px gap, an optional second line (the item grows to 48),
-  a trailing Kbd, check or submenu chevron. Section headings 12/18 muted. A search field on top
-  past 10 items. Destructive items last, after a divider, in `--tone-danger-foreground`.
-- States: active (pointer or arrows) on `--interactive-hover`; pressed on `--interactive-pressed`;
-  checked shows a check; disabled stays focusable with `aria-disabled` and says why.
+  a trailing Kbd, check or submenu chevron. Section headings 12/16 muted (A's label size). A search
+  field on top past 10 items. Destructive items last, after a divider, in
+  `--tone-danger-foreground`.
+- States: active (pointer or arrows) on `--interactive-hover`; pressed on `--interactive-pressed`
+  (an overlay keeps the canvas ladder, #efe9dd / #211e1a and #e4ded0 / #25211c [a]); checked shows
+  a check; disabled stays focusable with `aria-disabled` and says why.
 - Keyboard (Primer ActionMenu [S4]): Enter, Space or Down on the trigger opens on the first item;
   Up and Down wrap; Home and End; typeahead; Right opens a submenu, Left closes it; Enter runs and
   closes; Esc closes and returns focus to the trigger; Tab closes and moves on. A context menu also
@@ -295,7 +359,8 @@ Wave 3, `DataTable` (TanStack Table 9, spec 3 continued):
 
 **5. Combobox and value pickers** (add, wave 2)
 
-- Trigger: in a row, an icon chip 28 high on fine with a 44 hit area on touch; in a property
+- Trigger: in a row, an icon chip 32 high on fine (the one control height) with a 44 hit area on
+  touch; in a property
   sidebar, a full-width ghost button 32 / 44; as a form field, it looks like `Input`, always with
   `role="combobox"`.
 - Panel: 240 to 320 wide, search field 32 on top, options 32 / 44 with a leading icon, avatar or
@@ -318,13 +383,13 @@ Wave 3, `DataTable` (TanStack Table 9, spec 3 continued):
 
 - Place: bottom end, 16px from the edges plus the safe area, 340 wide (at most the screen minus
   32), up to 3 visible. A polite live region; assertive only for an error that stops the work.
-- A toast: status icon 16 with its word, title 14/21 at 500, an optional 12/18 muted line, at most
-  one ghost action 28 / 44 ("Annuler", with the hint "Ctrl Z" so it cannot read as "close"), and
-  a ghost close button.
+- A toast: on `--popover` with `--shadow-3` and 10px corners; status icon 16 with its word, title
+  14/20 at 500, an optional 13/18 muted line, at most one ghost action 32 / 44 ("Annuler", with
+  the hint "Ctrl Z" so it cannot read as "close"), and a ghost close button.
 - Time: success and info 5s, undo 8s, an error that needs action stays until closed; the timer
   pauses on hover and focus (proposal: [trk] could not confirm what Base UI does).
-- Undo outlives the toast: Ctrl or Cmd+Z keeps working after it leaves (Linear [S21]). Owner
-  question Q3.
+- Undo outlives the toast: Ctrl or Cmd+Z keeps working after it leaves (Linear [S21]). Q3
+  answered (b).
 - Inside a modal, the same message shows inline, since the toaster sits behind the modal (as
   ECHELON does [gv]).
 - Rules (Geist [S25]): a toast acknowledges; a failure that needs fixing also stays on the page;
@@ -335,13 +400,17 @@ Wave 3, `DataTable` (TanStack Table 9, spec 3 continued):
 
 - `ListRow`: `--row-height`, 16px edge padding, 12px between slots. Slots from the start: a 32-wide
   checkbox slot (shown on hover, on the highlight, or once anything is selected; in select mode
-  on touch), status icon 16, ID in mono 12/18 muted, title 14/21 on one line, property chips at
-  the end (dropped right to left before the title goes under 240px), then a relative time and one
-  ghost "•••" on hover.
+  on touch), status icon 16, ID in mono 13/18 muted, title 14/20 on one line, property chips at
+  the end (dropped right to left before the title goes under 240px, which also lets A's peek reach
+  half the panel at 1280 ([a] issue 8)), then a relative time and one ghost "•••" on hover.
 - **The title is a `Pressable` whose hit area is stretched over the whole row**; the checkbox and
   pickers sit above it. Buttons inside a button are invalid HTML, so a row with pickers cannot be
-  one `Pressable` [trk]. Owner question Q2.
-- States: hover (fine only); keyboard highlight (the hover tone plus a 2px ring inside); pressed
+  one `Pressable` [trk]. Q2 answered (a).
+- Row lines follow Q6; in "Lists none, tables light" a list row has none. A's inset hover pill (6px
+  corners, inset from the panel edge) needs a row inset and a `--row-radius` ([a] issue 6): a
+  workbench call.
+- States: hover (fine only; #f4f1ea / #211e1a in the panel); keyboard highlight (the hover tone
+  plus a 2px ring inside, so the clipped panel does not cut it); pressed
   on the title; selected (selected fill, 2px bar, checked box); dragging (a lifted copy on
   `--popover` with `--shadow-3`).
 - Highlight and selection are two states. Actions apply to the selected rows if any, otherwise to
@@ -350,36 +419,48 @@ Wave 3, `DataTable` (TanStack Table 9, spec 3 continued):
   Shift+X or Shift+click selects a range; Shift+Up and Shift+Down extend; Ctrl or Cmd+A selects
   all; Esc clears. Enter or O opens; Space opens the peek. T folds the group. Single-letter keys
   never fire while typing and have an off switch (WCAG 2.1.4 [S55]).
-- Group header: `--row-height-head`, sticky, with chevron, name, count and a menu.
+- Group header: sticky, a 44 row as A builds a group heading (or 36, the call in spec 3), with
+  chevron, name, count and a menu.
 - Bulk bar: floats at the bottom centre of the list pane, 16px above the edge plus the safe area,
-  44 / 48 high, on `--popover` with `--shadow-3` and 12px corners. "3 sélectionnées" (polite), a
+  44 / 48 high, on `--popover` with `--shadow-3` and 10px corners. "3 sélectionnées" (polite), a
   ghost close, ghost actions with icon and word, "•••" with destructive items last. Each picker
   applies at once. No accent.
 - The D-65 task row becomes a `ListRow` with `TaskCheck` in the checkbox slot.
 
 **8. Navigation** (add, wave 1)
 
-- `NavItem`: 32 / 44, 6px corners, inline padding 8, icon 16, label 14/21, a trailing counter that
-  renders nothing at zero. Current item: the selected fill, a semibold label and a 2px bar in
-  `--interactive-selected-border`, never the accent (D-09) [pri].
-- Groups with a 12/18 muted heading, foldable as a disclosure (`aria-expanded`).
-- The sidebar is 256 wide and folds to a 64 icon rail with a tooltip on each item (B's values
-  [syn]). Under 768px the same nav opens in a `Sheet` (D-36).
+- `NavItem`: 32 / 44 (40 in the floor density), 6px corners, inline padding 8, icon 16, label
+  14/20, a trailing counter that renders nothing at zero. Hover on the canvas ladder (#efe9dd /
+  #211e1a). Current item: A's white tab, a piece of the panel (#ffffff / #191714 on the canvas,
+  `--sidebar-accent`), plus a semibold label [pri] so it does not rest on a 1.13:1 tone step alone
+  (1.06 in dark) [a]; `aria-current="page"`; never the accent (D-09). No bar: in A the tab is the
+  mark.
+- Groups with a 12/16 muted heading, foldable as a disclosure (`aria-expanded`).
+- The sidebar is 240 wide, on the canvas with no edge [a]. It folds to an icon rail with a tooltip
+  on each item (64 wide, B's value [syn]); A's issue 9 points to Linear, which collapses at 880px
+  or less and resizes from 192 to 330 [a]. Under 768px the same nav opens in a `Sheet` (D-36).
 - ECHELON's second-level rail becomes a nested group, or view tabs above the list (spec 12).
 - Keyboard: links in Tab order; Enter follows. Ctrl or Cmd+\ folds the sidebar (proposal [trk]).
-- `AppShell` also sets the body text size, which it does not today ([b2] issue 17), and gives
-  toolbar children `--toolbar-control-height` ([b2] issue 11).
+- `AppShell` draws A's work panel itself: from 768px the 8px inset, the 10px corners, the 1px
+  `--shell-edge` rim and the clipping, which the overlay now adds through `data-slot` rules ([a]
+  issue 12); under 768px the panel goes full bleed. The sidebar's lockup row lines up with the
+  toolbar title ([a] issue 10). The panel's own ladder (`--panel-hover`, `--panel-pressed`) is set
+  by `AppShellToolbar` and `AppShellPanes` [a].
+- `AppShell` also sets the body text size, which it does not today ([a] issue 7). Its toolbar
+  keeps giving children `--control-height-compact`, now 32 on a mouse like every control, so B2's
+  `--toolbar-control-height` is not needed; on touch the toolbar keeps the 44 floor.
 
 **9. Peek** (add, wave 4)
 
 - From 1024px it docks beside the list on a 1px seam, with no shadow, and is not modal (no focus
   trap). From 768 to 1024px it is a right `Sheet` over the list with `--shadow-3`. Under 768px it
   is a full-screen page.
-- Width `min(50%, max(22rem, 100% - 44rem))` (A's formula [trk]), resizable from 360 to 720 by its
-  left edge, remembered per person. This replaces the unused 20rem `--peek-width`.
-- Header 48: the position ("3 sur 41 · Commandes ouvertes") with up and down ghost buttons, then
-  expand, copy link, "•••" and close. Body: ID and title (h2, 20), a row of hot properties as
-  pickers, the description, then activity. Summary blocks are quiet cards.
+- Width `min(50%, max(22rem, 100% - 44rem))` (A's formula [a] [trk]), resizable from 360 to 720 by
+  its left edge, remembered per person. This replaces the unused 20rem `--peek-width`.
+- Header 44, the toolbar's height: the position ("3 sur 41 · Commandes ouvertes") with up and down
+  ghost buttons, then expand, copy link, "•••" and close. Body: ID and title (h2, 16 at 600), a row
+  of hot properties as pickers, the description, then activity. Summary blocks are quiet cards, in
+  the canvas tone since the peek sits in the panel.
 - The open item lives in the address (`?item=`), so a peek is shareable and survives a reload
   (GitHub [S11]).
 - Keyboard: Space toggles it from the list and leaves focus in the list, so J and K keep stepping;
@@ -390,7 +471,8 @@ Wave 3, `DataTable` (TanStack Table 9, spec 3 continued):
 
 **10. Badge, status label, counter** (change, wave 1)
 
-- `Badge`: stays a pill (B keeps pills [b2]), 20 small and 24 default, 12/16 at weight 500
+- `Badge`: stays a pill (A as built keeps pills, [a] issue 5; 7.3, item 7), 20 small and 24
+  default, 12/16 at weight 500
   (`--badge-weight`), 7 tones in subtle, solid and outline. React and static read the same tokens
   (`--radius-pill`, `--badge-weight`).
 - `StatusBadge`: icon or 8px dot plus the word, always (ban 11). It uses the registry `Spinner`
@@ -401,8 +483,11 @@ Wave 3, `DataTable` (TanStack Table 9, spec 3 continued):
 
 **11. Dialog, Sheet, confirm, bottom drawer** (change and add, wave 2)
 
-- Dialog: 12px corners (`--radius-overlay`), `--shadow-3` with a ring, widths 320, 480 and 640
-  (Primer's [S59]), the mobile inline-size role on phones. Body padding 16; footer buttons at the
+- Dialog: 10px corners (`--radius-lg`, as A's panel and menus), on `--surface-raised` (#ffffff /
+  #211e1a) with `--shadow-3` and its ring, widths 320, 480 and 640 (Primer's [S59]), the mobile
+  inline-size role on phones. Dialog and Sheet get a `data-slot` ([a] issue 11), and in dark a
+  hover step of their own, since the canvas hover A gives overlays is the dark dialog's own tone
+  (2.1). Body padding 16; footer buttons at the
   end, 8 apart. The footer's top line shows only when the body scrolls [pri]. The close button
   32 / 44, its title room recomputed for 32px controls (D-41).
 - Motion: enters on `standard` (opacity and a slight scale), leaves on `fast`. Not Primer's
@@ -419,22 +504,26 @@ Wave 3, `DataTable` (TanStack Table 9, spec 3 continued):
 
 **12. Filter bar, chips, display options, saved views, view tabs** (wave 3)
 
-- Filter row: 44 high under the 48 toolbar, shown only while a filter is set. Each chip is one
-  control in segments: property, operator, value ("Jules, Kaleb" or "2 statuts"), remove. 28 high
-  on fine with a 44 hit area on touch, 6px corners, 8px segment padding, 1px dividers between
-  segments, on the muted fill with the matching ladder. Then "+ Filtre" (ghost, key F) and
-  "Effacer" (ghost) [trk].
-- State in the address: filter, grouping, sort, density and the open item. The bar writes only its
-  own parameters [trk].
+- Filter row: A's 44 view bar under the 44 toolbar, shown only while a filter is set [a] [syn].
+  Each chip is one control in segments: property, operator, value ("Jules, Kaleb" or "2
+  statuts"), remove. 32 high on fine (the one control height) with a 44 hit area on touch, 6px
+  corners, 8px segment padding, 1px dividers between segments, on a stone fill with a ladder of its
+  own: in A the panel hover equals the muted fill in light, and every hover equals it in dark
+  (2.1), so the chip rests on the secondary fill or gets its own steps. Then "+ Filtre" (ghost,
+  key F) and "Effacer" (ghost) [trk].
+- State in the address: filter, grouping, sort and the open item; density too if Q7 gives tables
+  a switch. The bar writes only its own parameters [trk].
 - Later, for power users: a typed filter field (`status:`, `-label:`, `@me`, `due:<@today`) as
   GitHub's [S15].
-- Display options: a 320-wide popover (Shift+V): layout and density as `ChoiceGroup` (compact
-  hidden on touch), group, sub-group and sort as selects, switches, visible properties as toggle
+- Display options: a 320-wide popover (Shift+V): layout as `ChoiceGroup`, and density beside it
+  only if Q7's answer is "44 default, 36 toggle on big tables" (Compact hidden on touch); group,
+  sub-group and sort as selects, switches, visible properties as toggle
   chips, and "Réinitialiser" (ghost) and "Définir par défaut" (secondary) at the foot [trk].
 - Saved views: a tab per view; a 6px dot after the name while it has unsaved changes, with hidden
   text "modifications non enregistrées"; "Enregistrer pour tous", "Enregistrer comme nouvelle
   vue", "Annuler les modifications" [S13] [trk].
-- `Tabs` gains an underline variant: bar 48, items 32 / 44, 14/21 at 500, the current tab marked
+- `Tabs` gains an underline variant: bar 44 (the toolbar's height), items 32 / 44, 14/20 at 500,
+  the current tab marked
   by a 2px bar in the selected-border role and a semibold label, which reserves its bold width so
   nothing shifts. Never the accent: Primer's coral underline is not copied [pri]. Left and Right
   move and activate. Link tabs use `aria-current="page"`. Disabled tabs use the disabled roles,
@@ -444,15 +533,15 @@ Wave 3, `DataTable` (TanStack Table 9, spec 3 continued):
 **13. Property list, record page, inline edit** (wave 4)
 
 - Record page: a main column and a property sidebar of 296 (280 to 320), sticky while the main
-  column scrolls, met on a 1px rule (GitHub [S12]). The title is h1, 24 at 600, editable in place.
-  Under it, a row of hot properties as picker chips. Activity in tabs.
-- Property sidebar: foldable sections; each property a 12/18 muted label over its value, the value
+  column scrolls, met on a 1px rule (GitHub [S12]). The title is h1, 20 at 600 (A's scale),
+  editable in place. Under it, a row of hot properties as picker chips. Activity in tabs.
+- Property sidebar: foldable sections; each property a 12/16 muted label over its value, the value
   a full-width ghost picker trigger 32 / 44. An empty value names the action ("Ajouter une
   échéance"), never a dash. Read-only values show no hover and a lock with the reason. A search
   field on top past 12 properties. Created and updated at the foot, relative with the absolute
   date on hover [trk].
 - Under 768px the sidebar becomes a foldable "Détails" section under the title.
-- `DescriptionList` gets a dense operations variant: labels 12/18 muted, values 14/21, 8px row gap,
+- `DescriptionList` gets a dense operations variant: labels 12/16 muted, values 14/20, 8px row gap,
   no 72-character cap. The presentation look (D-57) stays.
 - One edit model: pickers apply on pick; text applies on Enter or on leaving the field (as
   `committed-input` does, Enter moving to the next field) [gv]. Pending shows on the field only if
@@ -467,23 +556,26 @@ Wave 3, `DataTable` (TanStack Table 9, spec 3 continued):
   (`aria-activedescendant` on the hover tone), not a selection. Ctrl or Cmd+K toggles it
   everywhere and is never reused for an in-page filter (Geist [S27]). Opens on `standard`, closes
   on `fast`. Built on cmdk inside the registry `Dialog` [fnd].
-- `Kbd`: 20 high, at least 20 wide, inline padding 4, 12/16 at 500 with tabular figures, 3px
-  corners, on the muted fill. Mac shows ⌘ ⌥ ⇧; Windows shows words, in French "Ctrl", "Alt",
-  "Maj". Hidden from screen readers; `aria-keyshortcuts` goes on the control (Geist and Propel
-  [S26] [trk]).
+- `Kbd`: 20 high, at least 20 wide, inline padding 4, 12/16 at 500 with tabular figures, 4px
+  corners (`--radius-sm`), on the muted fill. Its keycap border reads its own token: A's
+  `--border-width: 0` inside panes removes it today ([a] issue 1). Mac shows ⌘ ⌥ ⇧; Windows
+  shows words, in French "Ctrl", "Alt", "Maj". Hidden from screen readers; `aria-keyshortcuts`
+  goes on the control (Geist and Propel [S26] [trk]).
 - `Tooltip`: a slot for the label plus a Kbd group; 6px corners; opens on hover after a delay and
   at once on keyboard focus; no delay for 300ms when moving between neighbours; never on touch;
   never holds anything interactive. The delay needs a new motion token, such as
   `--motion-delay-tooltip`, which needs Kaleb's approval (rule 4). `IconButton` shows its name in
   a tooltip, as Primer's does [S3].
 
-**15. Fields** (fixes wave 0, sizes wave 1)
+**15. Fields** (fixes wave 0, height wave 1)
 
-- `Input`, `Textarea`, `SelectTrigger`, `NativeSelect`: 32 on fine (28 small, 40 large), 44 on
-  touch; 16px text under 768px so iOS does not zoom (as `NativeSelect` already does, D-43); block
-  padding from `--field-padding-y`, so a 32px field never clips its value ([b2] issue 10); 6px
-  corners; focus ring inside the border; invalid border in `--tone-danger-foreground` with a
-  `FieldError` (D-44).
+- `Input`, `Textarea`, `SelectTrigger`, `NativeSelect`: one height, 32 on fine, 44 on touch and
+  under 768px, 40 in the floor density (no small or large step); 16px text under 768px so iOS
+  does not zoom (as `NativeSelect` already does, D-43); block padding from `--field-padding-y`, so
+  a 32px field never clips its value ([a] issue 3); 6px corners as A builds them (4 if controls get
+  their own radius, 7.3, item 17); line in `--input`; focus ring from the focus tokens (2px, 1px
+  offset); invalid border in `--tone-danger-foreground` with a `FieldError` (D-44). In a card in
+  the panel the field is white, #ffffff / #191714 [a].
 - Slots: leading icon, trailing icon, trailing action (clear). A `SearchField` and an `InputGroup`
   come from these.
 - `Field` wires its ids itself and adds `FieldSet`, `FieldGroup` and `FieldLegend`, which
@@ -493,8 +585,8 @@ Wave 3, `DataTable` (TanStack Table 9, spec 3 continued):
 **16. Checkbox** (fix, wave 0)
 
 - Box border in `--border-strong` (3:1). Indeterminate draws a dash, not the check, so a select-all
-  header can show a partial choice. 3px corners. `data-slot`. Focus offset from the token. The hit
-  area stays 44 on touch, and the row in a list.
+  header can show a partial choice. 4px corners (`--radius-sm`). `data-slot`. Focus offset from
+  the token. The hit area stays 44 on touch, and the row in a list.
 - Open (see 7.1): a checked box fills with `--primary`. In a selection column that puts the accent
   colour on every selected row. DESIGN.md counts only `Button` as accent-filled inside the registry,
   so it passes the rule's letter. The workbench should show an ink fill beside it.
@@ -502,8 +594,9 @@ Wave 3, `DataTable` (TanStack Table 9, spec 3 continued):
 **17. Segmented control and toggle group** (add, wave 3)
 
 - `ChoiceGroup variant="segmented"`: a track on the muted fill, 6px corners, 1px border; segments
-  32 / 44 (28 small), inline padding 12; the chosen segment is a knob inset 4px with its own fill
-  and border. The knob slides on `fast`, and not at all under reduced motion.
+  32 / 44 (40 in the floor density), inline padding 12; the chosen segment is a knob inset 4px with
+  its own fill and border. A segment's hover on the track needs the stone ladder of spec 12
+  (2.1). The knob slides on `fast`, and not at all under reduced motion.
 - Keyboard stays `ChoiceGroup`'s: one Tab stop, the arrow keys move and choose, Home and End
   (D-49). Primer's model, where every segment is a Tab stop and the arrows do nothing [S8], is not
   copied [pri].
@@ -533,24 +626,25 @@ Wave 3, `DataTable` (TanStack Table 9, spec 3 continued):
 **19. Activity timeline** (add, wave 4)
 
 - An `<ol>`. Each event: a 2px muted line, a 32px badge (16 when condensed) with icon, tone and
-  word, then who, what changed and `<time>` in 14/21, and an actions slot. Day headings. A break
+  word, then who, what changed and `<time>` in 14/20, and an actions slot. Day headings. A break
   for "N événements masqués". A comment slot. In a narrow container the actions drop under the
   text (Primer Timeline [S9]).
 
 **20. Operations page header and breadcrumbs** (add, wave 4)
 
 - `AppShellHeader`, a name of its own: `PageHeader` stays the presentation header (D-52) [trk].
-- One 48 row: the breadcrumb (ancestors as muted links, the current page in ink with
-  `aria-current="page"`, separators hidden from screen readers; a crumb with siblings opens a
-  menu), then copy link, "•••" and the page's one accent if it has one.
-- Record pages add the title (h1, 24 at 600) with a status icon and a trailing badge, an optional
+- One 44 row, the toolbar's height: the breadcrumb (ancestors as muted links, the current page in
+  ink with `aria-current="page"`, separators hidden from screen readers; a crumb with siblings
+  opens a menu), then copy link, "•••" and the page's one accent if it has one.
+- Record pages add the title (h1, 20 at 600) with a status icon and a trailing badge, an optional
   description line, and optional view tabs that replace the bottom rule (Primer [S63]).
 - Under 768px: a parent link "← Commandes" with a 44 hit area; actions fold into "•••".
 
 **21. Alert and banner** (static wave 1, React wave 2)
 
-- Icon, content, then actions and a dismiss. Tone surface and border, 6px corners, title 14 at
-  600. Actions are secondary or ghost. A `flush` form for full width. A live region only when the
+- Icon, content, then actions and a dismiss. Tone surface and border (an alert is not a card, so
+  Q4 does not take its border), 10px corners (it reads `--radius-lg` with cards [inv]), title 14
+  at 600. Actions are secondary or ghost. A `flush` form for full width. A live region only when the
   alert itself is the news (D-48). Primer Banner's layout [S9].
 
 **22. Small patterns** (static wave 1, React waves 3 and 4)
@@ -573,12 +667,14 @@ Wave 3, `DataTable` (TanStack Table 9, spec 3 continued):
 
 **24. Board** (add, wave 5)
 
-- Columns 280 to 320 wide, each a muted well with 6px corners and no border. Header 36, sticky:
+- Columns 280 to 320 wide, each a muted well (#f4f1ea / #211e1a) with 10px corners and no border.
+  Header 36, sticky:
   status icon and name, the count, a limit as "4 / 6" (over it: warning icon and "Plein"), an
   optional sum ("38 pièces"), then ghost "+" and "•••" (GitHub's limits and sums [S16]).
-- Cards turn white inside a stone column (`--board-column`, `--board-card` [trk]): the one
-  exception to B2's card rule. Padding 12, 6px corners, 8px apart; title 14/21 at 500 on two lines
-  at most, ID in mono 12, property chips, no description.
+- Cards are white inside a stone column (`--board-column`, `--board-card` [trk]): A's own card
+  rule, one step off what it sits on, so no exception is needed. Padding 12, 10px corners (a
+  card's), 8px apart; title 14/20 at 500 on two lines at most, ID in mono 13, property chips, no
+  description.
 - A dragged card lifts with `--shadow-3`: it floats, so ban 21 does not apply. The drop target
   shows a 2px inset outline in the selected-border role.
 - Keyboard: the list keys, plus arrows in two directions and S to move a card, which is the
@@ -587,7 +683,7 @@ Wave 3, `DataTable` (TanStack Table 9, spec 3 continued):
 **25. Avatar and presence** (fix wave 0, presence wave 5)
 
 - `Avatar` accepts a ref, gets a `data-slot` and a 24px size for rows (a 32px avatar leaves 2px in
-  a 36px row [inv]).
+  a 36px row [inv], which two of Q7's options keep).
 - Presence (who else is on the page) shows avatars without names written beside them, which D-64
   forbids. Ship it only with a departure the owner approves, or as a line of names.
 
@@ -633,7 +729,7 @@ Wave 3, `DataTable` (TanStack Table 9, spec 3 continued):
    release.
 
 The foundations file recommends doing it all in v4.0.0 [fnd]. This roadmap keeps that end state
-but lets the look ship first. Owner question Q1 decides.
+but lets the look ship first. Q1 answered (b): this staging.
 
 ### 3.3 Cost
 
@@ -703,7 +799,9 @@ Steps 0 to 2 of [wb]:
      `:hover`, `:active` and `:focus-visible` rule onto an attribute, so many cells can show a
      state at once [S52];
    - the full matrix: 6 variants by 3 sizes by 6 states (rest, hover, pressed, focus, disabled,
-     pending), with "n/a" and a reason where a state does not apply;
+     pending), with "n/a" and a reason where a state does not apply. With one control height,
+     the three sizes are the three heights a control takes: 32 on a mouse, 44 on touch, 40 in the
+     floor density;
    - the four profile and theme combinations side by side on one page (every token rule has a
      subtree twin [wb]);
    - a density control, a measure mode that prints each cell's height, and the static `ud-btn` row
@@ -712,15 +810,18 @@ Steps 0 to 2 of [wb]:
    `forcePseudoState` [S53]); axe in each quadrant; every cell named; 44px touch targets at 375px;
    screenshot baselines with Playwright [S54].
 
-**Added by this roadmap (proposal): a Surface axis.** Under B2 every control has two ladders, one
-on the page and one inside a card, and a secondary button's hover goes a different way on each
-([b2] issue 5). The matrix needs a Surface switch: page, card, muted (chips, group headers), sunken.
-Without it the owner judges half the look.
+**Added by this roadmap (proposal): a Surface axis.** Under A every control sits on one of two
+ladders: the canvas ladder (the canvas, the sidebar, overlays, a card in the panel) and the panel's
+[a], and a secondary button's hover goes a different way in each theme (spec 2). The matrix needs a
+Surface switch: canvas, panel, card in the panel, overlay (menu and dialog), muted (chips, group
+headers), sunken. Without it the owner judges half the look, and the dark collisions listed in 2.1
+stay hidden.
 
 ### 4.2 Then, in this order
 
-1. **A Card page** (the pick's key component): a card on the page; every control inside a card;
-   the tone and nesting options of Q4 side by side.
+1. **A Card page** (the pick's key component): a card on the canvas and a card in the panel;
+   every control inside each; Q4's answer (a) built: a metric card with its tone in the badge, the
+   icon and the figure; the dark well inside a dark card, and a card inside a dialog (2.1).
 2. **Step 3 [wb]:** a page for every component, with a test that fails when a registry item has
    none.
 3. **Step 4 [wb]:** matrices for every interactive component, and tone grids for Badge,
@@ -765,11 +866,11 @@ rides in the same wave as its React twin, so both are approved together.
 | Wave | Release | Contents | Unblocks | Decisions it adds or amends |
 |---|---|---|---|---|
 | 0. Ground | v3.10.0 | Workbench steps 0 to 3 and the Card page. Fixes to shipped rule breaks: Checkbox border and indeterminate (16), `TableRow` selected bar (3), disabled without opacity in Tabs, SelectItem, FieldLabel (15), `Avatar` ref (25), `StatusBadge` uses `Spinner` (10). `data-slot` on the 20 components without one; the 7 unread hooks wired; focus offset and field padding from tokens. Toolchain to React 19, Tailwind 4, shadcn CLI 4. The base spike. Browser tests for the ops, task and print pages. README and DESIGN.md item lists completed | The owner can judge every component in the browser. Products get the fixes on their next copy | No D-nn amended. The fixes meet existing text (DESIGN.md "Contrast and accessibility", "Interaction states", "Registry components"); record them as derived entries. Visual fixes still shown to Kaleb. Q5 recorded as a new D |
-| 1. The look | v4.0.0 (a visual break) | B2 tokens. Card (1), Button sizes and pending (2), Table density, sort header, sticky header (3), NavItem, sidebar rail, body size, toolbar control height (8), Badge and Counter (10), field sizes (15), overlays on `--radius-overlay`. Static batch 1, CSS only: `ud-card` tokens, `ud-btn` sizes, destructive, link and pending, `ud-badge` tones, `ud-alert`, `ud-nav-item`, `ud-search`, `ud-native-select`, `ud-skeleton`, `ud-spinner`, `ud-progress`, `ud-steps`, `ud-pagination`, `ud-disclosure`, `ud-table` additions | Every operations screen, through the tokens on a tag bump: GlobalVision, Boutique organizer and staff, the Pages admin pages. Shop Floor can drop most of its local extensions [oth] | **D-67** the operations archetype: supersedes D-11 (needs Kaleb's own words), D-19 items 2 and 4, D-27 items 1 and 2 (including "Rejected: 16px" and the 1.8x display ratio; B's display is 2.29x), D-28; amends D-33 and ban 20 (28 / 32 / 40 on fine), D-22 (density per view; "control height stays 44px" goes), D-41 (close-button room for 32px), the "card" entry in DESIGN.md "Components"; Δ-22 checked again. Keeps D-20, D-23, D-02, D-09. **D-68** density per view, amends D-65 departures 1, 5 and 11. Button pending keeping focus amends AGENTS.md rule 3's wording and DESIGN.md "Feedback primitives" ("disables it"); D-39 stays. Q4's answer becomes a new D |
+| 1. The look | v4.0.0 (a visual break) | A's tokens, with the answers to Q6 and Q7. Card (1), Button height and pending (2), Table rows, header row, row lines, sort header, sticky header (3), NavItem, `AppShell`'s work panel (inset, corners, rim, clipping, the panel's ladder), the sidebar on the canvas and its rail, body size (8), Badge and Counter (10), field height and padding (15). The tokens A lists under "Becomes a token at release" [a], among them `--canvas-hover`, `--panel-hover`, `--panel-card`, `--shell-edge`, `--row-divider` and `--card-border`. Static batch 1, CSS only: the `ud-app-shell` work panel, `ud-card` tokens, `ud-btn` height, destructive, link and pending, `ud-badge` tones, `ud-alert`, `ud-nav-item`, `ud-search`, `ud-native-select`, `ud-skeleton`, `ud-spinner`, `ud-progress`, `ud-steps`, `ud-pagination`, `ud-disclosure`, `ud-table` additions | Every operations screen, through the tokens on a tag bump: GlobalVision, Boutique organizer and staff, the Pages admin pages. Shop Floor can drop most of its local extensions [oth] | **D-67** the operations archetype, from A's own list [a]: supersedes D-11 (needs Kaleb's own words), D-19 items 2 and 4, D-27 items 1 and 2 (including "Rejected: 16px"; A's display stays 1.71x its body, 24 on 14, inside the 1.8x contract test), D-28; amends D-20 (inset work panel, sidebar without an edge, panes no longer butting on the viewport), D-33 and ban 20 (one height of 32 on fine, toolbars and compact included; 44 on touch and under 768px; 40 on the floor), D-22 ("control height stays 44px" goes), D-41 and Δ-25 (close-button room for 32px), D-65 departures 1, 5 and 11 into the base (6px on what you touch, Geist counts, 44px rows), the "card" entry in DESIGN.md "Components". Keeps D-02, D-07, D-08, D-09, D-21, D-23 with bans 7 and 10, D-35, D-36, D-42, D-50, bans 12 and 24, Δ-22, Δ-23 and every motion role. **D-68** row lines and density, from the answers to Q6 and Q7 (a Compact switch, if chosen, extends D-22). Button pending keeping focus amends AGENTS.md rule 3's wording and DESIGN.md "Feedback primitives" ("disables it"); D-39 stays. Q4's answer becomes a new D |
 | 2. Overlays | v4.1.0 (v5.0.0 if the spike fails) | Popover, Menu, ContextMenu (4); Combobox and pickers (5); Toaster with undo (6); ConfirmDialog, bottom Drawer, Dialog and Sheet motion (11); Kbd and tooltip shortcut (14); Alert actions (21). Overlays carry the region's scenario and density. Static batch 2, native elements plus small scripts: `ud-dialog`, `ud-sheet`, `ud-toast`, the static ChoiceGroup and swatch picker and the product tile (23), copy button, Python helpers for the generators | ECHELON's 7 menus; GlobalVision's 22 menu files, 10 comboboxes, 42 toast files and 21 confirm dialogs; Shop Floor's toast; the swatch picker on every generated product page (144 of 147 counted [oth]) | Q1's answer as a new D (the base). Q3's answer as a new D; if the undo window becomes system-wide, it amends D-65 departure 8 (`--task-undo-window`). A new D for static script modules, a sibling of D-54's `ud-gallery.js`. A ruling on ban 9 for static pages (checkbox). `--motion-delay-tooltip`, a new token (rule 4). Phones get menus and pickers as bottom drawers (new D; D-36 keeps the nav in a Sheet). D-45 extended if Base UI's lock uses another property |
 | 3. Lists and tables | v4.2.0 | ListRow, selection model and bulk bar (7); DataTable on TanStack 9 and Virtual (3); filter bar, chips, display options, saved views, underline Tabs (12); segmented and toggle group (17); command menu (14); empty, progress and pagination in React (22). Static: row pattern, chips, link tabs, segmented look | GlobalVision's 6 tables and 8 filter bars; ECHELON's lists; the leads command palette; Shop Floor rows and tabs; Parquet tables | Q2's answer amends AGENTS.md rule 2 and the DESIGN.md "Pressable" line (a stretched title target) and generalises D-65 departure 9 (a task row is two controls). The `segmented` variant amends D-49, as D-59 did. A new D for the keyboard map and the off switch for single keys. A new D for view state in the address |
-| 4. Records | v4.3.0 | Peek (9); record page, property sidebar, dense property list, the edit model (13); date picker, due status, relative time (18); timeline (19); `AppShellHeader` and breadcrumbs (20); 24px avatar (25). Static: list-and-detail layout, dense `ud-description-list` | GlobalVision's 9 record containers, 13 property lists, 7 feeds and 2 date pickers; ECHELON's detail panel; Shop Floor's job panel | The peek amends D-20 (the shell gains a peek pane) and D-40 (a panel that is not modal). The dense list amends D-57. `AppShellHeader` is a new D beside D-52. The due status takes D-65's overdue tone system-wide. The 24px size amends D-64 |
-| 5. Consolidate | v5.0.0 | The remaining Radix items move to Base UI (`asChild` becomes `render`); Board (24); edit grid (26); presence (25), only if approved | GlobalVision's 3 boards; Shop Floor capacity per press; GlobalVision's cost grids | D-43 and D-45 measured again. Board: a new D, and an exception to Q4's card rule (white cards in a stone column). Edit grid: a new D. Presence: a departure from D-64 |
+| 4. Records | v4.3.0 | Peek (9); record page, property sidebar, dense property list, the edit model (13); date picker, due status, relative time (18); timeline (19); `AppShellHeader` and breadcrumbs (20); 24px avatar (25). Static: list-and-detail layout, dense `ud-description-list` | GlobalVision's 9 record containers, 13 property lists, 7 feeds and 2 date pickers; ECHELON's detail panel; Shop Floor's job panel | The peek amends D-20 again (the shell gains a peek pane) and D-40 (a panel that is not modal). The dense list amends D-57. `AppShellHeader` is a new D beside D-52. The due status takes D-65's overdue tone system-wide. The 24px size amends D-64 |
+| 5. Consolidate | v5.0.0 | The remaining Radix items move to Base UI (`asChild` becomes `render`); Board (24); edit grid (26); presence (25), only if approved | GlobalVision's 3 boards; Shop Floor capacity per press; GlobalVision's cost grids | D-43 and D-45 measured again. Board: a new D; white cards in a stone column follow A's card rule, so no exception is needed. Edit grid: a new D. Presence: a departure from D-64 |
 
 Products move in the order [syn] set: GlobalVision shell and `components/ui` first, then ECHELON,
 then Boutique, then GlobalVision's heavy screens, then Shop Floor. The status page moves off v1.3.1
@@ -779,7 +880,11 @@ first; the Parquet report goes into Git first [syn] [oth].
 
 ## 6. Questions only the owner can answer
 
-**Q1. Which library carries the components' behaviour?**
+Q1 to Q4 are answered (header); their options stay here for the record. Q5 was not asked. Q6 and
+Q7 are open: Kaleb asked to see the options first, and each is built as an overlay in the showcase
+for him to compare.
+
+**Q1. Which library carries the components' behaviour?** Answered 2026-12-11: (b).
 
 - (a) Base UI for everything, all at once, in v4.0.0 with the look. One break for the products and
   one review per component, but the look waits for it.
@@ -793,7 +898,8 @@ Radix lacks come from the library that has them. GlobalVision's big migration (1
 once, after the new parts have proven themselves. Cost: about 40 KB more on six widgets, measured.
 Condition: the wave 0 spike shows Base UI menus work inside today's dialogs.
 
-**Q2. A row that holds pickers (status, assignee, due date): how does it work?**
+**Q2. A row that holds pickers (status, assignee, due date): how does it work?** Answered
+2026-12-11: (a).
 
 - (a) The title is the open target, stretched over the whole row; the checkbox and pickers sit on
   top. The list is one Tab stop with a highlight (J and K) and a separate ticked selection, as in
@@ -806,7 +912,8 @@ Condition: the wave 0 spike shows Base UI menus work inside today's dialogs.
 **Recommendation: (a).** ECHELON, Shop Floor and GlobalVision rows already carry pickers. (b) and
 (c) add an open before every edit.
 
-**Q3. How do people take back a change?**
+**Q3. How do people take back a change?** Answered 2026-12-11: (b), with the 3 second hold kept
+for ticks in task lists.
 
 - (a) Hold, then send, everywhere: D-65's 3 second window, in which undo sends nothing.
 - (b) Apply at once. A toast offers "Annuler" for 8 seconds, and Ctrl+Z still works after the toast
@@ -816,10 +923,10 @@ Condition: the wave 0 spike shows Base UI menus work inside today's dialogs.
 **Recommendation: (b) as the default, and keep (a) for ticks in task lists.** Dialogs only for
 things that go to a trash or cannot be undone. NocoDB deletes, invoices and money always ask.
 
-**Q4. What may a quiet card carry?**
+**Q4. What may a quiet card carry?** Answered 2026-12-11: (a).
 
-The pick took borders off every card, including the tone cards (metric cards and the tone samples),
-which nobody decided ([b2] issues 2 and 3).
+Both picks took borders off every card, including the tone cards (metric cards and the tone
+samples), which nobody had decided ([b2] issues 2 and 3; A's overlay does the same [a]).
 
 - (a) No card has a border. Tone lives in a badge, an icon and the figure: a metric card becomes a
   quiet card with its change shown in the metric tone plus a sign or arrow. Cards do not nest in
@@ -831,7 +938,8 @@ which nobody decided ([b2] issues 2 and 3).
 every metric. Nesting has a simpler answer than a new token family: a list or a rule inside the
 card.
 
-**Q5. In the preview tool, may a labelled specimen grid show the accent button many times?**
+**Q5. In the preview tool, may a labelled specimen grid show the accent button many times?** Not
+asked; the workbench assumes (a).
 
 - (a) Yes. A grid labelled "Specimen" is outside rule 5's count. Built examples and do and don't
   panels still obey it.
@@ -839,6 +947,37 @@ card.
 
 **Recommendation: (a).** The Button matrix shows the accent fill in every state and size, 108 cells
 per quadrant [wb]. Its states cannot be judged side by side otherwise.
+
+**Q6. Row lines: where does a row get a line?** Open.
+
+- "Lists none, tables light" (`a-opt-lines-tables`): lists such as the job queue have no lines;
+  data tables with many columns keep a light 1px divider, #e4ded0 / #474036.
+- "No lines anywhere" (`a-opt-lines-none`): A as built. Rows separate by space and the hover; only
+  the column header keeps its line.
+- "Light lines everywhere" (`a-opt-lines-all`): B's ledger lines, 1px #e4ded0 / #474036 under
+  every row, on A's canvas and panel.
+
+The options are overlays in `proposals/`, each an `@import` of A plus its own rules; A's README,
+"Open questions, shown as options", gives the compare links.
+
+**Recommendation: "Lists none, tables light".** A list is read one item at a time, and Linear cut
+its separators for calm (`docs/research/2026-12-ops-reskin/linear.md`), while a wide table is read
+across, which is why Primer's DataTable keeps a 1px line under every row [pri]. Any of the three
+needs A's `--row-divider` token ([a] issue 1).
+
+**Q7. Density: who sets the row height?** Open.
+
+- "44 default, 36 toggle on big tables" (`a-opt-density-toggle`): every screen opens at 44px
+  rows; large tables get a Compact switch to 36px for that person; the floor stays 56.
+- "One height, 44" (`a-opt-density-one`): A as built. `data-density` compact and comfortable are
+  pinned to 44; the floor stays 56.
+- "Set per screen by us" (`a-opt-density-per-screen`): we fix 36, 44 or 48 per screen when we
+  build it; nobody toggles; the floor stays 56.
+
+**Recommendation: "44 default, 36 toggle on big tables".** The tools studied open comfortable and
+offer compact as an opt-in (`docs/research/2026-12-ops-reskin/admin-apps.md`, section 2, item 9;
+GitHub Projects' row heights [pri]), and a switch only on big tables avoids A's dead Compact
+control, which its own critique names [a].
 
 ---
 
@@ -848,7 +987,8 @@ per quadrant [wb]. Its states cannot be judged side by side otherwise.
 
 - **Nothing was run for this round.** No component was opened in a browser and no test suite ran.
   The only command run in a product was the checker in GlobalVision [gv]. Contrast values come
-  from B's and B2's READMEs (B2's from a scratch script using the test's formula) [b2] [inv].
+  from A's README (93 pairs, the test's formula, 0 failures) [a]; B2's card pairs [b2] no longer
+  apply. The collisions listed under 2.1 are read from the values and were not seen in a browser.
 - **Speed per component.** No render time or input delay was measured for any component; the app
   budgets in the earlier research are app-wide [syn].
 - **Forms at scale:** validation, multi-step forms, `react-hook-form` with `Field`.
@@ -910,15 +1050,17 @@ per quadrant [wb]. Its states cannot be judged side by side otherwise.
 5. **The week's first day:** Sunday for fr-CA [trk], against Monday by the owner's GlobalVision
    decision Q3-12 [gv]. This roadmap follows the owner.
 6. **How long undo lasts:** 3 seconds held before sending (D-65, Shop Floor), 5 seconds (Base UI's
-   default), 5 to 10 (Geist), 8 proposed [trk]. Owner question Q3.
-7. **Chip shape:** [b2] keeps pills and drops A's chip radius; [trk] wants 6px filter chips. This
-   roadmap keeps labels (Badge, Counter) as pills and gives interactive filter chips the 6px of a
-   control.
+   default), 5 to 10 (Geist), 8 proposed [trk]. Q3 answered (b): 8 seconds, ticks in task lists
+   keep the 3 second hold.
+7. **Chip shape:** A's brief puts chips at 6px [syn], but its overlay cannot reach them, so they
+   stay pills as built ([a] issue 5); [trk] wants 6px filter chips; [b2] kept pills. This roadmap
+   keeps labels (Badge, Counter) as pills and gives interactive filter chips the 6px of a control.
 8. **React Aria "the heaviest"** ([fnd] sections 2.5 and 6) against [fnd]'s own measurements, where
    Base UI's six-widget total (85.0 KB) is above React Aria's (66.7 KB). React Aria is heavier only
    for Dialog, Select and Combobox. The measurement wins.
-9. **Peek width:** `--peek-width` is 20rem and read by nothing [inv]; [b2] dropped A's peek width;
-   [trk] calls 20rem too narrow. Spec 9 replaces it.
+9. **Peek width:** `--peek-width` is 20rem and read by nothing [inv]; A sets
+   `min(50%, max(22rem, 100% - 44rem))` [a]; [trk] calls 20rem too narrow; [b2] had dropped A's
+   width. Spec 9 takes A's formula.
 10. **Selects in dense grids:** DESIGN.md "Choosing a select" (D-43) sends them to `NativeSelect`;
     Boutique keeps the Radix `Select` there on purpose (its ruling R69) [oth]. Measure again under
     the new base in wave 5, and name the case in the rule.
@@ -929,11 +1071,71 @@ per quadrant [wb]. Its states cannot be judged side by side otherwise.
     are token-based and can stay.
 13. **Toasts:** Primer advises against toasts for accessibility [S32]; every tracker and GlobalVision
     use them. This roadmap uses toasts to acknowledge only, and keeps failures on the page too.
-14. **Group header height:** 36 (Linear [trk]) or 44 and sticky (GitHub [pri]). A workbench call.
+14. **Group header height:** 36 (Linear [trk], and A's brief in [syn] 3.1) or 44 and sticky
+    (GitHub [pri]). A's overlay builds a group heading in the body as a 44 row and only the column
+    header at 36 [a]. A workbench call.
 15. **`data-slot` coverage:** 16 of 36 components [inv], 12 of 37 files [fnd], 29 distinct slot names
     [wb]. Three measures, one conclusion: most parts cannot be reached.
-16. **A 13px text size:** [gv] asks for one (ECHELON wrote 13px 39 times); [b2] keeps B's 12/18 and
-    dropped A's 13px. The pick stands; those call sites move to 12 or 14 when GlobalVision migrates.
+16. **A 13px text size:** [gv] asks for one (ECHELON wrote 13px 39 times); [b2] kept B's 12/18 and
+    dropped A's 13px. Resolved by the move to A: its secondary text is 13/18 [a], so those call
+    sites map to `--text-sm` when GlobalVision migrates.
+17. **Control corners, inside A:** A's README gives 4 / 6 / 10 for `--radius-sm`, `--radius` and
+    `--radius-lg`, lists "controls are 6px, not 4" as a departure from its brief, and then asks for a
+    `--control-radius` of 4px for Button, Input, Textarea and the selects ([a] issue 2). Its
+    `tokens.css` comment says "6 controls and nav items". [syn] 3.1 puts controls at 4. This
+    roadmap writes 6, as built, and leaves 4 to the workbench: it needs the `--control-radius`
+    split before it can be shown.
+18. **[trk] section 2 and its "B2 mapping" paragraphs** map every spec onto B2: a white page, a
+    line under every row, a muted table header, 12px overlays, 28px chips, the in-card ladder.
+    Where they differ from A, this roadmap follows A.
+
+**Re-derived from A, 2026-12-11.** What changed, B2 value first, then A's:
+
+- Page: white #ffffff / #191714 → stone canvas #f4f1ea / #11100e, with one white work panel
+  (#ffffff / #191714) inset 8px, 10px corners, a 1px rim #e4ded0 / #2b2722.
+- Sidebar: white with a divider, 256 wide → on the canvas, no edge, 240 wide.
+- Current nav item: selected fill plus a 2px bar → a white tab cut from the panel, plus a semibold
+  label, no bar.
+- Hover and pressed on the page: #f8f6f1 / #221f1b and #f0ebe1 / #302b25 → in the panel #f4f1ea /
+  #211e1a and #e4ded0 / #25211c; on the canvas, sidebar and overlays #efe9dd / #211e1a and
+  #e4ded0 / #25211c.
+- Card: #f4f1ea / #211e1a everywhere with seven `--card-*` tokens → white on the canvas, #f4f1ea /
+  #11100e in the panel with the canvas ladder; `--card-border` plus a card-on-panel role.
+- Fields in a card: page colour → white, #ffffff / #191714.
+- Selected inside a card: #ecdfc8 → #f3ead9 (1.06:1 on a light card in the panel; the bar carries
+  it).
+- Secondary fill: #e9e3d6 / #302b25 in a card, #f4f1ea / #2b2722 on the page → #e9e3d6 / #2b2722
+  everywhere.
+- Row lines: 1px under every row → open, Q6.
+- Table header: 36 on fine and 44 on touch, on the muted fill → 36 on every pointer, no fill, one
+  line under it.
+- Table cell padding: 12 inner, 16 first and last → 12 inline everywhere, 8 block.
+- Density: per view, 36 / 44 / 48 / 56 → open, Q7; 44 and floor 56 fixed.
+- Group heading: `--row-height-head` → a 44 row as A builds it (36 still a workbench call).
+- Corners: 3 / 6 / 12 → 4 / 6 / 10.
+- Card corners: 6 → 10 (`--radius-lg`); `--radius-overlay` dropped.
+- Overlay corners (menus, dialogs, toasts, bulk bar): 12 → 10.
+- Alert corners: 6 → 10.
+- Checkbox and Kbd corners: 3 → 4.
+- Board columns and cards: 6 → 10; white cards in a stone column: an exception → A's own rule.
+- Controls: small 28, medium 32, large 40 on fine → one height, 32 on fine (toolbars and compact
+  included), 40 only in the floor density.
+- Row picker chips, filter chips, toast action: 28 → 32 on fine.
+- Toolbar: 48 → 44 (56 floor); peek header, underline tab bar and page header row: 48 → 44.
+- `--toolbar-control-height`: needed → not needed (compact is 32 on a mouse).
+- Body: 14/21 → 14/20.
+- Secondary text: 12/18 → 13/18; IDs in mono 12 → 13.
+- Labels and small headings (menu sections, nav groups, property labels): 12/18 → 12/16.
+- Headings: h3 16, h2 20, h1 24 → h3 14, h2 16, h1 20, display 24; record and page titles 24 → 20;
+  peek title 20 → 16.
+- Focus: 2px drawn inside with a page-colour band → 2px at a 1px offset.
+- Peek width: unset → A's formula.
+- Surface axis: page, card, muted, sunken → canvas, panel, card in the panel, overlay, muted,
+  sunken.
+- Wave 1 decisions: D-20 kept → amended; the D-27 display ratio broken (2.29x) → kept (1.71x);
+  Δ-22 checked again → kept; D-68 density per view → row lines and density from Q6 and Q7; D-65
+  departures 1, 5 and 11 move into D-67.
+- 7.3 item 16 (13px text): open → resolved.
 
 ---
 

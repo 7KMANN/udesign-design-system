@@ -196,13 +196,34 @@ function MatrixTable({ spec, block, captionId }: { spec: ComponentSpec; block: s
   );
 }
 
-/** The surface the matrix sits on. Card is the registry Card, so an overlay's card rules reach it. */
+/**
+ * The surface the matrix sits on. Card is the registry Card, so an overlay's card rules reach it.
+ * Work panel is a stand-in for AppShell, its toolbar and its panes (registry/new-york/ui/app-shell.tsx):
+ * the same data-slot values and the same backgrounds, so a proposal's rules on
+ * [data-slot="app-shell-panes"] (A's panel ladder, its card in the panel, its rim) apply here
+ * exactly as on a screen. Divs, not the registry parts: AppShellPanes is a <main>, and a page
+ * holds one. The toolbar strip closes the panel's top edge, as the toolbar does on a screen.
+ */
 function SurfaceFrame({ surface, children }: { surface: Surface; children: ReactNode }) {
   if (surface === 'card') {
     return (
       <Card className="wb-surface" data-surface="card">
         {children}
       </Card>
+    );
+  }
+  if (surface === 'panel') {
+    return (
+      <div className="wb-panel" data-slot="app-shell">
+        <div className="wb-panel-toolbar" data-slot="app-shell-toolbar">
+          Work panel
+        </div>
+        <div className="wb-surface wb-panel-panes" data-surface="panel" data-slot="app-shell-panes">
+          <div className="wb-panel-pane" data-slot="app-shell-pane">
+            {children}
+          </div>
+        </div>
+      </div>
     );
   }
   return (

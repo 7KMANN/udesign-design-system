@@ -238,6 +238,140 @@ test("density, measure and the card surface reach the matrix", async ({ page }) 
   await expect(page.getByTestId("density-inert")).toBeVisible()
 })
 
+// The work panel surface and the matrix's own cells ------------------------------------------------
+
+test("the Surface control offers the work panel, and the address holds it", async ({ page, context }) => {
+  const bench = await openWorkbench(page, `component=button&design=operations&proposal=${PICK}`)
+  const option = page.getByTestId("wb-surface-panel")
+  await expect(option).toHaveText("Work panel")
+  await expect(option).toHaveAttribute("aria-pressed", "false")
+  await option.click()
+  await expect(option).toHaveAttribute("aria-pressed", "true")
+  await expect.poll(() => page.evaluate(() => location.search)).toMatch(/&surface=panel$/)
+  await expect(bench.locator('[data-slot="app-shell-panes"][data-surface="panel"] td[data-wb-cell]').first()).toBeAttached()
+  // A's panel ladder reaches the matrix: a ghost button's hover on the white panel is #f4f1ea.
+  const ghostHover = (scope: Locator) => cell(scope, "react", "ghost", "default", "hover").locator("button").evaluate((el) => getComputedStyle(el).backgroundColor)
+  await expect.poll(() => ghostHover(bench)).toBe("rgb(244, 241, 234)")
+
+  const again = await context.newPage()
+  const reopened = await openWorkbench(again, (await page.evaluate(() => location.search)).slice(1))
+  await expect(again.getByTestId("wb-surface-panel")).toHaveAttribute("aria-pressed", "true")
+  expect(await ghostHover(reopened)).toBe("rgb(244, 241, 234)")
+})
+
+// Every component page on the work panel, in the four quadrants at 1280 and alone at 375: the panel
+// holds the page's matrix, nothing logs an error, and at 375 the page never scrolls sideways.
+for (const width of [1280, 375]) {
+  test(`every component page draws on the work panel at ${width}px`, async ({ page }) => {
+    test.setTimeout(300_000)
+    const errors: string[] = []
+    page.on("console", (message) => {
+      if (message.type() === "error") errors.push(message.text())
+    })
+    page.on("pageerror", (error) => errors.push(error.message))
+    await page.setViewportSize({ width, height: 900 })
+    const quadrants = width === 1280
+    const bench = await openWorkbench(page, `component=button&surface=panel&proposal=${PICK}${quadrants ? "&quadrants=1&viewport=desktop" : "&design=operations&viewport=mobile"}`)
+    const names = await page.locator('[data-testid^="rail-"]').evaluateAll((items) => items.map((item) => item.getAttribute("data-testid")!.slice("rail-".length)))
+    // The rail lists every page the Page menu offers.
+    const offered = await page.getByLabel("Page").locator('option[value^="component:"]').count()
+    expect(names.length).toBe(offered)
+    expect(names.length).toBeGreaterThan(30)
+    for (const name of names) {
+      await page.getByTestId(`rail-${name}`).click()
+      await expect(bench).toHaveAttribute("data-component", name)
+      await expect(page.getByTestId("wb-surface-panel"), name).toHaveAttribute("aria-pressed", "true")
+      const panels = bench.locator('[data-slot="app-shell"] > [data-slot="app-shell-panes"][data-surface="panel"]')
+      await expect(panels, name).toHaveCount(quadrants ? 4 : 1)
+      expect(await panels.first().locator('td[data-wb-cell], td[data-wb-na]').count(), `${name} draws its matrix on the panel`).toBeGreaterThan(0)
+      if (quadrants) {
+        // The pick's work panel is white in operations light, #191714 in operations dark.
+        const fills = await Promise.all(
+          ["operations-light", "operations-dark"].map((quadrant) =>
+            bench.locator(`[data-quadrant="${quadrant}"] [data-slot="app-shell-panes"]`).evaluate((el) => getComputedStyle(el).backgroundColor),
+          ),
+        )
+        expect(fills, name).toEqual(["rgb(255, 255, 255)", "rgb(25, 23, 20)"])
+      } else {
+        const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
+        expect(overflow, `${name} at 375 scrolls sideways`).toBeLessThanOrEqual(0)
+      }
+    }
+    expect(errors).toEqual([])
+  })
+}
+
+// The matrix styles its own caption, rows and cells only (workbench.css, child combinators). A
+// registry Table drawn inside a cell keeps the component's own padding, lines and type: its cells
+// compute exactly as a copy of the same table placed outside the matrix, in the same quadrant.
+for (const query of [
+  "component=table&design=operations",
+  `component=table&design=operations&proposal=${PICK}`,
+  "component=card&holds=tone&design=operations",
+  `component=card&holds=tone&design=operations&proposal=${PICK}&surface=panel`,
+  "component=table&design=presentation&surface=card",
+]) {
+  test(`a Table inside a matrix cell keeps the component's own cells: ${query}`, async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 })
+    const bench = await openWorkbench(page, query)
+    const table = bench.locator('td[data-wb-cell][data-state="rest"] table[data-slot="table"]').first()
+    await expect(table).toBeAttached()
+    const { inside, outside } = await table.evaluate((node) => {
+      const props = [
+        "padding-top",
+        "padding-right",
+        "padding-bottom",
+        "padding-left",
+        "min-width",
+        "border-bottom-width",
+        "border-bottom-style",
+        "font-size",
+        "line-height",
+        "font-weight",
+        "white-space",
+        "text-align",
+        "vertical-align",
+      ]
+      const read = (root: Element) =>
+        [...root.querySelectorAll('[data-slot="table-head"], [data-slot="table-cell"]')].map((cellNode) => {
+          const style = getComputedStyle(cellNode)
+          return `${cellNode.textContent?.trim()}: ${props.map((prop) => `${prop} ${style.getPropertyValue(prop)}`).join(", ")}`
+        })
+      // The copy keeps what the table sits in (its card, or the Table's scroll region) and lands
+      // in the quadrant beside the matrix, under the same tokens.
+      const host = node.closest('td[data-wb-cell] [data-slot="card"]') ?? node.parentElement!
+      const copy = host.cloneNode(true) as Element
+      node.closest("[data-quadrant]")!.append(copy)
+      const result = { inside: read(node), outside: read(copy) }
+      copy.remove()
+      return result
+    })
+    expect(inside.length).toBeGreaterThan(0)
+    expect(inside).toEqual(outside)
+    // And it is the component's padding, not the matrix's 8px (--space-2).
+    const padding = await table.locator('[data-slot="table-cell"]').first().evaluate((el) => getComputedStyle(el).paddingLeft)
+    expect(padding).not.toBe("8px")
+  })
+}
+
+test("the matrix's own cells keep their look after the scoping", async ({ page }) => {
+  const bench = await openWorkbench(page, "component=button&size=default")
+  const own = await bench.locator(".wb-matrix").first().evaluate((table) => {
+    const t = table as HTMLTableElement
+    const head = t.tHead!.rows[0].cells[0]
+    const body = t.tBodies[0].rows[0]
+    const read = (el: Element) => {
+      const style = getComputedStyle(el)
+      return [style.paddingTop, style.minWidth, style.borderBottomWidth, style.fontSize, style.whiteSpace, style.textAlign].join(" ")
+    }
+    return { caption: getComputedStyle(t.caption!).fontWeight, head: read(head), rowHeader: read(body.cells[0]), cell: read(body.cells[1]) }
+  })
+  expect(own.caption).toBe("600")
+  expect(own.head).toBe("8px 88px 1px 12px nowrap start")
+  expect(own.rowHeader).toBe("8px 88px 1px 12px nowrap start")
+  expect(own.cell).toMatch(/^8px 88px 1px /)
+})
+
 // Step 2: truth, quadrants, accessibility, targets, screenshots ------------------------------------
 
 /** Forces the real pseudo-classes on a node through the DevTools protocol (Chromium only). */
@@ -375,7 +509,12 @@ test("every cell is named, and a pending cell keeps its name", async ({ page }) 
   await expect(cell(bench, "react", "default", "icon", "pending").locator("button")).toHaveAttribute("aria-busy", "true")
 })
 
-for (const query of ["component=button", `component=button&design=operations&proposal=${PICK}`, `component=button&design=operations&proposal=${PICK}&surface=card&density=compact`]) {
+for (const query of [
+  "component=button",
+  `component=button&design=operations&proposal=${PICK}`,
+  `component=button&design=operations&proposal=${PICK}&surface=card&density=compact`,
+  `component=button&design=operations&proposal=${PICK}&surface=panel`,
+]) {
   test(`at 375px every control is at least 44px both ways: ${query}`, async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 812 })
     const bench = await openWorkbench(page, `${query}&viewport=mobile`)

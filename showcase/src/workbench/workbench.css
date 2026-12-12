@@ -389,6 +389,59 @@
   border-radius: var(--radius-lg);
 }
 
+/* The work panel: stand-ins for AppShellToolbar and AppShellPanes (registry/new-york/ui/app-shell.tsx),
+   drawn with the registry's own declarations and data-slot values. Each declaration an overlay may
+   also set (the panes' background, the rim) sits on one class, (0,1,0): the overlay's rule on the
+   data-slot, (0,2,0), wins whichever stylesheet loads last. The --shell-inset margins are left out:
+   they place the panel in the viewport, and here the specimen places it. .wb-panel is the shell's
+   root: AppShell paints --background, which a proposal may rescope under it. */
+.wb-panel {
+  display: grid;
+  min-inline-size: 0;
+  background: var(--background);
+}
+
+.wb-panel-toolbar {
+  display: flex;
+  align-items: center;
+  min-block-size: var(--toolbar-height, var(--control-height));
+  padding-inline: var(--toolbar-padding-x, 1rem);
+  border-block-end: 1px solid var(--border);
+  background: var(--card);
+  font-size: var(--text-sm);
+  line-height: var(--text-sm-leading);
+  font-weight: var(--fw-semibold);
+}
+
+.wb-panel-panes {
+  background: var(--shell-panel, transparent);
+}
+
+.wb-surface[data-surface="panel"] {
+  padding: 0;
+  border-radius: 0;
+}
+
+@media (min-width: 768px) {
+  .wb-panel-toolbar {
+    border-start-start-radius: var(--shell-radius, 0px);
+    border-start-end-radius: var(--shell-radius, 0px);
+  }
+
+  .wb-surface[data-surface="panel"] {
+    border-end-start-radius: var(--shell-radius, 0px);
+    border-end-end-radius: var(--shell-radius, 0px);
+  }
+}
+
+/* A pane's content gets its inset from the page that fills it: here, the card's padding role. */
+.wb-panel-pane {
+  display: grid;
+  gap: var(--space-4);
+  min-inline-size: 0;
+  padding: var(--surface-padding, var(--space-4));
+}
+
 .wb-matrix-scroll {
   min-inline-size: 0;
   overflow-x: auto;
@@ -396,13 +449,18 @@
 }
 
 /* The table's own text is set on its headers and notes only: a cell inherits the page's size, as a
-   control on a product's screen does, so a component that sets no size of its own shows it. */
+   control on a product's screen does, so a component that sets no size of its own shows it.
+
+   Every rule below reaches the matrix's own caption, rows and cells through child combinators, never
+   a table a specimen draws inside a cell (a registry Table, a Card holding one): that table keeps the
+   component's own padding, lines and type. :where() keeps each selector at the specificity the
+   descendant form had, so the example pages' narrow layout (example-kit.css) still wins where it did. */
 .wb-matrix {
   inline-size: max-content;
   border-collapse: collapse;
 }
 
-.wb-matrix caption {
+.wb-matrix > caption {
   padding-block-end: var(--space-2);
   font-size: var(--text-sm);
   line-height: var(--text-sm-leading);
@@ -410,8 +468,7 @@
   text-align: start;
 }
 
-.wb-matrix th,
-.wb-matrix td {
+.wb-matrix > :where(thead, tbody) > :where(tr) > :is(th, td) {
   min-inline-size: 5.5rem;
   padding: var(--space-2);
   border-block-end: 1px solid var(--border-color);
@@ -419,23 +476,23 @@
   vertical-align: middle;
 }
 
-.wb-matrix th,
+.wb-matrix > :where(thead, tbody) > :where(tr) > th,
 .wb-na,
 .wb-measure {
   font-size: var(--text-xs);
   line-height: var(--text-xs-leading);
 }
 
-.wb-matrix th:first-child {
+.wb-matrix > :where(thead, tbody) > :where(tr) > th:first-child {
   inline-size: 11rem;
 }
 
-.wb-matrix thead th {
+.wb-matrix > thead > :where(tr) > th {
   font-weight: var(--fw-semibold);
   white-space: nowrap;
 }
 
-.wb-matrix tbody th {
+.wb-matrix > tbody > :where(tr) > th {
   font-weight: var(--fw-regular);
   white-space: nowrap;
 }
@@ -451,7 +508,7 @@
 }
 
 /* The static twin's row reads as the second line of its variant: no rule between them. */
-.wb-matrix tr[data-wb-kind="react"]:has(+ tr[data-wb-kind="static"]) > * {
+.wb-matrix > :where(tbody) > tr[data-wb-kind="react"]:has(+ tr[data-wb-kind="static"]) > * {
   border-block-end-style: dashed;
 }
 

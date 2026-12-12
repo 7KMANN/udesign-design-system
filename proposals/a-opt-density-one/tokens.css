@@ -1,0 +1,6 @@
+/*
+ * Option on proposal A (ECH-527). Open question "Density", option "One height, 44".
+ * This is A as built, unchanged: the file only loads A's own stylesheet, so the compare view
+ * can name the frame by its option. Shown for Kaleb to choose; not a decision.
+ */
+@import url("../a-quiet-canvas/tokens.css");

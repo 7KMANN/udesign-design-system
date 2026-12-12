@@ -1,8 +1,22 @@
 import { findComponent } from './index';
 
-/** Where the matrix sits (roadmap 4.1, the Surface axis). Under B2 a card brings its own ladder; under A, the pick, the second ladder is the work panel's (AppShell), which no surface here draws. */
-export type Surface = 'page' | 'card' | 'muted' | 'sunken';
-export const SURFACES: readonly Surface[] = ['page', 'card', 'muted', 'sunken'];
+/**
+ * Where the matrix sits (roadmap 4.1, the Surface axis). Under B2 a card brings its own ladder;
+ * under A, the pick, the second ladder is the work panel's: `panel` draws the matrix inside
+ * stand-ins for AppShell's toolbar and panes, with their data-slot and background, so a
+ * proposal's panel rules apply as they do on a screen.
+ */
+export type Surface = 'page' | 'card' | 'muted' | 'sunken' | 'panel';
+export const SURFACES: readonly Surface[] = ['page', 'card', 'muted', 'sunken', 'panel'];
+
+/** The Surface control's words for each surface. */
+export const SURFACE_LABEL: Record<Surface, string> = {
+  page: 'Page',
+  card: 'Card',
+  muted: 'Muted',
+  sunken: 'Sunken',
+  panel: 'Work panel',
+};
 
 /** data-density on the specimen region. "none" leaves the attribute off. */
 export type Density = 'none' | 'compact' | 'default' | 'comfortable' | 'floor';
@@ -14,7 +28,7 @@ export interface WorkbenchView {
   component: string;
   /** quadrants=1: the four profile and theme pairs side by side. */
   quadrants: boolean;
-  /** surface=card|muted|sunken (page is the default). */
+  /** surface=card|muted|sunken|panel (page is the default). */
   surface: Surface;
   /** density=compact|default|comfortable|floor (none is the default). */
   density: Density;

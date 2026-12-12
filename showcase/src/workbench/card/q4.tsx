@@ -195,7 +195,7 @@ export function Q4({ nested }: { nested: boolean }) {
         <p className="wbc-q4-note">
           {nested
             ? 'Under the A and B2 overlays a card inside a card gets the same tone (the B2 README, issue 3).'
-            : 'Page styles on this specimen only. Read them under operations with proposal A, the pick: its quiet card, borderless as in B2, is the one they are written against. roadmap.md records Kaleb’s answer (a) on 2026-12-11; it becomes a decision only once he approves it here.'}
+            : 'Page styles on this specimen only. Read them under operations with proposal A, the pick: its quiet card, borderless as in B2, is the one they are written against. On the Work panel surface A gives every card the canvas tone inside the white panel, and option a’s quiet cards take it too. roadmap.md records Kaleb’s answer (a) on 2026-12-11; it becomes a decision only once he approves it here.'}
         </p>
       </div>
       <div className="wbc-q4-options">

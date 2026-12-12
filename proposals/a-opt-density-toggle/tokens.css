@@ -1,0 +1,32 @@
+/*
+ * Option on proposal A (ECH-527). Open question "Density", option "44 default, 36 toggle on
+ * big tables". Every screen opens at A's 44px rows. A big table, one with many columns such as
+ * the production table, offers each person one switch, "Compact rows", for that table alone:
+ * on, its rows are 36px. The header row stays 36 in both: it holds the 32px sort buttons with
+ * room for their focus ring. The floor stays 56. Shown for Kaleb to choose; not a decision.
+ *
+ * A stays the single source: this file loads A's own stylesheet, then adds only the rules
+ * below. Showcase hooks it reads (showcase/src/pages/ops/OpsTable.tsx and OpsQueue.tsx):
+ * data-big-table on the table's region, data-density-switch on the switch, and
+ * data-density-control on every other density control. Spec: README.md beside this file.
+ */
+@import url("../a-quiet-canvas/tokens.css");
+
+/* A mouse from md only: touch and phones keep 44 (ban 20), and a phone shows cards. */
+@media (min-width: 768px) and (pointer: fine) {
+  :root[data-design="operations"] [data-big-table][data-density="compact"],
+  .design-operations [data-big-table][data-density="compact"] {
+    --row-height: 36px;
+  }
+  :root[data-design="operations"] [data-density-switch],
+  .design-operations [data-density-switch] {
+    display: flex;
+  }
+}
+
+/* The switch is the only density control: the list's select and the table's three-way choice
+   give way to it. */
+:root[data-design="operations"] [data-density-control],
+.design-operations [data-density-control] {
+  display: none;
+}

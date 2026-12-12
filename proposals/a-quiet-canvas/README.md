@@ -6,6 +6,13 @@ ECH-527, operations profile reskin. Direction A of `docs/research/2026-12-ops-re
 
 **See it:** run the showcase and open `?page=ops-queue&proposal=a-quiet-canvas` (or pick "A. Quiet Canvas" in the Proposal control). The overlay is `tokens.css`, loaded after `dist/tokens.css`. It changes the operations profile only; presentation and the `--motion-*` roles are untouched.
 
+## Open questions, shown as options
+
+Kaleb asked to see these before choosing. Each option layers on this file through `@import`, so A stays the single source. None is a decision.
+
+- **Row lines:** "Lists none, tables light" (`a-opt-lines-tables`), "No lines anywhere" (`a-opt-lines-none`, A as built), "Light lines everywhere" (`a-opt-lines-all`). Side by side: `?page=ops-table&design=operations&theme=light&viewport=desktop&tokens=current&compare=1&frames=current:a-opt-lines-tables,current:a-opt-lines-none,current:a-opt-lines-all`, and the same with `page=ops-queue`.
+- **Density:** "44 default, 36 toggle on big tables" (`a-opt-density-toggle`), "One height, 44" (`a-opt-density-one`, A as built), "Set per screen by us" (`a-opt-density-per-screen`). Side by side: `?page=ops-table&design=operations&theme=light&viewport=desktop&tokens=current&compare=1&frames=current:a-opt-density-toggle,current:a-opt-density-one,current:a-opt-density-per-screen`.
+
 ## Who it is for
 
 The owners and office staff at a desk with a mouse and keyboard, living in lists all day: the job queue, quotes, invoices, the production table. It trades box structure for calm, so it suits people who already know the screens. The press and other touch stations keep 44px and up, and the floor density (56px rows, 40px controls on a mouse, 52px on touch, 16px text) carries the shop floor.
@@ -16,7 +23,7 @@ The owners and office staff at a desk with a mouse and keyboard, living in lists
 2. The current page in the sidebar is a small white tab cut from the same material as the panel: the one memorable thing, and no accent in the chrome.
 3. No row lines, no card borders: rows separate by whitespace and a calm hover (#f4f1ea), cards are one tone step from what they sit on.
 4. Geist everywhere: 14/20 body, 13/18 secondary, 12/16 labels, headings at 600 only, figures tabular in Geist, mono only for codes like J-2418.
-5. Controls 32px (28 compact) on a mouse, 44 on touch, 44px rows, 36px header rows, 6/10 corners, 16px padding.
+5. One control height on a mouse from md, 32px, toolbars and the compact size included; 44 on touch and below md, 40 on the floor. 44px rows, 36px header rows, 6/10 corners, 16px padding.
 
 ## Spec: today -> proposal
 
@@ -48,9 +55,9 @@ Light and dark values are the operations profile's. "Same" means the proposal ke
 | `--sidebar-width` | 14rem | 15rem (240px) | | |
 | `--shell-inset` / `--shell-radius` | 0 / 0 | 8px / 10px | | |
 | `--toolbar-height`, `--toolbar-padding-x` | 44, 16 | 44 (hairline included), 16 | | |
-| `--control-height` / compact, mouse from md | 44 / 36 (36 in the toolbar) | 32 / 28 (28 in the toolbar) | | |
-| `--control-height`, touch or below md | 44 | 44 | | |
-| `--touch-target-min` | 44 | 32 on a mouse from md, 44 on touch | | |
+| `--control-height` / compact, mouse from md | 44 / 36 (36 in the toolbar) | 32 / 32 (32 in the toolbar): one height, Kaleb 2026-12-11 | | |
+| `--control-height` / compact, touch or below md | 44 / 36, drawn at the 44 floor | 44 / 36, drawn at the 44 floor (same) | | |
+| `--touch-target-min` | 44 | 32 on a mouse from md, 44 on touch and below md, 40 on the floor | | |
 | `--control-padding-x` / compact | 16 / 12 | 12 / 10 | | |
 | `--row-height` | 44 (plus padding) | 44, one density; floor 56 (60 on touch) | | |
 | Header row | 44 | 36 | | |
@@ -62,7 +69,7 @@ Light and dark values are the operations profile's. "Same" means the proposal ke
 | `--border-width` | 1px | 1px; 0 inside panes (no row lines) | | |
 | `--task-radius`, `--task-row-height` (task scenario) | 6px, 48px | `var(--radius)` (6px), 44px | | |
 | `data-density` compact / comfortable | nothing defined | pinned to the same 44px row on purpose | | |
-| `data-density="floor"` | nothing defined | rows 56, controls 40, nav 40, toolbar 56, text 16, padding 20; on touch rows 60, controls 52 | | |
+| `data-density="floor"` | nothing defined | rows 56, controls 40 (compact and toolbar too), nav 40, toolbar 56, text 16, padding 20; on touch rows 60, controls 52 (compact 48) | | |
 
 ### Where this departs from the brief, and why
 
@@ -75,7 +82,7 @@ Light and dark values are the operations profile's. "Same" means the proposal ke
 ## What it supersedes (synthesis 3.2 and 3.5)
 
 - **Supersedes:** D-11 (needs Kaleb's own words: it is his dictated conviction), D-19 items 2 (0px) and 4 (mono figures), D-27 items 1-2 including "Rejected: 16px", D-28 (rows move from padding to `--row-height`).
-- **Amends:** D-20 (inset work panel, sidebar without an edge, panes no longer butting on the viewport), D-33 and ban 20 (32 default and 28 compact on a fine pointer; 44 on touch stays), D-41 / Δ-25 (close-button room recomputed for 32px controls), D-65 departures 1, 5 and 11 into the base (6px on what you touch, Geist counts, 44px rows). A retires the task scenario as a separate look; this overlay only folds its radius and row height in.
+- **Amends:** D-20 (inset work panel, sidebar without an edge, panes no longer butting on the viewport), D-33 and ban 20 (one control height of 32 on a fine pointer from md, toolbars and the compact size included, Kaleb's answer of 2026-12-11, "32 everywhere on a mouse"; 44 on touch and below md stays; 40 on the floor), D-41 / Δ-25 (close-button room recomputed for 32px controls), D-65 departures 1, 5 and 11 into the base (6px on what you touch, Geist counts, 44px rows). A retires the task scenario as a separate look; this overlay only folds its radius and row height in.
 - **Keeps:** D-02, D-07/D-08, D-09 (the accent never in chrome), D-21, D-23 and bans 7 and 10 (warm stone only, Linear's cool base is not copied), D-35/36/42, D-50, ban 12, ban 24, Δ-22/Δ-23, and every `--motion-*` role.
 
 ## Contrast
@@ -184,7 +191,7 @@ Tokens cannot reach these; the overlay does not work around them.
 
 1. **Row dividers have no token of their own.** The queue's rows draw `--border-width`, so the overlay sets `--border-width: 0` inside panes. That also removes the keycap borders in the shortcut hint and the line OpsTable draws at the edge of its sticky columns when the table scrolls sideways. Wanted: `--row-divider` and `--row-divider-width`, read by rows only.
 2. **Controls and nav items share `--radius`.** Button, Input, Textarea, SelectTrigger and NativeSelect should read a `--control-radius` (4px here), leaving `--radius` (6px) to nav items and chips.
-3. **Field block padding is a literal `py-2`.** NativeSelect clipped its text at 28px until the overlay zeroed it; Input and Textarea keep `py-2`. Wanted: `--field-padding-y`.
+3. **Field block padding is a literal `py-2`.** NativeSelect clipped its text at A's small heights until the overlay zeroed it; Input and Textarea keep `py-2`. Wanted: `--field-padding-y`.
 4. **Focus offset is a literal in Pressable, Tabs and others.** Only Button reads `--focus-ring-offset` through the overlay; rows and tabs keep a 2px offset.
 5. **Badges and chips are `rounded-full` literals.** Direction A puts chips at 6px; they stay pills.
 6. **Rows have no radius and run edge to edge.** Linear's inset hover pill (6px, inset from the panel edge) needs a row inset and a `--row-radius`.
@@ -220,4 +227,4 @@ Each rule below targets a `data-slot` or a `ud-*` class because no token exists 
 - **Works:** the panel and the white "you are here" tab in the sidebar give the screen a clear shape in both themes. Dark mode holds up because the panel's #2b2722 rim carries what a 1.06:1 tone step cannot.
 - **Does not:** it is the most generic of the directions, as the synthesis warned. Squint and it is Linear or Plane in warm stone. The identity rests on the stone tone and brass alone; nothing in it says "workshop".
 - **Does not:** the direction's own numbers fight each other. The 50% peek truncates every queue title at 1280, so it ships at 22rem there. Pressed #efe9dd collides with the canvas hover, so it is #e4ded0. A dedicated secondary step (#e9e3d6) had to be invented. And the density switch does nothing by design: the owner will press Compact and see no change.
-- **Does not:** stone cards inside the white panel bring soft boxes back on the record and floor pages (better than lines, still blocks). 28px toolbar controls are small targets for a mouse at the end of a long day. And queue titles at the browser's 16px (component gap 7) blunt the 14/13 hierarchy the type scale was meant to create.
+- **Does not:** stone cards inside the white panel bring soft boxes back on the record and floor pages (better than lines, still blocks). A as first built dropped toolbar and compact controls to 28px, small targets for a mouse at the end of a long day; Kaleb's answer of 2026-12-11 ("32 everywhere on a mouse") removed them, and every control on a desk is now 32. The cost: a toolbar holds a little less before it has to move a control into a menu. And queue titles at the browser's 16px (component gap 7) blunt the 14/13 hierarchy the type scale was meant to create.
