@@ -28,7 +28,6 @@ const EXEMPT = {
   "--motion-duration-standard": "the disclosure transition (dialog, sheet, panel) is the intent this belongs to, and it is not wired in the registry yet - see --motion-easing-enter",
   "--motion-easing-enter": "used by application-level enter transitions; the Radix-presence components here need keyframes, not a transition, to hold an exit - that is a separate change",
   "--motion-easing-exit": "same as --motion-easing-enter",
-  "--motion-delay-indicator": "application code owns when its own pending indicator appears; the registry primitives render theirs immediately under a caller-controlled flag",
 }
 
 test("every published motion token has a registry consumer or a recorded reason", () => {
@@ -98,6 +97,7 @@ const components = Object.entries(sources).flatMap(([file, source]) =>
 // needs a reason a reviewer can read, keyed file#n.
 const PRESS_EXEMPT = {
   "gallery.tsx#2": "its thumbnails and arrows wear the static skin, whose press is .ud-gallery-thumbs > .ud-gallery-thumb:active and .ud-gallery .swiper-button-*:active in css/components.css, held by tests/component-css.test.mjs: one press for the React and the plain-JS gallery",
+  "table.tsx#6": "TableHead's sort control is the registry Button (variant ghost), which carries its own press; type=\"button\" only keeps it from submitting a form (W1-18)",
 }
 
 test("every interactive primitive acknowledges a press", () => {

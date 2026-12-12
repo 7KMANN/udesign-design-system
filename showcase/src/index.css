@@ -1,6 +1,47 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+/* Tailwind 4, as the products compile the registry (W0-30, Δ-59). Every Tailwind rule sits in a cascade
+   layer, so dist/tokens.css, a proposal overlay and the unlayered rules below win over a utility, as
+   they do in a product that imports the tokens after Tailwind.
+   - source(none) and the @source lines scan what tailwind.config.js scanned, and nothing more.
+   - @theme inline reference: a utility writes the role itself (bg-background is background-color:
+     var(--background)), so it reads the role where the element sits, inside a nested profile or theme,
+     and Tailwind declares none of these names on :root. Spacing is gone: --space-1 to --space-8 equal
+     Tailwind's steps. The radius names stay: bare `rounded` is --radius here and 0.25rem in Tailwind's
+     own theme.
+   - Tailwind's own text-sm and text-xs read --text-sm and --text-xs, which are also token hooks, so
+     they follow the hook (a proposal that sets --text-sm moves every text-sm), as in a product. */
+@import "tailwindcss" source(none);
+@source "../index.html";
+@source "./**/*.{js,ts,jsx,tsx}";
+@source "../../registry/new-york/ui/**/*.{ts,tsx}";
+@source "../../examples/**/*.tsx";
+
+@theme inline reference {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-pressed: var(--primary-pressed);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border-color);
+  --color-ring: var(--ring);
+  --color-destructive: var(--destructive);
+  --color-client: var(--client);
+  --font-display: var(--font-display), sans-serif;
+  --font-data: var(--font-data), monospace;
+  --radius-sm: var(--radius-sm);
+  --radius: var(--radius);
+  --radius-lg: var(--radius-lg);
+  --radius-pill: var(--radius-pill);
+  --shadow-shadow-1: var(--shadow-1);
+  --shadow-shadow-2: var(--shadow-2);
+  --shadow-shadow-3: var(--shadow-3);
+}
 
 @layer base {
   :root {

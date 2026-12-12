@@ -1,26 +1,5 @@
 /*
  * Option on proposal A (ECH-527). Open question "Density", option "Set per screen by us".
- * We fix each screen's row height when we build it, 36, 44 or 48, and nobody switches. Shown
- * here on two screens: the job queue at A's 44 and the production table, a big table, at 36.
- * Shown for Kaleb to choose; not a decision.
- *
- * A stays the single source: this file loads A's own stylesheet, then adds only the rules
- * below. Showcase hooks it reads (showcase/src/pages/ops/OpsTable.tsx and OpsQueue.tsx):
- * data-big-table on the table's region and data-density-control on every density control.
- * Spec: README.md beside this file.
+ * Answered: Kaleb chose "44 default 36 toggle", as an app-wide setting (D-70).
+ * Empty so old links still load. What the option showed is recorded in README.md.
  */
-@import url("../a-quiet-canvas/tokens.css");
-
-/* The production table, set by us at 36. A mouse from md only: touch keeps 44 (ban 20). */
-@media (min-width: 768px) and (pointer: fine) {
-  :root[data-design="operations"] [data-big-table],
-  .design-operations [data-big-table] {
-    --row-height: 36px;
-  }
-}
-
-/* Nobody switches: no density control on any screen. */
-:root[data-design="operations"] [data-density-control],
-.design-operations [data-density-control] {
-  display: none;
-}

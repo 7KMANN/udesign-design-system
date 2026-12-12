@@ -15,6 +15,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Input } from "@/components/ui/input"
 import { Lockup } from "@/components/ui/lockup"
 import { MetricCard } from "@/components/ui/metric-card"
+import { NavItem } from "@/components/ui/nav-item"
 import { Sheet, SheetClose, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet"
 import { StatusBadge } from "@/components/ui/status-badge"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
@@ -64,17 +65,14 @@ const counts = [["En attente", 4], ["En production", 3], ["Prêt", 2], ["En reta
 function Nav({ inSheet = false }: { inSheet?: boolean }) {
   const Item = inSheet ? SheetClose : React.Fragment
   return (
-    <nav aria-label="Principal" className="flex flex-col py-2">
+    <nav aria-label="Principal" className="flex flex-col gap-px p-2">
       {sections.map(([name, count]) => (
         <Item key={name} {...(inSheet ? { asChild: true } : {})}>
-          {/* Navigation is chrome: ghost, never the accent. The current page is marked by weight and surface. */}
-          <Button asChild variant="ghost" className="justify-between px-4 aria-[current=page]:bg-[var(--sidebar-accent)] aria-[current=page]:font-semibold">
-            <Link href={`/${name.toLowerCase()}`} aria-current={name === "Production" ? "page" : undefined}>
-              <span>{name}</span>
-              {/* Nothing empty takes room: a section with no count renders no count. */}
-              {count ? <span className={`text-[var(--muted-foreground)] ${num}`}>{count}</span> : null}
-            </Link>
-          </Button>
+          {/* Navigation is chrome, never the accent: NavItem marks the current page as a tab of the
+              work panel. The count is a Counter, and an empty count renders nothing. */}
+          <NavItem asChild current={name === "Production"} count={Number(count) || null}>
+            <Link href={`/${name.toLowerCase()}`}>{name}</Link>
+          </NavItem>
         </Item>
       ))}
     </nav>

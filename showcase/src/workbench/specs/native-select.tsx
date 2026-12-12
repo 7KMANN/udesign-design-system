@@ -18,13 +18,13 @@ export default {
     'Ban 20: 44px targets on touch',
     'D-44: an invalid field draws its border in --tone-danger-foreground, 3:1',
     'DESIGN.md: a select answers hover with --interactive-hover',
+    'D-69: --control-height, one line centred with no block padding',
   ],
   axes: [{ name: 'field', label: 'Field', values: FIELD }],
   states: ['rest', 'hover', 'pressed', 'focus-visible', 'disabled'],
   notInMatrix: {
     Pending: 'A field has no pending state: the button that saves it shows the wait (rule 3).',
     Open: 'The platform draws the open list, outside the page: a matrix cannot hold it.',
-    'Static row': 'No ud-native-select ships: no static page has needed a select yet (FUTURE-WORK.md).',
   },
   label: 'Garment size',
   render: (cell) => (
@@ -42,5 +42,24 @@ export default {
       <option value="l">Large</option>
     </NativeSelect>
   ),
-  measure: ':scope > [data-slot="native-select"]',
+  staticTwin: {
+    label: 'Static ud-native-select',
+    classes: () => 'ud-native-select',
+    render: (cell) => (
+      <div className="ud-native-select" style={{ inlineSize: '10rem' }}>
+        <select
+          aria-label={cell.label}
+          defaultValue={cell.values.field === 'empty' ? '' : 'm'}
+          aria-invalid={cell.values.field === 'invalid' ? true : undefined}
+          disabled={cell.state === 'disabled'}
+        >
+          <option value="">Choose a size</option>
+          <option value="s">Small</option>
+          <option value="m">Medium</option>
+          <option value="l">Large</option>
+        </select>
+      </div>
+    ),
+  },
+  measure: ':scope > [data-slot="native-select"], :scope > .ud-native-select',
 } satisfies ComponentSpec;

@@ -6,8 +6,8 @@ import { expect, test, type Locator, type Page } from "@playwright/test"
 // carry their axes as data attributes (data-field, data-checked, data-tone, data-variant, ...),
 // data-state and data-wb-kind, so these tests read the grid without importing the specs.
 
-// The pick (proposals/index.json, recommended): every proposal check and baseline below uses it.
-const PICK = "a-quiet-canvas"
+// Wave 1 (W1-08): proposal A. Quiet Canvas is the operations base, so the checks and baselines that
+// ran with it as an overlay run on the base. No proposal is live (proposals/README.md).
 const QUADRANTS = ["presentation-light", "presentation-dark", "operations-light", "operations-dark"] as const
 
 interface Axis {
@@ -27,11 +27,13 @@ interface PageSpec {
   /** Static twin: cells that render, and gaps that say why they do not (cells and whole rows). */
   staticCells?: number
   staticGaps?: number
+  /** React cells that do not apply, each with its reason (a NavGroup heading is never disabled). */
+  reactGaps?: number
 }
 
 const FIELD_STATES = ["rest", "hover", "pressed", "focus-visible", "disabled"]
 const TONES = ["neutral", "info", "success", "warning", "danger", "progress", "brand"]
-const BADGE_VARIANTS = ["subtle", "solid", "outline"]
+const BADGE_VARIANTS = ["subtle", "solid", "icon"]
 
 const PAGES: PageSpec[] = [
   {
@@ -41,13 +43,13 @@ const PAGES: PageSpec[] = [
     states: ["rest", "hover", "pressed", "focus-visible", "disabled", "pending"],
     control: "button",
     accessibleName: "Save",
-    // ud-btn: four variants x five states; pending, destructive and link say why they are absent.
-    staticCells: 4 * 5,
-    staticGaps: 4 + 2,
+    // ud-btn-icon: the six ud-btn variants in every state, pending through aria-busy (D-73).
+    staticCells: 6 * 6,
+    staticGaps: 0,
   },
   { name: "input", title: "Input", axes: [{ axis: "field", values: ["empty", "filled", "invalid"] }], states: FIELD_STATES, control: "input", accessibleName: "Order number", staticCells: 15, staticGaps: 0 },
-  { name: "textarea", title: "Textarea", axes: [{ axis: "field", values: ["empty", "filled", "invalid"] }], states: FIELD_STATES, control: "textarea", accessibleName: "Notes", staticCells: 15, staticGaps: 0 },
-  { name: "native-select", title: "NativeSelect", axes: [{ axis: "field", values: ["empty", "chosen", "invalid"] }], states: FIELD_STATES, control: "select", accessibleName: "Garment size" },
+  { name: "textarea", title: "Textarea", axes: [{ axis: "field", values: ["empty", "filled", "one line", "invalid"] }], states: FIELD_STATES, control: "textarea", accessibleName: "Notes", staticCells: 20, staticGaps: 0 },
+  { name: "native-select", title: "NativeSelect", axes: [{ axis: "field", values: ["empty", "chosen", "invalid"] }], states: FIELD_STATES, control: "select", accessibleName: "Garment size", staticCells: 15, staticGaps: 0 },
   { name: "select", title: "Select", axes: [{ axis: "field", values: ["empty", "chosen", "invalid"] }], states: FIELD_STATES, control: '[role="combobox"]', accessibleName: "Garment size" },
   { name: "checkbox", title: "Checkbox", axes: [{ axis: "checked", values: ["unchecked", "checked", "indeterminate"] }], states: FIELD_STATES, control: '[role="checkbox"]', accessibleName: "Ship together" },
   { name: "switch", title: "Switch", axes: [{ axis: "checked", values: ["off", "on"] }], states: FIELD_STATES, control: '[role="switch"]', accessibleName: "Email me when it ships" },
@@ -76,11 +78,24 @@ const PAGES: PageSpec[] = [
     control: '[role="checkbox"]',
     accessibleName: "Send the proof to the client",
   },
-  // Tone grids. ud-badge ships the neutral subtle look only: one static cell, and every other row
-  // says so (six tone rows in the subtle block, one row each for solid and outline).
-  { name: "badge", title: "Badge", axes: [{ axis: "tone", values: TONES }, { axis: "variant", values: BADGE_VARIANTS }], states: ["rest"], staticCells: 1, staticGaps: 6 + 1 + 1 },
-  { name: "status-badge", title: "StatusBadge", axes: [{ axis: "tone", values: TONES }, { axis: "variant", values: BADGE_VARIANTS }], states: ["rest", "pending"], staticCells: 1, staticGaps: 1 + 6 + 1 + 1 },
-  { name: "alert", title: "Alert", axes: [{ axis: "tone", values: TONES }, { axis: "layout", values: ["text", "icon"] }], states: ["rest"] },
+  // Tone grids. ud-badge ships every tone in the three variants (D-72), busy included.
+  { name: "badge", title: "Badge", axes: [{ axis: "tone", values: TONES }, { axis: "variant", values: BADGE_VARIANTS }], states: ["rest"], staticCells: 7 * 3, staticGaps: 0 },
+  { name: "status-badge", title: "StatusBadge", axes: [{ axis: "tone", values: TONES }, { axis: "variant", values: BADGE_VARIANTS }], states: ["rest", "pending"], staticCells: 7 * 3 * 2, staticGaps: 0 },
+  // W1-25 (Δ-85): ud-alert, the twin, under every tone and layout.
+  { name: "alert", title: "Alert", axes: [{ axis: "tone", values: TONES }, { axis: "layout", values: ["text", "icon"] }], states: ["rest"], staticCells: 7 * 2, staticGaps: 0 },
+  // Wave 1, W1-11 (D-69, D-72): the sidebar's navigation and its count. Names differ by row (a count
+  // is part of the item's name), so tests/e2e/workbench-shell.spec.ts checks them.
+  {
+    name: "nav-item",
+    title: "NavItem",
+    axes: [{ axis: "kind", values: ["label", "icon", "count", "current", "group heading"] }],
+    states: FIELD_STATES,
+    // ud-nav-item and ud-nav-group: every cell but the group heading's disabled one, in both columns.
+    staticCells: 5 * 5 - 1,
+    staticGaps: 1,
+    reactGaps: 1,
+  },
+  { name: "counter", title: "Counter", axes: [{ axis: "count", values: ["one digit", "two digits", "over max (99)", "zero"] }], states: ["rest"], staticCells: 2, staticGaps: 2 },
 ]
 
 /**
@@ -88,19 +103,13 @@ const PAGES: PageSpec[] = [
  * reported, not fixed in the showcase. Remove a line when its component is fixed; a new violation
  * fails the test. None today: the inactive tab's pressed text was the last (W0-14).
  */
-const KNOWN_AXE_DEFECTS: Record<string, Record<string, string[]>> = {
-  "": {},
-  [PICK]: {},
-}
+const KNOWN_AXE_DEFECTS: Record<string, string[]> = {}
 
 /**
  * Touch targets under 44px at 375px (ban 20). None today: the static icon button is ud-btn-icon,
  * a 44px square (W0-26). A new one fails the test.
  */
-const KNOWN_SMALL_TARGETS: Record<string, Record<string, number>> = {
-  "": {},
-  [PICK]: {},
-}
+const KNOWN_SMALL_TARGETS: Record<string, number> = {}
 
 /** Opens a workbench page and waits for the forced-state engine, the proposal overlay and the fonts. */
 async function openWorkbench(page: Page, query: string) {
@@ -191,10 +200,13 @@ for (const spec of PAGES) {
       for (const state of spec.states) {
         const react = cellOf(bench, "react", values, state)
         await expect(react, `${JSON.stringify(values)} ${state}`).toHaveCount(1)
-        await expect(react).not.toHaveAttribute("data-wb-na", "")
+        if (!spec.reactGaps) await expect(react).not.toHaveAttribute("data-wb-na", "")
       }
     }
     await expect(bench.locator('td[data-wb-cell][data-wb-kind="react"]')).toHaveCount(all.length * spec.states.length)
+    const reactGaps = bench.locator('td[data-wb-cell][data-wb-kind="react"][data-wb-na]')
+    await expect(reactGaps).toHaveCount(spec.reactGaps ?? 0)
+    for (const text of await reactGaps.allInnerTexts()) expect(text).toMatch(/^n\/a .{15,}/)
 
     const staticCells = bench.locator('td[data-wb-cell][data-wb-kind="static"]:not([data-wb-na])')
     await expect(staticCells).toHaveCount(spec.staticCells ?? 0)
@@ -291,6 +303,20 @@ const roleIn = (quadrant: Locator, property: string, role: string) =>
     { property, role },
   )
 
+/** A role's value where an element sits: a probe painted with it inside the element, read and removed. */
+const roleAt = (where: Locator, property: string, role: string) =>
+  where.evaluate(
+    (el, { property, role }) => {
+      const probe = document.createElement("span")
+      probe.style.setProperty(property, `var(${role})`)
+      el.appendChild(probe)
+      const value = getComputedStyle(probe).getPropertyValue(property)
+      probe.remove()
+      return value
+    },
+    { property, role },
+  )
+
 // W0-19: the selected fill no longer hides the press. With reduced motion the press scale is 1, so
 // the fill is the only pressed signal left, and it must differ from rest.
 test("a selected tab and a chosen choice show their press, with reduced motion", async ({ page }) => {
@@ -307,7 +333,9 @@ test("a selected tab and a chosen choice show their press, with reduced motion",
       const restFill = await fillOf(cellOf(scope, "react", values, "rest").locator(control))
       const pressedFill = await fillOf(cellOf(scope, "react", values, "pressed").locator(control))
       expect(pressedFill, `${component} ${JSON.stringify(values)} ${quadrant}`).not.toBe(restFill)
-      expect(pressedFill, `${component} ${quadrant}: the pressed role`).toBe(await roleIn(scope, "background-color", "--interactive-pressed"))
+      // A tab on its muted list reads the canvas ladder there (W1-23), so the role is read in the list.
+      const where = component === "tabs" ? cellOf(scope, "react", values, "pressed").locator('[role="tablist"]') : scope.locator("td[data-wb-cell]").first()
+      expect(pressedFill, `${component} ${quadrant}: the pressed role`).toBe(await roleAt(where, "background-color", "--interactive-pressed"))
     }
   }
 })
@@ -378,6 +406,97 @@ for (const [width, viewport] of [
   })
 }
 
+// Wave 1, slice 4: one height, fields at 32, hover on the small controls -------------------------
+
+// W1-21, W1-22 (D-69): an icon button and every field are --control-height: 32 on a mouse from md in
+// operations, 40 on the floor, 44 in presentation and at 375 (ban 20). A one-line Textarea is as tall
+// as an Input, and no field's line is taller than the box that clips it, React and static alike.
+for (const [width, viewport] of [
+  [1280, "desktop"],
+  [375, "mobile"],
+] as const) {
+  test(`an icon button and every field share one height, their text whole, at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 })
+    const controls: [string, string, Record<string, string>, boolean][] = [
+      ["icon-button", "button", { variant: "ghost" }, true],
+      ["input", "input", { field: "filled" }, true],
+      ["textarea", 'textarea[rows="1"]', { field: "one line" }, true],
+      ["native-select", "select", { field: "chosen" }, true],
+      ["select", '[role="combobox"]', { field: "chosen" }, false],
+    ]
+    for (const density of ["default", "floor"]) {
+      for (const [component, selector, values, twin] of controls) {
+        const bench = await openWorkbench(page, `component=${component}&quadrants=1&viewport=${viewport}${density === "floor" ? "&density=floor" : ""}`)
+        for (const quadrant of QUADRANTS) {
+          // The floor is an operations density: presentation has none (density-inert).
+          if (density === "floor" && quadrant.startsWith("presentation")) continue
+          const scope = bench.locator(`[data-quadrant="${quadrant}"]`)
+          const expected = quadrant.startsWith("presentation") || width < 768 ? 44 : density === "floor" ? 40 : 32
+          for (const kind of twin ? (["react", "static"] as const) : (["react"] as const)) {
+            const measured = await cellOf(scope, kind, values, "rest")
+              .locator(selector)
+              .evaluate((el) => {
+                const html = el as HTMLElement
+                const line = parseFloat(getComputedStyle(html).lineHeight)
+                const text = html.querySelector(":scope > span")
+                const box = html.getBoundingClientRect()
+                const span = text?.getBoundingClientRect()
+                return {
+                  height: html.offsetHeight,
+                  // The line fits the padding box, which is what a field clips (a trigger's span inside the trigger).
+                  whole: span ? span.top >= box.top && span.bottom <= box.bottom : line <= html.clientHeight,
+                  scrolls: html.scrollHeight > html.clientHeight,
+                }
+              })
+            const name = `${component} ${kind} ${quadrant} ${density}`
+            expect(measured.height, name).toBe(expected)
+            expect(measured.whole, `${name}: the line is whole`).toBe(true)
+            expect(measured.scrolls, `${name}: nothing scrolls inside`).toBe(false)
+          }
+        }
+      }
+    }
+  })
+}
+
+// W1-23: Checkbox, Switch and Tabs answer hover. An empty box, an off track and an inactive tab step to
+// the canvas ladder's hover (a tab reads it in its muted list); a checked box and an on track to the
+// accent's hover; a checked press goes to the accent's pressed step. Each differs from rest.
+test("Checkbox, Switch and Tabs show hover in the forced-state matrix, in every quadrant", async ({ page }) => {
+  const parts: [string, Record<string, string>, string, string | undefined, string, string][] = [
+    ["checkbox", { checked: "unchecked" }, '[data-slot="checkbox-box"]', undefined, "--canvas-hover", "hover"],
+    ["checkbox", { checked: "checked" }, '[data-slot="checkbox-box"]', undefined, "--primary-hover", "hover"],
+    ["checkbox", { checked: "checked" }, '[data-slot="checkbox-box"]', undefined, "--primary-pressed", "pressed"],
+    ["checkbox", { checked: "indeterminate" }, '[data-slot="checkbox-box"]', undefined, "--primary-hover", "hover"],
+    ["switch", { checked: "off" }, '[role="switch"]', "::after", "--canvas-hover", "hover"],
+    ["switch", { checked: "on" }, '[role="switch"]', "::after", "--primary-hover", "hover"],
+    ["switch", { checked: "on" }, '[role="switch"]', "::after", "--primary-pressed", "pressed"],
+    ["tabs", { selected: "inactive" }, '[role="tab"]', undefined, "--interactive-hover", "hover"],
+  ]
+  for (const [component, values, part, pseudo, role, state] of parts) {
+    const bench = await openWorkbench(page, `component=${component}&quadrants=1`)
+    await settle(page)
+    for (const quadrant of QUADRANTS) {
+      const scope = bench.locator(`[data-quadrant="${quadrant}"]`)
+      const read = (cellState: string) =>
+        cellOf(scope, "react", values, cellState)
+          .locator(part)
+          .evaluate((el, pseudo) => getComputedStyle(el, pseudo ?? null).backgroundColor, pseudo)
+      const where = component === "tabs" ? cellOf(scope, "react", values, state).locator('[role="tablist"]') : scope.locator("td[data-wb-cell]").first()
+      const name = `${component} ${JSON.stringify(values)} ${state} ${quadrant}`
+      const shown = await read(state)
+      expect(shown, name).toBe(await roleAt(where, "background-color", role))
+      expect(shown, `${name}: differs from rest`).not.toBe(await read("rest"))
+    }
+  }
+  // A tab's list scopes the canvas ladder, so in operations its hover is the canvas step.
+  const bench = await openWorkbench(page, "component=tabs&quadrants=1&surface=panel")
+  for (const quadrant of ["operations-light", "operations-dark"]) {
+    const list = cellOf(bench.locator(`[data-quadrant="${quadrant}"]`), "react", { selected: "inactive" }, "hover").locator('[role="tablist"]')
+    expect(await roleAt(list, "background-color", "--interactive-hover"), quadrant).toBe(await roleAt(list, "background-color", "--canvas-hover"))
+  }
+})
+
 // The engine on the selector shapes these components use ----------------------------------------
 
 for (const { name, query, values, state, real, target, painted } of [
@@ -416,66 +535,70 @@ for (const { name, query, values, state, real, target, painted } of [
 
 // Accessibility, targets, baselines ---------------------------------------------------------------
 
-for (const proposal of ["", PICK]) {
-  test(`axe finds nothing in any quadrant of these pages but the known defects${proposal ? `, with ${proposal}` : ""}`, async ({ page }) => {
-    for (const spec of PAGES) {
-      await openWorkbench(page, `component=${spec.name}&quadrants=1${proposal ? `&proposal=${proposal}` : ""}`)
-      await settle(page)
-      const found: string[] = []
-      for (const quadrant of QUADRANTS) {
-        const result = await new AxeBuilder({ page }).include(`[data-quadrant="${quadrant}"]`).analyze()
-        for (const violation of result.violations) {
-          for (const node of violation.nodes) {
-            const where = await page.locator(String(node.target[0])).first().evaluate((el) => {
-              const td = el.closest<HTMLElement>("td[data-wb-cell]")
-              if (!td) return el.outerHTML.slice(0, 120)
-              const values = Object.entries(td.dataset)
-                .filter(([key]) => !["wbCell", "wbKind", "state"].includes(key))
-                .map(([, value]) => value)
-              return [td.dataset.wbKind, ...values, td.dataset.state].join(" ")
-            })
-            found.push(`${quadrant} ${violation.id} ${where}`)
-          }
+test("axe finds nothing in any quadrant of these pages but the known defects", async ({ page }) => {
+  // Four axe passes on each of the control pages: about 4 minutes alone, past the 5-minute default
+  // under the full suite's parallel load once the badge, field and button twins added their cells.
+  test.setTimeout(600_000)
+  for (const spec of PAGES) {
+    await openWorkbench(page, `component=${spec.name}&quadrants=1`)
+    await settle(page)
+    const found: string[] = []
+    for (const quadrant of QUADRANTS) {
+      const result = await new AxeBuilder({ page }).include(`[data-quadrant="${quadrant}"]`).analyze()
+      for (const violation of result.violations) {
+        for (const node of violation.nodes) {
+          const where = await page.locator(String(node.target[0])).first().evaluate((el) => {
+            const td = el.closest<HTMLElement>("td[data-wb-cell]")
+            if (!td) return el.outerHTML.slice(0, 120)
+            const values = Object.entries(td.dataset)
+              .filter(([key]) => !["wbCell", "wbKind", "state"].includes(key))
+              .map(([, value]) => value)
+            return [td.dataset.wbKind, ...values, td.dataset.state].join(" ")
+          })
+          found.push(`${quadrant} ${violation.id} ${where}`)
         }
       }
-      expect(found.sort(), spec.name).toEqual([...(KNOWN_AXE_DEFECTS[proposal][spec.name] ?? [])].sort())
-      const chrome = await new AxeBuilder({ page }).include('[data-testid="workbench"]').exclude("[data-quadrant]").analyze()
-      expect(chrome.violations, `${spec.name}: the workbench's own chrome`).toEqual([])
     }
-  })
+    expect(found.sort(), spec.name).toEqual([...(KNOWN_AXE_DEFECTS[spec.name] ?? [])].sort())
+    const chrome = await new AxeBuilder({ page }).include('[data-testid="workbench"]').exclude("[data-quadrant]").analyze()
+    expect(chrome.violations, `${spec.name}: the workbench's own chrome`).toEqual([])
+  }
+})
 
-  test(`at 375px every control on these pages is at least 44px both ways, and nothing scrolls sideways${proposal ? `, with ${proposal}` : ""}`, async ({ page }) => {
+// Both profiles: operations drops to 32px only on a mouse from md (D-69), never at 375.
+for (const design of ["presentation", "operations"]) {
+  test(`at 375px every control on these pages is at least 44px both ways, and nothing scrolls sideways, ${design}`, async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 812 })
     for (const spec of PAGES) {
-      const bench = await openWorkbench(page, `component=${spec.name}&viewport=mobile${proposal ? `&design=operations&proposal=${proposal}` : ""}`)
+      const bench = await openWorkbench(page, `component=${spec.name}&viewport=mobile&design=${design}`)
       const targets = bench.locator(
         'td[data-wb-cell]:not([data-wb-na]) :is(button, input, textarea, select, [role="slider"], [role="tab"], [role="radio"]), .wb-segment button',
       )
       const small = await targets.evaluateAll((els) =>
         els.filter((el) => (el as HTMLElement).offsetWidth < 44 || (el as HTMLElement).offsetHeight < 44).length,
       )
-      expect(small, spec.name).toBe(KNOWN_SMALL_TARGETS[proposal][spec.name] ?? 0)
+      expect(small, spec.name).toBe(KNOWN_SMALL_TARGETS[spec.name] ?? 0)
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), `${spec.name}: no sideways scroll`).toBe(true)
     }
   })
+}
 
-  for (const spec of PAGES) {
-    test(`the ${spec.title} matrix matches its baseline${proposal ? `, with ${proposal}` : ""}`, async ({ page }) => {
-      await page.setViewportSize({ width: 1280, height: 900 })
-      // embed=1: the preview alone, as the Button baseline in workbench.spec.ts is taken.
-      const bench = await openWorkbench(page, `embed=1&component=${spec.name}&quadrants=1&viewport=desktop${proposal ? `&proposal=${proposal}` : ""}`)
-      await settle(page)
-      await expect(bench.locator(".wb-quadrants")).toHaveScreenshot(`${spec.name}-matrix${proposal ? `-${proposal}` : ""}.png`, {
-        animations: "disabled",
-        // Exact colour: one token step is under Playwright's default colour threshold. A few pixels
-        // of slack: the rounded corners of a native <select> and the end of a matrix's scrollbar
-        // anti-alias differently from run to run (measured: 2 to 36 pixels). A token change moves
-        // thousands (the Button baseline: 9,339 for one step of --secondary).
-        threshold: 0,
-        maxDiffPixels: 100,
-        // A large page under load takes more than the default 5s to give two equal shots in a row.
-        timeout: 30_000,
-      })
+for (const spec of PAGES) {
+  test(`the ${spec.title} matrix matches its baseline`, async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 })
+    // embed=1: the preview alone, as the Button baseline in workbench.spec.ts is taken.
+    const bench = await openWorkbench(page, `embed=1&component=${spec.name}&quadrants=1&viewport=desktop`)
+    await settle(page)
+    await expect(bench.locator(".wb-quadrants")).toHaveScreenshot(`${spec.name}-matrix.png`, {
+      animations: "disabled",
+      // Exact colour: one token step is under Playwright's default colour threshold. A few pixels
+      // of slack: the rounded corners of a native <select> and the end of a matrix's scrollbar
+      // anti-alias differently from run to run (measured: 2 to 36 pixels). A token change moves
+      // thousands (the Button baseline: 9,339 for one step of --secondary).
+      threshold: 0,
+      maxDiffPixels: 100,
+      // A large page under load takes more than the default 5s to give two equal shots in a row.
+      timeout: 30_000,
     })
-  }
+  })
 }

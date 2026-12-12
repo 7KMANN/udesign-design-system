@@ -8,7 +8,7 @@
       "type": "registry:ui",
       "title": "Button",
       "description": "UDesign action control with semantic variants, press and pending feedback, and accessible touch targets.",
-      "docs": "The pending prop disables the control, reports aria-busy, and swaps in a spinner while preserving the button's width so the layout does not jump when the work starts. The label turns transparent, never hidden, so it stays the accessible name: a pending button needs no aria-label. Press treatment is per-variant: a neutral surface darkens to the pressed role while a solid surface has no deeper solid role to move to, and every variant keeps a non-motion colour signal since --motion-press-scale collapses to 1 under reduced motion. See DESIGN.md.",
+      "docs": "One height (D-69): every size is --control-height, 32px on a mouse from md in operations, 44px on touch and below md, 40px on the floor; compact narrows the padding only and icon is a square. The pending prop (D-73) turns the label transparent, keeps the width, reports aria-busy and shows a spinner after --motion-delay-indicator. A pending button keeps focus: it is aria-disabled, not disabled, and ignores clicks, Enter and Space until pending ends. The label stays the accessible name: a pending button needs no aria-label. Press treatment is per-variant: a neutral surface darkens to the pressed role while a solid surface has no deeper solid role to move to, and every variant keeps a non-motion colour signal since --motion-press-scale collapses to 1 under reduced motion. See DESIGN.md.",
       "dependencies": ["@radix-ui/react-slot"],
       "registryDependencies": ["utils", "@udesign/spinner"],
       "files": [{ "path": "registry/new-york/ui/button.tsx", "type": "registry:ui", "target": "components/ui/button.tsx" }]
@@ -17,10 +17,10 @@
       "name": "badge",
       "type": "registry:ui",
       "title": "Badge",
-      "description": "Semantic UDesign badge with independent tone and visual treatment.",
-      "docs": "A badge holds one line, so a status in a table column or a toolbar stays whole. Where a label can be wider than its container, such as a card on a phone, pass wrap: the label wraps inside the container instead of running past its edge (ban 29). See DESIGN.md.",
-      "dependencies": ["@radix-ui/react-slot"],
-      "registryDependencies": ["utils"],
+      "description": "A short label in one tone: the tag (subtle, solid) or the tone's icon beside the word (icon).",
+      "docs": "D-72: subtle (the default) is a square tag in the tone's fill and text, 4px corners, no border, no dot; solid fills it with the tone's solid colour; icon draws the tone's fixed lucide icon (neutral Circle, info Info, success CircleCheck, warning TriangleAlert, danger OctagonAlert, progress Contrast, brand Star) before the word in the text colour, with no box. The word carries the meaning, never the colour alone (ban 11). outline is gone (v4.0.0): it renders the tag. busy draws a Spinner and sets aria-busy. A badge holds one line, so a status in a table column or a toolbar stays whole. Where a label can be wider than its container, such as a card on a phone, pass wrap: the label wraps inside the container instead of running past its edge (ban 29). See DESIGN.md.",
+      "dependencies": ["@radix-ui/react-slot", "lucide-react@~1.91.0"],
+      "registryDependencies": ["utils", "@udesign/spinner"],
       "files": [{ "path": "registry/new-york/ui/badge.tsx", "type": "registry:ui", "target": "components/ui/badge.tsx" }]
     },
     {
@@ -62,7 +62,7 @@
       "title": "Select",
       "description": "Accessible Radix select styled with UDesign semantic roles.",
       "docs": "An open Select sets pointer-events and a scroll lock on <body>, so every choice makes the browser restyle the whole page. For a long list, a dense grid of many selects such as one per table row, or a phone, use native-select, which shares this trigger's look and states. See DESIGN.md \"Choosing a select\".",
-      "dependencies": ["@radix-ui/react-select", "lucide-react"],
+      "dependencies": ["@radix-ui/react-select", "lucide-react@~1.91.0"],
       "registryDependencies": ["utils"],
       "files": [{ "path": "registry/new-york/ui/select.tsx", "type": "registry:ui", "target": "components/ui/select.tsx" }]
     },
@@ -72,7 +72,7 @@
       "title": "Native Select",
       "description": "The platform's own select, styled as SelectTrigger: for long lists, dense grids of many selects, and phones.",
       "docs": "NativeSelect shares SelectTrigger's tokens, height, radius, focus ring, hover, press, disabled and invalid states, and its chevron. Choose it over Select for a long list, a dense grid of many selects such as one per table row, or a phone, where the system picker serves better: a native select changes nothing on <body> when it opens, while a Radix Select makes the browser restyle the whole page on every choice. className and style land on the wrapper that holds the chevron; every other prop and the ref reach the <select>. See DESIGN.md \"Choosing a select\".",
-      "dependencies": ["lucide-react"],
+      "dependencies": ["lucide-react@~1.91.0"],
       "registryDependencies": ["utils"],
       "files": [{ "path": "registry/new-york/ui/native-select.tsx", "type": "registry:ui", "target": "components/ui/native-select.tsx" }]
     },
@@ -90,7 +90,7 @@
       "type": "registry:ui",
       "title": "Checkbox",
       "description": "Accessible Radix checkbox with a minimum touch target.",
-      "dependencies": ["@radix-ui/react-checkbox", "lucide-react"],
+      "dependencies": ["@radix-ui/react-checkbox", "lucide-react@~1.91.0"],
       "registryDependencies": ["utils"],
       "files": [{ "path": "registry/new-york/ui/checkbox.tsx", "type": "registry:ui", "target": "components/ui/checkbox.tsx" }]
     },
@@ -134,7 +134,7 @@
       "type": "registry:ui",
       "title": "Dialog",
       "description": "Accessible Radix dialog with mobile-safe inline and viewport sizing.",
-      "dependencies": ["@radix-ui/react-dialog", "lucide-react"],
+      "dependencies": ["@radix-ui/react-dialog", "lucide-react@~1.91.0"],
       "registryDependencies": ["utils"],
       "files": [{ "path": "registry/new-york/ui/dialog.tsx", "type": "registry:ui", "target": "components/ui/dialog.tsx" }]
     },
@@ -143,7 +143,7 @@
       "type": "registry:ui",
       "title": "Sheet",
       "description": "Accessible edge panel with full-width mobile behavior and safe-area spacing.",
-      "dependencies": ["@radix-ui/react-dialog", "lucide-react"],
+      "dependencies": ["@radix-ui/react-dialog", "lucide-react@~1.91.0"],
       "registryDependencies": ["utils"],
       "files": [{ "path": "registry/new-york/ui/sheet.tsx", "type": "registry:ui", "target": "components/ui/sheet.tsx" }]
     },
@@ -171,7 +171,8 @@
       "title": "Table",
       "description": "Responsive data table with keyboard-scrollable overflow and touch-safe rows.",
       "docs": "TableRow has no pressed state: a <tr> cannot take focus or a key press, so press styling would promise a click the keyboard cannot make. A clickable row is Pressable, not a styled <tr>. See DESIGN.md.",
-      "registryDependencies": ["utils"],
+      "dependencies": ["lucide-react@~1.91.0"],
+      "registryDependencies": ["utils", "@udesign/button"],
       "files": [{ "path": "registry/new-york/ui/table.tsx", "type": "registry:ui", "target": "components/ui/table.tsx" }]
     },
     {
@@ -224,7 +225,8 @@
       "name": "status-badge",
       "type": "registry:component",
       "title": "Status Badge",
-      "description": "Domain-neutral status marker with tone, icon, and busy-state support.",
+      "description": "A record's status in words and one tone, as the tag or with the tone's fixed icon, with a busy state.",
+      "docs": "StatusBadge is Badge with a required tone and busy (D-72): variant subtle (the tag, the default), solid, or icon (the tone's fixed icon before the word, no box). The icon prop is gone in v4.0.0: no status takes an icon of its own. busy draws a Spinner before the word in the tag, or in the icon's place, and sets aria-busy. See DESIGN.md.",
       "registryDependencies": ["utils", "@udesign/badge"],
       "files": [{ "path": "registry/new-york/ui/status-badge.tsx", "type": "registry:component", "target": "components/ui/status-badge.tsx" }]
     },
@@ -252,6 +254,7 @@
       "type": "registry:component",
       "title": "Metric Card",
       "description": "Data readout separating positive, negative, and neutral movement from status semantics.",
+      "dependencies": ["lucide-react@~1.91.0"],
       "registryDependencies": ["utils", "@udesign/card"],
       "files": [{ "path": "registry/new-york/ui/metric-card.tsx", "type": "registry:component", "target": "components/ui/metric-card.tsx" }]
     },
@@ -328,6 +331,33 @@
       "files": [{ "path": "registry/new-york/ui/app-shell.tsx", "type": "registry:component", "target": "components/ui/app-shell.tsx" }]
     },
     {
+      "name": "counter",
+      "type": "registry:ui",
+      "title": "Counter",
+      "description": "A count beside a label, in the tag shape: the jobs waiting in a nav item or a tab.",
+      "docs": "Counter renders nothing at 0 or when the count is empty, so an empty count takes no room. The tag shape (--badge-radius), the neutral tone and tabular figures, --counter-height high: 18px in operations, 20px in presentation, and at least as wide. max shows 99+ while the full count stays the accessible text. It says how many, never what: the label beside it names what is counted. NavItem's count prop renders one. See DESIGN.md \"Components\".",
+      "registryDependencies": ["utils"],
+      "files": [{ "path": "registry/new-york/ui/counter.tsx", "type": "registry:ui", "target": "components/ui/counter.tsx" }]
+    },
+    {
+      "name": "nav-item",
+      "type": "registry:ui",
+      "title": "Nav Item",
+      "description": "AppShell navigation: NavItem for one page, NavGroup for a titled group that folds away.",
+      "docs": "Put NavItems in a nav inside AppShellSidebar, and render the same nav in the phone Sheet. current marks the page the user is on (aria-current=\"page\") as a tab of the work panel with a 600 label; never the accent (rule 5). icon takes a 16px lucide icon, count a Counter at the end. asChild renders your router's link: <NavItem asChild current><Link href=\"/jobs\">Jobs</Link></NavItem>. Height --nav-item-height: 32px on a mouse from md in operations, 44px on touch and below md, 40px on the floor. NavGroup's heading is a disclosure button with aria-expanded; its items sit below it. See DESIGN.md \"Components\".",
+      "dependencies": ["@radix-ui/react-slot", "lucide-react@~1.91.0"],
+      "registryDependencies": ["utils", "@udesign/counter"],
+      "files": [{ "path": "registry/new-york/ui/nav-item.tsx", "type": "registry:ui", "target": "components/ui/nav-item.tsx" }]
+    },
+    {
+      "name": "use-appearance",
+      "type": "registry:hook",
+      "title": "useAppearance",
+      "description": "The Appearance setting: theme (light, dark, system) and density (default, compact), set once on <html> for the whole app.",
+      "docs": "useAppearance() returns theme, resolvedTheme, density, setTheme and setDensity, and writes data-theme and data-density on <html>. System follows prefers-color-scheme. The pair is stored in localStorage (storageKey, null for none); onChange saves it per user, and initial takes the server's value. Put appearanceScript() in <head> so the attributes are set before the first paint. A floor product pins data-density=\"floor\" on <html> and the hook leaves it. It installs beside the components, at components/ui/use-appearance.ts. Copy the settings section from examples/appearance-settings.tsx. See README \"Appearance\".",
+      "files": [{ "path": "registry/new-york/ui/use-appearance.ts", "type": "registry:hook", "target": "components/ui/use-appearance.ts" }]
+    },
+    {
       "name": "core",
       "type": "registry:item",
       "title": "UDesign Core",
@@ -342,7 +372,7 @@
         "@radix-ui/react-switch",
         "@radix-ui/react-tabs",
         "@radix-ui/react-tooltip",
-        "lucide-react"
+        "lucide-react@~1.91.0"
       ],
       "registryDependencies": ["utils"],
       "files": [
@@ -373,6 +403,9 @@
         { "path": "registry/new-york/ui/lockup.tsx", "type": "registry:component", "target": "components/ui/lockup.tsx" },
         { "path": "registry/new-york/ui/page-canvas.tsx", "type": "registry:component", "target": "components/ui/page-canvas.tsx" },
         { "path": "registry/new-york/ui/app-shell.tsx", "type": "registry:component", "target": "components/ui/app-shell.tsx" },
+        { "path": "registry/new-york/ui/nav-item.tsx", "type": "registry:ui", "target": "components/ui/nav-item.tsx" },
+        { "path": "registry/new-york/ui/counter.tsx", "type": "registry:ui", "target": "components/ui/counter.tsx" },
+        { "path": "registry/new-york/ui/use-appearance.ts", "type": "registry:hook", "target": "components/ui/use-appearance.ts" },
         { "path": "registry/new-york/ui/spinner.tsx", "type": "registry:ui", "target": "components/ui/spinner.tsx" },
         { "path": "registry/new-york/ui/skeleton.tsx", "type": "registry:ui", "target": "components/ui/skeleton.tsx" },
         { "path": "registry/new-york/ui/pressable.tsx", "type": "registry:ui", "target": "components/ui/pressable.tsx" }

@@ -1,5 +1,7 @@
 # A option, density: set per screen by us
 
+**Status: answered. Kaleb chose 44 default and 36 compact, as an app-wide Appearance setting (D-70).** `tokens.css` is now a comment; this file stays as the record of what Kaleb compared.
+
 **Open question:** density, on proposal A (ECH-527). **This option:** "Set per screen by us".
 Shown for Kaleb to choose. It is not a decision and nothing here is released.
 

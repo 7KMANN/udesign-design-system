@@ -1,5 +1,7 @@
 # B. Clear Ledger
 
+**Status: archived.** Kaleb chose A (D-69). This overlay was drawn on the v3.10.0 base and no longer renders as designed on v4.0.0; it stays as history.
+
 **Pitch:** GitHub-structured operations: a white page, every record in a lightly bordered 6px box
 with a labelled muted header, light dividers, 32px controls on a mouse and a row density per view.
 

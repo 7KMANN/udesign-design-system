@@ -127,10 +127,12 @@ function LineTable({ job }: { job: Job }) {
 }
 
 // The same lines on a phone: one block each, its total at the end of its first line.
+// A list, not a table: no line between its rows (D-70), their own space separates them, and they
+// start on the card's own inset. The subtotal sits under a rule, as the table's footer does.
 function LineList({ job }: { job: Job }) {
-  const row = 'grid gap-1 border-b border-[var(--border)] px-[var(--cell-padding-x,1rem)] py-[var(--cell-padding-y,var(--surface-padding,1rem))]';
+  const row = 'grid gap-1 px-[var(--surface-padding,1rem)] py-[var(--space-3)]';
   return (
-    <ul className="m-0 list-none border-t border-[var(--border)] p-0">
+    <ul className="m-0 list-none p-0">
       {job.lines.map((line) => (
         <li key={`${line.garment}-${line.decoration}`} className={row}>
           <span className="flex items-baseline justify-between gap-4">
@@ -142,7 +144,7 @@ function LineList({ job }: { job: Job }) {
           <span className={`${SMALL} ${MUTED}`}><span className={NUM}>{lineQuantity(line)}</span> at <span className={NUM}>{money.format(line.unitPrice)}</span></span>
         </li>
       ))}
-      <li className={`${row} bg-[var(--muted)]`}>
+      <li className={`${row} border-t border-[var(--border)] bg-[var(--muted)]`}>
         <span className="flex items-baseline justify-between gap-4 font-semibold">
           <span>Subtotal, <span className={NUM}>{quantity(job)}</span> pieces</span>
           <span className={`whitespace-nowrap ${NUM}`}>{money.format(total(job))}</span>
@@ -358,7 +360,7 @@ export function OpsRecord() {
                       <DescriptionDetails><Person name={job.assignee} /></DescriptionDetails>
                       <DescriptionTerm>Payment</DescriptionTerm>
                       <DescriptionDetails>
-                        <StatusBadge tone={PAYMENT_TONE[job.payment]} wrap icon={<span aria-hidden="true" className="size-1.5 shrink-0 rounded-full bg-current" />}>
+                        <StatusBadge tone={PAYMENT_TONE[job.payment]} wrap>
                           {PAYMENT[job.payment]}
                         </StatusBadge>
                       </DescriptionDetails>

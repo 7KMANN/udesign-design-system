@@ -2045,3 +2045,600 @@ and every product screen.
 **Scope:** documentation surfaces only, as rule 6 lets a review or documentation surface switch profile.
 It is not a scenario and changes no budget anywhere a product runs. When Kaleb approves it, DESIGN.md
 "Emphasis and hierarchy" gains one line saying so.
+
+## Round 27 - 2026-12-12 (wave 1, the look)
+
+**Evidence:** wave 1 of `docs/research/2026-12-components/roadmap.md` section 5 (ECH-527, v4.0.0), built
+on the branch `feat/v4-waves` overnight on top of wave 0 (round 26), unreleased. Its toolchain part is
+`wave-0-plan.md` section 5 (W0-29 to W0-31), which round 26 held for v4.0.0 (Δ-58).
+
+**Kaleb's answers, 2026-12-11, in the question dialog:** quoted in the entries they belong to: D-69 (the
+operations archetype), D-70 (row lines and density), D-71 (cards) and D-72 (badges). On the library
+(roadmap Q1) he chose "Look first, then Base UI (Recommended)", so wave 1 stays on Radix. On rows that
+hold controls (Q2) "Title opens, controls work (Recommended)" and on undo (Q3) "Apply now, 8s Annuler
+toast (Recommended)": later waves, recorded there. W0-Q6 was not put to him: the build takes the plan's
+recommendation, and he reviews it with the pages. The plan this round builds:
+`docs/research/2026-12-components/wave-1-plan.md`. "Lead's reading" marks where the workflow lead read
+an answer, a default stated as such; "planner's reading" marks the plan's own.
+
+**Status:** every entry in this round is `PROPOSED`, pending Kaleb's approval of the built pages in the
+browser, both themes and 375px. Nothing here is released.
+
+### Derived in round 27, not asked
+
+- **Δ-59 · v4.0.0 builds on React 19, Tailwind 4 and shadcn CLI 4.** `PROPOSED` (W0-29, W0-30, W0-31;
+  W0-Q6 by the plan's recommendation, not put to Kaleb). Δ-58 said dropping the React 18 and Tailwind 3
+  promise in v4.0.0 needs his answer: this entry builds it, and it stands only if he approves it with the
+  pages. README "Compatibility target" now lists React 19, Tailwind CSS 4.x and shadcn CLI 4.
+  - **Versions.** react and react-dom 19.3, their types 19.3, lucide-react 1.91 (React 19 in its peers;
+    was 0.435), tailwindcss, `@tailwindcss/vite` and `@tailwindcss/node` 4.3, shadcn 4.24, and clsx 2
+    and tailwind-merge 3 for the tests' `cn`. `tailwind.config.js`, `postcss.config.js` and autoprefixer
+    are gone; postcss stays only as a dependency of Vite and shadcn.
+  - **The showcase's Tailwind config** moved into `showcase/src/index.css`: `@import "tailwindcss"
+    source(none)`, the same four `@source` globs, and `@theme inline reference` for the semantic colours,
+    the two font stacks, the radius names and the shadows. Inline, so a utility writes the role and reads
+    it where the element sits, in a nested profile or theme; reference, so Tailwind declares none of
+    these names on `:root`. Bare `rounded` stays `--radius`, as the plan says. The spacing aliases are
+    gone: `--space-1` to `--space-8` equal Tailwind's own steps and no profile changes them. Tailwind's
+    `text-sm` and `text-xs` read `--text-sm` and `--text-xs`, which are also token hooks, so they follow
+    a profile that sets them, as in a product. The jsdom tests compile with `@tailwindcss/node`
+    (`tests/components/tailwind.ts`).
+  - **The tests' `cn` is a product's** (`registry/test-support/utils.ts`): clsx and tailwind-merge, the
+    `lib/utils.ts` shadcn writes into every application, in place of a plain join. Under Tailwind 4 the
+    order of the stylesheet no longer settles two utilities for one property as Tailwind 3's did, so the
+    plain join drew some overrides wrongly where a product draws them right.
+  - **Differences found, and what each got:**
+    1. A `group-` or `peer-` variant sits inside `:where()`, one class lighter than in Tailwind 3, so it
+       ties with a `data-` or state variant and loses by order: a disabled, checked Switch thumb kept its
+       checked fill. Fixed with `[.group:disabled_&]:`. `scripts/test-registry.mjs` fails on a group or
+       peer variant that ties with a state variant for the same utility.
+    2. An arbitrary property (`[font-size:…]`) sorts with the utilities by property and loses a tie by
+       name; Tailwind 3 wrote it last, so it won. The operations pages passed such overrides to registry
+       parts, and they stopped applying: taller table rows, the group-by select squeezed to 50px, the
+       sort buttons' colour, the floor's card title and badge sizes. The pages now pass the utility.
+       `scripts/test-registry.mjs` fails on an arbitrary property that meets a utility for the same
+       property in one class string, and README tells a product to override with the utility.
+    3. Overrides in the pages that the plain join dropped now apply, as they do in a product: the lockup
+       in the operations shells is 24px (`h-6`; it drew 32px), the record page's tab panel has no top
+       margin (`mt-0`; 8px), and the production table's group-by select is 11rem (`w-44`; 10rem).
+    4. lucide-react 1.x redraws a few icons by a pixel or two (Cog, Star, Factory, Search, ChevronDown,
+       Menu, Paperclip, the queue's nav icons).
+    5. As the products already have them: a `hover:` applies only where the pointer can hover, a button
+       takes the default cursor, a bare border is currentColor and the placeholder colour changes. Wave 0
+       took the registry's side of these (Δ-52, Δ-53); the audit found no new bare border or ring.
+  - **shadcn CLI 4.** `npm run build:registry` writes the same items; only the key order changes (`type`
+    moves last). Compared field by field with the CLI 3 output, no content changed except the Switch
+    fix. `scripts/test-registry-install.mjs` runs its clean install with CLI 4 into a React 19 and
+    Tailwind 4 fixture only, and checks the installed majors, Tailwind 4 as the CLI detects it, and that
+    every Radix and lucide dependency lists React 19 in its peers. CLI 4 reads the registries index as an
+    array and asks for the style's `utils` before an item's own parts; the stand-in directory serves both.
+  - **React 19 types.** `useRef` takes an argument and a ref object's `current` may be null: six showcase
+    hooks and `examples/task-tool-today.tsx` say so.
+  - **Kept for a later wave:** `forwardRef` in every registry part. React 19 accepts it; dropping it is a
+    change to every item.
+  - **Baselines regenerated:** 20 page baselines (ops-queue, ops-record, ops-table and ops-floor at 1440,
+    ops-record at 375, all four quadrants) for items 3 and 4, and the Alert and StatusBadge matrices,
+    with and without proposal A, for item 4.
+- **Δ-60 · Corners by role, and the two header rows.** `PROPOSED` (wave 1 plan 2.1 and 2.2; W1-01). A's
+  README table reads 4/6/10 and roadmap 2.1 left "controls at 4" open, but A's own stylesheet, its
+  departures ("Controls are 6px, not 4") and specs 2, 8 and 15 give controls 6. So in operations
+  `--radius` (6px) is for controls, nav items, filled rows, fields and task rows; `--radius-sm` (4px)
+  for small marks (the checkbox box, the badge tag, the counter, keycaps); `--radius-lg` (10px) for
+  cards, the work panel, alerts, menus and dialogs. A's README says 36 for a group heading; its
+  stylesheet, roadmap 2.1 and spec 3 say a row header in the body stays a 44px row. Three sources
+  against one: the column header row is `--table-head-height` (36 on a mouse), a group heading is a
+  body row at `--row-height`.
+- **Δ-61 · Operations dark: one distinct step each.** `PROPOSED` (wave 1 plan 2.3; W1-02). Built as A
+  had it, dark `--muted`, `--canvas-hover`, `--panel-hover` and `--surface-raised` were all #211e1a, its
+  pressed #25211c sat 1.027:1 above that hover (under the 1.03 floor), a dialog's close button showed no
+  hover, and the well #12100e was 1.00:1 against a card in the panel. Built instead: `--surface-raised`
+  #191714 (the panel; `--shadow-3`'s 1px #2b2722 rim separates a dialog), `--muted` #1e1b18 (1.04:1 on the
+  panel, 1.11 on the canvas), `--canvas-hover` and `--panel-hover` #221f1b (1.09 on the panel, 1.16 on
+  the canvas, 1.09 on a raised surface), `--canvas-pressed` and `--panel-pressed` #27231f (1.05 on hover),
+  `--surface-sunken` #0c0b0a (1.03 on a card in the panel). Body text holds 13.83:1 or more on them,
+  quiet text 8.06. The cost: a dark muted fill (Tabs list, Skeleton, table footer) sits 1.04:1 off the
+  panel, where it was 1.08. Light keeps A's values (muted and panel hover both #f4f1ea): a control on a
+  muted fill reads the canvas ladder, as a card in the panel does (A rule 4), which the components take
+  in later slices.
+- **Δ-62 · Presentation dark pressed #3e382f.** `PROPOSED` (wave 1 plan 2.4; W1-03). Wave 0's #38322a was
+  1.04:1 from selected #382f25. #3e382f is 1.13 from selected, 1.18 from hover, 1.28 from secondary;
+  body text on it 10.28:1, quiet text 5.99, the focus ring 6.98, danger 5.84. Presentation light and
+  operations already sat 1.12 or more apart.
+- **Δ-63 · Dark field and control borders one step lighter, #7c705e.** `PROPOSED`, asked (wave 1 plan
+  2.6; W1-04). #786c5a, which Kaleb approved in wave 0 (D-67 (c)), is 2.89:1 on presentation dark's
+  `--muted` and on operations dark's `--secondary` (both #2b2722). #7c705e reaches 3.06 on both and 3.39
+  or more on every other dark surface a field sits on; it keeps his intent, is 4 units brighter, and
+  reverts in one token. Dark `--input` and `--border-strong`, both profiles. `KNOWN_BOUNDARY_GAPS` in
+  `tests/contrast.test.mjs` is empty. One figure the plan did not list: in presentation dark a field on
+  the hover step (#322d26) is 2.82:1; presentation has no surface that hovers under a field, so the test
+  holds the canvas hover only in operations. The question for the approval page: "Dark field borders one
+  step lighter, #786c5a to #7c705e, so a field on a muted fill reaches 3:1?"
+- **Δ-64 · Pointer and density come from a token group; cell padding follows the row.** `PROPOSED` (wave 1
+  plan 3.2 and 2.10; W1-06). `tokens/conditions.tokens.json` holds one group per condition (a mouse from
+  md, compact, the floor, the floor on touch), each with its media query and density in
+  `$extensions["com.udesign.condition"]`; `scripts/build.mjs` emits each as its own block after the
+  operations blocks, in both stylesheets, so `tests/token-contract.test.mjs` reads them. Selectors:
+  `:root[data-design="operations"]` and `.design-operations`, with `[data-density="X"]` on the root or on
+  a descendant (documentation surfaces). `--cell-padding-y` is `max(0px, (var(--row-height) -
+  var(--control-height)) / 2)`: 6px by default, 2 compact, 8 on the floor, 0 on touch, 4 on the floor on
+  touch (ban 33 allows the 2 and 6 half steps). The header row is `max(36px, var(--control-height))`: 36
+  on a mouse, 44 on touch, 40 on the floor, 52 on the floor on touch, so a sort button always fits.
+  The floor's 40px controls are a mouse's from md: plan 3.2's table gives 40 with no width, but its note
+  keeps 44 below 768px for a fine pointer and ban 20 asks 44 there, so below 768px the floor's controls
+  are 44 and its cell padding 6 (`density-floor-fine` holds the 40). Every density block declares those hooks again, so they resolve on the element that carries the
+  attribute. Also built, not in the plan: a `default` block that writes the profile's own values back
+  inside a region that set another density (the workbench's Density control inside a compact page);
+  `--text-body-leading` 1.5rem on the floor, where the body is 16px (the plan gives the floor's body
+  size but not its leading); `comfortable` is gone, and a value no group names selects nothing.
+- **Δ-65 · The wave 1 roles and hooks, values only.** `PROPOSED` (wave 1 plan 3.1; W1-05). Roles:
+  `--canvas-hover`, `--canvas-pressed`, `--panel-hover`, `--panel-pressed`, `--panel-card`,
+  `--shell-edge`, `--row-divider`, `--header-divider`, `--card-border`, `--secondary-hover`,
+  `--secondary-pressed`, and `--destructive-hover` (#a83730 light, #973c34 dark, between rest and pressed:
+  1.09 and 1.10 apart, white on it 6.45 and 6.97), in place of the destructive button's opacity 0.9. In
+  presentation each new role aliases what presentation draws today (the hover and pressed steps, the
+  card, the border; `--shell-edge` transparent), so nothing there moves. Hooks, in `HOOK_VAR`:
+  `--row-divider-width` 1px, `--badge-radius` 4px, `--badge-height` 24px (20 in operations),
+  `--badge-weight` 600 (500 in operations), `--fw-heading` 600, `--tracking-display` (-0.025em, -0.02em in
+  operations), `--text-body-leading` (1.6, 1.25rem in operations), `--sidebar-rail-width` 4rem. Unlike
+  wave 0's hooks, their defaults are the v4.0.0 look. `scripts/test-registry.mjs` lists the eight that
+  have no reader yet with the item that adds one (`WAVE1_PENDING_HOOKS`), and fails once a reader lands
+  until the item takes it off. Operations light `--muted-foreground` is 3.97:1 on `--secondary-pressed`
+  (#d6cdb9): a secondary button's steps carry only `--secondary-foreground` (10.90), so the test holds
+  them to that.
+- **Δ-66 · The proposals are retired.** `PROPOSED` (wave 1 plan 5, first part; W1-08).
+  `proposals/index.json` gives each entry a `status`: `in-base` (A, `a-opt-lines-tables`,
+  `a-opt-density-toggle`), `answered` (the other four options), `archived` (B, B2, C, H); `recommended`
+  is false on all. A's and the six options' `tokens.css` are comments now, so an old link loads nothing;
+  their READMEs stay as the record of what Kaleb compared. B, B2, C and H stay as written, as history.
+  The showcase's Proposal menu lists only entries with no status, and an address naming a retired slug
+  loads without an overlay (`tests/e2e/showcase.spec.ts`). The checks and baselines that ran with A as an
+  overlay run on the base: `tests/e2e/proposal-options.spec.ts` and the 16 `-a-quiet-canvas` matrix
+  baselines are deleted. Hiding the empty menu and the frozen v3.10.0 compare are slice 2's (W1-15).
+- **Δ-67 · The task scenario keeps a literal 6px corner and takes the 44px row.** `PROPOSED` (wave 1 plan
+  3.1; W1-01). The plan has `--task-radius` read `var(--radius)`. The scenario compiles under
+  `[data-scenario="task"]` in either profile, and the showcase draws the task page in all four
+  quadrants: under presentation's 10px the 20px tick became a circle, which reads as a radio button.
+  DESIGN.md puts the scenario inside operations, where `--radius` is 6px, so a literal 6px gives
+  operations the same corner and leaves presentation's drawing as it was. `--task-row-height` is 44px
+  (was 48), the operations base row, also a literal (D-65 keeps the density setting out of the
+  scenario); the presentation quadrant of the task page shows it too. Whether the tick should read
+  `--radius-sm` (4px, a small mark by Δ-60) is for the slice that touches `task-check`.
+
+- **Δ-68 · Static twins of the shell and its navigation.** `PROPOSED` (wave 1 plan 3.9 and 3.11; W1-13).
+  `css/components.css`: `ud-app-shell` gets the work panel of D-69 (the inset, corners, rim, divider,
+  clipping, panel fill and panel ladder, and the body size), and loses the rule that forced its toolbar's
+  controls to the compact height. New: `ud-nav` (the sidebar's column), `ud-nav-item` (`aria-current="page"`
+  for the current page; the label in a `<span>`, a `ud-counter` last), `ud-nav-group` as
+  `<details><summary>` (the summary is the heading; `open` shows the items), and `ud-counter`. Each reads
+  the same tokens as its React twin (`tests/component-css.test.mjs`); `ud-nav-item` joins the classes that
+  lend a press (`bin/rules.mjs`). Shown in the workbench static rows of app-shell, nav-item and counter,
+  `tests/fixtures/app-shell-components.html`, and a `ud-counter` beside the "Articles" heading of
+  `examples/static-catalog.html`. A static page has no rail and no counter cap.
+- **Δ-69 · Counter reads a new hook, `--counter-height`.** `PROPOSED` (wave 1 plan 3.5; W1-11, D-72). The plan
+  gives Counter 18px in operations and 20px in presentation and names no token, so the hook carries it:
+  20px by default, 18px in operations (`tokens/udesign.tokens.json`, `tokens/functional.tokens.json`).
+  Its least width is its height, so a one-digit count is square. Neutral tone, `--badge-radius` corners,
+  the numeric family with tabular figures, the text-xs size at weight 500. `max` shows "99+" and keeps the
+  full count as its text.
+- **Δ-70 · The Appearance hook ships as `components/ui/use-appearance.ts`.** `PROPOSED` (wave 1 plan 3.3;
+  W1-14). The plan names `registry/new-york/hooks/` or `lib/`. The showcase, the tests and the type check
+  resolve `@/components/ui/*` to `registry/new-york/ui`, and `scripts/test-registry.mjs` holds every
+  registry file to that folder, so the hook sits beside the components: `registry/new-york/ui/use-appearance.ts`,
+  item type `registry:hook`, target `components/ui/use-appearance.ts`, in the `core` bundle. A product imports
+  it from `@/components/ui/use-appearance`. The workbench coverage test lists hooks apart: a hook draws
+  nothing, so it names where it is shown instead of a matrix.
+- **Δ-71 · The showcase compares against a frozen v3.10.0.** `PROPOSED` (wave 1 plan 5; W1-15). v3.10.0 is
+  built but not tagged, so `history/` has no snapshot of it. Its tokens are frozen at
+  `showcase/public/frozen/v3.10.0/tokens.css` (`git show 3e85687:dist/tokens.css`, LF), the Tokens picker
+  lists it as "v3.10.0 (frozen)" while `versions.js` lacks it, and compare opens on
+  `frames=v3.10.0:none,current:none`: wave 0's look beside the worktree. A frozen frame loads the old
+  tokens under today's components, so it shows the token change, not the component change. The Proposal
+  menu, its compare menus and the `[` and `]` shortcuts hide while no proposal is live (all are retired,
+  Δ-66). When v3.10.0 is released, its history snapshot replaces the frozen file and the entry goes.
+
+- **Δ-72 · A field in a card in the panel reads a new role, `--panel-card-field`.** `PROPOSED` (wave 1 plan
+  3.6 and 2.11; W1-16, D-71). Plan 3.6 says a card in the panes, a Dialog or a Sheet turns its fields
+  white. Fields fill with `--background`, so the card must set `--background` for what sits in it. Set to
+  `--card`, it would turn presentation's fields white in a card in a dialog, where they take the page tone
+  everywhere else. So a role carries it: `--panel-card-field` is `--card` in operations (white light,
+  #191714 dark, the panel's own fill) and `--background` in presentation, so presentation does not move.
+  `tests/contrast.test.mjs` holds it 1.03:1 or more off `--panel-card` and the field border 3:1 on it.
+- **Δ-73 · How Card, Dialog and Sheet carry D-71.** `PROPOSED` (wave 1 plan 3.6 and 2.11; W1-16). Card
+  draws `--card-border` (transparent in operations, `--border` in presentation, planner's reading),
+  `--radius-lg`, `--shadow-2` (none in operations), and its fill through `--card-fill`, a property of the
+  component, not a token, so a caller's `bg-*` still replaces it through `cn` (the production table's
+  selected card). Inside `[data-slot=app-shell-panes]`, `[data-slot=dialog-content]` or
+  `[data-slot=sheet-content]` it sets `--card-fill: var(--panel-card)`, `--background:
+  var(--panel-card-field)` and the canvas hover and pressed steps, through `:where()` so a caller still
+  wins; `ud-card` does the same inside `ud-app-shell-panes` (no static Dialog or Sheet ships). Dialog and
+  Sheet content scope the panel's hover and pressed steps, as the work panel does: in operations light a
+  control's hover in a dialog is #f4f1ea (was the canvas's #efe9dd); dark and presentation do not move.
+  `CardHeader` stays a column and turns into a two-column grid only when it holds the new `CardAction`
+  (title at the start, one secondary or ghost action at the end, never the accent), so a page that made
+  its header a row keeps it. `CardTitle` reads `--fw-heading`.
+- **Δ-74 · Static twins of the card and the table.** `PROPOSED` (wave 1 plan 3.4, 3.6 and 3.8; W1-16,
+  W1-19). `css/components.css`: `ud-card` reads `--card-border` and `--card-fill` and takes the panel card
+  inside `ud-app-shell-panes`; `ud-card-header` holds a title and one action on a line. `ud-table` draws
+  `--row-divider` at `--row-divider-width` on the cells of every body row but the table's last (the row
+  draws nothing, so the line shows with collapsed or separate borders), `--header-divider` inside the
+  header cells as an inset shadow, so it sticks with them; `ud-table-sticky` on the `<table>` sticks the
+  header cells on `--card-fill` or `--card`; `ud-table-group` on a body `<tr>` is a group heading at the
+  row's height, 12/16 600 muted; `ud-table-sort` is a compact ghost button in a `<th>`, its arrow a CSS
+  mask of lucide's own `chevrons-up-down`, `arrow-up` and `arrow-down` paths (ISC), picked by the `th`'s
+  `aria-sort`, before the label in a numeric column. `tests/component-css.test.mjs` holds each mask's
+  paths equal to the icon Table renders and each rule to the tokens React reads; `ud-table-sort` joins
+  the classes that lend a press (`bin/rules.mjs`). The static hover now skips a selected row and a
+  group heading, as Table's does. `examples/static-catalog.html` groups its sizes table; it shows the
+  sort and sticky classes in a comment only, since a static page sorts nothing.
+- **Δ-75 · Table's details.** `PROPOSED` (wave 1 plan 3.8; W1-18). The row line sits on the cells
+  (`[tbody>&>*]`), and only the last row of the last body loses it, so a grouped table keeps the line
+  between its groups (as `a-opt-lines-tables` did). A footer row draws no line under it: it is the table's
+  last row. `aria-sort` is written only on the sorted column; a sortable column at `none` has none (ARIA
+  1.2) and shows `ChevronsUpDown`. The sort control is the registry Button (ghost, compact), which
+  carries its own press, so `tests/motion-adoption.test.mjs` exempts `TableHead` with that reason. A
+  group heading is never hovered. A sticky header needs an opaque fill: it takes the card's
+  (`--card-fill`, or `--card`), which is the work panel's and a card's; on the bare canvas it shows as a
+  white strip, so a sticky table belongs in the panel or a card. The production table page uses
+  `stickyHeader`, `sort` and `onSort`, and `data-row="group"`; its sticky first two columns stay the
+  page's own until wave 3.
+- **Δ-76 · A list row separates by space; the queue's two-line row is `--row-height` plus 16.** `PROPOSED`
+  (wave 1 plan 2.8 and 2.9; W1-20, D-70). A two-line list row is `--row-height` plus 16 (60; 52 compact;
+  72 floor); a one-line list row is `--row-height`. The queue's rule says so as its comment and stays page
+  CSS until ListRow (wave 3) makes it a variant. With no line under them, the record's phone list of
+  order lines and the floor's "Next in queue" rows start on the card's own inset (`--surface-padding`,
+  where they sat a few pixels outside it), and the record's rows take 12px above and below (they had
+  `--cell-padding-y`, which is 0 on touch); its subtotal sits under a rule, as `TableFooter`'s does. The
+  task tool's dev list keeps its box and loses its row lines.
+- **Δ-77 · MetricCard's change.** `PROPOSED` (wave 1 plan 3.6; W1-17, D-71). New props: `change` (the
+  signed figure, "+8", "−4 points", "±0") and `trend` (`up`, `down` or `flat`; by default from the tone:
+  positive up, negative down, neutral flat). The change is drawn in the tone's
+  `--metric-*-foreground`, in the numeric face, with lucide `ArrowUp`, `ArrowDown` or `Minus` before it;
+  `detail` follows in the muted text. `trend` exists because the arrow says which way the figure moved
+  and the tone whether that is good: fewer reprints is a positive change with a down arrow. A
+  MetricCard with a tone and no `change` now shows no tone at all (the card has none): the showcase's
+  kitchen sink gains a change.
+- **Δ-78 · Button: one height, and its own steps.** `PROPOSED` (wave 1 plan 3.5; W1-21, D-69). Every
+  size is `--control-height` high; compact narrows only the padding, so presentation's compact button
+  goes from 36 to 44 and `--control-height-compact` loses Button as a reader (the hook stays for other
+  readers). The icon size is a `--control-height` square, never below the touch target. The static
+  `ud-btn` has no block padding and keeps its 1px transparent border, so it is 2px wider than a React
+  secondary button, as it was. The table's sort button inherits the header's text size. The
+  `ud-table-sort` control is `--control-height` high. Secondary hover and pressed, destructive hover and
+  pressed read their roles in React and static (`ud-btn-destructive` and `ud-btn-link` are new).
+- **Δ-79 · Pending details.** `PROPOSED` (D-73; W1-21). React: while pending the hover and active
+  classes are removed (so the button does not step under the pointer), the press scale is 1, the
+  cursor is `progress`, and the click handler stops both the default action and the event, so a submit
+  button does not submit. The Spinner (`data-slot="button-spinner"`) starts at opacity 0 and fades in
+  after `--motion-delay-indicator`. Static: `pointer-events: none` (so no progress cursor), the label
+  hidden by `-webkit-text-fill-color` and its children at opacity 0, the ring an `::after` on
+  `ud-spin`, with `@starting-style` for the delay. `tests/motion-adoption.test.mjs` no longer exempts
+  `--motion-delay-indicator`: Button reads it.
+- **Δ-80 · Fields at 32 and the close button's room.** `PROPOSED` (wave 1 plan 3.7; W1-22, D-41,
+  Δ-25). Input and the Select trigger keep `--field-padding-y`; NativeSelect sets padding-block 0 so its
+  one line centres (A rule 6). A Textarea with `rows` is `--control-height` tall at one row, its padding
+  computed from the line (`(--control-height - 1lh - 2px) / 2`); one without `rows` keeps 6rem. The
+  Textarea workbench gains a "one line" row. The close button is a `--control-height` square 8px from
+  the corner, and the title row's room is computed from it: inline end `--control-height + 12px -
+  --surface-padding` (4px clear of the button), min-height `--control-height / 2 + 12px -
+  --surface-padding`, so the next row starts under the icon at 32, 40 and 44.
+  The static native select is new: `ud-native-select` wraps a `select` with lucide's `chevron-down` as a
+  mask, and lends its press like the others (`bin/rules.mjs`).
+- **Δ-81 · Hover on Checkbox, Switch and Tabs.** `PROPOSED` (wave 1 plan 2.3 and 3.10; W1-23). An
+  unchecked Checkbox and Switch take `--canvas-hover` under the pointer, a checked or mixed one
+  `--primary-hover`; a checked one pressed takes `--primary-pressed` (it took the unchecked step). The
+  Tabs list sets the canvas ladder on itself, so an inactive tab's hover and press read
+  `--canvas-hover` and `--canvas-pressed` on the muted fill; the active tab keeps its fill under the
+  pointer. The forced-state matrices show the hover row (`workbench-controls.spec.ts`).
+- **Δ-82 · Badge details.** `PROPOSED` (D-72; W1-24). Badge gains `busy`, writes `data-variant`, and
+  exports `toneIcons`. A caller still passing `variant="outline"` gets the tag at run time and a type
+  error. The icon is sized from the line (`--text-sm-leading` minus 4px), so 14 in operations and 16
+  in presentation without a hook of its own. The tag's padding is computed from `--badge-height`, so the
+  height hook alone sets both. Call sites: the job queue's method chips (outline) become neutral tags;
+  the queue, record, table and floor status badges lose their dot icon; the card page's status uses
+  `variant="icon"`. The floor's larger badge text stays the page's override. Alert keeps its own icons
+  (`tones.tsx`), which do not match the badge's: a later wave decides whether they should.
+- **Δ-83 · The static badge and spinner.** `PROPOSED` (D-72; W1-24). Each tone class sets
+  `--badge-tone-surface`, `-foreground`, `-solid`, `-solid-foreground` and `-icon`; the icon look's
+  `::before` is a CSS mask of the tone's lucide icon as an SVG data URI, coloured
+  `--badge-tone-foreground`, held equal to lucide-react's own icon nodes by
+  `tests/component-css.test.mjs`. `ud-badge` sets `border: 0`, since a page's preflight would otherwise
+  draw one. `ud-spinner` (16px) and `ud-spinner-sm` (12px) are new; a busy icon badge hides its icon
+  and shows the spinner in its place.
+- **Δ-84 · lucide-react is pinned.** `PROPOSED` (W1-24). Every registry item that imports lucide-react
+  lists `lucide-react@~1.91.0`, the version the static masks are drawn from (the toolchain move installed
+  1.91; 0.435 also has the seven names, but its paths differ). In 1.x `TriangleAlert` and `OctagonAlert`
+  are aliases of `triangle-exclamation-point` and `octagon-exclamation-point`; the test follows the alias.
+- **Δ-85 · `ud-alert`, the twin of Alert.** `PROPOSED` (roadmap spec 21; W1-25). The static class reads
+  what Alert reads today: the tone's surface, border and foreground through `--alert-tone-*` (set by
+  `ud-alert-neutral` to `ud-alert-brand`; `ud-alert` alone is neutral), `--radius-lg` corners, the
+  `--border-width` hairline, 16px padding, an icon first at 16px with the text moved over 1.75rem,
+  `ud-alert-title` at 600 and `ud-alert-description` at `--text-sm`. An alert is not a card, so D-71
+  leaves its border. Actions, a dismiss and the `flush` form wait for wave 2, with the React side, so the
+  twins stay in step. A static page writes `role="status"` or `role="alert"` itself (D-48). The Alert
+  matrix gains its static row under every tone and layout.
+- **Δ-86 · `ud-skeleton`, and Skeleton's pulse back on its motion role.** `PROPOSED` (W1-25). The static
+  class is the muted fill at `--radius`, pulsing to half opacity once per `--motion-duration-ambient`
+  (1200ms) on `--motion-easing-standard`, only under `prefers-reduced-motion: no-preference`. Building it
+  showed that the React Skeleton ran at Tailwind's 2s since the toolchain move: under Tailwind 4 its
+  separate `[animation-duration:…]` sorts before `motion-safe:animate-pulse`'s shorthand and loses.
+  Skeleton now writes one class, `motion-safe:animate-[pulse_var(--motion-duration-ambient)_var(--motion-easing-standard)_infinite]`
+  (Tailwind 4 still emits its `pulse` keyframes), so both twins pulse alike; `scripts/test-registry.mjs`
+  and `tests/e2e/static-catalog.spec.ts` hold it. The static catalog shows no skeleton, since nothing on
+  it loads; its comment shows the markup.
+- **Δ-87 · `--tracking-display` has its reader.** `PROPOSED` (D-69; W1-27). The generated `.ud-display`
+  helper reads `letter-spacing: var(--tracking-display, <its own value>)` in both profiles (-0.025em
+  presentation, -0.02em operations), so nothing moves and a page or region can set the hook.
+  `scripts/test-registry.mjs` reads the typography helpers of `dist/tokens.css` as a reader source.
+  `--sidebar-rail-width` stays published with no reader until the rail (W1-12, wave 4).
+- **Δ-88 · Static-only workbench pages.** `PROPOSED` (D-74; W1-25). Each new pattern has a workbench page
+  under the name its React twin will take (`search`, `progress`, `steps`, `pagination`, `disclosure`),
+  `source: 'css/components.css'`, its React rows a note that the twin comes in wave 3. The page header's
+  Install line says no React item exists yet. `tests/workbench/coverage.test.ts` lists them in
+  `STATIC_ONLY`, and the e2e coverage spec opens them, checks them at 375 and runs axe on them. The
+  Pagination page shows rest and focus only: four columns would wrap a run of pages, and its hover and
+  press are the shared ladder steps, held by `tests/component-css.test.mjs`. The Skeleton and Spinner
+  pages gain static rows (`ud-spinner` shipped in slice 4, Δ-83).
+- **Δ-89 · The static catalog uses static batch 1.** `PROPOSED` (W1-25). `examples/static-catalog.html`
+  gains the order's steps in its head, a search field and pagination around its articles (the count is
+  now 8, four to a page), the sizes received as a progress bar with an info alert, and a questions band
+  of two disclosures; placeholder fr-CA copy, no real data. New `tests/e2e/static-catalog.spec.ts` runs
+  axe and the 375 overflow check on it in all four quadrants. That found a defect older than this wave:
+  the sizes section and its table region had the same name ("Quantités par taille", axe
+  landmark-unique); the region is now "Tableau des quantités par taille".
+- **Δ-90 · The documents follow the wave.** `PROPOSED` (W1-27). DESIGN.md: the frontmatter notes the
+  operations corners, heights and card border in comments, its button padding is `0px 16px` (the height
+  sets the block size), and `rounded.sm` reads 7px, the presentation token since before this wave (it
+  said 6px); "Theme behavior" becomes "Appearance: theme and density"; the responsive contract gains the
+  32/44/40 table and the row hooks; the operations profile, task rules 1, 5 and 11, Containment and bans
+  20 and 33 follow D-69 to D-71. AGENTS.md rule 3 says what D-73 built. README: the static batch 1
+  classes, the pointer and density sizes, the two missing hooks, and "Tailwind compatibility" now says
+  Tailwind 4 only and maps the roles with `@theme inline` (a plain `@theme` resolves them at `:root`, so
+  a region with its own profile or density kept the page's values).
+- **Δ-91 · The imitation pages' rebuild is cut from wave 1.** `PROPOSED` (W1-26, a cut line in the plan).
+  Login, Dashboard and Analytics stay on the showcase imitation (`showcase-card`, `showcase-badge`,
+  `showcase-button`) and keep their "imitation" mark in the rail. The rebuild from registry parts moves
+  to wave 2 (lead's reading of the plan's cut order: it was to go before W1-25's patterns).
+
+### D-69 · The operations archetype is A. Quiet Canvas · `PROPOSED`
+
+**Kaleb, 2026-12-11, on the look:** "the more im looking at it the more im liking the A So swithc to that".
+**On control size:** "32 everywhere on a mouse (Recommended)". On the field border, his answer to wave
+0's contrast question (D-67 (c)), "Yes, build all as proposed (Recommended)", is the later one, so it
+wins over A's lighter field border in operations light (wave 1 plan 2.5). This records his answers; it becomes `APPROVED` only when he approves the built
+pages in the browser, both themes and 375px.
+
+**What it is:** A's values become the operations profile's own tokens (`tokens/functional.tokens.json`,
+`tokens/conditions.tokens.json`), with the fixes of Δ-60 to Δ-64, and its stylesheet rules become
+component code in wave 1's later slices, never a global sheet of slot selectors.
+
+- One white work panel (`--shell-panel`) inset 8px from md, 10px corners, a 1px `--shell-edge` rim, on a
+  stone canvas (#f4f1ea light, #11100e dark); the sidebar on the canvas, 15rem, no edge; the current nav
+  item a tab of the panel (`--sidebar-accent`).
+- Lines light: `--border` #e4ded0 light, #474036 dark. One secondary fill, #e9e3d6 light, #2b2722 dark,
+  with its own hover and pressed. Two hover ladders: the canvas's (the default, `--interactive-hover`)
+  and the panel's, which the work panel, a Dialog and a Sheet scope. `--muted-foreground` #685f52 light.
+- Corners 4/6/10 (Δ-60). No shadow on the page; an overlay's `--shadow-3` carries a 1px ring.
+- Type: display 24 at -0.02em, h1 20, h2 16, h3 14, every title 600; body 14/20; secondary 13/18; label
+  12/16. Figures in Geist with tabular digits; mono only for codes.
+- Sizes: 32px controls on a mouse from md, toolbars and the compact size included; 44 on touch and below
+  768px; 40 on the floor. 44px rows, 36px header rows, a 44px toolbar, 16px padding, control padding 12
+  (10 compact), a 2px focus ring at a 1px offset, content up to 64rem.
+- The task scenario reads the profile's corners and keeps a literal 44px row (D-65 keeps the density
+  setting out of it).
+
+**The shell and its navigation (slice 2, W1-10, W1-11; wave 1 plan 3.9):**
+
+- `AppShell` from md: the toolbar and the panes are one work panel, `--shell-inset` from the top, right
+  and bottom of the viewport, `--shell-radius` corners, a 1px `--shell-edge` rim (transparent in
+  presentation), the toolbar's bottom line `--header-divider`, the panes clipped to the corners and
+  filled `--shell-panel`. Inside, the hover and pressed steps are the panel's (`--interactive-hover:
+  var(--panel-hover)`, pressed likewise), set on the toolbar and the panes. Below 768px the panel runs
+  full bleed: no inset, no corners, no rim, the panes still filled `--shell-panel`. In presentation the hooks
+  draw nothing (no inset, no corners, a transparent rim, a transparent fill), but the rim still takes
+  1px from md, so its panes sit 1px in (builder's reading, a default stated as such: one geometry
+  for both profiles, no extra hook for the rim's width).
+- The sidebar sits on the canvas, `--sidebar-width` 15rem, its edge `--sidebar-border-width` (0 in
+  operations). `AppShell` sets `--text-body` and `--text-body-leading` on itself, so a page no longer
+  sets the body size (A issue 7). The toolbar is `--toolbar-height` (44, 56 on the floor) and its
+  controls keep their own height: the rule that forced them to the compact height is gone, since every
+  control is already 32 on a mouse from md.
+- `NavItem` (new, `registry/new-york/ui/nav-item.tsx`): `--nav-item-height` high (32 on a mouse from md,
+  44 on touch and below 768px, 40 on the floor), `--radius` corners, 8px inline padding, a 16px icon and
+  an 8px gap, the label in `--text-body`. `current` sets `aria-current="page"`, drawn as a tab of the work
+  panel (`--sidebar-accent`) with a 600 label, never the accent (rule 5). Hover and press take the ladder
+  of the surface it sits on, the canvas in the sidebar. A Counter at the end shows `count` (D-72). `asChild`
+  renders the router's link (ban 17). `NavGroup`: a 12/16 600 muted heading that is a disclosure button
+  (`aria-expanded`), its items below in a labelled group; open by default.
+- The ops pages' sidebars use NavItem, OpsQueue's with NavGroup. The rail (W1-12, `--sidebar-rail-width`)
+  is not built: it moves to wave 4, the plan's cut line.
+
+**Buttons and fields (slice 4, W1-21, W1-22, W1-23; wave 1 plan 3.5, 3.7, 3.10):**
+
+- One height, `--control-height`: 32 on a mouse from md in operations, 44 on touch and below 768px, 40 on
+  the floor (52 on floor touch); presentation stays 44. Button's compact size narrows only the padding
+  (`--control-padding-x-compact`, 10 in operations); its icon size is the same square. The label is
+  `--text-body` at 500 (W0-11). Secondary hover and pressed read `--secondary-hover` and
+  `--secondary-pressed`, destructive hover `--destructive-hover`, never an opacity (Δ-78).
+- Input, Textarea, NativeSelect and the Select trigger are `--control-height` high with `--input`
+  borders; NativeSelect sits on one centred line (padding-block 0, A rule 6); a one-line Textarea
+  (`rows={1}`) is as tall as an Input. The Dialog and Sheet close button is `--control-height` square
+  and the title row leaves it room at any height (Δ-80).
+- Checkbox, Switch and Tabs show a hover; the Tabs list is a muted fill, so its tabs read the canvas
+  ladder (wave 1 plan 2.3, Δ-81).
+
+**Supersedes:** D-19 items 2 (0px corners) and 4 (mono figures); D-27 items 1 and 2, including "Rejected:
+16px" (display stays 1.71x its body, inside the 1.8x contract test); D-28 (cells follow the row, Δ-64).
+**Amends:** D-20 (an inset work panel, a sidebar without an edge); D-33 and ban 20 (32 on a mouse from
+md; 44 on touch and below 768; 40 on the floor); D-22 ("control height stays 44px" goes); D-41 and Δ-25
+(the close button's room at 32px, slice 4); D-65 departures 1, 5 and 11 into the base; the DESIGN.md
+"card" entry. **Keeps:** D-02, D-07, D-08, D-09, D-21, D-23 with bans 7 and 10, D-35, D-36, D-42, D-50,
+bans 12 and 24, Δ-22, Δ-23 and every motion role.
+
+**D-11 · `PROPOSED` superseded, pending Kaleb's own words.** D-11 is his dictated conviction: "UDesign
+values simplicity over minimalism", and "Density is not a fault in operations". A's calmer screen departs
+from its consequences 1 and 2. Only his words can supersede it, so D-11 is not marked superseded. The
+question for the approval page: "D-11 says density is not a fault in operations. Does A's calmer screen
+supersede that conviction, or amend it (calm by default, dense on request through the Compact setting)?"
+
+### D-70 · Row lines and density · `PROPOSED`
+
+**Kaleb, 2026-12-11, on row lines (Q6):** "Lists none, tables light (Recommended)". **On density (Q7):** "44
+default 36 toggle but this is a main GLOBALVISION setting for example or anywhere in a project settings
+not per page appearance mode is now more than just like or dark mode we have more options".
+
+**Row lines:** lists (the job queue, task rows, the record's activity and property rows, the floor's job
+rows) draw no line between rows; data tables (React `Table`, static `ud-table`) draw a light
+`--row-divider` (#e4ded0 light, #474036 dark) at `--row-divider-width` 1px under every body row but the
+last, and `--header-divider` under the column header. `--border-width` stays 1px everywhere. A divider
+carries no meaning on its own, so it has no contrast threshold.
+
+**Row lines, built (slice 3, W1-18 to W1-20):** `Table` and `ud-table` draw `--row-divider` at
+`--row-divider-width` on the cells of every body row but the table's last, and `--header-divider` inside
+the column header's cells (Δ-74, Δ-75). Lists draw none: the job queue's rows, the task tool's task,
+dev and activity rows, the record's phone list of order lines and the floor's "Next in queue" rows lose
+their lines and separate by their own height and space (Δ-76). The production and record tables keep
+theirs. `tests/e2e/pages.spec.ts` fails if any list row on the six pages draws a line under it, in a
+border or a drawn `::before` or `::after`; `tests/e2e/workbench-table.spec.ts` measures the table's.
+
+**Density, lead's reading (a default, stated as such):** density is an app-wide Appearance setting,
+set once on the document root beside the theme: `<html data-density="compact">`. 44px rows by default,
+36 compact on a mouse from md (44 on touch and below 768px), and the floor's 56, which a floor product
+pins and no user chooses. Chosen in a product's settings page (GlobalVision, Boutique, any project),
+never per table or per page. The design system ships the tokens (Δ-64), a `use-appearance` hook and an
+Appearance settings pattern products copy (slice 2). The showcase's per-table "Compact rows" switch goes,
+and the showcase gains a Density control beside its theme control. Density is operations only (planner's
+reading: no presentation screen has dense rows).
+
+**The Appearance setting (slice 2, W1-14, W1-15; lead's reading, a default stated as such):** one
+registry hook, `use-appearance` (`registry:hook`, installed as `components/ui/use-appearance.ts`), holds
+the pair a product's settings page offers:
+
+- `theme`: `light`, `dark` or `system`. `system` follows `prefers-color-scheme` while the page is open;
+  `data-theme` on `<html>` always holds the resolved light or dark.
+- `density`: `default` or `compact`, written as `data-density` on `<html>`. The floor is not a user choice:
+  a floor product pins `data-density="floor"` on `<html>` and the hook never overwrites it.
+- It keeps the pair in `localStorage` (`"ud-appearance"`, or the product's key, or none), follows another
+  tab, takes the value saved on the person's account as `initial` (it wins over the local copy), and calls
+  `onChange` once per change so a product with accounts saves it per user. Each choice applies at once,
+  with no save button, so the section spends no accent.
+- `appearanceScript(storageKey)` returns a script for `<head>` that sets both attributes before the first
+  paint, so the page never flashes the other theme.
+- The pattern products copy: `examples/appearance-settings.tsx`, in fr-CA: "Apparence", "Thème" (Clair,
+  Sombre, Système), "Densité" (Standard, Compacte), with README "Appearance".
+- The showcase: a Density control beside the theme (Default, Compact, Floor; Floor is there to review the
+  floor screens, which pin it themselves), the address key `density=`, written on `<html>` and sent to
+  every compare frame. The workbench's density values become `default`, `compact` and `floor`. The
+  ops-table page's density control, its per-table "Compact rows" switch and the `data-big-table` hook go,
+  and so does the ops-queue page's row density menu.
+
+### D-71 · Cards carry no border; tone lives in the content · `PROPOSED`
+
+**Kaleb, 2026-12-11 (Q4):** "No border ever, tone in content (Recommended)".
+
+No card has a border in operations (`--card-border` transparent). A card is one tone step off what it
+sits on: white on the canvas, `--panel-card` inside the work panel, a Dialog or a Sheet, where its
+fields turn white and the canvas ladder comes back (wave 1 plan 2.11). Tone lives in badges, icons and
+figures: a metric shows its change in the metric tone plus a sign or an arrow, never colour alone. No
+card inside a card in operations. Planner's readings: presentation cards keep their neutral border;
+MetricCard drops its tone fill and border in both profiles.
+
+**Built (slice 3, W1-16, W1-17):**
+
+- `Card` and `ud-card` read `--card-border`, `--radius-lg`, `--surface-padding` and `--shadow-2`, so an
+  operations card has no border and no shadow and a presentation card keeps both (planner's reading).
+- In the work panel's panes, a Dialog or a Sheet a card takes `--panel-card`, its fields
+  `--panel-card-field` (white in operations, Δ-72), and the canvas hover and pressed steps come back;
+  Dialog and Sheet content scope the panel's own steps, as the panes do (Δ-73).
+- `CardAction` puts one secondary or ghost action on the title's line; `ud-card-header` is its twin.
+- `MetricCard` has no tone fill or border in either profile (planner's reading). Its change carries the
+  metric tone, a sign and an arrow (`ArrowUp`, `ArrowDown`, `Minus`), so it never rests on colour (Δ-77).
+- The Card workbench page's tone block is this answer as it ships, built from registry parts with no
+  page style on a card: a warning carrying its tone in a badge and an icon, a MetricCard, and a card
+  holding a table with its action; inside a card, the same content as sections under a rule, never a
+  card in a card. Options b and c are gone from it; roadmap.md section 6 keeps them.
+
+### D-72 · Badges: the tag and the icon · `PROPOSED`
+
+**Kaleb, 2026-12-11:** "I really like B but having icons for each will be hard to maintain so A and B".
+
+**Lead's reading (a default, stated as such):** the status pill with a dot goes away everywhere: Badge and
+StatusBadge, both profiles, React and the static `ud-badge`. A, the default: a square tone tag, tone fill
+and tone text, 4px corners (`--badge-radius`), no dot, no border. B, a variant: a small icon in the tone
+plus the word, no box, the icon fixed per tone (one lucide icon per tone, seven in all, chosen once in the
+component), so no status ever needs its own icon. Both meet contrast and never rely on colour alone: A's
+word and B's icon shape carry the meaning. Takes W0-09 (StatusBadge busy on the Spinner) and W0-04's
+wrapped badge. Slice 1 built the badge hooks (20px tall at weight 500 in operations, 24px at 600 in
+presentation); the components follow in slice 4.
+
+**Built (slice 4, W1-24):**
+
+- `Badge` `variant`: `subtle` is A, the default (the tone's `--tone-*-surface` fill and
+  `--tone-*-foreground` word, `--badge-radius` 4px, no dot, no border; `--badge-height` 20 in operations
+  at 12/16 and weight 500, 2px by 6px; 24 in presentation at weight 600, 4px by 8px). `icon` is B: the
+  word in `--foreground` at `--text-sm`, no box, after the tone's icon in `--tone-*-foreground`, 14px in
+  operations and 16px in presentation, 6px gap, `aria-hidden`. The icons, once, in `badge.tsx`
+  (`toneIcons`): neutral `Circle`, info `Info`, success `CircleCheck`, warning `TriangleAlert`, danger
+  `OctagonAlert`, progress `Contrast`, brand `Star`. `solid` stays. `outline` is removed (Breaking).
+- `wrap` lets a long word break and keeps the `--text-xs-leading` line (W0-04).
+- `StatusBadge` is a Badge whose tone is required. Its `icon` prop is removed (Breaking): the icon look
+  is `variant="icon"`, with the tone's fixed icon. `busy` draws the Spinner (W0-09): before the word in the
+  tag, in place of the icon in the icon look; `aria-busy` stays.
+- Static: `ud-badge` is the neutral tag; `ud-badge-info`, `-success`, `-warning`, `-danger`,
+  `-progress`, `-brand` and `-neutral` set the tone; `ud-badge-solid`; `ud-badge-icon` draws the tone's
+  icon by `::before` with a CSS mask of lucide's own paths (ISC); `ud-badge-wrap`;
+  `ud-badge[aria-busy="true"]` holds a `ud-spinner` (Δ-82, Δ-83).
+- The icon colours read 3:1 on every surface a badge sits on, the words 4.5:1, all four quadrants
+  (`tests/contrast.test.mjs`).
+
+### D-73 · A pending button keeps focus · `PROPOSED` · amends AGENTS.md rule 3's wording
+
+**No owner words:** roadmap spec 2. A pending Button hides its label, shows a Spinner after
+`--motion-delay-indicator`, keeps its width and `aria-busy`, and keeps focus: `aria-disabled="true"`
+instead of `disabled`, with clicks and Enter ignored while pending. Amends AGENTS.md rule 3 ("disables
+it") and DESIGN.md "Feedback primitives"; D-39 stays. Built in slice 4.
+
+**Built (slice 4, W1-21):** `Button` and `IconButton` with `pending`: the label goes transparent (its box
+keeps the width), a Spinner fades in after `--motion-delay-indicator`, `aria-busy="true"` and
+`aria-disabled="true"` are set and the `disabled` attribute is not, so focus stays on the button. A click,
+Enter, Space or a form submit from it does nothing while pending, and the hover and press steps are
+withheld. A button both `disabled` and `pending` stays disabled. Static: `ud-btn[aria-busy="true"]` hides
+the label, draws the ring after the same delay and ignores the pointer (Δ-79). DESIGN.md "Feedback
+primitives" says so; AGENTS.md rule 3's wording is left for the docs slice.
+
+**Docs (slice 5, W1-27):** AGENTS.md rule 3 now reads that `pending` sets `aria-busy` and
+`aria-disabled="true"`, not `disabled`, so focus stays, and ignores clicks, Enter, Space and form submit
+until it settles (Δ-90).
+
+### D-74 · Static batch 1's new patterns · `PROPOSED`
+
+**No owner words:** roadmap spec 22. `ud-search`, `ud-progress`, `ud-steps`, `ud-pagination` and
+`ud-disclosure`, CSS only, whose React twins come in wave 3. A cut line: if slice 5 does not build them,
+this entry is withdrawn, not left open.
+
+**Built (slice 5, W1-25):** all five, in `css/components.css`, with their markup in each comment.
+- `ud-search`: a `role="search"` form around one `ud-input` of `type="search"`; the form draws lucide's
+  search icon in `--muted-foreground` inside the field, and the field's text starts after it. The field
+  keeps its own height, border and focus ring.
+- `ud-progress` and `ud-progress-indicator`: a `role="progressbar"` with `aria-valuetext`, the value in
+  words beside it; a 6px pill track in `--border` and a fill in `--interactive-selected-border`, the
+  Slider's roles, so the fill reads 3:1 on its track and on the page, a card in the panel and muted
+  (`tests/contrast.test.mjs`). The fill's width moves on `--motion-duration-standard`.
+- `ud-steps`: an ordered list, the current step `aria-current="step"`. Each step's mark is the tag
+  shape (`--badge-height`, `--badge-radius`, the neutral tone) with its number; the current one is ink
+  with the page colour as its figure and a 600 label; a done step (any step before the current one)
+  shows lucide's check in ink in place of its number. No lines join the steps.
+- `ud-pagination`, `ud-pagination-prev`, `ud-pagination-next`: a `<nav>` of links, each
+  `--control-height` high and at least as wide (a touch target on a phone); the current page
+  `aria-current="page"` on `--interactive-selected` with its border inset and a 600 figure, never the
+  accent (spec 22); the ends draw lucide's chevrons; an end with nowhere to go is `aria-disabled="true"`
+  with no `href`, and only a link with an address hovers, presses or takes focus.
+- `ud-disclosure`: a `<details>` and its `<summary>`, a touch target high, 600, with the canvas ladder's
+  hover and press and a focus ring; lucide's chevron-down turns from pointing right to down on
+  `--motion-duration-fast`. Several in a row separate by space, never by lines (D-70).
+
+The icons are lucide's own paths as CSS masks, held equal to lucide-react by
+`tests/component-css.test.mjs`. Each has a workbench page (Δ-88) and a place in the static catalog
+(Δ-89). Planner's reading: these are classes a generated page uses before React twins exist, so they
+follow the shipped roles and add none.
+
+The next derived ID is Δ-92.

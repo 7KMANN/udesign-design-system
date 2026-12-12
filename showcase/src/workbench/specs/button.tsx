@@ -7,12 +7,15 @@ const VARIANTS = ['default', 'secondary', 'outline', 'ghost', 'destructive', 'li
 >[];
 const SIZES = ['default', 'compact', 'icon'] as const satisfies readonly NonNullable<ButtonProps['size']>[];
 
-// The static twin in dist/tokens.css (css/components.css): one size, four variants, no pending.
-const STATIC_CLASS: Partial<Record<(typeof VARIANTS)[number], string>> = {
+// The static twin in dist/tokens.css (css/components.css): one size, the six variants, and
+// pending through aria-busy (D-73). Its icon square is the IconButton matrix's static row.
+const STATIC_CLASS: Record<(typeof VARIANTS)[number], string> = {
   default: 'ud-btn ud-btn-primary',
   secondary: 'ud-btn ud-btn-secondary',
   outline: 'ud-btn ud-btn-outline',
   ghost: 'ud-btn ud-btn-ghost',
+  destructive: 'ud-btn ud-btn-destructive',
+  link: 'ud-btn ud-btn-link',
 };
 
 const content = (cell: MatrixCell) =>
@@ -34,8 +37,9 @@ export default {
     'Ban 16: no control without a pressed state',
     'Ban 20: 44px targets on touch',
     'Ban 26: uniform emphasis',
-    'D-33: compact on a fine pointer from md',
+    'D-69: one height, 32 on a mouse from md, 44 on touch, 40 on the floor',
     'D-39: a pending button keeps its name',
+    'D-73: a pending button keeps focus and ignores clicks',
   ],
   axes: [
     { name: 'variant', label: 'Variant', values: VARIANTS },
@@ -60,21 +64,19 @@ export default {
   ),
   staticTwin: {
     label: 'Static ud-btn',
-    classes: (values) => STATIC_CLASS[values.variant as (typeof VARIANTS)[number]] ?? null,
+    classes: (values) => (values.size === 'default' ? STATIC_CLASS[values.variant as (typeof VARIANTS)[number]] : null),
     rowNotApplicable: (values) => {
-      if (values.size !== 'default') return `ud-btn ships one size; there is no static ${values.size} size.`;
-      if (!STATIC_CLASS[values.variant as (typeof VARIANTS)[number]]) {
-        return `No static class ships for ${values.variant}: ud-btn has primary, secondary, outline and ghost.`;
-      }
+      if (values.size === 'compact') return 'ud-btn ships one padding; compact narrows only the React padding.';
+      if (values.size === 'icon') return 'The static icon square is ud-btn-icon: see the IconButton matrix.';
       return null;
     },
-    notApplicable: (cell) =>
-      cell.state === 'pending' ? 'ud-btn has no pending state: aria-busy changes nothing.' : null,
     render: (cell) => (
       <button
         type="button"
         className={STATIC_CLASS[cell.values.variant as (typeof VARIANTS)[number]]}
         disabled={cell.state === 'disabled'}
+        aria-busy={cell.state === 'pending' || undefined}
+        aria-disabled={cell.state === 'pending' || undefined}
       >
         {cell.label}
       </button>

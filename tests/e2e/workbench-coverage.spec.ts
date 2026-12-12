@@ -7,8 +7,8 @@ import { expect, test, type Locator, type Page } from "@playwright/test"
 // drawn in a cell (an open overlay, a shell sized by the viewport). The coverage itself is
 // tests/workbench/coverage.test.ts; this file checks the pages in a browser.
 
-// The pick (proposals/index.json, recommended): every proposal check below uses it.
-const PICK = "a-quiet-canvas"
+// Wave 1 (W1-08): proposal A. Quiet Canvas is the operations base (D-69), so the checks that ran
+// with it as an overlay run on the base.
 const QUADRANTS = ["presentation-light", "presentation-dark", "operations-light", "operations-dark"] as const
 
 const PAGES: Record<string, string> = {
@@ -31,7 +31,18 @@ const PAGES: Record<string, string> = {
   "page-canvas": "PageCanvas",
   "app-shell": "AppShell",
 }
+// W1-25 (D-74): static batch 1's new patterns ship as ud-* classes before their React twins (wave 3).
+// Their pages open, fit 375 and pass axe like the others; the System matrix links registry items only.
+const STATIC_PAGES: Record<string, string> = {
+  search: "Search",
+  progress: "Progress",
+  steps: "Steps",
+  pagination: "Pagination",
+  disclosure: "Disclosure",
+}
 const NAMES = Object.keys(PAGES)
+const ALL = { ...PAGES, ...STATIC_PAGES }
+const ALL_NAMES = Object.keys(ALL)
 
 /**
  * Defects these pages found in components as they ship (DESIGN.md "Contrast and accessibility":
@@ -87,10 +98,10 @@ test.describe("workbench example pages", () => {
     const errors: string[] = []
     page.on("pageerror", (error) => errors.push(error.message))
     await page.setViewportSize({ width: 1280, height: 900 })
-    for (const name of NAMES) {
-      const bench = await openWorkbench(page, `component=${name}&design=operations&theme=light&proposal=${PICK}`)
-      await expect(bench.getByRole("heading", { level: 1 }), name).toHaveText(PAGES[name])
-      await expect(page.getByRole("navigation", { name: "Workbench" }).locator('[aria-current="page"]'), name).toContainText(PAGES[name])
+    for (const name of ALL_NAMES) {
+      const bench = await openWorkbench(page, `component=${name}&design=operations&theme=light`)
+      await expect(bench.getByRole("heading", { level: 1 }), name).toHaveText(ALL[name])
+      await expect(page.getByRole("navigation", { name: "Workbench" }).locator('[aria-current="page"]'), name).toContainText(ALL[name])
       // The header quotes the rule that governs the component.
       await expect(bench.getByText("Governed by"), name).toBeVisible()
       expect(await bench.locator('td[data-wb-cell][data-wb-kind="react"]').count(), `${name} draws its examples`).toBeGreaterThan(0)
@@ -105,7 +116,7 @@ test.describe("workbench example pages", () => {
 
   test("an open overlay is drawn in a frame and follows the toolbar", async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 900 })
-    await openWorkbench(page, `component=dialog&design=operations&theme=light&proposal=${PICK}`)
+    await openWorkbench(page, `component=dialog&design=operations&theme=light`)
     const dialog = await openFrame(page, "dialog:Open")
     await expect(dialog.frame.getByRole("dialog", { name: "Mobile-safe dialog" })).toBeVisible()
     expect(await frameRoot(dialog.element)).toMatchObject({ design: "operations", theme: "light" })
@@ -127,7 +138,7 @@ test.describe("workbench example pages", () => {
 
   test("a shell frame keeps its width and pins its profile (rule 6)", async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 900 })
-    await openWorkbench(page, `component=app-shell&design=presentation&theme=dark&proposal=${PICK}`)
+    await openWorkbench(page, `component=app-shell&design=presentation&theme=dark`)
     const desktop = await openFrame(page, "app-shell:Desktop, 1280px")
     expect(await frameRoot(desktop.element)).toEqual({ design: "operations", theme: "dark", width: 1280 })
     // Wider than the cell, so scaled down to fit, and the page says by how much.
@@ -141,9 +152,9 @@ test.describe("workbench example pages", () => {
     expect(await frameRoot(canvas.element)).toMatchObject({ design: "presentation", theme: "light", width: 1280 })
   })
 
-  test("the table shows each density, the pick's header and the selected row", async ({ page }) => {
+  test("the table shows each density, the 36px header and the selected row", async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 900 })
-    const bench = await openWorkbench(page, `component=table&design=operations&theme=light&proposal=${PICK}`)
+    const bench = await openWorkbench(page, `component=table&design=operations&theme=light`)
     const measure = (example: string, kind: "react" | "static") =>
       bench
         .locator(`td[data-wb-cell][data-wb-kind="${kind}"][data-example="${example}"][data-state="rest"] table`)
@@ -154,7 +165,8 @@ test.describe("workbench example pages", () => {
           const [plain, selected] = [t.tBodies[0].rows[0], t.tBodies[0].rows[1]]
           return {
             head: head.getBoundingClientRect().height,
-            headLine: getComputedStyle(head).borderBottomWidth,
+            // W1-18: the header's cells draw --header-divider, an inset shadow that sticks with them.
+            headLine: getComputedStyle(head).boxShadow.match(/0px (-?\d+)px 0px 0px inset$/)?.[1] ?? "none",
             row: plain.getBoundingClientRect().height,
             plain: getComputedStyle(plain).backgroundColor,
             selected: getComputedStyle(selected).backgroundColor,
@@ -162,24 +174,24 @@ test.describe("workbench example pages", () => {
           }
         })
     const rows: number[] = []
-    for (const example of ["Compact", "Default", "Comfortable", "Floor"]) {
+    for (const example of ["Compact", "Default", "Floor"]) {
       const react = await measure(example, "react")
       rows.push(react.row)
       expect(react.selectedState, example).toBe("selected")
       expect(react.selected, `${example}: the selected row looks selected`).not.toBe(react.plain)
     }
-    // A has one density on purpose: compact and comfortable keep the 44px row; only the floor
-    // steps up, to 56px (proposals/a-quiet-canvas/README.md).
-    expect(rows).toEqual([44, 44, 44, 56])
-    // A: a 36px column header with the one line under it, on the page and in a card.
+    // D-70 (Kaleb: "44 default 36 toggle"): compact is 36 on a mouse from md, the default 44, the
+    // floor 56. Comfortable is no longer a density (W1-06, Δ-64), and no longer an example (W1-18).
+    expect(rows).toEqual([36, 44, 56])
+    // D-69: a 36px column header with the one line under it, on the page and in a card.
     for (const example of ["Default", "In a card"]) {
       const view = await measure(example, "react")
       expect(view.head, example).toBeCloseTo(36, 0)
-      expect(view.headLine, example).toBe("1px")
+      expect(view.headLine, example).toBe("-1")
     }
     // The static twin follows the same density ladder.
     const staticRows: number[] = []
-    for (const example of ["Compact", "Default", "Comfortable", "Floor"]) staticRows.push((await measure(example, "static")).row)
+    for (const example of ["Compact", "Default", "Floor"]) staticRows.push((await measure(example, "static")).row)
     expect([...staticRows].sort((a, b) => a - b)).toEqual(staticRows)
   })
 
@@ -228,8 +240,8 @@ test.describe("workbench example pages", () => {
   test("no page scrolls sideways at 375, in either theme or profile", async ({ page }) => {
     test.setTimeout(300_000)
     await page.setViewportSize({ width: 375, height: 812 })
-    for (const view of [`design=operations&theme=dark&proposal=${PICK}`, "design=presentation&theme=light"]) {
-      for (const name of NAMES) {
+    for (const view of ["design=operations&theme=dark", "design=presentation&theme=light"]) {
+      for (const name of ALL_NAMES) {
         await openWorkbench(page, `component=${name}&${view}`)
         const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
         expect(overflow, `${name} at 375, ${view}`).toBeLessThanOrEqual(0)
@@ -239,42 +251,39 @@ test.describe("workbench example pages", () => {
 
   test("the System matrix links each section to its workbench pages", async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 900 })
-    await page.goto(`/?page=system&design=operations&theme=light&proposal=${PICK}`)
+    await page.goto("/?page=system&design=operations&theme=light")
     for (const name of NAMES) await expect(page.getByTestId(`workbench-link-${name}`).first(), name).toBeAttached()
     const link = page.getByTestId("workbench-link-table").first()
     await link.scrollIntoViewIfNeeded()
     await link.click()
     await expect(page).toHaveURL(/component=table/)
-    await expect(page).toHaveURL(new RegExp(`proposal=${PICK}`))
+    await expect(page).toHaveURL(/design=operations/)
     await expect(page.getByTestId("workbench").getByRole("heading", { level: 1 })).toHaveText("Table")
   })
 
-  // One test per token set, so each fits its clock when the whole suite runs in parallel.
-  for (const proposal of ["", `&proposal=${PICK}`]) {
-    test(`every page passes axe in all four quadrants${proposal ? " with the pick" : ""}, but for known defects`, async ({ page }) => {
-      test.setTimeout(600_000)
-      await page.setViewportSize({ width: 1280, height: 900 })
-      const found = new Set<string>()
-      for (const name of NAMES) {
-        await openWorkbench(page, `component=${name}&design=operations&theme=light&quadrants=1${proposal}`)
-        for (const quadrant of QUADRANTS) {
-          // The frames are checked on their own: a frame's page is the showcase, checked elsewhere.
-          const result = await new AxeBuilder({ page }).include(`[data-quadrant="${quadrant}"]`).exclude("iframe").analyze()
-          for (const violation of result.violations) {
-            for (const node of violation.nodes) {
-              const cell = await page
-                .locator(node.target[0] as string)
-                .first()
-                .evaluate((element) => {
-                  const td = element.closest<HTMLElement>("td[data-wb-cell]")
-                  return td ? `${td.dataset.wbKind} ${td.dataset.example} ${td.dataset.state}` : "outside a cell"
-                })
-              found.add(`${name} ${quadrant} ${violation.id} ${cell}`)
-            }
+  test("every page passes axe in all four quadrants, but for known defects", async ({ page }) => {
+    test.setTimeout(600_000)
+    await page.setViewportSize({ width: 1280, height: 900 })
+    const found = new Set<string>()
+    for (const name of ALL_NAMES) {
+      await openWorkbench(page, `component=${name}&design=operations&theme=light&quadrants=1`)
+      for (const quadrant of QUADRANTS) {
+        // The frames are checked on their own: a frame's page is the showcase, checked elsewhere.
+        const result = await new AxeBuilder({ page }).include(`[data-quadrant="${quadrant}"]`).exclude("iframe").analyze()
+        for (const violation of result.violations) {
+          for (const node of violation.nodes) {
+            const cell = await page
+              .locator(node.target[0] as string)
+              .first()
+              .evaluate((element) => {
+                const td = element.closest<HTMLElement>("td[data-wb-cell]")
+                return td ? `${td.dataset.wbKind} ${td.dataset.example} ${td.dataset.state}` : "outside a cell"
+              })
+            found.add(`${name} ${quadrant} ${violation.id} ${cell}`)
           }
         }
       }
-      expect([...found].sort()).toEqual(KNOWN_AXE_DEFECTS)
-    })
-  }
+    }
+    expect([...found].sort()).toEqual(KNOWN_AXE_DEFECTS)
+  })
 })

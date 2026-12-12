@@ -63,17 +63,23 @@ test("a focus ring follows --focus-ring-offset and --focus-ring-width, React and
   expect(await style(staticInput, "outline-offset")).toBe("-3px")
 })
 
-// W0-03: --border-width draws the surface hairlines, never a control's boundary.
-test("--border-width thins the table's lines, React and static, never a field's or a checkbox's boundary", async ({ page }) => {
+// W0-03: --border-width draws the surface hairlines, never a control's boundary. Wave 1 (D-70, plan
+// 3.4): a table's row lines read their own --row-divider-width, on the cells; --border-width still
+// draws the one line under the column header.
+test("--row-divider-width and --border-width thin the table's lines, React and static, never a field's or a checkbox's boundary", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 })
   const bench = await openWorkbench(page, "component=table")
-  const rows = bench.locator('td[data-wb-cell][data-wb-kind="react"][data-state="rest"] [data-slot="table-body"] > [data-slot="table-row"]:not(:last-child)')
-  const staticRows = bench.locator('td[data-wb-cell][data-wb-kind="static"][data-state="rest"] .ud-table tbody tr:not(:last-child)')
-  expect(await style(rows.first(), "border-bottom-width")).toBe("1px")
-  expect(await style(staticRows.first(), "border-bottom-width")).toBe("1px")
+  const cells = bench.locator('td[data-wb-cell][data-wb-kind="react"][data-example="Default"][data-state="rest"] [data-slot="table-body"] > [data-slot="table-row"]:not(:last-child) > td')
+  const staticCells = bench.locator('td[data-wb-cell][data-wb-kind="static"][data-example="Default"][data-state="rest"] .ud-table tbody tr:not(:last-child) > td')
+  const heads = bench.locator('td[data-wb-cell][data-example="Default"][data-state="rest"] :is([data-slot="table-header"] th, .ud-table thead th)')
+  expect(await style(cells.first(), "border-bottom-width")).toBe("1px")
+  expect(await style(staticCells.first(), "border-bottom-width")).toBe("1px")
+  for (const head of await heads.all()) expect(await style(head, "box-shadow")).toMatch(/ 0px -1px 0px 0px inset$/)
+  await page.addStyleTag({ content: ":root:root { --row-divider-width: 0px; }" })
+  await expect.poll(() => style(cells.first(), "border-bottom-width")).toBe("0px")
+  expect(await style(staticCells.first(), "border-bottom-width")).toBe("0px")
   await page.addStyleTag({ content: ":root:root { --border-width: 0px; }" })
-  await expect.poll(() => style(rows.first(), "border-bottom-width")).toBe("0px")
-  expect(await style(staticRows.first(), "border-bottom-width")).toBe("0px")
+  for (const head of await heads.all()) await expect.poll(() => style(head, "box-shadow")).toMatch(/ 0px 0px 0px 0px inset$/)
 
   const fields = await openWorkbench(page, "component=input")
   await page.addStyleTag({ content: ":root:root { --border-width: 0px; }" })
@@ -87,20 +93,29 @@ test("--border-width thins the table's lines, React and static, never a field's 
   expect(await style(cellOf(boxes, "react", { checked: "unchecked" }, "rest").locator('[data-slot="checkbox-box"]'), "border-top-width")).toBe("1px")
 })
 
-// W0-04: a one-line badge reads --text-xs-leading and stays 24px tall, React and static, in every
-// quadrant (its min-h-6 holds it).
-test("a one-line badge stays 24px tall on --text-xs-leading, React and static", async ({ page }) => {
+// W0-04, D-72: a one-line tag (subtle or solid) reads --text-xs-leading and stays --badge-height
+// tall (24px in presentation, 20px in operations), React and static, in every quadrant. The icon
+// look has no box: it reads --text-sm-leading and is never shorter than the tag.
+test("a one-line badge stays --badge-height tall on --text-xs-leading, React and static", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 })
   const bench = await openWorkbench(page, "component=badge&quadrants=1")
   for (const quadrant of QUADRANTS) {
-    const heights = await bench
-      .locator(`[data-quadrant="${quadrant}"] td[data-wb-cell]:not([data-wb-na]) :is([data-slot="badge"], .ud-badge)`)
-      .evaluateAll((els) => els.map((el) => ({ height: (el as HTMLElement).getBoundingClientRect().height, leading: getComputedStyle(el).lineHeight })))
-    expect(heights.length, quadrant).toBeGreaterThan(20)
-    for (const { height, leading } of heights) {
-      expect(height, quadrant).toBe(24)
-      expect(leading, quadrant).toBe("16px")
+    const tall = quadrant.startsWith("operations") ? 20 : 24
+    const read = (variant: string) =>
+      bench
+        .locator(`[data-quadrant="${quadrant}"] td[data-wb-cell][data-variant="${variant}"]:not([data-wb-na]) :is([data-slot="badge"], .ud-badge)`)
+        .evaluateAll((els) => els.map((el) => ({ height: (el as HTMLElement).getBoundingClientRect().height, leading: getComputedStyle(el).lineHeight })))
+    for (const variant of ["subtle", "solid"]) {
+      const heights = await read(variant)
+      expect(heights.length, `${quadrant} ${variant}`).toBe(14)
+      for (const { height, leading } of heights) {
+        expect(height, `${quadrant} ${variant}`).toBe(tall)
+        expect(leading, `${quadrant} ${variant}`).toBe("16px")
+      }
     }
+    const icons = await read("icon")
+    expect(icons.length, `${quadrant} icon`).toBe(14)
+    for (const { height } of icons) expect(height, `${quadrant} icon`).toBe(tall)
   }
 })
 

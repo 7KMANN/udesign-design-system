@@ -37,10 +37,11 @@ test('pages built from the shipped component classes report zero findings', () =
 test('each reference screen in examples/ reports zero findings and spends one accent', () => {
   const dir = new URL('../examples/', import.meta.url);
   const names = fs.readdirSync(dir).filter((n) => /\.(tsx|html)$/.test(n));
-  assert.deepEqual(names.sort(), ['operations-queue.tsx', 'presentation-order.tsx', 'static-catalog.html', 'task-tool-today.tsx']);
+  assert.deepEqual(names.sort(), ['appearance-settings.tsx', 'operations-queue.tsx', 'presentation-order.tsx', 'static-catalog.html', 'task-tool-today.tsx']);
   // A ratified scenario sets its own emphasis budget (DESIGN.md "Scenarios"). The task tool
   // (D-65) adds no accent-filled control: its screen spends none.
-  const budget = { 'task-tool-today.tsx': 0 };
+  // The Appearance section (D-70, W1-14) applies each choice at once: no commit, no accent.
+  const budget = { 'task-tool-today.tsx': 0, 'appearance-settings.tsx': 0 };
   for (const name of names) {
     const text = fs.readFileSync(new URL(name, dir), 'utf8');
     assert.deepEqual(check([{ file: name, text }]), [], name);

@@ -5,8 +5,8 @@ import { expect, test, type Locator, type Page } from "@playwright/test"
 // showcase/src/workbench/. The cells carry their axes as data attributes (data-variant, data-size,
 // data-state, data-wb-kind), so these tests read the grid without importing the spec.
 
-// The pick (proposals/index.json, recommended): every proposal check and baseline below uses it.
-const PICK = "a-quiet-canvas"
+// Wave 1 (W1-08): proposal A. Quiet Canvas is the operations base, so the checks and baselines that
+// ran with it as an overlay run on the base. No proposal is live (proposals/README.md).
 const QUADRANTS = ["presentation-light", "presentation-dark", "operations-light", "operations-dark"] as const
 const ROOT_OF: Record<(typeof QUADRANTS)[number], string> = {
   "presentation-light": "design=presentation&theme=light",
@@ -191,18 +191,19 @@ test("the Button matrix has every variant, size and state, or n/a with a reason"
       }
     }
   }
-  // The static twin: ud-btn has four variants, one size and no pending; each gap says why.
-  await expect(bench.locator('td[data-wb-cell][data-wb-kind="static"]:not([data-wb-na])')).toHaveCount(4 * 5)
+  // The static twin: ud-btn has the six variants in every state, pending through aria-busy (D-73),
+  // and one padding; the compact and icon blocks each say why they have no static row.
+  await expect(bench.locator('td[data-wb-cell][data-wb-kind="static"]:not([data-wb-na])')).toHaveCount(6 * 6)
   const gaps = bench.locator('[data-wb-kind="static"][data-wb-na]')
-  await expect(gaps).toHaveCount(4 + 2 + 2)
+  await expect(gaps).toHaveCount(2)
   for (const text of await gaps.allInnerTexts()) expect(text).toMatch(/^n\/a .{20,}/)
   await expect(bench.getByRole("heading", { name: "Specimen" })).toBeVisible()
 })
 
 test("density, measure and the card surface reach the matrix", async ({ page }) => {
-  // A on a mouse: 32px controls, 40px at the floor density; without a proposal no density exists.
+  // Operations on a mouse: 32px controls, 40px at the floor density (D-69); presentation has no density.
   const height = (bench: Locator) => cell(bench, "react", "default", "default", "rest").locator("button").evaluate((el) => (el as HTMLElement).offsetHeight)
-  let bench = await openWorkbench(page, `component=button&design=operations&proposal=${PICK}&size=default&measure=1`)
+  let bench = await openWorkbench(page, "component=button&design=operations&size=default&measure=1")
   expect(await height(bench)).toBe(32)
   await expect(cell(bench, "react", "default", "default", "rest").locator("[data-wb-measure]")).toHaveText(/× 32$/)
   await page.getByTestId("wb-density-floor").click()
@@ -210,24 +211,93 @@ test("density, measure and the card surface reach the matrix", async ({ page }) 
   await expect(cell(bench, "react", "default", "default", "rest").locator("[data-wb-measure]")).toHaveText(/× 40$/)
   await expect(page.getByTestId("density-inert")).toHaveCount(0)
 
-  // Under A the card surface is the registry Card with A's card rule: no border, white on the
-  // stone canvas. A has one secondary fill, #e9e3d6, on the canvas and in a card alike.
+  // The card surface is the registry Card, white on the stone canvas. Operations has one secondary
+  // fill, #e9e3d6, on the canvas and in a card alike. (Its border goes when Card reads --card-border,
+  // W1-16; that slice asserts it.)
   const fill = () => cell(bench, "react", "secondary", "default", "rest").locator("button").evaluate((el) => getComputedStyle(el).backgroundColor)
   expect(await fill()).toBe("rgb(233, 227, 214)")
   await page.getByTestId("wb-surface-card").click()
   const card = bench.locator('[data-slot="card"][data-surface="card"]')
   await expect(card).toHaveCount(1)
-  expect(await card.evaluate((el) => [getComputedStyle(el).backgroundColor, getComputedStyle(el).borderTopColor])).toEqual(["rgb(255, 255, 255)", "rgba(0, 0, 0, 0)"])
+  expect(await card.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe("rgb(255, 255, 255)")
   await expect.poll(fill).toBe("rgb(233, 227, 214)")
 
   bench = await openWorkbench(page, "component=button&density=floor")
   await expect(page.getByTestId("density-inert")).toBeVisible()
 })
 
+// Wave 1, W1-06 (D-69, D-70): the pointer and density conditions of tokens/conditions.tokens.json
+// reach the components. Measured, not computed: wave 1 plan 3.2 and 2.10.
+const buttonHeight = (bench: Locator) => cell(bench, "react", "default", "default", "rest").locator("button").evaluate((el) => (el as HTMLElement).offsetHeight)
+const tableHeights = (bench: Locator, example: string) =>
+  bench.getByRole("region", { name: `Orders, ${example}, rest`, exact: true }).first().evaluate((region) => {
+    // :scope: the matrix around the region is a table too.
+    const head = region.querySelector(":scope thead th") as HTMLElement
+    const rows = Array.from(region.querySelectorAll(":scope tbody tr")) as HTMLElement[]
+    const cellPadding = getComputedStyle(region.querySelector(":scope tbody td")!).paddingTop
+    return { head: head.offsetHeight, rows: rows.map((row) => row.offsetHeight), cellPadding }
+  })
+
+test("on a mouse from md: controls 32, the floor 40; rows 44, compact 36, the floor 56; headers 36", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 })
+  expect(await page.evaluate(() => matchMedia("(pointer: fine)").matches)).toBe(true)
+  let bench = await openWorkbench(page, "component=button&design=operations&size=default")
+  expect(await buttonHeight(bench)).toBe(32)
+  bench = await openWorkbench(page, "component=button&design=operations&size=default&density=floor")
+  expect(await buttonHeight(bench)).toBe(40)
+  bench = await openWorkbench(page, "component=button&design=presentation&size=default")
+  expect(await buttonHeight(bench), "presentation keeps 44 on a mouse").toBe(44)
+
+  bench = await openWorkbench(page, "component=table&design=operations")
+  expect(await tableHeights(bench, "no density of its own")).toEqual({ head: 36, rows: [44, 44, 44], cellPadding: "6px" })
+  expect(await tableHeights(bench, "default")).toEqual({ head: 36, rows: [44, 44, 44], cellPadding: "6px" })
+  expect(await tableHeights(bench, "compact")).toEqual({ head: 36, rows: [36, 36, 36], cellPadding: "2px" })
+  expect(await tableHeights(bench, "floor")).toEqual({ head: 40, rows: [56, 56, 56], cellPadding: "8px" })
+  // A value the tokens do not name selects nothing: comfortable is gone (wave 1 plan 3.2), and so is
+  // its example (W1-18). Set on a table, it leaves the default rows.
+  await bench
+    .getByRole("region", { name: "Orders, no density of its own, rest", exact: true })
+    .first()
+    .evaluate((region) => region.setAttribute("data-density", "comfortable"))
+  expect(await tableHeights(bench, "no density of its own")).toEqual({ head: 36, rows: [44, 44, 44], cellPadding: "6px" })
+  // Density set on the whole specimen, as on <html>, reaches a table with none of its own.
+  bench = await openWorkbench(page, "component=table&design=operations&density=compact")
+  expect((await tableHeights(bench, "no density of its own")).rows).toEqual([36, 36, 36])
+  // "default" inside a compact region writes the profile's own values back.
+  expect((await tableHeights(bench, "default")).rows).toEqual([44, 44, 44])
+})
+
+test("below 768px a mouse keeps 44: controls, rows, the compact density and the floor's controls", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 })
+  let bench = await openWorkbench(page, "component=button&design=operations&size=default&viewport=mobile")
+  expect(await buttonHeight(bench)).toBe(44)
+  bench = await openWorkbench(page, "component=button&design=operations&size=default&viewport=mobile&density=floor")
+  expect(await buttonHeight(bench), "the floor's 40 is a mouse's from md (ban 20)").toBe(44)
+  bench = await openWorkbench(page, "component=table&design=operations&viewport=mobile")
+  expect(await tableHeights(bench, "compact")).toEqual({ head: 44, rows: [44, 44, 44], cellPadding: "0px" })
+  expect(await tableHeights(bench, "floor")).toEqual({ head: 44, rows: [56, 56, 56], cellPadding: "6px" })
+})
+
+test.describe("on touch", () => {
+  test.use({ hasTouch: true })
+
+  test("touch keeps 44 at every width, compact included; the floor is 52 with 60px rows", async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 })
+    expect(await page.evaluate(() => matchMedia("(pointer: coarse)").matches), "touch emulation reports a coarse pointer").toBe(true)
+    let bench = await openWorkbench(page, "component=button&design=operations&size=default")
+    expect(await buttonHeight(bench)).toBe(44)
+    bench = await openWorkbench(page, "component=button&design=operations&size=default&density=floor")
+    expect(await buttonHeight(bench)).toBe(52)
+    bench = await openWorkbench(page, "component=table&design=operations")
+    expect(await tableHeights(bench, "compact")).toEqual({ head: 44, rows: [44, 44, 44], cellPadding: "0px" })
+    expect(await tableHeights(bench, "floor")).toEqual({ head: 52, rows: [60, 60, 60], cellPadding: "4px" })
+  })
+})
+
 // The work panel surface and the matrix's own cells ------------------------------------------------
 
 test("the Surface control offers the work panel, and the address holds it", async ({ page, context }) => {
-  const bench = await openWorkbench(page, `component=button&design=operations&proposal=${PICK}`)
+  const bench = await openWorkbench(page, "component=button&design=operations")
   const option = page.getByTestId("wb-surface-panel")
   await expect(option).toHaveText("Work panel")
   await expect(option).toHaveAttribute("aria-pressed", "false")
@@ -235,7 +305,8 @@ test("the Surface control offers the work panel, and the address holds it", asyn
   await expect(option).toHaveAttribute("aria-pressed", "true")
   await expect.poll(() => page.evaluate(() => location.search)).toMatch(/&surface=panel$/)
   await expect(bench.locator('[data-slot="app-shell-panes"][data-surface="panel"] td[data-wb-cell]').first()).toBeAttached()
-  // A's panel ladder reaches the matrix: a ghost button's hover on the white panel is #f4f1ea.
+  // A ghost button's hover on the white panel: AppShell scopes the panel ladder in its panes (W1-10),
+  // so it is --panel-hover #f4f1ea, not the canvas ladder's #efe9dd.
   const ghostHover = (scope: Locator) => cell(scope, "react", "ghost", "default", "hover").locator("button").evaluate((el) => getComputedStyle(el).backgroundColor)
   await expect.poll(() => ghostHover(bench)).toBe("rgb(244, 241, 234)")
 
@@ -257,7 +328,7 @@ for (const width of [1280, 375]) {
     page.on("pageerror", (error) => errors.push(error.message))
     await page.setViewportSize({ width, height: 900 })
     const quadrants = width === 1280
-    const bench = await openWorkbench(page, `component=button&surface=panel&proposal=${PICK}${quadrants ? "&quadrants=1&viewport=desktop" : "&design=operations&viewport=mobile"}`)
+    const bench = await openWorkbench(page, `component=button&surface=panel${quadrants ? "&quadrants=1&viewport=desktop" : "&design=operations&viewport=mobile"}`)
     const names = await page.locator('[data-testid^="rail-"]').evaluateAll((items) => items.map((item) => item.getAttribute("data-testid")!.slice("rail-".length)))
     // The rail lists every page the Page menu offers.
     const offered = await page.getByLabel("Page").locator('option[value^="component:"]').count()
@@ -271,7 +342,7 @@ for (const width of [1280, 375]) {
       await expect(panels, name).toHaveCount(quadrants ? 4 : 1)
       expect(await panels.first().locator('td[data-wb-cell], td[data-wb-na]').count(), `${name} draws its matrix on the panel`).toBeGreaterThan(0)
       if (quadrants) {
-        // The pick's work panel is white in operations light, #191714 in operations dark.
+        // The work panel is white in operations light, #191714 in operations dark (D-69).
         const fills = await Promise.all(
           ["operations-light", "operations-dark"].map((quadrant) =>
             bench.locator(`[data-quadrant="${quadrant}"] [data-slot="app-shell-panes"]`).evaluate((el) => getComputedStyle(el).backgroundColor),
@@ -292,9 +363,8 @@ for (const width of [1280, 375]) {
 // compute exactly as a copy of the same table placed outside the matrix, in the same quadrant.
 for (const query of [
   "component=table&design=operations",
-  `component=table&design=operations&proposal=${PICK}`,
   "component=card&holds=tone&design=operations",
-  `component=card&holds=tone&design=operations&proposal=${PICK}&surface=panel`,
+  "component=card&holds=tone&design=operations&surface=panel",
   "component=table&design=presentation&surface=card",
 ]) {
   test(`a Table inside a matrix cell keeps the component's own cells: ${query}`, async ({ page }) => {
@@ -372,12 +442,32 @@ async function forceReal(page: Page, selector: string, classes: string[]) {
   return cdp
 }
 
+/** How many pixels differ between two PNG shots of the same size, read in the page's canvas. */
+const differingPixels = (page: Page, a: Buffer, b: Buffer) =>
+  page.evaluate(async ([a, b]) => {
+    const load = (src: string) => new Promise<HTMLImageElement>((done) => { const img = new Image(); img.onload = () => done(img); img.src = src })
+    const read = (img: HTMLImageElement) => {
+      const canvas = document.createElement("canvas")
+      canvas.width = img.width
+      canvas.height = img.height
+      const context = canvas.getContext("2d")!
+      context.drawImage(img, 0, 0)
+      return context.getImageData(0, 0, img.width, img.height).data
+    }
+    const [first, second] = await Promise.all([load(a), load(b)])
+    if (first.width !== second.width || first.height !== second.height) return Number.POSITIVE_INFINITY
+    const [x, y] = [read(first), read(second)]
+    let count = 0
+    for (let i = 0; i < x.length; i += 4) if (x[i] !== y[i] || x[i + 1] !== y[i + 1] || x[i + 2] !== y[i + 2]) count += 1
+    return count
+  }, [`data:image/png;base64,${a.toString("base64")}`, `data:image/png;base64,${b.toString("base64")}`])
+
 for (const { name, query, variant, state, real } of [
   { name: "hover, secondary", query: "", variant: "secondary", state: "hover", real: ["hover"] },
   { name: "hover, the accent", query: "", variant: "default", state: "hover", real: ["hover"] },
   { name: "pressed, outline", query: "", variant: "outline", state: "pressed", real: ["active"] },
   { name: "focus visible, the accent", query: "", variant: "default", state: "focus-visible", real: ["focus", "focus-visible"] },
-  { name: "focus visible, A's 1px offset ring", query: `&design=operations&proposal=${PICK}`, variant: "default", state: "focus-visible", real: ["focus", "focus-visible"] },
+  { name: "focus visible, operations' 1px offset ring", query: "&design=operations", variant: "default", state: "focus-visible", real: ["focus", "focus-visible"] },
   { name: "hover, static ud-btn-secondary", query: "", variant: "secondary", state: "hover", real: ["hover"], kind: "static" as const },
 ]) {
   test(`a forced cell shows the real state: ${name}`, async ({ page }) => {
@@ -399,28 +489,26 @@ for (const { name, query, variant, state, real } of [
     expect(await look(control), "without the attribute it is at rest").toEqual(rest)
     const cdp = await forceReal(page, "[data-truth]", real)
     expect(await look(control)).toEqual(forced)
-    expect((await target.screenshot({ animations: "disabled" })).equals(forcedShot), "pixel for pixel").toBe(true)
+    // Pixel for pixel, but for a focus ring's anti-aliased corner: a label at the body size (W0-11)
+    // can make the button a fractional width (68.95px in presentation), and Chromium rasterises the
+    // ring of a really focused element at that edge a shade differently (measured: 11 pixels).
+    expect(await differingPixels(page, await target.screenshot({ animations: "disabled" }), forcedShot), "pixel for pixel, but the ring's edge").toBeLessThanOrEqual(16)
     await cdp.detach()
   })
 }
 
-test("the engine runs again when the proposal or the tokens change", async ({ page }) => {
+// No proposal is live since wave 1 (W1-08), so this checks the tokens half; the overlay half comes
+// back with the next live proposal.
+test("the engine runs again when the tokens change", async ({ page }) => {
   const bench = await openWorkbench(page, "component=button&design=operations&size=default")
   const offset = () => cell(bench, "react", "default", "default", "focus-visible").locator("button").evaluate((el) => getComputedStyle(el).outlineOffset)
   // The static ud-btn's hover lives in the tokens sheet itself, so it shows the tokens sheet was read again.
   const hoverFill = () => cell(bench, "static", "secondary", "default", "hover").locator("button").evaluate((el) => getComputedStyle(el).backgroundColor)
   const restFill = () => cell(bench, "static", "secondary", "default", "rest").locator("button").evaluate((el) => getComputedStyle(el).backgroundColor)
-  expect(await offset()).toBe("2px")
-  const before = Number(await bench.getAttribute("data-forced-rules"))
-
-  // A's focus rule (a 1px offset) lives in the overlay sheet: forced once the overlay loads.
-  await page.getByTestId("proposal-select").selectOption(PICK)
-  await expect(page.locator("#proposal-link")).toHaveAttribute("data-state", "ready")
-  await expect.poll(offset).toBe("1px")
-  expect(Number(await bench.getAttribute("data-forced-rules"))).toBeGreaterThan(before)
+  // Operations' 1px focus offset (D-69), forced from the worktree's tokens.
+  expect(await offset()).toBe("1px")
 
   // A release snapshot replaces the tokens sheet; its rules are forced again.
-  await page.getByTestId("proposal-select").selectOption("")
   const release = await page.evaluate(() => (window as unknown as { UD_VERSIONS?: string[] }).UD_VERSIONS?.[0])
   expect(release).toBeTruthy()
   await page.getByTestId("tokens-select").selectOption(release!)
@@ -429,77 +517,74 @@ test("the engine runs again when the proposal or the tokens change", async ({ pa
   await expect.poll(offset).toBe("2px")
 })
 
-for (const proposal of ["", PICK]) {
-  test(`each quadrant draws as its own root would${proposal ? `, with ${proposal}` : ""}`, async ({ page }) => {
-    const extra = proposal ? `&proposal=${proposal}` : ""
-    const read = (scope: Locator) =>
-      scope.locator('td[data-wb-cell][data-size="default"]:not([data-wb-na]) button').evaluateAll((els) =>
-        els.map((el) => {
-          const td = el.closest("td")!
-          const style = getComputedStyle(el)
-          const html = el as HTMLElement
-          return [
-            `${td.dataset.wbKind} ${td.dataset.variant} ${td.dataset.state}`,
-            [style.backgroundColor, style.color, style.borderTopColor, style.borderRadius, style.outlineColor, style.outlineOffset, style.boxShadow, style.opacity, style.fontFamily, `${html.offsetWidth}x${html.offsetHeight}`].join(" | "),
-          ]
-        }),
-      )
-    const bench = await openWorkbench(page, `component=button&quadrants=1&size=default${extra}`)
-    const quadrants = Object.fromEntries(
-      await Promise.all(QUADRANTS.map(async (quadrant) => [quadrant, await read(bench.locator(`[data-quadrant="${quadrant}"]`))] as const)),
+test("each quadrant draws as its own root would", async ({ page }) => {
+  const read = (scope: Locator) =>
+    scope.locator('td[data-wb-cell][data-size="default"]:not([data-wb-na]) button').evaluateAll((els) =>
+      els.map((el) => {
+        const td = el.closest("td")!
+        const style = getComputedStyle(el)
+        const html = el as HTMLElement
+        return [
+          `${td.dataset.wbKind} ${td.dataset.variant} ${td.dataset.state}`,
+          [style.backgroundColor, style.color, style.borderTopColor, style.borderRadius, style.outlineColor, style.outlineOffset, style.boxShadow, style.opacity, style.fontFamily, `${html.offsetWidth}x${html.offsetHeight}`].join(" | "),
+        ]
+      }),
     )
-    for (const quadrant of QUADRANTS) {
-      const root = await openWorkbench(page, `component=button&size=default&${ROOT_OF[quadrant]}${extra}`)
-      const expected = await read(root.locator('[data-quadrant="root"]'))
-      expect(expected.length).toBe(6 * 6 + 4 * 5)
-      expect(quadrants[quadrant], quadrant).toEqual(expected)
-    }
-  })
+  const bench = await openWorkbench(page, `component=button&quadrants=1&size=default`)
+  const quadrants = Object.fromEntries(
+    await Promise.all(QUADRANTS.map(async (quadrant) => [quadrant, await read(bench.locator(`[data-quadrant="${quadrant}"]`))] as const)),
+  )
+  for (const quadrant of QUADRANTS) {
+    const root = await openWorkbench(page, `component=button&size=default&${ROOT_OF[quadrant]}`)
+    const expected = await read(root.locator('[data-quadrant="root"]'))
+    expect(expected.length).toBe(6 * 6 + 6 * 6)
+    expect(quadrants[quadrant], quadrant).toEqual(expected)
+  }
+})
 
-  test(`axe finds nothing in any quadrant but the known defects${proposal ? `, with ${proposal}` : ""}`, async ({ page }) => {
-    await openWorkbench(page, `component=button&quadrants=1${proposal ? `&proposal=${proposal}` : ""}`)
-    // Wait for the forced states' transitions (not the pending spinners, which never end), so axe
-    // reads the colours each cell settles on.
-    await page.evaluate(() =>
-      Promise.all(
-        document
-          .getAnimations()
-          .filter((animation) => animation instanceof CSSTransition)
-          .map((animation) => animation.finished.catch(() => undefined)),
-      ),
-    )
-    const found: string[] = []
-    for (const quadrant of QUADRANTS) {
-      const result = await new AxeBuilder({ page }).include(`[data-quadrant="${quadrant}"]`).analyze()
-      for (const violation of result.violations) {
-        for (const node of violation.nodes) {
-          const where = await page.locator(String(node.target[0])).first().evaluate((el) => {
-            const td = el.closest<HTMLElement>("td[data-wb-cell]")
-            return td ? `${td.dataset.wbKind} ${td.dataset.variant} ${td.dataset.size} ${td.dataset.state}` : el.outerHTML.slice(0, 120)
-          })
-          found.push(`${quadrant} ${violation.id} ${where}`)
-        }
+test("axe finds nothing in any quadrant but the known defects", async ({ page }) => {
+  await openWorkbench(page, "component=button&quadrants=1")
+  // Wait for the forced states' transitions (not the pending spinners, which never end), so axe
+  // reads the colours each cell settles on.
+  await page.evaluate(() =>
+    Promise.all(
+      document
+        .getAnimations()
+        .filter((animation) => animation instanceof CSSTransition)
+        .map((animation) => animation.finished.catch(() => undefined)),
+    ),
+  )
+  const found: string[] = []
+  for (const quadrant of QUADRANTS) {
+    const result = await new AxeBuilder({ page }).include(`[data-quadrant="${quadrant}"]`).analyze()
+    for (const violation of result.violations) {
+      for (const node of violation.nodes) {
+        const where = await page.locator(String(node.target[0])).first().evaluate((el) => {
+          const td = el.closest<HTMLElement>("td[data-wb-cell]")
+          return td ? `${td.dataset.wbKind} ${td.dataset.variant} ${td.dataset.size} ${td.dataset.state}` : el.outerHTML.slice(0, 120)
+        })
+        found.push(`${quadrant} ${violation.id} ${where}`)
       }
     }
-    expect(found.sort()).toEqual(KNOWN_AXE_DEFECTS)
-    const chrome = await new AxeBuilder({ page }).include('[data-testid="workbench"]').exclude("[data-quadrant]").analyze()
-    expect(chrome.violations, "the workbench's own chrome").toEqual([])
-  })
-}
+  }
+  expect(found.sort()).toEqual(KNOWN_AXE_DEFECTS)
+  const chrome = await new AxeBuilder({ page }).include('[data-testid="workbench"]').exclude("[data-quadrant]").analyze()
+  expect(chrome.violations, "the workbench's own chrome").toEqual([])
+})
 
 test("every cell is named, and a pending cell keeps its name", async ({ page }) => {
   const bench = await openWorkbench(page, "component=button")
   const controls = bench.locator("td[data-wb-cell]:not([data-wb-na]) button")
-  await expect(controls).toHaveCount(108 + 20)
+  await expect(controls).toHaveCount(108 + 36)
   for (const control of await controls.all()) await expect(control).toHaveAccessibleName("Save")
   await expect(cell(bench, "react", "default", "icon", "pending").locator("button")).toHaveAttribute("aria-busy", "true")
 })
 
 for (const query of [
   "component=button",
-  `component=button&design=operations&proposal=${PICK}`,
-  `component=button&design=operations&proposal=${PICK}&surface=card&density=compact`,
-  `component=button&design=operations&proposal=${PICK}&surface=panel`,
+  "component=button&design=operations",
+  "component=button&design=operations&surface=card&density=compact",
+  "component=button&design=operations&surface=panel",
 ]) {
   test(`at 375px every control is at least 44px both ways: ${query}`, async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 812 })
@@ -519,20 +604,18 @@ for (const query of [
   })
 }
 
-for (const proposal of ["", PICK]) {
-  test(`the Button matrix matches its baseline${proposal ? `, with ${proposal}` : ""}`, async ({ page }) => {
-    await page.setViewportSize({ width: 1280, height: 900 })
-    // embed=1 draws the preview alone: no toolbar above it whose height (the release list arrives
-    // late) could move the matrix by a fraction of a pixel between runs.
-    const bench = await openWorkbench(page, `embed=1&component=button&quadrants=1&viewport=desktop${proposal ? `&proposal=${proposal}` : ""}`)
-    await expect(bench.locator(".wb-quadrants")).toHaveScreenshot(`button-matrix${proposal ? `-${proposal}` : ""}.png`, {
-      animations: "disabled",
-      // Exact: one token step (#f4f1ea to #f4e9ea) is under Playwright's default colour threshold.
-      threshold: 0,
-      maxDiffPixels: 0,
-    })
+test("the Button matrix matches its baseline", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 })
+  // embed=1 draws the preview alone: no toolbar above it whose height (the release list arrives
+  // late) could move the matrix by a fraction of a pixel between runs.
+  const bench = await openWorkbench(page, "embed=1&component=button&quadrants=1&viewport=desktop")
+  await expect(bench.locator(".wb-quadrants")).toHaveScreenshot("button-matrix.png", {
+    animations: "disabled",
+    // Exact: one token step (#f4f1ea to #f4e9ea) is under Playwright's default colour threshold.
+    threshold: 0,
+    maxDiffPixels: 0,
   })
-}
+})
 
 // Wave 0, slices 2 and 3 (docs/research/2026-12-components/wave-0-plan.md 2.3 and 2.4) -----------
 
@@ -574,13 +657,14 @@ test("a disabled ghost or link button draws no box, React and static", async ({ 
   const fills = await bench
     .locator('td[data-wb-cell][data-state="disabled"]:is([data-variant="ghost"], [data-variant="link"]):not([data-wb-na]) button')
     .evaluateAll((els) => els.map((el) => getComputedStyle(el).backgroundColor))
-  // ghost and link, React at three sizes and ud-btn-ghost at one, in four quadrants.
-  expect(fills.length).toBe(4 * (2 * 3 + 1))
+  // ghost and link, React at three sizes and ud-btn-ghost and ud-btn-link at one, in four quadrants.
+  expect(fills.length).toBe(4 * (2 * 3 + 2))
   for (const fill of fills) expect(fill).toBe("rgba(0, 0, 0, 0)")
 })
 
-// W0-24, D-33: the link takes its height from its size, so a compact link is as tall as every other
-// compact button on a desk (36px), and 44px on a phone (the touch target test above).
+// W0-24, D-69: the link takes its height from its size, and every size is --control-height, so a
+// compact link is as tall as every other button on a desk (32 in operations on a mouse; 44 in
+// presentation, where compact now narrows the padding only), and 44px on a phone.
 test("a compact link is as tall as the other compact buttons at 1280", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 })
   const bench = await openWorkbench(page, "component=button&quadrants=1&viewport=desktop")
@@ -589,6 +673,92 @@ test("a compact link is as tall as the other compact buttons at 1280", async ({ 
       .locator(`[data-quadrant="${quadrant}"] td[data-wb-cell][data-wb-kind="react"][data-size="compact"][data-state="rest"] button`)
       .evaluateAll((els) => els.map((el) => [el.closest("td")!.dataset.variant, (el as HTMLElement).offsetHeight] as const))
     expect(heights.length, quadrant).toBe(6)
-    for (const [variant, height] of heights) expect(height, `${quadrant} ${variant}`).toBe(36)
+    for (const [variant, height] of heights) expect(height, `${quadrant} ${variant}`).toBe(quadrant.startsWith("operations") ? 32 : 44)
   }
+})
+
+// W1-21 (D-69): one height. Compact narrows the padding only, the icon size is a square, and the
+// label is the body size at weight 500 (W0-11), React and ud-btn alike.
+test("every Button size is one height; compact is narrower; the icon is a square", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 })
+  const bench = await openWorkbench(page, "component=button&quadrants=1&viewport=desktop")
+  for (const quadrant of QUADRANTS) {
+    const scope = bench.locator(`[data-quadrant="${quadrant}"]`)
+    const box = (kind: "react" | "static", size: string) =>
+      scope
+        .locator(`td[data-wb-cell][data-wb-kind="${kind}"][data-variant="secondary"][data-size="${size}"][data-state="rest"] button`)
+        .evaluate((el) => {
+          const style = getComputedStyle(el)
+          return { height: (el as HTMLElement).offsetHeight, width: (el as HTMLElement).offsetWidth, padding: style.paddingLeft, size: style.fontSize, weight: style.fontWeight, leading: style.lineHeight }
+        })
+    const expected = quadrant.startsWith("operations") ? 32 : 44
+    const [standard, compact, icon, twin] = [await box("react", "default"), await box("react", "compact"), await box("react", "icon"), await box("static", "default")]
+    expect([standard.height, compact.height, icon.height, icon.width, twin.height], quadrant).toEqual([expected, expected, expected, expected, expected])
+    expect(compact.width, `${quadrant}: compact narrows the padding`).toBeLessThan(standard.width)
+    // ud-btn keeps a 1px transparent border on every variant, so it is 2px wider than a borderless Button.
+    expect({ ...twin, width: twin.width - 2 }, `${quadrant}: ud-btn is Button`).toEqual(standard)
+    expect(standard.size, quadrant).toBe(quadrant.startsWith("operations") ? "14px" : "16px")
+    expect(standard.weight, quadrant).toBe("500")
+  }
+})
+
+// W1-21: the secondary steps and the destructive hover read their own roles, React and ud-btn alike.
+test("secondary and destructive step to their own roles, React and static", async ({ page }) => {
+  const bench = await openWorkbench(page, "component=button&quadrants=1&size=default")
+  await page.evaluate(() =>
+    Promise.all(document.getAnimations().filter((a) => a instanceof CSSTransition).map((a) => a.finished.catch(() => undefined))),
+  )
+  for (const quadrant of QUADRANTS) {
+    const scope = bench.locator(`[data-quadrant="${quadrant}"]`)
+    const fill = (kind: "react" | "static", variant: string, state: string) =>
+      scope
+        .locator(`td[data-wb-cell][data-wb-kind="${kind}"][data-variant="${variant}"][data-size="default"][data-state="${state}"] button`)
+        .evaluate((el) => ({ fill: getComputedStyle(el).backgroundColor, opacity: getComputedStyle(el).opacity }))
+    for (const kind of ["react", "static"] as const) {
+      expect(await fill(kind, "secondary", "hover"), `${quadrant} ${kind} secondary hover`).toEqual({ fill: await roleIn(scope, "--secondary-hover"), opacity: "1" })
+      expect(await fill(kind, "secondary", "pressed"), `${quadrant} ${kind} secondary pressed`).toEqual({ fill: await roleIn(scope, "--secondary-pressed"), opacity: "1" })
+      expect(await fill(kind, "destructive", "hover"), `${quadrant} ${kind} destructive hover`).toEqual({ fill: await roleIn(scope, "--destructive-hover"), opacity: "1" })
+      expect(await fill(kind, "destructive", "pressed"), `${quadrant} ${kind} destructive pressed`).toEqual({ fill: await roleIn(scope, "--destructive-pressed"), opacity: "1" })
+    }
+  }
+})
+
+// D-73: a pending button keeps focus and its place in the tab order; a click, Enter or Space on it
+// goes nowhere; its label is transparent and its spinner shows; its width does not move.
+test("a pending button keeps focus and ignores Enter, Space and clicks", async ({ page }) => {
+  const bench = await openWorkbench(page, "component=button&size=default")
+  await page.evaluate(() => {
+    ;(window as unknown as { clicks: string[] }).clicks = []
+    document.addEventListener("click", (event) => {
+      const td = (event.target as HTMLElement).closest("td")
+      ;(window as unknown as { clicks: string[] }).clicks.push(`${td?.dataset.wbKind} ${td?.dataset.variant} ${td?.dataset.state}`)
+    })
+  })
+  const clicks = () => page.evaluate(() => (window as unknown as { clicks: string[] }).clicks.splice(0))
+  for (const variant of ["default", "secondary", "destructive"]) {
+    const pending = cell(bench, "react", variant, "default", "pending").locator("button")
+    const rest = cell(bench, "react", variant, "default", "rest").locator("button")
+    await expect(pending).toHaveAttribute("aria-busy", "true")
+    await expect(pending).toHaveAttribute("aria-disabled", "true")
+    // Not disabled: Playwright reads aria-disabled as disabled, so the property itself is read.
+    expect(await pending.evaluate((el) => (el as HTMLButtonElement).disabled), `${variant}: not disabled`).toBe(false)
+    expect(await pending.evaluate((el) => (el as HTMLElement).offsetWidth), `${variant}: the width holds`).toBe(await rest.evaluate((el) => (el as HTMLElement).offsetWidth))
+    await expect(pending.locator('[data-slot="button-spinner"]')).toBeVisible()
+    await pending.focus()
+    await page.keyboard.press("Enter")
+    await page.keyboard.press(" ")
+    await pending.click({ force: true })
+    await expect(pending, `${variant}: focus stays`).toBeFocused()
+    expect(await clicks(), `${variant}: nothing reaches the page`).toEqual([])
+    // The same button at rest takes the click, so the listener hears a real one.
+    await rest.click()
+    expect(await clicks()).toEqual([`react ${variant} rest`])
+  }
+  // The static twin: aria-busy and aria-disabled, focusable, its ring after --motion-delay-indicator.
+  const twin = cell(bench, "static", "default", "default", "pending").locator("button")
+  await expect(twin).toHaveAttribute("aria-busy", "true")
+  await twin.focus()
+  await expect(twin).toBeFocused()
+  expect(await twin.evaluate((el) => getComputedStyle(el, "::after").content)).toBe('""')
+  expect(await twin.evaluate((el) => getComputedStyle(el).webkitTextFillColor)).toBe("rgba(0, 0, 0, 0)")
 })

@@ -18,10 +18,10 @@ const registryItems = JSON.parse(fs.readFileSync(path.join(root, "registry.json"
 // stylesheet ships that no entry declares. Mirror what a generator reaches for
 // (plan 3.1, evidence in the S2 ledger), not the registry.
 const MIRROR = {
-  button: ["ud-btn", "ud-btn-primary", "ud-btn-secondary", "ud-btn-outline", "ud-btn-ghost"],
-  card: ["ud-card"],
-  badge: ["ud-badge"],
-  table: ["ud-table", "ud-table-scroll", "ud-table-numeric"],
+  button: ["ud-btn", "ud-btn-primary", "ud-btn-secondary", "ud-btn-outline", "ud-btn-ghost", "ud-btn-destructive", "ud-btn-link"],
+  card: ["ud-card", "ud-card-header"],
+  badge: ["ud-badge", "ud-badge-neutral", "ud-badge-info", "ud-badge-success", "ud-badge-warning", "ud-badge-danger", "ud-badge-progress", "ud-badge-brand", "ud-badge-solid", "ud-badge-icon", "ud-badge-wrap"],
+  table: ["ud-table", "ud-table-scroll", "ud-table-numeric", "ud-table-sticky", "ud-table-group", "ud-table-sort"],
   input: ["ud-input"],
   textarea: ["ud-input"],
   "empty-state": ["ud-empty-state"],
@@ -30,9 +30,12 @@ const MIRROR = {
   "page-canvas": ["ud-page-canvas", "ud-page-section", "ud-page-section-band", "ud-page-section-compact-top", "ud-page-section-compact-bottom", "ud-page-header", "ud-contact-footer"],
   "app-shell": ["ud-app-shell", "ud-app-shell-sidebar", "ud-app-shell-toolbar", "ud-app-shell-panes", "ud-app-shell-pane", "ud-app-shell-menu"],
   avatar: ["ud-avatar", "ud-avatar-lg"],
-  alert: "no generator wrote one",
+  "nav-item": ["ud-nav", "ud-nav-item", "ud-nav-group"],
+  counter: ["ud-counter"],
+  "use-appearance": "a hook: a static page writes data-theme and data-density on <html> itself",
+  alert: ["ud-alert", "ud-alert-neutral", "ud-alert-info", "ud-alert-success", "ud-alert-warning", "ud-alert-danger", "ud-alert-progress", "ud-alert-brand", "ud-alert-title", "ud-alert-description"],
   select: "Radix behaviour, and a native <select> is ban 9",
-  "native-select": "no static page has needed a select yet; a class waits for one (FUTURE-WORK.md)",
+  "native-select": ["ud-native-select"],
   "choice-group": "needs script for roving focus, the arrow keys and the column count; its container queries ship in css/registry.css",
   gallery: ["ud-gallery", "ud-gallery-main", "ud-gallery-thumbs", "ud-gallery-thumb", "ud-gallery-whole", "ud-gallery-view", "ud-gallery-view-close"],
   "description-list": ["ud-description-list"],
@@ -49,12 +52,25 @@ const MIRROR = {
   "progress-ring": "motion primitive, renders computed values; no static use",
   "rolling-consistency-chip": "motion primitive over Badge; no static use",
   moment: "gamification, gated behind data-game; no static use",
-  "status-badge": "no generator showed a status; .ud-badge covers the labels generators wrote",
+  "status-badge": "StatusBadge is Badge with a required tone and busy: ud-badge and ud-spinner are its twin",
   "metric-card": "no generator wrote one",
   "responsive-collection": "a show/hide wrapper with no surface of its own",
-  spinner: "a static page has nothing in flight; no generator wrote one",
-  skeleton: "a static page has nothing loading; no generator wrote one",
+  spinner: ["ud-spinner", "ud-spinner-sm"],
+  skeleton: ["ud-skeleton"],
   core: "a bundle, not a component",
+}
+
+// Static batch 1's new patterns (D-74, roadmap spec 22): classes a generated page needs before their
+// React twins, which come in wave 3. Each has a workbench page of its own
+// (showcase/src/workbench/specs/<name>.tsx, tests/workbench/coverage.test.ts STATIC_ONLY) under the
+// name its React twin will take. Fail-closed like MIRROR: a class here ships, and a shipped class is
+// declared here or there.
+const STATIC_PATTERNS = {
+  search: ["ud-search"],
+  progress: ["ud-progress", "ud-progress-indicator"],
+  steps: ["ud-steps"],
+  pagination: ["ud-pagination", "ud-pagination-prev", "ud-pagination-next"],
+  disclosure: ["ud-disclosure"],
 }
 
 const rules = [...css.replace(/\/\*[\s\S]*?\*\//g, "").matchAll(/([^{}]+)\{([^{}]*)\}/g)].map((m) => ({
@@ -73,7 +89,7 @@ test("every registry item is mirrored or skipped with a reason, and nothing else
 })
 
 test("every declared class ships, and every shipped class is declared", () => {
-  const declared = new Set(Object.values(MIRROR).filter(Array.isArray).flat())
+  const declared = new Set([...Object.values(MIRROR).filter(Array.isArray).flat(), ...Object.values(STATIC_PATTERNS).flat()])
   assert.deepEqual([...declared].filter((c) => !shipped.has(c)), [], "declared but missing from css/components.css")
   assert.deepEqual([...shipped].filter((c) => !declared.has(c)), [], "shipped but not declared in MIRROR")
 })
@@ -168,7 +184,7 @@ test("the static classes read the token hooks, with today's values as fallbacks"
     return body
   }
   for (const [selector, declaration, source] of [
-    [".ud-btn", "padding: var(--space-2) var(--control-padding-x, 1rem)"],
+    [".ud-btn", "padding: 0 var(--control-padding-x, 1rem)"],
     [".ud-input", "padding: var(--field-padding-y, 0.5rem) var(--field-padding-x, 0.75rem)"],
     [".ud-badge", "font-size: var(--text-xs, 0.75rem)"],
     [".ud-badge", "line-height: var(--text-xs-leading, 1rem)"],
@@ -185,10 +201,46 @@ test("the static classes read the token hooks, with today's values as fallbacks"
     [".ud-app-shell-toolbar", "border-radius: var(--shell-radius, 0px) var(--shell-radius, 0px) 0 0", md],
     [".ud-app-shell-panes", "margin: 0 var(--shell-inset, 0px) var(--shell-inset, 0px) 0", md],
     [".ud-app-shell-panes", "border-radius: 0 0 var(--shell-radius, 0px) var(--shell-radius, 0px)", md],
-    [".ud-app-shell-panes", "background: var(--shell-panel, transparent)", md],
+    // D-69 (W1-13): the work panel, the twin of AppShell's. The fill holds at every width, the rim
+    // and the clip from 768px; the toolbar and the panes use the panel's ladder.
+    [".ud-app-shell", "font-size: var(--text-body)"],
+    [".ud-app-shell", "line-height: var(--text-body-leading, 1.25rem)"],
+    [".ud-app-shell-toolbar", "border-bottom: 1px solid var(--header-divider)"],
+    [".ud-app-shell-toolbar", "--interactive-hover: var(--panel-hover)"],
+    [".ud-app-shell-panes", "background: var(--shell-panel, transparent)"],
+    [".ud-app-shell-panes", "--interactive-pressed: var(--panel-pressed)"],
+    [".ud-app-shell-toolbar", "border: 1px solid var(--shell-edge)", md],
+    [".ud-app-shell-panes", "border: 1px solid var(--shell-edge)", md],
+    [".ud-app-shell-panes", "overflow: hidden", md],
+    // W1-11, W1-13: NavItem and Counter read the same hooks as their React twins.
+    [".ud-nav-item", "height: var(--nav-item-height, var(--control-height))"],
+    [".ud-nav-item", "min-height: var(--touch-target-min)"],
+    [".ud-nav-item[aria-current=\"page\"]", "background: var(--sidebar-accent)"],
+    [".ud-counter", "height: var(--counter-height, 1.25rem)"],
+    [".ud-counter", "min-width: var(--counter-height, 1.25rem)"],
+    [".ud-counter", "border-radius: var(--badge-radius, 4px)"],
+    // W1-21, W1-22, W1-24: Button, the fields and Badge read the same hooks as their React twins.
+    [".ud-btn", "height: var(--control-height)"],
+    [".ud-btn", "min-height: var(--touch-target-min)"],
+    [".ud-btn", "font-size: var(--text-body, 1rem)"],
+    [".ud-btn", "line-height: var(--text-body-leading, 1.5rem)"],
+    [".ud-btn", "font-weight: var(--fw-medium)"],
+    [".ud-input", "height: var(--control-height)"],
+    [".ud-input", "border-radius: var(--radius)"],
+    [".ud-native-select > select", "height: var(--control-height)"],
+    [".ud-native-select > select", "padding: 0 2.25rem 0 var(--field-padding-x, 0.75rem)"],
+    [".ud-native-select > select", "border: 1px solid var(--input)"],
+    [".ud-badge", "min-height: var(--badge-height, 24px)"],
+    [".ud-badge", "border-radius: var(--badge-radius, 4px)"],
+    [".ud-badge", "font-weight: var(--badge-weight, 600)"],
+    [".ud-badge", "padding: calc((var(--badge-height, 24px) - var(--text-xs-leading, 1rem)) / 2) calc((var(--badge-height, 24px) - 0.5rem) / 2)"],
+    [".ud-badge-icon", "font-size: var(--text-sm, 0.875rem)"],
+    [".ud-badge-icon", "color: var(--foreground)"],
   ]) assert.ok(rule(selector, source).includes(declaration), `${selector} must declare ${declaration}`)
-  assert.equal(plain.slice(0, mdStart).includes("--shell-"), false, "the shell hooks apply from 768px only")
-  for (const hook of ["sidebar-width", "row-height", "table-head-height", "cell-padding-x", "cell-padding-y", "control-padding-x", "field-padding-x", "field-padding-y", "toolbar-height", "toolbar-padding-x", "shell-inset", "shell-radius", "shell-panel", "text-sm", "text-xs", "text-xs-leading", "border-width", "focus-ring-width", "focus-ring-offset"]) {
+  const beforeMd = plain.slice(0, mdStart)
+  assert.deepEqual([...beforeMd.matchAll(/var\(--shell-[a-z]+/g)].map(([read]) => read), ["var(--shell-panel"], "below 768px the shell reads the panel's fill only")
+  assert.doesNotMatch(plain, /\.ud-app-shell-toolbar > \*/, "the toolbar keeps its controls at the profile's height (D-69)")
+  for (const hook of ["sidebar-width", "row-height", "table-head-height", "cell-padding-x", "cell-padding-y", "control-padding-x", "field-padding-x", "field-padding-y", "toolbar-height", "toolbar-padding-x", "shell-inset", "shell-radius", "shell-panel", "text-sm", "text-xs", "text-xs-leading", "border-width", "focus-ring-width", "focus-ring-offset", "nav-item-height", "counter-height", "badge-radius", "text-body-leading", "row-divider-width", "badge-height", "badge-weight"]) {
     assert.doesNotMatch(plain, new RegExp(`var\\(--${hook}\\)`), `--${hook} is read with no fallback`)
   }
 })
@@ -214,8 +266,8 @@ test("every focus ring reads the focus ring hooks", () => {
 // boundary keeps its literal 1px, so no token can take it away.
 test("surface hairlines read --border-width, and a field's boundary does not", () => {
   const body = (selector) => rules.find((r) => r.selector === selector)?.body ?? assert.fail(`${selector} rule missing`)
-  assert.match(body(".ud-card"), /border:\s*var\(--border-width, 1px\) solid var\(--border\)/)
-  assert.match(body(".ud-table tr"), /border-bottom:\s*var\(--border-width, 1px\) solid var\(--border\)/)
+  assert.match(body(".ud-card"), /border:\s*var\(--border-width, 1px\) solid var\(--card-border, var\(--border\)\)/)
+  assert.doesNotMatch(body(".ud-table tr"), /border/, "the cells draw the row line, not the row (D-70)")
   assert.match(body(".ud-table tfoot"), /border-top:\s*var\(--border-width, 1px\) solid var\(--border\)/)
   assert.match(body(".ud-input"), /border:\s*1px solid var\(--input\)/)
   assert.doesNotMatch(body(".ud-input"), /--border-width/)
@@ -228,12 +280,13 @@ test("ud-input marks an invalid field with the danger boundary, as Input does", 
   assert.match(invalid.body, /border-color:\s*var\(--tone-danger-foreground\)/)
 })
 
-// W0-26, ban 20: the static icon button is a square touch target, the twin of Button size="icon",
-// so a ud-btn with an icon and an aria-label is never narrower than 44px.
-test("ud-btn-icon is a square touch target, as Button size=\"icon\" is", () => {
+// W0-26, ban 20, D-69: the static icon button is a square at --control-height, the twin of Button
+// size="icon", never narrower than the touch floor.
+test("ud-btn-icon is a square at the control height, as Button size=\"icon\" is", () => {
   const icon = rules.find((r) => r.selector === ".ud-btn-icon")
   assert.ok(icon, ".ud-btn-icon rule missing")
-  assert.match(icon.body, /inline-size:\s*var\(--touch-target-min\)/)
+  assert.match(icon.body, /(?:^|;|\s)inline-size:\s*var\(--control-height\)/)
+  assert.match(icon.body, /min-inline-size:\s*var\(--touch-target-min\)/)
   assert.match(icon.body, /padding-inline:\s*0/)
   assert.ok(css.indexOf(".ud-btn-icon {") > css.indexOf(".ud-btn {"), "declared after .ud-btn, so its padding wins")
 })
@@ -248,9 +301,10 @@ test("ud-btn-primary presses to --primary-pressed, with no opacity", () => {
   assert.match(rules.find((r) => r.selector === ".ud-btn-primary:hover")?.body ?? "", /background:\s*var\(--primary-hover\)/)
 })
 
-// W0-23: ghost has no surface at rest, so disabled draws none; it keeps the disabled text colour.
-test("a disabled ud-btn-ghost draws no box", () => {
-  const ghost = rules.find((r) => r.selector === '.ud-btn-ghost:disabled, .ud-btn-ghost[aria-disabled="true"]')
+// W0-23: ghost and link have no surface at rest, so disabled draws none; they keep the disabled
+// text colour.
+test("a disabled ud-btn-ghost or ud-btn-link draws no box", () => {
+  const ghost = rules.find((r) => r.selector === '.ud-btn-ghost:disabled, .ud-btn-ghost[aria-disabled="true"], .ud-btn-link:disabled, .ud-btn-link[aria-disabled="true"]')
   assert.ok(ghost, "the disabled ghost rule is missing")
   assert.match(ghost.body, /background:\s*transparent/)
   assert.ok(css.indexOf(".ud-btn-ghost:disabled") > css.indexOf(".ud-btn:disabled"), "declared after the disabled surface, so it wins")
@@ -261,7 +315,7 @@ test("a selected ud-table row keeps its fill under the pointer and draws a bar a
   const selected = rules.find((r) => r.selector === '.ud-table tbody tr[data-state="selected"]')
   assert.ok(selected, "the selected row rule is missing")
   assert.match(selected.body, /background:\s*var\(--interactive-selected\)/)
-  assert.ok(css.indexOf('.ud-table tbody tr[data-state="selected"]') > css.indexOf(".ud-table tbody tr:hover"), "declared after hover, so hover never hides it")
+  assert.ok(css.indexOf('.ud-table tbody tr[data-state="selected"]') > css.indexOf('.ud-table tbody tr:not([data-state="selected"]):not(.ud-table-group):hover'), "declared after hover, so hover never hides it")
   const bar = rules.find((r) => r.selector === '.ud-table tbody tr[data-state="selected"] > :first-child')
   assert.ok(bar, "the selected row's bar is missing")
   assert.match(bar.body, /box-shadow:\s*inset 2px 0 0 var\(--interactive-selected-border\)/)
@@ -305,4 +359,262 @@ test("every :hover rule sits inside @media (hover: hover), as Tailwind 4 writes 
   }
   assert.ok(hovers >= 9, `expected the button, pressable, table, footer and gallery hovers, found ${hovers}`)
   assert.deepEqual(outside, [], "a :hover rule outside @media (hover: hover)")
+})
+
+// W1-16 (D-71): ud-card reads the same roles as Card: its edge is --card-border (transparent in
+// operations), its fill --card-fill, and in the work panel it takes --panel-card, white fields and
+// the canvas ladder. ud-card-header holds a title and one action on its line.
+test("ud-card reads --card-border and, in the work panel, the panel card's roles, as Card does", () => {
+  const body = (selector) => rules.find((r) => r.selector === selector)?.body ?? assert.fail(`${selector} rule missing`)
+  assert.match(body(".ud-card"), /background:\s*var\(--card-fill, var\(--card\)\)/)
+  assert.match(body(".ud-card"), /box-shadow:\s*var\(--shadow-2\)/)
+  assert.match(body(".ud-card"), /border-radius:\s*var\(--radius-lg\)/)
+  assert.match(body(".ud-card"), /padding:\s*var\(--surface-padding, 1\.5rem\)/)
+  const panel = body(".ud-app-shell-panes .ud-card")
+  for (const declaration of ["--card-fill: var(--panel-card)", "--background: var(--panel-card-field)", "--interactive-hover: var(--canvas-hover)", "--interactive-pressed: var(--canvas-pressed)"]) {
+    assert.ok(panel.includes(declaration), `a ud-card in the panel must declare ${declaration}`)
+  }
+  const react = fs.readFileSync(path.join(root, "registry/new-york/ui/card.tsx"), "utf8")
+  for (const declaration of ["--card-fill:var(--panel-card)", "--background:var(--panel-card-field)", "--interactive-hover:var(--canvas-hover)", "--interactive-pressed:var(--canvas-pressed)"]) {
+    assert.ok(react.includes(`[${declaration}]`), `Card in the panel declares ${declaration} too`)
+  }
+  assert.match(body(".ud-card-header"), /justify-content:\s*space-between/)
+})
+
+// W1-19 (D-70): ud-table's lines, sticky header, group heading and sortable header, the twins of
+// Table's (registry/new-york/ui/table.tsx).
+test("ud-table draws the row and header lines, sticks, groups and sorts as Table does", () => {
+  const body = (selector) => rules.find((r) => r.selector === selector)?.body ?? assert.fail(`${selector} rule missing`)
+  assert.match(body(".ud-table tbody > tr > *"), /border-bottom:\s*var\(--row-divider-width, 1px\) solid var\(--row-divider\)/)
+  assert.match(body(".ud-table tbody:last-of-type > tr:last-child > *"), /border-bottom:\s*0/)
+  assert.match(body(".ud-table thead th"), /box-shadow:\s*inset 0 calc\(var\(--border-width, 1px\) \* -1\) 0 var\(--header-divider\)/)
+  const sticky = body(".ud-table-sticky thead th")
+  for (const declaration of ["position: sticky", "top: 0", "background: var(--card-fill, var(--card))"]) assert.ok(sticky.includes(declaration), `ud-table-sticky: ${declaration}`)
+  const group = body(".ud-table .ud-table-group > th")
+  for (const declaration of ["height: var(--row-height, var(--touch-target-min))", "font-size: var(--text-xs, 0.75rem)", "line-height: var(--text-xs-leading, 1rem)", "font-weight: var(--fw-semibold)", "color: var(--muted-foreground)"]) {
+    assert.ok(group.includes(declaration), `ud-table-group: ${declaration}`)
+  }
+  assert.match(body(".ud-table-sort"), /height:\s*var\(--control-height\)/)
+  assert.ok(hasState("ud-table-sort", ":active") && hasState("ud-table-sort", ":focus-visible") && hasState("ud-table-sort", ":hover"), "ud-table-sort hovers, presses and shows focus")
+  const react = fs.readFileSync(path.join(root, "registry/new-york/ui/table.tsx"), "utf8")
+  for (const read of ["var(--row-divider-width,1px)", "var(--row-divider)", "var(--header-divider)", "var(--card-fill,var(--card))", "var(--row-height,var(--touch-target-min))", "var(--text-xs,0.75rem)"]) {
+    assert.ok(react.includes(read), `Table reads ${read} as ud-table does`)
+  }
+})
+
+// The sort arrows are lucide's (ISC): each mask's path data is the icon Table renders, so the twins
+// cannot drift apart.
+test("ud-table-sort's arrows are lucide's own paths, as Table's icons", async () => {
+  const masks = {
+    "chevrons-up-down": rules.find((r) => r.selector === ".ud-table-sort::after")?.body,
+    "arrow-up": rules.find((r) => r.selector === 'th[aria-sort="ascending"] > .ud-table-sort::after')?.body,
+    "arrow-down": rules.find((r) => r.selector === 'th[aria-sort="descending"] > .ud-table-sort::after')?.body,
+  }
+  for (const [name, body] of Object.entries(masks)) {
+    assert.ok(body, `${name}: the mask rule is missing`)
+    const { __iconData } = await import(`lucide-react/dist/esm/icons/${name}.mjs`)
+    const lucide = __iconData.node.map(([, attrs]) => attrs.d)
+    for (const url of body.match(/url\("[^"]+"\)/g) ?? []) {
+      const svg = decodeURIComponent(url.slice(5, -2).replace("data:image/svg+xml,", ""))
+      assert.deepEqual([...svg.matchAll(/ d='([^']+)'/g)].map(([, d]) => d), lucide, `${name}: the mask's paths are lucide's`)
+    }
+    assert.equal((body.match(/url\(/g) ?? []).length, 2, `${name}: the mask and its -webkit- twin`)
+  }
+})
+
+// W1-21 (D-69, D-73): the static Button's steps read the same roles as Button's, and pending keeps
+// the width, shows a ring after --motion-delay-indicator and never greys the button out.
+test("ud-btn's secondary, destructive and link steps and its pending state follow Button", () => {
+  const body = (selector) => rules.find((r) => r.selector === selector)?.body ?? assert.fail(`${selector} rule missing`)
+  assert.match(body(".ud-btn-secondary:hover"), /background:\s*var\(--secondary-hover\)/)
+  assert.match(body(".ud-btn-secondary:active"), /background:\s*var\(--secondary-pressed\)/)
+  assert.match(body(".ud-btn-destructive"), /background:\s*var\(--destructive\);\s*color:\s*var\(--destructive-foreground\)/)
+  assert.match(body(".ud-btn-destructive:hover"), /background:\s*var\(--destructive-hover\)/)
+  assert.doesNotMatch(body(".ud-btn-destructive:hover"), /opacity/, "destructive hovers to its role, never by fading")
+  assert.match(body(".ud-btn-destructive:active"), /background:\s*var\(--destructive-pressed\)/)
+  assert.match(body(".ud-btn-link:hover"), /text-decoration-line:\s*underline/)
+  assert.ok(hasState("ud-btn-link", ":active"), "the link presses")
+  for (const selector of [".ud-btn-secondary:hover", ".ud-btn-destructive:hover", ".ud-btn-link:hover"]) {
+    assert.match(css, new RegExp(`@media \\(hover: hover\\) \\{\\s*${selector.replace(/[.]/g, "\\.")} \\{`), `${selector} sits in @media (hover: hover)`)
+  }
+  assert.match(body('.ud-btn[aria-busy="true"]'), /-webkit-text-fill-color:\s*transparent/)
+  assert.match(body('.ud-btn[aria-busy="true"] > *'), /opacity:\s*0/)
+  const ring = body('.ud-btn[aria-busy="true"]::after')
+  assert.match(ring, /animation:\s*ud-spin var\(--motion-loop-spin\) linear infinite/)
+  assert.match(ring, /var\(--motion-delay-indicator\)/, "the ring waits for --motion-delay-indicator")
+  assert.match(css, /@starting-style \{\s*\.ud-btn\[aria-busy="true"\]::after \{ opacity: 0; \}/)
+  assert.match(body('.ud-btn:disabled, .ud-btn[aria-disabled="true"]:where(:not([aria-busy="true"]))'), /background:\s*var\(--interactive-disabled\)/, "a pending button keeps its colours")
+  assert.match(body(".ud-spinner"), /animation:\s*ud-spin var\(--motion-loop-spin\) linear infinite/)
+  assert.match(css, /@keyframes ud-spin \{\s*to \{ transform: rotate\(360deg\); \}\s*\}/)
+})
+
+// W1-22: one line of a textarea sits as an input's does, and a native select has no block padding.
+test("a one-line ud-input textarea is as tall as an input, and ud-native-select centres its line", () => {
+  const body = (selector) => rules.find((r) => r.selector === selector)?.body ?? assert.fail(`${selector} rule missing`)
+  assert.match(body("textarea.ud-input"), /min-height:\s*var\(--control-height\)/)
+  assert.match(body("textarea.ud-input"), /padding-block:\s*calc\(\(var\(--control-height\) - 1lh - 2px\) \/ 2\)/)
+  assert.match(body("textarea.ud-input:not([rows])"), /min-height:\s*6rem/)
+  assert.match(body(".ud-native-select > select:hover"), /background:\s*var\(--interactive-hover\)/)
+  assert.match(body(".ud-native-select > select:active"), /background:\s*var\(--interactive-pressed\)/)
+  assert.match(body('.ud-native-select > select[aria-invalid="true"]'), /border-color:\s*var\(--tone-danger-foreground\)/)
+})
+
+// Lucide's icon data, through the alias module where a name is an alias (triangle-alert is
+// triangle-exclamation-point in lucide-react 1.x).
+async function lucideNode(name) {
+  const mod = await import(`lucide-react/dist/esm/icons/${name}.mjs`)
+  if (mod.__iconData) return mod.__iconData.node
+  const file = path.join(root, `node_modules/lucide-react/dist/esm/icons/${name}.mjs`)
+  const target = fs.readFileSync(file, "utf8").match(/from '\.\/([a-z0-9-]+)\.mjs'/)?.[1]
+  assert.ok(target, `${name}: no icon data and no alias target`)
+  return lucideNode(target)
+}
+
+// W1-24, D-72: ud-badge-icon draws each tone's fixed icon as a mask, and each mask is lucide's own
+// icon for the version registry.json pins: every element and attribute, so the twins cannot drift.
+test("ud-badge-icon's tone icons are lucide's, the icons Badge renders", async () => {
+  const icons = { neutral: "circle", info: "info", success: "circle-check", warning: "triangle-alert", danger: "octagon-alert", progress: "contrast", brand: "star" }
+  const badge = fs.readFileSync(path.join(root, "registry/new-york/ui/badge.tsx"), "utf8")
+  const pascal = (name) => name.replace(/(^|-)([a-z])/g, (_, __, c) => c.toUpperCase())
+  for (const [tone, name] of Object.entries(icons)) {
+    assert.match(badge, new RegExp(`\\b${tone}: ${pascal(name)},`), `badge.tsx draws ${pascal(name)} for ${tone}`)
+    const selector = tone === "neutral" ? ".ud-badge" : `.ud-badge-${tone}`
+    const body = rules.find((r) => r.selector === selector)?.body ?? assert.fail(`${selector} rule missing`)
+    const url = body.match(/--badge-tone-icon:\s*url\("([^"]+)"\)/)?.[1] ?? assert.fail(`${selector} sets no --badge-tone-icon`)
+    const svg = decodeURIComponent(url.replace("data:image/svg+xml,", ""))
+    const drawn = [...svg.matchAll(/<(circle|path|rect|line|polyline|polygon|ellipse) ([^/>]*)\/>/g)].map(([, tag, attrs]) => [
+      tag,
+      Object.fromEntries([...attrs.matchAll(/([\w-]+)='([^']*)'/g)].map(([, k, v]) => [k, v])),
+    ])
+    const lucide = (await lucideNode(name)).map(([tag, { key, ...attrs }]) => [tag, attrs])
+    assert.deepEqual(drawn, lucide, `${tone}: the mask is lucide's ${name}`)
+  }
+  const icon = rules.find((r) => r.selector === ".ud-badge-icon::before")?.body ?? assert.fail(".ud-badge-icon::before rule missing")
+  assert.match(icon, /background:\s*var\(--badge-tone-foreground\)/)
+  assert.equal((icon.match(/var\(--badge-tone-icon\)/g) ?? []).length, 2, "the mask and its -webkit- twin")
+  assert.match(css, /ISC licence, Lucide Icons and Contributors/)
+})
+
+// The pin: registry.json installs the lucide-react the masks were drawn from, on one minor, and the
+// repository tests against that minor.
+test("registry.json pins lucide-react to the installed minor", () => {
+  const registry = JSON.parse(fs.readFileSync(path.join(root, "registry.json"), "utf8"))
+  const installed = JSON.parse(fs.readFileSync(path.join(root, "node_modules/lucide-react/package.json"), "utf8")).version
+  const specs = new Set(registry.items.flatMap((item) => item.dependencies ?? []).filter((dep) => dep.startsWith("lucide-react")))
+  assert.deepEqual([...specs], [`lucide-react@~${installed.split(".").slice(0, 2).join(".")}.0`], "every item names the same pin")
+  for (const item of registry.items) {
+    const imports = (item.files ?? []).some((file) => /from "lucide-react"/.test(fs.readFileSync(path.join(root, file.path), "utf8")))
+    if (imports) assert.ok((item.dependencies ?? []).some((dep) => dep.startsWith("lucide-react@")), `${item.name} imports lucide-react and must list the pin`)
+  }
+})
+
+// W1-25: ud-alert is Alert's twin (spec 21): the tone fills it and draws its edge (an alert is not a
+// card, so D-71 leaves its border), --radius-lg corners, the --border-width hairline, the icon first.
+test("ud-alert reads the same tone roles, corners and hairline as Alert", () => {
+  const body = (selector) => rules.find((r) => r.selector === selector)?.body ?? assert.fail(`${selector} rule missing`)
+  const base = body(".ud-alert")
+  for (const declaration of ["border: var(--border-width, 1px) solid var(--alert-tone-border)", "border-radius: var(--radius-lg)", "background: var(--alert-tone-surface)", "color: var(--alert-tone-foreground)", "padding: var(--space-4)"]) {
+    assert.ok(base.includes(declaration), `.ud-alert must declare ${declaration}`)
+  }
+  const react = fs.readFileSync(path.join(root, "registry/new-york/ui/alert.tsx"), "utf8")
+  for (const read of ["rounded-[var(--radius-lg)]", "border-[length:var(--border-width,1px)]", "p-4", "[&>svg]:absolute", "[&>svg~*]:pl-7", "font-semibold leading-none", "text-[length:var(--text-sm,0.875rem)] leading-relaxed"]) {
+    assert.ok(react.includes(read), `Alert reads ${read}, as ud-alert does`)
+  }
+  for (const tone of ["neutral", "info", "success", "warning", "danger", "progress", "brand"]) {
+    const toneBody = body(`.ud-alert-${tone}`)
+    for (const part of ["surface", "border", "foreground"]) {
+      assert.ok(toneBody.includes(`--alert-tone-${part}: var(--tone-${tone}-${part})`), `ud-alert-${tone} sets its ${part}`)
+      assert.ok(react.includes(`var(--tone-${tone}-${part})`), `Alert's ${tone} reads --tone-${tone}-${part}`)
+    }
+  }
+  assert.match(body(".ud-alert > svg ~ *"), /padding-left:\s*1\.75rem/, "the text moves over for the icon, as [&>svg~*]:pl-7")
+  assert.match(body(".ud-alert-title"), /font-weight:\s*var\(--fw-semibold\)/)
+  assert.match(body(".ud-alert-description"), /font-size:\s*var\(--text-sm, 0\.875rem\)/)
+})
+
+// W1-25: ud-skeleton is Skeleton's twin: the muted fill at --radius, a pulse once per
+// --motion-duration-ambient, and nothing moving under reduced motion (motion-safe:).
+test("ud-skeleton pulses on --motion-duration-ambient and holds still under reduced motion, as Skeleton", () => {
+  const plain = css.replace(/\/\*[\s\S]*?\*\//g, "")
+  const base = rules.find((r) => r.selector === ".ud-skeleton")?.body ?? assert.fail(".ud-skeleton rule missing")
+  assert.match(base, /background:\s*var\(--muted\)/)
+  assert.match(base, /border-radius:\s*var\(--radius\)/)
+  assert.doesNotMatch(base, /animation/, "the pulse sits only inside prefers-reduced-motion: no-preference")
+  assert.match(plain, /@media \(prefers-reduced-motion: no-preference\) \{\s*\.ud-skeleton \{ animation: ud-pulse var\(--motion-duration-ambient\) var\(--motion-easing-standard\) infinite; \}\s*\}/)
+  assert.match(plain, /@keyframes ud-pulse \{\s*50% \{ opacity: 0\.5; \}\s*\}/, "the same half-opacity pulse as Tailwind's animate-pulse")
+  const react = fs.readFileSync(path.join(root, "registry/new-york/ui/skeleton.tsx"), "utf8")
+  for (const read of ["bg-[var(--muted)]", "rounded-[var(--radius)]", "motion-safe:animate-[pulse_var(--motion-duration-ambient)_var(--motion-easing-standard)_infinite]"]) {
+    assert.ok(react.includes(read), `Skeleton reads ${read}, as ud-skeleton does`)
+  }
+})
+
+// W1-25, D-74: the five new patterns read the roles their React twins will read, every control is a
+// --control-height target, and every icon is lucide's own (ISC), so a later React twin cannot drift.
+test("the static batch 1 patterns read the shared roles and sizes", () => {
+  const body = (selector) => rules.find((r) => r.selector === selector)?.body ?? assert.fail(`${selector} rule missing`)
+  assert.match(body(".ud-search > .ud-input"), /padding-left:\s*calc\(var\(--field-padding-x, 0\.75rem\) \+ 1\.5rem\)/, "the field's text clears the magnifier")
+  assert.match(body(".ud-search::before"), /background:\s*var\(--muted-foreground\)/)
+  // ud-progress is the Slider's track and range, so the contrast pairs the Slider holds hold for it.
+  assert.match(body(".ud-progress"), /background:\s*var\(--border\)/)
+  assert.match(body(".ud-progress-indicator"), /background:\s*var\(--interactive-selected-border\)/)
+  const slider = fs.readFileSync(path.join(root, "registry/new-york/ui/slider.tsx"), "utf8")
+  assert.ok(slider.includes("bg-[var(--border)]") && slider.includes("bg-[var(--interactive-selected-border)]"), "the Slider still draws its track and range in these roles")
+  assert.match(body('.ud-steps > li[aria-current="step"]'), /font-weight:\s*var\(--fw-semibold\)/)
+  assert.match(body('.ud-steps > li[aria-current="step"]::before'), /background:\s*var\(--foreground\);\s*color:\s*var\(--background\)/, "the current step is in ink")
+  assert.match(body(".ud-steps > li::before"), /border-radius:\s*var\(--badge-radius, 4px\)/, "a step's mark is the tag shape, not a pill (ban 12)")
+  const current = body('.ud-pagination > a[aria-current="page"]')
+  assert.match(current, /background:\s*var\(--interactive-selected\)/)
+  assert.match(current, /inset 0 0 0 1px var\(--interactive-selected-border\)/)
+  assert.doesNotMatch(css, /\.ud-pagination[^{]*\{[^}]*--primary/, "the current page is never the accent fill (spec 22)")
+  for (const selector of [".ud-pagination > a,\n.ud-pagination > span"]) {
+    const box = body(selector)
+    assert.match(box, /height:\s*var\(--control-height\)/)
+    assert.match(box, /min-height:\s*var\(--touch-target-min\)/)
+    assert.match(box, /min-inline-size:\s*var\(--control-height\)/)
+  }
+  assert.match(body(".ud-disclosure > summary"), /min-height:\s*var\(--touch-target-min\)/)
+  assert.match(body(".ud-disclosure > summary::after"), /transition:\s*transform var\(--motion-duration-fast\)/, "the chevron turns on fast (spec 22)")
+  assert.match(body(".ud-disclosure[open] > summary::after"), /transform:\s*none/)
+  for (const cls of ["ud-pagination", "ud-disclosure"]) {
+    assert.ok(hasState(cls, ":active") && hasState(cls, ":focus-visible") && hasState(cls, ":hover"), `${cls} hovers, presses and shows focus`)
+  }
+  assert.ok(
+    css.indexOf('.ud-pagination > a[aria-current="page"]') > css.indexOf(".ud-pagination > a[href]:hover") &&
+      css.indexOf('.ud-pagination > a[aria-current="page"]') < css.indexOf(".ud-pagination > a[href]:active"),
+    "the current page outranks hover and yields to press",
+  )
+})
+
+test("the static batch 1 icons are lucide's own paths", async () => {
+  const masks = {
+    search: ".ud-search::before",
+    check: '.ud-steps > li:has(~ li[aria-current="step"])::after',
+    "chevron-left": ".ud-pagination-prev::before",
+    "chevron-right": ".ud-pagination-next::after",
+    "chevron-down": ".ud-disclosure > summary::after",
+  }
+  for (const [name, selector] of Object.entries(masks)) {
+    const body = rules.find((r) => r.selector === selector)?.body ?? assert.fail(`${selector} rule missing`)
+    const urls = body.match(/url\("[^"]+"\)/g) ?? []
+    assert.equal(urls.length, 2, `${name}: the mask and its -webkit- twin`)
+    const lucide = (await lucideNode(name)).map(([tag, { key, ...attrs }]) => [tag, attrs])
+    for (const url of urls) {
+      const svg = decodeURIComponent(url.slice(5, -2).replace("data:image/svg+xml,", ""))
+      const drawn = [...svg.matchAll(/<(circle|path|rect|line|polyline|polygon|ellipse) ([^/>]*)\/>/g)].map(([, tag, attrs]) => [
+        tag,
+        Object.fromEntries([...attrs.matchAll(/([\w-]+)='([^']*)'/g)].map(([, k, v]) => [k, v])),
+      ])
+      assert.deepEqual(drawn, lucide, `${name}: the mask is lucide's ${name}`)
+    }
+  }
+})
+
+test("each static batch 1 pattern has a workbench page under its future React name", () => {
+  for (const name of Object.keys(STATIC_PATTERNS)) {
+    const spec = path.join(root, `showcase/src/workbench/specs/${name}.tsx`)
+    assert.ok(fs.existsSync(spec), `${name}: no showcase/src/workbench/specs/${name}.tsx`)
+    const source = fs.readFileSync(spec, "utf8")
+    for (const cls of STATIC_PATTERNS[name]) assert.ok(source.includes(cls), `specs/${name}.tsx shows ${cls}`)
+    assert.ok(!registryItems.includes(name), `${name} is in the registry now: move it to MIRROR`)
+  }
 })

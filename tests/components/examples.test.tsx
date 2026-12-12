@@ -2,8 +2,9 @@ import * as React from "react"
 import axe from "axe-core"
 import { render, screen } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
-import { describe, expect, it } from "vitest"
+import { describe, expect, it, vi } from "vitest"
 
+import { AppearanceSettings } from "../../examples/appearance-settings"
 import { OperationsQueue } from "../../examples/operations-queue"
 import { PresentationOrder } from "../../examples/presentation-order"
 import { TaskToolToday } from "../../examples/task-tool-today"
@@ -14,9 +15,26 @@ describe("reference screens", () => {
     ["presentation", PresentationOrder],
     ["operations", OperationsQueue],
     ["task tool", TaskToolToday],
+    ["Appearance settings", AppearanceSettings],
   ])("the %s screen renders without axe violations", async (_, Screen) => {
     const { container } = render(<Screen />)
     expect((await axe.run(container)).violations).toEqual([])
+  })
+
+  it("the Appearance section sets the theme and density on <html> and hands the pair to onSave", async () => {
+    localStorage.clear()
+    const onSave = vi.fn()
+    render(<AppearanceSettings saved={{ theme: "light", density: "default" }} onSave={onSave} />)
+    expect(screen.getByRole("heading", { name: "Apparence" })).toBeInTheDocument()
+    expect(document.documentElement).toHaveAttribute("data-theme", "light")
+    await userEvent.click(screen.getByRole("radio", { name: "Sombre" }))
+    expect(document.documentElement).toHaveAttribute("data-theme", "dark")
+    await userEvent.click(screen.getByRole("radio", { name: /Compacte/ }))
+    expect(document.documentElement).toHaveAttribute("data-density", "compact")
+    expect(onSave).toHaveBeenLastCalledWith({ theme: "dark", density: "compact" })
+    document.documentElement.removeAttribute("data-theme")
+    document.documentElement.removeAttribute("data-density")
+    localStorage.clear()
   })
 
   it("the operations toolbar filter reports its state and filters the queue", async () => {

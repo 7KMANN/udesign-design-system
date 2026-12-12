@@ -153,7 +153,7 @@ const sameView = (a: HostView | null, b: HostView) =>
   a !== null && a.design === b.design && a.theme === b.theme && a.tokens === b.tokens && a.proposal === b.proposal;
 
 /** The host view, read again whenever the toolbar changes the root or the stylesheets. */
-export function useHostView(ref: RefObject<Element>, pin?: Design): HostView | null {
+export function useHostView(ref: RefObject<Element | null>, pin?: Design): HostView | null {
   const [view, setView] = useState<HostView | null>(null);
   useLayoutEffect(() => {
     const read = () => {

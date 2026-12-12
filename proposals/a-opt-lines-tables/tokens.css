@@ -1,41 +1,5 @@
 /*
  * Option on proposal A (ECH-527). Open question "Row lines", option "Lists none, tables light".
- * Lists keep A's rows: the job queue's pressable rows have no line. Data tables, the
- * registry Table and the static ud-table, draw a light 1px line between rows in A's divider
- * colour, --border (#e4ded0 light, #474036 dark). Shown for Kaleb to choose; not a decision.
- *
- * A stays the single source: this file loads A's own stylesheet, then adds only the rules
- * below. Load it after dist/tokens.css, as any proposal. Spec: README.md beside this file.
+ * Kaleb chose it (D-70): data tables draw --row-divider, lists draw none. In the base since v4.0.0.
+ * Empty so old links still load. What the option showed is recorded in README.md.
  */
-@import url("../a-quiet-canvas/tokens.css");
-
-/* A zeroes --border-width for the whole pane. A table reads 1px again, so a table that
-   scrolls sideways shows the edge of its sticky columns once more. */
-:root[data-design="operations"] [data-slot="table"],
-.design-operations [data-slot="table"] {
-  --border-width: 1px;
-}
-
-/* A line under every body row, on the cells, so it shows whether the table collapses its
-   borders (the registry default) or keeps them apart (a sticky header). */
-:root[data-design="operations"] [data-slot="table-body"] > [data-slot="table-row"] > [data-slot="table-cell"],
-:root[data-design="operations"] [data-slot="table-body"] > [data-slot="table-row"] > [data-slot="table-head"],
-.design-operations [data-slot="table-body"] > [data-slot="table-row"] > [data-slot="table-cell"],
-.design-operations [data-slot="table-body"] > [data-slot="table-row"] > [data-slot="table-head"] {
-  border-bottom: 1px solid var(--border);
-}
-/* Between rows only: the table's last row has none. */
-:root[data-design="operations"] [data-slot="table-body"]:last-of-type > [data-slot="table-row"]:last-child > *,
-.design-operations [data-slot="table-body"]:last-of-type > [data-slot="table-row"]:last-child > * {
-  border-bottom-color: transparent;
-}
-
-/* The static table, said outright so the option does not lean on the base. */
-:root[data-design="operations"] .ud-table tbody tr,
-.design-operations .ud-table tbody tr {
-  border-bottom: 1px solid var(--border);
-}
-:root[data-design="operations"] .ud-table tbody tr:last-child,
-.design-operations .ud-table tbody tr:last-child {
-  border-bottom: 0;
-}

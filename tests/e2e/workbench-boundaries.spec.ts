@@ -5,23 +5,18 @@ import { expect, test, type Locator, type Page } from "@playwright/test"
 // "meaningful interface boundaries need at least 3:1"). Axe does not check boundaries, so this spec is
 // the proof: the Checkbox box, a ChoiceGroup item, Input, Textarea, NativeSelect, SelectTrigger,
 // ud-input, and the Slider's range and thumb, in all four quadrants and on each workbench surface.
-// Current tokens, no proposal: the pick's overlay sets its own --input.
+// Current tokens; since wave 1 A. Quiet Canvas is the operations base (D-69), with no overlay.
 
 const QUADRANTS = ["presentation-light", "presentation-dark", "operations-light", "operations-dark"] as const
 const SURFACES = ["page", "card", "muted", "sunken"] as const
 
 /**
  * Known gaps, each listed so it stays visible and a new one fails. Remove a line when it is fixed.
- * - Presentation dark's --muted (#2b2722): the approved dark boundary #786c5a is 2.89:1 on it
- *   (W0-Q1 (c)). A field, a checkbox or a choice on a muted surface in presentation dark.
- * - Operations light: the slider's range (#9e7545) on its track (--border #d6cdb9) is 2.61:1. The
- *   v4.0.0 ladder (proposal A, --border #e4ded0) gives 3.08. tests/contrast.test.mjs lists the same.
+ * None left since wave 1 (W1-04, Δ-63; W1-01, D-69): dark --input and --border-strong #7c705e read
+ * 3.06:1 on presentation dark's --muted (#786c5a read 2.89), and the operations light --border
+ * #e4ded0 under the slider's range (#9e7545) reads 3.08 (#d6cdb9 read 2.61).
  */
-const MUTED_DARK = ["checkbox box", "choice-group button", "choice-group swatch", "choice-group rows", "input", "input static", "textarea", "textarea static", "native-select", "select"]
-const KNOWN_GAPS = [
-  ...MUTED_DARK.map((part) => `presentation-dark muted ${part}`),
-  ...SURFACES.map((surface) => `operations-light ${surface} slider range on track`),
-].sort()
+const KNOWN_GAPS: string[] = []
 
 /** Opens a workbench page and waits for the forced-state engine and the fonts. */
 async function openWorkbench(page: Page, query: string) {

@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <!-- The reference screens from examples/, one per document, for tests/e2e/layout-audit.spec.ts.
-     ?screen=operations or ?screen=presentation. The profile is pinned once, before first paint. -->
+     ?screen=operations or ?screen=presentation. The profile is pinned once, before first paint.
+     ?screen=appearance is the Appearance settings section (examples/appearance-settings.tsx), in
+     operations unless &design=presentation: its choices set data-theme and data-density here. -->
 <html lang="fr" data-theme="light">
 <head>
   <meta charset="UTF-8">
@@ -9,7 +11,10 @@
   <link rel="stylesheet" href="/src/fonts.css">
   <link rel="stylesheet" href="../dist/tokens.css">
   <script>
-    document.documentElement.dataset.design = new URLSearchParams(location.search).get('screen') === 'operations' ? 'operations' : 'presentation';
+    const query = new URLSearchParams(location.search);
+    const screen = query.get('screen');
+    document.documentElement.dataset.design =
+      screen === 'operations' || (screen === 'appearance' && query.get('design') !== 'presentation') ? 'operations' : 'presentation';
   </script>
 </head>
 <body class="bg-background text-foreground">

@@ -26,6 +26,14 @@ export default examplePage({
           <Skeleton className="h-4 w-1/2" />
         </div>
       ),
+      // The twin: the same three lines, sized by the page, as a generator sizes them.
+      static: () => (
+        <div style={{ display: 'grid', gap: 'var(--space-2)', maxInlineSize: '24rem' }} aria-busy="true">
+          <div className="ud-skeleton" aria-hidden="true" style={{ blockSize: '1rem', inlineSize: '75%' }} />
+          <div className="ud-skeleton" aria-hidden="true" style={{ blockSize: '1rem' }} />
+          <div className="ud-skeleton" aria-hidden="true" style={{ blockSize: '1rem', inlineSize: '50%' }} />
+        </div>
+      ),
     },
     {
       name: 'A row beside the row it stands for',
@@ -48,6 +56,15 @@ export default examplePage({
           <Note>The placeholder above and the row it stands for should be the same height.</Note>
         </div>
       ),
+      static: () => (
+        <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2)', maxInlineSize: '24rem' }} aria-busy="true">
+          <div className="ud-skeleton" aria-hidden="true" style={{ blockSize: '2rem', inlineSize: '2rem', flexShrink: 0, borderRadius: 'var(--radius-pill)' }} />
+          <div style={{ display: 'grid', flex: 1, gap: 'var(--space-1)' }}>
+            <div className="ud-skeleton" aria-hidden="true" style={{ blockSize: '1rem', inlineSize: '7rem' }} />
+            <div className="ud-skeleton" aria-hidden="true" style={{ blockSize: '0.75rem', inlineSize: '10rem' }} />
+          </div>
+        </div>
+      ),
     },
     {
       name: 'On a span, in a line of text',
@@ -60,9 +77,18 @@ export default examplePage({
           pièces
         </p>
       ),
+      static: () => (
+        <p style={{ margin: 0, fontSize: 'var(--text-sm)' }}>
+          Total: <span className="ud-skeleton" aria-hidden="true" style={{ blockSize: '1rem', inlineSize: '4rem' }} /> pièces
+        </p>
+      ),
     },
   ],
+  // W1-25: ud-skeleton, the twin, for a static page whose script loads part of it (a stock count, a
+  // price). The page sets the size, as a product sets Skeleton's.
+  staticLabel: 'Static ud-skeleton',
+  staticClasses: () => 'ud-skeleton',
   notInMatrix: {
-    'Static twin': 'None ships: a static page has nothing loading (tests/component-css.test.mjs).',
+    'Hover, pressed, focus, disabled': 'Skeleton is a placeholder, not a control: it has no interactive state.',
   },
 }) satisfies ComponentSpec;

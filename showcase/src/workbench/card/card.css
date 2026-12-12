@@ -2,12 +2,9 @@
  * The Card page's own styles (ECH-527, roadmap 4.2 item 1). Tokens only, no pseudo-classes: every
  * state in the matrix is the shipped component's, forced by the cell. Class prefix: wbc-.
  *
- * Two kinds of rule:
- * - layout of the specimen (a pair of controls, a row's two lines, the exhibit's columns);
- * - the three answers to owner question Q4, scoped to .wbc-q4 .wbc-option[data-option]. They are
- *   options, not shipped: the registry Card and MetricCard, dist/tokens.css and the proposal
- *   overlays are unchanged. Each selector out-ranks the overlay's card rule, (0,3,0) at most, so an
- *   option draws the same with or without it; option a's quiet card is the exception, said there.
+ * Layout of the specimen only (a pair of controls, a row's two lines, the tone exhibit's columns, a
+ * section rule inside one card). No rule here touches a card's border, fill or tone: Q4 is answered
+ * (D-71, proposed) and the registry Card and MetricCard draw it themselves (W1-16, W1-17).
  *
  * The exhibit's tables are the registry Table as it ships: the matrix styles only its own cells.
  */
@@ -49,18 +46,13 @@
   inline-size: max-content;
 }
 
-.wbc-q4-head,
-.wbc-option-head {
+.wbc-q4-head {
   display: grid;
   gap: var(--space-1);
-}
-
-.wbc-q4-head {
   max-inline-size: 44rem;
 }
 
 .wbc-q4-title,
-.wbc-option-title,
 .wbc-section-title {
   margin: 0;
   font-size: var(--text-sm);
@@ -68,33 +60,19 @@
   font-weight: var(--fw-semibold);
 }
 
-.wbc-q4-note,
-.wbc-option-note {
+.wbc-q4-note {
   margin: 0;
   color: var(--muted-foreground);
   font-size: var(--text-xs);
   line-height: var(--text-xs-leading);
 }
 
-/* Three columns side by side; one column under them on a narrow preview. Each column shares the
-   rows of the others (subgrid), so the same card starts at the same height in all three. */
-.wbc-q4-options {
+/* The exhibit's cards side by side, each at its own height (ban 31); one column on a narrow preview. */
+.wbc-q4-cards {
   display: grid;
   grid-template-columns: repeat(3, 14rem);
-  gap: var(--space-3) var(--space-4);
-}
-
-.wbc-option {
-  display: grid;
-  grid-row: span var(--wbc-rows, 1);
-  grid-template-rows: subgrid;
-  grid-template-columns: minmax(0, 1fr);
-  min-inline-size: 0;
-}
-
-/* A column is a stack of independent cards: none stretches to its row's taller card (ban 31). */
-.wbc-option > * {
-  align-self: start;
+  align-items: start;
+  gap: var(--space-4);
 }
 
 @container preview (max-width: 47.99rem) {
@@ -102,12 +80,8 @@
     max-inline-size: 14rem;
   }
 
-  .wbc-q4-options {
+  .wbc-q4-cards {
     grid-template-columns: 14rem;
-  }
-
-  .wbc-option:not(:first-child) {
-    margin-block-start: var(--space-4);
   }
 }
 
@@ -129,7 +103,6 @@
   line-height: var(--text-sm-leading);
 }
 
-/* A figure and its change: the profile's numeric pair (AGENTS.md rule 6). */
 .wbc-figure {
   margin: 0;
   font-family: var(--font-numeric);
@@ -139,21 +112,13 @@
   font-weight: var(--fw-semibold);
 }
 
-.wbc-delta {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-1);
-  font-family: var(--font-numeric);
-  font-variant-numeric: var(--font-numeric-variant);
-}
-
-/* Option a inside a card: sections, a rule between them, no second inset. */
+/* Inside one card: sections, a rule between them, no second card and no second inset (D-71). */
 .wbc-section {
   display: grid;
   justify-items: start;
   gap: var(--space-2);
   padding-block-start: var(--space-3);
-  border-block-start: 1px solid var(--border-color);
+  border-block-start: var(--border-width, 1px) solid var(--border);
 }
 
 .wbc-section:first-child {
@@ -163,46 +128,4 @@
 
 .wbc-section > [role="region"] {
   justify-self: stretch;
-}
-
-/* Q4: the options -------------------------------------------------------------- */
-
-/* All three: a plain card has no border. */
-.wbc-q4 .wbc-card[data-slot="card"] {
-  border-color: transparent;
-}
-
-/* Option a: no card carries tone. The tone card and the metric are quiet cards; the badge, the
-   icon and the change carry the tone, the change in its metric family (DESIGN.md "Metric roles").
-   A quiet card is the plain card beside it, so this rule sits under the overlays' card rules,
-   (0,2,0) through :where(): on the work panel A gives every card its panel tone (#f4f1ea) and these
-   two take it too, instead of white on the white panel. It still out-ranks MetricCard's own tone
-   fill, one class. */
-:where(.wbc-q4 .wbc-option[data-option="a"]) :is(.wbc-tone, .wbc-metric)[data-slot="card"] {
-  background-color: var(--card);
-  color: var(--card-foreground);
-}
-
-.wbc-q4 .wbc-option[data-option="a"] .wbc-delta {
-  color: var(--metric-positive-foreground);
-}
-
-/* Options b and c: the tone card keeps its tone fill and words. The MetricCard keeps its own. */
-.wbc-q4 .wbc-option:is([data-option="b"], [data-option="c"]) .wbc-tone[data-slot="card"] {
-  background-color: var(--tone-warning-surface);
-  color: var(--tone-warning-foreground);
-}
-
-/* Option b: and its tone border. */
-.wbc-q4 .wbc-option[data-option="b"] .wbc-tone[data-slot="card"] {
-  border-color: var(--tone-warning-border);
-}
-
-.wbc-q4 .wbc-option[data-option="b"] .wbc-metric[data-slot="card"] {
-  border-color: var(--metric-positive-border);
-}
-
-/* Option b: a plain card inside a card steps one tone further, to the in-card secondary step. */
-.wbc-q4 .wbc-option[data-option="b"] .wbc-nest .wbc-plain[data-slot="card"] {
-  background-color: var(--card-secondary, var(--muted));
 }

@@ -18,9 +18,14 @@ export const SURFACE_LABEL: Record<Surface, string> = {
   panel: 'Work panel',
 };
 
-/** data-density on the specimen region. "none" leaves the attribute off. */
-export type Density = 'none' | 'compact' | 'default' | 'comfortable' | 'floor';
-export const DENSITIES: readonly Density[] = ['none', 'compact', 'default', 'comfortable', 'floor'];
+/**
+ * The app-wide density (D-70, wave 1 plan 3.2 and 3.3): the showcase toolbar's Density control, the
+ * address key density=, and on the workbench the specimen region's data-density. "default" leaves
+ * the attribute off; compact and floor set it. "comfortable" is gone, and so is "none", which was
+ * the default under another name.
+ */
+export type Density = 'default' | 'compact' | 'floor';
+export const DENSITIES: readonly Density[] = ['default', 'compact', 'floor'];
 
 /** The workbench's part of the address, beside the showcase's own keys. */
 export interface WorkbenchView {
@@ -30,7 +35,7 @@ export interface WorkbenchView {
   quadrants: boolean;
   /** surface=card|muted|sunken|panel (page is the default). */
   surface: Surface;
-  /** density=compact|default|comfortable|floor (none is the default). */
+  /** density=compact|floor (default leaves it out). */
   density: Density;
   /** measure=1: each cell prints its rendered width and height. */
   measure: boolean;
@@ -53,7 +58,7 @@ export function readWorkbench(params: URLSearchParams): WorkbenchView | null {
     component: spec.name,
     quadrants: params.get('quadrants') === '1',
     surface: oneOf(params.get('surface'), SURFACES) ?? 'page',
-    density: oneOf(params.get('density'), DENSITIES) ?? 'none',
+    density: oneOf(params.get('density'), DENSITIES) ?? 'default',
     measure: params.get('measure') === '1',
     block: axis && block && axis.values.includes(block) ? block : '',
   };
@@ -70,7 +75,7 @@ export function validWorkbench(value: unknown): WorkbenchView | null {
     component: spec.name,
     quadrants: view.quadrants === true,
     surface: oneOf(view.surface, SURFACES) ?? 'page',
-    density: oneOf(view.density, DENSITIES) ?? 'none',
+    density: oneOf(view.density, DENSITIES) ?? 'default',
     measure: view.measure === true,
     block: axis && typeof view.block === 'string' && axis.values.includes(view.block) ? view.block : '',
   };
@@ -84,7 +89,7 @@ export function workbenchQuery(view: WorkbenchView | null): string[] {
     `component=${view.component}`,
     ...(view.quadrants ? ['quadrants=1'] : []),
     ...(view.surface !== 'page' ? [`surface=${view.surface}`] : []),
-    ...(view.density !== 'none' ? [`density=${view.density}`] : []),
+    ...(view.density !== 'default' ? [`density=${view.density}`] : []),
     ...(view.measure ? ['measure=1'] : []),
     ...(axis && view.block ? [`${axis.name}=${view.block}`] : []),
   ];
@@ -94,7 +99,7 @@ export const defaultWorkbench = (component: string): WorkbenchView => ({
   component,
   quadrants: false,
   surface: 'page',
-  density: 'none',
+  density: 'default',
   measure: false,
   block: '',
 });

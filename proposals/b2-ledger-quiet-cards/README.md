@@ -1,5 +1,7 @@
 # Pick: Clear Ledger with Quiet Canvas cards
 
+**Status: archived.** Kaleb chose A (D-69). This overlay was drawn on the v3.10.0 base and no longer renders as designed on v4.0.0; it stays as history.
+
 **Pitch:** B's white ledger (light dividers, 32px controls on a mouse, a density per view) with A's
 cards: no border, no header band, one stone step off the page.
 

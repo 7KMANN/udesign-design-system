@@ -43,15 +43,30 @@
             <p class="ud-label" style="margin-bottom: var(--space-2);">Catalogue préparé pour Club exemple, saison 2026</p>
             <h1 id="titre" class="ud-display">Les vêtements proposés</h1>
             <p class="ud-label" style="max-width: 52ch; margin-top: var(--space-4);">Chaque article a été choisi pour la façon dont votre équipe va le porter.</p>
+            <!-- ud-steps: where the team stands in a sequence it goes through once. The current step carries
+                 aria-current="step"; the steps before it show a check, the ones after it their number. Not a control. -->
+            <ol class="ud-steps" aria-label="Étapes de la commande" style="margin-top: var(--space-6);">
+                <li>Articles</li>
+                <li aria-current="step">Tailles</li>
+                <li>Soumission</li>
+            </ol>
             <!-- The one accent-filled control on this page: the action the catalog exists for. -->
             <a class="ud-btn ud-btn-primary" href="soumission.html" style="margin-top: var(--space-6);">Demander une soumission</a>
         </section>
 
         <section class="ud-page-section ud-page-section-band" aria-labelledby="articles">
-            <h2 id="articles" class="ud-h2">Articles</h2>
+            <!-- ud-counter: a count beside the label it counts, in the tag shape and the neutral tone (D-72).
+                 Leave it out at 0. The operations shell's ud-nav-item carries one the same way. -->
+            <h2 id="articles" class="ud-h2">Articles <span class="ud-counter">8</span></h2>
+            <!-- ud-search: one field that finds within the catalog. The form carries role="search" and the
+                 wrapper draws the magnifier; without a script, Enter sends the form to the same page. -->
+            <form class="ud-search" role="search" action="" method="get" style="max-width: 24rem; margin-top: var(--space-6);">
+                <input class="ud-input" type="search" name="q" aria-label="Chercher un article" placeholder="Chercher un article">
+            </form>
             <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr)); gap: var(--space-6); margin-top: var(--space-8);">
 
-                <!-- ud-card floats on --shadow-2 in presentation: no shadow of its own. -->
+                <!-- ud-card floats on --shadow-2 in presentation, inside its neutral --card-border: no shadow
+                     or border of its own. Tone never fills a card (D-71). -->
                 <div class="ud-card">
                     <div style="aspect-ratio: 4 / 3; border-radius: var(--radius); background: var(--secondary);" aria-hidden="true"></div>
                     <h3 class="ud-h3">T-shirt coton épais</h3>
@@ -82,12 +97,37 @@
                 </div>
 
             </div>
+            <!-- ud-pagination: each page is a link to its own address. The current page is in ink on the
+                 selected role, never the accent; an end with no page to go to has aria-disabled and no href. -->
+            <nav class="ud-pagination" aria-label="Pages du catalogue" style="margin-top: var(--space-8);">
+                <a class="ud-pagination-prev" aria-disabled="true">Précédent</a>
+                <a href="?page=1" aria-current="page">1</a>
+                <a href="?page=2">2</a>
+                <a class="ud-pagination-next" href="?page=2">Suivant</a>
+            </nav>
         </section>
 
         <section class="ud-page-section" aria-labelledby="tailles">
             <h2 id="tailles" class="ud-h2">Quantités par taille</h2>
-            <!-- A wide table scrolls inside its region instead of widening the page. -->
-            <div class="ud-table-scroll" role="region" aria-label="Quantités par taille" tabindex="0" style="margin-top: var(--space-6);">
+            <!-- ud-progress: how far a known amount has gone, its value in words above it and in aria-valuetext.
+                 A count a script fills in after the page loads shows a ud-skeleton the size of its words until
+                 it arrives (<span class="ud-skeleton" aria-hidden="true" style="inline-size: 8rem; block-size: 1rem">);
+                 this page has its count, so it shows it. -->
+            <p id="recues" class="ud-label" style="margin-top: var(--space-6);">18 tailles reçues sur 24</p>
+            <div class="ud-progress" role="progressbar" aria-labelledby="recues" aria-valuemin="0" aria-valuemax="24" aria-valuenow="18" aria-valuetext="18 tailles reçues sur 24" style="max-width: 24rem; margin-top: var(--space-2);">
+                <div class="ud-progress-indicator" style="inline-size: 75%;"></div>
+            </div>
+            <!-- ud-alert: a notice in the page, in one tone. Not a live region: it is shown with the page.
+                 The tone fills it and draws its edge; an alert is not a card. -->
+            <div class="ud-alert ud-alert-info" style="max-width: 36rem; margin-top: var(--space-6);">
+                <p class="ud-alert-title">Six tailles à recevoir</p>
+                <p class="ud-alert-description">Chaque joueur inscrit sa taille avant la demande de soumission.</p>
+            </div>
+            <!-- A wide table scrolls inside its region instead of widening the page. A light line separates
+                 its rows (--row-divider); a list is not a table and has none. A long table that scrolls in a
+                 region with a height adds ud-table-sticky to the <table>; a sortable column puts
+                 <button class="ud-table-sort" type="button"> in its th, and the sorted th carries aria-sort. -->
+            <div class="ud-table-scroll" role="region" aria-label="Tableau des quantités par taille" tabindex="0" style="margin-top: var(--space-6);">
                 <table class="ud-table">
                     <thead>
                         <tr>
@@ -100,12 +140,33 @@
                             <th class="ud-table-numeric">Total</th>
                         </tr>
                     </thead>
+                    <!-- ud-table-group: a group heading is a body row, its th spanning every column. -->
                     <tbody>
+                        <tr class="ud-table-group"><th scope="rowgroup" colspan="6">Vêtements</th></tr>
                         <tr><td>T-shirt coton épais</td><td class="ud-table-numeric">6</td><td class="ud-table-numeric">14</td><td class="ud-table-numeric">16</td><td class="ud-table-numeric">12</td><td class="ud-table-numeric">48</td></tr>
                         <tr><td>Hoodie molleton</td><td class="ud-table-numeric">4</td><td class="ud-table-numeric">10</td><td class="ud-table-numeric">12</td><td class="ud-table-numeric">10</td><td class="ud-table-numeric">36</td></tr>
+                    </tbody>
+                    <tbody>
+                        <tr class="ud-table-group"><th scope="rowgroup" colspan="6">Accessoires</th></tr>
                         <tr><td>Casquette structurée</td><td class="ud-table-numeric" colspan="4">Taille unique</td><td class="ud-table-numeric">24</td></tr>
                     </tbody>
                 </table>
+            </div>
+        </section>
+
+        <section class="ud-page-section ud-page-section-band" aria-labelledby="questions">
+            <h2 id="questions" class="ud-h2">Questions</h2>
+            <!-- ud-disclosure: a question and its answer, closed until asked. The browser gives it the keyboard;
+                 several in a row separate by space, never by lines. -->
+            <div style="display: grid; gap: var(--space-2); max-width: 40rem; margin-top: var(--space-6);">
+                <details class="ud-disclosure">
+                    <summary>Comment choisir sa taille</summary>
+                    <p>Comparez avec un vêtement que vous portez déjà. La fiche de chaque article donne ses mesures.</p>
+                </details>
+                <details class="ud-disclosure">
+                    <summary>Comment entretenir un vêtement brodé</summary>
+                    <p>Lavez-le à l’envers, à l’eau froide, et séchez-le à basse température.</p>
+                </details>
             </div>
         </section>
     </main>

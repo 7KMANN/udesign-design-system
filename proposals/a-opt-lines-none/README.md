@@ -1,5 +1,7 @@
 # A option, rows: no lines anywhere (A as built)
 
+**Status: answered. Kaleb chose "Lists none, tables light" (D-70).** `tokens.css` is now a comment; this file stays as the record of what Kaleb compared.
+
 **Open question:** row lines, on proposal A (ECH-527). **This option:** "No lines anywhere".
 Shown for Kaleb to choose. It is not a decision and nothing here is released.
 

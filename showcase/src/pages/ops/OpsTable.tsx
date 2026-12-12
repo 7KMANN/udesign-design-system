@@ -2,29 +2,27 @@
 // GitHub Projects or Attio lay one out. Built only from registry components and
 // semantic tokens, and every size it sets reads a token hook, so a proposal
 // stylesheet loaded after dist/tokens.css restyles it without touching this file.
-// The density control sets data-density on the table region; today's tokens define
-// no density, so the attribute changes nothing until a proposal does. Three hooks let a
-// proposal stage the open density question (proposals/a-opt-density-*): the region is
-// marked data-big-table, the three-way control data-density-control, and a per-person
-// Compact switch (data-density-switch) waits hidden in the view bar until one shows it.
+// Density is not a control of this page: it is the app's Appearance setting, set once on
+// <html> (D-70, proposed). Here the showcase toolbar's Density control sets it; a product sets it
+// from its settings page (examples/appearance-settings.tsx).
 import * as React from 'react';
-import { ArrowDown, ArrowUp, Check, ChevronDown, Menu, SlidersHorizontal } from 'lucide-react';
+import { Check, ChevronDown, Menu, SlidersHorizontal } from 'lucide-react';
 
 import { AppShell, AppShellPane, AppShellPanes, AppShellSidebar, AppShellToolbar } from '@/components/ui/app-shell';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Checkbox } from '@/components/ui/checkbox';
-import { ChoiceGroup } from '@/components/ui/choice-group';
 import { EmptyState } from '@/components/ui/empty-state';
+import { ChoiceGroup } from '@/components/ui/choice-group';
 import { Field, FieldError, FieldLabel } from '@/components/ui/field';
 import { IconButton } from '@/components/ui/icon-button';
 import { Input } from '@/components/ui/input';
 import { Lockup } from '@/components/ui/lockup';
+import { NavItem } from '@/components/ui/nav-item';
 import { NativeSelect } from '@/components/ui/native-select';
 import { ResponsiveCollection } from '@/components/ui/responsive-collection';
 import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { StatusBadge } from '@/components/ui/status-badge';
-import { Switch } from '@/components/ui/switch';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import {
   formatCount,
@@ -41,17 +39,11 @@ import {
 } from './table-data';
 
 type GroupBy = 'status' | 'method' | 'none';
-type Density = 'compact' | 'default' | 'comfortable';
 type SortKey = 'code' | 'client' | 'qty' | 'total' | 'due';
 type Sort = { key: SortKey; dir: 'asc' | 'desc' };
 type Bulk = 'move' | 'assign';
 type Group = { key: string; label: string; status?: (typeof STATUSES)[number]; jobs: Job[] };
 
-const DENSITIES = [
-  { value: 'compact', label: 'Compact' },
-  { value: 'default', label: 'Default' },
-  { value: 'comfortable', label: 'Comfortable' },
-];
 const SORT_NAMES: Record<SortKey, string> = { code: 'code', client: 'client', qty: 'quantity', total: 'total', due: 'due date' };
 const statusOf = (key: StatusKey) => STATUSES.find((s) => s.key === key) ?? STATUSES[0];
 const PENDING_MS = 600;
@@ -70,24 +62,20 @@ const code = '[font-family:var(--font-data)]';
 // viewport and scrolls, so the sticky bar sticks as it would on a phone. A device or
 // compare frame (?embed=1) is a window of its own, so there the frame is the window.
 const frame = 'relative h-[100svh] overflow-y-auto md:overflow-hidden md:[.showcase-preview_&]:h-[46rem]';
-const shellFit = '[min-height:100%] md:[height:100%] [font-family:var(--font-body)] [font-size:var(--text-body)]';
+// AppShell sets the body size itself (W1-10).
+const shellFit = 'min-h-full md:h-full [font-family:var(--font-body)]';
 
-// Nav items read their own hooks: height and radius. Touch keeps the 44px floor; a
-// fine pointer from md may go shorter, as compact controls do (D-33).
-const navItem =
-  'w-full justify-between [height:var(--nav-item-height,var(--control-height))] md:[@media(pointer:fine)]:[min-height:0] aria-[current=page]:bg-[var(--sidebar-accent)] aria-[current=page]:font-semibold';
 
-// The table: separate borders so the sticky header keeps its line while the body
-// scrolls under it, one line per row in the border role at the published width.
+// The table: Table draws the row lines (--row-divider, D-70) and the sticky header
+// (stickyHeader, its divider an inset shadow). Separate borders here only so the two
+// columns that stay put below keep their cells' lines as the rest scrolls under them.
 // The checkbox column sizes its target from the row, on a fine pointer only.
 // Where the table is wider than its pane (md to xl), the checkbox and the code stay
 // put while the rest scrolls under them: rows are opaque and those two cells take the
-// row's own background, so hover and selection still read across them.
+// row's own background, so hover and selection still read across them. That sticky
+// first column is the page's own; the registry's comes in wave 3.
 const tableClass = [
   'border-separate border-spacing-0',
-  '[&_td]:border-[var(--border)] [&_th]:border-[var(--border)]',
-  '[&_td]:[border-bottom-width:var(--border-width,1px)] [&_th]:[border-bottom-width:var(--border-width,1px)]',
-  '[&_thead_th]:sticky [&_thead_th]:top-0 [&_thead_th]:z-[1] [&_thead_th]:bg-[var(--card)]',
   '[--check-size:var(--touch-target-min)] md:[@media(pointer:fine)]:[--check-size:min(var(--touch-target-min),var(--row-height,var(--touch-target-min)))]',
   '[--check-col:calc(max(0px,var(--cell-padding-x,1rem)_-_(var(--check-size)_-_1.25rem)_/_2)_+_var(--check-size))]',
   '[&_tr[data-job]]:bg-[var(--card)] [&_tr[data-job]>td:nth-child(-n+2)]:sticky [&_tr[data-job]>td:nth-child(-n+2)]:z-[1] [&_tr[data-job]>td:nth-child(-n+2)]:[background-color:inherit]',
@@ -99,14 +87,11 @@ const tableClass = [
 ].join(' ');
 // The checkbox's visible box (1.25rem) lines up with the cell padding of the other columns.
 const checkCell =
-  'w-px [padding-block:0] [padding-left:max(0px,calc(var(--cell-padding-x,1rem)_-_(var(--check-size)_-_1.25rem)_/_2))] [padding-right:0]';
-const checkSize = '[width:var(--check-size)] [height:var(--check-size)]';
-// A header that sorts is a ghost control set flush with its column's text.
-const sortButton = '-mx-2 gap-1 [padding-inline:var(--space-2)] [color:var(--muted-foreground)] data-[sorted]:[color:var(--foreground)]';
+  'w-px py-0 [padding-left:max(0px,calc(var(--cell-padding-x,1rem)_-_(var(--check-size)_-_1.25rem)_/_2))] [padding-right:0]';
+const checkSize = 'size-[var(--check-size)]';
 // The region the table scrolls in, from md: the pane holds still, the rows move.
 const regionFit = 'md:h-full md:[&>div:last-child]:h-full md:[&_[role=region]]:h-full md:[&_[role=region]]:overflow-auto';
 
-const dot = <span aria-hidden="true" className="size-1.5 shrink-0 rounded-full bg-current" />;
 
 const SECTIONS = [
   { name: 'Today' },
@@ -121,22 +106,20 @@ const SECTIONS = [
 // One nav, rendered in the sidebar from md and in the phone sheet below it.
 function Nav({ current, onNavigate }: { current: string; onNavigate: (name: string) => void }) {
   return (
-    <nav aria-label="Main" className="flex flex-col gap-1 p-2">
+    <nav aria-label="Main" className="flex flex-col gap-px p-2">
       {SECTIONS.map((s) => (
-        // Navigation is chrome: ghost, never the accent. The current page is marked by weight and surface.
-        <Button key={s.name} asChild variant="ghost" className={navItem}>
+        // Navigation is chrome, never the accent: NavItem marks the current page as a tab of the work panel.
+        <NavItem key={s.name} asChild current={s.name === current} count={s.count}>
           <Link
             href={`#${s.name.toLowerCase()}`}
-            aria-current={s.name === current ? 'page' : undefined}
             onClick={(event) => {
               event.preventDefault();
               onNavigate(s.name);
             }}
           >
-            <span>{s.name}</span>
-            {s.count ? <span className={`text-[var(--muted-foreground)] ${num}`}>{s.count}</span> : null}
+            {s.name}
           </Link>
-        </Button>
+        </NavItem>
       ))}
     </nav>
   );
@@ -152,9 +135,9 @@ function SidebarHead() {
 
 function StatusChip({ status }: { status: StatusKey }) {
   const s = statusOf(status);
-  // The word carries the status; the dot and tone only reinforce it (ban 11).
+  // The word carries the status; the tone only reinforces it (ban 11). The tag, no dot (D-72).
   return (
-    <StatusBadge tone={s.tone} icon={dot}>
+    <StatusBadge tone={s.tone}>
       {s.label}
     </StatusBadge>
   );
@@ -169,22 +152,17 @@ function Due({ job }: { job: Job }) {
   );
 }
 
-// Group by and density: in the toolbar from xl, in the view sheet below it. One component, two places.
+// Group by: in the toolbar from xl, in the view sheet below it. One component, two places.
 function ViewControls({
   groupBy,
   onGroupBy,
-  density,
-  onDensity,
   inSheet = false,
 }: {
   groupBy: GroupBy;
   onGroupBy: (g: GroupBy) => void;
-  density: Density;
-  onDensity: (d: Density) => void;
   inSheet?: boolean;
 }) {
   const groupId = React.useId();
-  const densityId = React.useId();
   const select = (
     <NativeSelect
       id={groupId}
@@ -198,68 +176,23 @@ function ViewControls({
       <option value="none">No grouping</option>
     </NativeSelect>
   );
-  const choices = (
-    <ChoiceGroup
-      data-density-control=""
-      aria-label={inSheet ? undefined : 'Row density'}
-      aria-labelledby={inSheet ? densityId : undefined}
-      choices={DENSITIES}
-      value={density}
-      onValueChange={(value) => onDensity(value as Density)}
-      className={inSheet ? undefined : 'shrink-0 [width:20rem]'}
-    />
-  );
-  if (!inSheet) return <>{select}{choices}</>;
+  if (!inSheet) return select;
   return (
     <div className="grid gap-6">
       <Field>
         <FieldLabel htmlFor={groupId}>Group rows</FieldLabel>
         {select}
       </Field>
-      {/* The density sets the table's rows; a phone shows cards, so it has nothing to set there. */}
-      <Field data-density-control="" className="max-md:hidden">
-        <span id={densityId} className="text-[length:var(--text-sm,0.875rem)] font-medium leading-none">Row density</span>
-        {choices}
-      </Field>
     </div>
   );
 }
 
-// A per-person switch for this table alone: on, its rows go compact. Hidden by default; the
-// density option "44 default, 36 toggle on big tables" shows it on a mouse from md. A real
-// table keeps the choice for each person; here it lasts as long as the page.
-function DensitySwitch({ density, onDensity }: { density: Density; onDensity: (d: Density) => void }) {
-  const id = React.useId();
-  return (
-    <div data-density-switch="" className="hidden shrink-0 items-center gap-2">
-      <Switch
-        id={id}
-        checked={density === 'compact'}
-        onCheckedChange={(on) => onDensity(on ? 'compact' : 'default')}
-        aria-describedby={`${id}-note`}
-      />
-      <label htmlFor={id} className="whitespace-nowrap font-medium text-[var(--foreground)]">
-        Compact rows
-      </label>
-      <span id={`${id}-note`} className="whitespace-nowrap text-[var(--muted-foreground)]">
-        for you, on this table
-      </span>
-    </div>
-  );
-}
-
+// A header that sorts: TableHead's own ghost button, its arrow and aria-sort on the th (W1-18).
 function SortHead({ label, sortKey, sort, onSort, numeric = false }: { label: string; sortKey: SortKey; sort: Sort; onSort: (k: SortKey) => void; numeric?: boolean }) {
-  const active = sort.key === sortKey;
-  const Arrow = sort.dir === 'asc' ? ArrowUp : ArrowDown;
-  const arrow = active ? <Arrow className="size-4" aria-hidden="true" /> : null;
+  const order = sort.key !== sortKey ? 'none' : sort.dir === 'asc' ? 'ascending' : 'descending';
   return (
-    <TableHead numeric={numeric} aria-sort={active ? (sort.dir === 'asc' ? 'ascending' : 'descending') : undefined} className="whitespace-nowrap">
-      {/* aria-sort tells a screen reader; the eye gets the arrow and the label in the text colour. */}
-      <Button variant="ghost" size="compact" data-sorted={active || undefined} className={sortButton} onClick={() => onSort(sortKey)}>
-        {numeric ? arrow : null}
-        {label}
-        {numeric ? null : arrow}
-      </Button>
+    <TableHead numeric={numeric} sort={order} onSort={() => onSort(sortKey)} className="whitespace-nowrap">
+      {label}
     </TableHead>
   );
 }
@@ -272,7 +205,7 @@ function GroupToggle({ group, open, controls, onToggle }: { group: Group; open: 
       aria-expanded={open}
       aria-controls={controls}
       onClick={onToggle}
-      className="-mx-2 [padding-inline:var(--space-2)] font-semibold"
+      className="-mx-2 px-[var(--space-2)] font-semibold"
     >
       <ChevronDown
         aria-hidden="true"
@@ -291,7 +224,6 @@ export function OpsTable() {
   const [jobs, setJobs] = React.useState<Job[]>(JOBS);
   const [query, setQuery] = React.useState('');
   const [groupBy, setGroupBy] = React.useState<GroupBy>('status');
-  const [density, setDensity] = React.useState<Density>('default');
   const [sort, setSort] = React.useState<Sort>({ key: 'due', dir: 'asc' });
   const [selected, setSelected] = React.useState<Set<string>>(() => new Set());
   const [collapsed, setCollapsed] = React.useState<Set<string>>(() => new Set());
@@ -387,11 +319,11 @@ export function OpsTable() {
   };
 
   const viewControls = (inSheet: boolean) => (
-    <ViewControls groupBy={groupBy} onGroupBy={setGroupBy} density={density} onDensity={setDensity} inSheet={inSheet} />
+    <ViewControls groupBy={groupBy} onGroupBy={setGroupBy} inSheet={inSheet} />
   );
 
   const table = (
-    <Table ref={tableRef} scrollLabel="Production jobs" className={tableClass} data-scrolled={scrolledX || undefined}>
+    <Table ref={tableRef} scrollLabel="Production jobs" stickyHeader className={tableClass} data-scrolled={scrolledX || undefined}>
       <TableHeader>
         <TableRow>
           <TableHead className={checkCell}>
@@ -415,8 +347,9 @@ export function OpsTable() {
         return (
           <TableBody key={group.key} id={bodyId}>
             {grouped ? (
-              <TableRow>
-                <TableHead scope="rowgroup" colSpan={groupBy === 'method' ? 6 : 7} className="bg-[var(--muted)] [padding-block:0]">
+              // A group heading is a body row at the row's height, never hovered (W1-18).
+              <TableRow data-row="group">
+                <TableHead scope="rowgroup" colSpan={groupBy === 'method' ? 6 : 7} className="bg-[var(--muted)] py-0">
                   {/* The label stays in view when the table scrolls sideways. */}
                   <span className="sticky left-[var(--cell-padding-x,1rem)] inline-flex">
                     <GroupToggle group={group} open={open} controls={bodyId} onToggle={() => toggleGroup(group.key)} />
@@ -451,7 +384,7 @@ export function OpsTable() {
                       </TableCell>
                       {groupBy === 'status' ? null : (
                         // No block padding: the badge is taller than a line of text and would stretch the row.
-                        <TableCell className="[padding-block:0]">
+                        <TableCell className="py-0">
                           <StatusChip status={job.status} />
                         </TableCell>
                       )}
@@ -489,7 +422,7 @@ export function OpsTable() {
                     return (
                       <li key={job.code}>
                         <Card
-                          className={`grid gap-2 p-[var(--surface-padding,1rem)] ${isSelected ? '[background-color:var(--interactive-selected)] [border-color:var(--interactive-selected-border)]' : ''}`}
+                          className={`grid gap-2 p-[var(--surface-padding,1rem)] ${isSelected ? 'bg-[var(--interactive-selected)] border-[var(--interactive-selected-border)]' : ''}`}
                         >
                           <div className="flex items-start gap-2">
                             {/* The 44px target overhangs the padding so the visible box sits on the card's text edge. */}
@@ -588,12 +521,12 @@ export function OpsTable() {
         </AppShellToolbar>
 
         <AppShellPanes>
-          <AppShellPane aria-label="Jobs" className="md:flex md:flex-col md:bg-[var(--card)] md:[overflow:hidden]">
+          <AppShellPane aria-label="Jobs" className="md:flex md:flex-col md:bg-[var(--card)] md:overflow-hidden">
             {/* The view bar keeps one height in both states, so selecting rows never moves the table. */}
             <div
               ref={barRef}
               tabIndex={-1}
-              className="flex min-h-[calc(var(--touch-target-min)+var(--space-2))] shrink-0 items-center gap-2 border-b border-[var(--border)] bg-[var(--card)] px-[var(--cell-padding-x,1rem)] py-1 focus-visible:outline-none max-md:sticky max-md:top-0 max-md:z-[2]"
+              className="flex min-h-[calc(var(--touch-target-min)+var(--space-2))] shrink-0 items-center gap-2 border-b border-[var(--border)] bg-[var(--card)] px-[var(--cell-padding-x,1rem)] py-1 focus-visible:[outline:2px_solid_transparent] max-md:sticky max-md:top-0 max-md:z-[2]"
             >
               {count ? (
                 <>
@@ -622,7 +555,7 @@ export function OpsTable() {
                   <span className={`font-semibold text-[var(--foreground)] ${num}`}>{formatMoney(value)}</span>
                 </p>
               )}
-              {/* The bar's right end: the last result or the sort, then the density switch if a proposal shows it. */}
+              {/* The bar's right end: the last result or the sort. */}
               <div className="ml-auto flex min-w-0 items-center gap-4">
                 {count ? null : result ? (
                   <p className="flex min-w-0 items-center gap-2 text-[var(--tone-success-foreground)] max-md:hidden">
@@ -634,13 +567,11 @@ export function OpsTable() {
                     {grouped ? `Grouped by ${groupBy}, sorted` : 'Sorted'} by {SORT_NAMES[sort.key]}, {sort.dir === 'asc' ? 'lowest first' : 'highest first'}
                   </p>
                 )}
-                <DensitySwitch density={density} onDensity={setDensity} />
               </div>
             </div>
 
-            {/* The region whose density the page controls. data-big-table marks a table with many
-                columns, the one kind of screen a density option may treat apart (proposals/a-opt-density-*). */}
-            <div data-big-table="" data-density={density === 'default' ? undefined : density} className="md:min-h-0 md:flex-1">
+            {/* The table's rows follow the app's density on <html> (D-70). */}
+            <div className="md:min-h-0 md:flex-1">
               {visible.length ? (
                 <ResponsiveCollection className={regionFit} desktop={table} mobile={cards} />
               ) : (

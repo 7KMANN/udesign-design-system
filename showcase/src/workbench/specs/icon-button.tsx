@@ -7,13 +7,15 @@ const VARIANTS = ['default', 'secondary', 'outline', 'ghost', 'destructive', 'li
   ButtonProps['variant']
 >[];
 
-// The static twin of IconButton is ud-btn-icon on a ud-btn with an aria-label (W0-26): a square
-// touch target, as Button size="icon" is, with the four ud-btn variants.
-const STATIC_CLASS: Partial<Record<(typeof VARIANTS)[number], string>> = {
+// The static twin of IconButton is ud-btn-icon on a ud-btn with an aria-label (W0-26): a square at
+// --control-height, as Button size="icon" is, with the six ud-btn variants and aria-busy (D-73).
+const STATIC_CLASS: Record<(typeof VARIANTS)[number], string> = {
   default: 'ud-btn ud-btn-primary ud-btn-icon',
   secondary: 'ud-btn ud-btn-secondary ud-btn-icon',
   outline: 'ud-btn ud-btn-outline ud-btn-icon',
   ghost: 'ud-btn ud-btn-ghost ud-btn-icon',
+  destructive: 'ud-btn ud-btn-destructive ud-btn-icon',
+  link: 'ud-btn ud-btn-link ud-btn-icon',
 };
 
 const icon = <Save aria-hidden="true" className="size-4" />;
@@ -32,13 +34,14 @@ export default {
     'Ban 13: an icon-only control has a name',
     'Ban 16: no control without a pressed state',
     'Ban 20: 44px targets on touch',
-    'D-33: compact on a fine pointer from md',
+    'D-69: a square at --control-height',
     'D-39: a pending button keeps its name',
+    'D-73: a pending button keeps focus and ignores clicks',
   ],
   axes: [{ name: 'variant', label: 'Variant', values: VARIANTS }],
   states: ['rest', 'hover', 'pressed', 'focus-visible', 'disabled', 'pending'],
   notInMatrix: {
-    Size: 'IconButton has one size: Button size="icon", held at --touch-target-min in both directions.',
+    Size: 'IconButton has one size: Button size="icon", a square at --control-height, never under --touch-target-min.',
     Selected: 'IconButton has no toggle look: aria-pressed changes nothing on screen.',
     Error: 'IconButton is not a field.',
   },
@@ -54,18 +57,15 @@ export default {
   ),
   staticTwin: {
     label: 'Static ud-btn-icon with an aria-label',
-    classes: (values) => STATIC_CLASS[values.variant as (typeof VARIANTS)[number]] ?? null,
-    rowNotApplicable: (values) =>
-      STATIC_CLASS[values.variant as (typeof VARIANTS)[number]]
-        ? null
-        : `No static class ships for ${values.variant}: ud-btn has primary, secondary, outline and ghost.`,
-    notApplicable: (cell) => (cell.state === 'pending' ? 'ud-btn has no pending state: aria-busy changes nothing.' : null),
+    classes: (values) => STATIC_CLASS[values.variant as (typeof VARIANTS)[number]],
     render: (cell) => (
       <button
         type="button"
         className={STATIC_CLASS[cell.values.variant as (typeof VARIANTS)[number]]}
         aria-label={cell.label}
         disabled={cell.state === 'disabled'}
+        aria-busy={cell.state === 'pending' || undefined}
+        aria-disabled={cell.state === 'pending' || undefined}
       >
         {icon}
       </button>

@@ -51,12 +51,32 @@ const shadcn = (args, env = {}) =>
     env: { ...process.env, ...env },
   })
 
+// v4.0.0 supports React 19 and Tailwind 4 only (Δ-59), so the install runs with shadcn CLI 4 into a
+// React 19 and Tailwind 4 application, the versions this repository builds with. There is no React 18
+// or Tailwind 3 fixture.
+const own = JSON.parse(fs.readFileSync(path.join(root, "package.json"), "utf8")).devDependencies
+const cli = JSON.parse(fs.readFileSync(path.join(root, "node_modules", "shadcn", "package.json"), "utf8")).version
+assert.equal(cli.split(".")[0], "4", `the clean install runs with shadcn CLI 4, found ${cli}`)
+const major = (range) => /\d+/.exec(range ?? "")?.[0]
+assert.equal(major(own.react), "19", `this repository builds with React 19, package.json says ${own.react}`)
+assert.equal(major(own.tailwindcss), "4", `this repository builds with Tailwind 4, package.json says ${own.tailwindcss}`)
+
 function application(directory, registries) {
   fs.mkdirSync(path.join(directory, "app"), { recursive: true })
   fs.writeFileSync(path.join(directory, "app", "globals.css"), '@import "tailwindcss";\n')
   fs.writeFileSync(
     path.join(directory, "package.json"),
-    JSON.stringify({ name: "udesign-registry-fixture", private: true, version: "0.0.0" }, null, 2),
+    JSON.stringify(
+      {
+        name: "udesign-registry-fixture",
+        private: true,
+        version: "0.0.0",
+        dependencies: { react: own.react, "react-dom": own["react-dom"] },
+        devDependencies: { tailwindcss: own.tailwindcss },
+      },
+      null,
+      2,
+    ),
   )
   fs.writeFileSync(
     path.join(directory, "tsconfig.json"),
@@ -104,10 +124,18 @@ try {
   server = http.createServer((request, response) => {
     asked.push(request.url ?? "")
     // Stand-ins for shadcn's public directory of registries, so no run reaches the live one: one
-    // lists no @udesign, the other lists one at a registry that holds nothing.
-    const directory = { "/registries.json": {}, "/listed/registries.json": { "@udesign": elsewhere() } }[request.url ?? ""]
+    // lists no @udesign, the other lists one at a registry that holds nothing. CLI 4 reads the
+    // directory as a list of { name, url } (CLI 3 read an object keyed by namespace).
+    const directory = { "/registries.json": [], "/listed/registries.json": [{ name: "@udesign", url: elsewhere() }] }[request.url ?? ""]
     if (directory) {
       response.writeHead(200, { "content-type": "application/json" }).end(JSON.stringify(directory))
+      return
+    }
+    // CLI 4 resolves an item's `utils` from the directory's own styles before its @udesign parts, and
+    // stops there when it is missing. A stand-in `utils` lets the run reach the badge, as CLI 3 did.
+    if (/^\/listed\/styles\/[a-z0-9-]+\/utils\.json$/.test(request.url ?? "")) {
+      const utils = { name: "utils", type: "registry:lib", files: [{ path: "lib/utils.ts", type: "registry:lib", content: "export const cn = (...names: string[]) => names.join(\" \")\n" }] }
+      response.writeHead(200, { "content-type": "application/json" }).end(JSON.stringify(utils))
       return
     }
     const item = /^\/([a-z-]+)\.json$/.exec(request.url ?? "")?.[1]
@@ -130,9 +158,19 @@ try {
   application(fixture, { "@udesign": `${registry}/{name}.json` })
   application(bare, {})
 
+  // The CLI must read the fixture as the Tailwind 4 application it is.
+  const info = JSON.parse((await shadcn(["info", "--json", "--cwd", fixture])).stdout)
+  assert.equal(info.project?.tailwindVersion, "v4", `shadcn reads the fixture as Tailwind ${info.project?.tailwindVersion}`)
+
   const installResult = await shadcn(["add", "@udesign/core", "--cwd", fixture, "--yes", "--overwrite"])
   if (installResult.stdout) process.stdout.write(installResult.stdout)
   if (installResult.stderr) process.stderr.write(installResult.stderr)
+
+  // The install keeps React 19 and Tailwind 4 and installs them, with peers that accept React 19.
+  const installedVersion = (name) => JSON.parse(fs.readFileSync(path.join(fixture, "node_modules", name, "package.json"), "utf8")).version
+  assert.equal(major(installedVersion("react")), "19", `the fixture installed react ${installedVersion("react")}`)
+  assert.equal(major(installedVersion("react-dom")), "19", `the fixture installed react-dom ${installedVersion("react-dom")}`)
+  assert.equal(major(installedVersion("tailwindcss")), "4", `the fixture installed tailwindcss ${installedVersion("tailwindcss")}`)
 
   const installedPaths = fs.readdirSync(fixture, { recursive: true }).map(String)
 
@@ -155,7 +193,10 @@ try {
     "lucide-react",
   ]) {
     assert.ok(installedPackage.dependencies?.[dependency], `clean install omitted ${dependency}`)
+    const peer = JSON.parse(fs.readFileSync(path.join(fixture, "node_modules", dependency, "package.json"), "utf8")).peerDependencies?.react ?? ""
+    assert.match(peer, /(?:^|[\s|^~>=])19\b/, `${dependency} ${installedVersion(dependency)} does not list React 19 in its peers: ${peer}`)
   }
+  assert.equal(major(installedPackage.dependencies?.react), "19", "the install must keep the application on React 19")
 
   // Items that use another item, added one by one over the badge, button and card core just wrote.
   // Each dependency resolves through this application's @udesign namespace, so every file on disk

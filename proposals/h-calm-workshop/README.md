@@ -1,5 +1,7 @@
 # Calm Workshop (h-calm-workshop)
 
+**Status: archived.** Kaleb chose A (D-69). This overlay was drawn on the v3.10.0 base and no longer renders as designed on v4.0.0; it stays as history.
+
 Status: proposal for ECH-527, recommended. Not released; no product may adopt it (see `../README.md`).
 Source: `docs/research/2026-12-ops-reskin/synthesis.md` section 4.
 

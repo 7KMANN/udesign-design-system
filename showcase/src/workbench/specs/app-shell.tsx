@@ -3,6 +3,7 @@ import { AppShell, AppShellPane, AppShellPanes, AppShellSidebar, AppShellToolbar
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Lockup } from '@/components/ui/lockup';
+import { NavItem } from '@/components/ui/nav-item';
 import { Sheet, SheetClose, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { OperationsQueue } from '../../../../examples/operations-queue';
 import { examplePage, FramedExample, STATIC_LOCKUP, StaticFrame } from '../example-kit';
@@ -12,22 +13,21 @@ import type { ComponentSpec } from '../types';
 // examples/operations-queue.tsx, at a desktop width and at a phone's; "Parts" names each part on the
 // screen, at whatever width the cell has. Placeholder data. No static reference screen ships, so the
 // static column shows the parts at each width.
-const SECTIONS = ['Tableau', 'Commandes', 'Production', 'Soumissions', 'Clients'];
+// From md the toolbar and the panes sit on one work panel (D-69, W1-10): inset from the canvas, with
+// rounded corners and a 1px rim; the sidebar stays on the canvas, with no edge. Below md the panel
+// goes full bleed.
+const SECTIONS: [string, number][] = [['Tableau', 0], ['Commandes', 14], ['Production', 10], ['Soumissions', 5], ['Clients', 0]];
 
-// One nav, in the sidebar from md and in the phone sheet below it (D-36). Ghost, never the accent.
+// One nav, in the sidebar from md and in the phone sheet below it (D-36). NavItem, never the accent:
+// the current page is a tab of the work panel.
 function Nav({ inSheet = false }: { inSheet?: boolean }) {
   return (
-    <nav aria-label="Principal" className="flex flex-col py-2">
-      {SECTIONS.map((section) => {
+    <nav aria-label="Principal" className="flex flex-col gap-px p-2">
+      {SECTIONS.map(([section, count]) => {
         const item = (
-          <Button
-            key={section}
-            variant="ghost"
-            className="justify-start px-4 aria-[current=page]:bg-[var(--sidebar-accent)] aria-[current=page]:font-semibold"
-            aria-current={section === 'Production' ? 'page' : undefined}
-          >
+          <NavItem key={section} current={section === 'Production'} count={count}>
             {section}
-          </Button>
+          </NavItem>
         );
         return inSheet ? (
           <SheetClose key={section} asChild>
@@ -75,7 +75,7 @@ function Parts() {
         <AppShellPane aria-label="Liste">
           <div className="grid gap-2 p-[var(--surface-padding,1rem)]">
             <h2 className="ud-h3">AppShellPane, the list</h2>
-            <p className="text-[var(--muted-foreground)]">From md it scrolls on its own and butts against its neighbour on a hairline.</p>
+            <p className="text-[var(--muted-foreground)]">From md it scrolls on its own, on the work panel, and butts against its neighbour on a hairline.</p>
           </div>
         </AppShellPane>
         <AppShellPane aria-label="Détail" className="bg-[var(--card)]">
@@ -95,13 +95,13 @@ function Parts() {
 
 // The static twin of Parts, as css/components.css describes it: the native popover opens the nav on a phone.
 const NAV_LINKS = SECTIONS.map(
-  (section) =>
-    `<a class="ud-btn ud-btn-ghost" href="#"${section === 'Production' ? ' aria-current="page"' : ''}>${section}</a>`,
+  ([section, count]) =>
+    `<a class="ud-nav-item" href="#"${section === 'Production' ? ' aria-current="page"' : ''}><span>${section}</span>${count ? `<span class="ud-counter">${count}</span>` : ''}</a>`,
 ).join('\n');
 const STATIC_PARTS = `
 <aside class="ud-app-shell-sidebar" id="nav" popover>
   <div style="display: flex; align-items: center; min-height: var(--control-height); padding-inline: var(--space-4); border-bottom: 1px solid var(--sidebar-border);">${STATIC_LOCKUP.replace('<svg class="ud-lockup"', '<svg class="ud-lockup" style="height: 1.5rem"')}</div>
-  <nav aria-label="Principal">
+  <nav class="ud-nav" aria-label="Principal">
 ${NAV_LINKS}
   </nav>
 </aside>
@@ -114,7 +114,7 @@ ${NAV_LINKS}
 <main class="ud-app-shell-panes" style="--pane-columns: minmax(0, 1fr) 20rem;">
   <section class="ud-app-shell-pane" aria-label="Liste" style="padding: var(--surface-padding, 1rem);">
     <h2 class="ud-h3">ud-app-shell-pane, the list</h2>
-    <p class="ud-label">From 768px it scrolls on its own and butts against its neighbour on a hairline.</p>
+    <p class="ud-label">From 768px it scrolls on its own, on the work panel, and butts against its neighbour on a hairline.</p>
   </section>
   <section class="ud-app-shell-pane" aria-label="Détail" style="padding: var(--surface-padding, 1rem); background: var(--card);">
     <h2 class="ud-h3">ud-app-shell-pane, the detail</h2>
@@ -137,7 +137,8 @@ export default examplePage({
     'D-42: "the toolbar takes its own height and the panes take the rest"',
     'Ban 30: from md the toolbar holds one row',
     'Rule 5: "in operations the accent never appears in chrome, navigation, or any repeated block"',
-    'D-33: on a fine pointer from md the toolbar\'s controls go compact',
+    'D-69 (proposed): from md the toolbar and panes are one work panel, inset 8px from the canvas with 10px corners and a 1px rim; full bleed below md',
+    'D-69 (proposed): the toolbar is 44px and its controls keep their own size, 32px on a mouse from md',
   ],
   examples: [
     {

@@ -1,7 +1,6 @@
 {
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "field",
-  "type": "registry:ui",
   "title": "Field",
   "description": "Form field composition with label, help text, and accessible error text.",
   "registryDependencies": [
@@ -14,5 +13,6 @@
       "type": "registry:ui",
       "target": "components/ui/field.tsx"
     }
-  ]
+  ],
+  "type": "registry:ui"
 }

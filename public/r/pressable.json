@@ -1,7 +1,6 @@
 {
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "pressable",
-  "type": "registry:ui",
   "title": "Pressable",
   "description": "Clickable surface for a card, row, or list item. A real button, so keyboard activation and the accessible name come from the platform.",
   "dependencies": [
@@ -18,5 +17,6 @@
       "target": "components/ui/pressable.tsx"
     }
   ],
-  "docs": "Renders a real button for a clickable card, row, or list item, so Enter, Space, focus, and the accessible name come from the platform instead of a div with an onClick. Uses the subtle press scale: the standard control press scale reads as a layout bug across a full-width surface. See DESIGN.md."
+  "docs": "Renders a real button for a clickable card, row, or list item, so Enter, Space, focus, and the accessible name come from the platform instead of a div with an onClick. Uses the subtle press scale: the standard control press scale reads as a layout bug across a full-width surface. See DESIGN.md.",
+  "type": "registry:ui"
 }

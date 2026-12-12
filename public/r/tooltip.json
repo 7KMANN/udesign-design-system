@@ -1,7 +1,6 @@
 {
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "tooltip",
-  "type": "registry:ui",
   "title": "Tooltip",
   "description": "Accessible Radix tooltip using UDesign popover roles.",
   "dependencies": [
@@ -17,5 +16,6 @@
       "type": "registry:ui",
       "target": "components/ui/tooltip.tsx"
     }
-  ]
+  ],
+  "type": "registry:ui"
 }

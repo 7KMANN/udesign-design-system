@@ -7,41 +7,59 @@ import { cn } from "@/lib/utils"
 export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   asChild?: boolean
   /**
-   * The action is in flight. Disables the control, reports aria-busy, and
-   * swaps in a spinner while preserving the button's width, so the layout
-   * does not jump when the work starts. The label stays the accessible name,
-   * so a pending button needs no aria-label of its own.
+   * The action is in flight (D-73). The label turns transparent and keeps the
+   * button's width, a spinner shows after --motion-delay-indicator, and the
+   * button reports aria-busy. It keeps focus: it is aria-disabled, not
+   * disabled, so a keyboard user stays on it, and clicks, Enter and Space do
+   * nothing until pending ends. The label stays the accessible name, so a
+   * pending button needs no aria-label of its own (D-39).
    *
    * Ignored for asChild, where the single child owns its own content.
    */
   pending?: boolean
+  /**
+   * One height for every size (D-69): --control-height, 32px on a mouse from
+   * md in operations, 44px on touch and below md, 40px on the floor.
+   * compact narrows the inline padding only; icon is a square.
+   */
   size?: "compact" | "default" | "icon"
   variant?: "default" | "secondary" | "outline" | "ghost" | "destructive" | "link"
 }
 
 // Press treatment is per-variant on purpose: a neutral surface darkens to the
 // pressed role, a solid surface to its own pressed role, so rest, hover and
-// pressed are three steps whose text holds 4.5:1. Every variant keeps a
-// non-motion signal, because --motion-press-scale collapses to 1 under
-// prefers-reduced-motion and colour does not. Ghost and link have no surface,
-// so disabled draws none either: they keep the disabled text colour only.
+// pressed are three steps whose text holds 4.5:1. Secondary has its own two
+// steps (--secondary-hover, --secondary-pressed), so it moves the same way in
+// both themes; destructive hovers to its own role, never by fading. Every
+// variant keeps a non-motion signal, because --motion-press-scale collapses to
+// 1 under prefers-reduced-motion and colour does not. Ghost and link have no
+// surface, so disabled draws none either: they keep the disabled text colour only.
 const buttonVariants = {
   default: "bg-[var(--primary)] text-[var(--primary-foreground)] hover:bg-[var(--primary-hover)] active:bg-[var(--primary-pressed)]",
-  secondary: "bg-[var(--secondary)] text-[var(--secondary-foreground)] hover:bg-[var(--interactive-hover)] active:bg-[var(--interactive-pressed)]",
+  secondary: "bg-[var(--secondary)] text-[var(--secondary-foreground)] hover:bg-[var(--secondary-hover)] active:bg-[var(--secondary-pressed)]",
   outline: "border border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] hover:bg-[var(--interactive-hover)] active:bg-[var(--interactive-pressed)]",
   ghost: "text-[var(--foreground)] hover:bg-[var(--interactive-hover)] active:bg-[var(--interactive-pressed)] disabled:bg-transparent",
-  destructive: "bg-[var(--destructive)] text-[var(--destructive-foreground)] hover:opacity-90 active:bg-[var(--destructive-pressed)] active:opacity-100",
+  destructive: "bg-[var(--destructive)] text-[var(--destructive-foreground)] hover:bg-[var(--destructive-hover)] active:bg-[var(--destructive-pressed)]",
   link: "text-[var(--foreground)] underline-offset-4 hover:underline active:opacity-80 disabled:bg-transparent",
 } as const
 
+// One height (D-69). The label is the body size at weight 500 (W0-11): 14px in
+// operations, presentation's own body size there. min-h holds the touch floor.
 const buttonSizes = {
-  compact: "h-[var(--control-height-compact)] max-md:min-h-[var(--touch-target-min)] [@media(pointer:coarse)]:min-h-[var(--touch-target-min)] px-[var(--control-padding-x-compact,0.75rem)] text-[length:var(--text-sm,0.875rem)] leading-[var(--text-sm-leading,1.25rem)]",
-  default: "h-[var(--control-height)] min-h-[var(--touch-target-min)] px-[var(--control-padding-x,1rem)] py-2",
-  icon: "size-[var(--touch-target-min)] p-0",
+  compact: "h-[var(--control-height)] min-h-[var(--touch-target-min)] px-[var(--control-padding-x-compact,0.75rem)] py-0",
+  default: "h-[var(--control-height)] min-h-[var(--touch-target-min)] px-[var(--control-padding-x,1rem)] py-0",
+  icon: "size-[var(--control-height)] min-h-[var(--touch-target-min)] min-w-[var(--touch-target-min)] p-0",
 } as const
 
+// A pending button keeps its rest look: no hover and no press while it ignores them.
+const restOnly = (classes: string) =>
+  classes
+    .split(" ")
+    .filter((name) => !/^(?:hover|active):/.test(name))
+    .join(" ")
+
 const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
-  ({ asChild = false, children, className, disabled, pending = false, size = "default", variant = "default", ...props }, ref) => {
+  ({ asChild = false, "aria-disabled": ariaDisabled, children, className, disabled, onClick, pending = false, size = "default", variant = "default", ...props }, ref) => {
     const Comp = asChild ? Slot : "button"
     const busy = pending && !asChild
     return (
@@ -49,13 +67,25 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
         ref={ref}
         data-slot="button"
         aria-busy={pending || undefined}
-        disabled={asChild ? undefined : disabled || pending}
+        aria-disabled={busy && !disabled ? true : ariaDisabled}
+        disabled={asChild ? undefined : disabled}
+        // aria-disabled keeps the button in the tab order, so it ignores the activation
+        // itself: a click, and Enter or Space (which the browser turns into a click), also
+        // the submit of its form.
+        onClick={
+          busy
+            ? (event: React.MouseEvent<HTMLButtonElement>) => {
+                event.preventDefault()
+                event.stopPropagation()
+              }
+            : onClick
+        }
         className={cn(
-          "relative inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-[var(--radius)] font-medium transition-[transform,scale,background-color,color,opacity] duration-[var(--motion-duration-instant)] ease-[var(--motion-easing-standard)] active:scale-[var(--motion-press-scale)] focus-visible:outline focus-visible:outline-[length:var(--focus-ring-width,2px)] focus-visible:outline-offset-[length:var(--focus-ring-offset,2px)] focus-visible:outline-[color:var(--interactive-focus)] disabled:pointer-events-none",
+          "relative inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-[var(--radius)] text-[length:var(--text-body,1rem)] leading-[var(--text-body-leading,1.5rem)] font-medium transition-[transform,scale,background-color,color,opacity] duration-[var(--motion-duration-instant)] ease-[var(--motion-easing-standard)] active:scale-[var(--motion-press-scale)] focus-visible:outline focus-visible:outline-[length:var(--focus-ring-width,2px)] focus-visible:outline-offset-[length:var(--focus-ring-offset,2px)] focus-visible:outline-[color:var(--interactive-focus)] disabled:pointer-events-none",
           // A pending button keeps its own colours. Greying it out reads as
           // "broken", which is the opposite of what it is doing.
-          busy ? "active:scale-100" : "disabled:bg-[var(--interactive-disabled)] disabled:text-[var(--interactive-disabled-foreground)]",
-          buttonVariants[variant],
+          busy ? "cursor-progress active:scale-100" : "disabled:bg-[var(--interactive-disabled)] disabled:text-[var(--interactive-disabled-foreground)]",
+          busy ? restOnly(buttonVariants[variant]) : buttonVariants[variant],
           buttonSizes[size],
           className,
         )}
@@ -63,7 +93,13 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
       >
         {busy ? (
           <>
-            <span aria-hidden="true" className="pointer-events-none absolute inset-0 flex items-center justify-center">
+            {/* The spinner waits --motion-delay-indicator before it shows, so an action that
+                ends sooner never flashes one. The delay is not collapsed under reduced motion. */}
+            <span
+              aria-hidden="true"
+              data-slot="button-spinner"
+              className="pointer-events-none absolute inset-0 flex items-center justify-center transition-opacity duration-[var(--motion-duration-fast)] ease-[var(--motion-easing-standard)] delay-[var(--motion-delay-indicator)] starting:opacity-0"
+            >
               <Spinner />
             </span>
             {/* Transparent: it keeps the width and stays the button's accessible name.

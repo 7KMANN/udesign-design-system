@@ -19,6 +19,26 @@ const registry = JSON.parse(readFileSync(path.join(ROOT, "registry.json"), "utf8
 
 /** Bundles install other items; they have no page of their own. A new bundle is added here on purpose. */
 const BUNDLES = ["core"]
+/**
+ * Hooks draw nothing, so they have no matrix: each one names where it is shown instead. A new hook
+ * is added here on purpose.
+ */
+const HOOKS: Record<string, string> = {
+  "use-appearance": "examples/appearance-settings.tsx, and the showcase toolbar's Density control (W1-14, W1-15)",
+}
+
+/**
+ * Static batch 1's new patterns (W1-25, D-74, roadmap spec 22): a ud-* class in css/components.css
+ * with a workbench page under the name its React twin will take in wave 3, and no registry item yet.
+ * When the React twin lands, its name leaves this list and joins PAGES_BY_BUILDER.
+ */
+const STATIC_ONLY: Record<string, string> = {
+  search: "ud-search",
+  progress: "ud-progress",
+  steps: "ud-steps",
+  pagination: "ud-pagination",
+  disclosure: "ud-disclosure",
+}
 
 /**
  * Who builds which page, so a failure names the owner. The pages were built in parallel; the test
@@ -64,9 +84,12 @@ const PAGES_BY_BUILDER: Record<string, readonly string[]> = {
     "page-canvas",
     "app-shell",
   ],
+  "wave 1 slice 2 (W1-11)": ["nav-item", "counter"],
 }
 
-const components = registry.items.filter((item) => !BUNDLES.includes(item.name)).map((item) => item.name)
+const components = registry.items
+  .filter((item) => !BUNDLES.includes(item.name) && item.type !== "registry:hook")
+  .map((item) => item.name)
 const specFiles = readdirSync(SPECS)
   .filter((file) => file.endsWith(".tsx"))
   .map((file) => file.slice(0, -".tsx".length))
@@ -79,6 +102,11 @@ describe("workbench coverage", () => {
       unknownBundles.map((item) => item.name),
       "a registry:item that is not a known bundle needs a page or a place in BUNDLES",
     ).toEqual([])
+  })
+
+  it("knows every hook in the registry by name", () => {
+    const hooks = registry.items.filter((item) => item.type === "registry:hook").map((item) => item.name)
+    expect(hooks.sort(), "a registry:hook needs a line in HOOKS saying where it is shown").toEqual(Object.keys(HOOKS).sort())
   })
 
   it("names every registry component in the builders' lists, once", () => {
@@ -94,8 +122,19 @@ describe("workbench coverage", () => {
     expect(source, `specs/${name}.tsx has a default export`).toMatch(/export default\b/)
   })
 
-  it("has no page for a component the registry does not ship", () => {
-    const orphans = specFiles.filter((name) => !components.includes(name))
+  it("has no page for a component the registry does not ship, but the static-only patterns", () => {
+    const orphans = specFiles.filter((name) => !components.includes(name) && !(name in STATIC_ONLY))
     expect(orphans, "a spec whose registry item was removed or renamed").toEqual([])
+  })
+
+  it.each(Object.entries(STATIC_ONLY))("gives the static pattern %s a page that shows %s and no React twin yet", (name, cls) => {
+    expect(components, `${name} is a registry item now: move it from STATIC_ONLY to PAGES_BY_BUILDER`).not.toContain(name)
+    expect(specFiles).toContain(name)
+    const source = readFileSync(path.join(SPECS, `${name}.tsx`), "utf8")
+    expect(source).toMatch(new RegExp(`\\bname:\\s*["'\`]${name}["'\`]`))
+    expect(source).toContain(`className="${cls}"`)
+    expect(source).toContain("source: 'css/components.css'")
+    const css = readFileSync(path.join(ROOT, "css/components.css"), "utf8")
+    expect(css, `css/components.css ships .${cls}`).toContain(`.${cls}`)
   })
 })

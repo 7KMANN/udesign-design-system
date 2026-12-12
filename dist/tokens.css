@@ -46,6 +46,8 @@
   --primary-pressed: #a67d4d;
   --secondary: var(--ud-panel);
   --secondary-foreground: var(--ud-ink);
+  --secondary-hover: var(--interactive-hover);
+  --secondary-pressed: var(--interactive-pressed);
   --muted: var(--ud-panel);
   --muted-foreground: #685f52;
   --accent: var(--ud-accent-wash);
@@ -58,6 +60,7 @@
   --destructive: var(--ud-danger);
   --destructive-foreground: var(--ud-white);
   --destructive-pressed: #9d342a;
+  --destructive-hover: #a83730;
   --sidebar: var(--ud-panel);
   --sidebar-foreground: var(--ud-ink);
   --sidebar-primary: var(--ud-accent);
@@ -69,6 +72,16 @@
   --highlight: var(--ud-accent-300);
   --primary-text: var(--ud-accent-700);
   --client: var(--ud-accent);
+  --canvas-hover: var(--interactive-hover);
+  --canvas-pressed: var(--interactive-pressed);
+  --panel-hover: var(--interactive-hover);
+  --panel-pressed: var(--interactive-pressed);
+  --panel-card: var(--card);
+  --panel-card-field: var(--background);
+  --shell-edge: transparent;
+  --row-divider: var(--border-color);
+  --header-divider: var(--border-color);
+  --card-border: var(--border-color);
   --tone-neutral-foreground: #4f463b;
   --tone-neutral-surface: #f1eee8;
   --tone-neutral-border: #b7af9f;
@@ -217,7 +230,7 @@
   --dialog-block-size-max: 100svh;
   --safe-area-bottom: env(safe-area-inset-bottom, 0px);
 
-  /* Token hooks (ECH-527): each default is the rendering from before the hook */
+  /* Token hooks (ECH-527) */
   --sidebar-width: 14rem; /* AppShell sidebar column from md, and ud-app-shell. */
   --sidebar-border-width: 1px; /* AppShellSidebar right border from md. */
   --toolbar-height: var(--control-height); /* AppShellToolbar minimum height. */
@@ -240,9 +253,18 @@
   --border-width: 1px; /* Surface hairlines only: Card, Alert, the Dialog and Sheet edges, the Table's row, header and footer lines, ud-card and the ud-table rows. A control's boundary (a field, a checkbox, a choice, a switch) keeps a literal 1px, so no token can remove it. */
   --focus-ring-width: 2px; /* Focus ring width: every focus ring in the registry and in the ud-* classes, the inset field rings included. */
   --focus-ring-offset: 2px; /* Focus ring offset of every ring drawn outside its control, registry and ud-* classes. A ring drawn inside (fields, TaskCheck, the table's scroll region) reads only the width. */
-  --nav-item-height: var(--control-height); /* Navigation items that apps and showcase pages build. Read by screens, no registry part yet. */
+  --nav-item-height: var(--control-height); /* NavItem and ud-nav-item (D-69, W1-11): 32px on a mouse from md in operations, 44px on touch and below md, 40px on the floor. */
   --content-max: none; /* Maximum inline size of a page's content column inside a pane. Read by screens, no registry part yet. */
   --peek-width: 20rem; /* Width of a side peek or detail pane from md. Read by screens, no registry part yet. */
+  --row-divider-width: 1px; /* Width of --row-divider under a data table's body rows (D-70, W1-05). */
+  --badge-radius: 4px; /* The badge tag's corners in both profiles: a square tag, not a pill (D-72, W1-05). */
+  --badge-height: 24px; /* A one-line badge tag (D-72, W1-05): 24px in presentation, 20px in operations. */
+  --badge-weight: 600; /* The badge tag's label weight (D-72, W1-05): 600 in presentation, 500 in operations. */
+  --fw-heading: 600; /* Weight of a component title: CardTitle, DialogTitle, SheetTitle (D-69, W1-05). 600 in both profiles. */
+  --tracking-display: -0.025em; /* Letter spacing of the display step (D-69, W1-05): the profile's own display tracking. */
+  --text-body-leading: 1.6; /* Line height that goes with --text-body, set by AppShell on itself (D-69, W1-05). Presentation: the body step's 1.6. Operations: 20px on its 14px body. */
+  --sidebar-rail-width: 4rem; /* AppShell's sidebar as an icon rail, data-sidebar="rail" (D-69, W1-05). */
+  --counter-height: 20px; /* Counter, a count in the tag shape (D-72, W1-11): 20px in presentation, 18px in operations. Its least width is its height. */
 }
 
 :root[data-design="operations"], .design-operations {
@@ -256,55 +278,67 @@
   --primary: var(--ud-accent);
   --primary-foreground: var(--ud-ink);
   --primary-hover: #b38a58;
-  --secondary: var(--ud-panel-2);
+  --secondary: #e9e3d6;
   --secondary-foreground: var(--ud-ink);
-  --muted: var(--ud-panel-2);
-  --muted-foreground: #706759;
+  --secondary-hover: var(--ud-border);
+  --secondary-pressed: var(--ud-border-strong);
+  --muted: var(--ud-panel);
+  --muted-foreground: #685f52;
   --accent: var(--ud-panel-2);
   --accent-foreground: var(--ud-ink);
-  --border-color: var(--ud-border-strong);
+  --border-color: var(--ud-border);
   --border: var(--border-color);
   --border-strong: var(--ud-muted);
   --input: var(--ud-muted);
   --ring: var(--ud-accent-deep);
   --destructive: var(--ud-danger);
   --destructive-foreground: var(--ud-white);
-  --sidebar: var(--ud-white);
+  --sidebar: var(--background);
   --sidebar-foreground: var(--ud-ink);
   --sidebar-primary: var(--ud-accent);
   --sidebar-primary-foreground: var(--ud-ink);
-  --sidebar-accent: var(--ud-panel-2);
+  --sidebar-accent: var(--card);
   --sidebar-accent-foreground: var(--ud-ink);
-  --sidebar-border: var(--ud-border-strong);
+  --sidebar-border: transparent;
   --sidebar-ring: var(--ud-accent-deep);
   --client: var(--ud-accent);
-  --interactive-hover: var(--ud-border);
-  --interactive-pressed: var(--ud-border-strong);
+  --canvas-hover: var(--ud-panel-2);
+  --canvas-pressed: var(--ud-border);
+  --panel-hover: var(--ud-panel);
+  --panel-pressed: var(--ud-border);
+  --panel-card: var(--background);
+  --panel-card-field: var(--card);
+  --shell-edge: var(--ud-border);
+  --row-divider: var(--border-color);
+  --header-divider: var(--border-color);
+  --card-border: transparent;
+  --interactive-hover: var(--canvas-hover);
+  --interactive-pressed: var(--canvas-pressed);
 
   /* Type */
   --font-display: 'Geist', sans-serif;
   --font-body: 'Geist', system-ui, sans-serif;
   --font-data: 'JetBrains Mono', monospace;
-  --font-numeric: var(--font-data);
+  --font-numeric: var(--font-body);
   --font-numeric-variant: tabular-nums;
   --text-display: 1.5rem;
   --text-h1: 1.25rem;
-  --text-h2: 1.0625rem;
-  --text-h3: 0.9375rem;
+  --text-h2: 1rem;
+  --text-h3: 0.875rem;
   --text-body: 0.875rem;
   --text-display-fluid: var(--text-display);
   --text-h1-fluid: var(--text-h1);
 
   /* Radius */
-  --radius-sm: 0px;
-  --radius: 0px;
-  --radius-lg: 0px;
+  --radius-sm: 4px;
+  --radius: 6px;
+  --radius-lg: 10px;
   --radius-pill: 999px;
 
   /* Elevation */
   --shadow-1: none;
   --shadow-2: none;
-  --shadow-3: 0px 12px 32px -8px rgba(27,27,27,0.2);
+  --shadow-3: 0px 0px 0px 1px rgba(27,27,27,0.07), 0px 2px 6px -2px rgba(27,27,27,0.08), 0px 16px 40px -12px rgba(27,27,27,0.22);
 
   /* Motion: read from baseTree only, never from t - the structural
      enforcement of "identical in both profiles" (contract Motion section).
@@ -326,14 +360,32 @@
   --motion-press-scale-subtle: 0.995; /* Transform scale for a pressed large surface - a card, a table row. 0.97 across a full-width row reads as a layout bug rather than a press. */
 
   /* Responsive contracts */
-  --surface-padding: 12px;
+  --surface-padding: 16px;
 
-  /* Token hooks whose default is a var(), declared again so they resolve in this block */
-  --toolbar-height: var(--control-height);
-  --row-height: var(--touch-target-min);
-  --table-head-height: var(--row-height);
-  --cell-padding-y: var(--surface-padding, 1rem);
-  --nav-item-height: var(--control-height);
+  /* Token hooks: this profile's own values, and every hook whose value is a var(), declared again so it resolves in this block */
+  --sidebar-width: 15rem;
+  --sidebar-border-width: 0px; /* No sidebar edge: the sidebar sits on the canvas. */
+  --toolbar-height: 44px; /* 44px, hairline included, 56 on the floor (tokens/conditions.tokens.json). */
+  --shell-inset: 8px;
+  --shell-radius: 10px;
+  --shell-panel: var(--card);
+  --row-height: 44px; /* 44px rows by default, 36 compact on a mouse from md, 56 on the floor (D-70). */
+  --table-head-height: max(36px, var(--control-height)); /* The column header row: 36 on a mouse, 44 on touch, 40 on the floor, so a sort button always fits (wave 1 plan 2.10). */
+  --cell-padding-x: 0.75rem;
+  --cell-padding-y: max(0px, (var(--row-height) - var(--control-height)) / 2); /* Follows the row: a 32px control sits centred in a 44px row (6px), 2 compact, 8 on the floor, 0 on touch (wave 1 plan 2.10). Replaces D-28's --surface-padding. */
+  --control-padding-x: 0.75rem;
+  --control-padding-x-compact: 0.625rem;
+  --text-sm: 0.8125rem; /* Secondary text 13/18. */
+  --text-sm-leading: 1.125rem;
+  --focus-ring-offset: 1px;
+  --nav-item-height: var(--control-height); /* NavItem and ud-nav-item (D-69, W1-11): 32px on a mouse from md in operations, 44px on touch and below md, 40px on the floor. */
+  --content-max: 64rem;
+  --peek-width: min(50%, max(22rem, 100% - 44rem)); /* Half the panel at most, below that it leaves the list 44rem, down to a 22rem floor. */
+  --badge-height: 20px;
+  --badge-weight: 500;
+  --tracking-display: -0.02em;
+  --text-body-leading: 1.25rem;
+  --counter-height: 18px;
 }
 
 :root[data-theme="dark"], .dark {
@@ -353,18 +405,21 @@
   --primary-pressed: #c4a275;
   --secondary: #2b2722;
   --secondary-foreground: var(--ud-panel);
+  --secondary-hover: var(--interactive-hover);
+  --secondary-pressed: var(--interactive-pressed);
   --muted: #2b2722;
   --muted-foreground: #c4b9a8;
   --accent: #382f25;
   --accent-foreground: var(--ud-panel);
   --border-color: #474036;
   --border: var(--border-color);
-  --border-strong: #786c5a;
-  --input: #786c5a;
+  --border-strong: #7c705e;
+  --input: #7c705e;
   --ring: var(--ud-accent-300);
   --destructive: #a14037;
   --destructive-foreground: var(--ud-white);
   --destructive-pressed: #8e3830;
+  --destructive-hover: #973c34;
   --sidebar: #1b1916;
   --sidebar-foreground: var(--ud-panel);
   --sidebar-primary: var(--ud-accent-300);
@@ -376,6 +431,16 @@
   --highlight: #5e4b2c;
   --primary-text: var(--ud-accent-300);
   --client: var(--ud-accent);
+  --canvas-hover: var(--interactive-hover);
+  --canvas-pressed: var(--interactive-pressed);
+  --panel-hover: var(--interactive-hover);
+  --panel-pressed: var(--interactive-pressed);
+  --panel-card: var(--card);
+  --panel-card-field: var(--background);
+  --shell-edge: transparent;
+  --row-divider: var(--border-color);
+  --header-divider: var(--border-color);
+  --card-border: var(--border-color);
   --tone-neutral-foreground: #d7cfc1;
   --tone-neutral-surface: #27241f;
   --tone-neutral-border: #5d564b;
@@ -450,7 +515,7 @@
   --entity-4-border: var(--tone-brand-border);
   --entity-4-solid: var(--tone-brand-solid);
   --interactive-hover: #322d26;
-  --interactive-pressed: #38322a;
+  --interactive-pressed: #3e382f; /* One distinct step from hover (1.18:1) and from selected (1.13:1), W1-03. */
   --interactive-selected: #382f25;
   --interactive-selected-foreground: var(--ud-panel);
   --interactive-selected-border: var(--ud-accent-300);
@@ -482,31 +547,44 @@
   --primary-foreground: var(--ud-ink);
   --primary-hover: var(--ud-accent-400);
   --primary-pressed: #c4a275;
-  --secondary: #25211c;
+  --secondary: #2b2722;
   --secondary-foreground: var(--ud-panel);
-  --muted: #25211c;
+  --secondary-hover: #322d26;
+  --secondary-pressed: #38322a;
+  --muted: #1e1b18;
   --muted-foreground: #c4b9a8;
   --accent: #25211c;
   --accent-foreground: var(--ud-panel);
-  --border-color: #524a3e;
+  --border-color: #474036;
   --border: var(--border-color);
-  --border-strong: #786c5a;
-  --input: #786c5a;
+  --border-strong: #7c705e;
+  --input: #7c705e;
   --ring: var(--ud-accent-300);
   --destructive: #a14037;
   --destructive-foreground: var(--ud-white);
   --destructive-pressed: #8e3830;
-  --sidebar: #13110f;
+  --destructive-hover: #973c34;
+  --sidebar: var(--background);
   --sidebar-foreground: var(--ud-panel);
   --sidebar-primary: var(--ud-accent-300);
   --sidebar-primary-foreground: var(--ud-ink);
-  --sidebar-accent: #25211c;
+  --sidebar-accent: var(--card);
   --sidebar-accent-foreground: var(--ud-panel);
-  --sidebar-border: #524a3e;
+  --sidebar-border: transparent;
   --sidebar-ring: var(--ud-accent-300);
   --highlight: #5e4b2c;
   --primary-text: var(--ud-accent-300);
   --client: var(--ud-accent);
+  --canvas-hover: #221f1b;
+  --canvas-pressed: #27231f;
+  --panel-hover: #221f1b;
+  --panel-pressed: #27231f;
+  --panel-card: var(--background);
+  --panel-card-field: var(--card);
+  --shell-edge: #2b2722;
+  --row-divider: var(--border-color);
+  --header-divider: var(--border-color);
+  --card-border: transparent;
   --tone-neutral-foreground: #d7cfc1;
   --tone-neutral-surface: #27241f;
   --tone-neutral-border: #5d564b;
@@ -580,22 +658,98 @@
   --entity-4-surface: var(--tone-brand-surface);
   --entity-4-border: var(--tone-brand-border);
   --entity-4-solid: var(--tone-brand-solid);
-  --interactive-hover: #322d26;
-  --interactive-pressed: #38322a;
+  --interactive-hover: var(--canvas-hover);
+  --interactive-pressed: var(--canvas-pressed);
   --interactive-selected: #382f25;
   --interactive-selected-foreground: var(--ud-panel);
   --interactive-selected-border: var(--ud-accent-300);
   --interactive-focus: var(--ud-accent-300);
   --interactive-disabled: #27241f;
   --interactive-disabled-foreground: #8e8474;
-  --surface-raised: #211e1a;
+  --surface-raised: var(--card);
   --surface-raised-foreground: var(--ud-panel);
-  --surface-sunken: #12100e;
+  --surface-sunken: #0c0b0a;
   --surface-sunken-foreground: var(--ud-panel);
   --surface-overlay: #2b2722;
   --surface-overlay-foreground: var(--ud-panel);
   --surface-console: #090807;
   --surface-console-foreground: #bfdfb7;
+
+  /* Elevation */
+  --shadow-3: 0px 0px 0px 1px rgba(43,39,34,1), 0px 16px 40px -12px rgba(0,0,0,0.65);
+}
+
+/* Operations conditions (D-69, D-70): tokens/conditions.tokens.json. Presentation reads none. */
+@media (min-width: 768px) and (pointer: fine) {
+  :root[data-design="operations"], .design-operations {
+    --control-height: 32px;
+    --control-height-compact: 32px;
+    --touch-target-min: 32px;
+  }
+}
+:root[data-design="operations"][data-density="default"], :root[data-design="operations"] [data-density="default"], .design-operations[data-density="default"], .design-operations [data-density="default"] {
+  --row-height: 44px;
+  --control-height: 44px;
+  --control-height-compact: 36px;
+  --touch-target-min: 44px;
+  --toolbar-height: 44px;
+  --surface-padding: 16px;
+  --text-body: 0.875rem;
+  --text-body-leading: 1.25rem;
+  --text-sm: 0.8125rem;
+  --text-sm-leading: 1.125rem;
+  --text-h1: 1.25rem;
+  --text-h1-fluid: var(--text-h1);
+  --table-head-height: max(36px, var(--control-height));
+  --cell-padding-y: max(0px, (var(--row-height) - var(--control-height)) / 2);
+  --nav-item-height: var(--control-height);
+}
+@media (min-width: 768px) and (pointer: fine) {
+  :root[data-design="operations"][data-density="default"], :root[data-design="operations"] [data-density="default"], .design-operations[data-density="default"], .design-operations [data-density="default"] {
+    --control-height: 32px;
+    --control-height-compact: 32px;
+    --touch-target-min: 32px;
+  }
+}
+@media (min-width: 768px) and (pointer: fine) {
+  :root[data-design="operations"][data-density="compact"], :root[data-design="operations"] [data-density="compact"], .design-operations[data-density="compact"], .design-operations [data-density="compact"] {
+    --row-height: 36px;
+    --table-head-height: max(36px, var(--control-height));
+    --cell-padding-y: max(0px, (var(--row-height) - var(--control-height)) / 2);
+    --nav-item-height: var(--control-height);
+  }
+}
+:root[data-design="operations"][data-density="floor"], :root[data-design="operations"] [data-density="floor"], .design-operations[data-density="floor"], .design-operations [data-density="floor"] {
+  --row-height: 56px;
+  --control-height: 44px;
+  --control-height-compact: 44px;
+  --touch-target-min: 44px;
+  --toolbar-height: 56px;
+  --surface-padding: 20px;
+  --text-body: 1rem;
+  --text-body-leading: 1.5rem;
+  --text-sm: 0.875rem;
+  --text-sm-leading: 1.25rem;
+  --text-h1: 1.5rem;
+  --text-h1-fluid: var(--text-h1);
+  --table-head-height: max(36px, var(--control-height));
+  --cell-padding-y: max(0px, (var(--row-height) - var(--control-height)) / 2);
+  --nav-item-height: var(--control-height);
+}
+@media (min-width: 768px) and (pointer: fine) {
+  :root[data-design="operations"][data-density="floor"], :root[data-design="operations"] [data-density="floor"], .design-operations[data-density="floor"], .design-operations [data-density="floor"] {
+    --control-height: 40px;
+    --control-height-compact: 40px;
+    --touch-target-min: 40px;
+  }
+}
+@media (pointer: coarse) {
+  :root[data-design="operations"][data-density="floor"], :root[data-design="operations"] [data-density="floor"], .design-operations[data-density="floor"], .design-operations [data-density="floor"] {
+    --row-height: 60px;
+    --control-height: 52px;
+    --control-height-compact: 48px;
+    --touch-target-min: 48px;
+  }
 }
 
 :root[data-game="on"] {
@@ -638,8 +792,8 @@
   --task-overdue: var(--tone-warning-foreground); /* Overdue: the only warning use in the tool. */
   --task-tick: #8a6230; /* The all-clear mark, brass from the accent's family. It is not a control. */
   --task-tick-on: #ffffff; /* A glyph drawn on the brass tick. */
-  --task-radius: 6px; /* Touchable elements: rows, question cards, capture field, menus, toast. Panes and frame stay square. */
-  --task-row-height: 48px; /* Comfortable density. The title sits at --text-h3. */
+  --task-radius: 6px; /* Touchable elements: rows, question cards, capture field, menus, toast. 6px, the operations control corners (D-69), a literal, not var(--radius), so the tick stays square where the showcase draws the scenario under presentation's 10px (Δ-67). Panes and frame stay square. */
+  --task-row-height: 44px; /* A list row, 44px as the operations base row (D-69). A literal: the density setting does not reach the scenario (D-65). The title sits at --text-h3. */
   --task-box: 20px; /* The TaskCheck mark. */
   --task-hit: var(--touch-target-min); /* The TaskCheck target, the touch floor. */
   --task-hold: var(--motion-duration-fast); /* Check stroke and title strike, the fast motion role. */
@@ -667,7 +821,7 @@
 }
 
 /* Typography helpers */
-.ud-display{font-family:var(--font-display);font-weight:var(--fw-black);font-size:var(--text-display-fluid);line-height:1;letter-spacing:-0.025em}
+.ud-display{font-family:var(--font-display);font-weight:var(--fw-black);font-size:var(--text-display-fluid);line-height:1;letter-spacing:var(--tracking-display,-0.025em)}
 .ud-h1{font-family:var(--font-display);font-weight:var(--fw-black);font-size:var(--text-h1-fluid);line-height:1.05;letter-spacing:-0.015em}
 .ud-h2{font-family:var(--font-display);font-weight:var(--fw-extrabold);font-size:1.75rem;line-height:1.1;letter-spacing:-0.01em}
 .ud-h3{font-family:var(--font-display);font-weight:var(--fw-bold);font-size:1.25rem;line-height:1.2;letter-spacing:0em}
@@ -676,12 +830,12 @@
 .ud-data{font-family:var(--font-data);font-weight:var(--fw-regular);font-size:0.85rem;line-height:1.4;letter-spacing:0em}
 
 /* Typography helpers */
-:root[data-design="operations"] .ud-display,.design-operations .ud-display{font-family:var(--font-display);font-weight:var(--fw-bold);font-size:var(--text-display-fluid);line-height:1.15;letter-spacing:-0.01em}
-:root[data-design="operations"] .ud-h1,.design-operations .ud-h1{font-family:var(--font-display);font-weight:var(--fw-bold);font-size:var(--text-h1-fluid);line-height:1.2;letter-spacing:-0.005em}
-:root[data-design="operations"] .ud-h2,.design-operations .ud-h2{font-family:var(--font-display);font-weight:var(--fw-semibold);font-size:1.0625rem;line-height:1.3;letter-spacing:0em}
-:root[data-design="operations"] .ud-h3,.design-operations .ud-h3{font-family:var(--font-display);font-weight:var(--fw-semibold);font-size:0.9375rem;line-height:1.35;letter-spacing:0em}
-:root[data-design="operations"] .ud-body,.design-operations .ud-body{font-family:var(--font-body);font-weight:var(--fw-regular);font-size:0.875rem;line-height:1.5;letter-spacing:0em}
-:root[data-design="operations"] .ud-label,.design-operations .ud-label{font-family:var(--font-display);font-weight:var(--fw-medium);font-size:0.75rem;line-height:1.25;letter-spacing:0em;color:var(--muted-foreground)} /* Sentence case, no uppercase or tracking */
+:root[data-design="operations"] .ud-display,.design-operations .ud-display{font-family:var(--font-display);font-weight:var(--fw-semibold);font-size:var(--text-display-fluid);line-height:1.25;letter-spacing:var(--tracking-display,-0.02em)}
+:root[data-design="operations"] .ud-h1,.design-operations .ud-h1{font-family:var(--font-display);font-weight:var(--fw-semibold);font-size:var(--text-h1-fluid);line-height:1.4;letter-spacing:-0.01em}
+:root[data-design="operations"] .ud-h2,.design-operations .ud-h2{font-family:var(--font-display);font-weight:var(--fw-semibold);font-size:1rem;line-height:1.5;letter-spacing:0em}
+:root[data-design="operations"] .ud-h3,.design-operations .ud-h3{font-family:var(--font-display);font-weight:var(--fw-semibold);font-size:0.875rem;line-height:1.4286;letter-spacing:0em}
+:root[data-design="operations"] .ud-body,.design-operations .ud-body{font-family:var(--font-body);font-weight:var(--fw-regular);font-size:0.875rem;line-height:1.4286;letter-spacing:0em}
+:root[data-design="operations"] .ud-label,.design-operations .ud-label{font-family:var(--font-display);font-weight:var(--fw-medium);font-size:0.75rem;line-height:1.3333;letter-spacing:0em;color:var(--muted-foreground)} /* Sentence case, no uppercase or tracking */
 :root[data-design="operations"] .ud-data,.design-operations .ud-data{font-family:var(--font-data);font-weight:var(--fw-regular);font-size:0.8125rem;line-height:1.4;letter-spacing:0em}
 
 /*
@@ -710,8 +864,17 @@
  * stay outside it.
  */
 
-/* Button. One ud-btn-primary per screen, none in a repeated block (AGENTS.md rule 5). */
+/* Button. One ud-btn-primary per screen, none in a repeated block (AGENTS.md rule 5).
+   One height, --control-height (D-69): 32px on a mouse from md in operations, 44px on touch and
+   below md, 40px on the floor. The label is the body size at weight 500, as Button's.
+   Variants: ud-btn-primary (the accent), -secondary, -outline, -ghost, -destructive (deletes or
+   cannot be undone), -link (navigates, reads as text). ud-btn-icon: a square, with an aria-label.
+   Pending (D-73), set by the page's script while its action runs: <button class="ud-btn
+   ud-btn-primary" aria-busy="true" aria-disabled="true">Enregistrer</button>. The label turns
+   transparent and keeps the width, a spinner shows after --motion-delay-indicator, and the button
+   keeps focus; the script ignores its clicks while aria-busy is "true". */
 .ud-btn {
+  position: relative;
   box-sizing: border-box;
   display: inline-flex;
   align-items: center;
@@ -719,13 +882,15 @@
   gap: var(--space-2);
   height: var(--control-height);
   min-height: var(--touch-target-min);
-  padding: var(--space-2) var(--control-padding-x, 1rem);
+  padding: 0 var(--control-padding-x, 1rem);
   border: 1px solid transparent;
   border-radius: var(--radius);
   background: transparent;
   color: var(--foreground);
   font: inherit;
+  font-size: var(--text-body, 1rem);
   font-weight: var(--fw-medium);
+  line-height: var(--text-body-leading, 1.5rem);
   white-space: nowrap;
   text-decoration: none;
   cursor: pointer;
@@ -740,22 +905,97 @@
 }
 .ud-btn-primary:active { background: var(--primary-pressed); }
 .ud-btn-secondary { background: var(--secondary); color: var(--secondary-foreground); }
+@media (hover: hover) {
+  .ud-btn-secondary:hover { background: var(--secondary-hover); }
+}
+.ud-btn-secondary:active { background: var(--secondary-pressed); }
 .ud-btn-outline { border-color: var(--border); background: var(--background); }
 @media (hover: hover) {
-  .ud-btn-secondary:hover, .ud-btn-outline:hover, .ud-btn-ghost:hover { background: var(--interactive-hover); }
+  .ud-btn-outline:hover, .ud-btn-ghost:hover { background: var(--interactive-hover); }
 }
-.ud-btn-secondary:active, .ud-btn-outline:active, .ud-btn-ghost:active { background: var(--interactive-pressed); }
-.ud-btn:disabled, .ud-btn[aria-disabled="true"] {
+.ud-btn-outline:active, .ud-btn-ghost:active { background: var(--interactive-pressed); }
+.ud-btn-destructive { background: var(--destructive); color: var(--destructive-foreground); }
+@media (hover: hover) {
+  .ud-btn-destructive:hover { background: var(--destructive-hover); }
+}
+.ud-btn-destructive:active { background: var(--destructive-pressed); }
+.ud-btn-link { text-underline-offset: 4px; }
+@media (hover: hover) {
+  .ud-btn-link:hover { text-decoration-line: underline; }
+}
+.ud-btn-link:active { opacity: 0.8; }
+/* A pending button keeps its own colours (D-73): greying it out reads as "broken". */
+.ud-btn:disabled, .ud-btn[aria-disabled="true"]:where(:not([aria-busy="true"])) {
   pointer-events: none;
   border-color: transparent;
   background: var(--interactive-disabled);
   color: var(--interactive-disabled-foreground);
 }
-/* Ghost has no surface, so disabled draws none: the disabled text colour only. */
-.ud-btn-ghost:disabled, .ud-btn-ghost[aria-disabled="true"] { background: transparent; }
+/* Ghost and link have no surface, so disabled draws none: the disabled text colour only. */
+.ud-btn-ghost:disabled, .ud-btn-ghost[aria-disabled="true"], .ud-btn-link:disabled, .ud-btn-link[aria-disabled="true"] { background: transparent; }
 /* An action shown by its icon alone: <button class="ud-btn ud-btn-ghost ud-btn-icon" aria-label="Enregistrer">,
-   a square touch target, the twin of Button size="icon". */
-.ud-btn-icon { inline-size: var(--touch-target-min); padding-inline: 0; }
+   a square at --control-height, never under the touch floor, the twin of Button size="icon". */
+.ud-btn-icon { inline-size: var(--control-height); min-inline-size: var(--touch-target-min); padding-inline: 0; }
+/* Pending: the label goes transparent and keeps its width, its icons fade out, and the ring (the
+   ud-spinner's) takes the label's colour after --motion-delay-indicator. No hover and no press:
+   the pointer passes through, and the page's script ignores a key that activates it. */
+.ud-btn[aria-busy="true"] { pointer-events: none; -webkit-text-fill-color: transparent; }
+.ud-btn[aria-busy="true"]:active { --motion-press-scale: 1; }
+.ud-btn[aria-busy="true"] > * { opacity: 0; }
+.ud-btn[aria-busy="true"]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  box-sizing: border-box;
+  inline-size: 1rem;
+  block-size: 1rem;
+  margin: auto;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: var(--radius-pill);
+  animation: ud-spin var(--motion-loop-spin) linear infinite;
+  transition: opacity var(--motion-duration-fast) var(--motion-easing-standard) var(--motion-delay-indicator);
+}
+@starting-style {
+  .ud-btn[aria-busy="true"]::after { opacity: 0; }
+}
+
+/* Spinner: an action in flight, inside the control that started it, never alone on a page.
+   <span class="ud-spinner" aria-hidden="true"></span> where a parent reports aria-busy; 16px,
+   ud-spinner-sm 12px, in the text colour. The ring stays under reduced motion (--motion-loop-spin
+   is 0ms there), so the state still shows. The twin of Spinner. */
+.ud-spinner {
+  display: inline-block;
+  flex-shrink: 0;
+  box-sizing: border-box;
+  inline-size: 1rem;
+  block-size: 1rem;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: var(--radius-pill);
+  vertical-align: -0.125em;
+  animation: ud-spin var(--motion-loop-spin) linear infinite;
+}
+.ud-spinner-sm { inline-size: 0.75rem; block-size: 0.75rem; }
+@keyframes ud-spin {
+  to { transform: rotate(360deg); }
+}
+
+/* Skeleton: a placeholder the size of the content a page's script is loading, the twin of Skeleton.
+   Size it to the real thing, so nothing jumps when the content arrives (DESIGN.md "Feedback
+   primitives"). <div class="ud-skeleton" aria-hidden="true" style="block-size: 1rem"></div>; inside
+   a line of text, a button or a link it is a <span> (D-58). The region it fills says
+   aria-busy="true" until the content is there. It pulses once per --motion-duration-ambient and holds
+   still under reduced motion, as Skeleton's motion-safe:animate-pulse does. Not for a page with
+   nothing loading: a static page that has its content shows it. */
+.ud-skeleton { border-radius: var(--radius); background: var(--muted); }
+span.ud-skeleton { display: inline-block; vertical-align: middle; }
+@keyframes ud-pulse {
+  50% { opacity: 0.5; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ud-skeleton { animation: ud-pulse var(--motion-duration-ambient) var(--motion-easing-standard) infinite; }
+}
 
 /* Pressable: a clickable card, row or item, on an <a> or <button>, never a <div>.
    Declared before ud-card so `class="ud-pressable ud-card"` keeps the card's surface. */
@@ -782,37 +1022,179 @@
 .ud-pressable:active { transform: scale(var(--motion-press-scale-subtle)); background: var(--interactive-pressed); }
 .ud-pressable:disabled { pointer-events: none; background: var(--interactive-disabled); color: var(--interactive-disabled-foreground); }
 
-/* Card. Floats on --shadow-2, which is none in operations (ban 21). */
+/* Card. One tone step off what it sits on (D-71): its edge is --card-border, transparent in
+   operations, where no card has a border, and the neutral line in presentation. It floats on
+   --shadow-2, none in operations (ban 21). Tone never fills a card: it lives in a badge, an icon or
+   a figure. No card inside a card in operations. In the work panel (ud-app-shell-panes) a card
+   takes --panel-card, its fields --panel-card-field (white in operations) and the canvas ladder
+   comes back, as the React Card does in AppShellPanes, a Dialog and a Sheet. A title and one action
+   on its line: <div class="ud-card-header"><h3 class="ud-h3">Titre</h3><a class="ud-btn
+   ud-btn-ghost" href="...">Voir tout</a></div>, the action secondary or ghost, never the accent. */
 .ud-card {
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
   padding: var(--surface-padding, 1.5rem);
-  border: var(--border-width, 1px) solid var(--border);
+  border: var(--border-width, 1px) solid var(--card-border, var(--border));
   border-radius: var(--radius-lg);
-  background: var(--card);
+  background: var(--card-fill, var(--card));
   color: var(--card-foreground);
   box-shadow: var(--shadow-2);
 }
+.ud-app-shell-panes .ud-card {
+  --card-fill: var(--panel-card);
+  --background: var(--panel-card-field);
+  --interactive-hover: var(--canvas-hover);
+  --interactive-pressed: var(--canvas-pressed);
+}
+.ud-card-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2); }
+.ud-card-header > :first-child { flex: 1; min-width: 0; margin: 0; }
 
-/* Badge: a label, never the only carrier of a status (ban 11). */
+/* Badge: a label in one tone, never the only carrier of a status (ban 11). D-72, the twin of Badge
+   and StatusBadge. A, the tag: <span class="ud-badge ud-badge-success">Payé</span>, the tone's fill
+   and text, --badge-radius corners, no border, no dot; ud-badge alone is the neutral tag. Tones:
+   ud-badge-neutral, -info, -success, -warning, -danger, -progress, -brand. ud-badge-solid fills it
+   with the tone's solid colour, for the one lifecycle state of a record. B, the icon:
+   <span class="ud-badge ud-badge-icon ud-badge-warning">Bientôt dû</span>, the tone's fixed icon
+   (::before) and the word in the text colour, no box. ud-badge-wrap wraps a long label inside its
+   container (D-47). Still working: aria-busy="true" and a <span class="ud-spinner ud-spinner-sm"
+   aria-hidden="true"></span> before the word; in ud-badge-icon the spinner takes the icon's place.
+   The icons are lucide's (circle, info, circle-check, triangle-alert, octagon-alert, contrast,
+   star; ISC licence, Lucide Icons and Contributors), drawn as masks in the tone's foreground. */
 .ud-badge {
+  --badge-tone-surface: var(--tone-neutral-surface);
+  --badge-tone-foreground: var(--tone-neutral-foreground);
+  --badge-tone-solid: var(--tone-neutral-solid);
+  --badge-tone-solid-foreground: var(--tone-neutral-solid-foreground);
+  --badge-tone-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3C/svg%3E");
+  box-sizing: border-box;
   display: inline-flex;
   align-items: center;
   gap: var(--space-1);
-  min-height: 1.5rem;
-  padding: 0.125rem 0.625rem;
-  border: 1px solid var(--tone-neutral-border);
-  border-radius: var(--radius-pill);
-  background: var(--tone-neutral-surface);
-  color: var(--tone-neutral-foreground);
+  min-height: var(--badge-height, 24px);
+  padding: calc((var(--badge-height, 24px) - var(--text-xs-leading, 1rem)) / 2) calc((var(--badge-height, 24px) - 0.5rem) / 2);
+  border: 0;
+  border-radius: var(--badge-radius, 4px);
+  background: var(--badge-tone-surface);
+  color: var(--badge-tone-foreground);
   font-size: var(--text-xs, 0.75rem);
-  font-weight: var(--fw-semibold);
+  font-weight: var(--badge-weight, 600);
   line-height: var(--text-xs-leading, 1rem);
   white-space: nowrap;
   font-variant-numeric: var(--font-numeric-variant);
 }
+.ud-badge-neutral {
+  --badge-tone-surface: var(--tone-neutral-surface);
+  --badge-tone-foreground: var(--tone-neutral-foreground);
+  --badge-tone-solid: var(--tone-neutral-solid);
+  --badge-tone-solid-foreground: var(--tone-neutral-solid-foreground);
+  --badge-tone-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3C/svg%3E");
+}
+.ud-badge-info {
+  --badge-tone-surface: var(--tone-info-surface);
+  --badge-tone-foreground: var(--tone-info-foreground);
+  --badge-tone-solid: var(--tone-info-solid);
+  --badge-tone-solid-foreground: var(--tone-info-solid-foreground);
+  --badge-tone-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpath d='M12 16v-4'/%3E%3Cpath d='M12 8h.01'/%3E%3C/svg%3E");
+}
+.ud-badge-success {
+  --badge-tone-surface: var(--tone-success-surface);
+  --badge-tone-foreground: var(--tone-success-foreground);
+  --badge-tone-solid: var(--tone-success-solid);
+  --badge-tone-solid-foreground: var(--tone-success-solid-foreground);
+  --badge-tone-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpath d='m16 9-5.5 5.5L8 12'/%3E%3C/svg%3E");
+}
+.ud-badge-warning {
+  --badge-tone-surface: var(--tone-warning-surface);
+  --badge-tone-foreground: var(--tone-warning-foreground);
+  --badge-tone-solid: var(--tone-warning-solid);
+  --badge-tone-solid-foreground: var(--tone-warning-solid-foreground);
+  --badge-tone-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3'/%3E%3Cpath d='M12 9v4'/%3E%3Cpath d='M12 17h.01'/%3E%3C/svg%3E");
+}
+.ud-badge-danger {
+  --badge-tone-surface: var(--tone-danger-surface);
+  --badge-tone-foreground: var(--tone-danger-foreground);
+  --badge-tone-solid: var(--tone-danger-solid);
+  --badge-tone-solid-foreground: var(--tone-danger-solid-foreground);
+  --badge-tone-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 16h.01'/%3E%3Cpath d='M12 8v4'/%3E%3Cpath d='M15.312 2a2 2 0 0 1 1.414.586l4.688 4.688A2 2 0 0 1 22 8.688v6.624a2 2 0 0 1-.586 1.414l-4.688 4.688a2 2 0 0 1-1.414.586H8.688a2 2 0 0 1-1.414-.586l-4.688-4.688A2 2 0 0 1 2 15.312V8.688a2 2 0 0 1 .586-1.414l4.688-4.688A2 2 0 0 1 8.688 2z'/%3E%3C/svg%3E");
+}
+.ud-badge-progress {
+  --badge-tone-surface: var(--tone-progress-surface);
+  --badge-tone-foreground: var(--tone-progress-foreground);
+  --badge-tone-solid: var(--tone-progress-solid);
+  --badge-tone-solid-foreground: var(--tone-progress-solid-foreground);
+  --badge-tone-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpath d='M12 18a6 6 0 0 0 0-12z'/%3E%3C/svg%3E");
+}
+.ud-badge-brand {
+  --badge-tone-surface: var(--tone-brand-surface);
+  --badge-tone-foreground: var(--tone-brand-foreground);
+  --badge-tone-solid: var(--tone-brand-solid);
+  --badge-tone-solid-foreground: var(--tone-brand-solid-foreground);
+  --badge-tone-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.12 2.12 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.12 2.12 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.12 2.12 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.12 2.12 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.12 2.12 0 0 0 1.597-1.16z'/%3E%3C/svg%3E");
+}
+.ud-badge-solid { background: var(--badge-tone-solid); color: var(--badge-tone-solid-foreground); }
+.ud-badge-icon {
+  gap: 0.375rem;
+  padding: 0;
+  border-radius: 0;
+  background: none;
+  color: var(--foreground);
+  font-size: var(--text-sm, 0.875rem);
+  line-height: var(--text-sm-leading, 1.25rem);
+}
+.ud-badge-icon::before {
+  content: "";
+  flex-shrink: 0;
+  inline-size: calc(var(--text-sm-leading, 1.25rem) - 4px);
+  block-size: calc(var(--text-sm-leading, 1.25rem) - 4px);
+  background: var(--badge-tone-foreground);
+  -webkit-mask: var(--badge-tone-icon) center / contain no-repeat;
+  mask: var(--badge-tone-icon) center / contain no-repeat;
+}
+.ud-badge-wrap { max-width: 100%; white-space: normal; text-align: start; overflow-wrap: anywhere; }
+.ud-badge > .ud-spinner { inline-size: 0.75rem; block-size: 0.75rem; }
+.ud-badge-icon[aria-busy="true"]::before { content: none; }
+.ud-badge-icon > .ud-spinner {
+  inline-size: calc(var(--text-sm-leading, 1.25rem) - 4px);
+  block-size: calc(var(--text-sm-leading, 1.25rem) - 4px);
+  color: var(--badge-tone-foreground);
+}
+
+/* Alert: a notice in the page, in one tone family, the twin of Alert (spec 21). A title that says
+   what happened, then a line on what to do:
+   <div class="ud-alert ud-alert-warning"><p class="ud-alert-title">Épreuve en attente</p>
+   <p class="ud-alert-description">Approuvez-la avant le 15 mars.</p></div>. ud-alert alone is the
+   neutral tone; ud-alert-neutral, -info, -success, -warning, -danger, -progress, -brand set it. An
+   icon goes first, an inline <svg aria-hidden="true">, and the text moves over for it. The tone
+   fills it and draws its edge: an alert is not a card, so D-71 does not take its border. It is part
+   of the page, not a live region: role="status" only when the alert itself is the news, and
+   role="alert" for an error that stops the work (D-48). Its actions and a dismiss come with
+   Alert's in wave 2. */
+.ud-alert {
+  --alert-tone-surface: var(--tone-neutral-surface);
+  --alert-tone-border: var(--tone-neutral-border);
+  --alert-tone-foreground: var(--tone-neutral-foreground);
+  position: relative;
+  box-sizing: border-box;
+  inline-size: 100%;
+  padding: var(--space-4);
+  border: var(--border-width, 1px) solid var(--alert-tone-border);
+  border-radius: var(--radius-lg);
+  background: var(--alert-tone-surface);
+  color: var(--alert-tone-foreground);
+}
+.ud-alert-neutral { --alert-tone-surface: var(--tone-neutral-surface); --alert-tone-border: var(--tone-neutral-border); --alert-tone-foreground: var(--tone-neutral-foreground); }
+.ud-alert-info { --alert-tone-surface: var(--tone-info-surface); --alert-tone-border: var(--tone-info-border); --alert-tone-foreground: var(--tone-info-foreground); }
+.ud-alert-success { --alert-tone-surface: var(--tone-success-surface); --alert-tone-border: var(--tone-success-border); --alert-tone-foreground: var(--tone-success-foreground); }
+.ud-alert-warning { --alert-tone-surface: var(--tone-warning-surface); --alert-tone-border: var(--tone-warning-border); --alert-tone-foreground: var(--tone-warning-foreground); }
+.ud-alert-danger { --alert-tone-surface: var(--tone-danger-surface); --alert-tone-border: var(--tone-danger-border); --alert-tone-foreground: var(--tone-danger-foreground); }
+.ud-alert-progress { --alert-tone-surface: var(--tone-progress-surface); --alert-tone-border: var(--tone-progress-border); --alert-tone-foreground: var(--tone-progress-foreground); }
+.ud-alert-brand { --alert-tone-surface: var(--tone-brand-surface); --alert-tone-border: var(--tone-brand-border); --alert-tone-foreground: var(--tone-brand-foreground); }
+.ud-alert > svg { position: absolute; top: var(--space-4); left: var(--space-4); inline-size: 1rem; block-size: 1rem; }
+.ud-alert > svg ~ * { padding-left: 1.75rem; }
+.ud-alert-title { margin: 0 0 var(--space-1); font-weight: var(--fw-semibold); line-height: 1; }
+.ud-alert-description { margin: 0; font-size: var(--text-sm, 0.875rem); line-height: 1.625; }
 
 /* Avatar: a person's initial on the brand tone. Decorative, so it is aria-hidden and
    always sits beside the name: <span class="ud-avatar" aria-hidden="true">J</span>.
@@ -838,18 +1220,29 @@
 /* Table. Wrap it so a wide table scrolls instead of widening the page:
    <div class="ud-table-scroll" role="region" aria-label="Orders" tabindex="0">.
    Rows have no press state; a clickable row is a ud-pressable inside a cell.
-   Mark every column of figures ud-table-numeric, on its th and each td. */
+   Mark every column of figures ud-table-numeric, on its th and each td.
+   Lines (D-70): --row-divider under every body row but the table's last, on the cells, and
+   --header-divider under the column header, drawn inside its cells. A list is not a table and
+   draws none.
+   ud-table-sticky on the <table>: the header cells stick while the rows scroll under them, inside
+   a ud-table-scroll that has a height of its own.
+   ud-table-group on a body <tr>: a group heading, <th scope="rowgroup" colspan="N">, at the row's
+   height in quiet 12/16 text.
+   ud-table-sort: <th aria-sort="ascending"><button class="ud-table-sort" type="button">Échéance
+   </button></th>. The button draws the order's arrow (lucide arrow-up, arrow-down, chevrons-up-down,
+   ISC licence, Lucide Icons and Contributors). Only the sorted column carries aria-sort. */
 .ud-table-scroll { width: 100%; overflow-x: auto; }
 .ud-table-scroll:focus-visible { outline: var(--focus-ring-width, 2px) solid var(--interactive-focus); outline-offset: calc(var(--focus-ring-width, 2px) * -1); }
 .ud-table { width: 100%; border-collapse: collapse; caption-side: bottom; font-size: var(--text-sm, 0.875rem); }
 .ud-table tr {
-  border-bottom: var(--border-width, 1px) solid var(--border);
   transition: var(--motion-duration-instant) var(--motion-easing-standard);
   transition-property: background-color;
 }
-.ud-table tbody tr:last-child { border-bottom: 0; }
+.ud-table tbody > tr > * { border-bottom: var(--row-divider-width, 1px) solid var(--row-divider); }
+.ud-table tbody:last-of-type > tr:last-child > * { border-bottom: 0; }
+.ud-table thead th { box-shadow: inset 0 calc(var(--border-width, 1px) * -1) 0 var(--header-divider); }
 @media (hover: hover) {
-  .ud-table tbody tr:hover { background: var(--interactive-hover); }
+  .ud-table tbody tr:not([data-state="selected"]):not(.ud-table-group):hover { background: var(--interactive-hover); }
 }
 /* A selected row (data-state="selected"): its fill, kept under the pointer, and a 2px bar at its start. */
 .ud-table tbody tr[data-state="selected"] { background: var(--interactive-selected); }
@@ -866,8 +1259,63 @@
 .ud-table tfoot { border-top: var(--border-width, 1px) solid var(--border); background: var(--muted); font-weight: var(--fw-medium); }
 .ud-table caption { margin-top: var(--space-4); font-size: var(--text-sm, 0.875rem); color: var(--muted-foreground); }
 .ud-table .ud-table-numeric { text-align: right; font-family: var(--font-numeric); font-variant-numeric: var(--font-numeric-variant); }
+.ud-table-sticky thead th { position: sticky; top: 0; z-index: 1; background: var(--card-fill, var(--card)); }
+.ud-table .ud-table-group > th {
+  height: var(--row-height, var(--touch-target-min));
+  font-size: var(--text-xs, 0.75rem);
+  font-weight: var(--fw-semibold);
+  line-height: var(--text-xs-leading, 1rem);
+  color: var(--muted-foreground);
+}
+.ud-table-sort {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  height: var(--control-height);
+  margin-inline: calc(var(--space-2) * -1);
+  padding: 0 var(--space-2);
+  border: 0;
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--muted-foreground);
+  font: inherit;
+  font-weight: var(--fw-medium);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: var(--motion-duration-instant) var(--motion-easing-standard);
+  transition-property: transform, background-color, color;
+}
+.ud-table-sort::after {
+  content: "";
+  flex-shrink: 0;
+  inline-size: 1rem;
+  block-size: 1rem;
+  background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m7 15 5 5 5-5'/%3E%3Cpath d='m7 9 5-5 5 5'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m7 15 5 5 5-5'/%3E%3Cpath d='m7 9 5-5 5 5'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+.ud-table-numeric > .ud-table-sort { flex-direction: row-reverse; }
+th[aria-sort="ascending"] > .ud-table-sort, th[aria-sort="descending"] > .ud-table-sort { color: var(--foreground); }
+th[aria-sort="ascending"] > .ud-table-sort::after {
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12 7-7 7 7'/%3E%3Cpath d='M12 19V5'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12 7-7 7 7'/%3E%3Cpath d='M12 19V5'/%3E%3C/svg%3E");
+}
+th[aria-sort="descending"] > .ud-table-sort::after {
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 5v14'/%3E%3Cpath d='m19 12-7 7-7-7'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 5v14'/%3E%3Cpath d='m19 12-7 7-7-7'/%3E%3C/svg%3E");
+}
+@media (hover: hover) {
+  .ud-table-sort:hover { background: var(--interactive-hover); }
+}
+.ud-table-sort:active { transform: scale(var(--motion-press-scale)); background: var(--interactive-pressed); }
+.ud-table-sort:focus-visible { outline: var(--focus-ring-width, 2px) solid var(--interactive-focus); outline-offset: var(--focus-ring-offset, 2px); }
+@media (max-width: 767.98px), (pointer: coarse) {
+  .ud-table-sort { min-height: var(--touch-target-min); }
+}
 
-/* Input, on <input> and <textarea>. */
+/* Input, on <input> and <textarea>: --control-height high (D-69), --field-padding-x inline, the
+   --input line, one line of text centred. */
 .ud-input {
   box-sizing: border-box;
   display: flex;
@@ -887,12 +1335,75 @@
 @media (min-width: 768px) {
   .ud-input { font-size: var(--text-sm, 0.875rem); line-height: var(--text-sm-leading, 1.25rem); }
 }
-textarea.ud-input { height: auto; min-height: 6rem; }
+/* A textarea's block padding is what one line leaves of --control-height, so rows="1" is exactly an
+   input's height (W1-22) and each further row adds a line. Without rows it opens at 6rem, as Textarea. */
+textarea.ud-input { height: auto; min-height: var(--control-height); padding-block: calc((var(--control-height) - 1lh - 2px) / 2); }
+textarea.ud-input:not([rows]) { min-height: 6rem; }
 .ud-input::placeholder { color: var(--muted-foreground); }
 .ud-input:focus-visible { outline: var(--focus-ring-width, 2px) solid var(--interactive-focus); outline-offset: calc(var(--focus-ring-width, 2px) * -1); }
 .ud-input:disabled { cursor: not-allowed; background: var(--interactive-disabled); color: var(--interactive-disabled-foreground); }
 /* An invalid field shows it, as Input does (D-44): set aria-invalid="true" on the field. */
 .ud-input[aria-invalid="true"] { border-color: var(--tone-danger-foreground); }
+
+/* NativeSelect: the platform's own select, dressed as a field, the twin of NativeSelect (W1-22).
+   <div class="ud-native-select"><select aria-label="Taille"><option>Moyen</option></select></div>.
+   --control-height high with no block padding: the platform centres its one line, and padding would
+   clip it at 32px. The chevron is lucide's chevron-down (ISC licence, Lucide Icons and Contributors),
+   12px plus the border from the edge, as NativeSelect's. It answers hover and press, and the wrapper
+   takes the press so the chevron moves with the field. */
+.ud-native-select {
+  position: relative;
+  display: block;
+  width: 100%;
+  transition: var(--motion-duration-instant) var(--motion-easing-standard);
+  transition-property: transform;
+}
+.ud-native-select:active { transform: scale(var(--motion-press-scale)); }
+.ud-native-select > select {
+  box-sizing: border-box;
+  display: block;
+  width: 100%;
+  height: var(--control-height);
+  min-height: var(--touch-target-min);
+  margin: 0;
+  padding: 0 2.25rem 0 var(--field-padding-x, 0.75rem);
+  border: 1px solid var(--input);
+  border-radius: var(--radius);
+  background: var(--background);
+  color: var(--foreground);
+  font: inherit;
+  font-size: 1rem;
+  line-height: 1.5rem;
+  appearance: none;
+  transition: var(--motion-duration-instant) var(--motion-easing-standard);
+  transition-property: background-color, color;
+}
+@media (min-width: 768px) {
+  .ud-native-select > select { font-size: var(--text-sm, 0.875rem); line-height: var(--text-sm-leading, 1.25rem); }
+}
+@media (hover: hover) {
+  .ud-native-select > select:hover { background: var(--interactive-hover); }
+}
+.ud-native-select > select:active { background: var(--interactive-pressed); }
+.ud-native-select > select:focus-visible { outline: var(--focus-ring-width, 2px) solid var(--interactive-focus); outline-offset: calc(var(--focus-ring-width, 2px) * -1); }
+.ud-native-select > select:disabled { cursor: not-allowed; background: var(--interactive-disabled); color: var(--interactive-disabled-foreground); }
+.ud-native-select > select[aria-invalid="true"] { border-color: var(--tone-danger-foreground); }
+.ud-native-select option, .ud-native-select optgroup { background: var(--popover); color: var(--popover-foreground); }
+.ud-native-select::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  right: calc(var(--field-padding-x, 0.75rem) + 1px);
+  inline-size: 1rem;
+  block-size: 1rem;
+  background: var(--foreground);
+  opacity: 0.6;
+  pointer-events: none;
+  transform: translateY(-50%);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+.ud-native-select:has(> select:disabled)::after { background: var(--interactive-disabled-foreground); }
 
 /* DescriptionList: labels and their values read at a glance, such as a product's specifications.
    <dl class="ud-description-list"><dt>Tissu</dt><dd>Coton épais</dd></dl>: each label semibold
@@ -1018,8 +1529,8 @@ main:has(> :last-child > .ud-page-section-band:last-child) + .ud-contact-footer 
 }
 
 /* AppShell: the operations shell. Children in this order: ud-app-shell-sidebar (put a
-   <nav> of ud-btn-ghost links in it), ud-app-shell-toolbar, ud-app-shell-panes holding
-   ud-app-shell-pane sections, each with an aria-label. From 768px the viewport is fixed
+   <nav class="ud-nav"> of ud-nav-item links in it), ud-app-shell-toolbar, ud-app-shell-panes
+   holding ud-app-shell-pane sections, each with an aria-label. From 768px the viewport is fixed
    and panes scroll; below it the page scrolls, so a phone keyboard never traps content.
    Panes are equal width; size them with style="--pane-columns: minmax(0, 1fr) 20rem",
    which applies from 768px only, as React's md:grid-cols-[...] does.
@@ -1027,11 +1538,13 @@ main:has(> :last-child > .ud-page-section-band:last-child) + .ud-contact-footer 
    the native popover API: <aside class="ud-app-shell-sidebar" id="nav" popover> and, first
    in the toolbar, <button class="ud-btn ud-btn-ghost ud-app-shell-menu" type="button"
    popovertarget="nav">Menu</button>. From 768px the sidebar sits in its column and the
-   menu button hides. On a desktop mouse the toolbar's controls go compact (36px).
-   At every width the toolbar keeps its own height and the panes take the rest of the screen.
-   From 768px --shell-inset, --shell-radius and --shell-panel shape the work area (toolbar and
-   panes); their defaults, 0px, 0px and transparent, leave it edge to edge. */
-.ud-app-shell { display: grid; grid-template-rows: auto minmax(0, 1fr); min-height: 100svh; margin: 0; background: var(--background); color: var(--foreground); font-family: var(--font-body); font-variant-numeric: var(--font-numeric-variant); }
+   menu button hides. At every width the toolbar keeps its own height and the panes take the
+   rest of the screen. The shell sets the body size (--text-body, --text-body-leading).
+   The work panel (D-69): the toolbar and the panes are one panel, --shell-panel, with its own
+   hover ladder (--panel-hover, --panel-pressed). From 768px it sits inset on the canvas
+   (--shell-inset), with --shell-radius corners and a 1px --shell-edge rim, and the panes clip
+   to it; below 768px it runs full bleed. The toolbar's controls keep the profile's own height. */
+.ud-app-shell { display: grid; grid-template-rows: auto minmax(0, 1fr); min-height: 100svh; margin: 0; background: var(--background); color: var(--foreground); font-family: var(--font-body); font-size: var(--text-body); line-height: var(--text-body-leading, 1.25rem); font-variant-numeric: var(--font-numeric-variant); }
 .ud-app-shell-sidebar { background: var(--sidebar); color: var(--sidebar-foreground); }
 .ud-app-shell-sidebar:not(:popover-open) { display: none; }
 .ud-app-shell-sidebar:popover-open { position: fixed; inset: 0 auto 0 0; width: min(20rem, 85vw); height: 100svh; max-height: none; margin: 0; padding: 0; border: 0; border-right: 1px solid var(--sidebar-border); overflow-y: auto; box-shadow: var(--shadow-3); }
@@ -1045,24 +1558,331 @@ main:has(> :last-child > .ud-page-section-band:last-child) + .ud-contact-footer 
   gap: var(--space-2);
   min-height: var(--toolbar-height, var(--control-height));
   padding-inline: var(--toolbar-padding-x, 1rem);
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid var(--header-divider);
   background: var(--card);
+  --interactive-hover: var(--panel-hover);
+  --interactive-pressed: var(--panel-pressed);
 }
-.ud-app-shell-panes { display: grid; }
+.ud-app-shell-panes { display: grid; background: var(--shell-panel, transparent); --interactive-hover: var(--panel-hover); --interactive-pressed: var(--panel-pressed); }
 .ud-app-shell-pane { min-width: 0; border-top: 1px solid var(--border); }
 .ud-app-shell-pane:first-child { border-top: 0; }
 @media (min-width: 768px) {
   .ud-app-shell { height: 100svh; grid-template-columns: var(--sidebar-width, 14rem) minmax(0, 1fr); overflow: hidden; }
   .ud-app-shell-sidebar, .ud-app-shell-sidebar:not(:popover-open) { display: block; position: static; inset: auto; width: auto; height: auto; margin: 0; padding: 0; border: 0; grid-row: span 2; overflow: hidden auto; border-right: var(--sidebar-border-width, 1px) solid var(--sidebar-border); box-shadow: none; }
   .ud-app-shell-menu { display: none; }
-  .ud-app-shell-toolbar { margin: var(--shell-inset, 0px) var(--shell-inset, 0px) 0 0; border-radius: var(--shell-radius, 0px) var(--shell-radius, 0px) 0 0; }
-  .ud-app-shell-panes { min-height: 0; margin: 0 var(--shell-inset, 0px) var(--shell-inset, 0px) 0; border-radius: 0 0 var(--shell-radius, 0px) var(--shell-radius, 0px); background: var(--shell-panel, transparent); grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); grid-template-columns: var(--pane-columns, none); grid-template-rows: minmax(0, 1fr); }
+  .ud-app-shell-toolbar { margin: var(--shell-inset, 0px) var(--shell-inset, 0px) 0 0; border: 1px solid var(--shell-edge); border-bottom-color: var(--header-divider); border-radius: var(--shell-radius, 0px) var(--shell-radius, 0px) 0 0; }
+  .ud-app-shell-panes { min-height: 0; margin: 0 var(--shell-inset, 0px) var(--shell-inset, 0px) 0; border: 1px solid var(--shell-edge); border-top: 0; border-radius: 0 0 var(--shell-radius, 0px) var(--shell-radius, 0px); overflow: hidden; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); grid-template-columns: var(--pane-columns, none); grid-template-rows: minmax(0, 1fr); }
   .ud-app-shell-pane { min-height: 0; overflow-y: auto; border-top: 0; border-left: 1px solid var(--border); }
   .ud-app-shell-pane:first-child { border-left: 0; }
 }
-@media (min-width: 768px) and (pointer: fine) {
-  .ud-app-shell-toolbar > * { --control-height: var(--control-height-compact); --touch-target-min: var(--control-height-compact); }
+
+/* NavItem and NavGroup: the navigation of the shell's sidebar (D-69). <nav class="ud-nav"
+   aria-label="Principal"> holds ud-nav-item links, aria-current="page" on the page the person is
+   on, and ud-nav-group disclosures: <details class="ud-nav-group" open><summary>Commandes</summary>
+   then its ud-nav-item links</details>. An item is --nav-item-height high (32px on a mouse from
+   768px in operations, 44px on touch and below, 40px on the floor), its icon 16px. The current
+   item is a tab of the work panel (--sidebar-accent) with a 600 label. Navigation is chrome: never
+   the accent (rule 5). Put a ud-counter last in an item for a count, and leave it out at 0. */
+.ud-nav { display: flex; flex-direction: column; gap: 1px; padding: var(--space-2); }
+.ud-nav > .ud-nav-group + *, .ud-nav > * + .ud-nav-group { margin-block-start: var(--space-3); }
+.ud-nav-item {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+  height: var(--nav-item-height, var(--control-height));
+  min-height: var(--touch-target-min);
+  padding-inline: var(--space-2);
+  border: 0;
+  border-radius: var(--radius);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: var(--text-body);
+  line-height: var(--text-body-leading, 1.25rem);
+  text-align: start;
+  text-decoration: none;
+  cursor: pointer;
+  transition: var(--motion-duration-instant) var(--motion-easing-standard);
+  transition-property: transform, background-color;
 }
+.ud-nav-item > svg { inline-size: 1rem; block-size: 1rem; flex-shrink: 0; }
+.ud-nav-item > span:not(.ud-counter) { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ud-nav-item > .ud-counter { margin-inline-start: auto; }
+@media (hover: hover) {
+  .ud-nav-item:not([aria-current="page"]):hover { background: var(--interactive-hover); }
+}
+.ud-nav-item:active { transform: scale(var(--motion-press-scale-subtle)); background: var(--interactive-pressed); }
+.ud-nav-item[aria-current="page"] { background: var(--sidebar-accent); color: var(--sidebar-accent-foreground); font-weight: var(--fw-semibold); }
+.ud-nav-item[aria-current="page"]:active { background: var(--interactive-pressed); }
+.ud-nav-item:focus-visible { outline: var(--focus-ring-width, 2px) solid var(--interactive-focus); outline-offset: var(--focus-ring-offset, 2px); }
+.ud-nav-item:disabled { pointer-events: none; color: var(--interactive-disabled-foreground); }
+.ud-nav-group > * + * { margin-block-start: 1px; }
+.ud-nav-group > summary {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: var(--touch-target-min);
+  padding-inline: var(--space-2);
+  border-radius: var(--radius);
+  color: var(--muted-foreground);
+  font-size: var(--text-xs, 0.75rem);
+  font-weight: var(--fw-semibold);
+  line-height: var(--text-xs-leading, 1rem);
+  list-style: none;
+  cursor: pointer;
+  transition: var(--motion-duration-instant) var(--motion-easing-standard);
+  transition-property: background-color;
+}
+.ud-nav-group > summary::-webkit-details-marker { display: none; }
+/* The chevron: down when open, pointing at the heading when closed. */
+.ud-nav-group > summary::after { content: ""; flex-shrink: 0; margin-inline: auto 0.25rem; inline-size: 0.3125rem; block-size: 0.3125rem; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: rotate(-45deg); }
+.ud-nav-group[open] > summary::after { transform: translateY(-0.125rem) rotate(45deg); }
+@media (hover: hover) {
+  .ud-nav-group > summary:hover { background: var(--interactive-hover); }
+}
+.ud-nav-group > summary:active { background: var(--interactive-pressed); }
+.ud-nav-group > summary:focus-visible { outline: var(--focus-ring-width, 2px) solid var(--interactive-focus); outline-offset: var(--focus-ring-offset, 2px); }
+
+/* Counter: a count beside a label, in the tag shape and the neutral tone (D-72), as Counter
+   does: --counter-height high (18px in operations, 20px in presentation) and at least as wide.
+   Leave it out at 0: an empty count takes no room. The label beside it says what is counted. */
+.ud-counter {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  height: var(--counter-height, 1.25rem);
+  min-width: var(--counter-height, 1.25rem);
+  padding-inline: var(--space-1);
+  border-radius: var(--badge-radius, 4px);
+  background: var(--tone-neutral-surface);
+  color: var(--tone-neutral-foreground);
+  font-family: var(--font-numeric);
+  font-size: var(--text-xs, 0.75rem);
+  font-weight: var(--fw-medium);
+  line-height: var(--text-xs-leading, 1rem);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Static batch 1, five small patterns a generated page needs before their React twins (D-74,
+   roadmap spec 22): ud-search, ud-progress, ud-steps, ud-pagination, ud-disclosure. CSS only, no
+   script; their React twins come in wave 3. The icons are lucide's (search, check, chevron-left,
+   chevron-right, chevron-down; ISC licence, Lucide Icons and Contributors), drawn as masks. */
+
+/* Search: one field that finds within a list or a catalog. A form with role="search" around one
+   ud-input of type="search", named by its aria-label or a <label>; the wrapper draws the magnifier,
+   so the field keeps its own states:
+   <form class="ud-search" role="search" action="" method="get">
+   <input class="ud-input" type="search" name="q" aria-label="Chercher un article"></form>.
+   Without a script, Enter sends the form; a page with one filters as the person types. */
+.ud-search { position: relative; display: block; min-width: 0; margin: 0; }
+.ud-search::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: calc(var(--field-padding-x, 0.75rem) + 1px);
+  inline-size: 1rem;
+  block-size: 1rem;
+  background: var(--muted-foreground);
+  pointer-events: none;
+  transform: translateY(-50%);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m21 21-4.34-4.34'/%3E%3Ccircle cx='11' cy='11' r='8'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m21 21-4.34-4.34'/%3E%3Ccircle cx='11' cy='11' r='8'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+.ud-search > .ud-input { padding-left: calc(var(--field-padding-x, 0.75rem) + 1.5rem); }
+
+/* Progress: how far a known amount of work has gone, as a bar, with the value in words beside it
+   and for a screen reader:
+   <div class="ud-progress" role="progressbar" aria-labelledby="recues" aria-valuemin="0"
+   aria-valuemax="24" aria-valuenow="18" aria-valuetext="18 tailles reçues sur 24">
+   <div class="ud-progress-indicator" style="inline-size: 75%"></div></div>.
+   The track and its fill are the Slider's (--border, --interactive-selected-border), so the fill
+   reads 3:1 on the track and on the page. A wait of unknown length is a ud-spinner in the control
+   that waits, never a bar. */
+.ud-progress {
+  box-sizing: border-box;
+  inline-size: 100%;
+  block-size: 0.375rem;
+  overflow: hidden;
+  border-radius: var(--radius-pill);
+  background: var(--border);
+}
+.ud-progress-indicator {
+  block-size: 100%;
+  inline-size: 0;
+  max-inline-size: 100%;
+  border-radius: inherit;
+  background: var(--interactive-selected-border);
+  transition: inline-size var(--motion-duration-standard) var(--motion-easing-standard);
+}
+
+/* Steps: where someone stands in a short sequence they go through once, such as an order from the
+   choice of articles to its approval. An ordered list, the current step aria-current="step"; the
+   steps before it are done and show a check, the ones after it are to come and show their number:
+   <ol class="ud-steps" aria-label="Étapes de la commande"><li>Articles</li>
+   <li aria-current="step">Tailles</li><li>Soumission</li></ol>.
+   The current step is in ink with a 600 label; a done step's mark is a check, not a colour (ban 11).
+   A step is a link only where the person may go back to it: an <a> inside its <li>. */
+.ud-steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: ud-step;
+}
+.ud-steps > li {
+  display: inline-grid;
+  grid-template-columns: auto auto;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--muted-foreground);
+  font-size: var(--text-sm, 0.875rem);
+  line-height: var(--text-sm-leading, 1.25rem);
+  counter-increment: ud-step;
+}
+.ud-steps > li::before,
+.ud-steps > li::after { grid-area: 1 / 1; }
+.ud-steps > li::before {
+  content: counter(ud-step);
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-inline-size: var(--badge-height, 24px);
+  block-size: var(--badge-height, 24px);
+  padding-inline: var(--space-1);
+  border-radius: var(--badge-radius, 4px);
+  background: var(--tone-neutral-surface);
+  color: var(--tone-neutral-foreground);
+  font-family: var(--font-numeric);
+  font-size: var(--text-xs, 0.75rem);
+  font-weight: var(--fw-semibold);
+  line-height: var(--text-xs-leading, 1rem);
+  font-variant-numeric: tabular-nums;
+}
+.ud-steps > li[aria-current="step"] { color: var(--foreground); font-weight: var(--fw-semibold); }
+.ud-steps > li[aria-current="step"]::before { background: var(--foreground); color: var(--background); }
+/* A done step: the number gives way to lucide's check, in ink, on the same tag. */
+.ud-steps > li:has(~ li[aria-current="step"]) { color: var(--foreground); }
+.ud-steps > li:has(~ li[aria-current="step"])::before { color: transparent; }
+.ud-steps > li:has(~ li[aria-current="step"])::after {
+  content: "";
+  justify-self: center;
+  inline-size: 0.875rem;
+  block-size: 0.875rem;
+  background: var(--foreground);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+/* Pagination: the pages of a long list or catalog, each a link to its own address. A <nav> named
+   for what it pages; the current page aria-current="page", in ink on the selected role, never the
+   accent fill; ud-pagination-prev and ud-pagination-next at the ends, aria-disabled="true" and no
+   href where there is no page to go to:
+   <nav class="ud-pagination" aria-label="Pages du catalogue">
+   <a class="ud-pagination-prev" aria-disabled="true">Précédent</a>
+   <a href="?page=1" aria-current="page">1</a><a href="?page=2">2</a>
+   <a class="ud-pagination-next" href="?page=2">Suivant</a></nav>.
+   Each link is --control-height high and at least as wide, a touch target on a phone; a gap in a
+   long run is <span aria-hidden="true">…</span>. */
+.ud-pagination { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1); }
+.ud-pagination > a,
+.ud-pagination > span {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  min-inline-size: var(--control-height);
+  height: var(--control-height);
+  min-height: var(--touch-target-min);
+  padding: 0 var(--space-2);
+  border-radius: var(--radius);
+  color: var(--foreground);
+  font-size: var(--text-sm, 0.875rem);
+  font-weight: var(--fw-medium);
+  line-height: var(--text-sm-leading, 1.25rem);
+  font-variant-numeric: tabular-nums;
+  text-decoration: none;
+}
+.ud-pagination > span { color: var(--muted-foreground); }
+.ud-pagination > a[href] {
+  cursor: pointer;
+  transition: var(--motion-duration-instant) var(--motion-easing-standard);
+  transition-property: transform, background-color;
+}
+@media (hover: hover) {
+  .ud-pagination > a[href]:hover { background: var(--interactive-hover); }
+}
+/* After hover, so the pointer never hides where you are; before press, so a press still shows. Only a
+   link with an address hovers, presses or takes focus: an end with aria-disabled has none. */
+.ud-pagination > a[aria-current="page"] { background: var(--interactive-selected); box-shadow: inset 0 0 0 1px var(--interactive-selected-border); font-weight: var(--fw-semibold); }
+.ud-pagination > a[href]:active { transform: scale(var(--motion-press-scale)); background: var(--interactive-pressed); }
+.ud-pagination > a[href]:focus-visible { outline: var(--focus-ring-width, 2px) solid var(--interactive-focus); outline-offset: var(--focus-ring-offset, 2px); }
+.ud-pagination > a[aria-disabled="true"] { pointer-events: none; color: var(--interactive-disabled-foreground); }
+.ud-pagination-prev::before,
+.ud-pagination-next::after {
+  content: "";
+  flex-shrink: 0;
+  inline-size: 1rem;
+  block-size: 1rem;
+  background: currentColor;
+}
+.ud-pagination-prev::before {
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m15 18-6-6 6-6'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m15 18-6-6 6-6'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+.ud-pagination-next::after {
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m9 18 6-6-6-6'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m9 18 6-6-6-6'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+/* Disclosure: a heading that shows or hides the text under it, for detail most people skip, such as
+   a question and its answer. <details class="ud-disclosure"><summary>Comment choisir sa taille
+   </summary><p>…</p></details>: the browser gives it the keyboard and the open state, and the
+   chevron turns on --motion-duration-fast. Several in a row separate by space, never by lines
+   (D-70). A group of navigation links is ud-nav-group. */
+.ud-disclosure { margin: 0; }
+.ud-disclosure > summary {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--touch-target-min);
+  padding: var(--space-2);
+  border-radius: var(--radius);
+  font-weight: var(--fw-semibold);
+  list-style: none;
+  cursor: pointer;
+  transition: var(--motion-duration-instant) var(--motion-easing-standard);
+  transition-property: background-color;
+}
+.ud-disclosure > summary::-webkit-details-marker { display: none; }
+.ud-disclosure > summary::after {
+  content: "";
+  flex-shrink: 0;
+  margin-inline-start: auto;
+  inline-size: 1rem;
+  block-size: 1rem;
+  background: var(--muted-foreground);
+  transform: rotate(-90deg);
+  transition: transform var(--motion-duration-fast) var(--motion-easing-standard);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+.ud-disclosure[open] > summary::after { transform: none; }
+@media (hover: hover) {
+  .ud-disclosure > summary:hover { background: var(--interactive-hover); }
+}
+.ud-disclosure > summary:active { background: var(--interactive-pressed); }
+.ud-disclosure > summary:focus-visible { outline: var(--focus-ring-width, 2px) solid var(--interactive-focus); outline-offset: var(--focus-ring-offset, 2px); }
+.ud-disclosure > :not(summary) { margin: 0; padding: var(--space-1) var(--space-2) var(--space-3); }
 
 /* Gallery: a product's photos to swipe, with thumbnails named by their view (DESIGN.md "Showing
    photos"). The one skin for the React Gallery (registry gallery) and the plain-JS

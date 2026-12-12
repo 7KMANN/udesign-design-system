@@ -1,14 +1,26 @@
 import * as React from "react"
-import { Slot } from "@radix-ui/react-slot"
+import { Slot, Slottable } from "@radix-ui/react-slot"
+import { Circle, CircleCheck, Contrast, Info, OctagonAlert, Star, TriangleAlert, type LucideIcon } from "lucide-react"
 
+import { Spinner } from "@/components/ui/spinner"
 import { cn } from "@/lib/utils"
 
 export type UDesignTone = "neutral" | "info" | "success" | "warning" | "danger" | "progress" | "brand"
-export type BadgeVariant = "subtle" | "solid" | "outline"
+export type BadgeVariant = "subtle" | "solid" | "icon"
 
 export interface BadgeProps extends React.HTMLAttributes<HTMLSpanElement> {
   asChild?: boolean
+  /**
+   * The status is still working (W0-09): sets aria-busy and draws a Spinner, before the word in
+   * the tag, in place of the tone's icon in the icon variant. The word stays.
+   */
+  busy?: boolean
   tone?: UDesignTone
+  /**
+   * subtle (the default) is the tag: the tone's fill and text, 4px corners, no border, no dot.
+   * solid fills it with the tone's solid colour, for the one lifecycle state of a record.
+   * icon is the word in the text colour after the tone's icon, with no box (D-72).
+   */
   variant?: BadgeVariant
   /**
    * Wraps a long label inside its container instead of running past its edge (ban 29),
@@ -18,63 +30,105 @@ export interface BadgeProps extends React.HTMLAttributes<HTMLSpanElement> {
   wrap?: boolean
 }
 
+/**
+ * One icon per tone, chosen once here (D-72), so no status needs an icon of its own. The shape
+ * and the word carry the meaning in the icon variant, never the colour alone (ban 11).
+ * css/components.css draws the same lucide paths for ud-badge-icon.
+ */
+const toneIcons: Record<UDesignTone, LucideIcon> = {
+  neutral: Circle,
+  info: Info,
+  success: CircleCheck,
+  warning: TriangleAlert,
+  danger: OctagonAlert,
+  progress: Contrast,
+  brand: Star,
+}
+
 const toneClasses: Record<UDesignTone, Record<BadgeVariant, string>> = {
   neutral: {
-    subtle: "border-[var(--tone-neutral-border)] bg-[var(--tone-neutral-surface)] text-[var(--tone-neutral-foreground)]",
-    solid: "border-transparent bg-[var(--tone-neutral-solid)] text-[var(--tone-neutral-solid-foreground)]",
-    outline: "border-[var(--tone-neutral-border)] bg-transparent text-[var(--tone-neutral-foreground)]",
+    subtle: "bg-[var(--tone-neutral-surface)] text-[var(--tone-neutral-foreground)]",
+    solid: "bg-[var(--tone-neutral-solid)] text-[var(--tone-neutral-solid-foreground)]",
+    icon: "text-[var(--tone-neutral-foreground)]",
   },
   info: {
-    subtle: "border-[var(--tone-info-border)] bg-[var(--tone-info-surface)] text-[var(--tone-info-foreground)]",
-    solid: "border-transparent bg-[var(--tone-info-solid)] text-[var(--tone-info-solid-foreground)]",
-    outline: "border-[var(--tone-info-border)] bg-transparent text-[var(--tone-info-foreground)]",
+    subtle: "bg-[var(--tone-info-surface)] text-[var(--tone-info-foreground)]",
+    solid: "bg-[var(--tone-info-solid)] text-[var(--tone-info-solid-foreground)]",
+    icon: "text-[var(--tone-info-foreground)]",
   },
   success: {
-    subtle: "border-[var(--tone-success-border)] bg-[var(--tone-success-surface)] text-[var(--tone-success-foreground)]",
-    solid: "border-transparent bg-[var(--tone-success-solid)] text-[var(--tone-success-solid-foreground)]",
-    outline: "border-[var(--tone-success-border)] bg-transparent text-[var(--tone-success-foreground)]",
+    subtle: "bg-[var(--tone-success-surface)] text-[var(--tone-success-foreground)]",
+    solid: "bg-[var(--tone-success-solid)] text-[var(--tone-success-solid-foreground)]",
+    icon: "text-[var(--tone-success-foreground)]",
   },
   warning: {
-    subtle: "border-[var(--tone-warning-border)] bg-[var(--tone-warning-surface)] text-[var(--tone-warning-foreground)]",
-    solid: "border-transparent bg-[var(--tone-warning-solid)] text-[var(--tone-warning-solid-foreground)]",
-    outline: "border-[var(--tone-warning-border)] bg-transparent text-[var(--tone-warning-foreground)]",
+    subtle: "bg-[var(--tone-warning-surface)] text-[var(--tone-warning-foreground)]",
+    solid: "bg-[var(--tone-warning-solid)] text-[var(--tone-warning-solid-foreground)]",
+    icon: "text-[var(--tone-warning-foreground)]",
   },
   danger: {
-    subtle: "border-[var(--tone-danger-border)] bg-[var(--tone-danger-surface)] text-[var(--tone-danger-foreground)]",
-    solid: "border-transparent bg-[var(--tone-danger-solid)] text-[var(--tone-danger-solid-foreground)]",
-    outline: "border-[var(--tone-danger-border)] bg-transparent text-[var(--tone-danger-foreground)]",
+    subtle: "bg-[var(--tone-danger-surface)] text-[var(--tone-danger-foreground)]",
+    solid: "bg-[var(--tone-danger-solid)] text-[var(--tone-danger-solid-foreground)]",
+    icon: "text-[var(--tone-danger-foreground)]",
   },
   progress: {
-    subtle: "border-[var(--tone-progress-border)] bg-[var(--tone-progress-surface)] text-[var(--tone-progress-foreground)]",
-    solid: "border-transparent bg-[var(--tone-progress-solid)] text-[var(--tone-progress-solid-foreground)]",
-    outline: "border-[var(--tone-progress-border)] bg-transparent text-[var(--tone-progress-foreground)]",
+    subtle: "bg-[var(--tone-progress-surface)] text-[var(--tone-progress-foreground)]",
+    solid: "bg-[var(--tone-progress-solid)] text-[var(--tone-progress-solid-foreground)]",
+    icon: "text-[var(--tone-progress-foreground)]",
   },
   brand: {
-    subtle: "border-[var(--tone-brand-border)] bg-[var(--tone-brand-surface)] text-[var(--tone-brand-foreground)]",
-    solid: "border-transparent bg-[var(--tone-brand-solid)] text-[var(--tone-brand-solid-foreground)]",
-    outline: "border-[var(--tone-brand-border)] bg-transparent text-[var(--tone-brand-foreground)]",
+    subtle: "bg-[var(--tone-brand-surface)] text-[var(--tone-brand-foreground)]",
+    solid: "bg-[var(--tone-brand-solid)] text-[var(--tone-brand-solid-foreground)]",
+    icon: "text-[var(--tone-brand-foreground)]",
   },
 }
 
+// The tag (subtle, solid): --badge-height high (20px in operations, 24px in presentation), its
+// block padding what the line leaves of that height (2px, 4px) and its inline padding
+// (height - 8px) / 2 (6px, 8px). 12/16 at --badge-weight. The icon variant: --text-sm in the text
+// colour, its icon 4px under the line (14px in operations, 16px in presentation), 6px from the word.
+const tagClasses =
+  "min-h-[var(--badge-height,24px)] gap-1 rounded-[var(--badge-radius,4px)] px-[calc((var(--badge-height,24px)_-_0.5rem)_/_2)] py-[calc((var(--badge-height,24px)_-_var(--text-xs-leading,1rem))_/_2)] text-[length:var(--text-xs,0.75rem)] leading-[var(--text-xs-leading,1rem)]"
+const iconClasses =
+  "min-h-[var(--badge-height,24px)] gap-1.5 text-[length:var(--text-sm,0.875rem)] leading-[var(--text-sm-leading,1.25rem)] text-[var(--foreground)]"
+const iconSize = "size-[calc(var(--text-sm-leading,1.25rem)_-_4px)] shrink-0"
+
 const Badge = React.forwardRef<HTMLSpanElement, BadgeProps>(
-  ({ asChild = false, className, tone = "neutral", variant = "subtle", wrap = false, ...props }, ref) => {
+  ({ asChild = false, busy = false, children, className, tone = "neutral", variant = "subtle", wrap = false, ...props }, ref) => {
     const Comp = asChild ? Slot : "span"
+    // outline was removed in v4.0.0 (D-72): a caller that still passes it gets the tag.
+    const look: BadgeVariant = variant === "solid" || variant === "icon" ? variant : "subtle"
+    const ToneIcon = toneIcons[tone] ?? Circle
+    const mark =
+      look === "icon" ? (
+        busy ? (
+          <Spinner className={cn(iconSize, toneClasses[tone].icon)} />
+        ) : (
+          <ToneIcon aria-hidden="true" data-slot="badge-icon" className={cn(iconSize, toneClasses[tone].icon)} />
+        )
+      ) : busy ? (
+        <Spinner size="sm" />
+      ) : null
     return (
       <Comp
         ref={ref}
         data-slot="badge"
+        data-variant={look}
+        aria-busy={busy || undefined}
         className={cn(
-          "inline-flex min-h-6 items-center gap-1 rounded-full border px-2.5 py-0.5 text-[length:var(--text-xs,0.75rem)] font-semibold [font-variant-numeric:var(--font-numeric-variant)]",
-          // One line reads --text-xs-leading: inside min-h-6 the badge stays 24px tall.
-          wrap ? "max-w-full whitespace-normal text-left leading-tight [overflow-wrap:anywhere]" : "whitespace-nowrap leading-[var(--text-xs-leading,1rem)]",
-          toneClasses[tone][variant],
+          "inline-flex items-center font-[number:var(--badge-weight,600)] [font-variant-numeric:var(--font-numeric-variant)]",
+          look === "icon" ? iconClasses : cn(tagClasses, toneClasses[tone][look]),
+          wrap ? "max-w-full whitespace-normal text-left [overflow-wrap:anywhere]" : "whitespace-nowrap",
           className,
         )}
         {...props}
-      />
+      >
+        {mark}
+        {asChild ? <Slottable>{children}</Slottable> : children}
+      </Comp>
     )
   },
 )
 Badge.displayName = "Badge"
 
-export { Badge, toneClasses }
+export { Badge, toneClasses, toneIcons }

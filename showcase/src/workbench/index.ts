@@ -3,7 +3,8 @@
  *
  * ADDING A PAGE: add one file, showcase/src/workbench/specs/<name>.tsx, whose default export is a
  * ComponentSpec (types.ts). <name> is the registry item's name in registry.json and the address key,
- * ?component=<name>. Nothing else to edit: this module picks the file up with import.meta.glob, the
+ * ?component=<name>. A static pattern that ships before its React twin (W1-25, D-74) takes the name
+ * the twin will take, with source 'css/components.css' (tests/workbench/coverage.test.ts STATIC_ONLY). Nothing else to edit: this module picks the file up with import.meta.glob, the
  * rail lists it under its group, App routes to it, and tests/e2e/workbench.spec.ts reads its cells.
  *
  * The spec format, field by field (types.ts has the types):

@@ -1,5 +1,7 @@
 # A option, density: 44 default, 36 toggle on big tables
 
+**Status: in the base since v4.0.0, changed: Kaleb chose 44 default and 36 compact, but as an app-wide Appearance setting on the document root rather than a switch on a table (D-70).** `tokens.css` is now a comment; this file stays as the record of what Kaleb compared.
+
 **Open question:** density, on proposal A (ECH-527). **This option:** "44 default, 36 toggle on
 big tables". Shown for Kaleb to choose. It is not a decision and nothing here is released.
 

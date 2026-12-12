@@ -55,6 +55,8 @@ const ROLE_VAR = {
   'primary-pressed': '--primary-pressed',
   secondary: '--secondary',
   'secondary-foreground': '--secondary-foreground',
+  'secondary-hover': '--secondary-hover',
+  'secondary-pressed': '--secondary-pressed',
   muted: '--muted',
   'muted-foreground': '--muted-foreground',
   accent: '--accent',
@@ -66,6 +68,7 @@ const ROLE_VAR = {
   destructive: '--destructive',
   'destructive-foreground': '--destructive-foreground',
   'destructive-pressed': '--destructive-pressed',
+  'destructive-hover': '--destructive-hover',
   sidebar: '--sidebar',
   'sidebar-foreground': '--sidebar-foreground',
   'sidebar-primary': '--sidebar-primary',
@@ -77,6 +80,18 @@ const ROLE_VAR = {
   highlight: '--highlight',
   'primary-text': '--primary-text',
   client: '--client',
+  // Wave 1 (D-69 to D-71): the two hover ladders, the work panel's rim, a card in the panel, and the
+  // lines a table and a card read.
+  'canvas-hover': '--canvas-hover',
+  'canvas-pressed': '--canvas-pressed',
+  'panel-hover': '--panel-hover',
+  'panel-pressed': '--panel-pressed',
+  'panel-card': '--panel-card',
+  'panel-card-field': '--panel-card-field',
+  'shell-edge': '--shell-edge',
+  'row-divider': '--row-divider',
+  'header-divider': '--header-divider',
+  'card-border': '--card-border',
 };
 
 const TONES = ['neutral', 'info', 'success', 'warning', 'danger', 'progress', 'brand'];
@@ -129,9 +144,25 @@ const HOOK_VAR = {
   'nav-item-height': '--nav-item-height',
   'content-max': '--content-max',
   'peek-width': '--peek-width',
+  // Wave 1 (D-69 to D-72): read by the components later slices change; each reader writes the
+  // token's value as its fallback.
+  'row-divider-width': '--row-divider-width',
+  'badge-radius': '--badge-radius',
+  'badge-height': '--badge-height',
+  'badge-weight': '--badge-weight',
+  'fw-heading': '--fw-heading',
+  'tracking-display': '--tracking-display',
+  'text-body-leading': '--text-body-leading',
+  'sidebar-rail-width': '--sidebar-rail-width',
+  'counter-height': '--counter-height',
 };
 
 const RADIUS_VAR = { sm: '--radius-sm', base: '--radius', lg: '--radius-lg', pill: '--radius-pill' };
+
+// Operations conditions (D-69, D-70): tokens/conditions.tokens.json. Each group is emitted after the
+// operations blocks, inside its media query and on its density attribute. A key names the custom
+// property it sets, without the leading dashes, and must be a published one (CONDITION_NAMES).
+const CONDITION_EXTENSION = 'com.udesign.condition';
 
 // Motion: general-purpose, available at bare :root regardless of data-game -
 // a loading spinner needs these as much as a gamification moment does.
@@ -284,6 +315,7 @@ function formatResponsive(t) {
 function hookValue(token) {
   const value = token.$value;
   if (value && typeof value === 'object' && 'value' in value && 'unit' in value) return dim(value);
+  if (typeof value === 'number') return String(value);
   if (typeof value === 'string' && /^\{[^{}]+\}$/.test(value)) {
     const [family, key] = value.slice(1, -1).split('.');
     const name = family === 'responsive' ? RESPONSIVE_VAR[key] : family === 'hook' ? HOOK_VAR[key] : undefined;
@@ -297,23 +329,46 @@ function hookValue(token) {
 // The hooks at :root, each with what reads it. A block that re-declares a profile's values
 // (.design-operations) declares again the hooks whose default is a var(), since a var()
 // resolves where it is declared: --cell-padding-y must follow that block's --surface-padding.
-function formatHooks(hooks, { varOnly = false } = {}) {
-  const unnamed = Object.keys(hooks ?? {}).filter((key) => !key.startsWith('$') && !HOOK_VAR[key]);
-  if (unnamed.length) throw new Error(`hook tokens missing from HOOK_VAR in build.mjs: ${unnamed.join(', ')}`);
-  const lines = [varOnly
-    ? '  /* Token hooks whose default is a var(), declared again so they resolve in this block */'
-    : '  /* Token hooks (ECH-527): each default is the rendering from before the hook */'];
+// `overrides` (a profile block): the profile's own hook values, then every other hook whose value
+// is a var(), so it resolves in this block. Without it, every hook (the :root blocks).
+function formatHooks(hooks, { overrides } = {}) {
+  const named = (group) => Object.keys(group ?? {}).filter((key) => !key.startsWith('$'));
+  const unnamed = [...named(hooks), ...named(overrides)].filter((key) => !HOOK_VAR[key]);
+  if (unnamed.length) throw new Error(`hook tokens missing from HOOK_VAR in build.mjs: ${[...new Set(unnamed)].join(', ')}`);
+  const lines = [overrides
+    ? '  /* Token hooks: this profile\'s own values, and every hook whose value is a var(), declared again so it resolves in this block */'
+    : '  /* Token hooks (ECH-527) */'];
   for (const [key, cssVariable] of Object.entries(HOOK_VAR)) {
-    const token = hooks?.[key];
+    const own = overrides?.[key];
+    const token = own ?? hooks?.[key];
     if (!token || token.$value === undefined) throw new Error(`hook token ${key} is missing from the token source`);
     const value = hookValue(token);
-    if (varOnly && !value.includes('var(')) continue;
-    lines.push(`  ${cssVariable}: ${value};${varOnly ? '' : descriptionComment(token)}`);
+    if (overrides && !own && !value.includes('var(')) continue;
+    lines.push(`  ${cssVariable}: ${value};${descriptionComment(token)}`);
   }
   return lines.join('\n');
 }
 
-function formatVarsBlock(t, baseTree, selector, { emitPrimitives = false, emitStructure = false } = {}) {
+// A shadow token: one layer, or an array of layers (DTCG), written as one box-shadow list.
+// A single layer with no blur or no opacity is `none` (operations' flat cards); a list of layers
+// always draws, since a 0-blur layer there is a ring.
+function shadowCss(value) {
+  const layer = (s) => `${dim(s.offsetX)} ${dim(s.offsetY)} ${dim(s.blur)} ${dim(s.spread)} ${rgba(s.color)}`;
+  if (Array.isArray(value)) return value.map(layer).join(', ');
+  if (value.color?.alpha === 0 || (value.blur && value.blur.value === 0)) return 'none';
+  return layer(value);
+}
+
+function formatShadows(shadowSource) {
+  const L = [];
+  for (const [key, token] of Object.entries(shadowSource ?? {})) {
+    if (key.startsWith('$') || !token || !token.$value) continue;
+    L.push(`  --shadow-${key}: ${shadowCss(token.$value)};`);
+  }
+  return L;
+}
+
+function formatVarsBlock(t, baseTree, selector, { emitPrimitives = false, emitStructure = false, shadows } = {}) {
   const L = [];
   L.push(`${selector} {`);
 
@@ -351,6 +406,12 @@ function formatVarsBlock(t, baseTree, selector, { emitPrimitives = false, emitSt
   }
 
   if (!emitStructure) {
+    // A dark block carries structure only where its profile sets its own elevation (operations dark).
+    if (shadows) {
+      L.push('');
+      L.push('  /* Elevation */');
+      L.push(...formatShadows(shadows));
+    }
     L.push('}');
     return L.join('\n');
   }
@@ -409,16 +470,7 @@ function formatVarsBlock(t, baseTree, selector, { emitPrimitives = false, emitSt
 
   L.push('');
   L.push('  /* Elevation */');
-  const shadowSource = t.shadow || baseTree.shadow;
-  for (const [key, token] of Object.entries(shadowSource)) {
-    if (key.startsWith('$') || !token || !token.$value) continue;
-    const s = token.$value;
-    if (s.alpha === 0 || (s.blur && s.blur.value === 0)) {
-      L.push(`  --shadow-${key}: none;`);
-    } else {
-      L.push(`  --shadow-${key}: ${dim(s.offsetX)} ${dim(s.offsetY)} ${dim(s.blur)} ${dim(s.spread)} ${rgba(s.color)};`);
-    }
-  }
+  L.push(...formatShadows(t.shadow || baseTree.shadow));
 
   L.push('');
   L.push('  /* Motion: read from baseTree only, never from t - the structural');
@@ -450,10 +502,13 @@ function formatVarsBlock(t, baseTree, selector, { emitPrimitives = false, emitSt
   L.push('');
   L.push(formatResponsive(t));
 
-  // Every block that carries structure: the full set where primitives are (:root), the
-  // var() defaults again in the operations block, so .design-operations resolves them there.
+  // Every block that carries structure: the full set where primitives are (:root); in the
+  // operations block its own values and the var() defaults again, so .design-operations resolves
+  // them there.
   L.push('');
-  L.push(formatHooks(t.hook ?? baseTree.hook, { varOnly: !emitPrimitives }));
+  L.push(emitPrimitives
+    ? formatHooks(t.hook ?? baseTree.hook)
+    : formatHooks(baseTree.hook, { overrides: t.hook ?? {} }));
 
   L.push('}');
   return L.join('\n');
@@ -482,6 +537,7 @@ function scenarioReferenceVar(reference) {
   const [family, group, key] = reference.split('.');
   if (family === 'motion' && group === 'duration' && MOTION_DURATION_VAR[key]) return MOTION_DURATION_VAR[key];
   if (family === 'responsive' && RESPONSIVE_VAR[group]) return RESPONSIVE_VAR[group];
+  if (family === 'radius' && RADIUS_VAR[group]) return RADIUS_VAR[group];
   throw new Error(`scenario token references {${reference}}, which has no published custom property`);
 }
 
@@ -543,6 +599,78 @@ function formatScenarioBlocks(baseTree) {
   return L.join('\n').trimEnd();
 }
 
+// --- Operations conditions (D-69, D-70) -------------------------------------------------------
+// The custom properties a condition may set, and where the operations profile's own value of each
+// comes from: the "default" density block writes that value back on an element that asks for the
+// default inside a region that set another density.
+const TYPE_STEP_VAR = { 'text-display': 'display', 'text-h1': 'h1', 'text-h2': 'h2', 'text-h3': 'h3', 'text-body': 'body' };
+const FLUID_VAR = { 'text-display-fluid': 'display', 'text-h1-fluid': 'h1' };
+
+function operationsValue(key, tree) {
+  if (HOOK_VAR[key]) return hookValue(tree.hook[key]);
+  if (RESPONSIVE_VAR[key]) return dim(tree.responsive[key].$value);
+  if (TYPE_STEP_VAR[key]) return dim(tree.typography[TYPE_STEP_VAR[key]].$value.fontSize);
+  if (FLUID_VAR[key]) return tree.fluid[FLUID_VAR[key]].$value;
+  throw new Error(`condition token ${key} names no published custom property`);
+}
+
+function conditionGroups(conditionsTree) {
+  return Object.entries(conditionsTree?.condition ?? {})
+    .filter(([key]) => !key.startsWith('$'))
+    .map(([name, group]) => {
+      const where = group.$extensions?.[CONDITION_EXTENSION] ?? {};
+      const values = Object.entries(group).filter(([key]) => !key.startsWith('$')).map(([key, token]) => {
+        const value = token.$value;
+        const css = value && typeof value === 'object' ? dim(value) : String(value);
+        return [key, css];
+      });
+      return { name, media: where.media, density: where.density, values };
+    });
+}
+
+/**
+ * The condition blocks, after the operations profile blocks. `roots` select the operations
+ * profile (`:root[data-design="operations"]` and `.design-operations` in the dual file, `:root` in
+ * the operations-only file). A density is written on the root, or on a descendant where a
+ * documentation surface shows one (rule 6). Every hook whose operations value reads a moved
+ * property is declared again in each density block, so it resolves on that element.
+ */
+function formatConditionBlocks(conditionsTree, operationsTree, roots) {
+  const groups = conditionGroups(conditionsTree);
+  if (!groups.length) return '';
+  for (const group of groups) for (const [key] of group.values) operationsValue(key, operationsTree);
+  const densityForms = (density) => roots.flatMap((root) => [`${root}[data-density="${density}"]`, `${root} [data-density="${density}"]`]);
+  const moved = [...new Set(groups.filter((group) => group.density).flatMap((group) => group.values.map(([key]) => key)))];
+  const derived = Object.keys(HOOK_VAR)
+    .filter((key) => !moved.includes(key))
+    .map((key) => [key, hookValue(operationsTree.hook[key])])
+    .filter(([, value]) => moved.some((key) => value.includes(`var(--${key})`)));
+  const rule = (selectors, values, indent = '') => [
+    `${indent}${selectors.join(', ')} {`,
+    ...values.map(([key, value]) => `${indent}  --${key}: ${value};`),
+    `${indent}}`,
+  ];
+  const wrap = (media, lines) => (media ? [`@media ${media} {`, ...lines.map((line) => `  ${line}`), '}'] : lines);
+  const L = ['/* Operations conditions (D-69, D-70): tokens/conditions.tokens.json. Presentation reads none. */'];
+  // The pointer: on the profile root, where the profile's own values sit.
+  for (const group of groups.filter((g) => !g.density)) {
+    L.push(...wrap(group.media, rule(roots, group.values)));
+  }
+  // "default" asks for the profile's own values back, then the pointer's, inside a region that set
+  // another density. Products set one density on <html>, so this matters only on documentation surfaces.
+  const fine = groups.find((group) => !group.density && group.media);
+  L.push(...rule(densityForms('default'), [...moved.map((key) => [key, operationsValue(key, operationsTree)]), ...derived]));
+  if (fine) L.push(...wrap(fine.media, rule(densityForms('default'), fine.values)));
+  // Each density re-declares the derived hooks once: in its block without a media query when it
+  // has one (it applies everywhere, so the media blocks after it resolve there too), else in each.
+  const unconditional = new Set(groups.filter((g) => g.density && !g.media).map((g) => g.density));
+  for (const group of groups.filter((g) => g.density)) {
+    const values = [...group.values, ...(group.media && unconditional.has(group.density) ? [] : derived)];
+    L.push(...wrap(group.media, rule(densityForms(group.density), values)));
+  }
+  return L.join('\n');
+}
+
 function formatReducedMotionBlock(motionSelector, gameSelector) {
   // Two separate rules, not one shared selector list: --moment-intensity-*
   // must stay strictly inside a [data-game="on"] selector even here, or B3's
@@ -593,8 +721,11 @@ function formatTypographyHelpers(t, baseTree, scopes = []) {
       ? scopes.map((scope) => `${scope} .ud-${key}`).join(',')
       : `.ud-${key}`;
     const size = FLUID_STEPS.includes(key) ? `var(--text-${key}-fluid)` : dim(v.fontSize);
+    // The display step reads the profile's --tracking-display hook (D-69, W1-27), with the
+    // helper's own value as its fallback, so a page on older tokens looks the same.
+    const tracking = key === 'display' ? `var(--tracking-display,${dim(v.letterSpacing)})` : dim(v.letterSpacing);
     L.push(
-      `${selector}{font-family:var(${fontVar});font-weight:var(--fw-${weightName});font-size:${size};line-height:${v.lineHeight};letter-spacing:${dim(v.letterSpacing)}${extra}}${comment}`
+      `${selector}{font-family:var(${fontVar});font-weight:var(--fw-${weightName});font-size:${size};line-height:${v.lineHeight};letter-spacing:${tracking}${extra}}${comment}`
     );
   }
   return L.join('\n');
@@ -602,6 +733,9 @@ function formatTypographyHelpers(t, baseTree, scopes = []) {
 
 // The static-HTML component layer (plan Phase 3) ships inside the compiled tokens,
 // so a page that links them gets the classes. Hand-written: see css/components.css.
+const readConditions = () => (fs.existsSync(path.resolve('tokens/conditions.tokens.json'))
+  ? JSON.parse(fs.readFileSync(path.resolve('tokens/conditions.tokens.json'), 'utf8'))
+  : {});
 const componentLayer = () => fs.readFileSync(path.resolve('css/components.css'), 'utf8').replace(/\r\n/g, '\n');
 // What the React registry needs from the stylesheet, such as the scroll-lock property
 // registration (DESIGN.md "Choosing a select"). Hand-written: see css/registry.css.
@@ -615,6 +749,7 @@ StyleDictionary.registerFormat({
     if (fs.existsSync(path.resolve('tokens/functional.tokens.json'))) {
       functionalTree = JSON.parse(fs.readFileSync(path.resolve('tokens/functional.tokens.json'), 'utf8'));
     }
+    const conditionsTree = readConditions();
     const brandDarkTree = deepMerge(baseTree, baseTree.dark);
     const functionalBaseTree = deepMerge(baseTree, functionalTree);
     const functionalDarkTree = deepMerge(functionalBaseTree, deepMerge(baseTree.dark, functionalTree.dark));
@@ -636,8 +771,10 @@ StyleDictionary.registerFormat({
       functionalDarkTree,
       baseTree,
       ':root[data-design="operations"][data-theme="dark"], :root[data-design="operations"].dark, .design-operations[data-theme="dark"], .design-operations.dark, .dark .design-operations',
-      {},
+      { shadows: functionalTree.dark?.shadow },
     ));
+    L.push('');
+    L.push(formatConditionBlocks(conditionsTree, functionalBaseTree, [':root[data-design="operations"]', '.design-operations']));
     L.push('');
     L.push(formatMomentBlock(baseTree, ':root[data-game="on"]'));
     L.push('');
@@ -670,10 +807,12 @@ StyleDictionary.registerFormat({
     const darkTree = deepMerge(mergedTree, deepMerge(baseTree.dark, functionalTree.dark));
 
     const L = [];
-    L.push('/* Standalone UDesign Functional Brutalist Wire Tokens */');
+    L.push('/* Standalone UDesign operations tokens: the operations profile at :root. */');
     L.push(formatVarsBlock(mergedTree, baseTree, ':root', { emitPrimitives: true, emitStructure: true }));
     L.push('');
-    L.push(formatVarsBlock(darkTree, baseTree, ':root[data-theme="dark"], .dark', {}));
+    L.push(formatVarsBlock(darkTree, baseTree, ':root[data-theme="dark"], .dark', { shadows: functionalTree.dark?.shadow }));
+    L.push('');
+    L.push(formatConditionBlocks(readConditions(), mergedTree, [':root']));
     L.push('');
     L.push(formatMomentBlock(baseTree, ':root[data-game="on"]'));
     L.push('');

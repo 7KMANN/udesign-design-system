@@ -1,17 +1,5 @@
 /*
  * Option on proposal A (ECH-527). Open question "Row lines", option "Light lines everywhere".
- * B's ledger lines on A's canvas and panel: every row line A removed comes back, light, in A's
- * divider colour, --border (#e4ded0 light, #474036 dark). Shown for Kaleb to choose; not a
- * decision.
- *
- * It builds on "Lists none, tables light", which loads A: A stays the single source, and the
- * table rules live in one file. Spec: README.md beside this file.
+ * Answered: Kaleb chose "Lists none, tables light" (D-70).
+ * Empty so old links still load. What the option showed is recorded in README.md.
  */
-@import url("../a-opt-lines-tables/tokens.css");
-
-/* A sets --border-width to 0 inside every pane. Back to 1px: job queue rows, other list rows,
-   the shortcut keycaps and the table's sticky edge draw their line again. */
-:root[data-design="operations"] [data-slot="app-shell-pane"],
-.design-operations [data-slot="app-shell-pane"] {
-  --border-width: 1px;
-}

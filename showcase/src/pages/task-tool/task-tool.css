@@ -337,21 +337,10 @@
   border-radius: var(--task-radius);
   transition: background-color var(--motion-duration-instant) var(--motion-easing-standard);
 }
-.tt-row::after {
-  content: "";
-  position: absolute;
-  inset-inline: calc(var(--task-hit) + var(--space-1)) 0;
-  inset-block-end: 0;
-  border-block-end: 1px solid var(--border-color);
-  opacity: 0.55;
-  pointer-events: none;
-}
-.tt-rowwrap:last-child .tt-row::after { display: none; }
+/* A task list is a list, not a table: no line between its rows (D-70, lists none). */
 .tt-row:hover { background: var(--interactive-hover); }
-.tt-row:hover::after { opacity: 0; }
 .tt-row:focus-within { background: var(--interactive-hover); }
 .tt-row[data-selected] { background: var(--interactive-selected); box-shadow: inset 2px 0 0 var(--interactive-selected-border); }
-.tt-row[data-selected]::after { opacity: 0; }
 
 .tt-title {
   display: flex;
@@ -730,10 +719,10 @@
   gap: var(--space-3);
   min-block-size: var(--task-row-height);
   padding: 0 var(--space-3);
-  border-block-end: 1px solid var(--border-color);
   background: var(--card);
 }
-.tt-devlist { border: 1px solid var(--border-color); border-block-end: 0; border-radius: var(--task-radius); overflow: hidden; }
+/* A list: its box keeps its edge, its rows draw no line between them (D-70). */
+.tt-devlist { border: 1px solid var(--border-color); border-radius: var(--task-radius); overflow: hidden; }
 .tt-code { font-family: var(--font-data); font-size: 0.75rem; color: var(--muted-foreground); }
 .tt-stage { font-size: 0.8125rem; color: var(--muted-foreground); white-space: nowrap; }
 .tt-stage[data-waiting="true"] { color: var(--foreground); font-weight: 600; }
@@ -750,7 +739,6 @@
   grid-template-columns: 20px minmax(0, 1fr);
   gap: var(--space-3);
   padding: var(--space-3) 0;
-  border-block-end: 1px solid var(--border-color);
 }
 .tt-feed svg { inline-size: 18px; block-size: 18px; margin-block-start: 1px; color: var(--task-cat-dev); }
 .tt-feed p { margin: 0; font-size: 0.9375rem; line-height: 1.45; }

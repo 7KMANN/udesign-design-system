@@ -1,7 +1,6 @@
 {
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "rolling-consistency-chip",
-  "type": "registry:component",
   "title": "Rolling Consistency Chip",
   "description": "Trailing-window consistency count (e.g. '4 of the last 7'). Replaces the streak concept entirely - tone never varies with the count.",
   "registryDependencies": [
@@ -15,5 +14,6 @@
       "type": "registry:component",
       "target": "components/ui/rolling-consistency-chip.tsx"
     }
-  ]
+  ],
+  "type": "registry:component"
 }

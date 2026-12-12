@@ -16,6 +16,10 @@ export interface SkeletonProps extends React.HTMLAttributes<HTMLDivElement> {
  * A placeholder that mirrors the dimensions of the content it stands in for.
  * A fallback of a different height causes a jump on arrival, which reads worse
  * than the blank pause it replaced - size this to the real thing.
+ *
+ * The pulse is one arbitrary animation, Tailwind's pulse keyframes on the motion roles, as the
+ * static ud-skeleton draws it. Under Tailwind 4 a separate [animation-duration:...] outside the
+ * motion-safe variant loses to animate-pulse's shorthand, and the pulse ran at 2s.
  */
 const Skeleton = React.forwardRef<HTMLDivElement, SkeletonProps>(({ asChild = false, className, ...props }, ref) => {
   const Comp = asChild ? Slot : "div"
@@ -24,7 +28,7 @@ const Skeleton = React.forwardRef<HTMLDivElement, SkeletonProps>(({ asChild = fa
       ref={ref}
       data-slot="skeleton"
       aria-hidden="true"
-      className={cn("rounded-[var(--radius)] bg-[var(--muted)] motion-safe:animate-pulse [animation-duration:var(--motion-duration-ambient)]", className)}
+      className={cn("rounded-[var(--radius)] bg-[var(--muted)] motion-safe:animate-[pulse_var(--motion-duration-ambient)_var(--motion-easing-standard)_infinite]", className)}
       {...props}
     />
   )

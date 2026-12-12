@@ -43,9 +43,12 @@ typography:
     lineHeight: 1
     letterSpacing: 0px
 
+# The values below are the presentation profile's. Operations (PROPOSED D-69): corners 4, 6 and
+# 10px; controls 32px on a mouse from 768px, 44px on touch and below 768px, 40px on the floor;
+# cards with no border.
 rounded:
   none: 0px
-  sm: 6px
+  sm: 7px
   md: 10px
   lg: 16px
   full: 9999px
@@ -65,15 +68,15 @@ components:
     textColor: "{colors.on-primary}"
     typography: "{typography.button}"
     rounded: "{rounded.md}"
-    height: 44px
-    padding: "8px 16px"
+    height: 44px # --control-height: 44 in presentation; 32, 44 or 40 in operations (PROPOSED D-69)
+    padding: "0px 16px"
   button-secondary:
     backgroundColor: "{colors.surface-panel}"
     textColor: "{colors.ink}"
     typography: "{typography.button}"
     rounded: "{rounded.md}"
     height: 44px
-    padding: "8px 16px"
+    padding: "0px 16px"
   button-outline:
     backgroundColor: "transparent"
     textColor: "{colors.ink}"
@@ -81,7 +84,7 @@ components:
     rounded: "{rounded.md}"
     border: "1px solid {colors.hairline}"
     height: 44px
-    padding: "8px 16px"
+    padding: "0px 16px"
   header-lockup:
     fontFamily: "Montserrat, sans-serif"
     fontWeight: 900
@@ -89,9 +92,10 @@ components:
   status-badge:
     fontFamily: "Montserrat, sans-serif"
     fontWeight: 600
-    fontSize: "11.5px"
-    rounded: "{rounded.full}"
-    padding: "5px 11px"
+    fontSize: "12px"
+    rounded: 4px
+    height: 24px
+    padding: "4px 8px"
   avatar:
     rounded: "{rounded.full}"
     size: 32px
@@ -110,7 +114,7 @@ components:
   card:
     backgroundColor: "{colors.surface-card}"
     rounded: "{rounded.lg}"
-    border: "1px solid {colors.hairline}"
+    border: "1px solid {colors.hairline}" # presentation only; no card has a border in operations (PROPOSED D-71)
     padding: "24px"
 ---
 
@@ -119,7 +123,7 @@ components:
 UDesign supports two visual jobs with one semantic contract:
 
 - Public and presentation surfaces need recognizable brand impact.
-- Operational tools need clear state and dependable information density, built from structure (a fixed-viewport shell, compact surface padding, a flat type scale) rather than from controls smaller than the 44px touch floor.
+- Operational tools need clear state and dependable information density, built from structure (a fixed-viewport shell, a work panel, a flat type scale) and from controls sized to the pointer: 32px on a mouse from 768px, never below 44px on touch or on a phone. `PROPOSED D-69`
 
 Components must describe intent through semantic variables. Primitive values are token implementation details. Applications do not select a primitive because it happens to look correct in one profile.
 
@@ -135,7 +139,7 @@ A screen that is genuinely both is a question for the owner, not a mix.
 **Each profile has its own page shell and its own source of hierarchy.** `APPROVED 2026-09-02 D-19, D-20`
 
 - `presentation` draws hierarchy from space and elevation. The screen sits in `PageCanvas`: the page scrolls, each `PageSection` holds a centered column with generous space around it, and cards float on `--shadow-2` over the field. `APPROVED 2026-09-02 D-19`, `APPROVED 2026-09-26 D-27` for the shadow
-- `operations` draws hierarchy from structure. The screen sits in `AppShell`: a persistent sidebar, a toolbar, and panes that scroll inside a fixed viewport, butting against each other on hairline borders with square corners and no elevation. `APPROVED 2026-09-02 D-19`
+- `operations` draws hierarchy from structure. The screen sits in `AppShell`: a persistent sidebar, a toolbar, and panes that scroll inside a fixed viewport, with no elevation. `APPROVED 2026-09-02 D-19` From 768px the toolbar and panes sit in one white work panel with 10px corners, inset 8px from the stone canvas the sidebar sits on; below 768px the panel runs full bleed. `PROPOSED D-69`
 - The type scale forks with them: `presentation` display is 3.5x its body, `operations` display is 1.7x its body and its headings rank by weight. Read sizes from `--text-display`, `--text-h1`, `--text-h2`, `--text-h3` and `--text-body`. `APPROVED 2026-09-26 D-27`
 - A screen composed outside its shell does not conform (ban 27). `APPROVED 2026-09-02 D-20`
 
@@ -151,7 +155,7 @@ The presentation profile uses Montserrat for strong display moments, a high-cont
 
 ### Operations profile
 
-The operations profile uses Geist for dense interface typography, a flat type scale, square corners, stronger boundaries, flat surfaces, 12px padding inside cards, dialogs and sheets, and tabular mono figures. Montserrat remains reserved for rare display moments; the UDesign lockup is the logo, drawn as an image, not set in a face. This is the default for an operations surface; a ratified scenario adapts it for one kind of surface.
+The operations profile uses Geist for dense interface typography and for its figures (tabular numerals, `--font-numeric`), a flat type scale with headings at 600, 4, 6 and 10px corners, quiet boundaries, flat surfaces, cards with no border, 16px padding inside cards, dialogs and sheets, and 32px controls on a mouse. `PROPOSED D-69, D-71` Montserrat remains reserved for rare display moments; the UDesign lockup is the logo, drawn as an image, not set in a face. This is the default for an operations surface; a ratified scenario adapts it for one kind of surface.
 
 ### Scenarios
 
@@ -175,17 +179,17 @@ For a list someone ticks through all day: everyday tasks, answering questions, f
 
 What it changes, as rules:
 
-1. Touchable elements (rows, question cards, the capture field, menus, the toast) take `--task-radius` (6px). Panes and the frame stay square.
+1. Touchable elements (rows, question cards, the capture field, menus, the toast) take `--task-radius` (6px), since D-69 the operations control corners; it stays a literal so the scenario keeps it where the showcase draws it under presentation. The frame is the operations work panel. `PROPOSED D-69, Δ-67`
 2. Kinds of work take the `--task-cat-*` family: `day`, `business`, `ideas`, `dev`. It is neither a tone (status) nor an entity (record type), and never stands in for either. Two slots stay free under a cap of six.
 3. A category hue may fill a repeated control, the checked `TaskCheck`, and may color text, the list header, on a card or page only. Every hue sits beside its word (ban 11).
 4. The all-clear mark is `--task-tick` (brass). It is not a control. The scenario adds no accent-filled control: its screens spend none.
-5. Counts are set in the body face with tabular figures (`font-variant-numeric: tabular-nums`), not `--font-numeric`. Codes keep `--font-numeric`.
+5. Counts are set with tabular figures (`font-variant-numeric: tabular-nums`). Since D-69 `--font-numeric` is Geist in operations, the body face, so counts and codes share one face. `PROPOSED D-69`
 6. A second-level rail may sit inside the operations pane. The `AppShell` stays.
 7. Under reduced motion a ticked row fades by opacity over `--task-fade-reduced` (120ms) instead of 0ms. Nothing slides; the check appears at once.
 8. Holds that are not motion are tokens: `--task-undo-window` (3s) holds a change before it is sent, and undo inside it sends nothing. `--task-hold` and `--task-leave` alias the `fast` and `standard` motion roles. A countdown drawn over the undo window runs `linear`; `udesign-check` passes exactly that.
 9. A task row is two controls, not one `Pressable`: `TaskCheck` is the row's Tab stop (Space ticks it, Arrow keys move, Enter opens) and the title is a mouse-only button that opens the item.
 10. The tick is the registry `TaskCheck` (`@udesign/task-check`, installed by name): a rounded square of `--task-box` (20px) with a ring and fill in the list's hue and the check drawn as a stroke. The row, not the box, is the hit area.
-11. Comfortable density: rows are `--task-row-height` (48px) and titles are `--text-h3`.
+11. Rows are `--task-row-height` (44px, the operations base row since D-69; 48px before) and titles are `--text-h3`. The app-wide density setting does not reach the scenario. `PROPOSED D-69`
 12. Priority is its own channel: `--task-priority-high`, one hue, top level only, always with its glyph and its words for assistive technology.
 
 Also fixed by D-65: overdue is `--task-overdue` (the warning tone's foreground), the only warning use in the tool. A ticked row leaves at once: the check draws over `--task-hold`, then the row collapses over `--task-leave`; its inner row never changes height. Questions come below the owner's tasks, their extra actions (reply, snooze, reject) behind one "More" control, and agents' questions on Dev items in a block of their own. Not part of the scenario: a quiet color mode, a circle box, a ticked row that stays a moment, compact density.
@@ -212,11 +216,15 @@ What it changes, as rules:
 
 Until step 3, it lives in the showcase only and a product must not adopt it.
 
-### Theme behavior
+### Appearance: theme and density
+
+Appearance is one setting of the person's, chosen once in a product's settings page and applied to the whole app: the theme and, in `operations`, the density. Neither is chosen per page or per table. `PROPOSED D-70` (lead's reading of Kaleb's "this is a main GLOBALVISION setting for example or anywhere in a project settings not per page")
 
 Theme changes alter semantic color assignments, not component APIs. Dark theme uses solid surfaces with clear separation. Raised, sunken, overlay, and console surfaces remain distinguishable without relying on transparency. A theme may be nested inside another application surface; a profile may not.
 
-Set both attributes before first paint when server rendering. A theme control must expose its current state, update the document attribute, and preserve the user choice according to the host application's preference policy.
+Density is `data-density` on `<html>`, next to `data-theme`: `default` (44px rows), `compact` (36px rows on a mouse from 768px; touch keeps 44) or `floor`, which a shop floor screen sets for good (56px rows, 40px controls on a mouse, 44px below 768px, and its own larger touch values). It changes rows, cell padding, the toolbar and the body size, never a component's API. `presentation` reads none of it. The registry hook `use-appearance` writes both attributes and keeps the choice; `examples/appearance-settings.tsx` is the settings section products copy ("Apparence": Thème, Densité). `PROPOSED D-70`
+
+Set both attributes before first paint when server rendering (`appearanceScript` in `<head>`). A theme or density control must expose its current state, update the document attribute, and preserve the person's choice according to the host application's preference policy.
 
 ## Visual conviction
 
@@ -271,7 +279,9 @@ Success confirms completion or a healthy condition. Warning identifies a conditi
 
 ### Metric roles
 
-Metrics describe direction, not general status. Positive, negative, and neutral metric families each expose `foreground`, `surface`, and `border` roles. A directional delta uses a metric family, never `--tone-success-*` or `--tone-danger-*`.
+Metrics describe direction, not general status. Positive, negative, and neutral metric families each expose `foreground`, `surface`, and `border` roles. A directional delta uses a metric family, never `--tone-success-*` or `--tone-danger-*`. `MetricCard` carries no tone fill or border: its change is drawn in the family's `foreground` with a sign and an arrow, so the direction never rests on colour (ban 11). `PROPOSED D-71`
+
+A data table draws a light `--row-divider` under every body row but its last and `--header-divider` under its column header; a list draws no line between its rows and separates them by space. `PROPOSED D-70`
 
 - Positive means movement in the desired direction.
 - Negative means movement away from the desired direction.
@@ -357,7 +367,16 @@ Space blocks with the spacing roles, `--space-1` to `--space-8`: 4, 8, 12, 16, 2
 
 `PageSection` pads each edge by `clamp(--space-8, 8vw, 2 × --space-8)`, so two full sections meet at up to 128px on a desktop. A short section that leads into the next, such as a page's head (its title, a greeting, one line) before its first band, meets it at `--space-8` on each side, 64px in all at every width: `compact="bottom"` on the head and `compact="top"` on the section after it, or `ud-page-section-compact-bottom` and `ud-page-section-compact-top`. A section that holds a full block of content keeps the full padding on both edges. `APPROVED 2026-10-26 D-56`
 
-The space scale and control height are the same in both profiles; the shells and one padding role make the difference. `PageSection` separates presentation blocks generously. In operations, `AppShell` panes butt against each other and `--surface-padding` sets 12px inside `Card`, `Dialog` and `Sheet` and above and below each table cell, while every control and table row keeps the 44px touch floor on touch. `APPROVED 2026-09-25 D-22`, `APPROVED 2026-09-26 D-27, D-28`, `APPROVED 2026-09-29 D-33` for "on touch"
+The space scale is the same in both profiles; the shells, one padding role and the control height make the difference. `PageSection` separates presentation blocks generously. `APPROVED 2026-09-25 D-22`, `APPROVED 2026-09-26 D-27, D-28` In operations, `AppShell`'s panes sit in one work panel, `--surface-padding` sets 16px inside `Card`, `Dialog` and `Sheet`, and a table cell's block padding follows the row: `--row-height` less `--control-height`, halved. `PROPOSED D-69, D-70`
+
+Controls take `--control-height`, by pointer and width. `PROPOSED D-69` (Kaleb: "32 everywhere on a mouse"), which amends D-33:
+
+| | `presentation` | `operations` | `operations`, `data-density="floor"` |
+|---|---|---|---|
+| Mouse, from 768px | 44px | 32px, toolbars and compact included | 40px |
+| Touch, or below 768px | 44px | 44px | 44px below 768px; 52px on touch |
+
+Rows take `--row-height`: 44px by default, 36px compact on a mouse from 768px, 56px on the floor (60px on touch). A column header is `--table-head-height`, 36px. `PROPOSED D-70`
 
 The responsive contract includes:
 
@@ -369,8 +388,9 @@ The responsive contract includes:
 - `--dialog-block-size-max`
 - `--safe-area-bottom`
 - `--surface-padding` (set by `operations` only; unset, `Card` pads 24px, `Dialog`/`Sheet` 16px on phones and 24px from `sm`, table cells 16px)
+- `--row-height`, `--table-head-height`, `--cell-padding-y` and `--cell-padding-x` (`PROPOSED D-70`)
 
-Interactive controls need a minimum inline and block target of `--touch-target-min`, and so does each option in a list, menu, or command palette. Compact controls can reduce their visible field height while preserving the touch area around the trigger. On a fine pointer from `md`, a compact control may drop to `--control-height-compact`: `Button size="compact"` does, and `AppShellToolbar` sets the compact tokens for everything inside it. Touch keeps the floor. `APPROVED 2026-09-29 D-33`
+Interactive controls need a minimum inline and block target of `--touch-target-min`, and so does each option in a list, menu, or command palette. Touch and widths below 768px keep the 44px floor. `APPROVED 2026-09-29 D-33` On a fine pointer from `md`, operations controls are 32px everywhere, so `--touch-target-min` is 32px there too; `Button size="compact"` narrows only the padding, and `AppShellToolbar` no longer shrinks what it holds. `PROPOSED D-69`
 
 At narrow widths:
 
@@ -392,7 +412,7 @@ Density is not the defect; uncontained content is. Promoted from GlobalVision, w
 
 - Regions may sit flush with a tight gutter (`--surface-padding` or the spacing scale), but content never touches a container's edge.
 - Every dialog, sheet and pane body has exactly one inset. `DialogContent`, `SheetContent` and `Card` carry theirs; a section inside adds no second one, and a component passed in is not stripped of its own card to fake one.
-- Each section is either a card or separated from its neighbour by a rule. Never floating.
+- Each section is either a card or separated from its neighbour by a rule. Never floating. In `operations` a card has no border: it reads by its fill, one step off what it sits on (`PROPOSED D-71`).
 
 ### Card grids
 
@@ -465,7 +485,7 @@ The registry `Button` has three more variants. `ghost`: **use when** several con
 
 **`header-lockup`** (registry `Lockup`, static `ud-lockup`) is the UDesign logo: the brand tile with its three black bars, and the name outlined beside it, drawn as one SVG from the official `UDesignText.svg`, never typed in a face. It sizes by height (`h-8`, 2rem, by default; `h-6` in an operations sidebar) and the width follows. The tile is the brand colour with black bars in every theme, as the logo is one image. The name takes the text colour (`currentColor`), because the official tan name is 2.4:1 on a light page: the surface sets the colour it needs, and a lockup is never drawn with the tan name on light. `variant="mark"` is the tile alone, for a corner too tight to read the name. It is named "UDesign" for assistive technology; `title=""` hides it where the page already says UDesign beside it. It is the main signature element, so surrounding navigation remains visually restrained. `APPROVED 2026-10-27 D-62`
 
-**`status-badge`** uses one complete tone family and includes a readable label. A dot or icon may reinforce meaning, but the label carries the state.
+**`status-badge`** uses one complete tone family and includes a readable label, which carries the state. It is a square tag, never a pill with a dot: the tone's surface and word, `--badge-radius` (4px) corners, no border, `--badge-height` high (24px in `presentation`, 20px at weight 500 in `operations`). `variant="icon"` puts the word in the text colour after a small icon in the tone, with no box; the icon is fixed per tone in the component (neutral `Circle`, info `Info`, success `CircleCheck`, warning `TriangleAlert`, danger `OctagonAlert`, progress `Contrast`, brand `Star`), so no status ever brings an icon of its own. Neither look rests on colour alone: the tag's word and the icon's shape carry the meaning. `busy` puts a Spinner before the word, or in place of the icon. `PROPOSED D-72`
 
 A badge holds one line, so a status in a table column or a toolbar stays whole and the table scrolls instead. Where a label can be wider than its container, such as a card on a phone, `Badge wrap` wraps it inside the container instead of running past its edge (ban 29). `APPROVED 2026-10-26 D-47`
 
@@ -475,7 +495,7 @@ A badge holds one line, so a status in a table column or a toolbar stays whole a
 
 **`contact-footer`** (registry `ContactFooter`, static `ud-contact-footer`) ends a `presentation` page with the business's public contact, on the sections' column over a `{colors.hairline}` top boundary in `{colors.muted}`: its name and address, then its phone and email as links a thumb can reach. The page supplies all three; the design system holds no business data. `APPROVED 2026-10-26 D-53` After a band that ends the page, the band's border is the rule and the footer draws none of its own. The band ends the page as the last section of `main`, the last section of `main`'s last block, or the section right before the footer; `PageSection variant="band"` marks itself `data-band` for the registry footer, and the static footer reads `ud-page-section-band`. Any other shape, such as a band two blocks deep or something between `main` and the footer, keeps the footer's rule. `APPROVED 2026-10-27 D-60`
 
-**`card`** uses `{colors.surface-card}`, a `{colors.hairline}` boundary, `{rounded.lg}`, and `--surface-padding` inside (24px unset, 12px in `operations`). Runtime components use raised or card semantic roles so dark themes and the operations profile can adapt it.
+**`card`** uses `{colors.surface-card}`, a `{colors.hairline}` boundary, `{rounded.lg}`, and `--surface-padding` inside (24px unset, 16px in `operations`). Runtime components use raised or card semantic roles so dark themes and the operations profile can adapt it. In `operations` no card has a border (`--card-border` is transparent) or a shadow: a card is one tone step off what it sits on, white on the canvas, `--panel-card` inside the work panel, a Dialog or a Sheet, where its fields turn white and the canvas hover and pressed steps come back. Tone never fills a card: it lives in a badge, an icon or a figure, and a card never holds another card in `operations` (a rule separates its sections instead). A title and its one action share the header's line (`CardAction`, `ud-card-header`), the action secondary or ghost. `PROPOSED D-71`
 
 ### Feedback primitives
 
@@ -487,7 +507,7 @@ Three primitives carry the feedback floor. They are part of `core`: an applicati
 
 Nothing empty takes room. An idle live region, a `role="status"` or `role="alert"` waiting for its words, stays in the page so a screen reader hears them when they arrive, but it is never a child of a container with a gap, where even empty it takes one. Render it after the stack, or space the blocks that render with their own margins, and put the margin on its words, not on the region. The same holds for any element that can be empty, such as a count with nothing to count: render nothing. `APPROVED 2026-10-26 D-51`
 
-`Button` carries the same floor directly: `pending` disables it, reports `aria-busy`, and swaps in a spinner while preserving its width. Every interactive primitive here has a pressed state - a control that changes nothing on press is the single most common failure in machine-written UI.
+`Button` carries the same floor directly: `pending` reports `aria-busy`, sets `aria-disabled="true"` instead of `disabled` so focus stays on it, ignores clicks, Enter and Space until it settles, and swaps in a spinner after `--motion-delay-indicator` while preserving its width. `PROPOSED D-73` Every interactive primitive here has a pressed state - a control that changes nothing on press is the single most common failure in machine-written UI.
 
 A pending `Button` keeps its accessible name: its label turns transparent, never `visibility: hidden`, which would remove it from the accessibility tree. A screen reader hears the action and that it is busy, and a pending button needs no `aria-label` of its own. `APPROVED 2026-10-26 D-39`
 
@@ -497,7 +517,7 @@ An `Alert` is part of the page: a notice shown with the page, such as a closed s
 
 `DialogContent` and `SheetContent` put a close button in the top-right corner. While the dialog's action runs, `closeDisabled` disables it. `hideClose` removes it, for a dialog whose footer already offers the way out, such as a Cancel button. Neither prop touches Escape or a press outside: both still call `onOpenChange(false)`, and the caller decides there, ignoring the close while its action runs. `APPROVED 2026-10-26 D-40`
 
-Only the title row keeps clear of the close button. `DialogTitle` and `SheetTitle` reserve its width, and its height where the padding is tight (operations), so the description and anything placed in it run the full width, out to the footer's edge. Without a close button (`hideClose`) the title reserves nothing. `APPROVED 2026-10-26 D-41`
+Only the title row keeps clear of the close button. `DialogTitle` and `SheetTitle` reserve its width, and its height where the padding is tight (operations), so the description and anything placed in it run the full width, out to the footer's edge. Without a close button (`hideClose`) the title reserves nothing. `APPROVED 2026-10-26 D-41` The close button is a `--control-height` square (32px on a mouse in `operations`), and the title's room is computed from that height, so it holds at 32, 40 and 44. `PROPOSED D-69, Δ-80`
 
 ### Choosing a select
 
@@ -546,7 +566,7 @@ Labels and their values read at a glance, such as a product's specifications, ar
 One line for each registry item with no entry above, saying what it is for. The rules that bind them are the sections above and below: "Interaction states", "Contrast and accessibility" and "Registry components".
 
 - `button`: the action control. Its variants are the `button-primary`, `button-secondary` and `button-outline` entries above, and `ghost`, `destructive` and `link`.
-- `badge`: a short label in one tone, `subtle`, `solid` or `outline`. A status is the `status-badge` entry above.
+- `badge`: a short label in one tone, `subtle` (the tag, the default), `solid` or `icon`. A status is the `status-badge` entry above. `PROPOSED D-72`
 - `alert`: a message block in any tone (see "Feedback primitives").
 - `input`: a one-line text field.
 - `textarea`: a text field of several lines, which the person can resize.
@@ -564,6 +584,8 @@ One line for each registry item with no entry above, saying what it is for. The 
 - `responsive-collection`: one collection with its desk and phone layouts given separately.
 - `lockup`: the logo, the `header-lockup` entry above.
 - `page-canvas` and `app-shell`: the page shells, one per profile (see "Profiles").
+- `nav-item`: `NavItem`, one page in `AppShell`'s sidebar or its phone sheet, the current one marked with `aria-current="page"` as a tab of the work panel, never the accent; and `NavGroup`, a titled group whose heading folds it away (D-69, proposed).
+- `counter`: a count beside a label, in the tag shape and the neutral tone; nothing shows at 0 (D-72, proposed).
 - `task-check`: the tick of a task row, inside `data-scenario="task"` only (see "Task tool, D-65").
 - `progress-ring`, `rolling-consistency-chip` and `moment`: see "Motion primitives".
 
@@ -571,7 +593,7 @@ One line for each registry item with no entry above, saying what it is for. The 
 
 The source registry includes these base components: button, badge, alert, card, input, textarea, select, native-select, choice-group, checkbox, switch, slider, field, description-list, dialog, sheet, tooltip, tabs, table, spinner, skeleton, and pressable.
 
-The application patterns are icon-button, status-badge, avatar, metric-card, empty-state, responsive-collection, and gallery. The page shells are page-canvas (`presentation`) and app-shell (`operations`). The `core` registry item installs the recommended set, shells included. `avatar` is not in `core`: install it by name, `@udesign/avatar`, like the items named next that core leaves out. Neither is `task-check`, the task tool scenario's tick (D-65): install it by name, `@udesign/task-check`, and render it only inside `data-scenario="task"`.
+The application patterns are icon-button, status-badge, avatar, metric-card, empty-state, responsive-collection, and gallery. Static batch 1 ships five patterns as `ud-*` classes in `dist/tokens.css` before their React twins, which come in wave 3: `ud-search`, `ud-progress`, `ud-steps`, `ud-pagination` and `ud-disclosure` (`PROPOSED D-74`). The page shells are page-canvas (`presentation`) and app-shell (`operations`), with nav-item and counter for the operations sidebar. The `use-appearance` hook sets theme and density on `<html>` (README "Appearance"). The `core` registry item installs the recommended set, shells included. `avatar` is not in `core`: install it by name, `@udesign/avatar`, like the items named next that core leaves out. Neither is `task-check`, the task tool scenario's tick (D-65): install it by name, `@udesign/task-check`, and render it only inside `data-scenario="task"`.
 
 The motion primitives - progress-ring, rolling-consistency-chip, and moment - are deliberately excluded from `core`, and so is gallery, which adds swiper to an application's dependencies. See "Motion primitives" above; `moment` in particular is gamification-exclusive and should only land in a repository that has declared `data-game="on"`. `APPROVED 2026-10-26 D-54` for the gallery
 
@@ -623,7 +645,7 @@ This is the one numbered list. Bans 1-19 keep the numbers they carried in `udesi
 9. Native `<select>`, checkbox, radio, range controls outside `components/ui`.
 10. Cool slate/zinc/gray neutrals in any form. UDesign neutrals are warm stone; they come from semantic roles, never restated locally.
 11. Color-only communication of status, metric, entity, or chart meaning.
-12. Pill-shaping every container. `rounded-full` is for genuine pills (badges, avatars, dots), not cards or inputs.
+12. Pill-shaping every container. `rounded-full` is for genuine pills (avatars, dots, a switch's track), not cards, inputs or badges (a badge is a 4px tag, D-72).
 13. Icon-only interactive controls without an accessible name.
 14. Em-dashes in UI copy and docs: use hyphens or colons.
 15. An async control with no pending state. A control that awaits and shows nothing until the promise settles is banned regardless of correctness.
@@ -634,7 +656,7 @@ This is the one numbered list. Bans 1-19 keep the numbers they carried in `udesi
 
 ### Added in v2.0.0
 
-20. Tiny interactive targets hidden inside visually compact controls on touch. On a touch pointer or a phone, a control may look shorter than 44px; the hit area behind it may not (see the responsive contract's `--touch-target-min`). A fine pointer from `md` may use `--control-height-compact` (D-33).
+20. Tiny interactive targets hidden inside visually compact controls on touch. On a touch pointer or a phone, a control may look shorter than 44px; the hit area behind it may not (see the responsive contract's `--touch-target-min`). On a fine pointer from `md`, operations controls are 32px and the floor's 40px (`PROPOSED D-69`, amending D-33).
 21. A shadow, raw or semantic, on an ordinary content card in the operations profile. `--shadow-1/2/3` stay reserved for true overlays (dialogs, menus, popovers) there.
 22. Screen-level celebration: full-viewport overlays, particle bursts, confetti, or any reaction beyond intensity 2.
 23. Motion as the sole indicator that a state changed. The non-motion signal (state, text, or icon) must exist independent of the animation.
@@ -661,7 +683,7 @@ From GlobalVision's UI polish sweep, where 149 of 168 defects were valid compone
 
 ### Added in v3.3.0 `APPROVED 2026-10-26 D-50`
 
-33. Spacing off the roles (see "Layout and responsive behavior"), from 8px up: a gap, a stack's `space-*` or a margin of a value between the spacing roles, such as `gap-2.5` (10px), `gap-5` (20px) or `md:gap-12` (48px). Under 8px a stack's half step, 2px or 6px (`space-y-0.5`, `gap-1.5` in a grid), is not a finding. Geometry is not spacing: a control's padding, an icon's gap beside its label, a negative margin, a margin that aligns an icon.
+33. Spacing off the roles (see "Layout and responsive behavior"), from 8px up: a gap, a stack's `space-*` or a margin of a value between the spacing roles, such as `gap-2.5` (10px), `gap-5` (20px) or `md:gap-12` (48px). Under 8px a stack's half step, 2px or 6px (`space-y-0.5`, `gap-1.5` in a grid), is not a finding. Geometry is not spacing: a control's padding, an icon's gap beside its label, a negative margin, a margin that aligns an icon, a padding role such as the floor's 20px `--surface-padding`.
 
 ## Known limits
 

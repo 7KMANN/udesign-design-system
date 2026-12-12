@@ -24,8 +24,9 @@ the system is a base that grows by scenario, see "Scenarios and changing the sys
 on an element a keyboard can reach, with a `:focus-visible` ring (never `:focus`). A clickable row,
 card, or list item is `Pressable`, never a `div` with `onClick`. A `TableRow` has no press state.
 
-**3. Pending.** `Button`'s `pending` prop disables it, sets `aria-busy`, and keeps its width. The
-control that was clicked is the one that shows the wait.
+**3. Pending.** `Button`'s `pending` prop sets `aria-busy` and `aria-disabled="true"`, not
+`disabled`, so focus stays on it; it ignores clicks, Enter, Space and form submit until it settles,
+and keeps its width (D-73, proposed). The control that was clicked is the one that shows the wait.
 
 **4. Motion.** Select a duration by intent: `instant`, `fast`, `standard`, `emphasis`, `slow`.
 `slow` (350ms) is the interaction ceiling. Never `duration-200`, never a literal `cubic-bezier`.

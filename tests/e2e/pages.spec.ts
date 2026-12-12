@@ -77,6 +77,22 @@ async function axeFindings(page: Page) {
   return result.violations.flatMap((violation) => violation.nodes.map((node) => `${violation.id} ${String(node.target[0])}`)).sort()
 }
 
+/**
+ * D-70 (Kaleb: "Lists none, tables light"): a list row draws no line under it, neither a border nor a
+ * drawn ::before or ::after line; a data table keeps its --row-divider (tests/e2e/workbench-table.spec.ts).
+ * A list row is an item of a list, or one of the pages' own list rows: the queue's, the task tool's.
+ */
+const LIST_ROWS = "ul > li, ol > li, .oq-row, .tt-row, .tt-devrow"
+
+const listRowLines = (page: Page) =>
+  page.evaluate((selector) => {
+    const drawsLine = (style: CSSStyleDeclaration) => parseFloat(style.borderBottomWidth) > 0 && style.borderBottomStyle !== "none"
+    return [...document.querySelectorAll<HTMLElement>(selector)]
+      .filter((row) => row.getBoundingClientRect().height > 0)
+      .filter((row) => [getComputedStyle(row), getComputedStyle(row, "::before"), getComputedStyle(row, "::after")].some(drawsLine))
+      .map((row) => `${row.tagName.toLowerCase()}.${row.className.toString().split(" ").slice(0, 2).join(".")} "${row.innerText.replace(/\s+/g, " ").trim().slice(0, 40)}"`)
+  }, LIST_ROWS)
+
 const noSidewaysScroll = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)
 
 const smallTargets = (page: Page) =>
@@ -124,6 +140,7 @@ for (const name of PAGES) {
 
         expect.soft(await axeFindings(page), "axe").toEqual([...(KNOWN_AXE[name] ?? [])].sort())
         expect.soft(await noSidewaysScroll(page), "no sideways scroll").toBe(true)
+        expect.soft(await listRowLines(page), "no list row draws a line under it (D-70)").toEqual([])
         if (width.name === "mobile") {
           expect.soft(await smallTargets(page), "every control 44px or more at 375").toEqual([...(KNOWN_SMALL_TARGETS[name] ?? [])].sort())
         }

@@ -45,6 +45,9 @@ const requiredItems = [
   "page-canvas",
   "lockup",
   "app-shell",
+  "nav-item",
+  "counter",
+  "use-appearance",
   "core",
 ]
 
@@ -133,7 +136,7 @@ assert.match(files["tabs.tsx"], /TabsPrimitive\.Trigger[\s\S]*?min-h-\[var\(--to
 assert.match(files["select.tsx"], /SelectPrimitive\.ScrollUpButton[\s\S]*?min-h-\[var\(--touch-target-min\)\]/)
 assert.match(files["select.tsx"], /SelectPrimitive\.ScrollDownButton[\s\S]*?min-h-\[var\(--touch-target-min\)\]/)
 
-for (const clientFile of ["select.tsx", "choice-group.tsx", "gallery.tsx", "checkbox.tsx", "switch.tsx", "slider.tsx", "dialog.tsx", "sheet.tsx", "tooltip.tsx", "tabs.tsx"]) {
+for (const clientFile of ["select.tsx", "choice-group.tsx", "gallery.tsx", "checkbox.tsx", "switch.tsx", "slider.tsx", "dialog.tsx", "sheet.tsx", "tooltip.tsx", "tabs.tsx", "nav-item.tsx", "use-appearance.ts"]) {
   assert.match(files[clientFile], /^"use client"\r?\n/, `${clientFile} must preserve its App Router client boundary`)
 }
 
@@ -152,10 +155,26 @@ assert.match(checkboxRoot, /size-\[var\(--touch-target-min\)\]/)
 assert.match(switchRoot, /h-\[var\(--touch-target-min\)\]/)
 
 // Regression guards for the GlobalVision UI-sweep upstream bug patches (v1.3.1).
-assert.doesNotMatch(files["button.tsx"], /compact:\s*"[^"]*h-\[var\(--control-height-compact\)\] min-h-\[var\(--touch-target-min\)\]/, "button compact size must not flatten to a fixed 44px; use the max-md/pointer:coarse promotion pattern")
-// An arbitrary media variant, not `pointer-coarse:`: Tailwind 3 has no pointer variants and drops it.
-assert.match(files["button.tsx"], /max-md:min-h-\[var\(--touch-target-min\)\] \[@media\(pointer:coarse\)\]:min-h-\[var\(--touch-target-min\)\]/)
-assert.match(files["app-shell.tsx"], /md:\[@media\(pointer:fine\)\]:\[&>\*\]:\[--touch-target-min:var\(--control-height-compact\)\]/)
+// D-69 (W1-21): one height. Every size reads --control-height (32 on a mouse from md in operations,
+// 44 on touch and below md, 40 on the floor), so compact only narrows the padding and the icon
+// size is a square; min-h holds the touch floor. The tokens move the height, never a size prop.
+for (const size of ["compact", "default", "icon"]) {
+  const sizes = files["button.tsx"].slice(files["button.tsx"].indexOf("const buttonSizes"))
+  const classes = sizes.match(new RegExp(`\\n  ${size}: "([^"]*)"`))?.[1] ?? ""
+  assert.match(classes, /(?:^| )(?:h|size)-\[var\(--control-height\)\]/, `Button size ${size} must read --control-height`)
+  assert.match(classes, /min-h-\[var\(--touch-target-min\)\]/, `Button size ${size} must hold the touch floor`)
+  assert.doesNotMatch(classes, /--control-height-compact|text-\[length/, `Button size ${size}: one height and one label size`)
+}
+// D-73: a pending Button keeps focus. It is aria-disabled, never disabled by pending, and ignores
+// the click itself; its spinner waits --motion-delay-indicator.
+assert.doesNotMatch(files["button.tsx"], /disabled=\{[^}]*pending/, "pending must not set disabled: the button would lose focus")
+assert.match(files["button.tsx"], /aria-disabled=\{busy/)
+assert.match(files["button.tsx"], /delay-\[var\(--motion-delay-indicator\)\]/)
+assert.doesNotMatch(files["button.tsx"], /hover:opacity/, "destructive hover reads --destructive-hover, never a fade")
+assert.match(files["button.tsx"], /hover:bg-\[var\(--secondary-hover\)\] active:bg-\[var\(--secondary-pressed\)\]/)
+// D-69 (W1-10): the toolbar no longer forces its children compact. On a mouse from md every
+// operations control is already 32px; touch and phones keep 44 (ban 20).
+assert.doesNotMatch(files["app-shell.tsx"], /\[&>\*\]:\[--(?:control-height|touch-target-min):/, "the toolbar must not resize its children's controls")
 assert.doesNotMatch(files["checkbox.tsx"], /disabled:opacity-50/, "checkbox disabled state must use --interactive-disabled roles, not opacity")
 assert.doesNotMatch(files["switch.tsx"], /disabled:opacity-50/, "switch disabled state must use --interactive-disabled roles, not opacity")
 assert.doesNotMatch(files["dialog.tsx"], /bg-\[var\(--backdrop\)\] opacity-60/, "dialog overlay scrim alpha must ride on the color, not an opacity utility")
@@ -212,7 +231,10 @@ assert.match(files["button.tsx"], /aria-busy=\{pending/, "a pending Button must 
 assert.match(files["button.tsx"], /className="inline-flex items-center gap-2 opacity-0"/, "a pending Button must keep its children in the layout, or the width jumps")
 assert.doesNotMatch(files["button.tsx"], /className="[^"]*\binvisible\b/, "a pending label hidden with visibility leaves the button with no accessible name")
 assert.match(files["spinner.tsx"], /motion-safe:animate-spin/, "the spinner must not animate under prefers-reduced-motion")
-assert.match(files["skeleton.tsx"], /\[animation-duration:var\(--motion-duration-ambient\)\]/)
+// One arbitrary animation inside motion-safe (Δ-86): a separate [animation-duration:...] beside
+// motion-safe:animate-pulse loses to the shorthand under Tailwind 4, and the pulse ran at 2s.
+assert.match(files["skeleton.tsx"], /motion-safe:animate-\[pulse_var\(--motion-duration-ambient\)_var\(--motion-easing-standard\)_infinite\]/, "Skeleton pulses on the motion roles, as ud-skeleton")
+assert.doesNotMatch(files["skeleton.tsx"], /"[^"\n]*\banimate-pulse\b[^"\n]*"/, "animate-pulse's shorthand overrides a separate duration under Tailwind 4")
 assert.match(files["pressable.tsx"], /active:scale-\[var\(--motion-press-scale-subtle\)\]/)
 
 // The profile archetype (D-19, D-22, D-27): one padding variable, the scale as
@@ -227,7 +249,13 @@ assert.doesNotMatch(files["card.tsx"], /\bp-6\b/, "a fixed p-6 ignores the opera
 const tableCell = files["table.tsx"].match(/const TableCell[\s\S]*?\n\)/)?.[0] ?? ""
 assert.match(tableCell, /py-\[var\(--cell-padding-y,var\(--surface-padding,1rem\)\)\]/, "TableCell must read its vertical padding from --surface-padding, through --cell-padding-y")
 assert.match(files["card.tsx"], /\[box-shadow:var\(--shadow-2\)\]/, "presentation cards float on --shadow-2 (D-27)")
-assert.match(files["badge.tsx"], /: "whitespace-nowrap leading-\[var\(--text-xs-leading,1rem\)\]"/, "a badge holds one line by default: a status breaking in two in a table column reads as broken")
+assert.match(files["badge.tsx"], /: "whitespace-nowrap"/, "a badge holds one line by default: a status breaking in two in a table column reads as broken")
+// W0-04: the tag's lines, wrapped or not, are --text-xs-leading apart.
+assert.match(files["badge.tsx"], /const tagClasses =\s*"[^"]*leading-\[var\(--text-xs-leading,1rem\)\]/, "the tag reads --text-xs-leading")
+// D-72: the tag has no border and no dot; outline is gone; the icon variant draws a fixed icon per tone.
+assert.doesNotMatch(files["badge.tsx"], /(?:^|[\s"])border(?:-|\s|")|rounded-full|outline:/, "the tag has no border, no pill and no outline variant")
+assert.match(files["badge.tsx"], /export type BadgeVariant = "subtle" \| "solid" \| "icon"/)
+assert.doesNotMatch(files["status-badge.tsx"], /\bicon\?:/, "StatusBadge has no icon prop: the tone picks the icon (D-72)")
 // D-47: asked, a long label wraps inside its container instead of running past its edge (ban 29).
 assert.match(files["badge.tsx"], /wrap\?: boolean/)
 assert.match(files["badge.tsx"], /wrap \? "max-w-full whitespace-normal[^"]*\[overflow-wrap:anywhere\]"/, "a wrapping badge must stay inside its container")
@@ -248,6 +276,11 @@ const HOOKS = [
   "shell-panel", "row-height", "table-head-height", "cell-padding-x", "cell-padding-y", "control-padding-x",
   "control-padding-x-compact", "field-padding-x", "field-padding-y", "text-sm", "text-sm-leading", "text-xs",
   "text-xs-leading", "border-width", "focus-ring-width", "focus-ring-offset", "nav-item-height", "content-max", "peek-width",
+  // Wave 1 (D-69 to D-72, W1-05): published with their values; the components read them in later slices.
+  "row-divider-width", "badge-radius", "badge-height", "badge-weight", "fw-heading", "tracking-display",
+  "text-body-leading", "sidebar-rail-width",
+  // W1-11 (D-72): Counter.
+  "counter-height",
 ]
 const tokenHooks = Object.keys(JSON.parse(fs.readFileSync(path.join(root, "tokens/udesign.tokens.json"), "utf8")).hook).filter((key) => !key.startsWith("$"))
 assert.deepEqual([...HOOKS].sort(), [...tokenHooks].sort(), "this list and the token source's hook group name the same hooks")
@@ -260,15 +293,26 @@ for (const hook of HOOKS) {
 // (showcase/src/pages/ops), and each one's registry part arrives in the wave named here. When the
 // part lands, its hook leaves this list.
 const SCREEN_HOOKS = {
-  "nav-item-height": "NavItem, wave 1",
   "content-max": "the record page, wave 4",
   "peek-width": "Peek, wave 4",
 }
-const staticCss = fs.readFileSync(path.join(root, "css/components.css"), "utf8")
+// Wave 1 (W1-05): hooks published before their readers, each named with the item that adds one.
+// While a hook is listed it must have no reader; the item that adds the reader takes it out.
+const WAVE1_PENDING_HOOKS = {
+  "sidebar-rail-width": "the sidebar rail, W1-12, moved to wave 4",
+}
+// The typography helpers (.ud-display and its kin) are generated by scripts/build.mjs into
+// dist/tokens.css, not written in css/components.css: --tracking-display is read there (W1-27).
+const typographyHelpers = (fs.readFileSync(path.join(root, "dist/tokens.css"), "utf8").match(/\/\* Typography helpers \*\/[^]*?(?=\n\n)/g) ?? []).join("\n")
+assert.match(typographyHelpers, /\.ud-display\{[^}]*letter-spacing:var\(--tracking-display,-0\.025em\)/, "presentation's .ud-display reads --tracking-display")
+assert.match(typographyHelpers, /\.design-operations \.ud-display\{[^}]*letter-spacing:var\(--tracking-display,-0\.02em\)/, "operations' .ud-display reads --tracking-display")
+const staticCss = fs.readFileSync(path.join(root, "css/components.css"), "utf8") + "\n" + typographyHelpers
 const opsScreens = fs.readdirSync(path.join(root, "showcase/src/pages/ops")).map((file) => fs.readFileSync(path.join(root, "showcase/src/pages/ops", file), "utf8")).join("\n")
 for (const hook of HOOKS) {
   const read = new RegExp(`var\\(--${hook}[,)]`)
-  if (SCREEN_HOOKS[hook]) {
+  if (WAVE1_PENDING_HOOKS[hook]) {
+    assert.doesNotMatch(allSource + staticCss, read, `--${hook} has a reader now; take it out of WAVE1_PENDING_HOOKS (${WAVE1_PENDING_HOOKS[hook]})`)
+  } else if (SCREEN_HOOKS[hook]) {
     assert.doesNotMatch(allSource + staticCss, read, `--${hook} has a reader now; take it out of SCREEN_HOOKS (${SCREEN_HOOKS[hook]})`)
     assert.match(opsScreens, read, `--${hook} is a screen hook, but no ops screen reads it`)
   } else {
@@ -284,17 +328,27 @@ for (const [file, literal] of [
   ["app-shell.tsx", "md:mb-[var(--shell-inset,0px)]"],
   ["app-shell.tsx", "md:rounded-t-[var(--shell-radius,0px)]"],
   ["app-shell.tsx", "md:rounded-b-[var(--shell-radius,0px)]"],
-  ["app-shell.tsx", "md:bg-[var(--shell-panel,transparent)]"],
+  ["app-shell.tsx", "bg-[var(--shell-panel,transparent)]"],
+  ["app-shell.tsx", "leading-[var(--text-body-leading,1.25rem)]"],
+  ["counter.tsx", "h-[var(--counter-height,1.25rem)] min-w-[var(--counter-height,1.25rem)]"],
+  ["counter.tsx", "rounded-[var(--badge-radius,4px)]"],
+  ["nav-item.tsx", "h-[var(--nav-item-height,var(--control-height))]"],
   ["table.tsx", "h-[var(--table-head-height,var(--row-height,var(--touch-target-min)))] px-[var(--cell-padding-x,1rem)] text-left"],
   ["table.tsx", "h-[var(--row-height,var(--touch-target-min))] px-[var(--cell-padding-x,1rem)] py-[var(--cell-padding-y,var(--surface-padding,1rem))]"],
-  ["button.tsx", "px-[var(--control-padding-x,1rem)] py-2"],
+  ["button.tsx", "px-[var(--control-padding-x,1rem)] py-0"],
   ["button.tsx", "px-[var(--control-padding-x-compact,0.75rem)]"],
   ["input.tsx", "px-[var(--field-padding-x,0.75rem)] py-[var(--field-padding-y,0.5rem)]"],
-  ["textarea.tsx", "px-[var(--field-padding-x,0.75rem)] py-[var(--field-padding-y,0.5rem)]"],
+  ["textarea.tsx", "px-[var(--field-padding-x,0.75rem)] py-[calc((var(--control-height)_-_1lh_-_2px)_/_2)]"],
+  ["textarea.tsx", "min-h-[var(--control-height)]"],
   ["select.tsx", "px-[var(--field-padding-x,0.75rem)] py-[var(--field-padding-y,0.5rem)]"],
-  ["native-select.tsx", "py-[var(--field-padding-y,0.5rem)] pl-[var(--field-padding-x,0.75rem)] pr-9"],
+  ["native-select.tsx", "py-0 pl-[var(--field-padding-x,0.75rem)] pr-9"],
   ["badge.tsx", "text-[length:var(--text-xs,0.75rem)]"],
   ["badge.tsx", "leading-[var(--text-xs-leading,1rem)]"],
+  // D-72 (W1-24): the tag reads its height, corners and weight; the icon variant tracks --text-sm.
+  ["badge.tsx", "min-h-[var(--badge-height,24px)]"],
+  ["badge.tsx", "rounded-[var(--badge-radius,4px)]"],
+  ["badge.tsx", "font-[number:var(--badge-weight,600)]"],
+  ["badge.tsx", "size-[calc(var(--text-sm-leading,1.25rem)_-_4px)]"],
 ]) assert.ok(files[file].includes(literal), `${file} must read its token hook: ${literal}`)
 // W0-02: every focus ring reads its width, and a ring drawn outside its control its offset.
 // The fields' rings are drawn inside (DESIGN.md "Interaction states"), so they read the width only.
@@ -322,10 +376,25 @@ for (const name of ["card.tsx", "table.tsx", "alert.tsx", "dialog.tsx", "sheet.t
 for (const name of ["checkbox.tsx", "input.tsx", "textarea.tsx", "native-select.tsx", "select.tsx", "choice-group.tsx", "switch.tsx"]) {
   assert.doesNotMatch(files[name], /--border-width/, `${name} draws a control's boundary, which no token may remove`)
 }
-// The inset, radius and panel move nothing below md, where the shell is a scrolling page.
+// The inset, radius and rim move nothing below md, where the shell is a scrolling page. The
+// panel's fill holds at every width: below md the panes run full bleed in it (D-69, W1-10).
 const shellReads = [...files["app-shell.tsx"].matchAll(/"[^"\n]*"/g)].flatMap(([classes]) => classes.slice(1, -1).split(/\s+/)).filter((cls) => cls.includes("--shell-"))
-assert.equal(shellReads.length, 7, "the toolbar reads the inset and the radius, the panes the inset, the radius and the panel")
-for (const cls of shellReads) assert.match(cls, /^md:/, `app-shell.tsx reads a --shell-* hook below md: ${cls}`)
+assert.equal(shellReads.length, 10, "the toolbar reads the inset, the radius and the rim; the panes the inset, the radius, the rim and the panel")
+for (const cls of shellReads.filter((cls) => !cls.includes("--shell-panel"))) assert.match(cls, /^md:/, `app-shell.tsx reads a --shell-* hook below md: ${cls}`)
+assert.deepEqual(shellReads.filter((cls) => cls.includes("--shell-panel")), ["bg-[var(--shell-panel,transparent)]"], "the panes fill with the panel at every width")
+// The work panel's own ladder, on the toolbar and the panes (D-69).
+assert.equal(files["app-shell.tsx"].split("[--interactive-hover:var(--panel-hover)] [--interactive-pressed:var(--panel-pressed)]").length - 1, 2, "the toolbar and the panes scope the panel ladder")
+// W1-11: NavItem marks the page with aria-current, NavGroup's heading is a disclosure, Counter
+// renders nothing at 0 (D-69, D-72).
+assert.match(files["nav-item.tsx"], /"aria-current": current \? \("page" as const\)/)
+assert.match(files["nav-item.tsx"], /aria-expanded=\{open\}/)
+assert.match(files["nav-item.tsx"], /<Counter count=\{count\} \/>/)
+assert.match(files["counter.tsx"], /count <= 0\) return null/)
+// W1-14: the Appearance hook writes both attributes on the root, leaves a pinned floor, and ships
+// the pre-paint script.
+assert.match(files["use-appearance.ts"], /setAttribute\("data-theme", theme\)/)
+assert.match(files["use-appearance.ts"], /getAttribute\("data-density"\) !== "floor"/)
+assert.match(files["use-appearance.ts"], /export function appearanceScript\(/)
 // Every small text reads --text-sm or --text-xs. Its line height comes with it, unless the
 // element sets its own leading-*, which already overrode Tailwind's text-sm line height.
 assert.doesNotMatch(allSource, /(?:^|[\s"'`])(?:[\w-]+:)*text-(?:sm|xs)(?=[\s"'`]|$)/m, "a Tailwind text-sm or text-xs literal ignores the --text-sm and --text-xs hooks")
@@ -342,15 +411,37 @@ for (const [name, source] of Object.entries(files)) {
     }
   }
 }
-// The table's hairlines are the border role, not whatever colour the consumer's preflight sets
-// (Tailwind 3 draws a bare border-b in a cool grey, ban 10).
+// The table's lines are roles, not whatever colour the consumer's preflight sets (ban 10). Row lines
+// (D-70, W1-18): --row-divider at --row-divider-width on the cells of every body row but the
+// table's last; the header's line is --header-divider drawn inside its cells, so a sticky header
+// keeps it; the footer's top line is the border role.
 for (const literal of [
-  "[&_tr]:border-b-[length:var(--border-width,1px)] [&_tr]:border-[var(--border)]",
+  "[tbody>&>*]:border-b-[length:var(--row-divider-width,1px)] [tbody>&>*]:border-b-[var(--row-divider)] [tbody:last-of-type>&:last-child>*]:border-b-0",
+  "[&>tr>th]:shadow-[inset_0_calc(var(--border-width,1px)*-1)_0_var(--header-divider)]",
   "border-t-[length:var(--border-width,1px)] border-[var(--border)]",
-  "border-b-[length:var(--border-width,1px)] border-[var(--border)]",
 ]) {
-  assert.ok(files["table.tsx"].includes(literal), `table.tsx draws a hairline without the border role: ${literal}`)
+  assert.ok(files["table.tsx"].includes(literal), `table.tsx draws a line without its role: ${literal}`)
 }
+assert.doesNotMatch(files["table.tsx"], /\[&_tr\]:border-b|"[^"]*\bborder-b-\[length:var\(--border-width/, "a table row draws no --border-width line of its own: the cells draw --row-divider (D-70)")
+// W1-18: the group heading row, the sticky header, the sortable header and the scroll region's ring.
+assert.ok(files["table.tsx"].includes("[&[data-row=group]>th]:h-[var(--row-height,var(--touch-target-min))]"), "a group heading is a body row at the row's height")
+assert.ok(files["table.tsx"].includes("[&>thead>tr>th]:sticky [&>thead>tr>th]:top-0"), "stickyHeader sticks the header cells")
+assert.match(files["table.tsx"], /aria-sort=\{sorted \? sort : undefined\}/, "a sorted column says its order on the header cell")
+assert.match(files["table.tsx"], /<Button type="button" variant="ghost" size="compact"/, "a sortable header is a ghost button, never the accent (rule 5)")
+assert.ok(files["table.tsx"].includes("focus-visible:outline-offset-[calc(var(--focus-ring-width,2px)*-1)]"), "the scroll region draws its ring inside, as ud-table-scroll does")
+// W1-16 (D-71): a card's edge is --card-border, and in the work panel, a Dialog or a Sheet it takes
+// --panel-card with white fields and the canvas ladder. CardTitle reads --fw-heading.
+assert.ok(files["card.tsx"].includes("border-[var(--card-border,var(--border))] bg-[var(--card-fill,var(--card))]"), "Card reads --card-border and its fill through --card-fill")
+for (const declaration of ["[--card-fill:var(--panel-card)]", "[--background:var(--panel-card-field)]", "[--interactive-hover:var(--canvas-hover)]", "[--interactive-pressed:var(--canvas-pressed)]"]) {
+  assert.ok(files["card.tsx"].includes(`[:where([data-slot=app-shell-panes],[data-slot=dialog-content],[data-slot=sheet-content])_&]:${declaration}`), `a card in the panel, a Dialog or a Sheet sets ${declaration}`)
+}
+for (const name of ["dialog.tsx", "sheet.tsx"]) {
+  assert.ok(files[name].includes("[--interactive-hover:var(--panel-hover)] [--interactive-pressed:var(--panel-pressed)]"), `${name}: its content scopes the panel's ladder (D-71, wave 1 plan 2.11)`)
+}
+assert.ok(files["card.tsx"].includes("font-[number:var(--fw-heading,600)]"), "CardTitle reads --fw-heading")
+// W1-17 (D-71): MetricCard carries no tone fill or border; its change has the tone, a sign and an arrow.
+assert.doesNotMatch(files["metric-card.tsx"], /--metric-[a-z]+-(?:surface|border)/, "MetricCard draws no tone fill or border (D-71)")
+assert.match(files["metric-card.tsx"], /const arrows = \{ up: ArrowUp, down: ArrowDown, flat: Minus \}/, "the change carries an arrow, never colour alone (ban 11)")
 // W0-30's audit: the source compiles the same in Tailwind 3 (this repository) and Tailwind 4 (the
 // products). Checked against Tailwind 4.1 output, in every registry file and every example:
 // - A border width names its colour on the same element. Tailwind 3 draws a bare `border` in its
@@ -370,7 +461,6 @@ const BORDER_WIDTH = /^(?:.*:)?border(?:-[xytrbl])?(?:-[1-9]\d*|-\[(?:length:[^\
 const BORDER_COLOUR = /^(?:.*:)?border(?:-[xytrbl])?-(?:\[(?!length:|\d)[^\]]+\]|transparent|current)$/
 const COLOUR_FROM = {
   "alert.tsx": () => [...files["alert.tsx"].matchAll(/^\s+\w+: "([^"]*)",?$/gm)].map(([, classes]) => classes),
-  "badge.tsx": () => [...files["badge.tsx"].matchAll(/^\s+(?:subtle|solid|outline): "([^"]*)",?$/gm)].map(([, classes]) => classes),
   "sheet.tsx": () => [files["sheet.tsx"].match(/data-slot="sheet-content"\s+className=\{cn\("([^"]*)"/)?.[1] ?? ""],
 }
 for (const [name, source] of Object.entries(auditSources)) {
@@ -385,12 +475,73 @@ for (const [name, source] of Object.entries(auditSources)) {
   const all = classLists(source).flat()
   assert.deepEqual(all.filter((cls) => /^(?:.*:)?outline-none$/.test(cls)), [], `${name}: outline-none; use [outline:2px_solid_transparent]`)
   assert.deepEqual(all.filter((cls) => /^(?:.*:)?(?:ring|rounded)$/.test(cls)), [], `${name}: a bare ring or rounded; name its width or radius`)
+  // Δ-59: Tailwind 4 writes a group or peer variant inside :where(), one class lighter than Tailwind
+  // 3's, so it ties with a single data-, aria- or state variant on the same element and loses by
+  // order (the disabled, checked Switch thumb kept its checked fill). Where the two set the same
+  // utility, write the ancestor test as an arbitrary variant, `[.group:disabled_&]:`.
+  const utility = (cls) => /^-?(bg|text|border(?:-[xytrbl])?|ring|outline|opacity|scale|translate-[xy]|shadow|fill|stroke)-/.exec(cls.split(":").pop())?.[1]
+  for (const list of classLists(source)) {
+    const single = (pattern) => list.filter((cls) => cls.split(":").length === 2 && pattern.test(cls))
+    for (const ancestor of single(/^(?:group|peer)[^:]*:/)) {
+      const ties = single(/^(?:data-|aria-|disabled:|enabled:|checked:|hover:|active:|focus)/).filter((cls) => utility(cls) && utility(cls) === utility(ancestor))
+      assert.deepEqual(ties, [], `${name}: ${ancestor} ties with ${ties.join(", ")} under Tailwind 4; use an arbitrary ancestor variant`)
+    }
+  }
 }
 assert.match(files["slider.tsx"], /\[outline:2px_solid_transparent\] focus-visible:outline /, "the slider thumb's outline must survive Tailwind 4")
 
+// Δ-59: Tailwind 3 wrote an arbitrary property (`[font-size:…]`) after every other utility, so it
+// won over a utility for the same property on the same element. Tailwind 4 sorts it with the
+// utilities by property and, on a tie, by name, where "[" comes first: it loses. Inside one class
+// string the two must not meet under the same variants; write the utility (`text-[length:…]`,
+// `h-[…]`, `px-[…]`) so the product's cn merges it. Tailwind itself says which properties a
+// utility sets.
+{
+  const { compile, optimize } = await import("@tailwindcss/node")
+  const splitVariants = (cls) => {
+    const parts = []
+    let depth = 0
+    let start = 0
+    for (let i = 0; i < cls.length; i++) {
+      if (cls[i] === "[" || cls[i] === "(") depth++
+      else if (cls[i] === "]" || cls[i] === ")") depth--
+      else if (cls[i] === ":" && depth === 0) {
+        parts.push(cls.slice(start, i))
+        start = i + 1
+      }
+    }
+    return [parts.join(":"), cls.slice(start)]
+  }
+  const lists = Object.values(auditSources).flatMap((source) => classLists(source))
+  const bases = [...new Set(lists.flat().map((cls) => splitVariants(cls)[1].replace(/^!|!$/g, "")))]
+  const compiler = await compile('@import "tailwindcss/theme.css" theme(reference);\n@tailwind utilities;', { base: root, onDependency: () => {} })
+  const { code } = optimize(compiler.build(bases))
+  const unescape = (selector) => selector.replace(/\\([0-9a-f]{1,6}) ?|\\(.)/gi, (_, hex, ch) => (hex ? String.fromCodePoint(parseInt(hex, 16)) : ch))
+  const sets = new Map()
+  for (const [, selector, body] of code.matchAll(/^\.((?:\\.|[^\s{,])+)\s*\{([^{}]*)\}/gm)) {
+    const properties = [...body.matchAll(/(?:^|;)\s*([a-z-]+)\s*:/g)].map(([, property]) => property)
+    sets.set(unescape(selector), new Set([...(sets.get(unescape(selector)) ?? []), ...properties]))
+  }
+  const ties = []
+  for (const list of lists) {
+    for (const cls of list) {
+      const [variants, base] = splitVariants(cls)
+      const property = /^\[([a-z-]+):/.exec(base)?.[1]
+      if (!property) continue
+      for (const other of list) {
+        const [otherVariants, otherBase] = splitVariants(other)
+        if (other === cls || otherVariants !== variants || otherBase.startsWith("[")) continue
+        if (sets.get(otherBase)?.has(property)) ties.push(`${cls} with ${other}`)
+      }
+    }
+  }
+  assert.ok(sets.size > 100, "Tailwind compiled too few of the registry's utilities to check the arbitrary properties")
+  assert.deepEqual(ties, [], "an arbitrary property loses to a utility for the same property under Tailwind 4")
+}
+
 // W0-10: a row lights on hover in the body only, as ud-table's does, and a selected row keeps
 // its fill under the pointer.
-assert.ok(files["table.tsx"].includes("[tbody>&:not([data-state=selected])]:hover:bg-[var(--interactive-hover)]"), "TableRow takes hover in the body only")
+assert.ok(files["table.tsx"].includes("[tbody>&:not([data-state=selected]):not([data-row=group])]:hover:bg-[var(--interactive-hover)]"), "TableRow takes hover in the body only, and not on a group heading")
 assert.doesNotMatch(files["table.tsx"], /(?:^|\s|")hover:bg-/, "a header or footer TableRow must not take the hover fill")
 
 // data-slot names a component's parts, so an overlay stylesheet can reach them (W0-01, after
@@ -402,10 +553,11 @@ const SLOTS = {
   "alert.tsx": ["alert", "alert-title", "alert-description"],
   "app-shell.tsx": ["app-shell", "app-shell-sidebar", "app-shell-toolbar", "app-shell-panes", "app-shell-pane"],
   "avatar.tsx": ["avatar"],
-  "badge.tsx": ["badge"],
-  "button.tsx": ["button"],
-  "card.tsx": ["card", "card-header", "card-title", "card-description", "card-content", "card-footer"],
+  "badge.tsx": ["badge", "badge-icon"],
+  "button.tsx": ["button", "button-spinner"],
+  "card.tsx": ["card", "card-header", "card-title", "card-description", "card-action", "card-content", "card-footer"],
   "checkbox.tsx": ["checkbox", "checkbox-box", "checkbox-indicator"],
+  "counter.tsx": ["counter"],
   "choice-group.tsx": ["choice-group", "choice-group-items", "choice-group-item", "choice-group-mark", "choice-label", "choice-detail", "choice-group-note"],
   "description-list.tsx": ["description-list", "description-term", "description-details"],
   "dialog.tsx": ["dialog-trigger", "dialog-close", "dialog-overlay", "dialog-content", "dialog-header", "dialog-footer", "dialog-title", "dialog-description"],
@@ -415,9 +567,10 @@ const SLOTS = {
   "icon-button.tsx": [],
   "input.tsx": ["input"],
   "lockup.tsx": ["lockup"],
-  "metric-card.tsx": ["metric-card-label", "metric-card-value", "metric-card-detail"],
+  "metric-card.tsx": ["metric-card-label", "metric-card-value", "metric-card-change", "metric-card-detail"],
   "moment.tsx": ["moment"],
   "native-select.tsx": ["native-select", "native-select-control", "native-select-icon"],
+  "nav-item.tsx": ["nav-item", "nav-item-label", "nav-group", "nav-group-heading"],
   "page-canvas.tsx": ["page-canvas", "page-section", "page-header", "contact-footer"],
   "pressable.tsx": ["pressable"],
   "progress-ring.tsx": ["progress-ring"],
@@ -442,7 +595,7 @@ const WEARS = { IconButton: ["button", "<Button"], StatusBadge: ["badge", "<Badg
 // Exports that render no element of their own (a provider, a root that only holds state, a
 // portal), and exports that are not components.
 const NO_ELEMENT = ["Dialog", "DialogPortal", "Sheet", "SheetPortal", "Select", "Tooltip", "TooltipProvider"]
-const NOT_COMPONENTS = ["toneClasses", "buttonSizes", "buttonVariants"]
+const NOT_COMPONENTS = ["toneClasses", "toneIcons", "buttonSizes", "buttonVariants"]
 const kebab = (name) => name.replace(/([a-z0-9])([A-Z])/g, "$1-$2").toLowerCase()
 const uiDir = path.join(root, "registry/new-york/ui")
 const tsxFiles = fs.readdirSync(uiDir).filter((file) => file.endsWith(".tsx")).sort()
@@ -484,7 +637,7 @@ for (const item of registry.items) {
 
 const core = registry.items.find((item) => item.name === "core")
 assert.equal(core.type, "registry:item")
-assert.equal(core.files.length, 30, "core must install the complete supported source set")
+assert.equal(core.files.length, 33, "core must install the complete supported source set")
 
 const outputDir = path.join(root, "public", "r")
 assert.ok(fs.existsSync(outputDir), "public/r must contain committed registry output")

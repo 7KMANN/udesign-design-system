@@ -394,7 +394,8 @@
    also set (the panes' background, the rim) sits on one class, (0,1,0): the overlay's rule on the
    data-slot, (0,2,0), wins whichever stylesheet loads last. The --shell-inset margins are left out:
    they place the panel in the viewport, and here the specimen places it. .wb-panel is the shell's
-   root: AppShell paints --background, which a proposal may rescope under it. */
+   root: AppShell paints --background, which a proposal may rescope under it. As on a screen (W1-10),
+   the toolbar and the panes take the panel's own hover and pressed steps, and from md the rim. */
 .wb-panel {
   display: grid;
   min-inline-size: 0;
@@ -406,8 +407,10 @@
   align-items: center;
   min-block-size: var(--toolbar-height, var(--control-height));
   padding-inline: var(--toolbar-padding-x, 1rem);
-  border-block-end: 1px solid var(--border);
+  border-block-end: 1px solid var(--header-divider);
   background: var(--card);
+  --interactive-hover: var(--panel-hover);
+  --interactive-pressed: var(--panel-pressed);
   font-size: var(--text-sm);
   line-height: var(--text-sm-leading);
   font-weight: var(--fw-semibold);
@@ -415,6 +418,8 @@
 
 .wb-panel-panes {
   background: var(--shell-panel, transparent);
+  --interactive-hover: var(--panel-hover);
+  --interactive-pressed: var(--panel-pressed);
 }
 
 .wb-surface[data-surface="panel"] {
@@ -424,13 +429,18 @@
 
 @media (min-width: 768px) {
   .wb-panel-toolbar {
+    border: 1px solid var(--shell-edge);
+    border-block-end-color: var(--header-divider);
     border-start-start-radius: var(--shell-radius, 0px);
     border-start-end-radius: var(--shell-radius, 0px);
   }
 
   .wb-surface[data-surface="panel"] {
+    border: 1px solid var(--shell-edge);
+    border-block-start: 0;
     border-end-start-radius: var(--shell-radius, 0px);
     border-end-end-radius: var(--shell-radius, 0px);
+    overflow: hidden;
   }
 }
 

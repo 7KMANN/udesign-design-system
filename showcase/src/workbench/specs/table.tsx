@@ -1,7 +1,8 @@
-import type { ReactNode } from 'react';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { useState, type ReactNode } from 'react';
+import { Button } from '@/components/ui/button';
+import { Card, CardAction, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { StatusBadge } from '@/components/ui/status-badge';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, type TableSort } from '@/components/ui/table';
 import { examplePage, Note } from '../example-kit';
 import type { ComponentSpec } from '../types';
 
@@ -16,14 +17,169 @@ const SELECTED = 'UD-1042';
 // Codes outside a numeric cell use the numeric roles directly (examples/operations-queue.tsx).
 const num = '[font-family:var(--font-numeric)] [font-variant-numeric:var(--font-numeric-variant)]';
 
+// Each density example sets its own data-density, as a documentation surface may (D-70): a product
+// sets it once on <html>, never on a table.
 const DENSITY: Record<string, string | undefined> = {
   'No density of its own': undefined,
   Compact: 'compact',
   Default: 'default',
-  Comfortable: 'comfortable',
   Floor: 'floor',
+  'Sorted, sticky header': undefined,
+  Grouped: undefined,
   'In a card': undefined,
 };
+
+// More placeholder orders, so the sticky header has rows to scroll under it.
+const MORE = [
+  ...ROWS,
+  { id: 'UD-1044', item: 'Tuque, écusson', step: 'En attente', tone: 'neutral' as const, pieces: 60 },
+  { id: 'UD-1045', item: 'Polo, broderie', step: 'En production', tone: 'progress' as const, pieces: 18 },
+  { id: 'UD-1046', item: 'Coton ouaté, DTF', step: 'Prêt', tone: 'success' as const, pieces: 30 },
+];
+type SortKey = 'id' | 'pieces';
+
+/** The order a column shows: its own when it is the sorted one, none otherwise. */
+const orderOf = (key: SortKey, sort: { key: SortKey; dir: TableSort }): TableSort => (sort.key === key ? sort.dir : 'none');
+
+/** Rows sorted by the header the person pressed, in a region short enough to scroll (stickyHeader). */
+function SortedTable({ label }: { label: string }) {
+  const [sort, setSort] = useState<{ key: SortKey; dir: TableSort }>({ key: 'pieces', dir: 'descending' });
+  const onSort = (key: SortKey) => () =>
+    setSort((prev) => ({ key, dir: prev.key === key && prev.dir === 'descending' ? 'ascending' : 'descending' }));
+  const rows = [...MORE].sort((a, b) => {
+    const order = sort.key === 'pieces' ? a.pieces - b.pieces : a.id.localeCompare(b.id);
+    return sort.dir === 'ascending' ? order : -order;
+  });
+  return (
+    // The region scrolls on its own only with a height: here the specimen gives it one.
+    <div className="[&_[role=region]]:max-h-[10rem]">
+      <Table scrollLabel={label} stickyHeader>
+        <TableHeader>
+          <TableRow>
+            <TableHead sort={orderOf('id', sort)} onSort={onSort('id')}>
+              Order
+            </TableHead>
+            <TableHead>Item</TableHead>
+            <TableHead numeric sort={orderOf('pieces', sort)} onSort={onSort('pieces')}>
+              Pieces
+            </TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {rows.map((row) => (
+            <TableRow key={row.id}>
+              <TableCell className={`whitespace-nowrap ${num}`}>{row.id}</TableCell>
+              <TableCell className="whitespace-nowrap">{row.item}</TableCell>
+              <TableCell numeric>{row.pieces}</TableCell>
+            </TableRow>
+          ))}
+        </TableBody>
+      </Table>
+    </div>
+  );
+}
+
+function StaticSortedTable({ label }: { label: string }) {
+  const rows = [...MORE].sort((a, b) => b.pieces - a.pieces);
+  return (
+    <div className="ud-table-scroll" role="region" aria-label={label} tabIndex={0} style={{ maxBlockSize: '10rem' }}>
+      <table className="ud-table ud-table-sticky">
+        <thead>
+          <tr>
+            <th>
+              <button className="ud-table-sort" type="button">
+                Order
+              </button>
+            </th>
+            <th>Item</th>
+            <th className="ud-table-numeric" aria-sort="descending">
+              <button className="ud-table-sort" type="button">
+                Pieces
+              </button>
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((row) => (
+            <tr key={row.id}>
+              <td className={`whitespace-nowrap ${num}`}>{row.id}</td>
+              <td className="whitespace-nowrap">{row.item}</td>
+              <td className="ud-table-numeric">{row.pieces}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+const GROUPS = [
+  { name: 'En production', rows: [MORE[1], MORE[4]] },
+  { name: 'Prêt', rows: [MORE[2], MORE[5]] },
+];
+
+/** Rows under group headings: a body row each, <th scope="rowgroup"> spanning the columns. */
+function GroupedTable({ label }: { label: string }) {
+  return (
+    <Table scrollLabel={label}>
+      <TableHeader>
+        <TableRow>
+          <TableHead>Order</TableHead>
+          <TableHead>Item</TableHead>
+          <TableHead numeric>Pieces</TableHead>
+        </TableRow>
+      </TableHeader>
+      {GROUPS.map((group) => (
+        <TableBody key={group.name}>
+          <TableRow data-row="group">
+            <TableHead scope="rowgroup" colSpan={3}>
+              {group.name}
+            </TableHead>
+          </TableRow>
+          {group.rows.map((row) => (
+            <TableRow key={row.id}>
+              <TableCell className={`whitespace-nowrap ${num}`}>{row.id}</TableCell>
+              <TableCell className="whitespace-nowrap">{row.item}</TableCell>
+              <TableCell numeric>{row.pieces}</TableCell>
+            </TableRow>
+          ))}
+        </TableBody>
+      ))}
+    </Table>
+  );
+}
+
+function StaticGroupedTable({ label }: { label: string }) {
+  return (
+    <div className="ud-table-scroll" role="region" aria-label={label} tabIndex={0}>
+      <table className="ud-table">
+        <thead>
+          <tr>
+            <th>Order</th>
+            <th>Item</th>
+            <th className="ud-table-numeric">Pieces</th>
+          </tr>
+        </thead>
+        {GROUPS.map((group) => (
+          <tbody key={group.name}>
+            <tr className="ud-table-group">
+              <th scope="rowgroup" colSpan={3}>
+                {group.name}
+              </th>
+            </tr>
+            {group.rows.map((row) => (
+              <tr key={row.id}>
+                <td className={`whitespace-nowrap ${num}`}>{row.id}</td>
+                <td className="whitespace-nowrap">{row.item}</td>
+                <td className="ud-table-numeric">{row.pieces}</td>
+              </tr>
+            ))}
+          </tbody>
+        ))}
+      </table>
+    </div>
+  );
+}
 
 function ReactTable({ label }: { label: string }) {
   return (
@@ -95,7 +251,7 @@ export default examplePage({
   title: 'Table',
   group: 'Content',
   useWhen:
-    'Rows of records under column headers, in a scroll region of its own. Use it for data people compare across rows. A column of figures is numeric; a clickable row is a Pressable inside a cell, never a row with a press. Each example sets data-density on the table, as a view does; the hover column forces every row into its hover look at once.',
+    'Rows of records under column headers, in a scroll region of its own. Use it for data people compare across rows. A column of figures is numeric; a clickable row is a Pressable inside a cell, never a row with a press. A light line separates the rows; a list is not a table and has none. A sortable column header is a ghost button with the order’s arrow; stickyHeader keeps the header in view; a group heading is a body row. The density examples set data-density on the table to show each size, as a documentation page may; a product sets it once on <html>. The hover column forces every row into its hover look at once.',
   source: 'registry/new-york/ui/table.tsx',
   rules: [
     'Rule 2: "A TableRow has no press state."',
@@ -103,19 +259,25 @@ export default examplePage({
     'DESIGN.md "Interaction states": "Selected state needs more than a subtle color shift. Use a clear boundary, marker, or text state."',
     'DESIGN.md "Contrast and accessibility": "Tables require useful headers and should include a caption when surrounding context does not name the dataset."',
     'D-22, D-33: every row keeps the 44px touch floor on touch',
-    'Proposal A, the pick (not released): one 44px row at every density but the floor (56px), and a 36px column header with one line under it',
-    'Proposal B2 (not released): density per view, a 36px header on the muted fill, transparent in a card',
+    'D-69 (proposed): 44px rows, 36px compact on a mouse, 56px on the floor; a 36px column header',
+    'D-70 (proposed): tables light, a --row-divider line under every body row but the last; lists none',
+    'Rule 5: a sortable header is ghost, never the accent',
   ],
   examples: EXAMPLES.map((example) => ({
     name: example,
     // Each region's name is unique on the page: the rest and hover cells name their column.
     render: ({ state }) => {
       const label = `Orders, ${example.toLowerCase()}, ${state}`;
+      if (example === 'Sorted, sticky header') return <SortedTable label={label} />;
+      if (example === 'Grouped') return <GroupedTable label={label} />;
       if (example === 'In a card') {
         return (
           <Card>
             <CardHeader>
               <CardTitle>Orders</CardTitle>
+              <CardAction>
+                <Button variant="ghost">View all</Button>
+              </CardAction>
             </CardHeader>
             <CardContent>
               <ReactTable label={label} />
@@ -134,10 +296,17 @@ export default examplePage({
     },
     static: ({ state }) => {
       const label = `Orders, static, ${example.toLowerCase()}, ${state}`;
+      if (example === 'Sorted, sticky header') return <StaticSortedTable label={label} />;
+      if (example === 'Grouped') return <StaticGroupedTable label={label} />;
       if (example === 'In a card') {
         return (
           <div className="ud-card">
-            <h3 className="ud-h3">Orders</h3>
+            <div className="ud-card-header">
+              <h3 className="ud-h3">Orders</h3>
+              <button className="ud-btn ud-btn-ghost" type="button">
+                View all
+              </button>
+            </div>
             <StaticTable label={label} />
           </div>
         );
@@ -147,6 +316,13 @@ export default examplePage({
   })),
   states: ['rest', 'hover'],
   staticLabel: 'Static ud-table',
-  staticClasses: (example) => (example === 'In a card' ? 'ud-card, ud-table' : 'ud-table, ud-table-numeric'),
+  staticClasses: (example) =>
+    example === 'In a card'
+      ? 'ud-card, ud-card-header, ud-table'
+      : example === 'Sorted, sticky header'
+        ? 'ud-table, ud-table-sticky, ud-table-sort'
+        : example === 'Grouped'
+          ? 'ud-table, ud-table-group'
+          : 'ud-table, ud-table-numeric',
   measure: 'tbody tr',
 }) satisfies ComponentSpec;

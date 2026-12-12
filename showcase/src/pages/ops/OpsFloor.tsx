@@ -1,9 +1,9 @@
 // Proposal page (ECH-527), "Shop floor, press screen": the operator screen at a heat
 // press, used on a tablet, touch first. Built only from registry components and
 // semantic tokens; every size it sets reads a token hook, so a proposal stylesheet
-// loaded after dist/tokens.css restyles it. The page root carries
-// data-density="floor"; today's tokens define no density, so it changes nothing
-// until a proposal does. Nothing on screen is set below the 14px body size.
+// loaded after dist/tokens.css restyles it. The shell carries data-density="floor", as Shop
+// Floor pins it on <html>: 56px rows, 40px controls on a mouse, 52px on touch, a 16px body
+// (D-70). Nothing on screen is set below the body size.
 import * as React from 'react';
 import { Check, Menu } from 'lucide-react';
 
@@ -17,6 +17,7 @@ import { EmptyState } from '@/components/ui/empty-state';
 import { Field, FieldError, FieldLabel } from '@/components/ui/field';
 import { IconButton } from '@/components/ui/icon-button';
 import { Lockup } from '@/components/ui/lockup';
+import { NavItem } from '@/components/ui/nav-item';
 import { ProgressRing } from '@/components/ui/progress-ring';
 import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { StatusBadge } from '@/components/ui/status-badge';
@@ -76,7 +77,8 @@ const Link = (props: React.AnchorHTMLAttributes<HTMLAnchorElement>) => <a {...pr
 const num = '[font-family:var(--font-numeric)] [font-variant-numeric:var(--font-numeric-variant)]';
 const code = '[font-family:var(--font-data)]';
 // A badge is 12px by default; the floor reads nothing under the body size.
-const floorBadge = '[font-size:var(--text-body)]';
+// The badge keeps its own line height: a font size after it in cn drops the badge's leading.
+const floorBadge = 'text-[length:var(--text-body)] leading-[var(--text-xs-leading,1rem)]';
 
 // Showcase glue. The preview box stands in for the tablet's screen: from md the shell
 // fills a fixed frame, as the task tool's does; below md the frame is the phone's
@@ -84,32 +86,26 @@ const floorBadge = '[font-size:var(--text-body)]';
 // A device or compare frame (?embed=1) is a window of its own, so there the frame is the window.
 const frame = 'relative h-[100svh] overflow-y-auto md:overflow-hidden md:[.showcase-preview_&]:h-[46rem]';
 // Floor screens run on tablets: the sidebar waits for lg, and below it the nav opens from the menu.
-const shellFit =
-  '[min-height:100%] md:[height:100%] md:max-lg:[grid-template-columns:minmax(0,1fr)] [font-family:var(--font-body)] [font-size:var(--text-body)]';
+// AppShell sets the body size itself (W1-10); the floor density gives it 16px.
+const shellFit = 'min-h-full md:h-full md:max-lg:[grid-template-columns:minmax(0,1fr)] [font-family:var(--font-body)]';
 
-const navItem =
-  'w-full justify-between [height:var(--nav-item-height,var(--control-height))] md:[@media(pointer:fine)]:[min-height:0] aria-[current=page]:bg-[var(--sidebar-accent)] aria-[current=page]:font-semibold';
-
-const dot = <span aria-hidden="true" className="size-1.5 shrink-0 rounded-full bg-current" />;
 
 function Nav({ current, onNavigate }: { current: string; onNavigate: (name: string) => void }) {
   return (
-    <nav aria-label="Stations" className="flex flex-col gap-1 p-2">
+    <nav aria-label="Stations" className="flex flex-col gap-px p-2">
       {STATIONS.map((s) => (
-        // Navigation is chrome: ghost, never the accent.
-        <Button key={s.name} asChild variant="ghost" className={navItem}>
+        // Navigation is chrome, never the accent: NavItem marks the current station as a tab of the work panel.
+        <NavItem key={s.name} asChild current={s.name === current} count={s.count}>
           <Link
             href={`#${s.name.toLowerCase().replace(/ /g, '-')}`}
-            aria-current={s.name === current ? 'page' : undefined}
             onClick={(event) => {
               event.preventDefault();
               onNavigate(s.name);
             }}
           >
-            <span>{s.name}</span>
-            <span className={`text-[var(--muted-foreground)] ${num}`}>{s.count}</span>
+            {s.name}
           </Link>
-        </Button>
+        </NavItem>
       ))}
     </nav>
   );
@@ -163,7 +159,7 @@ function Stepper({ job, step }: { job: FloorJob; step: number }) {
 function CurrentJob({ job, step }: { job: FloorJob; step: number }) {
   return (
     <Card>
-      <CardHeader className="[row-gap:var(--space-4)]">
+      <CardHeader className="gap-y-[var(--space-4)]">
         <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-2">
           <p className={`[font-size:var(--text-h2)] text-[var(--muted-foreground)] ${code}`}>{job.code}</p>
           <p className="text-[var(--muted-foreground)]">
@@ -210,19 +206,19 @@ function CurrentJob({ job, step }: { job: FloorJob; step: number }) {
           <DescriptionList className="[font-size:var(--text-h2)]">
             <div>
               <DescriptionTerm>Temperature</DescriptionTerm>
-              <DescriptionDetails className={`[color:var(--foreground)] ${num}`}>{job.settings.temperature} °C</DescriptionDetails>
+              <DescriptionDetails className={`text-[var(--foreground)] ${num}`}>{job.settings.temperature} °C</DescriptionDetails>
             </div>
             <div>
               <DescriptionTerm>Time</DescriptionTerm>
-              <DescriptionDetails className={`[color:var(--foreground)] ${num}`}>{job.settings.time} s</DescriptionDetails>
+              <DescriptionDetails className={`text-[var(--foreground)] ${num}`}>{job.settings.time} s</DescriptionDetails>
             </div>
             <div>
               <DescriptionTerm>Pressure</DescriptionTerm>
-              <DescriptionDetails className="[color:var(--foreground)]">{job.settings.pressure}</DescriptionDetails>
+              <DescriptionDetails className="text-[var(--foreground)]">{job.settings.pressure}</DescriptionDetails>
             </div>
             <div>
               <DescriptionTerm>Peel</DescriptionTerm>
-              <DescriptionDetails className="[color:var(--foreground)]">{job.settings.peel}</DescriptionDetails>
+              <DescriptionDetails className="text-[var(--foreground)]">{job.settings.peel}</DescriptionDetails>
             </div>
           </DescriptionList>
         </section>
@@ -234,8 +230,8 @@ function CurrentJob({ job, step }: { job: FloorJob; step: number }) {
 function NextUp({ jobs, later }: { jobs: FloorJob[]; later: number }) {
   return (
     <Card>
-      <CardHeader className="flex-wrap items-baseline justify-between gap-x-4 [flex-direction:row]">
-        <CardTitle as="h2" className="[font-size:var(--text-h2)]">
+      <CardHeader className="flex-wrap items-baseline justify-between gap-x-4 flex-row">
+        <CardTitle as="h2" className="text-[length:var(--text-h2)] leading-none">
           Next in queue
         </CardTitle>
         {later ? (
@@ -244,12 +240,13 @@ function NextUp({ jobs, later }: { jobs: FloorJob[]; later: number }) {
           </p>
         ) : null}
       </CardHeader>
-      {/* Large rows, read at a glance: the job, what it goes on, the count. Not clickable: the operator runs them in order. */}
-      <ol className="grid border-t border-[var(--border)]">
+      {/* Large rows, read at a glance: the job, what it goes on, the count. Not clickable: the operator runs them in order.
+          A list, not a table: no line between its rows (D-70), so each row starts on the card's own inset. */}
+      <ol className="grid">
         {jobs.map((job) => (
           <li
             key={job.code}
-            className="grid min-h-[var(--row-height,var(--touch-target-min))] grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-2 border-b border-[var(--border)] px-[var(--cell-padding-x,1rem)] py-3 last:border-b-0"
+            className="grid min-h-[var(--row-height,var(--touch-target-min))] grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-2 px-[var(--surface-padding,1rem)] py-3"
           >
             {/* Phone: the state goes under the job, so the job keeps the width. From sm it sits under the count. */}
             <div className="grid min-w-0 gap-1 sm:row-span-2">
@@ -266,8 +263,8 @@ function NextUp({ jobs, later }: { jobs: FloorJob[]; later: number }) {
             <p className="self-start whitespace-nowrap text-right">
               <span className={`[font-size:var(--text-h2)] font-semibold ${num}`}>{job.qty}</span> pcs
             </p>
-            {/* The word carries the state; the dot and tone reinforce it (ban 11). */}
-            <StatusBadge tone={job.ready ? 'info' : 'neutral'} icon={dot} className={`justify-self-start sm:col-start-2 sm:justify-self-end ${floorBadge}`}>
+            {/* The word carries the state; the tone reinforces it (ban 11). The tag, no dot (D-72). */}
+            <StatusBadge tone={job.ready ? 'info' : 'neutral'} className={`justify-self-start sm:col-start-2 sm:justify-self-end ${floorBadge}`}>
               {job.ready ? 'Ready' : 'Waiting on patches'}
             </StatusBadge>
           </li>

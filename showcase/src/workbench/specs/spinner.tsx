@@ -17,8 +17,8 @@ export default examplePage({
     'Rule 4: one turn takes --motion-loop-spin',
   ],
   examples: [
-    { name: 'Default size', render: () => <Spinner /> },
-    { name: 'Small', render: () => <Spinner size="sm" /> },
+    { name: 'Default size', render: () => <Spinner />, static: () => <span className="ud-spinner" aria-hidden="true" /> },
+    { name: 'Small', render: () => <Spinner size="sm" />, static: () => <span className="ud-spinner ud-spinner-sm" aria-hidden="true" /> },
     {
       name: 'With a label',
       render: () => (
@@ -26,6 +26,13 @@ export default examplePage({
           <Spinner label="Saving the order" />
           <span aria-hidden="true">Saving the order</span>
         </div>
+      ),
+      // A static page names the wait in words beside the ring, which stays hidden.
+      static: () => (
+        <p role="status" style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2)', margin: 0, fontSize: 'var(--text-sm)' }}>
+          <span className="ud-spinner" aria-hidden="true" />
+          Saving the order
+        </p>
       ),
     },
     {
@@ -38,6 +45,12 @@ export default examplePage({
           </Button>
         </div>
       ),
+      // ud-btn draws its own ring while aria-busy is "true" (D-73): no ud-spinner inside it.
+      static: () => (
+        <button type="button" className="ud-btn ud-btn-secondary" aria-busy="true" aria-disabled="true">
+          Save draft
+        </button>
+      ),
     },
     {
       name: 'In the colour of its text',
@@ -47,10 +60,16 @@ export default examplePage({
           Syncing
         </p>
       ),
+      static: () => (
+        <p style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2)', margin: 0, fontSize: 'var(--text-sm)', color: 'var(--muted-foreground)' }}>
+          <span className="ud-spinner ud-spinner-sm" aria-hidden="true" />
+          Syncing
+        </p>
+      ),
     },
   ],
-  notInMatrix: {
-    'Static twin': 'None ships: a static page has nothing in flight (tests/component-css.test.mjs).',
-  },
+  // ud-spinner and ud-spinner-sm (W1-24, Δ-83), for a static page whose script is waiting.
+  staticLabel: 'Static ud-spinner',
+  staticClasses: (example) => (example === 'In a pending button' ? 'ud-btn ud-btn-secondary [aria-busy]' : example === 'Default size' || example === 'With a label' ? 'ud-spinner' : 'ud-spinner ud-spinner-sm'),
   measure: ':scope > *',
 }) satisfies ComponentSpec;

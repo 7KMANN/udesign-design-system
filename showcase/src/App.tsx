@@ -13,7 +13,7 @@ import { OpsRecord } from './pages/ops/OpsRecord';
 import { OpsTable } from './pages/ops/OpsTable';
 import { COMPONENTS } from './workbench';
 import { Workbench, type WorkbenchPage } from './workbench/Workbench';
-import { defaultWorkbench, readWorkbench, validWorkbench, workbenchQuery, type WorkbenchView } from './workbench/params';
+import { DENSITIES, defaultWorkbench, readWorkbench, validWorkbench, workbenchQuery, type Density, type WorkbenchView } from './workbench/params';
 
 type Page =
   | 'system'
@@ -52,6 +52,8 @@ type Design = 'presentation' | 'operations';
 const DESIGNS: Design[] = ['presentation', 'operations'];
 type Theme = 'light' | 'dark';
 const THEMES: Theme[] = ['light', 'dark'];
+/** The Density control's words (D-70): the app-wide Appearance setting, written on <html>. */
+const DENSITY_LABEL: Record<Density, string> = { default: 'Default', compact: 'Compact', floor: 'Floor' };
 /** The single view: the resized box, or one iframe at the viewport's true width. */
 type SingleView = 'inline' | 'frame';
 type ProposalStatus = 'none' | 'loading' | 'ready' | 'missing';
@@ -71,6 +73,8 @@ interface ViewState {
   page: Page;
   design: Design;
   theme: Theme;
+  /** data-density on <html> (D-70). On the workbench it is the specimen's, as workbench.density. */
+  density: Density;
   viewport: Viewport;
   tokens: string;
   proposal: string;
@@ -99,18 +103,25 @@ const CURRENT = 'current';
 const VERSION_PATTERN = /^v\d+\.\d+\.\d+$/;
 const SLUG_PATTERN = /^[a-z0-9][a-z0-9-]*$/;
 
-// The recommended proposal first, the rest in the index's order.
+// Live proposals only, those with no status (proposals/README.md): the recommended one first, the
+// rest in the index's order. A retired slug in an address falls back to no overlay (W1-08).
 const PROPOSALS: Proposal[] = (proposalIndex as Proposal[])
-  .filter((proposal) => SLUG_PATTERN.test(proposal.slug) && proposal.slug !== 'none')
+  .filter((proposal) => SLUG_PATTERN.test(proposal.slug) && proposal.slug !== 'none' && !('status' in proposal))
   .sort((a, b) => Number(b.recommended) - Number(a.recommended));
 const RECOMMENDED = (PROPOSALS.find((proposal) => proposal.recommended) ?? PROPOSALS[0])?.slug ?? '';
 const findProposal = (slug: string) => PROPOSALS.find((proposal) => proposal.slug === slug);
 const proposalLabel = (proposal: Proposal) =>
   proposal.recommended && !/recommended/i.test(proposal.name) ? `${proposal.name} (recommended)` : proposal.name;
 
-const tokensHref = (tokens: string) => (tokens === CURRENT ? '../dist/tokens.css' : `../history/${tokens}/tokens.css`);
+// A release built but not yet tagged has no snapshot in history/. Its tokens are frozen under
+// showcase/public/frozen/ from the commit that holds them (wave 1 plan section 5), so a compare can
+// show it. Once the release has its snapshot, the picker uses history/ and the entry here goes.
+const FROZEN: Record<string, string> = { 'v3.10.0': 'frozen/v3.10.0/tokens.css' };
+const FROZEN_VERSIONS = Object.keys(FROZEN);
+const tokensHref = (tokens: string) =>
+  tokens === CURRENT ? '../dist/tokens.css' : (FROZEN[tokens] ?? `../history/${tokens}/tokens.css`);
 const proposalHref = (slug: string) => `../proposals/${slug}/tokens.css`;
-const tokensLabel = (tokens: string) => (tokens === CURRENT ? 'current worktree' : tokens);
+const tokensLabel = (tokens: string) => (tokens === CURRENT ? 'current worktree' : FROZEN[tokens] ? `${tokens} (frozen)` : tokens);
 
 // Same-origin messages between the showcase and the frames it embeds.
 const MESSAGE = {
@@ -141,11 +152,18 @@ function withThirdFrame(frames: FrameChoice[]): FrameChoice[] {
   return [...frames, { tokens: CURRENT, proposal: next }];
 }
 
-// Turning compare on: the worktree as it is on the left, the recommended proposal on the right.
-const defaultFrames = (): FrameChoice[] => [
-  { tokens: CURRENT, proposal: '' },
-  { tokens: CURRENT, proposal: RECOMMENDED },
-];
+// Turning compare on: the frozen release before the worktree, when one is frozen (v3.10.0 against
+// wave 1); otherwise the worktree as it is on the left, the recommended proposal on the right.
+const defaultFrames = (): FrameChoice[] =>
+  FROZEN_VERSIONS.length
+    ? [
+        { tokens: FROZEN_VERSIONS[0], proposal: '' },
+        { tokens: CURRENT, proposal: '' },
+      ]
+    : [
+        { tokens: CURRENT, proposal: '' },
+        { tokens: CURRENT, proposal: RECOMMENDED },
+      ];
 
 function parseFrames(value: string | null): FrameChoice[] | null {
   if (!value) return null;
@@ -168,6 +186,7 @@ function readUrlState() {
     page,
     design: oneOf(params.get('design'), DESIGNS) ?? (OPERATIONS_PAGES.includes(page) ? 'operations' : 'presentation'),
     theme: oneOf(params.get('theme'), THEMES) ?? 'light',
+    density: oneOf(params.get('density'), DENSITIES) ?? 'default',
     viewport: oneOf(params.get('viewport'), VIEWPORTS) ?? getInitialViewport(),
     tokens: validTokens(params.get('tokens')) ?? CURRENT,
     proposal: validProposal(params.get('proposal')) ?? '',
@@ -183,6 +202,8 @@ function toQuery(view: ViewState): string {
     `page=${view.page}`,
     `design=${view.design}`,
     `theme=${view.theme}`,
+    // On the workbench the density is the specimen's, and workbenchQuery writes it.
+    ...(!view.workbench && view.density !== 'default' ? [`density=${view.density}`] : []),
     `viewport=${view.viewport}`,
     `tokens=${view.tokens}`,
     ...(view.proposal ? [`proposal=${view.proposal}`] : []),
@@ -193,6 +214,8 @@ function toQuery(view: ViewState): string {
 const embedSrc = (view: ViewState) => `?embed=1&${toQuery(view)}`;
 
 function stepProposal(current: string, step: number): string {
+  // With no live proposal the brackets do nothing (W1-15).
+  if (!PROPOSALS.length) return current;
   const order = ['', ...PROPOSALS.map((proposal) => proposal.slug)];
   const index = Math.max(0, order.indexOf(current));
   return order[(index + step + order.length) % order.length];
@@ -208,7 +231,7 @@ function isFieldTarget(target: EventTarget | null): boolean {
   );
 }
 
-const SHORTCUT_KEYS = new Set(['t', 'p', 'c', '[', ']']);
+const SHORTCUT_KEYS = new Set(['t', 'p', 'c', ...(PROPOSALS.length ? ['[', ']'] : [])]);
 
 function shortcutFor(event: KeyboardEvent): string | null {
   if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey || event.isComposing) return null;
@@ -274,9 +297,14 @@ function useStylesheets(tokens: string, proposal: string): ProposalStatus {
 }
 
 function TokenOptions({ versions }: { versions: string[] }) {
+  // A frozen release the history does not hold yet is listed first, as "<version> (frozen)".
+  const frozen = FROZEN_VERSIONS.filter((version) => !versions.includes(version));
   return (
     <>
       <option value={CURRENT}>Current worktree</option>
+      {frozen.map((version) => (
+        <option key={version} value={version}>{`${version} (frozen)`}</option>
+      ))}
       {versions.map((version) => (
         <option key={version} value={version}>{version}</option>
       ))}
@@ -340,7 +368,7 @@ function DeviceFrame({
   }, []);
 
   const workbenchKey = workbenchQuery(view.workbench).join('&');
-  useEffect(post, [post, view.page, view.design, view.theme, view.viewport, view.tokens, view.proposal, workbenchKey]);
+  useEffect(post, [post, view.page, view.design, view.theme, view.density, view.viewport, view.tokens, view.proposal, workbenchKey]);
 
   useEffect(() => {
     const onMessage = (event: MessageEvent) => {
@@ -390,6 +418,7 @@ export default function App() {
   const [proposal, setProposal] = useState(initial.proposal);
   const [design, setDesign] = useState<Design>(initial.design);
   const [theme, setTheme] = useState<Theme>(initial.theme);
+  const [density, setDensity] = useState<Density>(initial.density);
   const [single, setSingle] = useState<SingleView>(initial.single);
   const [compare, setCompare] = useState(initial.compare);
   const [frames, setFrames] = useState<FrameChoice[]>(initial.frames);
@@ -419,6 +448,14 @@ export default function App() {
     document.documentElement.dataset.game = 'on';
   }, [rootDesign, rootTheme, legacyTokens]);
 
+  // The Density control writes data-density on <html>, as a product's Appearance setting does
+  // (D-70). The workbench writes it on its specimen instead, so its own chrome keeps the default.
+  const rootDensity = workbench ? 'default' : density;
+  useEffect(() => {
+    if (rootDensity === 'default') delete document.documentElement.dataset.density;
+    else document.documentElement.dataset.density = rootDensity;
+  }, [rootDensity]);
+
   useEffect(() => {
     if (embed) return;
     const script = document.createElement('script');
@@ -427,7 +464,7 @@ export default function App() {
       const list = window.UD_VERSIONS ?? [];
       setVersions(list);
       // A version the history does not hold falls back to the worktree instead of an unstyled page.
-      const known = (value: string) => value === CURRENT || list.includes(value);
+      const known = (value: string) => value === CURRENT || list.includes(value) || value in FROZEN;
       setTokens((value) => (known(value) ? value : CURRENT));
       setFrames((value) =>
         value.every((frame) => known(frame.tokens))
@@ -442,7 +479,7 @@ export default function App() {
 
   // The address always names the view, so a link reopens it exactly.
   useEffect(() => {
-    const view = toQuery({ page: activePage, design, theme, viewport, tokens, proposal, workbench });
+    const view = toQuery({ page: activePage, design, theme, density, viewport, tokens, proposal, workbench: workbench && { ...workbench, density } });
     const extra = embed
       ? []
       : [
@@ -455,7 +492,7 @@ export default function App() {
     if (window.location.search !== query) {
       window.history.replaceState(window.history.state, '', `${window.location.pathname}${query}${window.location.hash}`);
     }
-  }, [embed, activePage, design, theme, viewport, tokens, proposal, workbench, single, compare, frames]);
+  }, [embed, activePage, design, theme, density, viewport, tokens, proposal, workbench, single, compare, frames]);
 
   // Embedded: take the view from the showcase that frames this page, report the proposal's
   // stylesheet, and hand shortcuts up so they work after a click inside a frame.
@@ -468,12 +505,14 @@ export default function App() {
       const page = oneOf(next.page, PAGES);
       const nextDesign = oneOf(next.design, DESIGNS);
       const nextTheme = oneOf(next.theme, THEMES);
+      const nextDensity = oneOf(next.density, DENSITIES);
       const nextViewport = oneOf(next.viewport, VIEWPORTS);
       const nextTokens = validTokens(next.tokens);
       const nextProposal = validProposal(next.proposal);
       if (page) setActivePage(page);
       if (nextDesign) setDesign(nextDesign);
       if (nextTheme) setTheme(nextTheme);
+      if (nextDensity) setDensity(nextDensity);
       if (nextViewport) setViewport(nextViewport);
       if (nextTokens !== null) setTokens(nextTokens);
       if (nextProposal !== null) setProposal(nextProposal);
@@ -566,8 +605,11 @@ export default function App() {
 
   const pageContent = workbench ? (
     <Workbench
-      view={workbench}
-      onChange={setWorkbench}
+      view={{ ...workbench, density }}
+      onChange={(next) => {
+        setWorkbench(next);
+        setDensity(next.density);
+      }}
       onOpenPage={(next) => {
         const page = oneOf(next, PAGES);
         if (page) openPage(page);
@@ -601,7 +643,7 @@ export default function App() {
     );
   }
 
-  const shared = { page: activePage, design, theme, viewport, workbench };
+  const shared = { page: activePage, design, theme, density, viewport, workbench: workbench && { ...workbench, density } };
   const chosen = findProposal(proposal);
   // Frames that all show options for one open question name it once, above them.
   const frameInfo = frames.map((frame) => findProposal(frame.proposal));
@@ -645,6 +687,25 @@ export default function App() {
             <strong>{theme === 'light' ? 'Light' : 'Dark'}</strong>
           </button>
 
+          {/* The app-wide Appearance setting (D-70): written on <html> and sent to every compare frame.
+              Floor is here to review the shop floor screens, which pin it themselves. */}
+          <label className="showcase-field">
+            <span>Density</span>
+            <select
+              value={density}
+              data-testid="density-select"
+              onChange={(event) => {
+                const next = event.target.value as Density;
+                setDensity(next);
+                setWorkbench((current) => (current ? { ...current, density: next } : current));
+              }}
+            >
+              {DENSITIES.map((value) => (
+                <option key={value} value={value}>{DENSITY_LABEL[value]}</option>
+              ))}
+            </select>
+          </label>
+
           <label className="showcase-field">
             <span>Page</span>
             <select
@@ -653,7 +714,7 @@ export default function App() {
                 const value = event.target.value;
                 if (value.startsWith(COMPONENT_OPTION)) {
                   const component = value.slice(COMPONENT_OPTION.length);
-                  setWorkbench((current) => (current ? { ...current, component, block: '' } : defaultWorkbench(component)));
+                  setWorkbench((current) => (current ? { ...current, component, block: '' } : { ...defaultWorkbench(component), density }));
                   return;
                 }
                 openPage(value as Page);
@@ -763,22 +824,25 @@ export default function App() {
                 </select>
               </label>
 
-              <label className="showcase-field showcase-field--wide">
-                <span>Proposal</span>
-                <select
-                  value={proposal}
-                  data-testid="proposal-select"
-                  onChange={(event: ChangeEvent<HTMLSelectElement>) => setProposal(event.target.value)}
-                >
-                  <ProposalOptions />
-                </select>
-              </label>
+              {/* Hidden while no proposal is live: every one is in the base, answered or archived (W1-15). */}
+              {PROPOSALS.length > 0 && (
+                <label className="showcase-field showcase-field--wide">
+                  <span>Proposal</span>
+                  <select
+                    value={proposal}
+                    data-testid="proposal-select"
+                    onChange={(event: ChangeEvent<HTMLSelectElement>) => setProposal(event.target.value)}
+                  >
+                    <ProposalOptions />
+                  </select>
+                </label>
+              )}
             </div>
           )}
           <div className="showcase-context" aria-live="polite">
             <p>
-              {design === 'presentation' ? 'Presentation' : 'Operations'} profile, {theme} theme, {width}px {viewName}
-              {!compare && `, ${tokens} tokens`}
+              {design === 'presentation' ? 'Presentation' : 'Operations'} profile, {theme} theme, {DENSITY_LABEL[density].toLowerCase()} density, {width}px {viewName}
+              {!compare && `, ${tokensLabel(tokens)} tokens`}
             </p>
             {compare && question && (
               <p className="showcase-pitch" data-testid="compare-question">
@@ -793,7 +857,12 @@ export default function App() {
             )}
           </div>
           <p className="showcase-shortcuts">
-            Shortcuts: <kbd>t</kbd> theme, <kbd>p</kbd> profile, <kbd>c</kbd> compare, <kbd>[</kbd> <kbd>]</kbd> proposal
+            Shortcuts: <kbd>t</kbd> theme, <kbd>p</kbd> profile, <kbd>c</kbd> compare
+            {PROPOSALS.length > 0 && (
+              <>
+                , <kbd>[</kbd> <kbd>]</kbd> proposal
+              </>
+            )}
           </p>
         </div>
 
@@ -827,22 +896,26 @@ export default function App() {
                         <TokenOptions versions={versions} />
                       </select>
                     </label>
-                    <label className="showcase-field showcase-field--wide">
-                      <span>Proposal</span>
-                      <select
-                        aria-label={`${label} proposal`}
-                        value={frame.proposal}
-                        onChange={(event) => updateFrame(index, { proposal: event.target.value })}
-                      >
-                        <ProposalOptions />
-                      </select>
-                    </label>
+                    {PROPOSALS.length > 0 && (
+                      <label className="showcase-field showcase-field--wide">
+                        <span>Proposal</span>
+                        <select
+                          aria-label={`${label} proposal`}
+                          value={frame.proposal}
+                          onChange={(event) => updateFrame(index, { proposal: event.target.value })}
+                        >
+                          <ProposalOptions />
+                        </select>
+                      </label>
+                    )}
                     <p className="showcase-frame-pitch">
                       {info
                         ? info.pitch
                         : frame.tokens === CURRENT
                           ? 'No proposal: the current worktree as it is.'
-                          : `No proposal: the ${frame.tokens} tokens as released.`}
+                          : FROZEN[frame.tokens]
+                            ? `No proposal: the ${frame.tokens} tokens, frozen before release, under today's components.`
+                            : `No proposal: the ${frame.tokens} tokens as released.`}
                       {info && frameStatus[index] === 'missing' && ' Its stylesheet is not written yet, so nothing changes.'}
                     </p>
                   </div>

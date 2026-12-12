@@ -163,6 +163,7 @@ test('brand and functional no longer select a profile', () => {
 // Each check runs on the dual stylesheet's operations block and on the
 // standalone operations stylesheet, which must agree.
 const presentationBlock = block(dualCss, ':root, :root[data-design="presentation"]');
+const OPS_ROOT = ':root[data-design="operations"], .design-operations';
 const operationsBlocks = [
   ['dual operations', block(dualCss, ':root[data-design="operations"], .design-operations')],
   ['standalone operations', block(functionalCss, ':root')],
@@ -195,13 +196,42 @@ test('the profiles fork the type scale shape, not only its size', () => {
   }
 });
 
-test('operations draws hierarchy from structure: square corners, flat cards', () => {
+// D-69 (wave 1 plan 2.1): corners by role, 4 for small marks, 6 for controls, 10 for cards, the
+// panel and overlays. Cards stay flat (ban 21); an overlay's shadow carries a 1px ring.
+test('operations corners are 4, 6 and 10, cards flat, and an overlay ringed', () => {
   for (const [label, body] of operationsBlocks) {
-    for (const name of ['--radius-sm', '--radius', '--radius-lg']) assert.equal(varValue(body, name), '0px', `${name} in ${label}`);
+    assert.deepEqual(['--radius-sm', '--radius', '--radius-lg'].map((name) => varValue(body, name)), ['4px', '6px', '10px'], label);
     for (const name of ['--shadow-1', '--shadow-2']) assert.equal(varValue(body, name), 'none', `${name} in ${label}`);
+    assert.match(varValue(body, '--shadow-3'), /^0px 0px 0px 1px rgba\(27,27,27,0\.07\), /, `--shadow-3 in ${label} opens with its ring`);
   }
-  assert.notEqual(varValue(presentationBlock, '--radius'), '0px', 'presentation keeps its radius scale');
+  const dark = block(dualCss, ':root[data-design="operations"][data-theme="dark"]');
+  assert.equal(varValue(dark, '--shadow-3'), '0px 0px 0px 1px rgba(43,39,34,1), 0px 16px 40px -12px rgba(0,0,0,0.65)');
+  assert.equal(varValue(block(functionalCss, ':root[data-theme="dark"], .dark'), '--shadow-3'), varValue(dark, '--shadow-3'));
+  assert.notEqual(varValue(presentationBlock, '--radius'), '6px', 'presentation keeps its radius scale');
   assert.notEqual(varValue(presentationBlock, '--shadow-2'), 'none', 'presentation cards float on --shadow-2 (D-27)');
+  assert.equal(varValue(block(dualCss, ':root[data-theme="dark"], .dark'), '--shadow-3'), undefined, 'presentation dark sets no elevation of its own');
+});
+
+// D-69: the type of A. Quiet Canvas, 24/20/16/14 on a 14px body, every title 600, display -0.02em.
+test('operations type is 24, 20, 16 and 14 on a 14/20 body, every title at 600', () => {
+  for (const [label, body] of operationsBlocks) {
+    assert.deepEqual(['display', 'h1', 'h2', 'h3', 'body'].map((step) => varValue(body, `--text-${step}`)), ['1.5rem', '1.25rem', '1rem', '0.875rem', '0.875rem'], label);
+    assert.equal(varValue(body, '--text-body-leading'), '1.25rem', label);
+    assert.equal(varValue(body, '--tracking-display'), '-0.02em', label);
+    assert.deepEqual([varValue(body, '--text-sm'), varValue(body, '--text-sm-leading')], ['0.8125rem', '1.125rem'], label);
+  }
+  for (const [file, css, scope] of [['tokens.css', dualCss, ':root[data-design="operations"] '], ['tokens-functional.css', functionalCss, '']]) {
+    for (const [step, size, lineHeight, tracking] of [
+      // W1-27 (Δ-87): the display step reads --tracking-display, its own value the fallback.
+      ['display', 'var(--text-display-fluid)', '1.25', 'var(--tracking-display,-0.02em)'], ['h1', 'var(--text-h1-fluid)', '1.4', '-0.01em'],
+      ['h2', '1rem', '1.5', '0em'], ['h3', '0.875rem', '1.4286', '0em'],
+    ]) {
+      const helper = css.match(new RegExp(`${scope.replace(/[[\]"=]/g, '\\$&')}\\.ud-${step}(?:,[^{]*)?\\{([^}]*)\\}`))?.[1];
+      assert.ok(helper, `${file}: no operations .ud-${step}`);
+      assert.match(helper, /font-weight:var\(--fw-semibold\)/, `${file}: .ud-${step} weight`);
+      assert.match(helper, new RegExp(`font-size:${size.replace(/[()]/g, '\\$&')};line-height:${lineHeight};letter-spacing:${tracking.replace(/[()]/g, '\\$&')}`), `${file}: .ud-${step}`);
+    }
+  }
 });
 
 test('operations sets a compact surface padding; presentation leaves the fallback alone', () => {
@@ -214,9 +244,10 @@ test('operations sets a compact surface padding; presentation leaves the fallbac
   assert.equal(varValue(presentationBlock, '--surface-padding'), undefined);
 });
 
-test('operations numbers are tabular mono; presentation numbers stay proportional', () => {
+// D-69 supersedes D-19 item 4: figures are Geist with tabular digits; mono is for codes only.
+test('operations figures are tabular in the body face; presentation numbers stay proportional', () => {
   for (const [label, body] of operationsBlocks) {
-    assert.equal(varValue(body, '--font-numeric'), 'var(--font-data)', label);
+    assert.equal(varValue(body, '--font-numeric'), 'var(--font-body)', label);
     assert.equal(varValue(body, '--font-numeric-variant'), 'tabular-nums', label);
   }
   assert.equal(varValue(presentationBlock, '--font-numeric'), 'var(--font-body)');
@@ -260,33 +291,223 @@ const HOOK_DEFAULTS = {
   '--nav-item-height': 'var(--control-height)',
   '--content-max': 'none',
   '--peek-width': '20rem',
+  // Wave 1 (D-69 to D-72, W1-05): the defaults are the v4.0.0 look; later slices add the readers.
+  '--row-divider-width': '1px',
+  '--badge-radius': '4px',
+  '--badge-height': '24px',
+  '--badge-weight': '600',
+  '--fw-heading': '600',
+  '--tracking-display': '-0.025em',
+  '--text-body-leading': '1.6',
+  '--sidebar-rail-width': '4rem',
+  // W1-11 (D-72): Counter's height, 20 in presentation and 18 in operations.
+  '--counter-height': '20px',
+};
+
+// The operations profile's own hook values (D-69, wave 1 plan 3.1 and 2.10).
+const OPERATIONS_HOOKS = {
+  '--sidebar-width': '15rem',
+  '--sidebar-border-width': '0px',
+  '--toolbar-height': '44px',
+  '--shell-inset': '8px',
+  '--shell-radius': '10px',
+  '--shell-panel': 'var(--card)',
+  '--row-height': '44px',
+  '--table-head-height': 'max(36px, var(--control-height))',
+  '--cell-padding-x': '0.75rem',
+  '--cell-padding-y': 'max(0px, (var(--row-height) - var(--control-height)) / 2)',
+  '--control-padding-x': '0.75rem',
+  '--control-padding-x-compact': '0.625rem',
+  '--text-sm': '0.8125rem',
+  '--text-sm-leading': '1.125rem',
+  '--focus-ring-offset': '1px',
+  '--content-max': '64rem',
+  '--peek-width': 'min(50%, max(22rem, 100% - 44rem))',
+  '--badge-height': '20px',
+  '--badge-weight': '500',
+  '--tracking-display': '-0.02em',
+  '--text-body-leading': '1.25rem',
+  '--counter-height': '18px',
 };
 
 test('publishes every token hook at :root with its default, in both stylesheets', () => {
   const sourceNames = Object.keys(baseTokens.hook).filter((key) => !key.startsWith('$')).map((key) => `--${key}`);
   assert.deepEqual(sourceNames.sort(), Object.keys(HOOK_DEFAULTS).sort(), 'the hook group and this contract list the same tokens');
-  for (const [label, body] of [['tokens.css :root', presentationBlock], ['tokens-functional.css :root', block(functionalCss, ':root')]]) {
-    for (const [name, value] of Object.entries(HOOK_DEFAULTS)) assert.equal(varValue(body, name), value, `${name} in ${label}`);
-  }
-  // The operations profile changes no hook: it inherits the :root values.
-  assert.equal(Object.keys(functionalTokens.hook ?? {}).length, 0, 'operations overrides no hook today');
+  assert.equal(varValue(presentationBlock, '--fw-heading'), '600');
+  for (const [name, value] of Object.entries(HOOK_DEFAULTS)) assert.equal(varValue(presentationBlock, name), value, `${name} in tokens.css :root`);
+  // The operations-only file publishes the operations values at :root.
+  const standalone = block(functionalCss, ':root');
+  for (const [name, value] of Object.entries({ ...HOOK_DEFAULTS, ...OPERATIONS_HOOKS })) assert.equal(varValue(standalone, name), value, `${name} in tokens-functional.css :root`);
+  assert.deepEqual(Object.keys(functionalTokens.hook).filter((key) => !key.startsWith('$')).map((key) => `--${key}`).sort(), Object.keys(OPERATIONS_HOOKS).sort());
 });
 
-// A var() resolves where it is declared, so a nested .design-operations region declares the
-// hooks that read another variable again: --cell-padding-y then follows its 12px --surface-padding.
-test('the operations block declares again exactly the hooks whose default is a var()', () => {
+// A var() resolves where it is declared, so a nested .design-operations region declares again the
+// hooks that read another variable, beside the profile's own values.
+test('the operations block declares its own hooks, and again those whose value is a var()', () => {
   const operations = block(dualCss, ':root[data-design="operations"], .design-operations');
-  const viaVar = Object.entries(HOOK_DEFAULTS).filter(([, value]) => value.startsWith('var('));
-  assert.deepEqual(viaVar.map(([name]) => name).sort(), ['--cell-padding-y', '--nav-item-height', '--row-height', '--table-head-height', '--toolbar-height']);
   for (const [name, value] of Object.entries(HOOK_DEFAULTS)) {
-    assert.equal(varValue(operations, name), value.startsWith('var(') ? value : undefined, `${name} in the operations block`);
+    const expected = OPERATIONS_HOOKS[name] ?? (value.startsWith('var(') ? value : undefined);
+    assert.equal(varValue(operations, name), expected, `${name} in the operations block`);
   }
 });
 
-// data-density="compact" | "comfortable" | "floor" is a contract for overlays: until one defines
-// it, the attribute selects nothing.
-test('today\'s tokens define no density block', () => {
-  for (const css of [dualCss, functionalCss]) assert.doesNotMatch(css, /data-density/);
+// --- The operations base (D-69, wave 1 plan 3.1, 2.3 to 2.6) ---
+// Each role resolved through the emitted blocks in cascade order, as on <html>.
+function declarations(body) {
+  return Object.fromEntries([...body.matchAll(/(--[\w-]+):\s*([^;]+);/g)].map(([, name, value]) => [name, value.trim()]));
+}
+function resolver(...bodies) {
+  const vars = Object.assign({}, ...bodies.map(declarations));
+  const resolve = (name, seen = new Set()) => {
+    assert.ok(!seen.has(name), `circular ${name}`);
+    seen.add(name);
+    const value = vars[name];
+    const reference = value?.match(/^var\((--[\w-]+)\)$/);
+    return reference ? resolve(reference[1], seen) : value;
+  };
+  return resolve;
+}
+const DARK = ':root[data-theme="dark"], .dark';
+const OPS_DARK = ':root[data-design="operations"][data-theme="dark"]';
+const QUADRANT = {
+  'presentation light': resolver(presentationBlock),
+  'presentation dark': resolver(presentationBlock, block(dualCss, DARK)),
+  'operations light': resolver(presentationBlock, block(dualCss, OPS_ROOT)),
+  'operations dark': resolver(presentationBlock, block(dualCss, OPS_ROOT), block(dualCss, DARK), block(dualCss, OPS_DARK)),
+};
+
+test('operations light and dark hold the values of wave 1 plan 3.1', () => {
+  const table = {
+    '--background': ['#f4f1ea', '#11100e'], '--sidebar': ['#f4f1ea', '#11100e'],
+    '--card': ['#ffffff', '#191714'], '--popover': ['#ffffff', '#191714'], '--surface-raised': ['#ffffff', '#191714'],
+    '--shell-panel': ['#ffffff', '#191714'], '--shell-edge': ['#e4ded0', '#2b2722'], '--sidebar-border': ['transparent', 'transparent'],
+    '--sidebar-accent': ['#ffffff', '#191714'], '--border': ['#e4ded0', '#474036'],
+    '--border-strong': ['#8a8172', '#7c705e'], '--input': ['#8a8172', '#7c705e'],
+    '--secondary': ['#e9e3d6', '#2b2722'], '--secondary-hover': ['#e4ded0', '#322d26'], '--secondary-pressed': ['#d6cdb9', '#38322a'],
+    '--muted': ['#f4f1ea', '#1e1b18'], '--muted-foreground': ['#685f52', '#c4b9a8'],
+    '--canvas-hover': ['#efe9dd', '#221f1b'], '--canvas-pressed': ['#e4ded0', '#27231f'],
+    '--panel-hover': ['#f4f1ea', '#221f1b'], '--panel-pressed': ['#e4ded0', '#27231f'],
+    '--interactive-hover': ['#efe9dd', '#221f1b'], '--interactive-pressed': ['#e4ded0', '#27231f'],
+    '--panel-card': ['#f4f1ea', '#11100e'], '--panel-card-field': ['#ffffff', '#191714'], '--interactive-selected': ['#f3ead9', '#382f25'],
+    '--interactive-selected-border': ['#9e7545', '#dec5a6'], '--surface-sunken': ['#efe9dd', '#0c0b0a'],
+    '--row-divider': ['#e4ded0', '#474036'], '--header-divider': ['#e4ded0', '#474036'], '--card-border': ['transparent', 'transparent'],
+  };
+  for (const [name, [light, dark]] of Object.entries(table)) {
+    assert.equal(QUADRANT['operations light'](name)?.toLowerCase(), light, `${name} in operations light`);
+    assert.equal(QUADRANT['operations dark'](name)?.toLowerCase(), dark, `${name} in operations dark`);
+  }
+  for (const [label, body] of operationsBlocks) {
+    assert.deepEqual(['--surface-padding', '--focus-ring-width', '--content-max'].map((name) => varValue(body, name) ?? varValue(presentationBlock, name)), ['16px', '2px', '64rem'], label);
+  }
+  assert.equal(varValue(block(dualCss, OPS_ROOT), '--border-width'), undefined, '--border-width stays 1px (wave 1 plan 2.8)');
+});
+
+// Presentation changes only where wave 1 plan 3.1 says: dark pressed (2.4), the dark field and
+// control border (2.6), and the new roles, which alias what presentation already draws.
+test('presentation keeps its look but for dark pressed and the dark field border', () => {
+  const light = QUADRANT['presentation light'];
+  const dark = QUADRANT['presentation dark'];
+  assert.equal(dark('--interactive-pressed'), '#3e382f');
+  assert.equal(dark('--input'), '#7c705e');
+  assert.equal(dark('--border-strong'), '#7c705e');
+  for (const resolve of [light, dark]) {
+    for (const [role, alias] of [
+      ['--secondary-hover', '--interactive-hover'], ['--secondary-pressed', '--interactive-pressed'],
+      ['--canvas-hover', '--interactive-hover'], ['--canvas-pressed', '--interactive-pressed'],
+      ['--panel-hover', '--interactive-hover'], ['--panel-pressed', '--interactive-pressed'],
+      ['--panel-card', '--card'], ['--panel-card-field', '--background'], ['--row-divider', '--border'], ['--header-divider', '--border'], ['--card-border', '--border'],
+    ]) assert.equal(resolve(role), resolve(alias), `${role} aliases ${alias} in presentation`);
+    assert.equal(resolve('--shell-edge'), 'transparent');
+  }
+  assert.deepEqual([light('--destructive-hover'), dark('--destructive-hover')], ['#a83730', '#973c34']);
+});
+
+// --- Pointer and density (D-69, D-70; wave 1 plan 3.2 and 2.10) ---
+// tokens/conditions.tokens.json, emitted after the operations blocks. The heights each condition
+// gives, computed from the emitted CSS the way a browser would on one element.
+const OPS_ROOTS = [':root[data-design="operations"]', '.design-operations'];
+const densityForms = (roots, value) => roots.flatMap((root) => [`${root}[data-density="${value}"]`, `${root} [data-density="${value}"]`]).join(', ');
+const FINE = '(min-width: 768px) and (pointer: fine)';
+
+function ruleAfter(css, media, selectors) {
+  const scope = media ? css.slice(css.indexOf(`@media ${media} {\n  ${selectors} {`)) : css;
+  const start = media ? scope.indexOf(`@media ${media} {\n  ${selectors} {`) : scope.indexOf(`\n${selectors} {`);
+  assert.notEqual(start, -1, `no rule for ${selectors}${media ? ` in @media ${media}` : ''}`);
+  return Object.fromEntries([...block(scope.slice(start + (media ? `@media ${media} {\n`.length : 1)), selectors).matchAll(/(--[\w-]+):\s*([^;]+);/g)].map(([, name, value]) => [name, value.trim()]));
+}
+
+test('the pointer and density blocks hold the values of wave 1 plan 3.2, in both stylesheets', () => {
+  for (const [css, roots] of [[dualCss, OPS_ROOTS], [functionalCss, [':root']]]) {
+    assert.deepEqual(ruleAfter(css, FINE, roots.join(', ')), { '--control-height': '32px', '--control-height-compact': '32px', '--touch-target-min': '32px' });
+    assert.deepEqual(ruleAfter(css, FINE, densityForms(roots, 'compact')), {
+      '--row-height': '36px',
+      '--table-head-height': 'max(36px, var(--control-height))',
+      '--cell-padding-y': 'max(0px, (var(--row-height) - var(--control-height)) / 2)',
+      '--nav-item-height': 'var(--control-height)',
+    });
+    const floor = ruleAfter(css, null, densityForms(roots, 'floor'));
+    assert.deepEqual(
+      ['--row-height', '--control-height', '--control-height-compact', '--touch-target-min', '--toolbar-height', '--surface-padding', '--text-body', '--text-sm', '--text-sm-leading', '--text-h1', '--text-h1-fluid', '--cell-padding-y'].map((name) => floor[name]),
+      ['56px', '44px', '44px', '44px', '56px', '20px', '1rem', '0.875rem', '1.25rem', '1.5rem', 'var(--text-h1)', 'max(0px, (var(--row-height) - var(--control-height)) / 2)'],
+    );
+    // The floor's 40px controls are a mouse's from md; below 768px a fine pointer keeps 44 (ban 20).
+    assert.deepEqual(ruleAfter(css, FINE, densityForms(roots, 'floor')), { '--control-height': '40px', '--control-height-compact': '40px', '--touch-target-min': '40px' });
+    assert.deepEqual(ruleAfter(css, '(pointer: coarse)', densityForms(roots, 'floor')), { '--row-height': '60px', '--control-height': '52px', '--control-height-compact': '48px', '--touch-target-min': '48px' });
+    // "default" writes the profile's own values back, for a documentation surface inside another density.
+    const reset = ruleAfter(css, null, densityForms(roots, 'default'));
+    assert.deepEqual([reset['--row-height'], reset['--control-height'], reset['--toolbar-height'], reset['--surface-padding'], reset['--text-body']], ['44px', '44px', '44px', '16px', '0.875rem']);
+    assert.equal(ruleAfter(css, FINE, densityForms(roots, 'default'))['--control-height'], '32px');
+  }
+});
+
+test('comfortable is gone, and presentation reads no condition', () => {
+  for (const css of [dualCss, functionalCss]) {
+    assert.doesNotMatch(css, /data-density="comfortable"/);
+    for (const [, selector, body] of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+      if (!/data-density/.test(selector)) continue;
+      for (const part of selector.split(',')) {
+        assert.match(part.trim(), css === dualCss ? /^(:root\[data-design="operations"\]|\.design-operations)/ : /^:root/, `${part.trim()} selects outside the operations profile`);
+      }
+      assert.doesNotMatch(body, /--(background|card|foreground|border|interactive)/, 'a density moves sizes, never colour');
+    }
+  }
+  // The touch floor: on touch and below 768px the profile keeps 44 (ban 20; 'holds the 44px touch
+  // floor' reads the profile blocks); only the fine pointer from md drops it.
+  assert.equal(varValue(block(functionalCss, ':root'), '--control-height'), '44px');
+});
+
+// Every condition, computed: row, header, cell padding and control, as wave 1 plan 3.2 and 2.10 list them.
+test('rows, headers, cell padding and controls come out as the plan computes them', () => {
+  const ops = { ...Object.fromEntries(Object.entries(OPERATIONS_HOOKS)), '--control-height': '44px', '--touch-target-min': '44px' };
+  const px = (value, vars) => {
+    const resolved = value.replace(/var\((--[\w-]+)\)/g, (_, name) => px(vars[name], vars));
+    if (/^-?[\d.]+px$/.test(resolved)) return resolved;
+    const expression = resolved.replace(/px/g, '').replace(/max\(/g, 'Math.max(');
+    return `${Function(`return (${expression})`)()}px`;
+  };
+  const layer = (media, selectors) => ruleAfter(dualCss, media, selectors);
+  const conditions = {
+    'mouse, default': [layer(FINE, OPS_ROOTS.join(', '))],
+    'mouse, compact': [layer(FINE, OPS_ROOTS.join(', ')), layer(FINE, densityForms(OPS_ROOTS, 'compact'))],
+    'touch, default': [],
+    'touch, compact': [],
+    'mouse, floor': [layer(FINE, OPS_ROOTS.join(', ')), layer(null, densityForms(OPS_ROOTS, 'floor')), layer(FINE, densityForms(OPS_ROOTS, 'floor'))],
+    'mouse under 768px, floor': [layer(null, densityForms(OPS_ROOTS, 'floor'))],
+    'touch, floor': [layer(null, densityForms(OPS_ROOTS, 'floor')), layer('(pointer: coarse)', densityForms(OPS_ROOTS, 'floor'))],
+  };
+  const expected = {
+    'mouse, default': ['44px', '36px', '6px', '32px'],
+    'mouse, compact': ['36px', '36px', '2px', '32px'],
+    'touch, default': ['44px', '44px', '0px', '44px'],
+    'touch, compact': ['44px', '44px', '0px', '44px'],
+    'mouse, floor': ['56px', '40px', '8px', '40px'],
+    'mouse under 768px, floor': ['56px', '44px', '6px', '44px'],
+    'touch, floor': ['60px', '52px', '4px', '52px'],
+  };
+  for (const [label, layers] of Object.entries(conditions)) {
+    const vars = Object.assign({}, ops, ...layers);
+    assert.deepEqual(['--row-height', '--table-head-height', '--cell-padding-y', '--control-height'].map((name) => px(vars[name], vars)), expected[label], label);
+  }
 });
 
 test('emits functional typography helpers in the combined stylesheet', () => {
@@ -432,8 +653,17 @@ test('gamification custom properties never appear unscoped - the mechanical half
 
 test('reduced motion zeroes duration and neutralizes moment scale by default', () => {
   for (const css of [dualCss, functionalCss]) {
-    const reduced = css.slice(css.indexOf('@media (prefers-reduced-motion: reduce)'));
-    assert.notEqual(reduced.indexOf('@media'), -1, 'no prefers-reduced-motion block found');
+    // The block itself, to its closing brace: the component rules after it may set
+    // --interactive-pressed for their own surface (the work panel's ladder, W1-10).
+    const start = css.indexOf('@media (prefers-reduced-motion: reduce)');
+    assert.notEqual(start, -1, 'no prefers-reduced-motion block found');
+    let depth = 0;
+    let end = start;
+    for (let i = css.indexOf('{', start); i < css.length; i += 1) {
+      if (css[i] === '{') depth += 1;
+      else if (css[i] === '}' && --depth === 0) { end = i + 1; break; }
+    }
+    const reduced = css.slice(start, end);
     assert.match(reduced, /--motion-duration-fast:\s*0ms;/);
     assert.match(reduced, /--motion-duration-emphasis:\s*0ms;/);
     assert.match(reduced, /--motion-duration-ambient:\s*0ms;/);
@@ -508,8 +738,9 @@ test('task scenario aliases follow the roles they name, and its timing is the mo
       ['--task-hit', 'var(--touch-target-min)'],
       ['--task-hold', 'var(--motion-duration-fast)'],
       ['--task-leave', 'var(--motion-duration-standard)'],
+      // D-69: the operations control corners and base row, both literals (D-65, Δ-67).
       ['--task-radius', '6px'],
-      ['--task-row-height', '48px'],
+      ['--task-row-height', '44px'],
       ['--task-box', '20px'],
       ['--task-undo-window', '3s'],
       ['--task-fade-reduced', '120ms'],

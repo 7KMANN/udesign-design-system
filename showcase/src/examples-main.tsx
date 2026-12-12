@@ -1,11 +1,25 @@
 import React from 'react';
 import ReactDOM from 'react-dom/client';
+import { AppearanceSettings } from '../../examples/appearance-settings';
 import { OperationsQueue } from '../../examples/operations-queue';
 import { PresentationOrder } from '../../examples/presentation-order';
 import './index.css';
 import { fontsLoaded } from './fonts-loaded';
 
-const Screen = document.documentElement.dataset.design === 'operations' ? OperationsQueue : PresentationOrder;
+// The Appearance section is a part of a settings page, not a whole screen: it gets the page's padding
+// and the page's own heading, as a product's settings page gives it.
+const Appearance = () => (
+  <main className="grid gap-6 p-[var(--surface-padding,1rem)]">
+    <h1 className="ud-h1">Réglages</h1>
+    <AppearanceSettings />
+  </main>
+);
+const Screen =
+  new URLSearchParams(location.search).get('screen') === 'appearance'
+    ? Appearance
+    : document.documentElement.dataset.design === 'operations'
+      ? OperationsQueue
+      : PresentationOrder;
 
 // Render once the local fonts have loaded, so every measurement is taken in Geist.
 fontsLoaded().then(() =>

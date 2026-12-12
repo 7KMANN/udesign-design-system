@@ -39,7 +39,7 @@ let nextId = 100;
  * inside that window drops the change before it is sent, so it leaves no
  * trace on the server. `sent` counts what would have reached it.
  */
-export function useTaskStore(rootRef: React.RefObject<HTMLElement>) {
+export function useTaskStore(rootRef: React.RefObject<HTMLElement | null>) {
   const [items, setItems] = useState<Item[]>(ITEMS);
   const [projects, setProjects] = useState<Project[]>(PROJECTS);
   const [questions, setQuestions] = useState<Question[]>(QUESTIONS);

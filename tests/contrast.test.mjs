@@ -59,27 +59,14 @@ function ratioOf(tree, a, b) {
 
 // Pairs that still fail with today's tokens and are fixed by a named later release. Each must keep
 // failing: if one starts to pass, the test says so, and the line comes out. Keyed by theme name.
-const PENDING_V4 = {
-  // W0-14: operations light keeps --muted-foreground #706759 on its #e4ded0 hover and #d6cdb9 pressed
-  // fills until v4.0.0 lightens the ladder (proposal A: pressed #e4ded0, muted text #685f52).
-  'functional light': [
-    ['role.muted-foreground', 'interactive.hover', 4.5],
-    ['role.muted-foreground', 'interactive.pressed', 4.5],
-    // W0-18: the slider's range on its track. Operations light draws the track in --border #d6cdb9,
-    // 2.61:1 under the range; A's --border #e4ded0 gives 3.08.
-    ['interactive.selected-border', 'role.border', 3],
-  ],
-};
+// Empty since wave 1 (W1-07): A's operations ladder in the base clears W0-14 (muted text on hover
+// 5.19, on pressed 4.68) and W0-18 (the slider's range on --border #e4ded0, 3.08).
+const PENDING_V4 = {};
 
-// W0-15, W0-17: boundaries the approved values do not clear on every surface. Kaleb approved #786c5a
-// for the dark boundaries (W0-Q1 (c)); on presentation dark's --muted (#2b2722) it is 2.89:1.
-// Listed so the gap stays visible; a value that clears it is a new decision.
-const KNOWN_BOUNDARY_GAPS = {
-  'brand dark': [
-    ['role.border-strong', 'role.muted', 3],
-    ['role.input', 'role.muted', 3],
-  ],
-};
+// Boundaries the approved values do not clear on every surface, listed so a gap stays visible; a
+// value that clears one is a new decision. Empty since wave 1 (W1-04): the dark field and control
+// border #7c705e clears presentation dark's --muted (3.06), where #786c5a was 2.89 (W0-15, W0-17).
+const KNOWN_BOUNDARY_GAPS = {};
 
 function assertOrPending(themeName, tree, foreground, background, minimum, lists = [PENDING_V4, KNOWN_BOUNDARY_GAPS]) {
   const ratio = ratioOf(tree, foreground, background);
@@ -125,6 +112,25 @@ for (const [themeName, tree] of profiles) {
     for (const tone of ['neutral', 'info', 'success', 'warning', 'danger', 'progress', 'brand']) {
       assertPair(tree, `tone.${tone}.foreground`, `tone.${tone}.surface`);
       assertPair(tree, `tone.${tone}.solid-foreground`, `tone.${tone}.solid`);
+    }
+  });
+
+  // W1-24 (D-72): the icon variant has no box, so the tone's icon sits straight on the surface and
+  // must read 3:1 there (a graphical object), and its word, in the text colour, 4.5:1. Every surface
+  // a status sits on: the page, a card, a popover, the muted and secondary fills, both ladders'
+  // hover and pressed steps, a selected row, and a card in the work panel. The tag (subtle) is the
+  // tone pairing above.
+  test(`${themeName} the icon badge reads on every surface it sits on`, () => {
+    const surfaces = [
+      'role.background', 'role.card', 'role.popover', 'role.muted', 'role.secondary',
+      'role.canvas-hover', 'role.canvas-pressed', 'role.panel-hover', 'role.panel-pressed',
+      'interactive.selected', 'role.panel-card', 'surface.raised',
+    ];
+    for (const surface of surfaces) {
+      for (const tone of ['neutral', 'info', 'success', 'warning', 'danger', 'progress', 'brand']) {
+        assertOrPending(themeName, tree, `tone.${tone}.foreground`, surface, 3, []);
+      }
+      assertPair(tree, 'role.foreground', surface);
     }
   });
 
@@ -203,15 +209,29 @@ for (const [themeName, tree] of profiles) {
     ]) assertOrPending(themeName, tree, mark, surface, 3);
   });
 
+  // W1-25 (D-74): static batch 1's patterns. ud-progress is the Slider's range on its track, so its
+  // fill reads 3:1 on the track and on every surface a progress bar sits on (the pairs above hold the
+  // page and a card; these add a card in the panel and the muted fill). ud-steps marks the current
+  // step in ink with the page colour as its figure, and a done step with an ink check on the neutral
+  // tag. ud-pagination's current page is ink on the selected fill (held above).
+  test(`${themeName} the static batch 1 patterns meet their contrast`, () => {
+    for (const surface of ['role.panel-card', 'role.muted', 'role.popover']) assertOrPending(themeName, tree, 'interactive.selected-border', surface, 3, []);
+    assertPair(tree, 'role.background', 'role.foreground');
+    assertOrPending(themeName, tree, 'role.foreground', 'tone.neutral.surface', 3, []);
+    assertPair(tree, 'tone.neutral.foreground', 'tone.neutral.surface');
+    for (const surface of ['role.background', 'role.card', 'role.panel-card']) assertOrPending(themeName, tree, 'role.foreground', surface, 3, []);
+  });
+
   // W0-27, W0-28: the solid buttons' three steps. Each keeps its text at 4.5:1 and each step shows
   // against the one before it, so pressed never equals hover under reduced motion.
   test(`${themeName} the accent and destructive buttons keep 4.5:1 at rest, hover and pressed`, () => {
     for (const fill of ['role.primary', 'role.primary-hover', 'role.primary-pressed']) assertPair(tree, 'role.primary-foreground', fill);
-    for (const fill of ['role.destructive', 'role.destructive-pressed']) assertPair(tree, 'role.destructive-foreground', fill);
+    for (const fill of ['role.destructive', 'role.destructive-hover', 'role.destructive-pressed']) assertPair(tree, 'role.destructive-foreground', fill);
     for (const [a, b] of [
       ['role.primary', 'role.primary-hover'],
       ['role.primary-hover', 'role.primary-pressed'],
-      ['role.destructive', 'role.destructive-pressed'],
+      ['role.destructive', 'role.destructive-hover'],
+      ['role.destructive-hover', 'role.destructive-pressed'],
     ]) {
       const ratio = ratioOf(tree, a, b);
       assert(ratio >= 1.03, `${a} to ${b} is ${ratio.toFixed(2)}:1, indistinguishable`);
@@ -223,6 +243,59 @@ for (const [themeName, tree] of profiles) {
   });
 
   // The replacements ban 28 points at: the accent and danger as text, on every surface text sits on.
+  // W1-07: the wave 1 ladders (D-69, wave 1 plan 2.3). Each step shows against what it sits on and
+  // against the step before it; a card in the panel and the well show against the panel.
+  test(`${themeName} the canvas and panel ladders, secondary steps, the well and a raised surface each show`, () => {
+    for (const [a, b, minimum] of [
+      ['role.muted', 'role.card', 1.03],
+      ['role.canvas-hover', 'role.background', 1.03],
+      ['role.canvas-hover', 'role.muted', 1.03],
+      ['role.panel-hover', 'role.card', 1.03],
+      ['role.canvas-pressed', 'role.canvas-hover', 1.03],
+      ['role.panel-pressed', 'role.panel-hover', 1.03],
+      ['interactive.selected', 'role.canvas-pressed', 1.1],
+      ['interactive.selected', 'role.panel-pressed', 1.1],
+      ['role.secondary-hover', 'role.secondary', 1.03],
+      ['role.secondary-pressed', 'role.secondary-hover', 1.03],
+      ['surface.sunken', 'role.panel-card', 1.03],
+      // W1-16 (D-71): a field inside a card in the panel takes its own fill, one step off that card
+      // (white on the canvas tone in operations; in presentation the page tone on the white card).
+      ['role.panel-card-field', 'role.panel-card', 1.03],
+      ['interactive.hover', 'surface.raised', 1.03],
+    ]) {
+      const ratio = ratioOf(tree, a, b);
+      assert(ratio >= minimum, `${a} on ${b} is ${ratio.toFixed(2)}:1, under ${minimum}:1`);
+    }
+  });
+
+  // W1-07: text on every fill wave 1 adds. Quiet text sits on the ladders, a card in the panel,
+  // secondary and selected; a secondary button's own steps carry only its label, so they are held to
+  // --secondary-foreground (operations light --muted-foreground on #d6cdb9 is 3.97, and nothing
+  // writes it there).
+  test(`${themeName} body and quiet text hold 4.5:1 on the wave 1 fills`, () => {
+    for (const fill of [
+      'role.canvas-hover', 'role.canvas-pressed', 'role.panel-hover', 'role.panel-pressed', 'role.panel-card',
+      'role.secondary', 'interactive.selected', 'role.muted',
+    ]) {
+      assertPair(tree, 'role.muted-foreground', fill);
+      assertPair(tree, 'role.foreground', fill);
+    }
+    for (const fill of ['role.secondary-hover', 'role.secondary-pressed']) {
+      assertPair(tree, 'role.secondary-foreground', fill);
+      assertPair(tree, 'role.foreground', fill);
+    }
+  });
+
+  // W1-07: a field's border on the surfaces wave 1 adds. The canvas hover is a surface a field sits
+  // on in operations only (a hovered row, the sidebar); in presentation --canvas-hover is an alias of
+  // the hover step, where #7c705e is 2.82:1 in dark (wave 1 plan 2.6 asks Kaleb about #7c705e).
+  test(`${themeName} a field's border meets 3:1 on a card in the panel, secondary and the canvas hover`, () => {
+    const surfaces = ['role.panel-card', 'role.panel-card-field', 'role.secondary', ...(themeName.startsWith('functional') ? ['role.canvas-hover', 'role.panel-hover'] : [])];
+    for (const boundary of ['role.input', 'role.border-strong']) {
+      for (const surface of surfaces) assertOrPending(themeName, tree, boundary, surface, 3);
+    }
+  });
+
   test(`${themeName} accent and danger text meet 4.5:1 on every surface`, () => {
     for (const text of ['role.primary-text', 'tone.danger.foreground']) {
       for (const surface of ['role.background', 'role.card', 'role.popover', 'role.muted', 'surface.raised', 'interactive.hover']) {

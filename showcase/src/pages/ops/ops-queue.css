@@ -15,30 +15,7 @@
   }
 }
 
-/* Navigation: one item height for the sidebar and the phone sheet. A mouse from md
- * may go below the touch floor (D-33); touch and phones keep it. */
-.oq-nav-item.oq-nav-item {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  min-block-size: var(--nav-item-height, var(--control-height));
-  padding-inline: var(--space-2);
-  border-radius: var(--radius);
-}
-/* The current page: its own fill, weight and colour, so it never reads as a hover. */
-.oq-nav-item.oq-nav-item[aria-current="page"] {
-  background: var(--sidebar-accent);
-  color: var(--sidebar-accent-foreground);
-  font-weight: var(--fw-semibold);
-}
-.oq-nav-item.oq-nav-item[aria-current="page"]:active {
-  background: var(--interactive-pressed);
-}
-@media (max-width: 767.98px), (pointer: coarse) {
-  .oq-nav-item.oq-nav-item {
-    min-block-size: max(var(--nav-item-height, var(--control-height)), var(--touch-target-min));
-  }
-}
+/* Navigation is the registry's NavItem and NavGroup (W1-11): nothing to glue here. */
 .oq-peek-sheet.oq-peek-sheet {
   inline-size: 100%;
   max-inline-size: none;
@@ -49,15 +26,15 @@
   color: var(--sidebar-foreground);
 }
 
-/* The job list. A row is two lines, a title and its meta, so its height is one
- * row height plus a line: --row-height still sets the density. */
+/* The job list. A two-line list row is `--row-height` plus 16 (60; 52 compact; 72 floor); a
+ * one-line list row is `--row-height`. A list draws no line between its rows (D-70: lists none,
+ * tables light): the row's height and its padding separate them. */
 .oq-list {
   container: oq-list / inline-size;
 }
 .oq-row.oq-row {
   position: relative;
   min-block-size: calc(var(--row-height, var(--touch-target-min)) + var(--space-4));
-  border-block-end: var(--border-width, 1px) solid var(--border);
 }
 @media (max-width: 767.98px), (pointer: coarse) {
   .oq-row.oq-row {

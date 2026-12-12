@@ -1,5 +1,4 @@
 import type { CSSProperties, ReactNode } from 'react';
-import { Check, Clock } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -215,24 +214,39 @@ export const HELD = {
       </span>
     ),
     static: {
-      classes: 'ud-badge',
-      render: () => <span className="ud-badge">Draft</span>,
+      classes: 'ud-badge ud-badge-success ud-badge-warning ud-badge-danger',
+      render: () => (
+        <span className="wbc-labels">
+          <span className="ud-badge">Draft</span>
+          <span className="ud-badge ud-badge-success">Ready</span>
+          <span className="ud-badge ud-badge-warning">Waiting</span>
+          <span className="ud-badge ud-badge-danger">Late</span>
+        </span>
+      ),
     },
   },
   status: {
-    title: 'StatusBadge, with its icon',
+    title: 'StatusBadge, the tone\'s icon',
     interactive: false,
     react: () => (
       <span className="wbc-labels" {...marker}>
-        <StatusBadge tone="success" icon={<Check aria-hidden="true" className="size-3" />}>
+        <StatusBadge tone="success" variant="icon">
           Shipped
         </StatusBadge>
-        <StatusBadge tone="progress" icon={<Clock aria-hidden="true" className="size-3" />}>
+        <StatusBadge tone="progress" variant="icon">
           In production
         </StatusBadge>
       </span>
     ),
-    static: { reason: 'No static StatusBadge ships: ud-badge covers the labels generators wrote.' },
+    static: {
+      classes: 'ud-badge ud-badge-icon ud-badge-success ud-badge-progress',
+      render: () => (
+        <span className="wbc-labels">
+          <span className="ud-badge ud-badge-icon ud-badge-success">Shipped</span>
+          <span className="ud-badge ud-badge-icon ud-badge-progress">In production</span>
+        </span>
+      ),
+    },
   },
 } satisfies Record<string, HeldControl>;
 

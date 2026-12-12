@@ -92,6 +92,15 @@ copy matches, the pattern `udesignpages` already uses for canon (`tools/sync-can
 edit the copy: a hand-paraphrase is how a rule silently drops. The class list and naming rule are
 at the top of the component block in the file; `npx udesign-check` audits the result.
 
+Wave 1 (v4.0.0) adds the twins of `Alert` and `Skeleton` (`ud-alert` with its seven tone classes,
+`ud-alert-title` and `ud-alert-description`; `ud-skeleton`) and five patterns a generated page
+needs before their React twins, which come in wave 3: `ud-search` (a `role="search"` form around one
+`ud-input`), `ud-progress` (a `role="progressbar"` with its value in words), `ud-steps` (an ordered
+list, the current step `aria-current="step"`), `ud-pagination` (a `<nav>` of page links, the current
+one `aria-current="page"`) and `ud-disclosure` (a `<details>` and its `<summary>`). Each class's
+markup is in its comment in `css/components.css`, and `examples/static-catalog.html` uses them all
+but the skeleton, which a page with nothing loading has no use for (D-74, proposed).
+
 A page that shows a product's photos also links Swiper 14.3.0's bundle and `dist/ud-gallery.js`,
 the registry gallery's behaviour built for pages without React. Its skin is already in the tokens;
 its markup and API are in the file's opening comment.
@@ -141,6 +150,12 @@ Available patterns:
 Page shells, one per profile:
 
 `page-canvas` (`presentation`) and `app-shell` (`operations`).
+
+Operations navigation and the Appearance setting, in `core`:
+
+- `nav-item`: `NavItem`, one page in the sidebar or its phone sheet (`current` marks it with `aria-current="page"`, `count` adds a Counter, `asChild` takes your router's link), and `NavGroup`, a titled group whose heading folds it away.
+- `counter`: a count beside a label, in the tag shape; nothing shows at 0.
+- `use-appearance`: the `useAppearance` hook and `appearanceScript`, theme and density for the whole app (see "Appearance" below). It installs at `components/ui/use-appearance.ts`.
 
 The logo, in `core`:
 
@@ -227,6 +242,13 @@ Registry controls and patterns use the shared responsive variables:
 - `--dialog-block-size-max`
 - `--safe-area-bottom`
 
+`--control-height` follows the pointer and the width (D-69, proposed): 44px in `presentation`; in
+`operations` 32px on a mouse from 768px (toolbars and compact controls included), 44px on touch and
+below 768px, and on the floor (`data-density="floor"`) 40px on a mouse, 44px below 768px and 52px on
+touch. Rows follow the Appearance density (D-70, proposed): `--row-height` is 44px by default, 36px
+compact on a mouse from 768px, 56px on the floor and 60px on the floor on touch; a column header is
+`--table-head-height`, 36px, and `--cell-padding-y` is what the row leaves around a control.
+
 Interactive targets must be at least `--touch-target-min`. On narrow screens, collections should switch from dense tables to cards or provide deliberate horizontal scrolling with useful sticky context. Dialogs must respect the mobile inline and block-size roles. Bottom actions must include the safe-area inset.
 
 ## Token hooks
@@ -237,28 +259,67 @@ A hook is a size a component reads, so a profile, a proposal overlay or a region
 |---|---|---|
 | `--sidebar-width`, `--sidebar-border-width`, `--toolbar-height`, `--toolbar-padding-x`, `--shell-inset`, `--shell-radius`, `--shell-panel` | 14rem, 1px, `--control-height`, 1rem, 0, 0, transparent | AppShell, `ud-app-shell-*` |
 | `--row-height`, `--table-head-height`, `--cell-padding-x`, `--cell-padding-y` | `--touch-target-min`, `--row-height`, 1rem, `--surface-padding` | Table, `ud-table` |
-| `--control-padding-x`, `--control-padding-x-compact` | 1rem, 0.75rem | Button, `ud-btn` |
-| `--field-padding-x`, `--field-padding-y` | 0.75rem, 0.5rem | Input, Textarea, Select, NativeSelect, `ud-input` |
-| `--text-sm`, `--text-sm-leading`, `--text-xs`, `--text-xs-leading` | 0.875rem, 1.25rem, 0.75rem, 1rem | small text in most parts; the `xs` pair in Badge, `ud-badge` |
-| `--border-width` | 1px | the hairlines of Card, Alert, Dialog, Sheet and Table, `ud-card`, `ud-table` |
+| `--control-padding-x`, `--control-padding-x-compact` | 1rem, 0.75rem | Button (compact narrows only the padding; every size is `--control-height` high, D-69), `ud-btn` |
+| `--field-padding-x`, `--field-padding-y` | 0.75rem, 0.5rem | Input, Select, `ud-input`; NativeSelect and `ud-native-select` read the inline one only (one centred line); a Textarea with `rows` computes its block padding from `--control-height` |
+| `--text-sm`, `--text-sm-leading`, `--text-xs`, `--text-xs-leading` | 0.875rem, 1.25rem, 0.75rem, 1rem | small text in most parts; the `xs` pair in the Badge tag, `ud-badge`; the `sm` pair in `Badge variant="icon"`, `ud-badge-icon`, whose icon is the `sm` line less 4px |
+| `--border-width` | 1px | the hairlines of Card, Alert, Dialog and Sheet, the line under Table's column header, `ud-card`, `ud-table` |
+| `--row-divider-width` | 1px | the line under each body row of Table and `ud-table` (D-70) |
+| `--fw-heading` | 600 | CardTitle |
 | `--focus-ring-width`, `--focus-ring-offset` | 2px, 2px | every focus ring |
-| `--nav-item-height`, `--content-max`, `--peek-width` | `--control-height`, none, 20rem | screens only, until their parts arrive (NavItem in wave 1, the record page and Peek in wave 4) |
+| `--nav-item-height` | `--control-height` | NavItem |
+| `--counter-height`, `--badge-radius` | 20px, 4px | Counter, `ud-counter`; the radius also Badge, `ud-badge` |
+| `--badge-height`, `--badge-weight` | 24px, 600 | Badge and StatusBadge, `ud-badge` (20px at 500 in operations, D-72) |
+| `--text-body-leading` | 1.6 | AppShell, `ud-app-shell` |
+| `--tracking-display` | -0.025em (-0.02em in operations) | `ud-display` (D-69) |
+| `--sidebar-rail-width` | 4rem | nothing yet: the sidebar rail (W1-12) moved to wave 4 |
+| `--content-max`, `--peek-width` | none, 20rem | screens only, until their parts arrive (the record page and Peek in wave 4) |
 
 - `--border-width` thins surface hairlines only. A control's boundary (a field, a checkbox, a choice, a switch) keeps a literal 1px, so no token can take it away.
 - A focus ring drawn inside its control (a field, the table's scroll region) reads the width only.
 - A hook whose default is another variable resolves where it is declared. `--table-head-height` follows the profile's `--row-height`, but a region that sets its own `--row-height` sets `--table-head-height` too if its header should follow.
 
+## Appearance
+
+Appearance is set once for the whole app, on `<html>`, beside `data-design`: the theme
+(`data-theme`, light or dark) and the density (`data-density`). It is a setting the person
+chooses in the product's settings page, never a switch on a table or a page (D-70, proposed).
+
+| `data-density` | Who sets it | Operations rows | Controls |
+|---|---|---|---|
+| absent or `default` | the default | 44px | 32px on a mouse from 768px, 44px on touch and below 768px |
+| `compact` | the person, in settings | 36px on a mouse from 768px, 44px on touch and below 768px | as default |
+| `floor` | a floor product, pinned on `<html>` | 56px, 60px on touch | 40px on a mouse from 768px, 44px below 768px, 52px on touch |
+
+Presentation reads no density. A value the tokens do not name selects the default.
+
+- **The hook:** install `@udesign/use-appearance`; `useAppearance({ storageKey, defaultTheme,
+  defaultDensity, initial, onChange })` from `@/components/ui/use-appearance` returns `theme` (`light`, `dark` or `system`), `resolvedTheme`,
+  `density` (`default` or `compact`), `setTheme` and `setDensity`. It writes `data-theme` and
+  `data-density` on `<html>`; `system` follows `prefers-color-scheme` while the page is open. It
+  stores the pair in `localStorage` under `storageKey` (`"ud-appearance"` by default, `null` for
+  none). A product with accounts saves it per user in `onChange` and passes the saved value back
+  as `initial`, which wins over the local copy. It never overwrites a pinned `data-density="floor"`.
+- **Before the first paint:** put `appearanceScript(storageKey)` in `<head>`, so the attributes
+  are on `<html>` before anything draws. In Next.js, in the root layout:
+  `<script dangerouslySetInnerHTML={{ __html: appearanceScript() }} />`, with
+  `suppressHydrationWarning` on `<html>`.
+- **The settings section:** copy `examples/appearance-settings.tsx`, an "Apparence" section with
+  two `ChoiceGroup`s: "Thème" (Clair, Sombre, Système) and "Densité" (Standard, Compacte). The showcase
+  renders it at `examples.html?screen=appearance` (add `&design=presentation` for that profile).
+- **Static pages:** write the attributes on `<html>` yourself; `data-density="compact"` only where
+  the page wants compact rows.
+
 ## Tailwind compatibility
 
-The semantic CSS works without Tailwind. Registry source is compatible with Tailwind 3 and Tailwind 4 because state and color decisions resolve through CSS variables instead of framework palette names.
+The semantic CSS works without Tailwind. From v4.0.0 the registry source targets Tailwind 4 only (see "Compatibility target"); state and color decisions resolve through CSS variables instead of framework palette names.
 
-For Tailwind 4, map only semantic roles:
+Map only semantic roles, and map them `inline`, so each utility reads the role where it is used. A plain `@theme` resolves the roles once at `:root`, so a region with its own profile, theme or density (a card in the work panel, a `.design-operations` region in the showcase) would keep the page's values:
 
 ```css
 @import "tailwindcss";
 @import "udesign-design-system/dist/tokens.css";
 
-@theme {
+@theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -272,15 +333,20 @@ Do not expose primitives through Tailwind theme aliases.
 
 ## Compatibility target
 
-- React 18 and React 19 source projects.
+- React 19 source projects.
 - Next.js 15 and 16 App Router projects.
 - Vite React projects.
-- Tailwind CSS 3.4 and 4.x.
+- Tailwind CSS 4.x.
+- shadcn CLI 4.
 - Modern evergreen browsers with CSS custom properties and container-query support.
+
+From v4.0.0, React 18 and Tailwind CSS 3 are no longer supported: v3.x is the last line that promises them. The registry still writes `forwardRef`, which React 19 accepts; a later release drops it.
+
+To override a part's class under Tailwind 4, pass the utility (`text-[length:var(--text-h2)]`, `h-[…]`, `px-[…]`), not an arbitrary property (`[font-size:…]`): `cn` replaces the part's utility with yours, while an arbitrary property sorts before the utility for the same property and loses.
 
 Interactive registry components include their required client boundary. The token package itself is plain CSS and is safe to import from server-rendered applications.
 
-The release pipeline compiles the source against React 18 and Tailwind 3, performs a shadcn 3.5 namespaced clean install, adds `alert`, `icon-button` and `metric-card` over it and checks that every file is still this release's, and runs browser checks in Chromium. React 19, Tailwind 4, and framework-specific applications remain supported source targets and should run their own production build after installation.
+The release pipeline compiles the source against React 19 and Tailwind 4 (the type check and the showcase build), performs a shadcn CLI 4 namespaced clean install into a React 19 and Tailwind 4 application, adds `alert`, `icon-button` and `metric-card` over it and checks that every file is still this release's, and runs browser checks in Chromium. The showcase and the tests use the `cn` shadcn writes into every application (clsx and tailwind-merge). Framework-specific applications remain supported source targets and should run their own production build after installation.
 
 ## Source of truth and generated files
 
@@ -331,20 +397,28 @@ Run `npm run dev` and open the address it prints. The toolbar sets the profile, 
 viewport and view; the row above the preview sets what it is drawn with:
 
 - **Tokens:** the current worktree (`dist/tokens.css`) or a release snapshot (`history/<version>/tokens.css`).
+  While the release before the current major is built but not tagged, its frozen copy is listed
+  too, as "v3.10.0 (frozen)": a copy of that release's `dist/tokens.css` under
+  `showcase/public/frozen/`, taken from the commit that holds it. Once that release has a snapshot in `history/`, the picker uses it and the frozen copy goes.
 - **Proposal:** a candidate overlay from `proposals/index.json`, the recommended one first. It adds
   `proposals/<slug>/tokens.css` as a second stylesheet right after the tokens, so it lays over the
   worktree or any release, and its pitch shows above the preview. A proposal whose stylesheet is not
-  written yet changes nothing and says so.
+  written yet changes nothing and says so. A proposal that is built into the base, answered or
+  archived carries a `status` in the index and is not listed; with no live proposal the menu is
+  hidden and `[` and `]` do nothing. An address that names a retired proposal loads without it.
+- **Density:** beside the theme, Default, Compact or Floor, written as `data-density` on `<html>`
+  as a product's Appearance setting does, and sent to every compare frame. Floor is there to
+  review the shop floor screens, which pin it themselves.
 - **View:** *Inline* narrows a box inside the window, so the window's media queries still apply.
   *Frame* shows the page in an iframe at the viewport's true width (1200, 768 or 375px), so a 375px
   check sees a phone's media queries. *Compare* shows the same page in 2 or 3 such frames side by
-  side, each with its own Tokens and Proposal; it opens on the worktree beside the recommended
-  proposal. Frames wider than their column are scaled down, and all share one height.
+  side, each with its own Tokens and Proposal; it opens on the frozen v3.10.0 beside the worktree
+  while that copy exists, otherwise on the worktree beside the recommended proposal. Frames wider than their column are scaled down, and all share one height.
 - **Shortcuts:** `t` theme, `p` profile, `c` compare, `[` and `]` the previous or next proposal (in
   compare, the last frame's). They do nothing while focus is in a field.
 
-The address holds the whole view (`?page=ops-queue&design=operations&theme=dark&viewport=mobile&tokens=current&proposal=<slug>`,
-plus `frame=1` or `compare=1&frames=current:none,current:<slug>`), so a link reopens it exactly.
+The address holds the whole view (`?page=ops-queue&design=operations&theme=dark&density=compact&viewport=mobile&tokens=current&proposal=<slug>`,
+plus `frame=1` or `compare=1&frames=v3.10.0:none,current:none`), so a link reopens it exactly.
 `?embed=1` renders the preview alone; the frames use it. `npm run build-showcase` does not copy
 `dist/`, `history/` or `proposals/`: the built page links them as `../dist/`, `../history/` and
 `../proposals/`, so serve the repository root and open `/dist-showcase/`.
@@ -353,10 +427,15 @@ plus `frame=1` or `compare=1&frames=current:none,current:<slug>`), so a link reo
 opens one registry component's page in the preview, with a rail of components and pages. The Button
 page shows every variant, size and state at once, with the static `ud-btn` twin under each row and
 n/a with a reason where a state does not apply. Its address keys: `quadrants=1` (all four profile and
-theme pairs side by side), `surface=card|muted|sunken`, `density=compact|default|comfortable|floor`,
+theme pairs side by side), `surface=card|muted|sunken|panel`, `density=compact|floor` (the toolbar's
+Density control, written on the specimen; default leaves it off),
 `measure=1` (each control's width and height) and `size=<size>`. Hover, pressed and focus visible are
 forced by `showcase/src/workbench/force-states.ts`, which copies those rules onto attributes, including
 the tokens' and the proposal's. A new page is one file, `showcase/src/workbench/specs/<name>.tsx`;
-the format is at the top of `showcase/src/workbench/index.ts`. The showcase's own imitation classes
+the format is at the top of `showcase/src/workbench/index.ts`. A static pattern that ships ahead of
+its React twin (search, progress, steps, pagination, disclosure; D-74) has a page under the name the
+twin will take: its React rows say the twin comes in wave 3, and its static rows show the class.
+The Login, Dashboard and Analytics pages are still built from the imitation; their rebuild from
+registry parts (W1-26) was cut from wave 1. The showcase's own imitation classes
 are `showcase-card`, `showcase-badge` and `showcase-button`, so the shipped `ud-*` classes render as
 they ship, and every showcase document loads Geist, Montserrat and JetBrains Mono from local files.

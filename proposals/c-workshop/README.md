@@ -1,5 +1,7 @@
 # C. Workshop
 
+**Status: archived.** Kaleb chose A (D-69). This overlay was drawn on the v3.10.0 base and no longer renders as designed on v4.0.0; it stays as history.
+
 **Pitch:** the shop's own tool: a square stone-and-white frame on light seams, small corners only on
 what you touch, Montserrat page titles and comfortable 48px rows.
 

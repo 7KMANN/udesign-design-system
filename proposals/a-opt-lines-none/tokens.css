@@ -1,6 +1,5 @@
 /*
  * Option on proposal A (ECH-527). Open question "Row lines", option "No lines anywhere".
- * This is A as built, unchanged: the file only loads A's own stylesheet, so the compare view
- * can name the frame by its option. Shown for Kaleb to choose; not a decision.
+ * Answered: Kaleb chose "Lists none, tables light" (D-70).
+ * Empty so old links still load. What the option showed is recorded in README.md.
  */
-@import url("../a-quiet-canvas/tokens.css");

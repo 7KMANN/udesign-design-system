@@ -193,7 +193,7 @@ export function Menu({
  * Keeps Tab inside `ref` while `active`, and makes everything beside it
  * inert, so a phone sheet or a centered card behaves as a modal.
  */
-export function useFocusTrap(ref: React.RefObject<HTMLElement>, active: boolean) {
+export function useFocusTrap(ref: React.RefObject<HTMLElement | null>, active: boolean) {
   React.useEffect(() => {
     const node = ref.current;
     if (!node || !active) return;

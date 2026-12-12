@@ -396,7 +396,7 @@ export function KitchenSink() {
           </RegistryCard>
 
           <div className="grid gap-4">
-            <MetricCard label="Conversion" value="+12.4%" detail="Positive metric semantics" tone="positive" />
+            <MetricCard label="Conversion" value="12.4%" tone="positive" change="+1.8 points" detail="the tone, sign and arrow sit on the change" />
             <EmptyState
               title="No matching records"
               description="EmptyState keeps recovery guidance beside the empty result."

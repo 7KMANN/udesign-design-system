@@ -57,6 +57,8 @@ const sides = {
   left: "inset-y-0 left-0 w-full border-r-[length:var(--border-width,1px)] sm:max-w-md",
 } as const
 
+// Its content is a white surface, as the work panel is, so it scopes the panel's hover and pressed
+// steps (--panel-hover, --panel-pressed), and a Card inside it takes --panel-card (D-71).
 const SheetContent = React.forwardRef<React.ElementRef<typeof SheetPrimitive.Content>, SheetContentProps>(
   ({ children, className, closeDisabled = false, closeLabel = "Close", container, hideClose = false, side = "right", ...props }, ref) => (
     <SheetPortal container={container}>
@@ -64,7 +66,7 @@ const SheetContent = React.forwardRef<React.ElementRef<typeof SheetPrimitive.Con
       <SheetPrimitive.Content
         ref={ref}
         data-slot="sheet-content"
-        className={cn("fixed z-50 flex max-h-[var(--dialog-block-size-max)] flex-col gap-4 overflow-y-auto border-[var(--border)] bg-[var(--surface-raised)] [--surface-padding-default:var(--content-gutter-mobile)] sm:[--surface-padding-default:1.5rem] p-[var(--surface-padding,var(--surface-padding-default))] text-[var(--surface-raised-foreground)] [box-shadow:var(--shadow-3)]", sides[side], className)}
+        className={cn("fixed z-50 flex max-h-[var(--dialog-block-size-max)] flex-col gap-4 overflow-y-auto border-[var(--border)] bg-[var(--surface-raised)] [--surface-padding-default:var(--content-gutter-mobile)] sm:[--surface-padding-default:1.5rem] p-[var(--surface-padding,var(--surface-padding-default))] text-[var(--surface-raised-foreground)] [box-shadow:var(--shadow-3)] [--interactive-hover:var(--panel-hover)] [--interactive-pressed:var(--panel-pressed)]", sides[side], className)}
         {...props}
       >
         <SheetCloseRoom.Provider value={!hideClose}>{children}</SheetCloseRoom.Provider>
@@ -72,7 +74,7 @@ const SheetContent = React.forwardRef<React.ElementRef<typeof SheetPrimitive.Con
           <SheetPrimitive.Close
             data-slot="sheet-close"
             disabled={closeDisabled}
-            className="absolute right-2 top-2 inline-flex size-[var(--touch-target-min)] items-center justify-center rounded-[var(--radius)] text-[var(--muted-foreground)] transition-[transform,scale,background-color,color] duration-[var(--motion-duration-instant)] ease-[var(--motion-easing-standard)] active:scale-[var(--motion-press-scale)] active:bg-[var(--interactive-pressed)] hover:bg-[var(--interactive-hover)] hover:text-[var(--foreground)] focus-visible:[outline:2px_solid_transparent] focus-visible:ring-[length:var(--focus-ring-width,2px)] focus-visible:ring-[var(--interactive-focus)] disabled:pointer-events-none disabled:bg-[var(--interactive-disabled)] disabled:text-[var(--interactive-disabled-foreground)]"
+            className="absolute right-2 top-2 inline-flex size-[var(--control-height)] min-h-[var(--touch-target-min)] min-w-[var(--touch-target-min)] items-center justify-center rounded-[var(--radius)] text-[var(--muted-foreground)] transition-[transform,scale,background-color,color] duration-[var(--motion-duration-instant)] ease-[var(--motion-easing-standard)] active:scale-[var(--motion-press-scale)] active:bg-[var(--interactive-pressed)] hover:bg-[var(--interactive-hover)] hover:text-[var(--foreground)] focus-visible:[outline:2px_solid_transparent] focus-visible:ring-[length:var(--focus-ring-width,2px)] focus-visible:ring-[var(--interactive-focus)] disabled:pointer-events-none disabled:bg-[var(--interactive-disabled)] disabled:text-[var(--interactive-disabled-foreground)]"
           >
             <X className="size-4" aria-hidden="true" />
             <span className="sr-only">{closeLabel}</span>
@@ -92,12 +94,15 @@ SheetHeader.displayName = "SheetHeader"
 const SheetFooter = ({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) => <div data-slot="sheet-footer" className={cn("mt-auto flex flex-col-reverse gap-2 sm:flex-row sm:justify-end", className)} {...props} />
 SheetFooter.displayName = "SheetFooter"
 
-// The title row is the close button's room. The button sits 8px from the corner, a 44px
-// target around a 16px icon, so the icon ends 38px below the top edge. pr-10 keeps a long
-// title clear of it at every --surface-padding. The min-height (38px, plus a 4px gap, less
-// the header's 8px gap and the padding) starts the next row under the icon, which only
-// operations' 12px padding needs: elsewhere a one-line title is already taller.
-const closeRoom = "min-h-[calc(2.125rem_-_var(--surface-padding,var(--surface-padding-default)))] pr-10"
+// The title row is the close button's room (D-41, recomputed for 32px controls, D-69). The
+// button sits 8px from the corner, a --control-height square around a 16px icon (32px on a mouse
+// from md in operations, 44px elsewhere), so the icon ends half the button plus 16px below the
+// top edge. The inline room (the button, 8px from the edge, 4px clear, less the padding) keeps a
+// long title off it at every --surface-padding. The min-height (the icon's end, plus a 4px gap,
+// less the header's 8px gap and the padding) starts the next row under the icon where a one-line
+// title is shorter than that.
+const closeRoom =
+  "min-h-[calc(var(--control-height)_/_2_+_0.75rem_-_var(--surface-padding,var(--surface-padding-default)))] pr-[calc(var(--control-height)_+_0.75rem_-_var(--surface-padding,var(--surface-padding-default)))]"
 
 const SheetTitle = React.forwardRef<React.ElementRef<typeof SheetPrimitive.Title>, React.ComponentPropsWithoutRef<typeof SheetPrimitive.Title>>(
   ({ className, ...props }, ref) => {

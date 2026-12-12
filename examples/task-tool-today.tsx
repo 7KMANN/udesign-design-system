@@ -134,7 +134,7 @@ export function TaskToolToday() {
   const [leaving, setLeaving] = React.useState<string[]>([])
   const [toast, setToast] = React.useState<{ text: string; undo: () => void } | null>(null)
   const [draft, setDraft] = React.useState("")
-  const sendTimer = React.useRef<number>()
+  const sendTimer = React.useRef<number | undefined>(undefined)
 
   // A change is held for the undo window and sent after it: undo inside the window sends nothing.
   const hold = (text: string, undo: () => void) => {

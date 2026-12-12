@@ -360,6 +360,7 @@ test("operations on a desktop mouse: the sidebar shows and the menu hides", asyn
   await page.goto("/examples.html?screen=operations")
   await expect(page.locator("aside")).toBeVisible()
   await expect(page.getByRole("button", { name: "Menu" })).toBeHidden()
-  // Compact on a fine pointer: the search field is 36px in a 44px bar (D-33).
-  expect(Math.round((await page.getByRole("textbox", { name: "Rechercher une commande" }).boundingBox())!.height)).toBe(36)
+  // Compact on a fine pointer: the search field is 32px in a 44px bar, as every control on a mouse
+  // from md (D-69, amending D-33's 36; Kaleb: "32 everywhere on a mouse").
+  expect(Math.round((await page.getByRole("textbox", { name: "Rechercher une commande" }).boundingBox())!.height)).toBe(32)
 })

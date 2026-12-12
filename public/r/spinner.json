@@ -1,7 +1,6 @@
 {
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "spinner",
-  "type": "registry:ui",
   "title": "Spinner",
   "description": "Busy indicator for an action in flight. Stops turning under reduced motion rather than disappearing, so the state stays visible.",
   "registryDependencies": [
@@ -15,5 +14,6 @@
       "target": "components/ui/spinner.tsx"
     }
   ],
-  "docs": "The ring renders whether or not it turns: under reduced motion the spin animation drops but the shape stays a visible busy indicator. Pass label to announce the wait to assistive technology, or omit it when a parent already reports aria-busy. See DESIGN.md."
+  "docs": "The ring renders whether or not it turns: under reduced motion the spin animation drops but the shape stays a visible busy indicator. Pass label to announce the wait to assistive technology, or omit it when a parent already reports aria-busy. See DESIGN.md.",
+  "type": "registry:ui"
 }

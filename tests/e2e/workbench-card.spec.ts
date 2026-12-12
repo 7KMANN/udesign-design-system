@@ -2,33 +2,28 @@ import AxeBuilder from "@axe-core/playwright"
 import { expect, test, type Locator, type Page } from "@playwright/test"
 
 // The Card page of the component workbench (ECH-527, roadmap.md 4.2 item 1):
-// showcase/src/workbench/specs/card.tsx, with its controls and the Q4 exhibit in
+// showcase/src/workbench/specs/card.tsx, with its controls and the tone exhibit (Q4, answered) in
 // showcase/src/workbench/card/. Its axes are data attributes on the cells (data-where, data-holds,
 // data-state, data-wb-kind), so these tests read the grid without importing the spec.
 
-// The pick (proposals/index.json, recommended): every proposal check below uses it.
-const PICK = "a-quiet-canvas"
+// Wave 1: proposal A. Quiet Canvas is the operations base (D-69), and its card rules are Card's own
+// (W1-16, D-71): no border in operations, the panel card and the canvas ladder inside the panes, a
+// Dialog and a Sheet, and tone in the content.
 const QUADRANTS = ["presentation-light", "presentation-dark", "operations-light", "operations-dark"] as const
 const WHERE = ["on the surface", "in a card"] as const
 const CONTROLS = ["accent", "secondary", "outline", "ghost", "destructive", "link", "input", "select", "checkbox", "switch", "tabs", "choices", "row"]
 const LABELS = ["badge", "status"]
 const STATES = ["rest", "hover", "pressed", "focus-visible"]
-/** The blocks whose control has a static class: ud-btn's four variants, ud-input, ud-pressable, ud-badge. */
-const STATIC = ["accent", "secondary", "outline", "ghost", "input", "row", "badge"]
-const OPTIONS = ["a", "b", "c"]
+/** The blocks whose control has a static class: ud-btn's four variants, ud-input, ud-pressable, ud-badge (tag and icon). */
+const STATIC = ["accent", "secondary", "outline", "ghost", "input", "row", "badge", "status"]
+const TRANSPARENT = "rgba(0, 0, 0, 0)"
 
 /**
  * Defects the Card page finds in controls as they ship (DESIGN.md "Contrast and accessibility":
  * normal text needs 4.5:1), listed so a new one fails the test. Remove a line when it is fixed.
- * - Operations light, current tokens: --muted-foreground (#706759) on --interactive-pressed, 3.52:1,
- *   and on --interactive-hover, 4.15:1, a Pressable row's second line, React and ud-pressable. The
- *   pick's lighter ladder and darker muted text clear them; they wait for v4.0.0 (W0-14).
+ * None left: the v4.0.0 ladder and muted text (W1-01, D-69) clear W0-14's operations light row.
  */
-function knownDefects(proposal: string) {
-  const both = (kind: string, holds: string, state: string) => WHERE.map((where) => `${kind} ${holds} ${where} ${state}`)
-  const mutedOnFills = ["hover", "pressed"].flatMap((state) => [...both("react", "row", state), ...both("static", "row", state)])
-  return (proposal ? [] : mutedOnFills.map((where) => `operations-light color-contrast ${where}`)).sort()
-}
+const KNOWN_DEFECTS: string[] = []
 
 /** Opens the workbench and waits for the forced-state engine, the proposal overlay and the fonts. */
 async function openWorkbench(page: Page, query: string) {
@@ -101,73 +96,98 @@ test("every control sits on the surface and in a card, in four states", async ({
   await expect(cell(bench, "react", "secondary", "in a card", "hover").locator("[data-ud-force-all]")).toHaveCount(1)
 })
 
-test("Q4 shows options a, b and c side by side, on the surface and inside a card", async ({ page }) => {
+test("the tone exhibit is Kaleb's Q4 answer, built from the registry: cards on the surface, sections in a card", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 })
   const bench = await openWorkbench(page, "component=card&holds=tone&design=operations")
   for (const state of STATES.slice(1)) await expect(cell(bench, "react", "tone", "on the surface", state)).toContainText("Compared at rest.")
-  for (const nested of ["surface", "nested"]) {
-    const exhibit = bench.locator(`[data-wbc-q4="${nested}"]`)
-    await expect(exhibit).toHaveCount(1)
-    await expect(exhibit.getByRole("heading", { level: 4, name: /^Option [abc], (Kaleb’s answer, )?not shipped$/ })).toHaveCount(3)
-    const tops: number[] = []
-    const lefts: number[] = []
-    for (const option of OPTIONS) {
-      const column = exhibit.locator(`[data-option="${option}"]`)
-      const box = (await column.boundingBox())!
-      tops.push(Math.round(box.y))
-      lefts.push(box.x)
-      await expect(column.getByRole("heading", { level: 4, name: `Option ${option}, ${option === "a" ? "Kaleb’s answer, " : ""}not shipped` })).toBeVisible()
-      await expect(column.getByText("Orders this week")).toBeVisible()
-      await expect(column.getByRole("region", { name: `Open jobs, option ${option}${nested === "nested" ? ", in a card" : ""}` }).getByRole("table")).toBeVisible()
-    }
-    expect(new Set(tops).size, "side by side").toBe(1)
-    expect(lefts[0]).toBeLessThan(lefts[1])
-    expect(lefts[1]).toBeLessThan(lefts[2])
-  }
-  // The nested case: option a does not nest cards, b and c do.
+  const surface = bench.locator('[data-wbc-q4="surface"]')
+  await expect(surface.getByText("Tone lives in the content (Q4, D-71)")).toBeVisible()
+  // Three cards side by side: a warning, a metric and a table with its one action on the title's line.
+  const cards = surface.locator('.wbc-q4-cards > [data-slot="card"]')
+  await expect(cards).toHaveCount(3)
+  const tops = await cards.evaluateAll((els) => els.map((el) => Math.round(el.getBoundingClientRect().top)))
+  expect(new Set(tops).size, "side by side").toBe(1)
+  await expect(surface.locator('[data-slot="card-action"] button')).toHaveText("View all")
+  await expect(surface.getByRole("region", { name: "Open jobs", exact: true }).getByRole("table")).toBeVisible()
+  // Inside a card: one card, its sections separated by a rule, no card in it (D-71).
   const nested = bench.locator('[data-wbc-q4="nested"]')
-  await expect(nested.locator('[data-option="a"] [data-slot="card"] [data-slot="card"]')).toHaveCount(0)
-  for (const option of ["b", "c"]) await expect(nested.locator(`[data-option="${option}"] [data-slot="card"] [data-slot="card"]`)).toHaveCount(3)
+  await expect(nested.locator('[data-slot="card"]')).toHaveCount(1)
+  await expect(nested.locator('[data-slot="card"] [data-slot="card"]')).toHaveCount(0)
+  await expect(nested.locator(".wbc-section")).toHaveCount(3)
+  await expect(nested.getByRole("region", { name: "Open jobs, in a card" }).getByRole("table")).toBeVisible()
 })
 
-test("under the pick the three options differ where Q4 says they do", async ({ page }) => {
-  const bench = await openWorkbench(page, `component=card&holds=tone&design=operations&theme=light&proposal=${PICK}`)
-  const read = (option: string, selector: string) =>
+// D-71 (Kaleb: "No border ever, tone in content"): no card has a border in operations and none
+// carries a tone fill; the badge, its icon and the metric's change carry the tone. Presentation
+// keeps its neutral border (planner's reading).
+test("no card has a border or a tone fill in operations; presentation keeps its neutral border", async ({ page }) => {
+  const read = (bench: Locator, selector: string) =>
     bench
-      .locator(`[data-wbc-q4="surface"] [data-option="${option}"] ${selector}`)
+      .locator(`[data-wbc-q4="surface"] ${selector}`)
       .first()
       .evaluate((el) => {
         const style = getComputedStyle(el)
-        return { fill: style.backgroundColor, border: style.borderTopColor }
+        return { fill: style.backgroundColor, border: style.borderTopColor, width: style.borderTopWidth, shadow: style.boxShadow }
       })
-  const transparent = "rgba(0, 0, 0, 0)"
-  const plain = await read("a", ".wbc-plain")
-  const tone = { a: await read("a", ".wbc-tone"), b: await read("b", ".wbc-tone"), c: await read("c", ".wbc-tone") }
-  const metric = { a: await read("a", ".wbc-metric"), b: await read("b", ".wbc-metric"), c: await read("c", ".wbc-metric") }
-  // a: no border, no tone fill: tone lives in the badge, the icon and the figure.
-  expect(tone.a).toEqual(plain)
-  expect(metric.a).toEqual(plain)
-  expect(plain.border).toBe(transparent)
-  await expect(bench.locator('[data-wbc-q4="surface"] [data-option="a"] .wbc-delta svg')).toHaveCount(1)
-  // b: a tone fill and a tone border. c: the same fill, no border.
-  expect(tone.b.fill).not.toBe(plain.fill)
-  expect(tone.b.border).not.toBe(transparent)
-  expect(metric.b.border).not.toBe(transparent)
-  expect(tone.c).toEqual({ fill: tone.b.fill, border: transparent })
-  expect(metric.c).toEqual({ fill: metric.b.fill, border: transparent })
-  // b's nested card steps one tone further; c's takes the outer card's tone (the overlay today).
-  const outer = (option: string) => bench.locator(`[data-wbc-q4="nested"] [data-option="${option}"] .wbc-outer`)
-  const inner = (option: string) => outer(option).locator(".wbc-plain").last()
-  expect(await fill(inner("b"))).not.toBe(await fill(outer("b")))
-  expect(await fill(inner("c"))).toBe(await fill(outer("c")))
+  const ops = await openWorkbench(page, "component=card&holds=tone&design=operations&theme=light")
+  const plain = await read(ops, ".wbc-plain")
+  expect(plain).toEqual({ fill: "rgb(255, 255, 255)", border: TRANSPARENT, width: "1px", shadow: "none" })
+  expect(await read(ops, ".wbc-tone")).toEqual(plain)
+  expect(await read(ops, ".wbc-metric")).toEqual(plain)
+  await expect(ops.locator('[data-wbc-q4="surface"] .wbc-tone [data-slot="badge"] svg')).toHaveCount(1)
+  const change = ops.locator('[data-wbc-q4="surface"] [data-slot="metric-card-change"]')
+  await expect(change).toHaveText("+8")
+  await expect(change.locator("svg")).toHaveCount(1)
+  expect(await fill(change)).toBe(TRANSPARENT)
+
+  const presentation = await openWorkbench(page, "component=card&holds=tone&design=presentation&theme=light")
+  const neutral = await presentation.evaluate(() => {
+    const probe = document.createElement("i")
+    probe.style.color = "var(--border)"
+    document.querySelector('[data-quadrant="root"]')!.append(probe)
+    const colour = getComputedStyle(probe).color
+    probe.remove()
+    return colour
+  })
+  for (const selector of [".wbc-plain", ".wbc-tone", ".wbc-metric"]) {
+    const card = await read(presentation, selector)
+    expect(card.border, `${selector}: the neutral border`).toBe(neutral)
+    expect(card.border).not.toBe(TRANSPARENT)
+    expect(card.width).toBe("1px")
+    expect(card.shadow, `${selector}: floats on --shadow-2`).not.toBe("none")
+    expect(card.fill, `${selector}: no tone fill`).toBe((await read(presentation, ".wbc-plain")).fill)
+  }
 })
 
-test("in a card of the pick the ladder still shows against the card", async ({ page }) => {
-  const bench = await openWorkbench(page, `component=card&design=operations&theme=light&proposal=${PICK}`)
+// CardAction (W1-16): the title at the start, one secondary or ghost action at the end of its line.
+test("CardHeader puts the title and its one action on one line, React and static", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 })
+  const bench = await openWorkbench(page, "component=table&quadrants=1&viewport=desktop")
+  for (const quadrant of QUADRANTS) {
+    for (const kind of ["react", "static"] as const) {
+      const scope = bench.locator(`[data-quadrant="${quadrant}"] td[data-wb-cell][data-wb-kind="${kind}"][data-example="In a card"][data-state="rest"]`)
+      const [title, action, card] = await Promise.all([
+        scope.locator(kind === "react" ? '[data-slot="card-title"]' : ".ud-card-header > h3").boundingBox(),
+        scope.locator(kind === "react" ? '[data-slot="card-action"] button' : ".ud-card-header > button").boundingBox(),
+        scope.locator(kind === "react" ? '[data-slot="card"]' : ".ud-card").boundingBox(),
+      ])
+      const where = `${quadrant} ${kind}`
+      expect(Math.abs(title!.y + title!.height / 2 - (action!.y + action!.height / 2)), `${where}: one line`).toBeLessThan(2)
+      expect(action!.x, `${where}: the action at the end`).toBeGreaterThan(title!.x + title!.width)
+      expect(card!.x + card!.width - (action!.x + action!.width), `${where}: on the card's inset`).toBeGreaterThan(8)
+      // Never the accent (rule 5): the action is ghost.
+      const actionFill = await scope.locator(kind === "react" ? '[data-slot="card-action"] button' : ".ud-card-header > button").evaluate((el) => getComputedStyle(el).backgroundColor)
+      expect(actionFill, `${where}: ghost`).toBe(TRANSPARENT)
+    }
+  }
+})
+
+test("in a card the ladder still shows against the card", async ({ page }) => {
+  const bench = await openWorkbench(page, `component=card&design=operations&theme=light`)
   const control = (holds: string, where: string, state: string) => cell(bench, "react", holds, where, state).locator("[data-wbc-control]")
   const cardEl = cell(bench, "react", "secondary", "in a card", "rest").locator('[data-slot="card"]')
   const card = await fill(cardEl)
-  // proposals/a-quiet-canvas/tokens.css: off the work panel a card is white on the stone canvas,
+  // A (D-69, D-71): off the work panel a card is white on the stone canvas,
   // with no border, and one secondary fill (#e9e3d6) serves the canvas and the card alike.
   expect(card).toBe("rgb(255, 255, 255)")
   expect(await cardEl.evaluate((el) => getComputedStyle(el).borderTopColor)).toBe("rgba(0, 0, 0, 0)")
@@ -188,13 +208,13 @@ test("in a card of the pick the ladder still shows against the card", async ({ p
 })
 
 // The work panel surface (?surface=panel): the matrix inside stand-ins for AppShell's toolbar and
-// panes, so A's second ladder can be judged. proposals/a-quiet-canvas/tokens.css, rules 1 and 4:
+// panes, so A's second ladder can be judged. A's rules 1 and 4 (D-69, D-71; wave 1 plan 2.11):
 // the panel is white (#191714 dark), a card in it takes the canvas tone with no border, the fields
 // in that card turn white, the hover on the panel is #f4f1ea and the canvas ladder comes back in
-// the card.
+// the card. Dark has one hover step for both (#221f1b, W1-02).
 const PANEL = {
   light: { panel: "rgb(255, 255, 255)", card: "rgb(244, 241, 234)", panelHover: "rgb(244, 241, 234)", cardHover: "rgb(239, 233, 221)" },
-  dark: { panel: "rgb(25, 23, 20)", card: "rgb(17, 16, 14)", panelHover: "rgb(33, 30, 26)", cardHover: "rgb(33, 30, 26)" },
+  dark: { panel: "rgb(25, 23, 20)", card: "rgb(17, 16, 14)", panelHover: "rgb(34, 31, 27)", cardHover: "rgb(34, 31, 27)" },
 } as const
 
 /** Console errors and uncaught page errors, from now on. */
@@ -208,10 +228,10 @@ function collectErrors(page: Page) {
 }
 
 for (const theme of ["light", "dark"] as const) {
-  test(`on the work panel a card of the pick takes the canvas tone, ${theme}`, async ({ page }) => {
+  test(`on the work panel a card takes the canvas tone, ${theme}`, async ({ page }) => {
     const errors = collectErrors(page)
     await page.setViewportSize({ width: 1280, height: 900 })
-    const bench = await openWorkbench(page, `component=card&design=operations&theme=${theme}&proposal=${PICK}&surface=panel`)
+    const bench = await openWorkbench(page, `component=card&design=operations&theme=${theme}&surface=panel`)
     const option = page.getByTestId("wb-surface-panel")
     await expect(option).toHaveText("Work panel")
     await expect(option).toHaveAttribute("aria-pressed", "true")
@@ -242,25 +262,46 @@ for (const theme of ["light", "dark"] as const) {
   })
 }
 
-test("on the work panel Q4's quiet cards take the panel's card tone, not white on white", async ({ page }) => {
+test("on the work panel the exhibit's cards take the panel's card tone, not white on white", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 })
-  const bench = await openWorkbench(page, `component=card&holds=tone&design=operations&theme=light&proposal=${PICK}&surface=panel`)
-  const read = (option: string, selector: string) =>
-    fill(bench.locator(`[data-wbc-q4="surface"] [data-option="${option}"] ${selector}`).first())
-  // Option a: the tone card and the metric are quiet cards, the same fill as the plain card beside them.
-  const plain = await read("a", ".wbc-plain")
-  expect(plain).toBe(PANEL.light.card)
-  expect(await read("a", ".wbc-tone")).toBe(plain)
-  expect(await read("a", ".wbc-metric")).toBe(plain)
-  // Options b and c keep their tone fill on the panel too.
-  for (const option of ["b", "c"]) expect(await read(option, ".wbc-tone"), option).not.toBe(plain)
+  const bench = await openWorkbench(page, `component=card&holds=tone&design=operations&theme=light&surface=panel`)
+  const read = (selector: string) => fill(bench.locator(`[data-wbc-q4="surface"] ${selector}`).first())
+  // Every card, the warning and the metric included: one fill, the panel card (D-71).
+  expect(await read(".wbc-plain")).toBe(PANEL.light.card)
+  expect(await read(".wbc-tone")).toBe(PANEL.light.card)
+  expect(await read(".wbc-metric")).toBe(PANEL.light.card)
 })
+
+// Wave 1 plan 2.11 (D-71): Dialog and Sheet content are white surfaces as the panes are, so a card
+// in one takes --panel-card, its fields turn white and the canvas ladder comes back. The scope is
+// the content's data-slot, which DialogContent and SheetContent carry (scripts/test-registry.mjs).
+for (const slot of ["app-shell-panes", "dialog-content", "sheet-content"]) {
+  test(`a card inside ${slot} takes the panel card, white fields and the canvas ladder, React and static`, async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 })
+    const bench = await openWorkbench(page, "component=card&design=operations&theme=light")
+    // Wrap the matrix as that surface would: every card in it is now inside that slot.
+    await bench.evaluate((node, value) => {
+      const matrix = node.querySelector('[data-quadrant="root"]')!
+      matrix.setAttribute("data-slot", value)
+      if (value === "app-shell-panes") matrix.classList.add("ud-app-shell-panes")
+    }, slot)
+    const control = (holds: string, state: string) => cell(bench, "react", holds, "in a card", state).locator("[data-wbc-control]")
+    expect(await fill(cell(bench, "react", "secondary", "in a card", "rest").locator('[data-slot="card"]'))).toBe(PANEL.light.card)
+    expect(await fill(control("input", "rest"))).toBe(PANEL.light.panel)
+    expect(await fill(control("ghost", "hover"))).toBe(PANEL.light.cardHover)
+    if (slot === "app-shell-panes") {
+      // The static twin in the static work panel (ud-app-shell-panes) reads the same roles.
+      expect(await fill(cell(bench, "static", "secondary", "in a card", "rest").locator(".ud-card"))).toBe(PANEL.light.card)
+      expect(await fill(cell(bench, "static", "input", "in a card", "rest").locator(".ud-input"))).toBe(PANEL.light.panel)
+    }
+  })
+}
 
 test("in all four quadrants the work panel draws as its own root would", async ({ page }) => {
   const errors = collectErrors(page)
   await page.setViewportSize({ width: 1280, height: 900 })
   const cardFill = (scope: Locator) => fill(cell(scope, "react", "secondary", "in a card", "rest").locator('[data-slot="card"]'))
-  const bench = await openWorkbench(page, `component=card&quadrants=1&proposal=${PICK}&surface=panel&viewport=desktop`)
+  const bench = await openWorkbench(page, `component=card&quadrants=1&surface=panel&viewport=desktop`)
   await expect(bench.locator('[data-quadrant] [data-slot="app-shell-panes"][data-surface="panel"]')).toHaveCount(4)
   expect(await cardFill(bench.locator('[data-quadrant="operations-light"]'))).toBe(PANEL.light.card)
   expect(await cardFill(bench.locator('[data-quadrant="operations-dark"]'))).toBe(PANEL.dark.card)
@@ -271,14 +312,18 @@ test("in all four quadrants the work panel draws as its own root would", async (
     ["operations-light", "design=operations&theme=light"],
     ["operations-dark", "design=operations&theme=dark"],
   ] as const) {
-    const single = await openWorkbench(page, `component=card&proposal=${PICK}&surface=panel&viewport=desktop&${root}`)
+    const single = await openWorkbench(page, `component=card&surface=panel&viewport=desktop&${root}`)
     expect(quadrants[quadrant], quadrant).toBe(await cardFill(single.locator('[data-quadrant="root"]')))
   }
   expect(errors).toEqual([])
 })
 
-test("without a proposal the work panel is today's pane: transparent, the card as on the page", async ({ page }) => {
+// W1-01 (D-69): the work panel is the profile's --shell-panel, white in operations light; presentation
+// has none, so there the panel is transparent and the card looks as on the page.
+test("the work panel is white in operations and transparent in presentation, where the card looks as on the page", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 })
+  const ops = await openWorkbench(page, "component=card&design=operations&theme=light&surface=panel")
+  expect(await fill(ops.locator('[data-slot="app-shell-panes"][data-surface="panel"]'))).toBe("rgb(255, 255, 255)")
   const look = (bench: Locator) =>
     cell(bench, "react", "secondary", "in a card", "rest")
       .locator('[data-slot="card"]')
@@ -286,20 +331,16 @@ test("without a proposal the work panel is today's pane: transparent, the card a
         const style = getComputedStyle(el)
         return [style.backgroundColor, style.borderTopColor, style.borderTopWidth, style.borderRadius, style.boxShadow]
       })
-  const onPage = await look(await openWorkbench(page, "component=card&design=operations&theme=light"))
-  const bench = await openWorkbench(page, "component=card&design=operations&theme=light&surface=panel")
+  const onPage = await look(await openWorkbench(page, "component=card&design=presentation&theme=light"))
+  const bench = await openWorkbench(page, "component=card&design=presentation&theme=light&surface=panel")
   expect(await fill(bench.locator('[data-slot="app-shell-panes"][data-surface="panel"]'))).toBe("rgba(0, 0, 0, 0)")
   expect(await look(bench)).toEqual(onPage)
 })
 
-for (const [proposal, surface] of [
-  ["", ""],
-  [PICK, ""],
-  [PICK, "panel"],
-] as const) {
-  test(`axe finds nothing on the Card page but the known defects${proposal ? `, with ${proposal}` : ""}${surface ? `, on the ${surface} surface` : ""}`, async ({ page }) => {
+for (const surface of ["", "panel"] as const) {
+  test(`axe finds nothing on the Card page but the known defects${surface ? `, on the ${surface} surface` : ""}`, async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 900 })
-    await openWorkbench(page, `component=card&quadrants=1&viewport=desktop${proposal ? `&proposal=${proposal}` : ""}${surface ? `&surface=${surface}` : ""}`)
+    await openWorkbench(page, `component=card&quadrants=1&viewport=desktop${surface ? `&surface=${surface}` : ""}`)
     const found: string[] = []
     for (const quadrant of QUADRANTS) {
       const result = await new AxeBuilder({ page }).include(`[data-quadrant="${quadrant}"]`).analyze()
@@ -313,7 +354,7 @@ for (const [proposal, surface] of [
         }
       }
     }
-    expect(found.sort()).toEqual(knownDefects(proposal))
+    expect(found.sort()).toEqual(KNOWN_DEFECTS)
     const chrome = await new AxeBuilder({ page }).include('[data-testid="workbench"]').exclude("[data-quadrant]").analyze()
     expect(chrome.violations, "the workbench's own chrome").toEqual([])
   })
@@ -321,24 +362,23 @@ for (const [proposal, surface] of [
 
 for (const [width, query] of [
   [1280, "component=card&viewport=desktop"],
-  [1280, `component=card&design=operations&theme=dark&proposal=${PICK}&viewport=desktop`],
+  [1280, `component=card&design=operations&theme=dark&viewport=desktop`],
   [375, "component=card&viewport=mobile"],
-  [375, `component=card&design=operations&proposal=${PICK}&viewport=mobile`],
-  [375, `component=card&design=operations&proposal=${PICK}&viewport=mobile&surface=card&density=compact`],
-  [1280, `component=card&quadrants=1&proposal=${PICK}&viewport=desktop&surface=panel`],
-  [375, `component=card&design=operations&proposal=${PICK}&viewport=mobile&surface=panel`],
+  [375, `component=card&design=operations&viewport=mobile`],
+  [375, `component=card&design=operations&viewport=mobile&surface=card&density=compact`],
+  [1280, `component=card&quadrants=1&viewport=desktop&surface=panel`],
+  [375, `component=card&design=operations&viewport=mobile&surface=panel`],
 ] as const) {
   test(`at ${width}px nothing leaves its column${width === 375 ? " and every control is 44px" : ""}: ${query}`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 })
     const bench = await openWorkbench(page, query)
-    // Every Q4 card stays inside its option's column (ban 29), and the columns do not overlap.
-    const spill = await bench.locator(".wbc-option").evaluateAll((columns) =>
-      columns.flatMap((column) => {
-        const edge = column.getBoundingClientRect()
-        const option = (column as HTMLElement).dataset.option
-        return [...column.querySelectorAll<HTMLElement>('[data-slot="card"], .wbc-option-head')]
+    // Every card of the tone exhibit stays inside its matrix cell (ban 29).
+    const spill = await bench.locator("[data-wbc-q4]").evaluateAll((exhibits) =>
+      exhibits.flatMap((exhibit) => {
+        const edge = exhibit.closest("td")!.getBoundingClientRect()
+        return [...exhibit.querySelectorAll<HTMLElement>('[data-slot="card"], .wbc-q4-head')]
           .filter((el) => el.getBoundingClientRect().right > edge.right + 0.5 || el.getBoundingClientRect().left < edge.left - 0.5)
-          .map((el) => `option ${option}: ${el.className.slice(0, 60)}`)
+          .map((el) => `${(exhibit as HTMLElement).dataset.wbcQ4}: ${el.className.slice(0, 60)}`)
       }),
     )
     expect(spill).toEqual([])
@@ -366,16 +406,39 @@ test("the Card page's copy has no em dash", async ({ page }) => {
   expect(await bench.innerText()).not.toContain(String.fromCodePoint(0x2014))
 })
 
-test("the MetricCard page shows each metric family with its arrow", async ({ page }) => {
-  const bench = await openWorkbench(page, `component=metric-card&design=operations&proposal=${PICK}`)
+// W1-17 (D-71): a MetricCard is a plain Card in both profiles; its change carries the metric tone, a
+// sign and an arrow (ban 11): up, down, or a dash when flat.
+test("a MetricCard's change shows its tone, a sign and an arrow, and the card no tone fill", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 })
+  const bench = await openWorkbench(page, `component=metric-card&quadrants=1&viewport=desktop`)
   await expect(page.getByRole("heading", { level: 1, name: "MetricCard" })).toBeVisible()
-  for (const example of ["Positive", "Negative", "Neutral", "No detail", "A long label and figure"]) {
-    await expect(bench.locator(`td[data-wb-cell][data-example="${example}"] [data-slot="card"]`), example).toHaveCount(1)
+  const expected = {
+    Positive: { sign: "+", trend: "up", icon: "arrow-up" },
+    Negative: { sign: "\u2212", trend: "down", icon: "arrow-down" },
+    Neutral: { sign: "\u00b1", trend: "flat", icon: "minus" },
+    "Good news, going down": { sign: "\u2212", trend: "down", icon: "arrow-down" },
+    "A long label and figure": { sign: "+", trend: "up", icon: "arrow-up" },
+  } as const
+  for (const quadrant of QUADRANTS) {
+    const scope = bench.locator(`[data-quadrant="${quadrant}"]`)
+    const plain = await scope.locator('td[data-wb-cell][data-example="No detail"] [data-slot="card"]').evaluate((el) => {
+      const style = getComputedStyle(el)
+      return [style.backgroundColor, style.borderTopColor]
+    })
+    await expect(scope.locator('td[data-wb-cell][data-example="No detail"] [data-slot="metric-card-change"]')).toHaveCount(0)
+    const tones = new Map<string, string>()
+    for (const [example, want] of Object.entries(expected)) {
+      const where = `${quadrant} ${example}`
+      const card = scope.locator(`td[data-wb-cell][data-example="${example}"] [data-slot="card"]`)
+      expect(await card.evaluate((el) => [getComputedStyle(el).backgroundColor, getComputedStyle(el).borderTopColor]), `${where}: no tone fill or border`).toEqual(plain)
+      const change = card.locator('[data-slot="metric-card-change"]')
+      await expect(change, where).toHaveAttribute("data-trend", want.trend)
+      expect((await change.innerText()).trim().startsWith(want.sign), `${where}: the sign`).toBe(true)
+      await expect(change.locator(`svg.lucide-${want.icon}`), `${where}: the arrow`).toHaveCount(1)
+      tones.set(example, await change.evaluate((el) => getComputedStyle(el).color))
+    }
+    // The tone is the metric family's, so good news going down is drawn as positive.
+    expect(tones.get("Good news, going down"), quadrant).toBe(tones.get("Positive"))
+    expect(new Set([tones.get("Positive"), tones.get("Negative"), tones.get("Neutral")]).size, `${quadrant}: three metric families`).toBe(3)
   }
-  // Ban 11: a toned metric says its direction with an arrow, not with the colour alone.
-  for (const example of ["Positive", "Negative", "Neutral"]) {
-    await expect(bench.locator(`td[data-wb-cell][data-example="${example}"] .wbc-delta svg`), example).toHaveCount(1)
-  }
-  const fills = await Promise.all(["Positive", "Negative", "Neutral"].map((example) => fill(bench.locator(`td[data-wb-cell][data-example="${example}"] [data-slot="card"]`))))
-  expect(new Set(fills).size, "three metric families, three fills").toBe(3)
 })

@@ -1,7 +1,6 @@
 {
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "slider",
-  "type": "registry:ui",
   "title": "Slider",
   "description": "Accessible Radix slider with a 44px touch target and semantic fill.",
   "dependencies": [
@@ -17,5 +16,6 @@
       "type": "registry:ui",
       "target": "components/ui/slider.tsx"
     }
-  ]
+  ],
+  "type": "registry:ui"
 }

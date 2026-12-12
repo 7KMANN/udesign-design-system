@@ -1,5 +1,6 @@
 import { defineConfig, type Connect } from 'vite';
 import react from '@vitejs/plugin-react';
+import tailwindcss from '@tailwindcss/vite';
 import path from 'path';
 import fs from 'fs';
 
@@ -84,6 +85,9 @@ export default defineConfig({
   },
   plugins: [
     react(),
+    // Tailwind 4 compiles the showcase CSS, as the products compile the registry. Its sources and theme
+    // are in showcase/src/index.css; there is no tailwind.config.js and no PostCSS config.
+    tailwindcss(),
     {
       name: 'serve-tokens',
       configureServer(server) {

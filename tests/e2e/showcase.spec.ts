@@ -3,14 +3,23 @@ import { expect, test } from "@playwright/test"
 import type { Page } from "@playwright/test"
 import { readFileSync } from "node:fs"
 
-// The proposals the showcase lists (ECH-527). A proposal's stylesheet may not be written yet: the
-// tests below read only the <link>, never what it styles.
-const proposals = JSON.parse(readFileSync(new URL("../../proposals/index.json", import.meta.url), "utf8")) as {
+// The proposals the showcase lists (ECH-527): the live ones, with no status (proposals/README.md).
+// A proposal's stylesheet may not be written yet: the tests below read only the <link>, never what
+// it styles. Since wave 1 none is live (W1-08), so the tests that pick one wait for the next.
+const index = JSON.parse(readFileSync(new URL("../../proposals/index.json", import.meta.url), "utf8")) as {
   slug: string
   pitch: string
   recommended: boolean
+  status?: "in-base" | "answered" | "archived"
 }[]
+const proposals = index.filter((proposal) => !proposal.status)
+const retired = index.filter((proposal) => proposal.status)
 const recommended = (proposals.find((proposal) => proposal.recommended) ?? proposals[0])
+const NO_LIVE_PROPOSAL = "no proposal is live since wave 1 (W1-08); this runs again with the next one"
+// v3.10.0 is built but not tagged: the showcase serves its tokens frozen (W1-15, Δ-71), and compare
+// opens on it beside the worktree. Once the release has its history snapshot, this goes.
+const FROZEN = "v3.10.0"
+const FROZEN_HREF = `frozen/${FROZEN}/tokens.css`
 const newestRelease = async (page: Page) => {
   await expect(page.getByTestId("tokens-select").locator("option")).not.toHaveCount(1)
   return (await page.evaluate(() => (window as unknown as { UD_VERSIONS?: string[] }).UD_VERSIONS?.[0])) as string
@@ -228,8 +237,29 @@ test("motion tokens collapse to zero under prefers-reduced-motion, moment scale 
   await expect(page.getByTestId("motion-showcase")).toContainText(/prefers-reduced-motion.*currently reads\s*reduce/is)
 })
 
+// W1-08: a retired proposal (in the base, answered or archived) leaves the menu, and an address that
+// names one loads with no overlay.
+test("the Proposal menu lists no retired proposal, and a retired slug loads without an overlay", async ({ page }) => {
+  expect(retired.map((proposal) => proposal.slug)).toContain("a-quiet-canvas")
+  for (const proposal of retired) expect(proposal.recommended, proposal.slug).toBe(false)
+  await page.goto("/?page=ops-queue&design=operations&proposal=a-quiet-canvas")
+  await expect(page.getByTestId("tokens-select")).toBeVisible()
+  if (proposals.length) {
+    const offered = await page.getByTestId("proposal-select").locator("option").evaluateAll((options) => options.map((option) => (option as HTMLOptionElement).value))
+    for (const proposal of retired) expect(offered, proposal.slug).not.toContain(proposal.slug)
+  } else {
+    // W1-15: with no live proposal the menu is hidden, and so is its shortcut in the footer.
+    await expect(page.getByTestId("proposal-select")).toHaveCount(0)
+    await expect(page.getByText("Shortcuts:")).not.toContainText("proposal")
+  }
+  await expect(page.locator("#proposal-link")).toHaveCount(0)
+  await expect(page.getByTestId("proposal-pitch")).toHaveCount(0)
+  await expect.poll(() => page.evaluate(() => location.search)).not.toContain("proposal=")
+})
+
 // ECH-527: a proposal lays a second stylesheet over the tokens, over the worktree or a release.
 test("a proposal is an overlay: its link comes right after the tokens link", async ({ page }) => {
+  test.skip(!recommended, NO_LIVE_PROPOSAL)
   await page.goto("/")
   const overlay = page.locator("#proposal-link")
   await expect(overlay).toHaveCount(0)
@@ -261,6 +291,8 @@ test("a proposal is an overlay: its link comes right after the tokens link", asy
 })
 
 test("the address holds the view, and the link alone reopens it", async ({ page, context }) => {
+  // With no live proposal the address carries none, and compare opens on two plain frames.
+  const pick = recommended?.slug ?? ""
   await page.goto("/")
   await expect.poll(() => page.evaluate(() => location.search)).toMatch(
     /^\?page=system&design=presentation&theme=light&viewport=(desktop|tablet|mobile)&tokens=current$/,
@@ -272,8 +304,8 @@ test("the address holds the view, and the link alone reopens it", async ({ page,
   await page.getByTestId("profile-toggle").click()
   await page.getByLabel("Viewport").selectOption("mobile")
   await page.getByTestId("tokens-select").selectOption(release)
-  await page.getByTestId("proposal-select").selectOption(recommended.slug)
-  const link = `?page=dashboard&design=operations&theme=dark&viewport=mobile&tokens=${release}&proposal=${recommended.slug}`
+  if (pick) await page.getByTestId("proposal-select").selectOption(pick)
+  const link = `?page=dashboard&design=operations&theme=dark&viewport=mobile&tokens=${release}${pick ? `&proposal=${pick}` : ""}`
   await expect.poll(() => page.evaluate(() => location.search)).toBe(link)
 
   const reopened = await context.newPage()
@@ -283,23 +315,27 @@ test("the address holds the view, and the link alone reopens it", async ({ page,
   await expect(reopened.getByLabel("Page")).toHaveValue("dashboard")
   await expect(reopened.getByLabel("Viewport")).toHaveValue("mobile")
   await expect(reopened.getByTestId("tokens-select")).toHaveValue(release)
-  await expect(reopened.getByTestId("proposal-select")).toHaveValue(recommended.slug)
+  if (pick) await expect(reopened.getByTestId("proposal-select")).toHaveValue(pick)
+  else await expect(reopened.getByTestId("proposal-select")).toHaveCount(0)
   await expect(reopened.locator("#tokens-link")).toHaveAttribute("href", `../history/${release}/tokens.css`)
-  await expect(reopened.locator("#proposal-link")).toHaveAttribute("href", `../proposals/${recommended.slug}/tokens.css`)
+  if (pick) await expect(reopened.locator("#proposal-link")).toHaveAttribute("href", `../proposals/${pick}/tokens.css`)
+  else await expect(reopened.locator("#proposal-link")).toHaveCount(0)
   expect(await reopened.evaluate(() => location.search)).toBe(link)
 
-  // Compare is part of the view too.
+  // Compare is part of the view too. It opens on the frozen v3.10.0 beside the worktree (W1-15).
   await reopened.getByTestId("compare-toggle").click()
-  await expect.poll(() => reopened.evaluate(() => location.search)).toBe(
-    `${link}&compare=1&frames=current:none,current:${recommended.slug}`,
-  )
+  const frames = `frames=${FROZEN}:none,current:none`
+  await expect.poll(() => reopened.evaluate(() => location.search)).toBe(`${link}&compare=1&${frames}`)
   const again = await context.newPage()
-  await again.goto(`/${link}&compare=1&frames=current:none,current:${recommended.slug}`)
+  await again.goto(`/${link}&compare=1&${frames}`)
   await expect(again.getByTestId("compare-frame")).toHaveCount(2)
-  await expect(again.getByLabel("Frame 2 proposal")).toHaveValue(recommended.slug)
+  await expect(again.getByLabel("Frame 1 tokens")).toHaveValue(FROZEN)
+  if (pick) await expect(again.getByLabel("Frame 2 proposal")).toHaveValue("")
+  else await expect(again.getByLabel("Frame 2 proposal")).toHaveCount(0)
 })
 
 test("compare shows the showcase in frames at the viewport's true width", async ({ page }) => {
+  const pick = recommended?.slug ?? ""
   await page.setViewportSize({ width: 1440, height: 1000 })
   await page.goto("/?viewport=desktop")
   await page.getByTestId("compare-toggle").click()
@@ -311,9 +347,10 @@ test("compare shows the showcase in frames at the viewport's true width", async 
     await expect(frames.nth(index)).toHaveAttribute("src", /^\?embed=1&/)
     await expect(frames.nth(index)).toHaveAttribute("width", "1200")
   }
-  // Left: the worktree as it is. Right: the recommended proposal.
-  await expect(frames.nth(0)).not.toHaveAttribute("src", /proposal=/)
-  await expect(frames.nth(1)).toHaveAttribute("src", new RegExp(`&proposal=${recommended.slug}(&|$)`))
+  // Left: the frozen v3.10.0. Right: the worktree as it is. Neither carries a proposal (W1-15).
+  await expect(frames.nth(0)).toHaveAttribute("src", new RegExp(`&tokens=${FROZEN}(&|$)`))
+  await expect(frames.nth(1)).toHaveAttribute("src", /&tokens=current(&|$)/)
+  for (const index of [0, 1]) await expect(frames.nth(index)).not.toHaveAttribute("src", /proposal=/)
 
   const left = frames.nth(0).contentFrame()
   const right = frames.nth(1).contentFrame()
@@ -324,7 +361,9 @@ test("compare shows the showcase in frames at the viewport's true width", async 
   await expect(right.locator(".showcase-embed")).toBeVisible()
   await expect(right.getByTestId("theme-toggle")).toHaveCount(0)
   await expect(left.locator("#proposal-link")).toHaveCount(0)
-  await expect(right.locator("#proposal-link")).toHaveAttribute("href", `../proposals/${recommended.slug}/tokens.css`)
+  await expect(right.locator("#proposal-link")).toHaveCount(0)
+  await expect(left.locator("#tokens-link")).toHaveAttribute("href", FROZEN_HREF)
+  await expect(right.locator("#tokens-link")).toHaveAttribute("href", "../dist/tokens.css")
 
   // The frame is the device: its media queries answer to 1200px, then to 375px, not to the window.
   const inside = (index: number) =>
@@ -347,8 +386,10 @@ test("compare shows the showcase in frames at the viewport's true width", async 
   expect(heights[1]).toBe(heights[0])
 
   // Each frame picks its own proposal.
-  await page.getByLabel("Frame 1 proposal").selectOption(recommended.slug)
-  await expect(left.locator("#proposal-link")).toHaveAttribute("href", `../proposals/${recommended.slug}/tokens.css`)
+  if (pick) {
+    await page.getByLabel("Frame 1 proposal").selectOption(pick)
+    await expect(left.locator("#proposal-link")).toHaveAttribute("href", `../proposals/${pick}/tokens.css`)
+  }
 
   await page.getByRole("button", { name: "3 frames" }).click()
   await expect(frames).toHaveCount(3)
@@ -376,10 +417,13 @@ test("shortcuts switch the view, and keys typed in a field stay in the field", a
   await expect(root).toHaveAttribute("data-theme", "dark")
   await page.keyboard.press("p")
   await expect(root).toHaveAttribute("data-design", "operations")
+  // The brackets step through the live proposals; with none live they do nothing (W1-15).
   await page.keyboard.press("]")
-  await expect(page.getByTestId("proposal-select")).toHaveValue(recommended.slug)
+  if (recommended) await expect(page.getByTestId("proposal-select")).toHaveValue(recommended.slug)
+  else await expect.poll(() => page.evaluate(() => location.search)).not.toContain("proposal=")
   await page.keyboard.press("[")
-  await expect(page.getByTestId("proposal-select")).toHaveValue("")
+  if (recommended) await expect(page.getByTestId("proposal-select")).toHaveValue("")
+  await expect(page.locator("#proposal-link")).toHaveCount(0)
 
   const notes = page.getByRole("textbox", { name: "Notes" })
   await notes.click()
@@ -396,3 +440,89 @@ test("shortcuts switch the view, and keys typed in a field stay in the field", a
   await expect(page.getByTestId("compare-frame")).toHaveCount(0)
   await expect(page.getByText("Shortcuts:")).toBeVisible()
 })
+
+// W1-15, D-70: density is the app's Appearance setting, set once on <html>, never per table or page.
+test("the Density control writes data-density on <html> and the address, and a compare frame follows", async ({ page, context }) => {
+  await page.setViewportSize({ width: 1440, height: 1000 })
+  await page.goto("/?page=ops-table&design=operations&viewport=desktop")
+  const root = page.locator("html")
+  const density = page.getByTestId("density-select")
+  await expect(density).toHaveValue("default")
+  await expect(root).not.toHaveAttribute("data-density", /.+/)
+  expect(await density.locator("option").evaluateAll((options) => options.map((option) => (option as HTMLOptionElement).value))).toEqual([
+    "default",
+    "compact",
+    "floor",
+  ])
+  // The page has no density control of its own any more.
+  await expect(page.locator("[data-density-control], [data-density-switch], [data-big-table]")).toHaveCount(0)
+  const rowHeight = () => page.locator('[data-slot="table"] tbody tr').first().evaluate((row) => (row as HTMLElement).offsetHeight)
+  await expect.poll(rowHeight).toBe(44)
+
+  await density.selectOption("compact")
+  await expect(root).toHaveAttribute("data-density", "compact")
+  await expect.poll(() => page.evaluate(() => location.search)).toContain("&density=compact&")
+  await expect.poll(rowHeight).toBe(36)
+
+  // The address alone reopens it.
+  const reopened = await context.newPage()
+  await reopened.setViewportSize({ width: 1440, height: 1000 })
+  await reopened.goto(`/${await page.evaluate(() => location.search)}`)
+  await expect(reopened.locator("html")).toHaveAttribute("data-density", "compact")
+  await expect(reopened.getByTestId("density-select")).toHaveValue("compact")
+
+  // Compare: every frame takes the density, at load and when it changes.
+  await page.getByTestId("compare-toggle").click()
+  const frames = page.getByTestId("compare-frame")
+  await expect(frames).toHaveCount(2)
+  await expect(frames.nth(0)).toHaveAttribute("src", /&density=compact&/)
+  await expect(page.getByRole("status").filter({ hasText: "Loading frame" })).toHaveCount(0, { timeout: 60_000 })
+  for (const index of [0, 1]) await expect(frames.nth(index).contentFrame().locator("html")).toHaveAttribute("data-density", "compact")
+  await density.selectOption("default")
+  await expect(root).not.toHaveAttribute("data-density", /.+/)
+  for (const index of [0, 1]) await expect(frames.nth(index).contentFrame().locator("html")).not.toHaveAttribute("data-density", /.+/)
+  await expect.poll(() => page.evaluate(() => location.search)).not.toContain("density=")
+})
+
+test("the Tokens picker lists the frozen v3.10.0 and loads its file", async ({ page }) => {
+  await page.goto("/?page=ops-queue&design=operations")
+  const picker = page.getByTestId("tokens-select")
+  await expect(picker.locator("option")).not.toHaveCount(1)
+  const versions = (await page.evaluate(() => (window as unknown as { UD_VERSIONS?: string[] }).UD_VERSIONS ?? [])) as string[]
+  test.skip(versions.includes(FROZEN), `${FROZEN} has its history snapshot now: drop the frozen file`)
+  await expect(picker.locator(`option[value="${FROZEN}"]`)).toHaveText(`${FROZEN} (frozen)`)
+  // Today's operations corner is 6px (D-69); v3.10.0's was 0.
+  const radius = () => page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue("--radius").trim())
+  await expect.poll(radius).toBe("6px")
+  await picker.selectOption(FROZEN)
+  await expect(page.locator("#tokens-link")).toHaveAttribute("href", FROZEN_HREF)
+  await expect.poll(radius).toBe("0px")
+  await expect.poll(() => page.evaluate(() => location.search)).toContain(`&tokens=${FROZEN}`)
+  const response = await page.request.get(`/${FROZEN_HREF}`)
+  expect(response.status()).toBe(200)
+  expect(await response.text()).toContain('--radius: 0px;')
+})
+
+// The Appearance settings section products copy (examples/appearance-settings.tsx, W1-14, D-70), on
+// examples.html?screen=appearance: its choices write data-theme and data-density on <html> and keep them.
+for (const design of ["operations", "presentation"] as const) {
+  test(`the Appearance settings example in ${design} sets the theme and density on <html>`, async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 })
+    await page.goto(`/examples.html?screen=appearance&design=${design}`)
+    await expect(page.getByRole("heading", { name: "Apparence" })).toBeVisible()
+    const root = () =>
+      page.evaluate(() => [document.documentElement.dataset.theme, document.documentElement.dataset.density])
+    await expect.poll(root).toEqual(["light", "default"])
+    expect(await page.evaluate(() => document.documentElement.dataset.design)).toBe(design)
+    const results = await new AxeBuilder({ page }).analyze()
+    expect(results.violations.map((violation) => violation.id)).toEqual([])
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375)
+    await page.getByRole("radio", { name: "Sombre" }).click()
+    await page.getByRole("radio", { name: /Compacte/ }).click()
+    await expect.poll(root).toEqual(["dark", "compact"])
+    await page.reload()
+    await expect(page.getByRole("heading", { name: "Apparence" })).toBeVisible()
+    await expect.poll(root).toEqual(["dark", "compact"])
+    await expect(page.getByRole("radio", { name: "Sombre" })).toBeChecked()
+  })
+}

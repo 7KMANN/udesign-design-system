@@ -1,7 +1,6 @@
 {
   "$schema": "https://ui.shadcn.com/schema/registry-item.json",
   "name": "lockup",
-  "type": "registry:component",
   "title": "Lockup",
   "description": "The UDesign logo: the brand tile and the outlined name, drawn as one SVG that sizes by height. The name follows the text colour; variant=\"mark\" is the tile alone.",
   "registryDependencies": [
@@ -15,5 +14,6 @@
       "target": "components/ui/lockup.tsx"
     }
   ],
-  "docs": "The official logo (UDesignText.svg): the tile is the brand colour with black bars in every theme, and the name is outlined paths filled with currentColor, so the surface sets its colour. It sizes by height (h-8 by default, 32px), never by width. It is role img named UDesign; pass title=\"\" where the page already says UDesign beside it and it hides itself. Use it as PageHeader's children and in an AppShell sidebar; variant=\"mark\" for a corner too tight to read the name. Static pages use ud-lockup with the same SVG. See DESIGN.md header-lockup."
+  "docs": "The official logo (UDesignText.svg): the tile is the brand colour with black bars in every theme, and the name is outlined paths filled with currentColor, so the surface sets its colour. It sizes by height (h-8 by default, 32px), never by width. It is role img named UDesign; pass title=\"\" where the page already says UDesign beside it and it hides itself. Use it as PageHeader's children and in an AppShell sidebar; variant=\"mark\" for a corner too tight to read the name. Static pages use ud-lockup with the same SVG. See DESIGN.md header-lockup.",
+  "type": "registry:component"
 }

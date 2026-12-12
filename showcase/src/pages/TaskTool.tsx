@@ -22,7 +22,7 @@ const LANG: Lang = 'en';
 
 /** Width of the tool's own frame, so modal behavior follows the layout the
  *  container queries chose, not the window. */
-function useFrameWidth(ref: React.RefObject<HTMLElement>) {
+function useFrameWidth(ref: React.RefObject<HTMLElement | null>) {
   const [width, setWidth] = React.useState(1200);
   React.useEffect(() => {
     const node = ref.current;

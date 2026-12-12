@@ -61,7 +61,8 @@ describe("UDesign registry accessibility contracts", () => {
     render(<IconButton icon={<span aria-hidden="true">+</span>} label="Add record" />)
 
     const button = screen.getByRole("button", { name: "Add record" })
-    expect(button).toHaveClass("size-[var(--touch-target-min)]")
+    // A square at --control-height, never under the touch floor (D-69).
+    expect(button).toHaveClass("size-[var(--control-height)]", "min-h-[var(--touch-target-min)]", "min-w-[var(--touch-target-min)]")
   })
 
   it("announces busy status without replacing domain text", () => {
@@ -90,8 +91,8 @@ describe("UDesign registry accessibility contracts", () => {
   // D-21: tailwind-merge only drops a base padding class that conflicts with the
   // override, and sm:p-6 does not conflict with p-0. So a consumer's p-0 used to
   // give 0 on phones and 24px on desktop, silently. No breakpoint-prefixed
-  // padding in the base class is what lets one p-0 win completely. (The cn()
-  // here is a plain join, so this asserts the base classes, not the merge.)
+  // padding in the base class is what lets one p-0 win completely. cn merges as a
+  // product's does (tailwind-merge), so the caller's p-0 is the only padding left.
   it.each([
     ["dialog", () => (
       <Dialog open>
@@ -107,6 +108,7 @@ describe("UDesign registry accessibility contracts", () => {
     render(ui())
     const padding = screen.getByRole("dialog").className.split(/\s+/).filter((c) => /^(?:[\w-]+:)*p-/.test(c))
     expect(padding.filter((c) => c.includes(":"))).toEqual([])
+    expect(padding).toEqual(["p-0"])
     // D-22's hook: the operations profile sets --surface-padding from outside,
     // so the element may only declare the fallback, never the variable itself.
     expect(screen.getByRole("dialog").className).not.toContain("[--surface-padding:")
@@ -174,15 +176,19 @@ describe("UDesign registry accessibility contracts", () => {
     // The room is the title row's alone, so a block in the description reaches the
     // footer's edge (measured in Chromium by tests/e2e/showcase.spec.ts).
     it("takes its room from the title row only, and none once hidden", () => {
-      const room = ["pr-10", "min-h-[calc(2.125rem_-_var(--surface-padding,var(--surface-padding-default)))]"]
+      // D-41, recomputed for 32px controls (D-69, W1-22): the room follows --control-height.
+      const room = [
+        "pr-[calc(var(--control-height)_+_0.75rem_-_var(--surface-padding,var(--surface-padding-default)))]",
+        "min-h-[calc(var(--control-height)_/_2_+_0.75rem_-_var(--surface-padding,var(--surface-padding-default)))]",
+      ]
       const { rerender } = render(
         <Root open>
           <Content closeLabel="Fermer"><Header><Title>Envoi</Title><Description>La commande part.</Description></Header></Content>
         </Root>,
       )
       expect(screen.getByRole("heading", { name: "Envoi" })).toHaveClass(...room)
-      expect(screen.getByRole("heading", { name: "Envoi" }).parentElement).not.toHaveClass("pr-10")
-      expect(screen.getByText("La commande part.")).not.toHaveClass("pr-10")
+      expect(screen.getByRole("heading", { name: "Envoi" }).parentElement).not.toHaveClass(room[0])
+      expect(screen.getByText("La commande part.")).not.toHaveClass(room[0])
       rerender(
         <Root open>
           <Content hideClose closeLabel="Fermer"><Header><Title>Envoi</Title><Description>La commande part.</Description></Header></Content>
@@ -437,7 +443,9 @@ describe("UDesign registry accessibility contracts", () => {
 
     const button = screen.getByRole("button")
     expect(button).toHaveAttribute("aria-busy", "true")
-    expect(button).toBeDisabled()
+    // D-73: pending keeps focus, so it is aria-disabled, not disabled.
+    expect(button).not.toBeDisabled()
+    expect(button).toHaveAttribute("aria-disabled", "true")
     // A pending control keeps its own colours: disabled styling reads as
     // "broken", which is the opposite of what it is doing.
     expect(button.className).not.toContain("disabled:bg-[var(--interactive-disabled)]")
@@ -491,6 +499,47 @@ describe("UDesign registry accessibility contracts", () => {
     } finally {
       removeStyles()
     }
+  })
+
+  // D-72 (W1-24): the tag by default, no dot and no border; the icon variant draws the tone's fixed
+  // icon, hidden from assistive technology, before the word; outline is gone and renders the tag.
+  it("draws the tag by default and the tone's fixed icon in the icon variant", () => {
+    render(
+      <>
+        <Badge tone="success">Payé</Badge>
+        <Badge tone="warning" variant="icon">Bientôt dû</Badge>
+        {/* @ts-expect-error outline was removed in v4.0.0 */}
+        <Badge tone="danger" variant="outline">En retard</Badge>
+      </>,
+    )
+    const tag = screen.getByText("Payé")
+    expect(tag).toHaveAttribute("data-variant", "subtle")
+    expect(tag).toHaveClass("bg-[var(--tone-success-surface)]", "text-[var(--tone-success-foreground)]", "rounded-[var(--badge-radius,4px)]")
+    expect(tag.className).not.toMatch(/(?:^|\s)border(?:-|\s|$)/)
+    expect(tag.querySelector("svg")).toBeNull()
+    const icon = screen.getByText("Bientôt dû")
+    expect(icon).toHaveAttribute("data-variant", "icon")
+    expect(icon).toHaveClass("text-[var(--foreground)]")
+    expect(icon.className).not.toMatch(/bg-\[/)
+    const svg = icon.querySelector('[data-slot="badge-icon"]')
+    expect(svg).toHaveAttribute("aria-hidden", "true")
+    expect(svg).toHaveClass("lucide-triangle-alert", "text-[var(--tone-warning-foreground)]")
+    expect(screen.getByText("En retard")).toHaveAttribute("data-variant", "subtle")
+  })
+
+  it("puts a spinner before the word in the tag and in the icon's place when busy", () => {
+    render(
+      <>
+        <StatusBadge busy tone="progress">En production</StatusBadge>
+        <StatusBadge busy tone="progress" variant="icon">Brodage</StatusBadge>
+      </>,
+    )
+    const tag = screen.getByText("En production")
+    expect(tag).toHaveAttribute("aria-busy", "true")
+    expect(tag.firstElementChild).toHaveAttribute("data-slot", "spinner")
+    const icon = screen.getByText("Brodage")
+    expect(icon.querySelector('[data-slot="badge-icon"]')).toBeNull()
+    expect(icon.firstElementChild).toHaveAttribute("data-slot", "spinner")
   })
 
   // D-48: an alert shown with the page is part of the page. Only one whose appearance is the
@@ -553,7 +602,7 @@ describe("UDesign registry accessibility contracts", () => {
     expect(price.tagName).toBe("SPAN")
     expect(ref.current).toBe(price)
     expect(price).toHaveAttribute("aria-hidden", "true")
-    expect(price).toHaveClass("inline-block", "h-4", "w-16", "bg-[var(--muted)]", "motion-safe:animate-pulse")
+    expect(price).toHaveClass("inline-block", "h-4", "w-16", "bg-[var(--muted)]", "motion-safe:animate-[pulse_var(--motion-duration-ambient)_var(--motion-easing-standard)_infinite]")
     render(<Skeleton data-testid="block" className="h-6 w-24" />)
     expect(screen.getByTestId("block").tagName).toBe("DIV")
   })
@@ -564,6 +613,47 @@ describe("UDesign registry accessibility contracts", () => {
 
     await userEvent.click(screen.getByRole("button"))
     expect(onClick).not.toHaveBeenCalled()
+  })
+
+  // D-73: a pending button keeps focus and ignores Enter, Space and its form's submit; when the
+  // work ends it takes clicks again, with focus never having left it.
+  it("keeps focus while pending and ignores Enter, Space and the form submit", async () => {
+    const onClick = vi.fn()
+    const onSubmit = vi.fn((event: React.FormEvent) => event.preventDefault())
+    const user = userEvent.setup()
+    const { rerender } = render(
+      <form onSubmit={onSubmit}>
+        <Button type="submit" onClick={onClick}>Send</Button>
+      </form>,
+    )
+    const button = screen.getByRole("button", { name: "Send" })
+    button.focus()
+    rerender(
+      <form onSubmit={onSubmit}>
+        <Button type="submit" pending onClick={onClick}>Send</Button>
+      </form>,
+    )
+    expect(button).toHaveFocus()
+    await user.keyboard("{Enter}")
+    await user.keyboard(" ")
+    await user.click(button)
+    expect(onClick).not.toHaveBeenCalled()
+    expect(onSubmit).not.toHaveBeenCalled()
+    expect(button).toHaveFocus()
+    rerender(
+      <form onSubmit={onSubmit}>
+        <Button type="submit" onClick={onClick}>Send</Button>
+      </form>,
+    )
+    expect(button).not.toHaveAttribute("aria-disabled")
+    await user.keyboard("{Enter}")
+    expect(onClick).toHaveBeenCalledTimes(1)
+    expect(onSubmit).toHaveBeenCalledTimes(1)
+  })
+
+  it("keeps a disabled pending button disabled", () => {
+    render(<Button pending disabled>Send</Button>)
+    expect(screen.getByRole("button", { name: "Send" })).toBeDisabled()
   })
 })
 
@@ -747,11 +837,16 @@ describe("UDesign page shells", () => {
     const table = container.querySelector("table") as HTMLElement
     expect(table).toHaveAttribute("data-slot", "table")
     expect(table.querySelector("thead")).toHaveAttribute("data-slot", "table-header")
-    expect(table.querySelector("thead")).toHaveClass("[&_tr]:border-b-[length:var(--border-width,1px)]", "[&_tr]:border-[var(--border)]")
+    // W1-18 (D-70): the header's line is --header-divider, drawn inside its cells; each body row's
+    // line is --row-divider, on its cells, and the table's last row draws none.
+    expect(table.querySelector("thead")).toHaveClass("[&>tr>th]:shadow-[inset_0_calc(var(--border-width,1px)*-1)_0_var(--header-divider)]")
     expect(table.querySelector("tbody")).toHaveAttribute("data-slot", "table-body")
     expect(table.parentElement).toHaveAttribute("data-slot", "table-container")
     for (const row of table.querySelectorAll("tr")) expect(row).toHaveAttribute("data-slot", "table-row")
-    for (const row of table.querySelectorAll("tr")) expect(row).toHaveClass("border-b-[length:var(--border-width,1px)]", "border-[var(--border)]")
+    for (const row of table.querySelectorAll("tr")) {
+      expect(row).toHaveClass("[tbody>&>*]:border-b-[length:var(--row-divider-width,1px)]", "[tbody>&>*]:border-b-[var(--row-divider)]", "[tbody:last-of-type>&:last-child>*]:border-b-0")
+      expect(row.className).not.toMatch(/(^| )border-b-\[length:var\(--border-width/)
+    }
     expect(screen.getByText("Order")).toHaveAttribute("data-slot", "table-head")
     expect(screen.getByText("UD-1042")).toHaveAttribute("data-slot", "table-cell")
     expect(screen.getByText("UD-1042")).toHaveClass("h-[var(--row-height,var(--touch-target-min))]", "px-[var(--cell-padding-x,1rem)]", "py-[var(--cell-padding-y,var(--surface-padding,1rem))]")
@@ -889,13 +984,12 @@ describe("Avatar", () => {
     expect(container.firstElementChild).toHaveClass("shrink-0")
   })
 
-  // The test alias of cn is a plain join (tailwind-merge is not a dependency here), so what
-  // this holds is the order a consumer's tailwind-merge resolves by: the caller's class
-  // comes after the component's own size, and the last conflicting utility wins.
+  // cn is a product's cn (clsx and tailwind-merge, as shadcn writes lib/utils.ts): the caller's
+  // class comes after the component's own size, so the merge drops the component's.
   it("puts a caller's size after its own, so the merge lets the caller win", () => {
     const { container } = render(<Avatar className="size-12" name="Justin" />)
     const classes = (container.firstElementChild?.className ?? "").split(/\s+/)
-    expect(classes.indexOf("size-12")).toBeGreaterThan(classes.indexOf("size-8"))
+    expect(classes).not.toContain("size-8")
     expect(classes.at(-1)).toBe("size-12")
   })
 

@@ -1,5 +1,7 @@
 # A. Quiet Canvas
 
+**Status: in the base since v4.0.0 (D-69, `PROPOSED` until Kaleb approves the built pages).** Wave 1 built A into the operations profile: `tokens/functional.tokens.json` holds its values and `tokens/conditions.tokens.json` its pointer and density values, and the components take its rules in wave 1's later slices. `tokens.css` is now a comment, so an old link loads nothing. This file is the record of what A proposed; where the base differs (6px controls, the dark ladder, the field border, cell padding, row lines, density), `docs/research/2026-12-components/wave-1-plan.md` section 2 says why. The links below no longer show A over the old base: open the pages without `proposal=`.
+
 **Pitch:** one white work panel inset on a warm stone canvas; lines nearly disappear, and the only strong marks left are the selection and the one action that commits work.
 
 ECH-527, operations profile reskin. Direction A of `docs/research/2026-12-ops-reskin/synthesis.md` (sections 3.1 column A and 3.2). A proposal for Kaleb's visual review: not released, no product may adopt it.

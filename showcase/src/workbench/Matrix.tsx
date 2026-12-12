@@ -233,11 +233,11 @@ function SurfaceFrame({ surface, children }: { surface: Surface; children: React
   );
 }
 
-const DENSITY_PROBES: Density[] = ['none', 'compact', 'default', 'comfortable', 'floor'];
+const DENSITY_PROBES: Density[] = ['default', 'compact', 'floor'];
 const DENSITY_TOKENS = ['--row-height', '--control-height', '--control-height-compact', '--touch-target-min'];
 
 /** True when the active tokens give every density the same values: the control then changes nothing. */
-function useDensityIsInert(probeRoot: RefObject<HTMLDivElement>, version: number): boolean {
+function useDensityIsInert(probeRoot: RefObject<HTMLDivElement | null>, version: number): boolean {
   const [inert, setInert] = useState(false);
   useLayoutEffect(() => {
     const root = probeRoot.current;
@@ -276,14 +276,14 @@ export function Specimen({ spec, block, surface, density, measure, idPrefix, ver
   return (
     <div className="wb-specimen-region" ref={probeRoot}>
       {DENSITY_PROBES.map((value) => (
-        <span key={value} hidden data-wb-density-probe="" {...(value !== 'none' ? { 'data-density': value } : {})} />
+        <span key={value} hidden data-wb-density-probe="" {...(value !== 'default' ? { 'data-density': value } : {})} />
       ))}
-      {density !== 'none' && inert && (
+      {density !== 'default' && inert && (
         <p className="wb-note" data-testid="density-inert">
           This token set defines no density here: the matrix looks the same at every density.
         </p>
       )}
-      <div className="wb-specimen" data-wb-specimen="" {...(density !== 'none' ? { 'data-density': density } : {})}>
+      <div className="wb-specimen" data-wb-specimen="" {...(density !== 'default' ? { 'data-density': density } : {})}>
         <MeasureContext.Provider value={register}>
           <SurfaceFrame surface={surface}>
             {blocks.map((value) => (

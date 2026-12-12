@@ -1,22 +1,21 @@
 import * as React from "react"
 
 import { Badge, type BadgeProps, type UDesignTone } from "@/components/ui/badge"
-import { cn } from "@/lib/utils"
 
 export interface StatusBadgeProps extends Omit<BadgeProps, "tone"> {
+  /** The status is still working: a Spinner before the word, or in the icon's place (W0-09). */
   busy?: boolean
-  icon?: React.ReactNode
   tone: UDesignTone
 }
 
-const StatusBadge = React.forwardRef<HTMLSpanElement, StatusBadgeProps>(
-  ({ busy = false, children, className, icon, tone, ...props }, ref) => (
-    <Badge ref={ref} aria-busy={busy || undefined} className={cn("gap-1.5", className)} tone={tone} {...props}>
-      {busy ? <span aria-hidden="true" className="size-3 rounded-full border border-current border-r-transparent motion-safe:animate-spin [animation-duration:var(--motion-loop-spin)]" /> : icon}
-      {children}
-    </Badge>
-  ),
-)
+/**
+ * A record's status in words and one tone (D-72): the tag by default, or variant="icon" for the
+ * tone's fixed icon beside the word. The word carries the state; the tone and the icon's shape
+ * only reinforce it (ban 11). No status takes an icon of its own: Badge picks one per tone.
+ */
+const StatusBadge = React.forwardRef<HTMLSpanElement, StatusBadgeProps>(({ busy = false, tone, ...props }, ref) => (
+  <Badge ref={ref} busy={busy} tone={tone} {...props} />
+))
 StatusBadge.displayName = "StatusBadge"
 
 export { StatusBadge }

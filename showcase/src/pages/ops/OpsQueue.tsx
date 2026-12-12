@@ -31,6 +31,7 @@ import { EmptyState } from '@/components/ui/empty-state';
 import { Input } from '@/components/ui/input';
 import { Lockup } from '@/components/ui/lockup';
 import { NativeSelect } from '@/components/ui/native-select';
+import { NavGroup, NavItem } from '@/components/ui/nav-item';
 import { Pressable } from '@/components/ui/pressable';
 import { Sheet, SheetClose, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { StatusBadge } from '@/components/ui/status-badge';
@@ -127,28 +128,22 @@ export const VIEW_TITLE: Record<ViewId, string> = {
 type NavProps = { current: ViewId; jobs: Job[]; onNavigate: (view: ViewId) => void };
 
 function OpsNav({ current, jobs, onNavigate, inSheet = false }: NavProps & { inSheet?: boolean }) {
-  const id = React.useId();
   return (
-    <nav aria-label="Main" className={inSheet ? 'grid gap-4' : 'grid gap-4 p-2'}>
+    <nav aria-label="Main" className={inSheet ? 'grid gap-3' : 'grid gap-3 p-2'}>
       {NAV.map(({ group, items }) => (
-        <div key={group} role="group" aria-labelledby={`${id}-${group}`} className="grid gap-1">
-          <span id={`${id}-${group}`} className="ud-label px-2">{group}</span>
-          <ul className="grid gap-px">
-            {items.map(({ id: view, label, icon: Icon, count }) => {
-              const n = count?.(jobs);
-              // Navigation is chrome: never the accent. The current page is marked by fill and weight.
-              const item = (
-                <Pressable type="button" aria-current={view === current ? 'page' : undefined} onClick={() => onNavigate(view)} className={`oq-nav-item ${SMALL}`}>
-                  <Icon className="size-4 shrink-0" aria-hidden="true" />
-                  <span className="min-w-0 flex-1 truncate">{label}</span>
-                  {/* Nothing empty takes room: no count, no element. */}
-                  {n ? <span className={`${NUM} ${MUTED}`}>{n}</span> : null}
-                </Pressable>
-              );
-              return <li key={view}>{inSheet ? <SheetClose asChild>{item}</SheetClose> : item}</li>;
-            })}
-          </ul>
-        </div>
+        // A group heading folds its items away (NavGroup, W1-11).
+        <NavGroup key={group} label={group}>
+          {items.map(({ id: view, label, icon: Icon, count }) => {
+            // Navigation is chrome: never the accent. NavItem marks the current page as a tab of
+            // the work panel; its Counter renders nothing for an empty count.
+            const item = (
+              <NavItem key={view} current={view === current} icon={<Icon aria-hidden="true" />} count={count?.(jobs)} onClick={() => onNavigate(view)}>
+                {label}
+              </NavItem>
+            );
+            return inSheet ? <SheetClose key={view} asChild>{item}</SheetClose> : item;
+          })}
+        </NavGroup>
       ))}
     </nav>
   );
@@ -191,20 +186,20 @@ export function OpsPhoneNav(props: NavProps) {
 
 export function JobStatus({ status, wrap }: { status: StatusId; wrap?: boolean }) {
   const { label, tone } = STATUS[status];
-  // Dot plus word: the colour is never the only signal (ban 11).
+  // The tag (D-72): the word carries the state, the colour is never the only signal (ban 11).
   return (
-    <StatusBadge tone={tone} wrap={wrap} icon={<span aria-hidden="true" className="size-1.5 shrink-0 rounded-full bg-current" />}>
+    <StatusBadge tone={tone} wrap={wrap}>
       {label}
     </StatusBadge>
   );
 }
 
 export function MethodChips({ job }: { job: Job }) {
-  // A category, not a status: neutral and outlined, the word alone.
+  // A category, not a status: the neutral tag, the word alone (outline is gone, D-72).
   return (
     <span className="inline-flex shrink-0 flex-wrap gap-1">
       {methods(job).map((method) => (
-        <Badge key={method} variant="outline">{method}</Badge>
+        <Badge key={method}>{method}</Badge>
       ))}
     </span>
   );
@@ -399,8 +394,6 @@ function useMediaQuery(query: string) {
   return matches;
 }
 
-type Density = '' | 'compact' | 'comfortable';
-
 export function OpsQueue() {
   const rootRef = React.useRef<HTMLDivElement>(null);
   const rows = React.useRef(new Map<string, HTMLButtonElement>());
@@ -412,7 +405,6 @@ export function OpsQueue() {
   const [view, setView] = React.useState<ViewId>(() => getPendingView() ?? 'queue');
   const [query, setQuery] = React.useState('');
   const [status, setStatus] = React.useState<StatusId | 'all'>('all');
-  const [density, setDensity] = React.useState<Density>('');
   // A desktop opens on a selected job with its peek, so the screen shows its pattern. A phone
   // opens on the list alone: there the peek covers it.
   const [selected, setSelected] = React.useState(() => (window.matchMedia('(min-width: 768px)').matches ? 'J-2418' : ''));
@@ -549,21 +541,12 @@ export function OpsQueue() {
                 <option value="all">All statuses</option>
                 {STATUS_ORDER.map((id) => <option key={id} value={id}>{STATUS[id].label}</option>)}
               </NativeSelect>
-              {/* The view sets the list's density; touch keeps its floor, so phones do without.
-                  data-density-control lets a density option take the control away (proposals/a-opt-density-*). */}
-              <span data-density-control="" className="contents">
-                <NativeSelect aria-label="Row density" value={density} onChange={(event) => setDensity(event.target.value as Density)} className="shrink-0 max-md:hidden md:w-[11rem]">
-                  <option value="">Standard rows</option>
-                  <option value="compact">Compact rows</option>
-                  <option value="comfortable">Comfortable rows</option>
-                </NativeSelect>
-              </span>
             </div>
           ) : null}
         </AppShellToolbar>
 
         <AppShellPanes className={paneOpen ? 'md:grid-cols-[minmax(0,1fr)_var(--peek-width,20rem)]' : undefined}>
-          <AppShellPane aria-label="Jobs" className="oq-list" data-density={density || undefined}>
+          <AppShellPane aria-label="Jobs" className="oq-list">
             <div className="oq-content">
               {listed ? (
                 <>

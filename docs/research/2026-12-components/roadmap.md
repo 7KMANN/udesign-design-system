@@ -10,7 +10,7 @@ work panel inset 8px, with 10px corners and a hairline rim; the sidebar on the c
 its current item a white tab cut from the panel; no card borders, a card one tone step off what it
 sits on; Geist with tabular figures, mono for codes only; 4/6/10 corners; 32px controls on a mouse
 (toolbars and the compact size included) and 44 on touch; 44px rows and 36px header rows; a 44px
-toolbar; 16px padding. Row lines and density are still open (below).
+toolbar; 16px padding. Row lines and density were answered on 2026-12-11 (below).
 
 **Owner answers, 2026-12-11 (Kaleb, in the question dialog; not yet `APPROVED D-nn`, which still
 needs the built pages approved in the browser):**
@@ -22,10 +22,15 @@ needs the built pages approved in the browser):**
   height for every control on a fine pointer from `md`, toolbars and the compact size included; 44
   on touch and under 768px; 40 in the floor density. A as first built dropped to 28 in toolbars and
   in the compact size: that is superseded.
-- **Row lines and density: open.** Kaleb asked to see the options before choosing. Row lines:
-  "Lists none, tables light", "No lines anywhere", "Light lines everywhere". Density: "44 default,
-  36 toggle on big tables", "One height, 44", "Set per screen by us". Each option is built as an
-  overlay in the showcase for him to compare. Questions Q6 and Q7 (section 6).
+- **Q6, row lines:** "Lists none, tables light (Recommended)". Lists such as the job queue and
+  task rows have no row line; data tables keep a light 1px divider, #e4ded0 light, #474036 dark.
+  D-70, `wave-1-plan.md` 3.4.
+- **Q7, density:** "44 default 36 toggle but this is a main GLOBALVISION setting for example or
+  anywhere in a project settings not per page appearance mode is now more than just like or dark
+  mode we have more options". Lead's reading (a default, stated as such): density is an app-wide
+  Appearance setting on the document root beside light and dark, 44 default, 36 compact, the floor
+  56, chosen in a product's settings; no per-table or per-page switch. D-70, `wave-1-plan.md` 3.2
+  and 3.3.
 - **Q1, library:** (b) the look first on today's Radix, new overlays and pickers on Base UI from
   v4.1.0, the rest in v5.0.0.
 - **Q2, rows that hold pickers:** (a) the title is the open target stretched over the row, the
@@ -169,12 +174,12 @@ where it differs, A wins.
 | Inset well | #efe9dd / #12100e (`--surface-sunken`, today's value) |
 | Overlays | menus, popovers and select lists on #ffffff / #191714 (`--popover`); dialogs and sheets on `--surface-raised`, #ffffff / #211e1a; the canvas ladder inside; 10px corners |
 | Divider | #e4ded0 / #474036, 1px: under the column header row, at the foot of the toolbar, on the seam between a list and its peek. No card borders. Rows: see the next line |
-| Row lines | **Open (Q6).** "Lists none, tables light": no line in lists such as the job queue; a 1px #e4ded0 / #474036 line under each row of a data table with many columns. "No lines anywhere" (A as built): no line in a pane (`--border-width: 0` inside panes, table rows transparent); only the column header keeps its line. "Light lines everywhere": B's 1px #e4ded0 / #474036 line under every row, on A's canvas and panel |
+| Row lines | **Answered (Q6): "Lists none, tables light" (D-70).** The options were: "Lists none, tables light": no line in lists such as the job queue; a 1px #e4ded0 / #474036 line under each row of a data table with many columns. "No lines anywhere" (A as built): no line in a pane (`--border-width: 0` inside panes, table rows transparent); only the column header keeps its line. "Light lines everywhere": B's 1px #e4ded0 / #474036 line under every row, on A's canvas and panel |
 | Field line | `--input` #d6cdb9 / #786c5a; `--border-strong` #8a8172 / #786c5a on hover, focus and emphasis |
 | Corners | 4 (`--radius-sm`: checkbox, keyboard hint), 6 (`--radius`: controls, nav items, chips, tooltips), 10 (`--radius-lg`: the panel, cards, alerts, menus, dialogs). Badges and counters stay pills. Controls at 4 is open (7.3, item 17) |
 | Controls | one height: 32 on a mouse from 768px, toolbars and the compact size included; 44 on touch and under 768px; 40 in the floor density (52 on touch). Inline padding 12 (10 compact) |
 | Rows | 44 (`--row-height`); column header rows 36 (A sets 36 for every pointer); a group heading in the body stays a 44 row; floor 56 (60 on touch) |
-| Density | **Open (Q7).** "44 default, 36 toggle on big tables": every screen opens at 44; a large table offers each person a Compact switch to 36 (fine only); floor 56. "One height, 44" (A as built): `data-density` compact and comfortable pinned to 44; floor 56. "Set per screen by us": each screen fixed at 36, 44 or 48 when it is built, no switch; floor 56 |
+| Density | **Answered (Q7): 44 default, 36 compact, as an app-wide Appearance setting (D-70, lead's reading).** The options were: "44 default, 36 toggle on big tables": every screen opens at 44; a large table offers each person a Compact switch to 36 (fine only); floor 56. "One height, 44" (A as built): `data-density` compact and comfortable pinned to 44; floor 56. "Set per screen by us": each screen fixed at 36, 44 or 48 when it is built, no switch; floor 56 |
 | Nav items | 32 on a mouse, 44 on touch, 40 floor (52 on touch) |
 | Toolbar | 44, hairline included (56 in the floor density); a 44 view bar under it while a filter is set |
 | Padding | 16 in cards, dialogs and sheets (`--surface-padding`; 20 in the floor density); table cells 12 inline and 8 block (12 block in the floor density); a pane's content column at most 64rem |
@@ -866,7 +871,7 @@ rides in the same wave as its React twin, so both are approved together.
 | Wave | Release | Contents | Unblocks | Decisions it adds or amends |
 |---|---|---|---|---|
 | 0. Ground | v3.10.0 | Workbench steps 0 to 3 and the Card page. Fixes to shipped rule breaks: Checkbox border and indeterminate (16), `TableRow` selected bar (3), disabled without opacity in Tabs, SelectItem, FieldLabel (15), `Avatar` ref (25), `StatusBadge` uses `Spinner` (10). `data-slot` on the 20 components without one; the 7 unread hooks wired; focus offset and field padding from tokens. Toolchain to React 19, Tailwind 4, shadcn CLI 4. The base spike. Browser tests for the ops, task and print pages. README and DESIGN.md item lists completed. **Built 2026-12-11 and 12 on `feat/v4-waves`, unreleased and untagged:** slices 1 to 5 of `wave-0-plan.md`, except the toolchain move (W0-29 to W0-31 wait for v4.0.0 with the React 18 and Tailwind 3 promise, Δ-58; v3.x took only the source fixes that hold under both, Δ-52 and Δ-53) and three items held for a decision (W0-09 `StatusBadge` on `Spinner`, W0-11 the Button's own text size, W0-04's wrapped badge). The spike passed under four conditions, with a tap on a combobox in WebKit on a phone still open (`base-ui-spike.md`, Δ-56). **Waiting for Kaleb's approval in the browser:** D-67, D-68 and Δ-30 to Δ-58, all `PROPOSED` in `docs/v2/DECISIONS.md` round 26, then the v3.10.0 release | The owner can judge every component in the browser. Products get the fixes on their next copy | **D-67** (proposed in wave 0, `docs/v2/DECISIONS.md` round 26): the contrast colours and the two pressed tokens (W0-Q1), amends D-37. The other fixes meet existing text (DESIGN.md "Contrast and accessibility", "Interaction states", "Registry components"); record them as derived entries. Visual fixes still shown to Kaleb. Q5 recorded as **D-68** (proposed, round 26), so wave 1's two decisions move up one, to D-69 and D-70 (renumbered below) |
-| 1. The look | v4.0.0 (a visual break) | A's tokens, with the answers to Q6 and Q7. Card (1), Button height and pending (2), Table rows, header row, row lines, sort header, sticky header (3), NavItem, `AppShell`'s work panel (inset, corners, rim, clipping, the panel's ladder), the sidebar on the canvas and its rail, body size (8), Badge and Counter (10), field height and padding (15). The tokens A lists under "Becomes a token at release" [a], among them `--canvas-hover`, `--panel-hover`, `--panel-card`, `--shell-edge`, `--row-divider` and `--card-border`. Static batch 1, CSS only: the `ud-app-shell` work panel, `ud-card` tokens, `ud-btn` height, destructive, link and pending, `ud-badge` tones, `ud-alert`, `ud-nav-item`, `ud-search`, `ud-native-select`, `ud-skeleton`, `ud-spinner`, `ud-progress`, `ud-steps`, `ud-pagination`, `ud-disclosure`, `ud-table` additions | Every operations screen, through the tokens on a tag bump: GlobalVision, Boutique organizer and staff, the Pages admin pages. Shop Floor can drop most of its local extensions [oth] | **D-69** the operations archetype, from A's own list [a]: supersedes D-11 (needs Kaleb's own words), D-19 items 2 and 4, D-27 items 1 and 2 (including "Rejected: 16px"; A's display stays 1.71x its body, 24 on 14, inside the 1.8x contract test), D-28; amends D-20 (inset work panel, sidebar without an edge, panes no longer butting on the viewport), D-33 and ban 20 (one height of 32 on fine, toolbars and compact included; 44 on touch and under 768px; 40 on the floor), D-22 ("control height stays 44px" goes), D-41 and Δ-25 (close-button room for 32px), D-65 departures 1, 5 and 11 into the base (6px on what you touch, Geist counts, 44px rows), the "card" entry in DESIGN.md "Components". Keeps D-02, D-07, D-08, D-09, D-21, D-23 with bans 7 and 10, D-35, D-36, D-42, D-50, bans 12 and 24, Δ-22, Δ-23 and every motion role. **D-70** row lines and density, from the answers to Q6 and Q7 (a Compact switch, if chosen, extends D-22). Button pending keeping focus amends AGENTS.md rule 3's wording and DESIGN.md "Feedback primitives" ("disables it"); D-39 stays. Q4's answer becomes a new D |
+| 1. The look | v4.0.0 (a visual break) | A's tokens, with the answers to Q6 and Q7. Card (1), Button height and pending (2), Table rows, header row, row lines, sort header, sticky header (3), NavItem, `AppShell`'s work panel (inset, corners, rim, clipping, the panel's ladder), the sidebar on the canvas and its rail, body size (8), Badge and Counter (10), field height and padding (15). The tokens A lists under "Becomes a token at release" [a], among them `--canvas-hover`, `--panel-hover`, `--panel-card`, `--shell-edge`, `--row-divider` and `--card-border`. Static batch 1, CSS only: the `ud-app-shell` work panel, `ud-card` tokens, `ud-btn` height, destructive, link and pending, `ud-badge` tones, `ud-alert`, `ud-nav-item`, `ud-search`, `ud-native-select`, `ud-skeleton`, `ud-spinner`, `ud-progress`, `ud-steps`, `ud-pagination`, `ud-disclosure`, `ud-table` additions. **Built 2026-12-12 on `feat/v4-waves`, unreleased and untagged:** slices 1 to 5 of `wave-1-plan.md` on top of the toolchain move (React 19, Tailwind 4, shadcn CLI 4, Δ-59), all of the above but two cuts at the plan's cut lines: the sidebar rail (W1-12) moves to wave 4, and the rebuild of the Login, Dashboard and Analytics imitation pages from registry parts (W1-26) moves to wave 2 (Δ-91). **Waiting for Kaleb's approval in the browser:** D-69 to D-74 and Δ-59 to Δ-91, all `PROPOSED` in `docs/v2/DECISIONS.md` round 27, D-11 `PROPOSED` superseded pending his own words; the list is `wave-1-approval.md`. Release order, his call: the plan recommends v3.10.0 first, then v4.0.0 | Every operations screen, through the tokens on a tag bump: GlobalVision, Boutique organizer and staff, the Pages admin pages. Shop Floor can drop most of its local extensions [oth] | **D-69** the operations archetype, from A's own list [a]: supersedes D-11 (needs Kaleb's own words), D-19 items 2 and 4, D-27 items 1 and 2 (including "Rejected: 16px"; A's display stays 1.71x its body, 24 on 14, inside the 1.8x contract test), D-28; amends D-20 (inset work panel, sidebar without an edge, panes no longer butting on the viewport), D-33 and ban 20 (one height of 32 on fine, toolbars and compact included; 44 on touch and under 768px; 40 on the floor), D-22 ("control height stays 44px" goes), D-41 and Δ-25 (close-button room for 32px), D-65 departures 1, 5 and 11 into the base (6px on what you touch, Geist counts, 44px rows), the "card" entry in DESIGN.md "Components". Keeps D-02, D-07, D-08, D-09, D-21, D-23 with bans 7 and 10, D-35, D-36, D-42, D-50, bans 12 and 24, Δ-22, Δ-23 and every motion role. **D-70** row lines and density, from the answers to Q6 and Q7 (a Compact switch, if chosen, extends D-22). Button pending keeping focus amends AGENTS.md rule 3's wording and DESIGN.md "Feedback primitives" ("disables it"); D-39 stays. Q4's answer becomes a new D |
 | 2. Overlays | v4.1.0 (v5.0.0 if the spike fails) | Popover, Menu, ContextMenu (4); Combobox and pickers (5); Toaster with undo (6); ConfirmDialog, bottom Drawer, Dialog and Sheet motion (11); Kbd and tooltip shortcut (14); Alert actions (21). Overlays carry the region's scenario and density. Static batch 2, native elements plus small scripts: `ud-dialog`, `ud-sheet`, `ud-toast`, the static ChoiceGroup and swatch picker and the product tile (23), copy button, Python helpers for the generators | ECHELON's 7 menus; GlobalVision's 22 menu files, 10 comboboxes, 42 toast files and 21 confirm dialogs; Shop Floor's toast; the swatch picker on every generated product page (144 of 147 counted [oth]) | Q1's answer as a new D (the base). Q3's answer as a new D; if the undo window becomes system-wide, it amends D-65 departure 8 (`--task-undo-window`). A new D for static script modules, a sibling of D-54's `ud-gallery.js`. A ruling on ban 9 for static pages (checkbox). `--motion-delay-tooltip`, a new token (rule 4). Phones get menus and pickers as bottom drawers (new D; D-36 keeps the nav in a Sheet). D-45 extended if Base UI's lock uses another property |
 | 3. Lists and tables | v4.2.0 | ListRow, selection model and bulk bar (7); DataTable on TanStack 9 and Virtual (3); filter bar, chips, display options, saved views, underline Tabs (12); segmented and toggle group (17); command menu (14); empty, progress and pagination in React (22). Static: row pattern, chips, link tabs, segmented look | GlobalVision's 6 tables and 8 filter bars; ECHELON's lists; the leads command palette; Shop Floor rows and tabs; Parquet tables | Q2's answer amends AGENTS.md rule 2 and the DESIGN.md "Pressable" line (a stretched title target) and generalises D-65 departure 9 (a task row is two controls). The `segmented` variant amends D-49, as D-59 did. A new D for the keyboard map and the off switch for single keys. A new D for view state in the address |
 | 4. Records | v4.3.0 | Peek (9); record page, property sidebar, dense property list, the edit model (13); date picker, due status, relative time (18); timeline (19); `AppShellHeader` and breadcrumbs (20); 24px avatar (25). Static: list-and-detail layout, dense `ud-description-list` | GlobalVision's 9 record containers, 13 property lists, 7 feeds and 2 date pickers; ECHELON's detail panel; Shop Floor's job panel | The peek amends D-20 again (the shell gains a peek pane) and D-40 (a panel that is not modal). The dense list amends D-57. `AppShellHeader` is a new D beside D-52. The due status takes D-65's overdue tone system-wide. The 24px size amends D-64 |
@@ -880,9 +885,9 @@ first; the Parquet report goes into Git first [syn] [oth].
 
 ## 6. Questions only the owner can answer
 
-Q1 to Q4 are answered (header); their options stay here for the record. Q5 was not asked. Q6 and
-Q7 are open: Kaleb asked to see the options first, and each is built as an overlay in the showcase
-for him to compare.
+Q1 to Q4, Q6 and Q7 are answered (header); their options stay here for the record. Q5 was not
+asked. Kaleb saw Q6's and Q7's options as overlays in the showcase before choosing; since wave 1
+those overlays are retired (`proposals/README.md`).
 
 **Q1. Which library carries the components' behaviour?** Answered 2026-12-11: (b).
 
@@ -948,7 +953,8 @@ asked; the workbench assumes (a).
 **Recommendation: (a).** The Button matrix shows the accent fill in every state and size, 108 cells
 per quadrant [wb]. Its states cannot be judged side by side otherwise.
 
-**Q6. Row lines: where does a row get a line?** Open.
+**Q6. Row lines: where does a row get a line?** Answered 2026-12-11: Lists none, tables light.
+Kaleb: "Lists none, tables light (Recommended)". Built in wave 1 (D-70, `wave-1-plan.md` 3.4).
 
 - "Lists none, tables light" (`a-opt-lines-tables`): lists such as the job queue have no lines;
   data tables with many columns keep a light 1px divider, #e4ded0 / #474036.
@@ -965,7 +971,12 @@ its separators for calm (`docs/research/2026-12-ops-reskin/linear.md`), while a 
 across, which is why Primer's DataTable keeps a 1px line under every row [pri]. Any of the three
 needs A's `--row-divider` token ([a] issue 1).
 
-**Q7. Density: who sets the row height?** Open.
+**Q7. Density: who sets the row height?** Answered 2026-12-11. Kaleb, verbatim: "44 default 36
+toggle but this is a main GLOBALVISION setting for example or anywhere in a project settings not
+per page appearance mode is now more than just like or dark mode we have more options". Lead's
+reading, a default stated as such: an app-wide Appearance setting on the document root beside light
+and dark: 44 default, 36 compact, the floor 56; chosen in a product's settings; no per-table or
+per-page switch. Built in wave 1 (D-70, `wave-1-plan.md` 3.2 and 3.3).
 
 - "44 default, 36 toggle on big tables" (`a-opt-density-toggle`): every screen opens at 44px
   rows; large tables get a Compact switch to 36px for that person; the floor stays 56.
@@ -1106,11 +1117,11 @@ control, which its own critique names [a].
   it).
 - Secondary fill: #e9e3d6 / #302b25 in a card, #f4f1ea / #2b2722 on the page → #e9e3d6 / #2b2722
   everywhere.
-- Row lines: 1px under every row → open, Q6.
+- Row lines: 1px under every row → answered, Q6: lists none, tables light (D-70).
 - Table header: 36 on fine and 44 on touch, on the muted fill → 36 on every pointer, no fill, one
   line under it.
 - Table cell padding: 12 inner, 16 first and last → 12 inline everywhere, 8 block.
-- Density: per view, 36 / 44 / 48 / 56 → open, Q7; 44 and floor 56 fixed.
+- Density: per view, 36 / 44 / 48 / 56 → answered, Q7: 44 default and 36 compact app-wide, floor 56 (D-70).
 - Group heading: `--row-height-head` → a 44 row as A builds it (36 still a workbench call).
 - Corners: 3 / 6 / 12 → 4 / 6 / 10.
 - Card corners: 6 → 10 (`--radius-lg`); `--radius-overlay` dropped.

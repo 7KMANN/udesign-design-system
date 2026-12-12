@@ -1,5 +1,7 @@
 # A option, rows: lists none, tables light
 
+**Status: in the base since v4.0.0: Kaleb chose it, "Lists none, tables light (Recommended)" (D-70).** `tokens.css` is now a comment; this file stays as the record of what Kaleb compared.
+
 **Open question:** row lines, on proposal A (ECH-527). **This option:** "Lists none, tables light".
 Shown for Kaleb to choose. It is not a decision and nothing here is released.
 

@@ -200,7 +200,14 @@ export function Workbench({ view, onChange, onOpenPage, pages, embed, design, th
           <p className="wb-lede">{spec.useWhen}</p>
           <dl className="wb-facts">
             <Fact term="Install">
-              <code>npx shadcn@latest add @udesign/{spec.name}</code>
+              {/* A static pattern ahead of its React twin (W1-25, D-74) ships in dist/tokens.css only. */}
+              {spec.source === 'css/components.css' ? (
+                <>
+                  No React item yet: the class ships in <code>dist/tokens.css</code>
+                </>
+              ) : (
+                <code>npx shadcn@latest add @udesign/{spec.name}</code>
+              )}
             </Fact>
             <Fact term="Source">
               <code>{spec.source}</code>
