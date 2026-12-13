@@ -31,7 +31,41 @@ const PRIMITIVES = /(?:^|[\\/])(?:components[\\/]ui|registry[\\/][\w-]+[\\/]ui)[
 // The static classes of dist/tokens.css that carry their own :active rule. Only these lend a
 // primitive its press, not any ud- class (tests/checker.test.mjs keeps the list in step with
 // css/components.css).
-export const PRESSED_CLASSES = ['ud-btn', 'ud-pressable', 'ud-nav-item', 'ud-table-sort', 'ud-native-select', 'ud-gallery-thumb', 'ud-gallery-whole', 'ud-gallery-view-close'];
+export const PRESSED_CLASSES = ['ud-btn', 'ud-pressable', 'ud-nav-item', 'ud-table-sort', 'ud-native-select', 'ud-gallery-thumb', 'ud-gallery-whole', 'ud-gallery-view-close', 'ud-dialog-close', 'ud-choice', 'ud-checkbox', 'ud-alert-dismiss'];
+// The parts that take a press in a primitive file (ban 16, press-missing). Radix and Base UI name
+// them alike: Trigger, Item, Close, Thumb; Base UI adds CheckboxItem, RadioItem, SubmenuTrigger and
+// Option (W2-07). An overlay's own Trigger is left out (it wraps a Button), Menu and PreviewCard
+// (Base UI) beside Radix's names.
+const PRESSABLE = /<(?:button|\w*(?:Checkbox|Switch|Toggle)\w*\.Root|(?!(?:Tooltip|Popover|PreviewCard|HoverCard|Dialog|AlertDialog|Sheet|Drawer|DropdownMenu|ContextMenu|Menubar|Menu)\w*\.Trigger(?![\w.]))[A-Z]\w*\.(?:Trigger|SubmenuTrigger|Item|CheckboxItem|RadioItem|Option|Close|Thumb))(?![\w.])|role\s*=\s*["']button["']/g;
+// A Base UI part that renders a component (render={<Button />}, render={(props) => <Button {...props} />})
+// takes the press of that component, which the checker reads in its own file.
+const RENDERS_COMPONENT = /\brender\s*=\s*\{\s*(?:\([^)]*\)\s*=>\s*\(?\s*)?<[A-Z]/;
+
+/** The opening tag that starts at `start`, up to its closing `>` outside braces and quotes. */
+function openingTag(code, start) {
+  let depth = 0;
+  let quote = '';
+  for (let i = start + 1; i < code.length; i += 1) {
+    const c = code[i];
+    if (quote) {
+      if (c === quote) quote = '';
+    } else if (c === '"' || c === "'" || c === '`') quote = c;
+    else if (c === '{') depth += 1;
+    else if (c === '}') depth -= 1;
+    else if (c === '>' && depth === 0) return code.slice(start, i + 1);
+  }
+  return code.slice(start);
+}
+
+/** Where the first part that needs a press of its own starts, or -1. */
+function firstPressable(code) {
+  for (const m of code.matchAll(PRESSABLE)) {
+    if (m[0].startsWith('<') && RENDERS_COMPONENT.test(openingTag(code, m.index))) continue;
+    return m.index;
+  }
+  return -1;
+}
+
 const WEARS_PRESS = new RegExp(`className=\\{?(?:cn\\()?\\s*["'\`][^"'\`]*(?<![\\w-])(?:${PRESSED_CLASSES.join('|')})(?![\\w-])`);
 
 const OPERATIONS = /^operations$/;
@@ -319,7 +353,10 @@ export function check(files) {
 
     for (const [index, message] of rawMotion(code)) add('raw-motion', index, message);
     for (const m of code.matchAll(FILL_CSS)) add('fill-as-text', m.index, fillMessage(m));
-    // group-active: counts. An overlay's Trigger is left out: it wraps a Button through asChild.
+    // group-active: counts. An overlay's Trigger is left out: it wraps a Button through asChild
+    // (Radix) or render (Base UI). Base UI's parts count as Radix's do (W2-07): Trigger, Item,
+    // CheckboxItem, RadioItem, SubmenuTrigger, Option, Close and Thumb. A part that renders a
+    // component through render={<Button />} takes that component's press, checked in its own file.
     // A primitive that renders through a sibling's variants helper (toggleVariants from ./toggle)
     // gets its press from that file, which the checker reads on its own.
     // So does one that wears a static class of dist/tokens.css that carries its own press (the
@@ -327,7 +364,7 @@ export function check(files) {
     const borrowsPress = /import\s*\{[^}]*\b\w+Variants\b[^}]*\}\s*from\s*["'](?:\.\/|@\/components\/ui\/)/.test(code)
       || WEARS_PRESS.test(code);
     if (PRIMITIVES.test(file) && ext !== 'css' && !borrowsPress && !/\bactive:|:active\b/.test(code)) {
-      const el = code.search(/<(?:button|\w*(?:Checkbox|Switch|Toggle)\w*\.Root|(?!(?:Tooltip|Popover|HoverCard|Dialog|AlertDialog|Sheet|Drawer|DropdownMenu|ContextMenu|Menubar)\w*\.Trigger)[A-Z]\w*\.(?:Trigger|Item|Close|Thumb))(?![\w.])|role\s*=\s*["']button["']/);
+      const el = firstPressable(code);
       if (el >= 0) add('press-missing', el, 'an interactive primitive with no `active:` treatment; give it --interactive-pressed or --motion-press-scale');
     }
     if (!TOKENS_COPY.test(text)) {

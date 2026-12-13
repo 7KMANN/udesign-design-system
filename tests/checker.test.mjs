@@ -164,6 +164,24 @@ test('press-missing flags a primitive with no active: treatment, only in a primi
   assert.deepEqual(hits('components/ui/x.tsx', '<a className="ud-btn ud-btn-ghost" />\n<button className="px-2" />'), []);
 });
 
+// W2-07: Base UI's parts count as Radix's, and a part that renders a component takes its press.
+test('press-missing reads Base UI parts and the render prop', () => {
+  for (const part of ['MenuPrimitive.Item', 'MenuPrimitive.CheckboxItem', 'MenuPrimitive.RadioItem', 'MenuPrimitive.SubmenuTrigger', 'ComboboxPrimitive.Item', 'ListPrimitive.Option', 'PopoverPrimitive.Close', 'ComboboxPrimitive.Trigger']) {
+    assert.deepEqual(hits('components/ui/x.tsx', `<${part} className="px-2" {...props} />`), ['press-missing:1'], part);
+  }
+  // An overlay's own Trigger wraps a Button, in Base UI as in Radix.
+  for (const part of ['MenuPrimitive.Trigger', 'PopoverPrimitive.Trigger', 'PreviewCardPrimitive.Trigger', 'ContextMenuPrimitive.Trigger']) {
+    assert.deepEqual(hits('components/ui/x.tsx', `<${part} data-slot="x" {...props} />`), [], part);
+  }
+  // A part rendering a component takes that component's press; one rendering a bare element does not.
+  assert.deepEqual(hits('components/ui/x.tsx', '<MenuPrimitive.Item render={<Button variant="ghost" />} />'), []);
+  assert.deepEqual(hits('components/ui/x.tsx', '<MenuPrimitive.Close render={(props) => <IconButton {...props} label="Fermer" />} />'), []);
+  assert.deepEqual(hits('components/ui/x.tsx', '<MenuPrimitive.Item render={<div />} />'), ['press-missing:1']);
+  // The first part without one is reported, past a part that has one.
+  assert.deepEqual(hits('components/ui/x.tsx', '<MenuPrimitive.Close render={<Button />} />\n<MenuPrimitive.Item />'), ['press-missing:2']);
+  assert.deepEqual(hits('components/ui/x.tsx', '<MenuPrimitive.Item className="active:bg-[var(--interactive-pressed)]" />'), []);
+});
+
 // The classes that lend a press are the ones css/components.css gives an :active rule of their own
 // (a variant such as ud-btn-primary rides on ud-btn): no more, no fewer.
 test('press-missing lends a press only through the classes the stylesheet presses', () => {

@@ -72,11 +72,11 @@ describe("rewriteSelector", () => {
   })
 
   it("keeps a profile prefix on the root, as the proposal overlays write it", () => {
-    expect(rewriteSelector(':root[data-design="operations"] [data-slot="button"]:focus-visible')).toBe(
-      `:root[data-design="operations"] [data-slot="button"]${focusVisible}`,
+    expect(rewriteSelector(':root[data-design="operations"] [data-variant]:focus-visible')).toBe(
+      `:root[data-design="operations"] [data-variant]${focusVisible}`,
     )
-    expect(rewriteSelector('.design-operations [data-slot="button"]:focus-visible')).toBe(
-      `.design-operations [data-slot="button"]${focusVisible}`,
+    expect(rewriteSelector('.design-operations [data-variant]:focus-visible')).toBe(
+      `.design-operations [data-variant]${focusVisible}`,
     )
   })
 

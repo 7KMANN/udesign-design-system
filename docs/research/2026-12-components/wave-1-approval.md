@@ -3,8 +3,9 @@
 Status: for Kaleb's review, nothing approved. Written 2026-12-12 for ECH-527 after the overnight build of
 wave 1, "The look" (v4.0.0, A. Quiet Canvas), on `feat/v4-waves`, as the uncommitted working tree on top
 of wave 0 (`3e85687`, v3.10.0, unreleased). Nothing is released, versioned, tagged, committed or pushed.
-Every record is `PROPOSED` in `docs/v2/DECISIONS.md` round 27 (D-69 to D-74, Δ-59 to Δ-105; D-11
-`PROPOSED` superseded, pending your own words) until you approve the pages in the browser. The plan is
+Every record is `PROPOSED` in `docs/v2/DECISIONS.md` round 27 (D-69 to D-75, Δ-59 to Δ-107; D-11
+`PROPOSED` amended, your answer of 2026-12-12) until you approve the pages in the browser. Your answers
+of 2026-12-12 are built: see "Your answers of 2026-12-12" after section 3. The plan is
 [`wave-1-plan.md`](wave-1-plan.md); the changelog is `CHANGELOG.md` "Unreleased: v4.0.0". Wave 0's list,
 [`wave-0-approval.md`](wave-0-approval.md), waits too.
 
@@ -16,8 +17,10 @@ Every record is `PROPOSED` in `docs/v2/DECISIONS.md` round 27 (D-69 to D-74, Δ-
   Appearance page of stop 10, which switches with its own Clair, Sombre and Système choices), `&viewport=mobile`
   gives 375px; on a quadrants page (`&quadrants=1`) presentation and operations, light and dark, sit side
   by side. AGENTS.md asks for both themes and 375px before approval.
-- The toolbar's new Density control (Default, Compact, Floor) is the app-wide setting a product puts in
-  its settings page; there is no per-table switch any more. In an address: `&density=compact`.
+- The toolbar's new Density control (Product default, Standard, Compact, Floor) is the app-wide setting
+  a product puts in its settings page; there is no per-table switch any more. Product default is a person
+  who has not chosen, so the production table opens compact on its own; Standard is a chosen 44px. In an
+  address: `&density=standard` or `&density=compact`.
 - Before and after in the browser: compare opens on wave 0 beside wave 1,
   http://localhost:3000/?page=ops-queue&compare=1&frames=v3.10.0:none,current:none . The v3.10.0 frame
   is frozen tokens under today's components, so it shows the token change, not the component change
@@ -368,7 +371,9 @@ Answer yes or no. A no reverts that default only.
 
 ## 3. Your four open questions
 
-Option images for these come later; answer from them. Each value is built but none is final.
+Answered on 2026-12-12: Q1 "B. Amend (Recommended)", Q2 and Q4 and part 2 of Q3 with "Take all three
+(Recommended)", Q3 "B. One colour per step (Recommended)". The next section lists what each changed. The
+questions as they were asked:
 
 - **Q1. D-11.** It says "Density is not a fault in operations", in your words. Does A's calmer screen
   supersede that conviction, or amend it (calm by default, dense on request through the Compact
@@ -383,6 +388,55 @@ Option images for these come later; answer from them. Each value is built but no
   presentation secondary text role, so their secondary text is #685f52 (was #706759) since wave 0.
   Keep it, or must PDFs stay as they were? Keeping the old value changes D-66. (D-67 (b), D-66; wave 0
   line 25)
+
+## Your answers of 2026-12-12
+
+One line per change, with the address to check it (light, then `&theme=dark`, then `&viewport=mobile`).
+Each is `PROPOSED` until you approve it there.
+
+- **D-11, "B. Amend (Recommended)"** (D-11's amendment, Δ-106): operations opens calm at 44px; the
+  production table opens compact (36px on a mouse) until a person chooses, and a chosen density wins
+  everywhere. Product default:
+  http://localhost:3000/?page=ops-table&design=operations ; a chosen Standard, 44px:
+  http://localhost:3000/?page=ops-table&design=operations&density=standard ; the job queue, calm:
+  http://localhost:3000/?page=ops-queue&design=operations . At 375 the table keeps 44:
+  http://localhost:3000/?page=ops-table&design=operations&viewport=mobile
+- **The Appearance section offers Automatique** (Δ-106): Automatique (checked until you choose), Standard
+  and Compacte, its note naming the production table:
+  http://localhost:3000/examples.html?screen=appearance (it switches theme with its own choices; resize
+  the window to 375 for the phone).
+- **Labels, "E. Show less (Recommended)"** (D-75): each queue row shows the title, the due date or
+  Overdue (the warning icon and the word), the status tag and the owner, one line at 1280; code, client,
+  methods and quantity are in the peek:
+  http://localhost:3000/?page=ops-queue&design=operations ,
+  http://localhost:3000/?page=ops-queue&design=operations&theme=dark ,
+  http://localhost:3000/?page=ops-queue&design=operations&viewport=mobile
+- **The Method filter** (D-75, Δ-107): beside the status filter at 1280; below 1024px both sit in a
+  "Filters" sheet, so the toolbar keeps one row:
+  http://localhost:3000/?page=ops-queue&design=operations&viewport=tablet and
+  http://localhost:3000/?page=ops-queue&design=operations&viewport=mobile
+- **The record shows one box** (D-75): Payment and Methods in the Details card are plain text:
+  http://localhost:3000/?page=ops-record&design=operations
+- **The production table's late date** (D-75): "Late" in red becomes the date plus "Overdue" in the
+  warning icon look: http://localhost:3000/?page=ops-table&design=operations (UD-2041 and UD-2049; at
+  375 in the cards).
+- **The label standard in DESIGN.md** (D-75): "Labels on a row", under "Components", and the D-11
+  bullets under "Visual conviction".
+- **Dark steps, "B. One colour per step (Recommended)"** (Δ-61): already built; now also tested so no
+  hover, press or the well is 1.00:1. A tab's hover in its list and the dialog's close button:
+  http://localhost:3000/?component=tabs&design=operations&theme=dark and
+  http://localhost:3000/?component=dialog&design=operations&theme=dark ; queue rows hovered and
+  selected: http://localhost:3000/?page=ops-queue&design=operations&theme=dark
+- **Dark field border #7c705e, "Take all three (Recommended)"** (Δ-63): already built, both dark
+  profiles: http://localhost:3000/?component=input&quadrants=1 . One gap stays listed: a checkbox or a
+  field in a selected row sits on the selected fill #382f25 at 2.71:1. #847764 would reach 3.00:1; that
+  is a new question for you, not taken.
+- **Presentation dark pressed #3e382f** (Δ-62): already built:
+  http://localhost:3000/?component=tabs&design=presentation&theme=dark
+- **Client PDF secondary grey #685f52** (D-67): kept, as built since wave 0; the print page:
+  http://localhost:3000/?page=print&design=presentation
+- **`E2E_WORKERS`** (tooling): `E2E_WORKERS=4 npm run validate` runs the browser tests with 4 workers;
+  README "Build and verify".
 
 ## 4. Held items and open issues
 
@@ -425,8 +479,12 @@ Option images for these come later; answer from them. Each value is built but no
 14. The five new static patterns have no React twins until wave 3 (D-74); their workbench pages say so.
 15. `WAVE1_PENDING_HOOKS` in `scripts/test-registry.mjs` now holds only `sidebar-rail-width`, for the
     rail in wave 4.
-16. Still pending you: every D-69 to D-74 part, Δ-58 to Δ-105, W0-Q6, D-11, and all of wave 0
-    (round 26).
+16. Still pending you: every D-69 to D-75 part, Δ-58 to Δ-107, W0-Q6, D-11's amendment, and all of
+    wave 0 (round 26).
+17. New from your answers: the dark field border on the selected fill #382f25 is 2.71:1 (listed in
+    `KNOWN_BOUNDARY_GAPS`); #847764 would reach 3.00. The floor's "Next in queue" rows and the task
+    tool's overdue mark (a Clock in its own colour) were checked against the label standard and left:
+    the floor has no peek, and D-65 owns the task tool (D-75).
 
 ### Release order
 

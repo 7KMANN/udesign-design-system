@@ -5,6 +5,7 @@ import * as SelectPrimitive from "@radix-ui/react-select"
 import { Check, ChevronDown, ChevronUp } from "lucide-react"
 
 import { cn } from "@/lib/utils"
+import { usePortalAnchor, useRegionAttributes } from "@/components/ui/use-overlay"
 
 const Select = SelectPrimitive.Root
 
@@ -53,26 +54,37 @@ export interface SelectContentProps extends React.ComponentPropsWithoutRef<typeo
   container?: HTMLElement | null
 }
 
+// The list is a popup on the shared overlay surface (wave 2, plan 3.1): --popover, the one overlay
+// edge, --shadow-3, --radius-lg and --z-popover, so it shows above an open dialog. It copies the
+// region it was opened from (data-scenario, data-density) onto itself (use-overlay).
 const SelectContent = React.forwardRef<React.ElementRef<typeof SelectPrimitive.Content>, SelectContentProps>(
-  ({ children, className, container, position = "popper", ...props }, ref) => (
-    <SelectPrimitive.Portal container={container}>
-      <SelectPrimitive.Content
-        ref={ref}
-        data-slot="select-content"
-        position={position}
-        className={cn(
-          "relative z-50 max-h-96 min-w-32 overflow-hidden rounded-[var(--radius)] border border-[var(--border)] bg-[var(--popover)] text-[var(--popover-foreground)] [box-shadow:var(--shadow-3)]",
-          position === "popper" && "data-[side=bottom]:translate-y-1 data-[side=left]:-translate-x-1 data-[side=right]:translate-x-1 data-[side=top]:-translate-y-1",
-          className,
-        )}
-        {...props}
-      >
-        <SelectScrollUpButton />
-        <SelectPrimitive.Viewport data-slot="select-viewport" className={cn("p-1", position === "popper" && "h-[var(--radix-select-trigger-height)] w-full min-w-[var(--radix-select-trigger-width)]")}>{children}</SelectPrimitive.Viewport>
-        <SelectScrollDownButton />
-      </SelectPrimitive.Content>
-    </SelectPrimitive.Portal>
-  ),
+  ({ children, className, container, position = "popper", ...props }, ref) => {
+    const [anchor, anchorNode] = usePortalAnchor()
+    const region = useRegionAttributes(anchorNode)
+    return (
+      <>
+        {anchor}
+        <SelectPrimitive.Portal container={container}>
+          <SelectPrimitive.Content
+            ref={ref}
+            data-slot="select-content"
+            position={position}
+            className={cn(
+              "relative z-[var(--z-popover,60)] max-h-96 min-w-32 overflow-hidden rounded-[var(--radius-lg)] border border-[var(--overlay-border,var(--border))] bg-[var(--popover)] text-[var(--popover-foreground)] [box-shadow:var(--shadow-3)]",
+              position === "popper" && "data-[side=bottom]:translate-y-1 data-[side=left]:-translate-x-1 data-[side=right]:translate-x-1 data-[side=top]:-translate-y-1",
+              className,
+            )}
+            {...region}
+            {...props}
+          >
+            <SelectScrollUpButton />
+            <SelectPrimitive.Viewport data-slot="select-viewport" className={cn("p-1", position === "popper" && "h-[var(--radix-select-trigger-height)] w-full min-w-[var(--radix-select-trigger-width)]")}>{children}</SelectPrimitive.Viewport>
+            <SelectScrollDownButton />
+          </SelectPrimitive.Content>
+        </SelectPrimitive.Portal>
+      </>
+    )
+  },
 )
 SelectContent.displayName = SelectPrimitive.Content.displayName
 

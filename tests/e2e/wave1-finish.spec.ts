@@ -95,10 +95,14 @@ for (const { design, theme } of QUADRANTS) {
   test(`${design} ${theme}: the work panel's selects and the group toggle show their hover`, async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 900 })
     await openPage(page, "ops-queue", design, theme, "desktop")
-    const filter = page.getByRole("combobox", { name: "Filter by status" })
+    // Wave 2 (W2-17): the status filter is a chip Picker with no rest fill, so its hover is the
+    // interactive step over the toolbar's own fill.
+    const filter = page.getByTestId("filter-status")
+    const toolbar = page.locator('[data-slot="app-shell-toolbar"]')
     const filterHover = await hoverFill(page, filter)
     expect(filterHover, "Filter by status hovers").not.toBe(await fill(filter))
-    expect(filterHover, "on the canvas ladder").toBe(await resolved(filter, "--canvas-hover"))
+    expect(filterHover, "off the toolbar's fill").not.toBe(await fill(toolbar))
+    expect(filterHover, "on the interactive ladder").toBe(await resolved(filter, "--interactive-hover"))
     await openPage(page, "ops-table", design, theme, "desktop")
     const groupBy = page.getByRole("combobox", { name: "Group by" })
     const groupByHover = await hoverFill(page, groupBy)
@@ -114,10 +118,11 @@ for (const { design, theme } of QUADRANTS) {
 
 // Δ-97 (WCAG 2.4.11, focus not obscured): going back up a table with Shift+Tab, each control the
 // focus lands on scrolls into view below the sticky header, never under it.
-for (const density of ["default", "compact"] as const) {
+// Standard is the person's explicit 44px; compact the 36px the table also opens at by default (Δ-106).
+for (const density of ["standard", "compact"] as const) {
   test(`production table, ${density}: Shift+Tab never leaves the focused control under the sticky header`, async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 720 })
-    await openPage(page, "ops-table", "operations", "light", "desktop", density === "compact" ? "&density=compact" : "")
+    await openPage(page, "ops-table", "operations", "light", "desktop", `&density=${density}`)
     const boxes = page.locator("tr[data-job] button[role=checkbox]")
     await boxes.last().focus()
     const landed: { label: string; gap: number }[] = []

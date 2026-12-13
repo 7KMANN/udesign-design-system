@@ -14,3 +14,7 @@ test-results/
 # Playwright screenshot baselines (tests/e2e/*-snapshots/) are versioned: a baseline that is not
 # committed cannot catch a change.
 !tests/e2e/*-snapshots/*.png
+
+# Python bytecode from the print kit and the static helpers (py/udstatic)
+__pycache__/
+*.pyc

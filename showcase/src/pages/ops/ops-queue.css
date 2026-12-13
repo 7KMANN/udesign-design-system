@@ -26,9 +26,11 @@
   color: var(--sidebar-foreground);
 }
 
-/* The job list. A two-line list row is `--row-height` plus 16 (60; 52 compact; 72 floor); a
- * one-line list row is `--row-height`. A list draws no line between its rows (D-70: lists none,
- * tables light): the row's height and its padding separate them. */
+/* The job list. A row shows four things (D-75: title, due or Overdue, status, owner). Where the
+ * list is wide enough (40rem) they share one line and the row is `--row-height` (44; 36 compact; 56
+ * floor). Narrower, the title takes the first line and the rest the second: at least `--row-height`
+ * plus 16 (60; 52; 72), and the owner's 32px avatar makes it 70. A list draws no line between its
+ * rows (D-70: lists none, tables light): the row's height and its padding separate them. */
 .oq-list {
   container: oq-list / inline-size;
 }
@@ -58,56 +60,55 @@
   background: var(--interactive-selected-border);
 }
 
+/* Narrow: the title, then the status, the due date and the owner at the end. A flex line, so on a
+ * phone with a long status and an Overdue date the owner wraps under them instead of covering them. */
 .oq-row-grid {
-  display: grid;
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  column-gap: var(--space-4);
+  column-gap: var(--space-3);
   row-gap: 2px;
   min-block-size: inherit;
   padding-block: var(--space-2);
   padding-inline: var(--cell-padding-x, 1rem);
-  grid-template-columns: minmax(0, 1fr) auto;
-  grid-template-areas:
-    "title title"
-    "meta meta"
-    "status assignee";
 }
-.oq-row-title { grid-area: title; flex-wrap: wrap; }
-.oq-row-meta { grid-area: meta; }
-.oq-row-title-text { min-inline-size: 0; }
-/* The meta line holds one line at every width: the client gives way first. */
-.oq-row-client {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+.oq-row-title {
+  flex: 1 0 100%;
+  min-inline-size: 0;
 }
-/* The title already says how many: below a full-width list the count waits for the peek. */
-.oq-row-qty { display: none; }
-.oq-row-status { grid-area: status; justify-self: start; }
-.oq-row-assignee { grid-area: assignee; justify-self: end; }
+.oq-row-status { order: 1; }
+.oq-row-due { order: 2; min-inline-size: 0; }
+.oq-row-assignee { order: 3; margin-inline-start: auto; min-inline-size: 0; }
 
-/* From a split view up: status and assignee each hold a column, centred on both lines,
- * so the avatar never makes a line taller. The title gives way first. */
-@container oq-list (min-width: 32rem) {
-  .oq-row-grid {
-    row-gap: 0;
-    column-gap: var(--space-3);
-    padding-block: var(--space-1);
-    grid-template-columns: minmax(0, 1fr) 9.5rem 6.5rem;
-    grid-template-areas:
-      "title status assignee"
-      "meta status assignee";
+/* Wide enough for one line: the title gives way first, the due date, status and owner each hold a
+ * column so they line up down the list (Overdue under Overdue). */
+@container oq-list (min-width: 40rem) {
+  .oq-row.oq-row {
+    min-block-size: var(--row-height, var(--touch-target-min));
   }
-  .oq-row-assignee { justify-self: start; }
-  .oq-row-title { flex-wrap: nowrap; }
-  .oq-row-title-text {
+  .oq-row-grid {
+    display: grid;
+    row-gap: 0;
+    padding-block: 0;
+    grid-template-columns: minmax(0, 1fr) 8.5rem 9.5rem 6.5rem;
+    grid-template-areas: "title due status assignee";
+  }
+  .oq-row-title {
+    grid-area: title;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
+  .oq-row-due { grid-area: due; }
+  .oq-row-status { grid-area: status; justify-self: start; }
+  .oq-row-assignee { grid-area: assignee; margin-inline-start: 0; }
 }
-@container oq-list (min-width: 50rem) {
-  .oq-row-qty { display: inline-flex; }
+@media (max-width: 767.98px), (pointer: coarse) {
+  @container oq-list (min-width: 40rem) {
+    .oq-row.oq-row {
+      min-block-size: max(var(--row-height, var(--touch-target-min)), var(--touch-target-min));
+    }
+  }
 }
 
 /* A page's content column inside its pane: centred, as wide as --content-max allows. */
@@ -151,19 +152,4 @@
   .oq-record-side {
     flex: 0 0 18rem;
   }
-}
-
-/* A keyboard key in the shortcut hint. */
-.oq-kbd {
-  display: inline-flex;
-  align-items: center;
-  min-inline-size: 1.25rem;
-  justify-content: center;
-  padding-inline: var(--space-1);
-  border: var(--border-width, 1px) solid var(--border);
-  border-radius: var(--radius-sm);
-  background: var(--card);
-  font-family: var(--font-data);
-  font-size: var(--text-xs, 0.75rem);
-  line-height: var(--text-xs-leading, 1rem);
 }

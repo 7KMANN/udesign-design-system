@@ -3,7 +3,8 @@
      ?screen=operations or ?screen=presentation. The profile is pinned once, before first paint.
      ?screen=appearance is the Appearance settings section (examples/appearance-settings.tsx), in
      operations unless &design=presentation: its choices set data-theme and data-density here, and
-     its own Clair, Sombre and Système choices switch the theme (&theme= is not read). -->
+     its own Clair, Sombre and Système choices switch the theme (&theme= is not read). Its Densité
+     offers Automatique, as a product with the production table does (D-11 amended). -->
 <html lang="fr" data-theme="light">
 <head>
   <meta charset="UTF-8">
@@ -21,7 +22,7 @@
     // word for word (tests/components/wave1-finish.test.tsx holds it equal). Without it a stored dark
     // theme painted light until React mounted (Δ-103).
     if (screen === 'appearance') {
-      (function(){var d=document.documentElement,s={};try{s=JSON.parse(localStorage.getItem("ud-appearance")||"null")||{}}catch(e){}var t=s.theme==="light"||s.theme==="dark"||s.theme==="system"?s.theme:"system";if(t==="system")t=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";d.setAttribute("data-theme",t);if(d.getAttribute("data-density")!=="floor")d.setAttribute("data-density",s.density==="compact"||s.density==="default"?s.density:"default")})()
+      (function(){var d=document.documentElement,s={};try{s=JSON.parse(localStorage.getItem("ud-appearance")||"null")||{}}catch(e){}var t=s.theme==="light"||s.theme==="dark"||s.theme==="system"?s.theme:"system";if(t==="system")t=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";d.setAttribute("data-theme",t);if(d.getAttribute("data-density")!=="floor"){if(s.density==="compact"||s.density==="default")d.setAttribute("data-density",s.density);else d.removeAttribute("data-density")}})()
     }
   </script>
 </head>

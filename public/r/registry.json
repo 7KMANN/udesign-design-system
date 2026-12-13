@@ -28,8 +28,9 @@
       "type": "registry:ui",
       "title": "Alert",
       "description": "Accessible message container covering every UDesign semantic tone.",
-      "docs": "An Alert is part of the page and is not a live region: a notice shown with the page is met in reading order. Pass live (role=\"status\") when its appearance is the news, such as a result, or live=\"assertive\" (role=\"alert\") for an error that stops the work. An explicit role wins. See DESIGN.md \"Feedback primitives\".",
-      "registryDependencies": ["utils", "@udesign/badge"],
+      "docs": "An Alert is part of the page and is not a live region: a notice shown with the page is met in reading order. Pass live (role=\"status\") when its appearance is the news, such as a result, or live=\"assertive\" (role=\"alert\") for an error that stops the work. An explicit role wins. icon draws the tone's fixed icon first, Badge B's (D-72); AlertActions holds one or two compact secondary or ghost Buttons, never the accent; onDismiss shows a ghost close named \"Fermer\" or \"Close\" after the nearest lang (dismissLabel overrides it); flush runs it edge to edge, square. Static twin ud-alert with ud-alert-icon, ud-alert-actions, ud-alert-dismiss and ud-alert-flush. See DESIGN.md \"Feedback primitives\".",
+      "dependencies": ["lucide-react@~1.91.0"],
+      "registryDependencies": ["utils", "@udesign/badge", "@udesign/button"],
       "files": [{ "path": "registry/new-york/ui/alert.tsx", "type": "registry:ui", "target": "components/ui/alert.tsx" }]
     },
     {
@@ -63,7 +64,7 @@
       "description": "Accessible Radix select styled with UDesign semantic roles.",
       "docs": "An open Select sets pointer-events and a scroll lock on <body>, so every choice makes the browser restyle the whole page. For a long list, a dense grid of many selects such as one per table row, or a phone, use native-select, which shares this trigger's look and states. See DESIGN.md \"Choosing a select\".",
       "dependencies": ["@radix-ui/react-select", "lucide-react@~1.91.0"],
-      "registryDependencies": ["utils"],
+      "registryDependencies": ["utils", "@udesign/use-overlay"],
       "files": [{ "path": "registry/new-york/ui/select.tsx", "type": "registry:ui", "target": "components/ui/select.tsx" }]
     },
     {
@@ -81,9 +82,12 @@
       "type": "registry:ui",
       "title": "Choice Group",
       "description": "One choice shown as buttons: sizes and options in explicit columns, colour swatches, or rows with a detail such as a price, with a note under the group.",
-      "docs": "A radio group of buttons with one Tab stop. The arrow keys move and choose, and the group stops them, so a listener on the page, such as a gallery's, never sees them. Each button holds its label alone; in rows (variant=\"rows\") each choice is a row of its own, a radio mark, the label at the start and its detail, a short figure such as a price, at the end, semibold in the numeric pair and named after the label; a detail that does not fit moves under the label, and false, true, null, a blank string and an empty list are no detail: pass undefined for none. data-slot=\"choice-label\" and \"choice-detail\" mark the two for a test. A choice that cannot be had is disabled, dashed and struck through, and says so in words (unavailableLabel, English by default). Say what the buttons do not carry, a surcharge or what cannot be had, in note, which the group points at with aria-describedby. Disabled, the group keeps its choice and its chosen look; with name it posts as a native radio group, the chosen value or nothing. Columns come from container queries in dist/tokens.css of the same release: one row when every choice gets 4rem, otherwise rows of one count, the last at most one shorter, never one alone, unless that takes two rows more than filling them; never a cell under the touch target. The group takes its parent's width; where that width comes from its content, it asks for three touch targets, 9.25rem, or one row of its choices where that is narrower. See DESIGN.md \"Choosing one of a few\".",
+      "docs": "A radio group of buttons with one Tab stop. The arrow keys move and choose, and the group stops them, so a listener on the page, such as a gallery's, never sees them. Each button holds its label alone; in rows (variant=\"rows\") each choice is a row of its own, a radio mark, the label at the start and its detail, a short figure such as a price, at the end, semibold in the numeric pair and named after the label; a detail that does not fit moves under the label, and false, true, null, a blank string and an empty list are no detail: pass undefined for none. data-slot=\"choice-label\" and \"choice-detail\" mark the two for a test. A choice that cannot be had is disabled, dashed and struck through, and says so in words (unavailableLabel, English by default). Say what the buttons do not carry, a surcharge or what cannot be had, in note, which the group points at with aria-describedby. Disabled, the group keeps its choice and its chosen look; with name it posts as a native radio group, the chosen value or nothing. Columns come from container queries in dist/tokens.css of the same release: one row when every choice gets 4rem, otherwise rows of one count, the last at most one shorter, never one alone, unless that takes two rows more than filling them; never a cell under the touch target. The group takes its parent's width; where that width comes from its content, it asks for three touch targets, 9.25rem, or one row of its choices where that is narrower. Its columns, width and keys are choice-group-core.ts, which installs beside it and which the static twin ud-choice-group (dist/ud-static.js) runs too. See DESIGN.md \"Choosing one of a few\".",
       "registryDependencies": ["utils"],
-      "files": [{ "path": "registry/new-york/ui/choice-group.tsx", "type": "registry:ui", "target": "components/ui/choice-group.tsx" }]
+      "files": [
+        { "path": "registry/new-york/ui/choice-group.tsx", "type": "registry:ui", "target": "components/ui/choice-group.tsx" },
+        { "path": "registry/new-york/ui/choice-group-core.ts", "type": "registry:component", "target": "components/ui/choice-group-core.ts" }
+      ]
     },
     {
       "name": "checkbox",
@@ -135,7 +139,7 @@
       "title": "Dialog",
       "description": "Accessible Radix dialog with mobile-safe inline and viewport sizing.",
       "dependencies": ["@radix-ui/react-dialog", "lucide-react@~1.91.0"],
-      "registryDependencies": ["utils"],
+      "registryDependencies": ["utils", "@udesign/use-overlay"],
       "files": [{ "path": "registry/new-york/ui/dialog.tsx", "type": "registry:ui", "target": "components/ui/dialog.tsx" }]
     },
     {
@@ -144,16 +148,17 @@
       "title": "Sheet",
       "description": "Accessible edge panel with full-width mobile behavior and safe-area spacing.",
       "dependencies": ["@radix-ui/react-dialog", "lucide-react@~1.91.0"],
-      "registryDependencies": ["utils"],
+      "registryDependencies": ["utils", "@udesign/use-overlay"],
       "files": [{ "path": "registry/new-york/ui/sheet.tsx", "type": "registry:ui", "target": "components/ui/sheet.tsx" }]
     },
     {
       "name": "tooltip",
       "type": "registry:ui",
       "title": "Tooltip",
-      "description": "Accessible Radix tooltip using UDesign popover roles.",
+      "description": "Accessible Radix tooltip using UDesign popover roles: a short label for a control, with an optional shortcut.",
+      "docs": "Opens after --motion-delay-tooltip (400ms, read once) on hover, at once on keyboard focus, never on touch. <Tooltip shortcut=\"mod+k\"> shows a KbdGroup in the content and writes aria-keyshortcuts on the trigger. A Tooltip without a TooltipProvider above brings its own. Never holds anything interactive. See DESIGN.md \"Overlays\".",
       "dependencies": ["@radix-ui/react-tooltip"],
-      "registryDependencies": ["utils"],
+      "registryDependencies": ["utils", "@udesign/use-overlay", "@udesign/kbd"],
       "files": [{ "path": "registry/new-york/ui/tooltip.tsx", "type": "registry:ui", "target": "components/ui/tooltip.tsx" }]
     },
     {
@@ -180,7 +185,8 @@
       "type": "registry:component",
       "title": "Icon Button",
       "description": "Icon-only action requiring an accessible label and minimum touch target.",
-      "registryDependencies": ["utils", "@udesign/button"],
+      "docs": "label names it for assistive technology and shows in a Tooltip by default (after --motion-delay-tooltip on hover, at once on keyboard focus, never on touch); tooltip={false} opts out where the caller puts its own Tooltip around it. shortcut=\"mod+k\" shows the keys in the tooltip and names them in aria-keyshortcuts. See DESIGN.md \"Overlays\".",
+      "registryDependencies": ["utils", "@udesign/button", "@udesign/tooltip"],
       "files": [{ "path": "registry/new-york/ui/icon-button.tsx", "type": "registry:component", "target": "components/ui/icon-button.tsx" }]
     },
     {
@@ -358,6 +364,119 @@
       "files": [{ "path": "registry/new-york/ui/use-appearance.ts", "type": "registry:hook", "target": "components/ui/use-appearance.ts" }]
     },
     {
+      "name": "use-overlay",
+      "type": "registry:hook",
+      "title": "useOverlay",
+      "description": "The overlay foundation: a Base UI popup opened inside a Radix Dialog or Sheet portals into it, is positioned fixed and takes the first Escape; every overlay copies the region it was opened from.",
+      "docs": "Used by Dialog, Sheet, Select, Tooltip and every Base UI overlay (Popover, from v4.1.0). DialogContent and SheetContent provide their element through OverlayHostContext; a popup reads it first, else its hidden anchor finds the dialog it sits in (skipping dialogs Base UI owns), else it portals to <body>. useEscapeGuard keeps the first Escape for the popup. useRegionAttributes copies the nearest data-scenario, data-density and data-density-default onto a portalled root. useTopOverlayHost gives the open host whose toast slot a toast renders in. No Base UI import. See DESIGN.md \"Overlays\".",
+      "registryDependencies": ["utils"],
+      "files": [{ "path": "registry/new-york/ui/use-overlay.tsx", "type": "registry:hook", "target": "components/ui/use-overlay.tsx" }]
+    },
+    {
+      "name": "popover",
+      "type": "registry:ui",
+      "title": "Popover",
+      "description": "Base UI popover for content that is not a list (a short form, a preview), on the shared overlay surface. Non-modal.",
+      "docs": "Compose with render, not asChild: <PopoverTrigger render={<Button variant=\"secondary\" />}>. Inside an open Dialog or Sheet it portals into it, is positioned fixed, and the first Escape closes it only (use-overlay). Never a menu: a list of actions is a Menu, a list of values is a Picker. Not in core in v4.1.0: it adds @base-ui/react. See DESIGN.md \"Overlays\".",
+      "dependencies": ["@base-ui/react@~1.9.0"],
+      "registryDependencies": ["utils", "@udesign/use-overlay"],
+      "files": [{ "path": "registry/new-york/ui/popover.tsx", "type": "registry:ui", "target": "components/ui/popover.tsx" }]
+    },
+    {
+      "name": "kbd",
+      "type": "registry:ui",
+      "title": "Kbd",
+      "description": "A keycap naming a shortcut beside the control it runs: Kbd for one key, KbdGroup for keys pressed together.",
+      "docs": "Decoration: aria-hidden; put aria-keyshortcuts on the control. KbdGroup keys=\"mod+z\" shows a Mac's symbols (⌘ Z) or, elsewhere, the words, in French \"Ctrl\", \"Alt\", \"Maj\", following <html lang>; platform and lang are props. 20px high, 12/16 at 500 with tabular figures, --radius-sm, on --muted with --kbd-border. Static twin: ud-kbd. See DESIGN.md \"Overlays\".",
+      "registryDependencies": ["utils"],
+      "files": [{ "path": "registry/new-york/ui/kbd.tsx", "type": "registry:ui", "target": "components/ui/kbd.tsx" }]
+    },
+    {
+      "name": "menu",
+      "type": "registry:ui",
+      "title": "Menu",
+      "description": "Base UI menu of actions opened from a button: items, groups, labels, separators, checkbox and radio items, submenus, a destructive item last, a trailing Kbd.",
+      "docs": "Compose with render, not asChild: <MenuTrigger render={<Button variant=\"ghost\" size=\"icon\" aria-label=\"Plus d'actions\" />}>. Modal: its backdrop takes the closing press, so it never lands on the row under it. No inputs and no accent in a menu; a destructive item goes last, after a MenuSeparator. Below 768px it opens as a sheet on the bottom edge. Inside an open Dialog or Sheet it portals into it and the first Escape closes it only (use-overlay). Not in core in v4.1.0: it adds @base-ui/react. See DESIGN.md \"Overlays\".",
+      "dependencies": ["@base-ui/react@~1.9.0", "lucide-react@~1.91.0"],
+      "registryDependencies": ["utils", "@udesign/use-overlay"],
+      "files": [{ "path": "registry/new-york/ui/menu.tsx", "type": "registry:ui", "target": "components/ui/menu.tsx" }]
+    },
+    {
+      "name": "context-menu",
+      "type": "registry:ui",
+      "title": "ContextMenu",
+      "description": "Base UI context menu of a row or a card: opens on a right click, Shift+F10, the menu key or a long press, with the Menu's items.",
+      "docs": "Wrap the row in ContextMenuTrigger (render={<li />} keeps the list's markup) and fill ContextMenuContent with MenuItem, MenuSub and MenuSeparator from @udesign/menu. A shortcut, never the only path: every action is also on the record's menu or the bulk bar. On a ticked row it acts on every ticked row and says so (\"Déplacer 3 travaux vers\"). It never opens the row; focus returns to it. Not in core in v4.1.0: it adds @base-ui/react. See DESIGN.md \"Overlays\".",
+      "dependencies": ["@base-ui/react@~1.9.0"],
+      "registryDependencies": ["utils", "@udesign/use-overlay", "@udesign/menu"],
+      "files": [{ "path": "registry/new-york/ui/context-menu.tsx", "type": "registry:ui", "target": "components/ui/context-menu.tsx" }]
+    },
+    {
+      "name": "combobox",
+      "type": "registry:ui",
+      "title": "Combobox",
+      "description": "Base UI combobox for a form: the registry Input with role combobox, and a list of options under it that narrows as you type.",
+      "docs": "ComboboxInput renders the registry Input; label it with a Field or aria-label. Non-modal and anchored under the field, on a phone too. A value picked in a row, a cell or a peek is a Picker, which puts the search inside the popup. Open issue (base-ui-spike.md section 13): in Playwright's WebKit at 375px with touch a tap on an option does not select it; a real iPhone decides. Not in core in v4.1.0: it adds @base-ui/react. See DESIGN.md \"Overlays\".",
+      "dependencies": ["@base-ui/react@~1.9.0", "lucide-react@~1.91.0"],
+      "registryDependencies": ["utils", "@udesign/use-overlay", "@udesign/input"],
+      "files": [{ "path": "registry/new-york/ui/combobox.tsx", "type": "registry:ui", "target": "components/ui/combobox.tsx" }]
+    },
+    {
+      "name": "picker",
+      "type": "registry:ui",
+      "title": "Picker",
+      "description": "Base UI value picker for a row, a cell, a peek or a toolbar: a chip, ghost or field trigger, a search inside the popup, one or several choices that apply at once.",
+      "docs": "<Picker label=\"Statut\" items={options} value={status} onValueChange={save} />. It never confirms: the change shows at once, and if onValueChange returns a promise that rejects, the value goes back visibly. Chosen options come first when it opens and never move while it is open; several choices show a count (\"3 sélectionnées\"); onCreate turns on a \"Créer « … »\" row. Modal; below 768px it opens as a sheet on the bottom edge. Words follow <html lang> and every word is a prop (words). Not in core in v4.1.0: it adds @base-ui/react. See DESIGN.md \"Overlays\".",
+      "dependencies": ["@base-ui/react@~1.9.0", "lucide-react@~1.91.0"],
+      "registryDependencies": ["utils", "@udesign/use-overlay", "@udesign/combobox", "@udesign/spinner"],
+      "files": [{ "path": "registry/new-york/ui/picker.tsx", "type": "registry:ui", "target": "components/ui/picker.tsx" }]
+    },
+    {
+      "name": "toaster",
+      "type": "registry:ui",
+      "title": "Toaster",
+      "description": "The toast region and the undo model: sonner once, in the system's look; toast.undo applies at once and offers Annuler for 8s, and Ctrl or Cmd+Z undoes after the toast closed.",
+      "docs": "Mount <Toaster /> once in the app root. toast.success/info/warning(title, { description }) stay --toast-duration (5s); toast.error stays until closed. toast.undo(title, onUndo, { label, description, hold, onCommit }) pushes the change on the document's undo stack (undo-core.ts, the last 20) and shows Annuler with a Ctrl Z hint for --undo-window (8s); hold uses --task-undo-window (3s) with the task scenario's countdown bar, and an undo inside it sends nothing. Ctrl or Cmd+Z works anywhere but in a text field. Timers wait on hover and on focus. While a Dialog, a Sheet or a Drawer is open the toasts render in its slot. sonner's own toast() keeps working in the same look. Deletes, invoices and money never go on the stack: they confirm first (ConfirmDialog). Not in core in v4.1.0: it adds sonner. See DESIGN.md \"Toasts and undo\".",
+      "dependencies": ["sonner@^2.0.8", "lucide-react@~1.91.0"],
+      "registryDependencies": ["utils", "@udesign/use-overlay", "@udesign/badge", "@udesign/button", "@udesign/kbd"],
+      "files": [
+        { "path": "registry/new-york/ui/toaster.tsx", "type": "registry:ui", "target": "components/ui/toaster.tsx" },
+        { "path": "registry/new-york/ui/undo-core.ts", "type": "registry:component", "target": "components/ui/undo-core.ts" }
+      ]
+    },
+    {
+      "name": "confirm-dialog",
+      "type": "registry:ui",
+      "title": "ConfirmDialog",
+      "description": "The last tier before a change that cannot come back: an alert dialog whose title states the action and whose confirm repeats it.",
+      "docs": "<ConfirmDialog title=\"Supprimer 3 commandes\" description=\"…\" onConfirm={remove} trigger={<Button variant=\"outline\">Supprimer</Button>} />. role=alertdialog, no outside dismiss, Cancel (outline) takes the focus. The confirm is destructive, or secondary with tone=\"trash\" for a thing that goes to a trash; never the accent. A promise from onConfirm holds the dialog with the confirm pending (D-40); a rejection keeps it open with the error in an inline Alert. Undo comes first: a change that applies at once gets toast.undo instead. Words follow <html lang>. See DESIGN.md \"Dialogs and sheets\".",
+      "registryDependencies": ["utils", "@udesign/dialog", "@udesign/button", "@udesign/alert"],
+      "files": [{ "path": "registry/new-york/ui/confirm-dialog.tsx", "type": "registry:ui", "target": "components/ui/confirm-dialog.tsx" }]
+    },
+    {
+      "name": "copy-button",
+      "type": "registry:ui",
+      "title": "CopyButton",
+      "description": "A button that copies a text, a link or a code, and says it did: Copié and a check until it loses the focus.",
+      "docs": "<CopyButton value=\"https://udesign.ca/b/ab12\" />. outline by default (secondary or ghost; never the accent). Copied: \"Copié\" / \"Copied\" and a check until the button loses the focus, said once in a polite region. Failed (no clipboard, or the browser refused): \"Copie impossible\", and the text is selected where the page shows it (selectTarget), so Ctrl or Cmd+C copies it by hand. size=\"icon\" keeps its name in aria-label. Words follow <html lang>; every word is also a prop. copy-core.ts, which installs beside it, is shared with the static twin ud-copy (dist/ud-static.js). See DESIGN.md \"Copying a text\".",
+      "dependencies": ["lucide-react@~1.91.0"],
+      "registryDependencies": ["utils", "@udesign/button"],
+      "files": [
+        { "path": "registry/new-york/ui/copy-button.tsx", "type": "registry:ui", "target": "components/ui/copy-button.tsx" },
+        { "path": "registry/new-york/ui/copy-core.ts", "type": "registry:component", "target": "components/ui/copy-core.ts" }
+      ]
+    },
+    {
+      "name": "drawer",
+      "type": "registry:ui",
+      "title": "Drawer",
+      "description": "Base UI bottom drawer for a phone task with a few fields: swipe down to close, snap points, a focused field kept above the keyboard.",
+      "docs": "<Drawer><DrawerTrigger render={<Button variant=\"secondary\" />}>…</DrawerTrigger><DrawerContent><DrawerHeader><DrawerTitle>…</DrawerTitle></DrawerHeader>…<DrawerFooter><DrawerClose>Annuler</DrawerClose></DrawerFooter></DrawerContent></Drawer>. Bottom only in v4.1.0. At most 85svh, top corners --radius-lg, on --surface-raised, at --z-modal, a grab handle. It moves by its top offset, never a transform, so a Menu, a Picker, a Select or a Tooltip inside it portals into it and is not clipped; a toast fired while it is open renders in it. Not in core in v4.1.0: it adds @base-ui/react. See DESIGN.md \"Dialogs and sheets\".",
+      "dependencies": ["@base-ui/react@~1.9.0"],
+      "registryDependencies": ["utils", "@udesign/use-overlay", "@udesign/button"],
+      "files": [{ "path": "registry/new-york/ui/drawer.tsx", "type": "registry:ui", "target": "components/ui/drawer.tsx" }]
+    },
+    {
       "name": "core",
       "type": "registry:item",
       "title": "UDesign Core",
@@ -385,6 +504,7 @@
         { "path": "registry/new-york/ui/select.tsx", "type": "registry:ui", "target": "components/ui/select.tsx" },
         { "path": "registry/new-york/ui/native-select.tsx", "type": "registry:ui", "target": "components/ui/native-select.tsx" },
         { "path": "registry/new-york/ui/choice-group.tsx", "type": "registry:ui", "target": "components/ui/choice-group.tsx" },
+        { "path": "registry/new-york/ui/choice-group-core.ts", "type": "registry:component", "target": "components/ui/choice-group-core.ts" },
         { "path": "registry/new-york/ui/checkbox.tsx", "type": "registry:ui", "target": "components/ui/checkbox.tsx" },
         { "path": "registry/new-york/ui/switch.tsx", "type": "registry:ui", "target": "components/ui/switch.tsx" },
         { "path": "registry/new-york/ui/slider.tsx", "type": "registry:ui", "target": "components/ui/slider.tsx" },
@@ -405,7 +525,12 @@
         { "path": "registry/new-york/ui/app-shell.tsx", "type": "registry:component", "target": "components/ui/app-shell.tsx" },
         { "path": "registry/new-york/ui/nav-item.tsx", "type": "registry:ui", "target": "components/ui/nav-item.tsx" },
         { "path": "registry/new-york/ui/counter.tsx", "type": "registry:ui", "target": "components/ui/counter.tsx" },
+        { "path": "registry/new-york/ui/kbd.tsx", "type": "registry:ui", "target": "components/ui/kbd.tsx" },
+        { "path": "registry/new-york/ui/confirm-dialog.tsx", "type": "registry:ui", "target": "components/ui/confirm-dialog.tsx" },
+        { "path": "registry/new-york/ui/copy-button.tsx", "type": "registry:ui", "target": "components/ui/copy-button.tsx" },
+        { "path": "registry/new-york/ui/copy-core.ts", "type": "registry:component", "target": "components/ui/copy-core.ts" },
         { "path": "registry/new-york/ui/use-appearance.ts", "type": "registry:hook", "target": "components/ui/use-appearance.ts" },
+        { "path": "registry/new-york/ui/use-overlay.tsx", "type": "registry:hook", "target": "components/ui/use-overlay.tsx" },
         { "path": "registry/new-york/ui/spinner.tsx", "type": "registry:ui", "target": "components/ui/spinner.tsx" },
         { "path": "registry/new-york/ui/skeleton.tsx", "type": "registry:ui", "target": "components/ui/skeleton.tsx" },
         { "path": "registry/new-york/ui/pressable.tsx", "type": "registry:ui", "target": "components/ui/pressable.tsx" }

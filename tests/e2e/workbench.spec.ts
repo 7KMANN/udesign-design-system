@@ -320,7 +320,9 @@ test("the Surface control offers the work panel, and the address holds it", asyn
 // holds the page's matrix, nothing logs an error, and at 375 the page never scrolls sideways.
 for (const width of [1280, 375]) {
   test(`every component page draws on the work panel at ${width}px`, async ({ page }) => {
-    test.setTimeout(300_000)
+    // One walk through every page: wave 2 added nine overlay pages, and at 1280 with the four
+    // quadrants a loaded machine passed 300s (wave 2 slice 3).
+    test.setTimeout(600_000)
     const errors: string[] = []
     page.on("console", (message) => {
       if (message.type() === "error") errors.push(message.text())

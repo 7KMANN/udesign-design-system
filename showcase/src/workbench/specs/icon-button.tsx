@@ -37,6 +37,7 @@ export default {
     'D-69: a square at --control-height',
     'D-39: a pending button keeps its name',
     'D-73: a pending button keeps focus and ignores clicks',
+    'D-82: its label shows in a tooltip, never on touch',
   ],
   axes: [{ name: 'variant', label: 'Variant', values: VARIANTS }],
   states: ['rest', 'hover', 'pressed', 'focus-visible', 'disabled', 'pending'],
@@ -44,6 +45,8 @@ export default {
     Size: 'IconButton has one size: Button size="icon", a square at --control-height, never under --touch-target-min.',
     Selected: 'IconButton has no toggle look: aria-pressed changes nothing on screen.',
     Error: 'IconButton is not a field.',
+    Tooltip:
+      'Its label shows in a Tooltip by default (D-82): after 400ms on hover, at once on keyboard focus, never on touch; tooltip={false} opts out. A forced state opens nothing; hover or Tab to a cell to see it, and the Tooltip page shows it open.',
   },
   label: 'Save',
   render: (cell) => (

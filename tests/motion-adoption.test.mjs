@@ -25,9 +25,9 @@ const allSource = Object.values(sources).join("\n")
 // not silence. Adding a name to this map is a deliberate act a reviewer can see.
 const EXEMPT = {
   "--motion-duration-slow": "route transitions and shared-element morphs are an application concern; no registry component owns one",
-  "--motion-duration-standard": "the disclosure transition (dialog, sheet, panel) is the intent this belongs to, and it is not wired in the registry yet - see --motion-easing-enter",
-  "--motion-easing-enter": "used by application-level enter transitions; the Radix-presence components here need keyframes, not a transition, to hold an exit - that is a separate change",
-  "--motion-easing-exit": "same as --motion-easing-enter",
+  // Wave 2 slice 1: popover.tsx's open and close transitions read --motion-easing-enter and -exit.
+  // Wave 2 slice 3: the dialog, sheet, drawer and toast motion reads --motion-duration-standard
+  // (W2-19, W2-21, W2-22), and tooltip.tsx reads --motion-delay-tooltip (W2-23).
 }
 
 test("every published motion token has a registry consumer or a recorded reason", () => {
@@ -98,6 +98,16 @@ const components = Object.entries(sources).flatMap(([file, source]) =>
 const PRESS_EXEMPT = {
   "gallery.tsx#2": "its thumbnails and arrows wear the static skin, whose press is .ud-gallery-thumbs > .ud-gallery-thumb:active and .ud-gallery .swiper-button-*:active in css/components.css, held by tests/component-css.test.mjs: one press for the React and the plain-JS gallery",
   "table.tsx#6": "TableHead's sort control is the registry Button (variant ghost), which carries its own press; type=\"button\" only keeps it from submitting a form (W1-18)",
+  "popover.tsx#1": "PopoverTrigger renders the consumer's element through Base UI's render prop (the registry Button), which carries its own press; its one class is the open state's pressed fill (W2-08, D-78 proposed)",
+  "menu.tsx#1": "MenuTrigger renders the consumer's element through Base UI's render prop (the registry Button), which carries its own press; its one class is the open state's pressed fill (W2-11, D-78 proposed)",
+  "menu.tsx#5": "MenuItem's classes are the shared menuItemClasses, which hold the press as [&:active:not([data-disabled])]:bg-[var(--interactive-pressed)], so a disabled item does not press (W2-11)",
+  "context-menu.tsx#1": "ContextMenuTrigger is the area a right click or a long press opens the menu on; the row inside it (a Pressable, a table row's checkbox and pickers) carries its own press (W2-12)",
+  "combobox.tsx#4": "ComboboxItem's classes are the shared comboboxItemClasses, which hold the press on the pressed step, as menuItemClasses do (W2-13)",
+  "drawer.tsx#2": "DrawerClose renders the registry Button (variant outline) through Base UI's render prop, which carries its own press (W2-22, D-80 proposed)",
+  "copy-button.tsx#1": "CopyButton renders the registry Button, which carries its own press; type=\"button\" only keeps it from submitting a form (W2-29, D-83 proposed)",
+  "toaster.tsx#1": "Toast's action and close are the registry Button (ghost), which carries its own press; type=\"button\" only keeps them from submitting a form (W2-19, D-77 proposed)",
+  "alert.tsx#1": "Alert's dismiss is the registry Button (ghost, size icon), which carries its own press; type=\"button\" only keeps it from submitting a form (W2-33, Δ-115 proposed)",
+  "tooltip.tsx#1": "TooltipTrigger passes through to the consumer's element (asChild, the registry Button or IconButton), whose press is its own; it adds only aria-keyshortcuts for the shortcut slot (W2-23, D-82 proposed)",
 }
 
 test("every interactive primitive acknowledges a press", () => {

@@ -1,0 +1,363 @@
+import assert from "node:assert/strict"
+import { execFileSync, spawnSync } from "node:child_process"
+import fs from "node:fs"
+import os from "node:os"
+import path from "node:path"
+import test from "node:test"
+import { fileURLToPath } from "node:url"
+import { JSDOM } from "jsdom"
+
+// dist/ud-static.js, the static parts' one script (wave 2, W2-25 to W2-31, D-83): built from
+// js/static/*.ts and the React twins' cores, a sibling of dist/ud-gallery.js (D-54). The generators'
+// Python helpers (py/udstatic, copied to dist/py/udstatic) write the same markup.
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..")
+const built = fs.readFileSync(path.join(root, "dist/ud-static.js"), "utf8")
+const cases = JSON.parse(fs.readFileSync(path.join(root, "py/tests/cases.json"), "utf8")).cases
+
+test("dist/ud-static.js is the build of its sources", () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "ud-static-"))
+  try {
+    execFileSync(process.execPath, ["scripts/build-static.mjs", dir], { cwd: root, stdio: "pipe" })
+    assert.equal(fs.readFileSync(path.join(dir, "ud-static.js"), "utf8"), built, "dist/ud-static.js is stale; run npm run build")
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true })
+  }
+})
+
+test("one readable file: the banner, no React, no Swiper, no network, and the gallery stays its own file", () => {
+  assert.ok(built.startsWith("/* UDesign static parts"), "the banner is the source's opening comment")
+  assert.match(built, /Do not edit\./)
+  assert.doesNotMatch(built, /from\s*["']react|require\(["']react|React\.createElement|jsx-runtime/, "no React in the static script")
+  assert.doesNotMatch(built, /new Swiper|fetch\(|XMLHttpRequest/, "no Swiper and no network")
+  assert.doesNotMatch(built, /\?\?|\?\./, "lowered to es2019: no ?? and no ?.")
+  assert.ok(built.split("\n").length > 500, "readable, not minified")
+  assert.ok(fs.existsSync(path.join(root, "dist/ud-gallery.js")), "dist/ud-gallery.js stays separate")
+  assert.doesNotMatch(built, /udGallery/)
+})
+
+test("the package's build line builds it, and the build copies the Python helpers", () => {
+  const pkg = JSON.parse(fs.readFileSync(path.join(root, "package.json"), "utf8"))
+  assert.match(pkg.scripts.build, /node scripts\/build-static\.mjs/)
+  assert.match(pkg.scripts["test:contracts"], /tests\/static-build\.test\.mjs/)
+  const out = path.join(root, "dist/py/udstatic")
+  for (const name of fs.readdirSync(path.join(root, "py/udstatic")).filter((file) => file.endsWith(".py"))) {
+    assert.equal(fs.readFileSync(path.join(out, name), "utf8"), fs.readFileSync(path.join(root, "py/udstatic", name), "utf8"), `dist/py/udstatic/${name} is stale; run npm run build`)
+  }
+  assert.ok(!fs.existsSync(path.join(out, "__pycache__")), "no bytecode in the copy")
+})
+
+// A page with the script. jsdom has no showModal and no popover: the dialog gets a small stand-in
+// (the browser's own is checked in tests/e2e/static-catalog.spec.ts), and the toasts take the list
+// fallback a browser without popover takes.
+function page(body, { lang = "fr-CA", platform, clipboard } = {}) {
+  const dom = new JSDOM(`<!doctype html><html lang="${lang}"><body>${body}</body></html>`, { runScripts: "outside-only", url: "https://example.test/", pretendToBeVisual: true })
+  const { window } = dom
+  const proto = window.HTMLDialogElement.prototype
+  proto.showModal = function showModal() {
+    this.open = true
+  }
+  proto.close = function close(value) {
+    if (!this.open) return
+    if (value !== undefined) this.returnValue = value
+    this.open = false
+    this.dispatchEvent(new window.Event("close"))
+  }
+  if (!("returnValue" in proto)) Object.defineProperty(proto, "returnValue", { value: "", writable: true })
+  if (platform) Object.defineProperty(window.navigator, "platform", { value: platform })
+  if (clipboard !== undefined) Object.defineProperty(window.navigator, "clipboard", { value: clipboard })
+  window.eval(built)
+  // jsdom fires DOMContentLoaded after this returns, and the script mounts then; the tests run at
+  // once, so they mount now (a part mounts once, so the later mount changes nothing).
+  window.udStatic.mount(window.document)
+  return window
+}
+
+const tick = (window, ms = 0) => new Promise((resolve) => window.setTimeout(resolve, ms))
+const key = (window, target, k, extra = {}) => target.dispatchEvent(new window.KeyboardEvent("keydown", { key: k, bubbles: true, cancelable: true, ...extra }))
+
+test("mounts the page's parts on DOMContentLoaded by itself", async () => {
+  const dom = new JSDOM(`<!doctype html><html lang="fr"><body><input class="ud-checkbox" type="checkbox" data-indeterminate="true" aria-label="Tout"></body></html>`, { runScripts: "outside-only", url: "https://example.test/" })
+  assert.equal(dom.window.document.readyState, "loading")
+  dom.window.eval(built)
+  assert.equal(dom.window.document.querySelector(".ud-checkbox").indeterminate, false, "not before the page is parsed")
+  await new Promise((resolve) => dom.window.document.addEventListener("DOMContentLoaded", resolve))
+  await tick(dom.window)
+  assert.equal(dom.window.document.querySelector(".ud-checkbox").indeterminate, true)
+  assert.ok(dom.window.document.querySelector(".ud-toast-region[role=status]"), "a page with no region gets one at mount")
+})
+
+test("exposes udStatic with mount, open, close, toast, undo and markup for every part", () => {
+  const window = page("")
+  const api = window.udStatic
+  for (const name of ["mount", "open", "close", "toast", "undo"]) assert.equal(typeof api[name], "function", name)
+  assert.deepEqual(Object.keys(api.markup).sort(), ["checkbox", "choiceGroup", "confirm", "copyButton", "dialog", "kbd", "productTile", "sheet", "swatchPicker", "toastRegion"])
+  for (const name of ["message", "success", "info", "warning", "error", "undo", "dismiss"]) assert.equal(typeof api.toast[name], "function", `toast.${name}`)
+})
+
+test("the Python helpers write the same bytes as udStatic.markup for every shared case", (t) => {
+  const python = ["python", "python3", "py"].find((cmd) => spawnSync(cmd, ["--version"], { encoding: "utf8" }).status === 0)
+  if (!python) {
+    t.skip("Python is not installed: the byte comparison of py/udstatic needs it (py/tests runs alone too)")
+    return
+  }
+  const run = spawnSync(python, ["-B", "py/tests/render_cases.py"], { cwd: root, encoding: "utf8" })
+  assert.equal(run.status, 0, run.stderr)
+  const fromPython = JSON.parse(run.stdout)
+  const window = page("")
+  assert.equal(fromPython.length, cases.length)
+  cases.forEach((item, i) => {
+    const fromScript = window.udStatic.markup[item.js](item.options)
+    assert.equal(fromPython[i], fromScript, `case ${i}: ${item.py} and markup.${item.js} differ`)
+  })
+  assert.ok(new Set(cases.map((item) => item.js)).size === 10, "every part has a shared case")
+})
+
+test("ChoiceGroup: one Tab stop, the arrows, Home and End choose, the keys stop at the group, and a change event", () => {
+  const window = page("<form></form>")
+  const doc = window.document
+  doc.querySelector("form").innerHTML = window.udStatic.markup.choiceGroup({ choices: [{ value: "S", label: "S" }, { value: "M", label: "M" }, { value: "L", label: "L", disabled: true }, { value: "XL", label: "XL" }], value: "M", label: "Taille", name: "taille" })
+  window.udStatic.mount(doc)
+  const radios = [...doc.querySelectorAll('[role="radio"]')]
+  assert.deepEqual(radios.map((radio) => radio.tabIndex), [-1, 0, -1, -1], "the chosen choice is the one Tab stop")
+  const seen = []
+  doc.addEventListener("keydown", (event) => seen.push(event.key))
+  const changes = []
+  doc.querySelector(".ud-choice-group").addEventListener("change", (event) => changes.push(event.detail.value))
+  radios[1].focus()
+  key(window, radios[1], "ArrowRight")
+  assert.equal(doc.activeElement, radios[3], "the arrow skips the choice that cannot be had")
+  assert.equal(radios[3].getAttribute("aria-checked"), "true")
+  key(window, radios[3], "ArrowRight")
+  assert.equal(doc.activeElement, radios[0], "and wraps")
+  key(window, radios[0], "End")
+  assert.equal(doc.activeElement, radios[3])
+  key(window, radios[3], "Home")
+  assert.equal(doc.activeElement, radios[0])
+  assert.deepEqual(seen, [], "a listener on the page, such as a gallery's, never sees the keys")
+  assert.deepEqual(changes, ["XL", "S", "XL", "S"])
+  assert.equal(doc.querySelector('input[type="hidden"][name="taille"]').value, "S", "the hidden input posts the value")
+  key(window, radios[0], "ArrowRight", { shiftKey: true })
+  assert.deepEqual(seen, ["ArrowRight"], "a key held with a modifier goes on to the page")
+  radios[1].click()
+  assert.equal(radios[1].getAttribute("aria-checked"), "true")
+  assert.deepEqual(radios.map((radio) => radio.tabIndex), [-1, 0, -1, -1])
+  assert.equal(radios[2].getAttribute("aria-label"), "L, indisponible")
+})
+
+test("ChoiceGroup written by hand: the script works out the columns, the one stop and the unavailable words", () => {
+  const window = page(`<div class="ud-choice-group" data-variant="button"><div class="ud-choice-group-items" role="radiogroup" data-slot="choice-group-items" data-variant="button" aria-label="Taille"><button class="ud-choice" type="button" role="radio" aria-checked="false">S</button><button class="ud-choice" type="button" role="radio" aria-checked="false" data-unavailable="true" disabled>M</button><button class="ud-choice" type="button" role="radio" aria-checked="false">L</button></div></div>`, { lang: "en" })
+  const doc = window.document
+  const items = doc.querySelector(".ud-choice-group-items")
+  assert.equal(items.style.getPropertyValue("--choice-columns-1"), "1")
+  assert.equal(items.style.getPropertyValue("--choice-columns-4"), "3")
+  assert.equal(doc.querySelector(".ud-choice-group").style.getPropertyValue("--choice-intrinsic"), "9.25rem")
+  assert.deepEqual([...doc.querySelectorAll('[role="radio"]')].map((radio) => radio.getAttribute("tabindex")), ["0", "-1", "-1"])
+  assert.equal(doc.querySelectorAll('[role="radio"]')[1].getAttribute("aria-label"), "M, unavailable")
+})
+
+test("Dialog: an opener opens it, data-ud-close closes it, the focus goes back, and a held dialog stays", () => {
+  const window = page(`<button id="opener" type="button" data-ud-open="adresse">Changer</button>`)
+  const doc = window.document
+  doc.body.insertAdjacentHTML("beforeend", window.udStatic.markup.dialog({ id: "adresse", title: "Adresse", footer: '<button class="ud-btn ud-btn-outline" type="button" data-ud-close>Annuler</button>' }))
+  window.udStatic.mount(doc.body)
+  const dialog = doc.getElementById("adresse")
+  const opener = doc.getElementById("opener")
+  opener.focus()
+  opener.click()
+  assert.equal(dialog.open, true)
+  assert.ok(dialog.querySelector(":scope > .ud-toast-slot[role=status]"), "the open dialog holds a toast slot")
+  dialog.querySelector(".ud-dialog-footer [data-ud-close]").focus()
+  dialog.setAttribute("data-ud-held", "")
+  dialog.querySelector(".ud-dialog-close").click()
+  assert.equal(dialog.open, true, "held while an action runs (D-40)")
+  const cancel = new window.Event("cancel", { cancelable: true })
+  dialog.dispatchEvent(cancel)
+  assert.equal(cancel.defaultPrevented, true, "Escape is held too")
+  dialog.removeAttribute("data-ud-held")
+  let closed = 0
+  doc.addEventListener("ud-closed", () => (closed += 1))
+  dialog.querySelector(".ud-dialog-close").click()
+  assert.equal(dialog.open, false)
+  assert.equal(doc.activeElement, opener, "the focus goes back to the opener")
+  assert.equal(closed, 1)
+  assert.equal(window.udStatic.open("adresse"), true)
+  assert.equal(window.udStatic.close("adresse"), true)
+})
+
+test("Dialog: a press on the backdrop closes a dialog, never a confirm", () => {
+  const window = page("")
+  const doc = window.document
+  doc.body.insertAdjacentHTML("beforeend", window.udStatic.markup.dialog({ id: "a", title: "A" }) + window.udStatic.markup.confirm({ id: "c", title: "Supprimer 3 commandes" }))
+  window.udStatic.mount(doc.body)
+  const outside = (el) => el.dispatchEvent(new window.MouseEvent("click", { bubbles: true, clientX: 900, clientY: 5 }))
+  window.udStatic.open("a")
+  outside(doc.getElementById("a"))
+  assert.equal(doc.getElementById("a").open, false)
+  window.udStatic.open("c")
+  outside(doc.getElementById("c"))
+  assert.equal(doc.getElementById("c").open, true, "a confirm closes only by a button or Escape")
+  doc.getElementById("c").dispatchEvent(new window.MouseEvent("click", { bubbles: true, clientX: 0, clientY: 0 }))
+  assert.equal(doc.getElementById("c").open, true, "a keyboard click reports 0, 0: not the backdrop")
+})
+
+test("Confirm: waitUntil holds it with the confirm pending, it closes on success and shows the error inline on failure", async () => {
+  const window = page("")
+  const doc = window.document
+  doc.body.insertAdjacentHTML("beforeend", window.udStatic.markup.confirm({ id: "c", title: "Supprimer 3 commandes", description: "Elles ne reviendront pas." }))
+  window.udStatic.mount(doc.body)
+  const dialog = doc.getElementById("c")
+  assert.equal(dialog.getAttribute("role"), "alertdialog")
+  const confirm = dialog.querySelector('[type="submit"]')
+  assert.match(confirm.className, /ud-btn-destructive/)
+  assert.equal(dialog.querySelector("[data-ud-close]").hasAttribute("autofocus"), true, "Cancel takes the focus")
+
+  let fail
+  dialog.addEventListener("ud-confirm", (event) => event.detail.waitUntil(new Promise((_, reject) => (fail = reject))), { once: true })
+  window.udStatic.open("c")
+  confirm.click()
+  assert.equal(dialog.hasAttribute("data-ud-held"), true)
+  assert.equal(confirm.getAttribute("aria-busy"), "true")
+  assert.equal(window.udStatic.close("c"), false, "held while pending")
+  fail(new Error("Le serveur ne répond pas."))
+  await tick(window)
+  assert.equal(dialog.open, true, "a refusal keeps it open")
+  assert.equal(dialog.querySelector(".ud-dialog-error[role=alert] .ud-alert-title").textContent, "L'action a échoué")
+  assert.equal(dialog.querySelector(".ud-dialog-error .ud-alert-description").textContent, "Le serveur ne répond pas.")
+  assert.equal(dialog.querySelector(".ud-dialog-error").nextElementSibling.className, "ud-dialog-footer")
+
+  let done
+  dialog.addEventListener("ud-confirm", (event) => event.detail.waitUntil(new Promise((resolve) => (done = resolve))), { once: true })
+  confirm.click()
+  assert.equal(dialog.querySelector(".ud-dialog-error"), null, "a new try clears the error")
+  done()
+  await tick(window)
+  assert.equal(dialog.open, false)
+  assert.equal(dialog.returnValue, "confirm")
+})
+
+test("Toast: the region is in the page before the first toast, a toast shows its tone in words, an error stays", async () => {
+  const window = page(window_region())
+  const doc = window.document
+  const region = doc.querySelector(".ud-toast-region")
+  assert.equal(region.getAttribute("role"), "status")
+  assert.equal(region.children.length, 0)
+  window.udStatic.toast.success("Lien copié", { description: "Collez-le dans le courriel." })
+  const toast = region.querySelector(".ud-toast")
+  assert.equal(toast.querySelector(".ud-toast-title").textContent, "Lien copié")
+  assert.equal(toast.querySelector(".ud-toast-icon").getAttribute("aria-label"), "Succès")
+  assert.equal(toast.querySelector(".ud-toast-close").getAttribute("aria-label"), "Fermer")
+  assert.equal(toast.hasAttribute("popover"), false, "no popover in this browser: the region is the list")
+  window.udStatic.toast.error("Envoi impossible")
+  assert.equal(region.querySelectorAll(".ud-toast").length, 2)
+  for (let i = 0; i < 3; i += 1) window.udStatic.toast(`Note ${i}`)
+  await tick(window, 5)
+  assert.equal(region.querySelectorAll(".ud-toast").length, 3, "three at once: the oldest leave")
+  window.udStatic.toast.dismiss()
+  await tick(window, 5)
+  assert.equal(region.querySelectorAll(".ud-toast").length, 0)
+})
+
+function window_region() {
+  return '<div class="ud-toast-region" role="status" aria-label="Notifications"></div>'
+}
+
+test("Toast undo: Annuler undoes, Ctrl+Z undoes after the toast closed, never in a field, and a hold sends its change when it ends", async () => {
+  const window = page(window_region())
+  const doc = window.document
+  const undone = []
+  window.udStatic.toast.undo("Commande archivée", () => undone.push("archive"))
+  const toast = doc.querySelector(".ud-toast")
+  const action = toast.querySelector(".ud-toast-action")
+  assert.equal(action.firstChild.textContent, "Annuler")
+  assert.equal(action.getAttribute("aria-keyshortcuts"), "Control+Z Meta+Z")
+  assert.ok(action.querySelector(".ud-kbd-group"), "the Ctrl Z keys on the action")
+  action.click()
+  await tick(window, 5)
+  assert.deepEqual(undone, ["archive"])
+  assert.equal(doc.querySelector(".ud-toast .ud-toast-title").textContent, "Annulé")
+
+  window.udStatic.toast.dismiss()
+  window.udStatic.toast.undo("Tâche déplacée", () => undone.push("move"))
+  window.udStatic.toast.dismiss()
+  await tick(window, 5)
+  doc.body.insertAdjacentHTML("beforeend", '<input id="field">')
+  key(window, doc.getElementById("field"), "z", { ctrlKey: true })
+  assert.deepEqual(undone, ["archive"], "Ctrl+Z in a field is the field's own")
+  key(window, doc.body, "z", { ctrlKey: true })
+  await tick(window, 5)
+  assert.deepEqual(undone, ["archive", "move"], "Ctrl+Z after the toast closed")
+
+  const sent = []
+  window.udStatic.toast.undo("Tâche faite", () => undone.push("tick"), { hold: true, onCommit: () => sent.push("tick") })
+  const held = [...doc.querySelectorAll(".ud-toast")].at(-1)
+  assert.equal(held.getAttribute("data-scenario"), "task")
+  assert.ok(held.querySelector(".ud-toast-countdown"), "a hold drains a bar")
+  assert.deepEqual(sent, [], "nothing is sent while the hold runs")
+  held.querySelector(".ud-toast-close").click()
+  assert.deepEqual(sent, ["tick"], "closing ends the hold and sends")
+})
+
+test("Toast: while a dialog is open a toast goes into its slot, and comes back to the region when it closes", async () => {
+  const window = page(window_region())
+  const doc = window.document
+  doc.body.insertAdjacentHTML("beforeend", window.udStatic.markup.dialog({ id: "d", title: "D" }))
+  window.udStatic.mount(doc.body)
+  window.udStatic.open("d")
+  window.udStatic.toast("Enregistré")
+  const slot = doc.querySelector("#d > .ud-toast-slot")
+  assert.equal(slot.querySelectorAll(".ud-toast").length, 1, "inside the dialog, which is not inert")
+  window.udStatic.close("d")
+  await tick(window)
+  assert.equal(slot.querySelectorAll(".ud-toast").length, 0)
+  assert.equal(doc.querySelectorAll(".ud-toast-region > .ud-toast").length, 1)
+})
+
+test("Toast words follow <html lang>", () => {
+  const window = page(window_region(), { lang: "en" })
+  window.udStatic.toast.undo("Order archived", () => {})
+  const toast = window.document.querySelector(".ud-toast")
+  assert.equal(toast.querySelector(".ud-toast-action").firstChild.textContent, "Undo")
+  assert.equal(toast.querySelector(".ud-toast-close").getAttribute("aria-label"), "Close")
+})
+
+test("Copy: copies, says Copié once in a polite region until the blur; a refusal says Copie impossible and selects the text", async () => {
+  const written = []
+  const ok = page(`<code id="lien">https://udesign.ca/b/ab12</code><button class="ud-btn ud-btn-outline ud-copy" type="button" data-ud-copy-from="lien"><span class="ud-copy-label">Copier</span></button>`, { clipboard: { writeText: async (text) => written.push(text) } })
+  const button = ok.document.querySelector(".ud-copy")
+  button.focus()
+  button.click()
+  await tick(ok, 80)
+  assert.deepEqual(written, ["https://udesign.ca/b/ab12"])
+  assert.equal(button.getAttribute("data-state"), "copied")
+  assert.equal(button.textContent, "Copié")
+  assert.equal(ok.document.querySelectorAll(".ud-copy-status[role=status]").length, 1)
+  assert.equal(ok.document.querySelector(".ud-copy-status").textContent, "Copié")
+  button.blur()
+  assert.equal(button.textContent, "Copier", "the words go back on blur")
+  assert.equal(button.hasAttribute("data-state"), false)
+
+  const refused = page(`<code id="lien">ABC-123</code>${'<button class="ud-btn ud-btn-outline ud-copy" type="button" data-ud-copy-from="lien"><span class="ud-copy-label">Copier</span></button>'}`, { clipboard: { writeText: async () => Promise.reject(new Error("denied")) } })
+  const second = refused.document.querySelector(".ud-copy")
+  second.click()
+  await tick(refused, 80)
+  assert.equal(second.getAttribute("data-state"), "failed")
+  assert.equal(second.textContent, "Copie impossible")
+  assert.equal(refused.getSelection().toString(), "ABC-123", "the text is selected for a copy by hand")
+})
+
+test("Checkbox: data-indeterminate starts the some state; Kbd shows the Mac's symbols on a Mac", () => {
+  const window = page(`<input class="ud-checkbox" type="checkbox" data-indeterminate="true" aria-label="Tout">`)
+  assert.equal(window.document.querySelector(".ud-checkbox").indeterminate, true)
+  const mac = page(`<span class="ud-kbd-group" aria-hidden="true"><kbd class="ud-kbd" data-ud-key="mod">Ctrl</kbd><kbd class="ud-kbd">Z</kbd></span>`, { platform: "MacIntel" })
+  assert.deepEqual([...mac.document.querySelectorAll(".ud-kbd")].map((cap) => cap.textContent), ["⌘", "Z"])
+  const pc = page(`<kbd class="ud-kbd" data-ud-key="shift">Maj</kbd>`, { platform: "Win32" })
+  assert.equal(pc.document.querySelector(".ud-kbd").textContent, "Maj")
+})
+
+test("mount is safe to call again: a part mounts once", () => {
+  const window = page(`<button class="ud-btn ud-copy" type="button" data-ud-copy="x"><span class="ud-copy-label">Copier</span></button>`, { clipboard: { writeText: async () => {} } })
+  window.udStatic.mount(window.document)
+  window.udStatic.mount(window.document.body)
+  assert.equal(window.document.querySelectorAll(".ud-copy-status").length, 1)
+  assert.equal(window.document.querySelector(".ud-copy").dataset.udStaticCopy, "")
+})

@@ -6,7 +6,7 @@ import { DevView } from './task-tool/DevView';
 import type { Lang } from './task-tool/data';
 import { DICT, LangContext } from './task-tool/i18n';
 import { ListView } from './task-tool/ListView';
-import { SelectedContext, UndoToast } from './task-tool/parts';
+import { SelectedContext } from './task-tool/parts';
 import { ProjectsView } from './task-tool/ProjectsView';
 import { useTaskStore } from './task-tool/store';
 import { type Scope, TodayView } from './task-tool/TodayView';
@@ -17,8 +17,8 @@ const LISTS: Exclude<Category, 'dev'>[] = ['day', 'business', 'ideas'];
 
 // Route A as approved by Kaleb on 2026-11-15 (D-65): colored lists, the rounded-square
 // check, comfortable rows, a ticked row that leaves at once. The words on screen are English;
-// the dictionaries keep both languages for the product.
-const LANG: Lang = 'en';
+// the dictionaries keep both languages for the product, and ?lang=fr shows the French
+// (wave 2 slice 3, so the toast's "Annuler" can be checked).
 
 /** Width of the tool's own frame, so modal behavior follows the layout the
  *  container queries chose, not the window. */
@@ -34,7 +34,8 @@ function useFrameWidth(ref: React.RefObject<HTMLElement | null>) {
   return width;
 }
 
-export function TaskTool() {
+export function TaskTool({ lang = 'en' }: { lang?: Lang }) {
+  const LANG = lang;
   const rootRef = React.useRef<HTMLDivElement>(null);
   const frameRef = React.useRef<HTMLDivElement>(null);
   const store = useTaskStore(rootRef);
@@ -69,17 +70,20 @@ export function TaskTool() {
     window.setTimeout(() => { if (opener?.isConnected) opener.focus(); }, 0);
   };
 
-  // Ctrl+Z / Cmd+Z undoes the open toast, unless the person is typing.
-  React.useEffect(() => {
-    const onKey = (event: KeyboardEvent) => {
-      if (!(event.key === 'z' && (event.ctrlKey || event.metaKey))) return;
-      const target = event.target as HTMLElement;
-      if ((target !== document.body && !rootRef.current?.contains(target)) || target.closest('input, textarea, select')) return;
-      if (store.toast) { event.preventDefault(); store.undoToast(); }
+  // Ctrl+Z / Cmd+Z is the Toaster's now (W2-19): it undoes the last change, after
+  // its toast closed too, and leaves a field's own undo alone.
+
+  // The phone's bottom bar: the toasts sit above it (--toaster-inset-bottom).
+  React.useLayoutEffect(() => {
+    const bar = rootRef.current?.querySelector<HTMLElement>('.tt-bottombar');
+    const height = bar?.offsetHeight ?? 0;
+    const style = document.documentElement.style;
+    if (height) style.setProperty('--toaster-inset-bottom', `${height}px`);
+    else style.removeProperty('--toaster-inset-bottom');
+    return () => {
+      style.removeProperty('--toaster-inset-bottom');
     };
-    document.addEventListener('keydown', onKey);
-    return () => document.removeEventListener('keydown', onKey);
-  }, [store]);
+  }, [frameWidth]);
 
   const open = (item: Item) => !item.done && !item.projectId && !item.devState;
   const todayCount = store.items.filter((i) => open(i) && ownedBy(scope, i.owner) && (i.today || (i.due !== undefined && i.due < 0))).length;
@@ -147,7 +151,6 @@ export function TaskTool() {
                 </nav>
               </div>
           </SelectedContext.Provider>
-          <UndoToast store={store} />
         </div>
       </div>
     </LangContext.Provider>

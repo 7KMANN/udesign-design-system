@@ -1,6 +1,7 @@
 import * as React from 'react';
 import { ChevronsUp, Clock, MoreHorizontal } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { Menu as MenuRoot, MenuContent, MenuItem as MenuEntry, MenuRadioGroup, MenuRadioItem, MenuTrigger } from '@/components/ui/menu';
 import { TaskCheck } from '@/components/ui/task-check';
 import type { Item, Question } from './data';
 import { Content, dueLabel, str, useLang, useT } from './i18n';
@@ -115,8 +116,10 @@ export function TaskRow({
 }
 
 /**
- * A small menu: a button that opens a list of items. Escape and a click
- * outside close it; focus returns to the button. Arrow keys move.
+ * A small menu on the registry Menu (W2-24): the task tool keeps its own
+ * trigger looks (the More chip, the status and horizon chips) through
+ * `render`, and the registry draws the list, its keys, its focus return and
+ * its phone form. Items with `checked` are one choice (radio items).
  */
 export interface MenuItem {
   key: string;
@@ -125,67 +128,44 @@ export interface MenuItem {
   checked?: boolean;
   swatch?: string;
 }
+type TriggerProps = React.ButtonHTMLAttributes<HTMLButtonElement> & { ref: React.Ref<HTMLButtonElement> };
 export function Menu({
   label, items, renderButton, align = 'end',
 }: {
   label: string;
   items: MenuItem[];
-  renderButton: (props: React.ButtonHTMLAttributes<HTMLButtonElement> & { ref: React.Ref<HTMLButtonElement> }) => React.ReactNode;
+  renderButton: (props: TriggerProps) => React.ReactElement;
   align?: 'start' | 'end';
 }) {
-  const [open, setOpen] = React.useState(false);
-  const buttonRef = React.useRef<HTMLButtonElement>(null);
-  const menuRef = React.useRef<HTMLDivElement>(null);
-  React.useEffect(() => {
-    if (!open) return;
-    const first = menuRef.current?.querySelector<HTMLButtonElement>('[aria-checked="true"]') ?? menuRef.current?.querySelector<HTMLButtonElement>('button');
-    first?.focus();
-    const away = (event: PointerEvent) => {
-      if (!menuRef.current?.contains(event.target as Node) && !buttonRef.current?.contains(event.target as Node)) setOpen(false);
-    };
-    document.addEventListener('pointerdown', away);
-    return () => document.removeEventListener('pointerdown', away);
-  }, [open]);
-  const close = () => {
-    setOpen(false);
-    buttonRef.current?.focus();
-  };
+  const choice = items.some((item) => item.checked !== undefined);
+  const swatch = (item: MenuItem) => (item.swatch ? <span className="tt-menu-swatch" data-s={item.swatch} aria-hidden="true" /> : undefined);
   return (
-    <div className="tt-menu-anchor">
-      {renderButton({ ref: buttonRef, 'aria-haspopup': 'menu', 'aria-expanded': open, 'aria-label': label, onClick: (event) => { event.stopPropagation(); setOpen(!open); } })}
-      {open ? (
-        <div
-          ref={menuRef}
-          className="tt-menu"
-          data-align={align}
-          role="menu"
-          aria-label={label}
-          onKeyDown={(event) => {
-            if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); close(); }
-            if (event.key === 'Tab') { setOpen(false); }
-            if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
-              event.preventDefault();
-              const all = Array.from(menuRef.current!.querySelectorAll<HTMLButtonElement>('button'));
-              const i = all.indexOf(document.activeElement as HTMLButtonElement);
-              all[(i + (event.key === 'ArrowDown' ? 1 : all.length - 1)) % all.length]?.focus();
-            }
-          }}
-        >
-          {items.map((item) => (
-            <button
-              key={item.key}
-              type="button"
-              role={item.checked === undefined ? 'menuitem' : 'menuitemradio'}
-              aria-checked={item.checked}
-              onClick={(event) => { event.stopPropagation(); close(); item.onSelect(); }}
-            >
-              {item.swatch ? <span className="tt-menu-swatch" data-s={item.swatch} aria-hidden="true" /> : null}
+    <MenuRoot>
+      <MenuTrigger
+        aria-label={label}
+        // The chip sits in a row that opens on a click: the click stays with the chip.
+        onClick={(event) => event.stopPropagation()}
+        // The chip keeps its own class: the registry trigger's open fill is dropped.
+        render={({ className: _registryLook, ...props }) => renderButton(props as TriggerProps)}
+      />
+      <MenuContent aria-label={label} align={align}>
+        {choice ? (
+          <MenuRadioGroup value={items.find((item) => item.checked)?.key} onValueChange={(key) => items.find((item) => item.key === key)?.onSelect()}>
+            {items.map((item) => (
+              <MenuRadioItem key={item.key} value={item.key} closeOnClick>
+                <span className="inline-flex items-center gap-2">{swatch(item)}{item.label}</span>
+              </MenuRadioItem>
+            ))}
+          </MenuRadioGroup>
+        ) : (
+          items.map((item) => (
+            <MenuEntry key={item.key} icon={swatch(item)} onClick={item.onSelect}>
               {item.label}
-            </button>
-          ))}
-        </div>
-      ) : null}
-    </div>
+            </MenuEntry>
+          ))
+        )}
+      </MenuContent>
+    </MenuRoot>
   );
 }
 
@@ -285,7 +265,7 @@ export function QuestionCard({ question, store }: { question: Question; store: T
               { key: 'reject', label: t.reject, onSelect: () => store.reject(question) },
             ]}
             renderButton={({ ref, ...props }) => (
-              <button ref={ref} type="button" className="tt-more" disabled={busy} {...props}>
+              <button ref={ref} type="button" className="tt-more" {...props} disabled={busy}>
                 <MoreHorizontal aria-hidden="true" /><span>{t.more}</span>
               </button>
             )}
@@ -293,42 +273,5 @@ export function QuestionCard({ question, store }: { question: Question; store: T
         </div>
       )}
     </article>
-  );
-}
-
-export function UndoToast({ store }: { store: TaskStore }) {
-  const t = useT();
-  const lang = useLang();
-  const { toast } = store;
-  const [paused, setPaused] = React.useState(false);
-  React.useEffect(() => setPaused(false), [toast?.key]);
-  if (!toast) return <div className="tt-sr" role="status" aria-live="polite" />;
-  const n = toast.entries.length;
-  const last = toast.entries[n - 1];
-  const text = n === 1
-    ? last.label(t, lang)
-    : toast.noun === 'done' ? t.tasksDone(n) : toast.noun === 'answered' ? t.questionsAnswered(n) : t.changes(n);
-  const pause = (value: boolean) => {
-    setPaused(value);
-    store.pauseToast(value);
-  };
-  return (
-    <div
-      className="tt-toast"
-      role="status"
-      aria-live="polite"
-      data-paused={paused}
-      onMouseEnter={() => pause(true)}
-      onMouseLeave={() => pause(false)}
-      onFocus={() => pause(true)}
-      onBlur={() => pause(false)}
-    >
-      <span className="tt-toast-text">{text}</span>
-      <button type="button" className="tt-toast-undo" onClick={store.undoToast}>
-        {n > 1 ? t.undoAll(n) : t.undo}
-      </button>
-      {/* Re-keyed per entry so the bar restarts with the window. */}
-      <span key={`${toast.key}-${n}`} className="tt-toast-timer" aria-hidden="true" />
-    </div>
   );
 }

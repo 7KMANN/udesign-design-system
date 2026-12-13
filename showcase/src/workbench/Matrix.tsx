@@ -87,16 +87,26 @@ function Cell({
   cell,
   reason,
   render,
+  span,
 }: {
   spec: ComponentSpec;
   kind: 'react' | 'static';
   cell: MatrixCell;
   reason: string | null;
   render: (cell: MatrixCell) => ReactNode;
+  /** The row's other columns, n/a for one reason, folded into this cell (spanRestRows). */
+  span?: { columns: number; states: string; reason: string };
 }) {
   const forced = FORCED_BY_STATE[cell.state];
   return (
-    <td data-wb-cell="" data-wb-kind={kind} data-state={cell.state} {...dataFor(cell.values)} {...(reason ? { 'data-wb-na': '' } : {})}>
+    <td
+      data-wb-cell=""
+      data-wb-kind={kind}
+      data-state={cell.state}
+      {...dataFor(cell.values)}
+      {...(reason ? { 'data-wb-na': '' } : {})}
+      {...(span ? { colSpan: span.columns, 'data-wb-span': '' } : {})}
+    >
       {reason ? (
         <NotApplicable reason={reason} />
       ) : (
@@ -104,8 +114,23 @@ function Cell({
           <Measured selector={spec.measure ?? ':scope > *'}>{render(cell)}</Measured>
         </div>
       )}
+      {span && (
+        <p className="wb-span-note">
+          <NotApplicable reason={`${span.states}: ${span.reason}`} />
+        </p>
+      )}
     </td>
   );
+}
+
+/** Whether a row's rest cell takes the row: it draws, and every other state is n/a for one reason. */
+function restSpan(spec: ComponentSpec, cellFor: (state: MatrixState) => MatrixCell, reasonOf: (cell: MatrixCell) => string | null) {
+  if (!spec.spanRestRows || spec.states[0] !== 'rest' || spec.states.length < 2) return undefined;
+  if (reasonOf(cellFor('rest')) !== null) return undefined;
+  const others = spec.states.slice(1).map((state) => reasonOf(cellFor(state)));
+  const [first] = others;
+  if (first === null || first === undefined || !others.every((reason) => reason === first)) return undefined;
+  return { columns: spec.states.length, states: spec.states.slice(1).map((state) => STATE_LABEL[state]).join(', '), reason: first };
 }
 
 function MatrixTable({ spec, block, captionId }: { spec: ComponentSpec; block: string | null; captionId: string }) {
@@ -150,12 +175,15 @@ function MatrixTable({ spec, block, captionId }: { spec: ComponentSpec; block: s
                     <span className="wb-row-name">{row || spec.title}</span>
                     <span className="wb-row-kind">React</span>
                   </th>
-                  {spec.states.map((state) => {
-                    const cell = cellFor(row, state);
-                    return (
-                      <Cell key={state} spec={spec} kind="react" cell={cell} reason={spec.notApplicable?.(cell) ?? null} render={spec.render} />
-                    );
-                  })}
+                  {(() => {
+                    const reactReason = (cell: MatrixCell) => spec.notApplicable?.(cell) ?? null;
+                    const span = restSpan(spec, (state) => cellFor(row, state), reactReason);
+                    if (span) return <Cell spec={spec} kind="react" cell={cellFor(row, 'rest')} reason={null} render={spec.render} span={span} />;
+                    return spec.states.map((state) => {
+                      const cell = cellFor(row, state);
+                      return <Cell key={state} spec={spec} kind="react" cell={cell} reason={reactReason(cell)} render={spec.render} />;
+                    });
+                  })()}
                 </tr>
                 {twin && !staticAllAbsent && (
                   <tr data-wb-kind="static">

@@ -51,7 +51,8 @@ const PAGES: PageSpec[] = [
   { name: "textarea", title: "Textarea", axes: [{ axis: "field", values: ["empty", "filled", "one line", "invalid"] }], states: FIELD_STATES, control: "textarea", accessibleName: "Notes", staticCells: 20, staticGaps: 0 },
   { name: "native-select", title: "NativeSelect", axes: [{ axis: "field", values: ["empty", "chosen", "invalid"] }], states: FIELD_STATES, control: "select", accessibleName: "Garment size", staticCells: 15, staticGaps: 0 },
   { name: "select", title: "Select", axes: [{ axis: "field", values: ["empty", "chosen", "invalid"] }], states: FIELD_STATES, control: '[role="combobox"]', accessibleName: "Garment size" },
-  { name: "checkbox", title: "Checkbox", axes: [{ axis: "checked", values: ["unchecked", "checked", "indeterminate"] }], states: FIELD_STATES, control: '[role="checkbox"]', accessibleName: "Ship together" },
+  // The static row is a native checkbox wearing ud-checkbox (W2-30, D-84 proposed): no role attribute.
+  { name: "checkbox", title: "Checkbox", axes: [{ axis: "checked", values: ["unchecked", "checked", "indeterminate"] }], states: FIELD_STATES, control: ':is([role="checkbox"], input[type="checkbox"])', accessibleName: "Ship together", staticCells: 15, staticGaps: 0 },
   { name: "switch", title: "Switch", axes: [{ axis: "checked", values: ["off", "on"] }], states: FIELD_STATES, control: '[role="switch"]', accessibleName: "Email me when it ships" },
   { name: "slider", title: "Slider", axes: [{ axis: "value", values: ["start", "middle", "end"] }], states: FIELD_STATES, control: '[role="slider"]', accessibleName: "Thread tension" },
   { name: "tabs", title: "Tabs", axes: [{ axis: "selected", values: ["active", "inactive"] }], states: FIELD_STATES, control: '[role="tab"]', accessibleName: "Notes" },
@@ -65,6 +66,9 @@ const PAGES: PageSpec[] = [
     states: FIELD_STATES,
     control: '[role="radio"]',
     accessibleName: /^Medium/,
+    // The static rows (W2-28): ud-choice-group as udStatic.markup.choiceGroup writes it.
+    staticCells: 45,
+    staticGaps: 0,
   },
   { name: "pressable", title: "Pressable", axes: [], states: FIELD_STATES, control: "button", accessibleName: "Order UD-1042", staticCells: 5, staticGaps: 0 },
   {
@@ -81,8 +85,9 @@ const PAGES: PageSpec[] = [
   // Tone grids. ud-badge ships every tone in the three variants (D-72), busy included.
   { name: "badge", title: "Badge", axes: [{ axis: "tone", values: TONES }, { axis: "variant", values: BADGE_VARIANTS }], states: ["rest"], staticCells: 7 * 3, staticGaps: 0 },
   { name: "status-badge", title: "StatusBadge", axes: [{ axis: "tone", values: TONES }, { axis: "variant", values: BADGE_VARIANTS }], states: ["rest", "pending"], staticCells: 7 * 3 * 2, staticGaps: 0 },
-  // W1-25 (Δ-85): ud-alert, the twin, under every tone and layout.
-  { name: "alert", title: "Alert", axes: [{ axis: "tone", values: TONES }, { axis: "layout", values: ["text", "icon"] }], states: ["rest"], staticCells: 7 * 2, staticGaps: 0 },
+  // W1-25 (Δ-85): ud-alert, the twin, under every tone and layout. W2-33 (Δ-115): the tone's icon,
+  // actions, the dismiss and flush.
+  { name: "alert", title: "Alert", axes: [{ axis: "tone", values: TONES }, { axis: "layout", values: ["text", "icon", "actions", "dismiss", "flush"] }], states: ["rest"], staticCells: 7 * 5, staticGaps: 0 },
   // Wave 1, W1-11 (D-69, D-72): the sidebar's navigation and its count. Names differ by row (a count
   // is part of the item's name), so tests/e2e/workbench-shell.spec.ts checks them.
   {

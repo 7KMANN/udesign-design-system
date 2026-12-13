@@ -302,6 +302,15 @@ const HOOK_DEFAULTS = {
   '--sidebar-rail-width': '4rem',
   // W1-11 (D-72): Counter's height, 20 in presentation and 18 in operations.
   '--counter-height': '20px',
+  // W2-03: the overlays' one edge (transparent in operations, whose --shadow-3 draws the ring), a
+  // keycap's edge, and the stacking order: toasts under modals, popovers over them, tooltips on top.
+  '--overlay-border': 'var(--border)',
+  '--kbd-border': 'var(--border)',
+  '--z-sticky': '10',
+  '--z-toast': '40',
+  '--z-modal': '50',
+  '--z-popover': '60',
+  '--z-tooltip': '70',
 };
 
 // The operations profile's own hook values (D-69, wave 1 plan 3.1 and 2.10).
@@ -328,6 +337,7 @@ const OPERATIONS_HOOKS = {
   '--tracking-display': '-0.02em',
   '--text-body-leading': '1.25rem',
   '--counter-height': '18px',
+  '--overlay-border': 'transparent',
 };
 
 test('publishes every token hook at :root with its default, in both stylesheets', () => {
@@ -428,6 +438,11 @@ test('presentation keeps its look but for dark pressed and the dark field border
 const OPS_ROOTS = [':root[data-design="operations"]', '.design-operations'];
 const densityForms = (roots, value) => roots.flatMap((root) => [`${root}[data-density="${value}"]`, `${root} [data-density="${value}"]`]).join(', ');
 const FINE = '(min-width: 768px) and (pointer: fine)';
+// D-11 amended (Δ-106): compact is also a product's default, data-density-default="compact" on
+// <html> or on a named dense screen's root, and either yields to any data-density on <html>.
+const productDefaultForms = (roots, value) =>
+  roots.filter((root) => root.startsWith(':root')).flatMap((root) => [`${root}[data-density-default="${value}"]:not([data-density])`, `${root}:not([data-density]) [data-density-default="${value}"]`]);
+const compactForms = (roots) => [densityForms(roots, 'compact'), ...productDefaultForms(roots, 'compact')].join(', ');
 
 function ruleAfter(css, media, selectors) {
   const scope = media ? css.slice(css.indexOf(`@media ${media} {\n  ${selectors} {`)) : css;
@@ -439,7 +454,7 @@ function ruleAfter(css, media, selectors) {
 test('the pointer and density blocks hold the values of wave 1 plan 3.2, in both stylesheets', () => {
   for (const [css, roots] of [[dualCss, OPS_ROOTS], [functionalCss, [':root']]]) {
     assert.deepEqual(ruleAfter(css, FINE, roots.join(', ')), { '--control-height': '32px', '--control-height-compact': '32px', '--touch-target-min': '32px' });
-    assert.deepEqual(ruleAfter(css, FINE, densityForms(roots, 'compact')), {
+    assert.deepEqual(ruleAfter(css, FINE, compactForms(roots)), {
       '--row-height': '36px',
       '--table-head-height': 'max(36px, var(--control-height))',
       '--cell-padding-y': 'max(0px, (var(--row-height) - var(--control-height)) / 2)',
@@ -457,6 +472,16 @@ test('the pointer and density blocks hold the values of wave 1 plan 3.2, in both
     const reset = ruleAfter(css, null, densityForms(roots, 'default'));
     assert.deepEqual([reset['--row-height'], reset['--control-height'], reset['--toolbar-height'], reset['--surface-padding'], reset['--text-body']], ['44px', '44px', '44px', '16px', '0.875rem']);
     assert.equal(ruleAfter(css, FINE, densityForms(roots, 'default'))['--control-height'], '32px');
+  }
+});
+
+test('a product default yields to the person\'s choice, and only compact can be one (D-11 amended, Δ-106)', () => {
+  for (const [css, roots] of [[dualCss, OPS_ROOTS], [functionalCss, [':root']]]) {
+    const selectors = [...css.matchAll(/([^{}]+)\{[^{}]*\}/g)].map(([, selector]) => selector);
+    const parts = selectors.flatMap((selector) => selector.split(',').map((part) => part.trim())).filter((part) => part.includes('data-density-default'));
+    assert.deepEqual(parts, productDefaultForms(roots, 'compact'), 'compact is the one product default, on <html> or a screen root');
+    // Every form is off while <html> carries data-density, so the person's choice (or the floor) wins.
+    for (const part of parts) assert.match(part, /:not\(\[data-density\]\)/);
   }
 });
 
@@ -488,7 +513,7 @@ test('rows, headers, cell padding and controls come out as the plan computes the
   const layer = (media, selectors) => ruleAfter(dualCss, media, selectors);
   const conditions = {
     'mouse, default': [layer(FINE, OPS_ROOTS.join(', '))],
-    'mouse, compact': [layer(FINE, OPS_ROOTS.join(', ')), layer(FINE, densityForms(OPS_ROOTS, 'compact'))],
+    'mouse, compact': [layer(FINE, OPS_ROOTS.join(', ')), layer(FINE, compactForms(OPS_ROOTS))],
     'touch, default': [],
     'touch, compact': [],
     'mouse, floor': [layer(FINE, OPS_ROOTS.join(', ')), layer(null, densityForms(OPS_ROOTS, 'floor')), layer(FINE, densityForms(OPS_ROOTS, 'floor'))],
@@ -675,6 +700,12 @@ test('reduced motion zeroes duration and neutralizes moment scale by default', (
     // Feedback survives motion removal: the delay that suppresses a spinner
     // flash is not motion, and the pressed colour is not motion either.
     assert.doesNotMatch(reduced, /--motion-delay-indicator:/);
+    // W2-03: the tooltip waits for intent and the holds say how long something stays offered;
+    // none of them moves anything, so none collapses.
+    assert.doesNotMatch(reduced, /--motion-delay-tooltip:/);
+    assert.doesNotMatch(reduced, /--undo-window:/);
+    assert.doesNotMatch(reduced, /--toast-duration:/);
+    assert.doesNotMatch(reduced, /--task-undo-window:/);
     assert.doesNotMatch(reduced, /--interactive-pressed:/);
     // Still scoped even inside the media query - see the prior test's guarantee.
     const gameRule = reduced.match(/:root\[data-game="on"\]\s*\{([^{}]*)\}/)?.[1];
@@ -752,4 +783,34 @@ test('task scenario aliases follow the roles they name, and its timing is the mo
     assert.match(rule, /--task-leave:\s*var\(--task-fade-reduced\);/);
     assert.doesNotMatch(rule, /--task-undo-window/, 'the undo window is a hold, not motion: it never collapses');
   }
+});
+
+// --- Wave 2 overlay tokens (W2-03, plan section 3.1) ---
+// The tooltip's hover delay and the two holds publish once at :root, the same in both profiles and
+// in the operations-only file, as every motion value does.
+test('publishes the tooltip delay, the undo window and the toast time', () => {
+  for (const css of [dualCss, functionalCss]) {
+    const root = block(css, ':root');
+    assert.equal(varValue(root, '--motion-delay-tooltip'), '400ms');
+    assert.equal(varValue(root, '--undo-window'), '8s');
+    assert.equal(varValue(root, '--toast-duration'), '5s');
+    assert.equal(varValue(root, '--motion-delay-indicator'), '200ms');
+  }
+  assert.equal(baseTokens.motion.hold['undo-window'].$value.value, 8);
+  assert.equal(baseTokens.motion.hold['toast-duration'].$value.value, 5);
+  // The task tool's tick keeps its own 3s hold (D-65): the 8s window does not replace it.
+  assert.match(dualCss, /--task-undo-window:\s*3s;/);
+});
+
+test('stacks toasts under modals, popovers over them and tooltips on top', () => {
+  const root = block(dualCss, ':root');
+  const z = (name) => Number(varValue(root, name));
+  assert.ok(z('--z-sticky') < z('--z-toast'));
+  assert.ok(z('--z-toast') < z('--z-modal'));
+  assert.ok(z('--z-modal') < z('--z-popover'));
+  assert.ok(z('--z-popover') < z('--z-tooltip'));
+  // Operations draws the overlay edge with its ring; the border stays, transparent, for forced colours.
+  const operations = block(dualCss, ':root[data-design="operations"], .design-operations');
+  assert.equal(varValue(operations, '--overlay-border'), 'transparent');
+  assert.equal(varValue(operations, '--kbd-border'), 'var(--border)');
 });

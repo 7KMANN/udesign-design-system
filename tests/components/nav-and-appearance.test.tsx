@@ -200,7 +200,7 @@ describe("Counter (W1-11, D-72)", () => {
   })
 })
 
-describe("useAppearance and appearanceScript (W1-14, D-70)", () => {
+describe("useAppearance and appearanceScript (W1-14, D-70, D-11 amended)", () => {
   let dark = false
   let listeners: Array<() => void> = []
 
@@ -210,6 +210,7 @@ describe("useAppearance and appearanceScript (W1-14, D-70)", () => {
     localStorage.clear()
     document.documentElement.removeAttribute("data-theme")
     document.documentElement.removeAttribute("data-density")
+    document.documentElement.removeAttribute("data-density-default")
     vi.stubGlobal(
       "matchMedia",
       vi.fn((query: string) => ({
@@ -227,19 +228,38 @@ describe("useAppearance and appearanceScript (W1-14, D-70)", () => {
     vi.unstubAllGlobals()
     document.documentElement.removeAttribute("data-theme")
     document.documentElement.removeAttribute("data-density")
+    document.documentElement.removeAttribute("data-density-default")
   })
 
   const root = document.documentElement
 
-  it("writes data-theme and data-density on <html>", () => {
+  it("writes data-theme on <html>, and data-density only once the person chooses", () => {
     const { result } = renderHook(() => useAppearance({ defaultTheme: "light" }))
     expect(root).toHaveAttribute("data-theme", "light")
-    expect(root).toHaveAttribute("data-density", "default")
+    expect(root).not.toHaveAttribute("data-density")
+    expect(root).not.toHaveAttribute("data-density-default")
+    expect(result.current).toMatchObject({ density: "auto", resolvedDensity: "default" })
     act(() => result.current.setTheme("dark"))
+    expect(root).not.toHaveAttribute("data-density")
     act(() => result.current.setDensity("compact"))
     expect(root).toHaveAttribute("data-theme", "dark")
     expect(root).toHaveAttribute("data-density", "compact")
-    expect(result.current).toMatchObject({ theme: "dark", density: "compact", resolvedTheme: "dark" })
+    expect(result.current).toMatchObject({ theme: "dark", density: "compact", resolvedTheme: "dark", resolvedDensity: "compact" })
+    act(() => result.current.setDensity("default"))
+    expect(root).toHaveAttribute("data-density", "default")
+    act(() => result.current.setDensity("auto"))
+    expect(root).not.toHaveAttribute("data-density")
+  })
+
+  it("a product's own density applies until the person chooses, and the choice wins (D-11 amended)", () => {
+    const { result } = renderHook(() => useAppearance({ defaultDensity: "compact" }))
+    expect(root).toHaveAttribute("data-density-default", "compact")
+    expect(root).not.toHaveAttribute("data-density")
+    expect(result.current).toMatchObject({ density: "auto", resolvedDensity: "compact" })
+    act(() => result.current.setDensity("default"))
+    expect(root).toHaveAttribute("data-density", "default")
+    expect(root).toHaveAttribute("data-density-default", "compact")
+    expect(result.current.resolvedDensity).toBe("default")
   })
 
   it("follows the system's colour scheme while the theme is system", () => {
@@ -292,7 +312,7 @@ describe("useAppearance and appearanceScript (W1-14, D-70)", () => {
   it("ignores a stored value it does not know", () => {
     localStorage.setItem("ud-appearance", JSON.stringify({ theme: "sepia", density: "comfortable" }))
     const { result } = renderHook(() => useAppearance({ defaultTheme: "light" }))
-    expect(result.current).toMatchObject({ theme: "light", density: "default" })
+    expect(result.current).toMatchObject({ theme: "light", density: "auto" })
   })
 
   it("gives <head> a script that sets both attributes before React mounts", () => {
@@ -309,10 +329,15 @@ describe("useAppearance and appearanceScript (W1-14, D-70)", () => {
     expect(root).toHaveAttribute("data-density", "floor")
 
     localStorage.setItem("app", "not json")
-    root.removeAttribute("data-density")
+    root.setAttribute("data-density", "compact")
     new Function(appearanceScript("app"))()
     expect(root).toHaveAttribute("data-theme", "dark")
-    expect(root).toHaveAttribute("data-density", "default")
+    // Nothing chosen: no data-density, so the product's own density applies.
+    expect(root).not.toHaveAttribute("data-density")
+    expect(root).not.toHaveAttribute("data-density-default")
+    new Function(appearanceScript("app", { defaultDensity: "compact" }))()
+    expect(root).toHaveAttribute("data-density-default", "compact")
+    expect(root).not.toHaveAttribute("data-density")
     // The key is written as a string literal, so a key cannot break out of the script.
     expect(appearanceScript('a"b')).toContain('"a\\"b"')
   })

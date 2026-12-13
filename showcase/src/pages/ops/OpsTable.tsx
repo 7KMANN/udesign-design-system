@@ -4,26 +4,33 @@
 // stylesheet loaded after dist/tokens.css restyles it without touching this file.
 // Density is not a control of this page: it is the app's Appearance setting, set once on
 // <html> (D-70, proposed). Here the showcase toolbar's Density control sets it; a product sets it
-// from its settings page (examples/appearance-settings.tsx).
+// from its settings page (examples/appearance-settings.tsx). Until the person chooses, this screen
+// opens compact: its pane carries data-density-default="compact", which yields to any data-density
+// on <html> (D-11 amended, Δ-106: "a product may ship compact as the default for its dense screens,
+// like the production table").
 import * as React from 'react';
-import { Check, ChevronDown, Menu, SlidersHorizontal } from 'lucide-react';
+import { Archive, ArrowRightLeft, ChevronDown, Ellipsis, Link2, Menu as MenuIcon, SlidersHorizontal, Trash2, UserRound } from 'lucide-react';
 
 import { AppShell, AppShellPane, AppShellPanes, AppShellSidebar, AppShellToolbar } from '@/components/ui/app-shell';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Checkbox } from '@/components/ui/checkbox';
+import { ConfirmDialog } from '@/components/ui/confirm-dialog';
+import { ContextMenu, ContextMenuContent, ContextMenuTrigger } from '@/components/ui/context-menu';
 import { EmptyState } from '@/components/ui/empty-state';
-import { ChoiceGroup } from '@/components/ui/choice-group';
-import { Field, FieldError, FieldLabel } from '@/components/ui/field';
+import { Field, FieldLabel } from '@/components/ui/field';
 import { IconButton } from '@/components/ui/icon-button';
 import { Input } from '@/components/ui/input';
 import { Lockup } from '@/components/ui/lockup';
+import { Menu, MenuContent, MenuGroup, MenuItem, MenuLabel, MenuSeparator, MenuSub, MenuSubContent, MenuSubTrigger, MenuTrigger } from '@/components/ui/menu';
 import { NavItem } from '@/components/ui/nav-item';
 import { NativeSelect } from '@/components/ui/native-select';
+import { Picker, type PickerOption } from '@/components/ui/picker';
 import { ResponsiveCollection } from '@/components/ui/responsive-collection';
-import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
+import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { StatusBadge } from '@/components/ui/status-badge';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { toast } from '@/components/ui/toaster';
 import {
   formatCount,
   formatDue,
@@ -41,13 +48,23 @@ import {
 type GroupBy = 'status' | 'method' | 'none';
 type SortKey = 'code' | 'client' | 'qty' | 'total' | 'due';
 type Sort = { key: SortKey; dir: 'asc' | 'desc' };
-type Bulk = 'move' | 'assign';
+type Change = { status: StatusKey } | { station: string };
 type Group = { key: string; label: string; status?: (typeof STATUSES)[number]; jobs: Job[] };
 
 const SORT_NAMES: Record<SortKey, string> = { code: 'code', client: 'client', qty: 'quantity', total: 'total', due: 'due date' };
 const statusOf = (key: StatusKey) => STATUSES.find((s) => s.key === key) ?? STATUSES[0];
 const PENDING_MS = 600;
 const wait = (ms: number) => new Promise((resolve) => window.setTimeout(resolve, ms));
+const STATUS_OPTIONS: PickerOption[] = STATUSES.map((s) => ({ value: s.key, label: s.label }));
+const STATION_OPTIONS: PickerOption[] = STATIONS.map((s) => ({ value: s, label: s }));
+// A Picker in a cell (W2-18): the chip's size and press, with no edge of its own, so the cell keeps the
+// table's light lines and the status tag stays the one box (D-75; slice's reading, Δ-120). Its chevron
+// shows on the row's hover, on focus, while open and on a touch screen, so thirty rows do not repeat it.
+const cellPicker = [
+  'border-transparent -my-1 -ml-2.5 max-w-[14rem] font-normal ![font-size:inherit] ![line-height:inherit]',
+  '[&_[data-slot=picker-chevron]]:opacity-0 [tr:hover_&_[data-slot=picker-chevron]]:opacity-100 focus-visible:[&_[data-slot=picker-chevron]]:opacity-100',
+  'data-[popup-open]:[&_[data-slot=picker-chevron]]:opacity-100 [@media(pointer:coarse)]:[&_[data-slot=picker-chevron]]:opacity-100',
+].join(' ');
 
 // Internal navigation goes through the app's link primitive (ban 17): replace this
 // stub with next/link or react-router's Link.
@@ -145,10 +162,16 @@ function StatusChip({ status }: { status: StatusKey }) {
 }
 
 function Due({ job }: { job: Job }) {
+  // The date is plain text; a missed one adds the one exception look (D-75): the warning tone's
+  // fixed icon and the word, as the queue draws it, never a coloured word alone.
   return (
-    <span className="inline-flex items-baseline gap-2 whitespace-nowrap">
+    <span className="inline-flex items-center gap-2 whitespace-nowrap">
       <span className={num}>{formatDue(job.due)}</span>
-      {isLate(job) ? <span className="font-medium text-[var(--tone-danger-foreground)]">Late</span> : null}
+      {isLate(job) ? (
+        <StatusBadge variant="icon" tone="warning">
+          Overdue
+        </StatusBadge>
+      ) : null}
     </span>
   );
 }
@@ -223,6 +246,13 @@ function GroupToggle({ group, open, controls, onToggle }: { group: Group; open: 
 
 export function OpsTable() {
   const [jobs, setJobs] = React.useState<Job[]>(JOBS);
+  // The jobs as they are now, for a change that waits before it lands (its undo restores what was).
+  const jobsRef = React.useRef(jobs);
+  jobsRef.current = jobs;
+  // The rows a delete is asking about (W2-24): a ConfirmDialog, never an undo (D-81).
+  const [deleting, setDeleting] = React.useState<string[] | null>(null);
+  // Where the confirm closes onto: the row's checkbox it came from, or the bar.
+  const returnTo = React.useRef<string | null>(null);
   const [query, setQuery] = React.useState('');
   const [groupBy, setGroupBy] = React.useState<GroupBy>('status');
   const [sort, setSort] = React.useState<Sort>({ key: 'due', dir: 'asc' });
@@ -230,12 +260,8 @@ export function OpsTable() {
   const [collapsed, setCollapsed] = React.useState<Set<string>>(() => new Set());
   const [section, setSection] = React.useState('Production');
   const [navOpen, setNavOpen] = React.useState(false);
-  const [bulk, setBulk] = React.useState<Bulk | null>(null);
-  const [target, setTarget] = React.useState<string | null>(null);
-  const [missing, setMissing] = React.useState(false);
-  const [pending, setPending] = React.useState(false);
-  const [result, setResult] = React.useState('');
-  const committed = React.useRef(false);
+  // The row a context menu was opened on: the ticked rows when it is one of them, else that row (W2-18).
+  const [menuRow, setMenuRow] = React.useState<string | null>(null);
   const tableRef = React.useRef<HTMLTableElement>(null);
   const [scrolledX, setScrolledX] = React.useState(false);
   const barRef = React.useRef<HTMLDivElement>(null);
@@ -295,32 +321,140 @@ export function OpsTable() {
   const onSort = (key: SortKey) =>
     setSort((prev) => (prev.key === key ? { key, dir: prev.dir === 'asc' ? 'desc' : 'asc' } : { key, dir: key === 'qty' || key === 'total' ? 'desc' : 'asc' }));
 
-  const openBulk = (kind: Bulk) => {
-    setTarget(null);
-    setMissing(false);
-    setBulk(kind);
-  };
-  const commitBulk = async () => {
-    if (!bulk) return;
-    if (!target) {
-      setMissing(true);
-      return;
-    }
-    setPending(true);
+  // Every change applies at once (D-79, Q3 "Apply now"): the Picker shows the new value while this
+  // saves, and puts the old one back if it rejects. Then the toast offers Undo for 8s, and Ctrl+Z
+  // puts every row of the change back after it closed (D-77, Kaleb, Q3: "Apply now, 8s Annuler
+  // toast"). The toast says what changed, so the bar no longer repeats it (slice 3, Δ-127).
+  const apply = async (codes: ReadonlySet<string>, change: Change) => {
+    const before = new Map(jobsRef.current.filter((j) => codes.has(j.code)).map((j) => [j.code, { status: j.status, station: j.station }]));
     await wait(PENDING_MS);
-    const codes = selected;
-    setJobs((prev) =>
-      prev.map((j) => (codes.has(j.code) ? (bulk === 'move' ? { ...j, status: target as StatusKey } : { ...j, station: target }) : j)),
-    );
-    setResult(bulk === 'move' ? `Moved ${jobsWord(count)} to ${statusOf(target as StatusKey).label}.` : `Assigned ${jobsWord(count)} to ${target}.`);
-    setSelected(new Set());
-    setPending(false);
-    committed.current = true;
-    setBulk(null);
+    setJobs((prev) => prev.map((j) => (codes.has(j.code) ? { ...j, ...change } : j)));
+    const n = codes.size;
+    const what = n === 1 ? [...codes][0] : jobsWord(n);
+    const said = 'status' in change ? `Moved ${what} to ${statusOf(change.status).label}` : `Assigned ${what} to ${change.station}`;
+    // The toast says it, so the bar no longer does (slice 3).
+    toast.undo(said, () => {
+      setJobs((prev) => prev.map((j) => (before.has(j.code) ? { ...j, ...before.get(j.code) } : j)));
+    });
   };
+  // Archive applies at once with its undo, which puts each row back where it was.
+  const archive = (codes: ReadonlySet<string>) => {
+    const list = jobsRef.current;
+    const removed = list.map((job, index) => ({ job, index })).filter(({ job }) => codes.has(job.code));
+    if (!removed.length) return;
+    setJobs((prev) => prev.filter((j) => !codes.has(j.code)));
+    setSelected((prev) => new Set([...prev].filter((c) => !codes.has(c))));
+    const what = removed.length === 1 ? removed[0].job.code : jobsWord(removed.length);
+    toast.undo(`Archived ${what}`, () => {
+      setJobs((prev) => {
+        const next = [...prev];
+        for (const { job, index } of removed) if (!next.some((j) => j.code === job.code)) next.splice(Math.min(index, next.length), 0, job);
+        return next;
+      });
+    });
+    window.setTimeout(() => barRef.current?.focus(), 0);
+  };
+  // A delete runs after its confirm; it is not on the undo stack.
+  const remove = async (codes: readonly string[]) => {
+    await wait(PENDING_MS);
+    const gone = new Set(codes);
+    setJobs((prev) => prev.filter((j) => !gone.has(j.code)));
+    setSelected((prev) => new Set([...prev].filter((c) => !gone.has(c))));
+    const what = codes.length === 1 ? codes[0] : jobsWord(codes.length);
+    toast(`Deleted ${what}`);
+    window.setTimeout(() => barRef.current?.focus(), 0);
+  };
+  // The bulk bar's Pickers act on the ticked rows, then clear them; the focus goes to the bar, and the
+  // toast says what changed.
+  const applyBulk = async (change: Change) => {
+    await apply(new Set(selected), change);
+    setSelected(new Set());
+    window.setTimeout(() => barRef.current?.focus(), 0);
+  };
+  const ticked = jobs.filter((j) => selected.has(j.code));
+  // The bulk Pickers show what the ticked rows share as chosen, and what only some of them have with
+  // the mixed mark (PickerProps.mixed).
+  const shared = (values: (string | undefined)[]) => {
+    const present = Array.from(new Set(values.filter((v): v is string => !!v)));
+    const all = present.length === 1 && values.every((v) => v === present[0]) ? present[0] : null;
+    return { value: all, mixed: all ? [] : present };
+  };
+  const bulkStatus = shared(ticked.map((j) => j.status));
+  const bulkStation = shared(ticked.map((j) => j.station));
+  const menuCodes: ReadonlySet<string> = menuRow && selected.has(menuRow) ? selected : new Set(menuRow ? [menuRow] : []);
+  const menuJob = menuRow ? jobs.find((j) => j.code === menuRow) : undefined;
+  const menuName = menuCodes.size > 1 ? jobsWord(menuCodes.size) : (menuJob?.code ?? '');
+  // On a ticked row the menu is the bulk bar's twin: it acts on every ticked row, then clears them.
+  const menuApply = (change: Change) => void (menuRow && selected.has(menuRow) ? applyBulk(change) : apply(new Set(menuCodes), change));
+  const deleteTitle = deleting ? (deleting.length === 1 ? `Delete ${deleting[0]}` : `Delete ${jobsWord(deleting.length)}`) : 'Delete';
 
   const viewControls = (inSheet: boolean) => (
     <ViewControls groupBy={groupBy} onGroupBy={setGroupBy} inSheet={inSheet} />
+  );
+
+  // One context menu for the table (W2-18): right click, Shift+F10, the menu key or a long press on a
+  // row opens it at the row, and it acts on the ticked rows when the row is one of them.
+  const rowMenu = (
+    <ContextMenuContent
+      aria-label={`Actions for ${menuName}`}
+      data-testid="row-menu"
+      // Closing puts the focus on the row's checkbox, its one control (AGENTS.md rule 2).
+      finalFocus={() => tableRef.current?.querySelector<HTMLElement>(`button[aria-label="Select ${menuRow ?? ''}"]`) ?? true}
+    >
+      <MenuGroup>
+        <MenuLabel>{menuName}</MenuLabel>
+        <MenuSub>
+          <MenuSubTrigger icon={<ArrowRightLeft />}>{menuCodes.size > 1 ? `Move ${jobsWord(menuCodes.size)} to` : 'Move to'}</MenuSubTrigger>
+          <MenuSubContent aria-label="Statuses">
+            {STATUSES.map((s) => (
+              <MenuItem key={s.key} onClick={() => menuApply({ status: s.key })}>
+                {s.label}
+              </MenuItem>
+            ))}
+          </MenuSubContent>
+        </MenuSub>
+        <MenuSub>
+          <MenuSubTrigger icon={<UserRound />}>{menuCodes.size > 1 ? `Assign ${jobsWord(menuCodes.size)} to` : 'Assign to'}</MenuSubTrigger>
+          <MenuSubContent aria-label="Stations">
+            {STATIONS.map((station) => (
+              <MenuItem key={station} onClick={() => menuApply({ station })}>
+                {station}
+              </MenuItem>
+            ))}
+          </MenuSubContent>
+        </MenuSub>
+      </MenuGroup>
+      {menuCodes.size === 1 ? (
+        <>
+          <MenuSeparator />
+          <MenuItem
+            icon={<Link2 />}
+            onClick={() => {
+              void navigator.clipboard?.writeText(`${window.location.origin}/jobs/${menuJob?.code ?? ''}`).catch(() => undefined);
+              toast.success('Link copied', { description: menuJob?.code });
+            }}
+          >
+            Copy link
+          </MenuItem>
+        </>
+      ) : null}
+      {/* W2-24: Archive applies with its undo; Delete, last after a separator, confirms first. */}
+      <MenuSeparator />
+      <MenuItem icon={<Archive />} onClick={() => archive(new Set(menuCodes))}>
+        {menuCodes.size > 1 ? `Archive ${jobsWord(menuCodes.size)}` : 'Archive'}
+      </MenuItem>
+      <MenuSeparator />
+      <MenuItem
+        variant="destructive"
+        icon={<Trash2 />}
+        onClick={() => {
+          returnTo.current = menuRow;
+          setDeleting([...menuCodes]);
+        }}
+      >
+        {menuCodes.size > 1 ? `Delete ${jobsWord(menuCodes.size)}` : 'Delete'}
+      </MenuItem>
+    </ContextMenuContent>
   );
 
   const table = (
@@ -338,6 +472,7 @@ export function OpsTable() {
           <TableHead numeric className="whitespace-nowrap">Unit price</TableHead>
           <SortHead label="Total" sortKey="total" sort={sort} onSort={onSort} numeric />
           <SortHead label="Due" sortKey="due" sort={sort} onSort={onSort} />
+          <TableHead>Station</TableHead>
           {/* The field the rows are grouped by is in each group's header, so its column steps aside. */}
           {groupBy === 'status' ? null : <TableHead>Status</TableHead>}
         </TableRow>
@@ -362,7 +497,7 @@ export function OpsTable() {
                   <span className="sr-only">Total </span>
                   {formatMoney(group.jobs.reduce((sum, j) => sum + totalOf(j), 0))}
                 </TableCell>
-                <TableCell colSpan={groupBy === 'method' ? 2 : 1} className="bg-[var(--muted)]" />
+                <TableCell colSpan={groupBy === 'method' ? 3 : 2} className="bg-[var(--muted)]" />
               </TableRow>
             ) : null}
             {open
@@ -384,10 +519,32 @@ export function OpsTable() {
                       <TableCell>
                         <Due job={job} />
                       </TableCell>
+                      {/* The station and the status change in place: a press on the chip opens its Picker,
+                          never the row (Q2). No block padding: the chip is a control's height. */}
+                      <TableCell className="py-0">
+                        <Picker
+                          label={`Station of ${job.code}`}
+                          trigger="chip"
+                          items={STATION_OPTIONS}
+                          value={job.station ?? null}
+                          onValueChange={(next) => (next ? apply(new Set([job.code]), { station: next }) : undefined)}
+                          words={{ placeholder: 'None' }}
+                          className={cellPicker}
+                          data-testid={`station-${job.code}`}
+                        />
+                      </TableCell>
                       {groupBy === 'status' ? null : (
-                        // No block padding: the badge is taller than a line of text and would stretch the row.
                         <TableCell className="py-0">
-                          <StatusChip status={job.status} />
+                          <Picker
+                            label={`Status of ${job.code}`}
+                            trigger="chip"
+                            items={STATUS_OPTIONS}
+                            value={job.status}
+                            onValueChange={(next) => (next ? apply(new Set([job.code]), { status: next as StatusKey }) : undefined)}
+                            renderValue={(chosen) => (chosen[0] ? <StatusChip status={chosen[0].value as StatusKey} /> : null)}
+                            className={cellPicker}
+                            data-testid={`status-${job.code}`}
+                          />
                         </TableCell>
                       )}
                     </TableRow>
@@ -475,7 +632,7 @@ export function OpsTable() {
         <AppShellToolbar className="max-md:flex-wrap max-md:py-2">
           <Sheet open={navOpen} onOpenChange={setNavOpen}>
             <SheetTrigger asChild>
-              <IconButton variant="ghost" className="md:hidden" icon={<Menu className="size-5" aria-hidden="true" />} label="Menu" />
+              <IconButton variant="ghost" className="md:hidden" icon={<MenuIcon className="size-5" aria-hidden="true" />} label="Menu" />
             </SheetTrigger>
             <SheetContent side="left" className="w-[min(20rem,85vw)] bg-[var(--sidebar)] text-[var(--sidebar-foreground)]">
               <SheetHeader>
@@ -523,7 +680,8 @@ export function OpsTable() {
         </AppShellToolbar>
 
         <AppShellPanes>
-          <AppShellPane aria-label="Jobs" className="md:flex md:flex-col md:bg-[var(--card)] md:overflow-hidden">
+          {/* A named dense screen: compact by default, the person's Appearance choice wins (Δ-106). */}
+          <AppShellPane aria-label="Jobs" data-density-default="compact" className="md:flex md:flex-col md:bg-[var(--card)] md:overflow-hidden">
             {/* The view bar keeps one height in both states, so selecting rows never moves the table:
                 its min-height is border-box, so it counts the buttons, the padding and its line (Δ-101). */}
             <div
@@ -536,13 +694,52 @@ export function OpsTable() {
                   <span className="mr-2 whitespace-nowrap font-semibold">
                     <span className={num}>{formatCount(count)}</span> selected
                   </span>
-                  {/* Bulk actions are peers in a bar: secondary, the accent stays for the commit in the sheet. */}
-                  <Button variant="secondary" size="compact" onClick={() => openBulk('move')}>
-                    Move to
-                  </Button>
-                  <Button variant="secondary" size="compact" onClick={() => openBulk('assign')}>
-                    Assign
-                  </Button>
+                  {/* Bulk actions are peers in a bar. Pickers that apply at once (W2-18): the choice is the
+                      commit, and a refusal puts the rows back. */}
+                  <Picker
+                    label={`Move ${jobsWord(count)} to`}
+                    trigger="chip"
+                    items={STATUS_OPTIONS}
+                    value={bulkStatus.value}
+                    mixed={bulkStatus.mixed}
+                    onValueChange={(next) => (next ? applyBulk({ status: next as StatusKey }) : undefined)}
+                    renderValue={() => 'Move'}
+                    className="shrink-0"
+                    data-testid="bulk-move"
+                  />
+                  <Picker
+                    label={`Assign ${jobsWord(count)} to`}
+                    trigger="chip"
+                    items={STATION_OPTIONS}
+                    value={bulkStation.value}
+                    mixed={bulkStation.mixed}
+                    onValueChange={(next) => (next ? applyBulk({ station: next }) : undefined)}
+                    renderValue={() => 'Assign'}
+                    className="shrink-0"
+                    data-testid="bulk-assign"
+                  />
+                  {/* Archive and Delete, the rarer two, behind one more button, so the bar holds at 375. */}
+                  <Menu>
+                    <MenuTrigger render={<Button variant="ghost" size="icon" aria-label={`More actions for ${jobsWord(count)}`} data-testid="bulk-more" />}>
+                      <Ellipsis className="size-4" aria-hidden="true" />
+                    </MenuTrigger>
+                    <MenuContent aria-label={`More actions for ${jobsWord(count)}`}>
+                      <MenuItem icon={<Archive />} onClick={() => archive(new Set(selected))}>
+                        Archive {jobsWord(count)}
+                      </MenuItem>
+                      <MenuSeparator />
+                      <MenuItem
+                        variant="destructive"
+                        icon={<Trash2 />}
+                        onClick={() => {
+                          returnTo.current = null;
+                          setDeleting([...selected]);
+                        }}
+                      >
+                        Delete {jobsWord(count)}
+                      </MenuItem>
+                    </MenuContent>
+                  </Menu>
                   <Button variant="ghost" size="compact" onClick={() => setSelected(new Set())}>
                     Clear
                   </Button>
@@ -558,14 +755,9 @@ export function OpsTable() {
                   <span className={`font-semibold text-[var(--foreground)] ${num}`}>{formatMoney(value)}</span>
                 </p>
               )}
-              {/* The bar's right end: the last result or the sort. */}
+              {/* The bar's right end: the sort. A change's result is its toast (W2-24). */}
               <div className="ml-auto flex min-w-0 items-center gap-4">
-                {count ? null : result ? (
-                  <p className="flex min-w-0 items-center gap-2 text-[var(--tone-success-foreground)] max-md:hidden">
-                    <Check className="size-4 shrink-0" aria-hidden="true" />
-                    <span className="truncate">{result}</span>
-                  </p>
-                ) : (
+                {count ? null : (
                   <p className="min-w-0 truncate text-[var(--muted-foreground)] max-lg:hidden">
                     {grouped ? `Grouped by ${groupBy}, sorted` : 'Sorted'} by {SORT_NAMES[sort.key]}, {sort.dir === 'asc' ? 'lowest first' : 'highest first'}
                   </p>
@@ -573,10 +765,47 @@ export function OpsTable() {
               </div>
             </div>
 
-            {/* The table's rows follow the app's density on <html> (D-70). */}
+            {/* The table's rows follow the person's density on <html> (D-70), else this pane's default. */}
             <div className="md:min-h-0 md:flex-1">
               {visible.length ? (
-                <ResponsiveCollection className={regionFit} desktop={table} mobile={cards} />
+                <ResponsiveCollection
+                  className={regionFit}
+                  desktop={
+                    <ContextMenu>
+                      {/* display: contents, so the table keeps its region; the events still bubble here. */}
+                      <ContextMenuTrigger
+                        className="contents"
+                        onContextMenu={(event) => {
+                          const row = (event.target as HTMLElement).closest('tr[data-job]');
+                          const jobCode = row?.querySelector('td:nth-child(2)')?.textContent ?? null;
+                          if (!jobCode) {
+                            // A heading or a group row: no menu of ours, the browser's own stays.
+                            (event as unknown as { preventBaseUIHandler?: () => void }).preventBaseUIHandler?.();
+                            return;
+                          }
+                          setMenuRow(jobCode);
+                        }}
+                        // A long press opens on Base UI's own timer and sends no contextmenu (iOS
+                        // sends none at all), so the row is read on the touch too, never left at
+                        // the last right-clicked row.
+                        onTouchStart={(event) => {
+                          const row = (event.target as HTMLElement).closest('tr[data-job]');
+                          const jobCode = row?.querySelector('td:nth-child(2)')?.textContent ?? null;
+                          if (!jobCode) {
+                            setMenuRow(null);
+                            (event as unknown as { preventBaseUIHandler?: () => void }).preventBaseUIHandler?.();
+                            return;
+                          }
+                          setMenuRow(jobCode);
+                        }}
+                      >
+                        {table}
+                      </ContextMenuTrigger>
+                      {rowMenu}
+                    </ContextMenu>
+                  }
+                  mobile={cards}
+                />
               ) : (
                 <div className="p-[var(--surface-padding,1rem)]">
                   <EmptyState
@@ -596,64 +825,23 @@ export function OpsTable() {
         </AppShellPanes>
       </AppShell>
 
-      {/* Move and assign: a side panel spends its own accent, on the action that commits. */}
-      <Sheet
-        open={bulk !== null}
-        onOpenChange={(open) => {
-          if (!open && !pending) setBulk(null);
-        }}
-      >
-        <SheetContent
-          side="right"
-          closeDisabled={pending}
-          className="w-full sm:max-w-md"
-          onCloseAutoFocus={(event) => {
-            // After a commit the bar that opened the sheet has changed: focus lands on it, where the result is.
-            if (committed.current) {
-              event.preventDefault();
-              committed.current = false;
-              barRef.current?.focus();
-            }
-          }}
-        >
-          <SheetHeader>
-            <SheetTitle>{bulk === 'assign' ? `Assign ${jobsWord(count)}` : `Move ${jobsWord(count)}`}</SheetTitle>
-            <SheetDescription>
-              {bulk === 'assign' ? 'Choose the station that runs them. The queue on that station updates at once.' : 'Choose the status they move to.'}
-            </SheetDescription>
-          </SheetHeader>
-          <Field>
-            <ChoiceGroup
-              variant="rows"
-              aria-label={bulk === 'assign' ? 'Station' : 'Status'}
-              disabled={pending}
-              value={target}
-              onValueChange={(next) => {
-                setTarget(next);
-                setMissing(false);
-              }}
-              choices={
-                bulk === 'assign'
-                  ? STATIONS.map((s) => ({ value: s, label: s, detail: `${jobs.filter((j) => j.station === s).length} queued` }))
-                  : STATUSES.map((s) => ({ value: s.key, label: s.label, detail: jobs.filter((j) => j.status === s.key).length }))
-              }
-            />
-            {missing ? <FieldError>{bulk === 'assign' ? 'Choose a station.' : 'Choose a status.'}</FieldError> : null}
-          </Field>
-          <SheetFooter>
-            <Button variant="secondary" disabled={pending} onClick={() => setBulk(null)}>
-              Cancel
-            </Button>
-            <Button pending={pending} onClick={commitBulk}>
-              {bulk === 'assign' ? `Assign ${jobsWord(count)}` : `Move ${jobsWord(count)}`}
-            </Button>
-          </SheetFooter>
-        </SheetContent>
-      </Sheet>
+      <ConfirmDialog
+        open={deleting !== null}
+        onOpenChange={(open) => (open ? undefined : setDeleting(null))}
+        title={deleteTitle}
+        description="The jobs, their lines and their files do not come back. Archive keeps them instead."
+        onConfirm={() => (deleting ? remove(deleting) : undefined)}
+        finalFocus={() =>
+          (returnTo.current ? tableRef.current?.querySelector<HTMLElement>(`button[aria-label="Select ${returnTo.current}"]`) : null) ??
+          document.querySelector<HTMLElement>('[data-testid="bulk-more"]') ??
+          barRef.current
+        }
+      />
 
-      {/* Announces selection and results; rendered after the stack, never inside a gap (D-51). */}
-      <p className="sr-only" role="status">
-        {count ? `${formatCount(count)} selected` : result}
+      {/* Announces the selection; a change's result is the toast's (W2-24). Rendered after the
+          stack, never inside a gap (D-51). */}
+      <p className="sr-only" role="status" data-testid="table-status">
+        {count ? `${formatCount(count)} selected` : null}
       </p>
     </div>
   );

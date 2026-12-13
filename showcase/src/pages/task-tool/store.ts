@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { toast as toaster } from '@/components/ui/toaster';
 import { ITEMS, PROJECTS, QUESTIONS, type Category, type DevState, type Horizon, type Item, type Lang, type Owner, type Project, type ProjectStatus, type Question, type Text } from './data';
 import { DICT, str } from './i18n';
 
@@ -16,6 +17,11 @@ export interface ToastState {
   key: number;
   entries: ToastEntry[];
   noun: 'done' | 'answered' | 'other';
+}
+
+/** The words of the scenario root: its lang, fr-CA or en. */
+function langOf(root: HTMLElement | null): Lang {
+  return root?.closest('[lang]')?.getAttribute('lang')?.toLowerCase().startsWith('fr') ? 'fr' : 'en';
 }
 
 /** Reads a duration role off the scenario root, so the timing in JS is the
@@ -38,6 +44,10 @@ let nextId = 100;
  * when its undo toast closes, about 3 seconds after the last change. Undo
  * inside that window drops the change before it is sent, so it leaves no
  * trace on the server. `sent` counts what would have reached it.
+ *
+ * The toast is the registry Toaster's toast.undo with `hold` (W2-24, D-77,
+ * D-65 departure 8): the 3-second bar, its "Annuler" or "Undo", and Ctrl+Z,
+ * which reaches the batch after the toast closed too.
  */
 export function useTaskStore(rootRef: React.RefObject<HTMLElement | null>) {
   const [items, setItems] = useState<Item[]>(ITEMS);
@@ -45,11 +55,8 @@ export function useTaskStore(rootRef: React.RefObject<HTMLElement | null>) {
   const [questions, setQuestions] = useState<Question[]>(QUESTIONS);
   const [phases, setPhases] = useState<Record<string, Phase>>({});
   const [fresh, setFresh] = useState<Record<string, true>>({});
-  const [toast, setToast] = useState<ToastState | null>(null);
   const [sent, setSent] = useState(0);
   const timers = useRef<Record<string, number[]>>({});
-  const toastTimer = useRef<number | null>(null);
-  const toastPaused = useRef(false);
   const toastRef = useRef<ToastState | null>(null);
 
   const clearTimers = (id: string) => {
@@ -72,46 +79,36 @@ export function useTaskStore(rootRef: React.RefObject<HTMLElement | null>) {
     }), readMs(rootRef.current, '--motion-duration-standard') + 50);
   }, [rootRef]);
 
-  const showToast = (next: ToastState | null) => {
-    toastRef.current = next;
-    setToast(next);
-  };
-
-  // One toast. A change inside the window joins it and restarts the window,
-  // so nothing stacks and every undo stays reachable until the batch is sent.
-  const armToastTimer = useCallback(() => {
-    if (toastTimer.current) window.clearTimeout(toastTimer.current);
-    if (toastPaused.current) return;
-    toastTimer.current = window.setTimeout(() => {
-      const batch = toastRef.current;
-      if (batch) setSent((n) => n + batch.entries.length);
-      showToast(null);
-    }, readMs(rootRef.current, '--task-undo-window'));
-  }, [rootRef]);
-
+  // One toast. A change inside the window joins it under the same id, which
+  // starts the window again, so nothing stacks and every undo stays reachable
+  // until the batch is sent. The Toaster pauses it on hover and focus.
   const pushToast = useCallback((entry: ToastEntry, noun: ToastState['noun']) => {
     const current = toastRef.current;
-    showToast(current
+    const batch: ToastState = current
       ? { key: current.key, entries: [...current.entries, entry], noun: current.noun === noun ? noun : 'other' }
-      : { key: Date.now(), entries: [entry], noun });
-    armToastTimer();
-  }, [armToastTimer]);
-
-  const pauseToast = useCallback((paused: boolean) => {
-    toastPaused.current = paused;
-    if (paused) {
-      if (toastTimer.current) window.clearTimeout(toastTimer.current);
-    } else {
-      armToastTimer();
-    }
-  }, [armToastTimer]);
-
-  const undoToast = useCallback(() => {
-    const current = toastRef.current;
-    if (toastTimer.current) window.clearTimeout(toastTimer.current);
-    showToast(null);
-    current?.entries.slice().reverse().forEach((entry) => entry.undo());
-  }, []);
+      : { key: Date.now(), entries: [entry], noun };
+    toastRef.current = batch;
+    const root = rootRef.current;
+    const lang = langOf(root);
+    const t = DICT[lang];
+    const n = batch.entries.length;
+    const title = n === 1
+      ? entry.label(t, lang)
+      : batch.noun === 'done' ? t.tasksDone(n) : batch.noun === 'answered' ? t.questionsAnswered(n) : t.changes(n);
+    toaster.undo(title, () => {
+      if (toastRef.current?.key === batch.key) toastRef.current = null;
+      batch.entries.slice().reverse().forEach((item) => item.undo());
+    }, {
+      id: `task-batch-${batch.key}`,
+      hold: true,
+      from: root,
+      label: n > 1 ? t.undoAll(n) : t.undo,
+      onCommit: () => {
+        if (toastRef.current?.key === batch.key) toastRef.current = null;
+        setSent((count) => count + batch.entries.length);
+      },
+    });
+  }, [rootRef]);
 
   /** Plays tick, hold, leave, then applies `finish`. Focus moves to the next
    *  row first if it was on the leaving one. */
@@ -255,14 +252,12 @@ export function useTaskStore(rootRef: React.RefObject<HTMLElement | null>) {
 
   useEffect(() => () => {
     Object.keys(timers.current).forEach(clearTimers);
-    if (toastTimer.current) window.clearTimeout(toastTimer.current);
   }, []);
 
   return {
-    items, projects, questions, phases, fresh, toast, sent,
+    items, projects, questions, phases, fresh, sent,
     complete, reopen, setProjectStatus, setHorizon, plan, toggleSubItem, capture, editText,
     answer, reject, snoozeQuestion, reply, triage,
-    undoToast, pauseToast,
   };
 }
 

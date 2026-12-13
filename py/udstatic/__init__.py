@@ -1,0 +1,44 @@
+"""udstatic: the markup of UDesign's static parts for the page generators (wave 2, W2-31, D-83).
+
+    from udstatic import swatch_picker, dialog, toast_region
+
+    html = swatch_picker(
+        [{'value': 'noir', 'label': 'Noir', 'swatch': '#1b1b1b'},
+         {'value': 'sable', 'label': 'Sable', 'swatch': '#d8c7a6', 'disabled': True}],
+        value='noir', label='Couleur', name='couleur', id='couleur',
+    )
+
+Each helper writes the same bytes as the matching udStatic.markup.<part>() of dist/ud-static.js for the
+same inputs (the design system's tests/static-build.test.mjs runs both), and every value goes through
+html.escape. A page that uses this markup links dist/tokens.css for the look and dist/ud-static.js for
+the behaviour: the keys of a choice group, a dialog's openers, the toasts. Copy this folder whole from
+the design system's dist/py/udstatic; never edit the copy. Python 3.8 or later, no dependency.
+
+    choice_group, swatch_picker   ud-choice-group (button, swatch, rows)
+    product_tile                  ud-product-tile
+    dialog, sheet, confirm        ud-dialog, ud-sheet, the alertdialog confirm
+    toast_region                  ud-toast-region, once per page
+    copy_button                   ud-copy
+    checkbox                      ud-checkbox
+    kbd                           ud-kbd, ud-kbd-group
+"""
+from .checkbox import checkbox
+from .choice_group import choice_group, swatch_picker
+from .copy import copy_button
+from .dialog import confirm, dialog, sheet
+from .kbd import kbd
+from .product_tile import product_tile
+from .toast import toast_region
+
+__all__ = [
+    'checkbox',
+    'choice_group',
+    'confirm',
+    'copy_button',
+    'dialog',
+    'kbd',
+    'product_tile',
+    'sheet',
+    'swatch_picker',
+    'toast_region',
+]

@@ -442,6 +442,7 @@ test("shortcuts switch the view, and keys typed in a field stay in the field", a
 })
 
 // W1-15, D-70: density is the app's Appearance setting, set once on <html>, never per table or page.
+// D-11 amended (Δ-106): until the person chooses, the production table opens compact on its own.
 test("the Density control writes data-density on <html> and the address, and a compare frame follows", async ({ page, context }) => {
   await page.setViewportSize({ width: 1440, height: 1000 })
   await page.goto("/?page=ops-table&design=operations&viewport=desktop")
@@ -451,12 +452,19 @@ test("the Density control writes data-density on <html> and the address, and a c
   await expect(root).not.toHaveAttribute("data-density", /.+/)
   expect(await density.locator("option").evaluateAll((options) => options.map((option) => (option as HTMLOptionElement).value))).toEqual([
     "default",
+    "standard",
     "compact",
     "floor",
   ])
   // The page has no density control of its own any more.
   await expect(page.locator("[data-density-control], [data-density-switch], [data-big-table]")).toHaveCount(0)
   const rowHeight = () => page.locator('[data-slot="table"] tbody tr').first().evaluate((row) => (row as HTMLElement).offsetHeight)
+  await expect.poll(rowHeight).toBe(36)
+
+  // Standard is the person's explicit 44px, and it wins over the screen's own default.
+  await density.selectOption("standard")
+  await expect(root).toHaveAttribute("data-density", "default")
+  await expect.poll(() => page.evaluate(() => location.search)).toContain("&density=standard&")
   await expect.poll(rowHeight).toBe(44)
 
   await density.selectOption("compact")
@@ -507,14 +515,15 @@ test("the Tokens picker lists the frozen v3.10.0 and loads its file", async ({ p
 // examples.html?screen=appearance: its choices write data-theme and data-density on <html> and keep them.
 // Presentation reads no density, so there the section offers the theme only (Δ-100).
 for (const design of ["operations", "presentation"] as const) {
-  const density = design === "operations" ? "compact" : "default"
+  const density = design === "operations" ? "compact" : "none"
   test(`the Appearance settings example in ${design} sets the theme${design === "operations" ? " and density" : ""} on <html>`, async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 812 })
     await page.goto(`/examples.html?screen=appearance&design=${design}`)
     await expect(page.getByRole("heading", { name: "Apparence" })).toBeVisible()
     const root = () =>
-      page.evaluate(() => [document.documentElement.dataset.theme, document.documentElement.dataset.density])
-    await expect.poll(root).toEqual(["light", "default"])
+      page.evaluate(() => [document.documentElement.dataset.theme, document.documentElement.dataset.density ?? "none"])
+    // Nothing chosen yet: no data-density, so the product's own density applies (Δ-106).
+    await expect.poll(root).toEqual(["light", "none"])
     expect(await page.evaluate(() => document.documentElement.dataset.design)).toBe(design)
     const results = await new AxeBuilder({ page }).analyze()
     expect(results.violations.map((violation) => violation.id)).toEqual([])

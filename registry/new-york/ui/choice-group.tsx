@@ -3,6 +3,7 @@
 import * as React from "react"
 
 import { cn } from "@/lib/utils"
+import { choiceColumnVars, choiceIntrinsic, choiceKeyTarget } from "@/components/ui/choice-group-core"
 
 export interface Choice {
   /** What onValueChange receives. */
@@ -44,52 +45,11 @@ export interface ChoiceGroupProps extends Omit<React.HTMLAttributes<HTMLDivEleme
   name?: string
 }
 
-// Explicit columns (DESIGN.md "Choosing one of a few"). A cell gets 4rem in one row, the cells
-// sit 0.5rem apart, and a cell never falls under the 2.75rem touch target. Each range below
-// starts where one more cell fits; css/registry.css holds the same widths as container
-// queries, and reads --choice-columns-N, which the group writes for its number of choices.
-export interface ChoiceRange {
-  /** Container width, in rem, from which the range applies. */
-  from: number
-  /** How many 4rem cells fit. */
-  fit: number
-  /** The most columns whose cells keep the touch target: one more than fit from 3 cells up. */
-  most: number
-}
-
-const MAX_COLUMNS = 12
-export const CHOICE_RANGES: ChoiceRange[] = [
-  { from: 0, fit: 1, most: 1 },
-  { from: 8.5, fit: 2, most: 2 },
-  { from: 9.25, fit: 2, most: 3 },
-  ...Array.from({ length: MAX_COLUMNS - 2 }, (_, i) => ({ from: 4.5 * (i + 3) - 0.5, fit: i + 3, most: Math.min(i + 4, MAX_COLUMNS) })),
-]
-
-/**
- * The columns for `count` choices in a range. One row when every choice gets 4rem. Otherwise
- * rows of one count, the last at most one shorter, never one choice alone on a row, in the
- * fewest rows, with cells down to the touch target. Rows of one count give way when they would
- * take two rows or more over filling the rows, as a long list would: the rows then fill, the
- * last never alone. One row of touch-sized cells serves when no rows of one count exist, and a
- * lone last choice is left only where nothing else fits.
- */
-export function choiceColumns(count: number, { fit, most }: ChoiceRange): number {
-  if (count <= fit) return Math.max(count, 1)
-  const rows = (columns: number) => Math.ceil(count / columns)
-  const last = (columns: number) => count - (rows(columns) - 1) * columns
-  // The most columns, so the fewest rows, that keep a condition, from the widest touch-safe count.
-  const widest = (keep: (columns: number) => boolean) => {
-    for (let columns = Math.min(most, count - 1); columns >= 2; columns -= 1) if (keep(columns)) return columns
-    return 0
-  }
-  const even = widest((c) => last(c) >= c - 1 && last(c) >= 2)
-  const filled = widest((c) => last(c) >= 2)
-  if (even && (!filled || rows(even) <= rows(filled) + 1)) return even
-  if (count <= most) return count
-  return filled || Math.max(Math.min(most, count), 1)
-}
-
-const STEP: Record<string, number> = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }
+// The columns, the width the group asks for and the keys it handles live in choice-group-core.ts,
+// shared with the static script (dist/ud-static.js, W2-28), so the React group and ud-choice-group
+// cannot drift. Re-exported here: the API is the one it always had.
+export { CHOICE_RANGES, choiceColumns } from "@/components/ui/choice-group-core"
+export type { ChoiceRange } from "@/components/ui/choice-group-core"
 
 // A labelled choice: one label, centred, a control's height. Chosen changes the boundary and the
 // surface, never the colour alone, and keeps them while the group is disabled. A choice that
@@ -159,29 +119,21 @@ const ChoiceGroup = React.forwardRef<HTMLDivElement, ChoiceGroupProps>(
     }
 
     const onKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
-      if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return
-      const step = STEP[event.key]
-      if (!step && event.key !== "Home" && event.key !== "End") return
       const at = open.findIndex((c) => buttons.current.get(c.value) === event.target)
-      if (at < 0) return
+      const target = choiceKeyTarget(event, at, open.length)
+      if (target === null) return
       // Handled and stopped here: a listener on the page, such as a gallery's, never sees the key.
       event.preventDefault()
       event.stopPropagation()
-      const next = open[event.key === "Home" ? 0 : event.key === "End" ? open.length - 1 : (at + step + open.length) % open.length]
+      const next = open[target]
       buttons.current.get(next.value)?.focus()
       if (next.value !== chosen) choose(next.value)
     }
 
-    // Where the parent's width comes from its content (a table cell, an inline-block), the group,
-    // a size container, would be 0px wide: it asks for three touch targets instead (9.25rem), or one
-    // row of its choices where that is narrower. Never a full row: the width it asks for is also its
-    // least, so a grid's plain div, a fieldset or a dialog on a phone could not hold it.
-    const row = variant === "swatch" ? choices.length * 3.25 - 0.5 : choices.length * 4.5 - 0.5
-    const intrinsic = Math.min(Math.max(row, 2.75), 9.25)
-    const columns =
-      variant === "button"
-        ? (Object.fromEntries(CHOICE_RANGES.map((range, i) => [`--choice-columns-${i + 1}`, choiceColumns(choices.length, range)])) as React.CSSProperties)
-        : undefined
+    // Where the parent's width comes from its content, the group asks for three touch targets, or
+    // one row of its choices where that is narrower (choiceIntrinsic). Columns: the button variant only.
+    const intrinsic = choiceIntrinsic(choices.length, variant)
+    const columns = variant === "button" ? (Object.fromEntries(choiceColumnVars(choices.length)) as React.CSSProperties) : undefined
 
     return (
       <div

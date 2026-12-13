@@ -56,11 +56,27 @@ const KNOWN_SMALL_TARGETS: Partial<Record<PageName, string[]>> = {
   ],
 }
 
+/**
+ * At 1024px on touch the task tool also shows its sidebar, whose rows set their own 36px height on
+ * every pointer (task-tool.css, D-65's own layout), as its other controls do at 375.
+ */
+const KNOWN_SMALL_TARGETS_1024: Partial<Record<PageName, string[]>> = {
+  task: [
+    ...(KNOWN_SMALL_TARGETS.task ?? []),
+    'button "Today 7"',
+    'button "Projects"',
+    'button "Dev 4 to sort"',
+    'button "Day-to-day 9"',
+    'button "Business 6"',
+    'button "Ideas 4"',
+  ],
+}
+
 const TARGETS =
   'a[href], button, input:not([type="hidden"]), select, textarea, summary, [role="button"], [role="tab"], [role="checkbox"], [role="switch"], [role="radio"], [role="slider"], [role="combobox"], [role="menuitem"], [role="option"], [tabindex]:not([tabindex="-1"])'
 
-async function openPage(page: Page, name: PageName, design: string, theme: string, width: "desktop" | "mobile") {
-  await page.goto(`/?embed=1&page=${name}&design=${design}&theme=${theme}&viewport=${width}&tokens=current`)
+async function openPage(page: Page, name: PageName, design: string, theme: string, width: "desktop" | "tablet" | "mobile", extra = "") {
+  await page.goto(`/?embed=1&page=${name}&design=${design}&theme=${theme}&viewport=${width}&tokens=current${extra}`)
   // A page under the full suite's parallel load can take longer than the 5s default to draw.
   await expect(page.locator(".showcase-embed")).toBeVisible({ timeout: 30_000 })
   await expect(page.locator("html")).toHaveAttribute("data-design", design)
@@ -104,6 +120,9 @@ const smallTargets = (page: Page) =>
         const box = element.getBoundingClientRect()
         if (box.width === 0 || box.height === 0 || getComputedStyle(element).visibility === "hidden") return false
         if (inLineOfText(element)) return false
+        // A widget's own form value (Base UI's hidden input): out of the tab order and of the
+        // accessibility tree, 1px and clipped. Not a control a person aims at.
+        if (element.getAttribute("aria-hidden") === "true" && element.getAttribute("tabindex") === "-1") return false
         const { offsetWidth, offsetHeight } = element as HTMLElement
         return offsetWidth < 44 || offsetHeight < 44
       })
@@ -161,4 +180,32 @@ for (const design of ["presentation", "operations"] as const) {
     expect.soft(await noSidewaysScroll(page), "no sideways scroll").toBe(true)
     await expect.soft(page).toHaveScreenshot(`print-printed-${design}-light.png`, SCREENSHOT)
   })
+}
+
+// Test hardening (W2-37, Δ-119). A tablet held in the hand: 1024px wide with a coarse pointer, where
+// every control is 44px (D-69: 44 on touch at every width), not only under 768px.
+test.describe("at 1024px on touch", () => {
+  test.use({ hasTouch: true })
+  for (const name of PAGES) {
+    test(`${name} at 1024px on touch, operations-light: every control 44px or more`, async ({ page }) => {
+      await page.setViewportSize({ width: 1024, height: 768 })
+      expect(await page.evaluate(() => matchMedia("(pointer: coarse)").matches), "touch emulation reports a coarse pointer").toBe(true)
+      await openPage(page, name, "operations", "light", "tablet")
+      expect(await smallTargets(page), "every control 44px or more at 1024 on touch").toEqual([...(KNOWN_SMALL_TARGETS_1024[name] ?? [])].sort())
+    })
+  }
+})
+
+// The app-wide Compact setting (D-70, D-11 amended) on every operations page: 36px rows and controls
+// must not cost a label, a name or a contrast pair. Both themes, at the desk width.
+for (const name of ["ops-queue", "ops-record", "ops-table", "ops-floor"] as const) {
+  for (const theme of ["light", "dark"] as const) {
+    test(`${name}, compact density, operations-${theme}: axe`, async ({ page }) => {
+      await page.setViewportSize({ width: 1440, height: 1000 })
+      await openPage(page, name, "operations", theme, "desktop", "&density=compact")
+      await expect(page.locator("html")).toHaveAttribute("data-density", "compact")
+      expect(await axeFindings(page), "axe").toEqual([...(KNOWN_AXE[name] ?? [])].sort())
+      expect(await noSidewaysScroll(page), "no sideways scroll").toBe(true)
+    })
+  }
 }

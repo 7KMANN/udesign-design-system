@@ -1,10 +1,15 @@
 // Proposal page (ECH-527): the job queue with a side peek, the Linear and GitHub issue-list
 // pattern, built only from registry components so every token set and proposal restyles it.
+// The row shows less (D-75, Kaleb 2026-12-12: "E. Show less (Recommended)"): title, due or Overdue,
+// the status as its one box, and the owner. Code, client, methods and quantity are in the peek and
+// the record; the method is a filter, not a label on every row.
 // Geometry reads the token hooks: --nav-item-height, --row-height, --cell-padding-x,
 // --peek-width, --content-max, --surface-padding, --toolbar-height, --shell-inset.
 // Sample data only: a fictional decoration shop, see queue-data.ts.
 import * as React from 'react';
 import {
+  Archive,
+  ArrowRightLeft,
   ArrowUpRight,
   ChevronDown,
   ChevronUp,
@@ -12,29 +17,37 @@ import {
   Factory,
   FileText,
   Hourglass,
+  Link2,
   ListTodo,
   type LucideIcon,
   Menu,
   Package,
   Receipt,
   Search,
-  TriangleAlert,
+  SlidersHorizontal,
+  Trash2,
+  UserRound,
   Users,
   X,
 } from 'lucide-react';
 import { AppShell, AppShellPane, AppShellPanes, AppShellSidebar, AppShellToolbar } from '@/components/ui/app-shell';
 import { Avatar } from '@/components/ui/avatar';
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { ConfirmDialog } from '@/components/ui/confirm-dialog';
+import { ContextMenu, ContextMenuContent, ContextMenuTrigger } from '@/components/ui/context-menu';
 import { DescriptionDetails, DescriptionList, DescriptionTerm } from '@/components/ui/description-list';
 import { EmptyState } from '@/components/ui/empty-state';
+import { Field, FieldLabel } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
+import { Kbd } from '@/components/ui/kbd';
 import { Lockup } from '@/components/ui/lockup';
-import { NativeSelect } from '@/components/ui/native-select';
+import { MenuGroup, MenuItem, MenuLabel, MenuSeparator, MenuSub, MenuSubContent, MenuSubTrigger } from '@/components/ui/menu';
 import { NavGroup, NavItem } from '@/components/ui/nav-item';
+import { Picker, type PickerOption } from '@/components/ui/picker';
 import { Pressable } from '@/components/ui/pressable';
-import { Sheet, SheetClose, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
+import { Sheet, SheetClose, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { StatusBadge } from '@/components/ui/status-badge';
+import { toast } from '@/components/ui/toaster';
 import {
   clearPendingView,
   getJobs,
@@ -43,12 +56,15 @@ import {
   isOverdue,
   type Job,
   ME,
+  type Method,
   methods,
   nextAction,
   nextStep,
   openRecord,
   PAYMENT,
   quantity,
+  removeJob,
+  restoreJob,
   saveJob,
   shortDate,
   sizeRun,
@@ -194,25 +210,20 @@ export function JobStatus({ status, wrap }: { status: StatusId; wrap?: boolean }
   );
 }
 
-export function MethodChips({ job }: { job: Job }) {
-  // A category, not a status: the neutral tag, the word alone (outline is gone, D-72).
-  return (
-    <span className="inline-flex shrink-0 flex-wrap gap-1">
-      {methods(job).map((method) => (
-        <Badge key={method}>{method}</Badge>
-      ))}
-    </span>
-  );
-}
+// The methods a job uses, as a fact: plain words, never a box (D-75: a category takes no box).
+export const methodWords = (job: Job) => methods(job).join(', ');
+
+const METHODS: Method[] = ['Embroidery', 'DTF', 'Patch'];
 
 export function DueDate({ job }: { job: Job }) {
   if (isOverdue(job)) {
-    // The one warning in a row: the tone, an icon and the word.
+    // The one exception in a row (D-75): the warning tone's fixed icon and the word, the badge's
+    // icon look (D-72), never a box. A date that is not late, today's included, stays plain text.
     return (
-      <span className="inline-flex items-center gap-1 whitespace-nowrap font-medium text-[var(--tone-warning-foreground)]">
-        <TriangleAlert className="size-3.5 shrink-0" aria-hidden="true" />
-        Overdue, <span className={NUM}>{shortDate(job.due)}</span>
-      </span>
+      <StatusBadge variant="icon" tone="warning">
+        {/* One flex item, so the badge's icon gap does not open inside the words. */}
+        <span>Overdue, <span className={NUM}>{shortDate(job.due)}</span></span>
+      </StatusBadge>
     );
   }
   if (job.due === TODAY) return <span className="whitespace-nowrap">Due today</span>;
@@ -229,7 +240,69 @@ export function Person({ name }: { name: string }) {
   );
 }
 
-const Sep = () => <span aria-hidden="true" className={MUTED}>·</span>;
+// ---------------------------------------------------------------------------
+// The filters: status, and the method (D-75: a field people split by every day is a filter, not a
+// label on every row). In the toolbar from lg, in a sheet below it (ban 30: the toolbar holds one
+// row; what does not fit moves into a menu). One component, two places, as the production table's
+// view options. Multiple-choice Pickers (W2-17, D-79): chips with their count in the toolbar, fields
+// in the sheet. Nothing chosen shows every job.
+
+export const STATUS_OPTIONS: PickerOption[] = STATUS_ORDER.map((id) => ({ value: id, label: STATUS[id].label }));
+const METHOD_OPTIONS: PickerOption[] = METHODS.map((id) => ({ value: id, label: id }));
+
+type FilterProps = {
+  status: StatusId[];
+  onStatus: (status: StatusId[]) => void;
+  method: Method[];
+  onMethod: (method: Method[]) => void;
+  inSheet?: boolean;
+};
+
+function QueueFilters({ status, onStatus, method, onMethod, inSheet = false }: FilterProps) {
+  const statusId = React.useId();
+  const methodId = React.useId();
+  const statusPicker = (
+    <Picker
+      multiple
+      id={statusId}
+      label="Status"
+      trigger={inSheet ? 'field' : 'chip'}
+      items={STATUS_OPTIONS}
+      value={status}
+      onValueChange={(next) => onStatus(next as StatusId[])}
+      words={{ placeholder: 'All statuses' }}
+      className={inSheet ? undefined : 'shrink-0'}
+      data-testid={inSheet ? 'filter-status-sheet' : 'filter-status'}
+    />
+  );
+  const methodPicker = (
+    <Picker
+      multiple
+      id={methodId}
+      label="Method"
+      trigger={inSheet ? 'field' : 'chip'}
+      items={METHOD_OPTIONS}
+      value={method}
+      onValueChange={(next) => onMethod(next as Method[])}
+      words={{ placeholder: 'All methods' }}
+      className={inSheet ? undefined : 'shrink-0'}
+      data-testid={inSheet ? 'filter-method-sheet' : 'filter-method'}
+    />
+  );
+  if (!inSheet) return <>{statusPicker}{methodPicker}</>;
+  return (
+    <div className="grid gap-6">
+      <Field>
+        <FieldLabel htmlFor={statusId}>Status</FieldLabel>
+        {statusPicker}
+      </Field>
+      <Field>
+        <FieldLabel htmlFor={methodId}>Method</FieldLabel>
+        {methodPicker}
+      </Field>
+    </div>
+  );
+}
 
 // ---------------------------------------------------------------------------
 // The list.
@@ -244,7 +317,8 @@ type RowProps = {
 
 function JobRow({ job, selected, tabbable, onOpen, register }: RowProps) {
   return (
-    <li>
+    // data-job names the row for the list's one ContextMenu (W2-24).
+    <li data-job={job.code}>
       {/* A clickable row is a Pressable: a real button, one Tab stop for the whole list. */}
       <Pressable
         ref={register}
@@ -255,22 +329,10 @@ function JobRow({ job, selected, tabbable, onOpen, register }: RowProps) {
         onClick={onOpen}
         className="oq-row"
       >
+        {/* Four things (D-75): what picks the next job. The rest is in the peek. */}
         <span className="oq-row-grid">
-          <span className="oq-row-title flex min-w-0 items-center gap-2">
-            <span className="oq-row-title-text font-medium">{job.title}</span>
-            <MethodChips job={job} />
-          </span>
-          <span className={`oq-row-meta flex min-w-0 items-center gap-2 ${SMALL} ${MUTED}`}>
-            <span className={`${DATA} whitespace-nowrap`}>{job.code}</span>
-            <Sep />
-            <span className="oq-row-client min-w-0">{job.client}</span>
-            <span className="oq-row-qty items-center gap-2 whitespace-nowrap">
-              <Sep />
-              <span><span className={NUM}>{quantity(job)}</span> pieces</span>
-            </span>
-            <Sep />
-            <DueDate job={job} />
-          </span>
+          <span className="oq-row-title font-medium">{job.title}</span>
+          <span className={`oq-row-due ${SMALL} ${MUTED}`}><DueDate job={job} /></span>
           <span className="oq-row-status"><JobStatus status={job.status} /></span>
           <span className={`oq-row-assignee ${SMALL}`}><Person name={job.assignee} /></span>
         </span>
@@ -279,10 +341,18 @@ function JobRow({ job, selected, tabbable, onOpen, register }: RowProps) {
   );
 }
 
+// The keys as Kbd (W2-10). A keycap is hidden from assistive technology, so the words beside it name
+// the key once for a screen reader.
 function ShortcutHint() {
+  const key = (label: string, kbd: React.ReactNode) => (
+    <>
+      {kbd}
+      <span className="sr-only">{label}</span>
+    </>
+  );
   return (
     <p className={`flex items-center gap-1 whitespace-nowrap ${SMALL} ${MUTED}`}>
-      <kbd className="oq-kbd">J</kbd><kbd className="oq-kbd">K</kbd> or arrows to move, <kbd className="oq-kbd">Enter</kbd> to open, <kbd className="oq-kbd">Esc</kbd> to close
+      {key('J', <Kbd>J</Kbd>)}{key(' or K', <Kbd>K</Kbd>)} or arrows to move, {key('Enter', <Kbd name="enter" lang="en" />)} to open, {key('Escape', <Kbd name="escape" lang="en" />)} to close
     </p>
   );
 }
@@ -295,13 +365,16 @@ type PeekProps = {
   position: number;
   count: number;
   pending: boolean;
+  owners: PickerOption[];
   onStep: (delta: 1 | -1) => void;
   onClose: () => void;
   onAdvance: () => void;
+  /** Saves a status or an owner. The Picker shows it at once and puts it back if this rejects. */
+  onChange: (patch: Partial<Pick<Job, 'status' | 'assignee'>>) => Promise<void>;
   inSheet?: boolean;
 };
 
-function JobPeek({ job, position, count, pending, onStep, onClose, onAdvance, inSheet = false }: PeekProps) {
+function JobPeek({ job, position, count, pending, owners, onStep, onClose, onAdvance, onChange, inSheet = false }: PeekProps) {
   const action = nextAction(job);
   const Title = inSheet ? SheetTitle : 'h2';
   const close = (
@@ -329,7 +402,17 @@ function JobPeek({ job, position, count, pending, onStep, onClose, onAdvance, in
 
       <div className="grid gap-2">
         <Title className="ud-h2 m-0">{job.title}</Title>
-        <div><JobStatus status={job.status} /></div>
+        {/* A ghost Picker (W2-17): the status stays the one box, and a press on it changes it. */}
+        <Picker
+          label="Status"
+          trigger="ghost"
+          items={STATUS_OPTIONS}
+          value={job.status}
+          onValueChange={(next) => (next ? onChange({ status: next as StatusId }) : undefined)}
+          renderValue={(chosen) => (chosen[0] ? <JobStatus status={chosen[0].value as StatusId} /> : null)}
+          className="w-auto justify-self-start"
+          data-testid="peek-status"
+        />
       </div>
 
       <section aria-labelledby={`next-${job.code}`} className={section}>
@@ -346,7 +429,7 @@ function JobPeek({ job, position, count, pending, onStep, onClose, onAdvance, in
           <DescriptionTerm>Client</DescriptionTerm>
           <DescriptionDetails>{job.client}, {job.contact}</DescriptionDetails>
           <DescriptionTerm>Method</DescriptionTerm>
-          <DescriptionDetails>{methods(job).join(', ')}</DescriptionDetails>
+          <DescriptionDetails>{methodWords(job)}</DescriptionDetails>
           <DescriptionTerm>Quantity</DescriptionTerm>
           <DescriptionDetails><span className={NUM}>{quantity(job)}</span> pieces</DescriptionDetails>
           <DescriptionTerm>Sizes</DescriptionTerm>
@@ -356,7 +439,18 @@ function JobPeek({ job, position, count, pending, onStep, onClose, onAdvance, in
           <DescriptionTerm>Payment</DescriptionTerm>
           <DescriptionDetails>{PAYMENT[job.payment]}</DescriptionDetails>
           <DescriptionTerm>Owner</DescriptionTerm>
-          <DescriptionDetails><Person name={job.assignee} /></DescriptionDetails>
+          <DescriptionDetails>
+            <Picker
+              label="Owner"
+              trigger="ghost"
+              items={owners}
+              value={job.assignee}
+              onValueChange={(next) => (next ? onChange({ assignee: next }) : undefined)}
+              renderValue={(chosen) => (chosen[0] ? <Person name={chosen[0].label} /> : null)}
+              className="my-[-0.25rem]"
+              data-testid="peek-owner"
+            />
+          </DescriptionDetails>
         </DescriptionList>
       </section>
 
@@ -404,7 +498,9 @@ export function OpsQueue() {
   const [jobs, setJobs] = React.useState<Job[]>(getJobs);
   const [view, setView] = React.useState<ViewId>(() => getPendingView() ?? 'queue');
   const [query, setQuery] = React.useState('');
-  const [status, setStatus] = React.useState<StatusId | 'all'>('all');
+  const [status, setStatus] = React.useState<StatusId[]>([]);
+  // The method is a filter, not a label on every row (D-75).
+  const [method, setMethod] = React.useState<Method[]>([]);
   // A desktop opens on a selected job with its peek, so the screen shows its pattern. A phone
   // opens on the list alone: there the peek covers it.
   const [selected, setSelected] = React.useState(() => (window.matchMedia('(min-width: 768px)').matches ? 'J-2418' : ''));
@@ -418,7 +514,8 @@ export function OpsQueue() {
   const needle = query.trim().toLowerCase();
   const visible = jobs
     .filter(inView[view])
-    .filter((job) => status === 'all' || job.status === status)
+    .filter((job) => !status.length || status.includes(job.status))
+    .filter((job) => !method.length || methods(job).some((m) => method.includes(m)))
     .filter((job) => !needle || `${job.code} ${job.title} ${job.client}`.toLowerCase().includes(needle))
     .sort((a, b) => (view === 'done' ? b.due.localeCompare(a.due) : a.due.localeCompare(b.due)));
   const index = visible.findIndex((job) => job.code === selected);
@@ -454,7 +551,8 @@ export function OpsQueue() {
 
   const navigate = (next: ViewId) => {
     setView(next);
-    setStatus('all');
+    setStatus([]);
+    setMethod([]);
   };
 
   const advance = (job: Job) => {
@@ -476,8 +574,77 @@ export function OpsQueue() {
     timers.current.push(timer);
   };
 
+  // A Picker in the peek and the row's menu apply at once (D-79): the Picker shows the new value,
+  // this saves it after the preview's delay, and the activity names the change. The toast offers
+  // Undo for 8s and Ctrl+Z puts it back after (D-77, Kaleb, Q3: "Apply now, 8s Annuler toast").
+  const change = (job: Job, patch: Partial<Pick<Job, 'status' | 'assignee'>>) =>
+    new Promise<void>((resolve) => {
+      const timer = window.setTimeout(() => {
+        const text = patch.status ? `moved it to ${STATUS[patch.status].label}` : `gave it to ${patch.assignee}`;
+        const entry = { who: ME, text, when: 'Just now' };
+        const before = { status: job.status, assignee: job.assignee };
+        setJobs((list) =>
+          list.map((item) => {
+            if (item.code !== job.code) return item;
+            const next: Job = { ...item, ...patch, activity: [entry, ...item.activity] };
+            saveJob(next);
+            return next;
+          }),
+        );
+        toast.undo(patch.status ? `Moved ${job.code} to ${STATUS[patch.status].label}` : `Gave ${job.code} to ${patch.assignee}`, () => {
+          setJobs((list) =>
+            list.map((item) => {
+              if (item.code !== job.code) return item;
+              const next: Job = { ...item, ...before, activity: item.activity.filter((line) => line !== entry) };
+              saveJob(next);
+              return next;
+            }),
+          );
+        });
+        resolve();
+      }, FAKE_DELAY);
+      timers.current.push(timer);
+    });
+
+  // Archive applies at once with its undo; delete confirms first and has none (D-81).
+  const [menuRow, setMenuRow] = React.useState<string | null>(null);
+  const [deleting, setDeleting] = React.useState<string | null>(null);
+  // Where the focus goes once the menu's row has left the list: the next row, else the one before.
+  const focusAfter = React.useRef<string | null>(null);
+  const neighbour = (code: string) => {
+    const at = visible.findIndex((job) => job.code === code);
+    return visible[at + 1]?.code ?? visible[at - 1]?.code ?? null;
+  };
+  const archive = (code: string) => {
+    focusAfter.current = neighbour(code);
+    const removed = removeJob(code);
+    if (!removed) return;
+    setJobs(getJobs());
+    toast.undo(`Archived ${code}`, () => {
+      restoreJob(removed.job, removed.index);
+      setJobs(getJobs());
+    }, { description: removed.job.title });
+  };
+  const remove = async (code: string) => {
+    await new Promise((resolve) => window.setTimeout(resolve, FAKE_DELAY));
+    // The confirm closes onto the row after it (its finalFocus).
+    focusAfter.current = neighbour(code);
+    removeJob(code);
+    setJobs(getJobs());
+    toast(`Deleted ${code}`);
+  };
+  const copyLink = (code: string) => {
+    void navigator.clipboard?.writeText(`${window.location.origin}/jobs/${code}`).catch(() => undefined);
+    toast.success('Link copied', { description: code });
+  };
+  const owners: PickerOption[] = Array.from(new Set(jobs.map((job) => job.assignee)))
+    .sort((a, b) => a.localeCompare(b))
+    .map((name) => ({ value: name, label: name }));
+
   // J and K or the arrows move the selection, Enter opens it, Esc closes the peek. Never while
-  // typing, and never inside a dialog or a list box, which own their keys.
+  // typing, and never inside a dialog or a list box, which own their keys. An open Picker marks its
+  // Escape as handled (use-overlay's guard, in the capture phase), so the first Escape closes the
+  // Picker and the second the peek.
   const onKey = React.useRef<(event: KeyboardEvent) => void>(() => {});
   onKey.current = (event) => {
     if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return;
@@ -514,10 +681,73 @@ export function OpsQueue() {
       onStep={(delta) => step(delta, false)}
       onClose={closePeek}
       onAdvance={() => advance(selectedJob)}
+      owners={owners}
+      onChange={(patch) => change(selectedJob, patch)}
       inSheet={!wide}
     />
   ) : null;
+  // The row's menu (W2-24, plan's queue context menu): a shortcut to what the peek and the record
+  // offer, never the only path (D-78). Closing puts the focus back on the row, or on its neighbour
+  // when the row has left the list.
+  const menuJob = menuRow ? jobs.find((job) => job.code === menuRow) : undefined;
+  const rowMenu = (
+    <ContextMenuContent
+      aria-label={`Actions for ${menuRow ?? ''}`}
+      data-testid="queue-row-menu"
+      finalFocus={() => rows.current.get(focusAfter.current ?? menuRow ?? '') ?? true}
+    >
+      {menuJob ? (
+        <>
+          <MenuGroup>
+            <MenuLabel>{menuJob.code}</MenuLabel>
+            <MenuItem icon={<ArrowUpRight />} onClick={() => openJob(menuJob.code)}>
+              Open
+            </MenuItem>
+            <MenuSub>
+              <MenuSubTrigger icon={<ArrowRightLeft />}>Move to</MenuSubTrigger>
+              <MenuSubContent aria-label="Statuses">
+                {STATUS_ORDER.map((id) => (
+                  <MenuItem key={id} disabled={id === menuJob.status} onClick={() => void change(menuJob, { status: id })}>
+                    {STATUS[id].label}
+                  </MenuItem>
+                ))}
+              </MenuSubContent>
+            </MenuSub>
+            <MenuSub>
+              <MenuSubTrigger icon={<UserRound />}>Assign to</MenuSubTrigger>
+              <MenuSubContent aria-label="Owners">
+                {owners.map((owner) => (
+                  <MenuItem key={owner.value} disabled={owner.value === menuJob.assignee} onClick={() => void change(menuJob, { assignee: owner.value })}>
+                    {owner.label}
+                  </MenuItem>
+                ))}
+              </MenuSubContent>
+            </MenuSub>
+            <MenuItem icon={<Link2 />} onClick={() => copyLink(menuJob.code)}>
+              Copy link
+            </MenuItem>
+            <MenuItem icon={<Archive />} onClick={() => archive(menuJob.code)}>
+              Archive
+            </MenuItem>
+          </MenuGroup>
+          <MenuSeparator />
+          <MenuItem
+            variant="destructive"
+            icon={<Trash2 />}
+            onClick={() => {
+              focusAfter.current = menuJob.code;
+              setDeleting(menuJob.code);
+            }}
+          >
+            Delete
+          </MenuItem>
+        </>
+      ) : null}
+    </ContextMenuContent>
+  );
   const paneOpen = wide && peekOpen && peek !== null;
+  const filters: FilterProps = { status, onStatus: setStatus, method, onMethod: setMethod };
+  const filtersOn = (status.length ? 1 : 0) + (method.length ? 1 : 0);
   const nav: NavProps = { current: view, jobs, onNavigate: navigate };
   const listed = view !== 'clients' && view !== 'supplies';
 
@@ -526,21 +756,35 @@ export function OpsQueue() {
       <AppShell className="oq-shell">
         <OpsSidebar {...nav} />
 
-        {/* One row from md (ban 30); on a phone the search takes a row of its own. */}
+        {/* One row from md (ban 30); on a phone the search and the filters take a row of their own. */}
         <AppShellToolbar className="max-md:flex-wrap max-md:py-2">
           <OpsPhoneNav {...nav} />
           <h1 className="ud-h1 m-0 mr-auto min-w-0 truncate">{VIEW_TITLE[view]}</h1>
           {listed ? (
-            // On a phone the search and the filter take the second row together.
             <div className="flex items-center gap-2 max-md:basis-full">
               <div className="relative min-w-0 max-md:flex-1 md:w-56">
                 <Search className={`pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 ${MUTED}`} aria-hidden="true" />
                 <Input type="search" aria-label="Search jobs" placeholder="Search jobs" value={query} onChange={(event) => setQuery(event.target.value)} className="pl-9" />
               </div>
-              <NativeSelect aria-label="Filter by status" value={status} onChange={(event) => setStatus(event.target.value as StatusId | 'all')} className="shrink-0 max-md:w-[9.5rem] md:w-[11rem]">
-                <option value="all">All statuses</option>
-                {STATUS_ORDER.map((id) => <option key={id} value={id}>{STATUS[id].label}</option>)}
-              </NativeSelect>
+              <div className="hidden items-center gap-2 lg:flex">
+                <QueueFilters {...filters} />
+              </div>
+              <Sheet>
+                <SheetTrigger asChild>
+                  {/* A toolbar is a group of peers: ghost. The count says how many filters are on. */}
+                  <Button variant="ghost" className="shrink-0 lg:hidden">
+                    <SlidersHorizontal className="size-4" aria-hidden="true" />
+                    Filters{filtersOn ? <> <span className={NUM}>({filtersOn})</span></> : null}
+                  </Button>
+                </SheetTrigger>
+                <SheetContent side="right" className="w-full sm:max-w-sm">
+                  <SheetHeader>
+                    <SheetTitle>Filters</SheetTitle>
+                    <SheetDescription>Changes apply at once.</SheetDescription>
+                  </SheetHeader>
+                  <QueueFilters {...filters} inSheet />
+                </SheetContent>
+              </Sheet>
             </div>
           ) : null}
         </AppShellToolbar>
@@ -555,6 +799,32 @@ export function OpsQueue() {
                     <span className="max-lg:hidden"><ShortcutHint /></span>
                   </div>
                   {visible.length ? (
+                    <ContextMenu>
+                    {/* display: contents, so the list keeps its place; the events still bubble here. */}
+                    <ContextMenuTrigger
+                      className="contents"
+                      onContextMenu={(event) => {
+                        const code = (event.target as HTMLElement).closest('li[data-job]')?.getAttribute('data-job') ?? null;
+                        if (!code) {
+                          (event as unknown as { preventBaseUIHandler?: () => void }).preventBaseUIHandler?.();
+                          return;
+                        }
+                        focusAfter.current = null;
+                        setMenuRow(code);
+                      }}
+                      // A long press opens on Base UI's own timer and sends no contextmenu (iOS sends
+                      // none at all), so the row is read on the touch too.
+                      onTouchStart={(event) => {
+                        const code = (event.target as HTMLElement).closest('li[data-job]')?.getAttribute('data-job') ?? null;
+                        if (!code) {
+                          setMenuRow(null);
+                          (event as unknown as { preventBaseUIHandler?: () => void }).preventBaseUIHandler?.();
+                          return;
+                        }
+                        focusAfter.current = null;
+                        setMenuRow(code);
+                      }}
+                    >
                     <ul aria-label={VIEW_TITLE[view]} className="m-0 list-none p-0">
                       {visible.map((job) => (
                         <JobRow
@@ -570,12 +840,15 @@ export function OpsQueue() {
                         />
                       ))}
                     </ul>
+                    </ContextMenuTrigger>
+                    {rowMenu}
+                    </ContextMenu>
                   ) : (
                     <div className="p-[var(--surface-padding,1rem)]">
                       <EmptyState
                         title="No jobs match"
-                        description={needle ? `Nothing in ${VIEW_TITLE[view].toLowerCase()} matches "${query.trim()}".` : 'No job in this view has that status.'}
-                        action={<Button variant="secondary" onClick={() => { setQuery(''); setStatus('all'); }}>Clear filters</Button>}
+                        description={needle ? `Nothing in ${VIEW_TITLE[view].toLowerCase()} matches "${query.trim()}".` : 'No job in this view matches these filters.'}
+                        action={<Button variant="secondary" onClick={() => { setQuery(''); setStatus([]); setMethod([]); }}>Clear filters</Button>}
                       />
                     </div>
                   )}
@@ -606,6 +879,16 @@ export function OpsQueue() {
           {!wide ? peek : null}
         </SheetContent>
       </Sheet>
+
+      {/* A delete cannot come back: it confirms first and is not on the undo stack (D-81). */}
+      <ConfirmDialog
+        open={deleting !== null}
+        onOpenChange={(open) => (open ? undefined : setDeleting(null))}
+        title={`Delete ${deleting ?? ''}`}
+        description="The job, its lines and its files do not come back. Archive keeps it instead."
+        onConfirm={() => (deleting ? remove(deleting) : undefined)}
+        finalFocus={() => rows.current.get(focusAfter.current ?? '')}
+      />
 
       {/* Idle until a commit lands; outside every gap, so it takes no room. */}
       <p role="status" className="sr-only">{announcement}</p>

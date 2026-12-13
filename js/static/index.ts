@@ -1,0 +1,87 @@
+/* UDesign static parts for pages without React, built to dist/ud-static.js (npm run build). Wave 2,
+   D-83: the script modules of the static twins, a sibling of dist/ud-gallery.js (D-54), which stays its
+   own file. Each part's look is its ud-* class in dist/tokens.css; where a part has behaviour, it runs the
+   React twin's own core (registry/new-york/ui/choice-group-core.ts, undo-core.ts, copy-core.ts), so the
+   two cannot drift. No Swiper, no React, no network.
+
+   <link rel="stylesheet" href="tokens.css">
+   <script src="ud-static.js" defer></script>
+
+   It mounts every part in the page on DOMContentLoaded. Markup added later: udStatic.mount(element).
+
+   ud-dialog, ud-sheet   a native <dialog> opened by any button with data-ud-open="id"; data-ud-close,
+                         Escape and the backdrop close it (a confirm, role="alertdialog", only by a
+                         button or Escape); data-ud-held holds it while an action runs; the focus goes
+                         back to the opener. A confirm's form sends "ud-confirm" with detail.waitUntil.
+   ud-toast-region       udStatic.toast(title, options), .success, .info, .warning, .error, .dismiss;
+                         udStatic.toast.undo(title, onUndo, { hold, onCommit }): "Annuler" for 8s and
+                         Ctrl or Cmd+Z after; udStatic.undo() undoes the newest change.
+   ud-choice-group       one Tab stop, the arrow keys, Home and End, a bubbling "change" event with
+                         { value }; the variants button, swatch and rows.
+   ud-copy               copies data-ud-copy (or the text of data-ud-copy-from), says "Copié".
+   ud-checkbox           a native checkbox; data-indeterminate="true" starts it in the "some" state.
+   ud-kbd                on a Mac, a named key (data-ud-key) shows its symbol.
+   ud-alert-dismiss      hides its ud-alert after a cancelable "ud-dismiss" event; names itself
+                         "Fermer" when it has no name.
+   ud-product-tile       markup only.
+
+   udStatic.open(id), udStatic.close(id)   open or close a ud-dialog or ud-sheet from a script.
+   udStatic.markup.<part>(options)         the markup as a string, for parts built at runtime: dialog,
+                                           sheet, confirm, toastRegion, choiceGroup, swatchPicker,
+                                           productTile, copyButton, checkbox, kbd. The generators'
+                                           Python helpers (dist/py/udstatic) write the same bytes.
+
+   Words follow <html lang>: French, or English for en. */
+import { mount as mountAlerts } from "./alert"
+import { markup as checkboxMarkup, mount as mountCheckboxes } from "./checkbox"
+import { markup as choiceGroupMarkup, mount as mountChoiceGroups, swatchMarkup } from "./choice-group"
+import { markup as copyMarkup, mount as mountCopy } from "./copy"
+import { close, confirmMarkup, markup as dialogMarkup, mount as mountDialogs, open, sheetMarkup } from "./dialog"
+import { markup as kbdMarkup, mount as mountKbd } from "./kbd"
+import { markup as productTileMarkup } from "./product-tile"
+import { mount as mountToasts, toast, markup as toastRegionMarkup, undoLast } from "./toast"
+import { undoStack } from "../../registry/new-york/ui/undo-core"
+
+/** Mounts every static part inside root (the document by default). Safe to call again: a part mounts once. */
+function mount(root: ParentNode = document): void {
+  mountDialogs(root)
+  mountToasts(root)
+  mountChoiceGroups(root)
+  mountCopy(root)
+  mountCheckboxes(root)
+  mountKbd(root)
+  mountAlerts(root)
+}
+
+const udStatic = {
+  mount,
+  open,
+  close,
+  toast,
+  /** Undoes the newest change on the stack, as Ctrl or Cmd+Z does. */
+  undo: undoLast,
+  undoStack,
+  markup: {
+    dialog: dialogMarkup,
+    sheet: sheetMarkup,
+    confirm: confirmMarkup,
+    toastRegion: toastRegionMarkup,
+    choiceGroup: choiceGroupMarkup,
+    swatchPicker: swatchMarkup,
+    productTile: productTileMarkup,
+    copyButton: copyMarkup,
+    checkbox: checkboxMarkup,
+    kbd: kbdMarkup,
+  },
+}
+
+declare global {
+  interface Window {
+    udStatic: typeof udStatic
+  }
+}
+
+window.udStatic = udStatic
+
+if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", () => mount(document), { once: true })
+else mount(document)

@@ -23,6 +23,10 @@ the system is a base that grows by scenario, see "Scenarios and changing the sys
 **2. Press.** A CSS `:active` treatment using `--interactive-pressed` or `--motion-press-scale`,
 on an element a keyboard can reach, with a `:focus-visible` ring (never `:focus`). A clickable row,
 card, or list item is `Pressable`, never a `div` with `onClick`. A `TableRow` has no press state.
+To put a `Button` inside an overlay's trigger, pass it through `render` on a Base UI item (`Popover`,
+`Menu`, `ContextMenu`, `Drawer`) and `asChild` on a Radix one (`Dialog`, `Sheet`, `Select`,
+`Tooltip`, `Tabs`); the Button keeps its own press (D-76, proposed). `Picker` draws its own trigger
+(`trigger` prop); `ComboboxInput`'s `render` takes an `Input`.
 
 **3. Pending.** `Button`'s `pending` prop sets `aria-busy` and `aria-disabled="true"`, not
 `disabled`, so focus stays on it; it ignores clicks, Enter, Space and form submit until it settles,

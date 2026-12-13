@@ -82,4 +82,10 @@ export interface ComponentSpec {
   staticTwin?: StaticTwin;
   /** What measure mode measures in a cell: a selector inside the cell, or its first element. */
   measure?: string;
+  /**
+   * A row whose rest cell draws and whose every other state is n/a for one reason (an open overlay in
+   * a frame) takes the whole row: its frame gets the row's width instead of one column's, and the
+   * reason is said once under it (W2-37, Δ-140). Example pages with state columns set it.
+   */
+  spanRestRows?: boolean;
 }

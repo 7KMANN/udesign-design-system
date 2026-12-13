@@ -3,10 +3,25 @@ import ReactDOM from 'react-dom/client';
 import 'swiper/css/bundle';
 import { ChoiceGroup } from '@/components/ui/choice-group';
 import { DescriptionDetails, DescriptionList, DescriptionTerm } from '@/components/ui/description-list';
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
+import { ConfirmDialog } from '@/components/ui/confirm-dialog';
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import { Drawer, DrawerClose, DrawerContent, DrawerDescription, DrawerFooter, DrawerHeader, DrawerTitle, DrawerTrigger } from '@/components/ui/drawer';
 import { Gallery, type GalleryPhoto } from '@/components/ui/gallery';
+import { Input } from '@/components/ui/input';
 import { ContactFooter, PageCanvas, PageSection } from '@/components/ui/page-canvas';
-import { Sheet, SheetContent, SheetDescription, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
+import { Popover, PopoverContent, PopoverDescription, PopoverTitle, PopoverTrigger } from '@/components/ui/popover';
+import { Combobox, ComboboxContent, ComboboxEmpty, ComboboxInput, ComboboxItem, ComboboxList } from '@/components/ui/combobox';
+import { ContextMenu, ContextMenuContent, ContextMenuTrigger } from '@/components/ui/context-menu';
+import { Menu, MenuContent, MenuItem, MenuSeparator, MenuSub, MenuSubContent, MenuSubTrigger, MenuTrigger } from '@/components/ui/menu';
+import { Picker, type PickerOption } from '@/components/ui/picker';
+import { Pressable } from '@/components/ui/pressable';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
+import { Textarea } from '@/components/ui/textarea';
+import { Toaster, toast } from '@/components/ui/toaster';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import './index.css';
 import { fontsLoaded } from './fonts-loaded';
 
@@ -239,7 +254,613 @@ function Footer() {
   );
 }
 
-const fixtures: Record<string, React.ComponentType> = { choices: Choices, 'choice-rows': ChoiceRows, footer: Footer, 'choices-phone': ChoicesPhone, 'choice-dialog': ChoiceDialog, galleries: Galleries, 'gallery-covered': CoveredGallery, specs: Specs };
+// W2-09: the overlay nesting fixture (base-ui-spike.md section 14; the checks in tests/e2e/overlay-nesting.ts, one spec per engine).
+// ?fixture=overlay-nesting&host=dialog|sheet|drawer|none&widget=popover, plus:
+// - design and theme: the profile and theme on <html> (operations and light by default);
+// - long=1: the popup holds 40 lines, so it scrolls inside the room the positioner measures;
+// - region=1: the page sits in a region with data-scenario and data-density, which the overlays copy.
+// Each slice adds its widgets to WIDGETS (Menu, ContextMenu, Combobox, Picker; slice 3 the Radix
+// Select and Tooltip and the toasts) and its hosts (slice 3 the Drawer).
+const nesting = new URLSearchParams(location.search);
+if (nesting.get('fixture') === 'overlay-nesting') {
+  // design-ok: a test fixture that shows both profiles (AGENTS.md rule 6).
+  document.documentElement.dataset.design = nesting.get('design') === 'presentation' ? 'presentation' : 'operations';
+  document.documentElement.dataset.theme = nesting.get('theme') === 'dark' ? 'dark' : 'light';
+  document.documentElement.lang = 'en';
+}
+
+// Today's DialogContent centring, before wave 2 (spike 3.5), written here so Tailwind compiles it and
+// udMeasureDialog can lay a copy of the open dialog out with it, beside the real one.
+const TODAYS_DIALOG_CENTRING = 'left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2';
+const WAVE2_DIALOG_CENTRING = ['inset-0', 'm-auto', 'h-fit'];
+
+declare global {
+  interface Window {
+    /** The open dialog's box, and the box of a copy laid out with today's centring classes. */
+    udMeasureDialog?: () => { now: BoxReading; today: BoxReading } | null;
+  }
+}
+interface BoxReading {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  scrolls: boolean;
+}
+const readBox = (element: HTMLElement): BoxReading => {
+  const box = element.getBoundingClientRect();
+  return { x: box.x, y: box.y, width: box.width, height: box.height, scrolls: element.scrollHeight > element.clientHeight };
+};
+window.udMeasureDialog = () => {
+  const content = document.querySelector<HTMLElement>('[data-slot="dialog-content"]');
+  if (!content) return null;
+  const copy = content.cloneNode(true) as HTMLElement;
+  copy.removeAttribute('id');
+  copy.querySelectorAll('[id]').forEach((node) => node.removeAttribute('id'));
+  copy.className = [...content.classList].filter((name) => !WAVE2_DIALOG_CENTRING.includes(name)).join(' ') + ' ' + TODAYS_DIALOG_CENTRING;
+  copy.setAttribute('aria-hidden', 'true');
+  copy.style.visibility = 'hidden';
+  // The copy is laid out at rest: its own entrance (scale from 0.98, W2-21) would start again.
+  copy.style.animation = 'none';
+  copy.dataset.testid = 'dialog-today';
+  content.parentElement!.appendChild(copy);
+  const reading = { now: readBox(content), today: readBox(copy) };
+  copy.remove();
+  return reading;
+};
+
+function PopoverWidget({ long }: { long: boolean }) {
+  const [ran, setRan] = useState(0);
+  return (
+    <div className="grid justify-items-start gap-2">
+      <Popover>
+        <PopoverTrigger data-testid="widget-trigger" render={<Button variant="secondary" />}>
+          Order details
+        </PopoverTrigger>
+        <PopoverContent className="w-72" data-testid="widget-popup">
+          <PopoverTitle>Order UD-1042</PopoverTitle>
+          <PopoverDescription>Ships on December 18. 48 embroidered caps.</PopoverDescription>
+          <div className="grid justify-items-start gap-1 p-1.5">
+            <Button variant="ghost" data-testid="widget-item" onClick={() => setRan((n) => n + 1)}>
+              Copy the code
+            </Button>
+            {long && Array.from({ length: 40 }, (_, i) => <p key={i} className="m-0">Line {i + 1} of the order history</p>)}
+          </div>
+        </PopoverContent>
+      </Popover>
+      <p className="m-0 text-[var(--muted-foreground)]">
+        Pressed <output data-testid="widget-ran">{ran}</output> times
+      </p>
+    </div>
+  );
+}
+
+// Wave 2 slice 2 (W2-11 to W2-14): the Menu with a submenu, the ContextMenu on a row, the Combobox
+// field, the Picker, and a Picker inside a Popover. Each counts its runs in widget-ran; the row the
+// context menu sits on counts its own opens in widget-opened, which must stay 0 (Q2).
+const Ran = ({ ran, opened }: { ran: number; opened?: number }) => (
+  <p className="m-0 text-[var(--muted-foreground)]">
+    Ran <output data-testid="widget-ran">{ran}</output> times
+    {opened === undefined ? null : (
+      <>
+        , row opened <output data-testid="widget-opened">{opened}</output> times
+      </>
+    )}
+  </p>
+);
+const lines = (long: boolean) => (long ? Array.from({ length: 40 }, (_, i) => `Line ${i + 1} of the history`) : []);
+
+function MenuWidget({ long }: { long: boolean }) {
+  const [ran, setRan] = useState(0);
+  const run = () => setRan((n) => n + 1);
+  return (
+    <div className="grid justify-items-start gap-2">
+      <Menu>
+        <MenuTrigger data-testid="widget-trigger" render={<Button variant="secondary" />}>
+          Job actions
+        </MenuTrigger>
+        <MenuContent data-testid="widget-popup" aria-label="Job actions">
+          <MenuItem data-testid="widget-item" onClick={run}>
+            Copy link
+          </MenuItem>
+          <MenuSub>
+            <MenuSubTrigger data-testid="widget-sub-trigger">Move to</MenuSubTrigger>
+            <MenuSubContent data-testid="widget-sub-popup" aria-label="Move to">
+              <MenuItem data-testid="widget-sub-item" onClick={run}>
+                Embroidery 1
+              </MenuItem>
+              <MenuItem onClick={run}>Packing</MenuItem>
+            </MenuSubContent>
+          </MenuSub>
+          {lines(long).map((line) => (
+            <MenuItem key={line}>{line}</MenuItem>
+          ))}
+          <MenuSeparator />
+          <MenuItem variant="destructive">Delete</MenuItem>
+        </MenuContent>
+      </Menu>
+      <Ran ran={ran} />
+    </div>
+  );
+}
+
+function ContextMenuWidget({ long }: { long: boolean }) {
+  const [ran, setRan] = useState(0);
+  const [opened, setOpened] = useState(0);
+  const run = () => setRan((n) => n + 1);
+  return (
+    <div className="grid w-full justify-items-stretch gap-2">
+      <ul className="m-0 grid list-none gap-1 p-0">
+        <ContextMenu>
+          <ContextMenuTrigger render={<li />}>
+            <Pressable data-testid="widget-trigger" className="flex w-full items-center rounded-[var(--radius)] px-3 py-2 text-left" onClick={() => setOpened((n) => n + 1)}>
+              Caps, navy (UD-1042)
+            </Pressable>
+          </ContextMenuTrigger>
+          <ContextMenuContent data-testid="widget-popup" aria-label="Actions for UD-1042">
+            <MenuItem data-testid="widget-item" onClick={run}>
+              Copy link
+            </MenuItem>
+            <MenuSub>
+              <MenuSubTrigger data-testid="widget-sub-trigger">Move to</MenuSubTrigger>
+              <MenuSubContent data-testid="widget-sub-popup" aria-label="Move to">
+                <MenuItem data-testid="widget-sub-item" onClick={run}>
+                  Embroidery 1
+                </MenuItem>
+              </MenuSubContent>
+            </MenuSub>
+            {lines(long).map((line) => (
+              <MenuItem key={line}>{line}</MenuItem>
+            ))}
+          </ContextMenuContent>
+        </ContextMenu>
+      </ul>
+      <Ran ran={ran} opened={opened} />
+    </div>
+  );
+}
+
+const GARMENTS = ['Tee PC54', 'Hoodie PC78H', 'Polo K500', 'Cap C112'];
+function ComboboxWidget({ long }: { long: boolean }) {
+  const [ran, setRan] = useState(0);
+  const items = [...GARMENTS, ...lines(long)];
+  return (
+    <div className="grid justify-items-start gap-2">
+      <Combobox items={items} onValueChange={() => setRan((n) => n + 1)}>
+        <div className="w-64">
+          <ComboboxInput data-testid="widget-trigger" aria-label="Garment" placeholder="Find a garment" triggerLabel="Show garments" />
+        </div>
+        <ComboboxContent data-testid="widget-popup">
+          <ComboboxEmpty>No garment matches.</ComboboxEmpty>
+          <ComboboxList>
+            {(item: string) => (
+              <ComboboxItem key={item} value={item} data-testid={item === GARMENTS[1] ? 'widget-item' : undefined}>
+                {item}
+              </ComboboxItem>
+            )}
+          </ComboboxList>
+        </ComboboxContent>
+      </Combobox>
+      <Ran ran={ran} />
+    </div>
+  );
+}
+
+const STATUSES: PickerOption[] = ['Waiting', 'Ready', 'In production', 'On hold', 'Done'].map((label) => ({ value: label.toLowerCase(), label }));
+function PickerWidget({ long, inPopover = false }: { long: boolean; inPopover?: boolean }) {
+  const [ran, setRan] = useState(0);
+  const [value, setValue] = useState<string | null>('ready');
+  const items = [...STATUSES, ...lines(long).map((label) => ({ value: label, label }))];
+  const picker = (
+    <Picker
+      label="Status"
+      trigger={inPopover ? 'ghost' : 'chip'}
+      items={items}
+      value={value}
+      onValueChange={(next) => {
+        setValue(next);
+        setRan((n) => n + 1);
+      }}
+      data-testid="widget-trigger"
+    />
+  );
+  return (
+    <div className="grid justify-items-start gap-2">
+      {inPopover ? (
+        <Popover>
+          <PopoverTrigger data-testid="outer-trigger" render={<Button variant="secondary" />}>
+            Job details
+          </PopoverTrigger>
+          <PopoverContent className="grid w-72 gap-2" data-testid="outer-popup">
+            <PopoverTitle>Job UD-1042</PopoverTitle>
+            {picker}
+          </PopoverContent>
+        </Popover>
+      ) : (
+        picker
+      )}
+      <Ran ran={ran} />
+    </div>
+  );
+}
+
+// Wave 2 slice 3 (W2-22): the Radix Select and Tooltip, which must work inside the Base UI Drawer too,
+// and (W2-19) a toast fired from inside the host, which renders in the host's toast slot.
+function SelectWidget({ long }: { long: boolean }) {
+  const [ran, setRan] = useState(0);
+  const items = [...STATUSES, ...lines(long).map((label) => ({ value: label, label }))];
+  return (
+    <div className="grid w-64 justify-items-stretch gap-2">
+      <Select
+        onValueChange={() => setRan((n) => n + 1)}
+      >
+        <SelectTrigger data-testid="widget-trigger" aria-label="Status">
+          <SelectValue placeholder="Choose a status" />
+        </SelectTrigger>
+        <SelectContent data-testid="widget-popup">
+          {items.map((item) => (
+            <SelectItem key={item.value} value={item.value} data-testid={item.value === 'in production' ? 'widget-item' : undefined}>
+              {item.label}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+      <Ran ran={ran} />
+    </div>
+  );
+}
+
+function TooltipWidget() {
+  return (
+    <div className="grid justify-items-start gap-2">
+      <Tooltip shortcut="mod+k">
+        <TooltipTrigger asChild>
+          <Button variant="secondary" data-testid="widget-trigger">
+            Search
+          </Button>
+        </TooltipTrigger>
+        <TooltipContent data-testid="widget-popup">Search the jobs</TooltipContent>
+      </Tooltip>
+    </div>
+  );
+}
+
+function ToastWidget() {
+  const [ran, setRan] = useState(0);
+  return (
+    <div className="grid justify-items-start gap-2">
+      <Button
+        variant="secondary"
+        data-testid="widget-trigger"
+        onClick={() => {
+          setRan((n) => n + 1);
+          toast.undo('Job archived', () => setRan((n) => n - 1), { description: 'UD-1042' });
+        }}
+      >
+        Archive
+      </Button>
+      <Ran ran={ran} />
+    </div>
+  );
+}
+
+const WIDGETS: Record<string, (props: { long: boolean }) => React.ReactNode> = {
+  popover: (props) => <PopoverWidget {...props} />,
+  menu: (props) => <MenuWidget {...props} />,
+  'context-menu': (props) => <ContextMenuWidget {...props} />,
+  combobox: (props) => <ComboboxWidget {...props} />,
+  picker: (props) => <PickerWidget {...props} />,
+  'picker-in-popover': (props) => <PickerWidget {...props} inPopover />,
+  select: (props) => <SelectWidget {...props} />,
+  tooltip: () => <TooltipWidget />,
+  toast: () => <ToastWidget />,
+};
+
+function OverlayNesting() {
+  const host = nesting.get('host') ?? 'dialog';
+  const widgetName = nesting.get('widget') ?? 'popover';
+  const long = nesting.get('long') === '1';
+  const Widget = WIDGETS[widgetName] ?? (() => <p>Unknown widget</p>);
+  const inside = (
+    <div className="grid justify-items-start gap-3">
+      <Button variant="outline" data-testid="before">
+        Before
+      </Button>
+      <Widget long={long} />
+      <Button variant="outline" data-testid="after">
+        After
+      </Button>
+    </div>
+  );
+  const page = (
+    <main className="grid min-h-[200svh] content-start justify-items-start gap-4 p-4" data-testid="page">
+      <h1 className="ud-h2 m-0">Overlay nesting</h1>
+      <p className="m-0 text-[var(--muted-foreground)]">
+        Host {host}, widget {widgetName}. The page is twice the window high, so a scroll that leaks shows.
+      </p>
+      {host === 'dialog' && (
+        <Dialog>
+          <DialogTrigger asChild>
+            <Button data-testid="open-host">Open the dialog</Button>
+          </DialogTrigger>
+          <DialogContent closeLabel="Close the dialog" data-testid="host">
+            <DialogHeader>
+              <DialogTitle>Review the order</DialogTitle>
+              <DialogDescription>A Base UI popup inside a Radix dialog.</DialogDescription>
+            </DialogHeader>
+            {inside}
+          </DialogContent>
+        </Dialog>
+      )}
+      {host === 'sheet' && (
+        <Sheet>
+          <SheetTrigger asChild>
+            <Button data-testid="open-host">Open the sheet</Button>
+          </SheetTrigger>
+          <SheetContent closeLabel="Close the sheet" data-testid="host">
+            <SheetHeader>
+              <SheetTitle>Review the order</SheetTitle>
+              <SheetDescription>A Base UI popup inside a Radix sheet.</SheetDescription>
+            </SheetHeader>
+            {inside}
+          </SheetContent>
+        </Sheet>
+      )}
+      {host === 'drawer' && (
+        <Drawer>
+          <DrawerTrigger data-testid="open-host" render={<Button />}>
+            Open the drawer
+          </DrawerTrigger>
+          <DrawerContent data-testid="host">
+            <DrawerHeader>
+              <DrawerTitle>Review the order</DrawerTitle>
+              <DrawerDescription>A popup inside a Base UI drawer.</DrawerDescription>
+            </DrawerHeader>
+            {inside}
+          </DrawerContent>
+        </Drawer>
+      )}
+      {host === 'none' && inside}
+      {/* The toast widget's Toaster, mounted for it alone: the other widgets have no toast. */}
+      {widgetName === 'toast' && <Toaster />}
+    </main>
+  );
+  return nesting.get('region') === '1' ? (
+    <div data-scenario="task" data-density="floor" data-testid="region">
+      {page}
+    </div>
+  ) : (
+    page
+  );
+}
+
+// W2-19 to W2-23: the slice 3 fixtures (tests/e2e/overlays-slice3.spec.ts). Both take design and theme
+// on <html> (operations and light by default) and keep the page's French.
+// - ?fixture=toasts: each button fires one toast call on the page's one Toaster; ran counts the changes
+//   still applied, sent counts the holds that ended without an undo.
+// - ?fixture=dialogs: a Dialog in each size, a Sheet on each side (the left one a navigation sheet
+//   with no description), a ConfirmDialog whose action can be refused, a Drawer with and without snap
+//   points, and a Tooltip with a shortcut.
+const slice3 = new URLSearchParams(location.search);
+if (slice3.get('fixture') === 'toasts' || slice3.get('fixture') === 'dialogs') {
+  // design-ok: a test fixture that shows both profiles (AGENTS.md rule 6).
+  document.documentElement.dataset.design = slice3.get('design') === 'presentation' ? 'presentation' : 'operations';
+  document.documentElement.dataset.theme = slice3.get('theme') === 'dark' ? 'dark' : 'light';
+}
+
+function Toasts() {
+  const [ran, setRan] = useState(0);
+  const [sent, setSent] = useState(0);
+  return (
+    <main className="grid min-h-svh content-start justify-items-start gap-4 p-4" data-testid="page">
+      <h1 className="ud-h2 m-0">Notifications</h1>
+      <div className="flex flex-wrap gap-2">
+        <Button
+          variant="secondary"
+          data-testid="undo"
+          onClick={() => {
+            setRan((n) => n + 1);
+            toast.undo('Commande archivée', () => setRan((n) => n - 1), { description: 'UD-1042' });
+          }}
+        >
+          Archiver
+        </Button>
+        <Button
+          variant="secondary"
+          data-testid="undo-fail"
+          onClick={() =>
+            toast.undo('Commande déplacée', () => {
+              throw new Error('refused');
+            })
+          }
+        >
+          Déplacer
+        </Button>
+        <Button variant="secondary" data-testid="success" onClick={() => toast.success('Lien copié')}>
+          Copier le lien
+        </Button>
+        <Button variant="secondary" data-testid="error" onClick={() => toast.error("Impossible d'enregistrer", { description: 'Réessayez dans un instant.' })}>
+          Enregistrer
+        </Button>
+        <Button
+          variant="secondary"
+          data-testid="hold"
+          onClick={() => {
+            setRan((n) => n + 1);
+            toast.undo('Tâche terminée', () => setRan((n) => n - 1), { hold: true, onCommit: () => setSent((n) => n + 1) });
+          }}
+        >
+          Cocher
+        </Button>
+        <Button
+          variant="secondary"
+          data-testid="many"
+          onClick={() => {
+            for (let i = 1; i <= 5; i += 1) toast.success(`Commande ${i} copiée`, { duration: Infinity });
+          }}
+        >
+          Cinq
+        </Button>
+      </div>
+      <Input data-testid="field" aria-label="Note" className="max-w-xs" />
+      <p className="m-0">
+        Changes <output data-testid="ran">{ran}</output>, sent <output data-testid="sent">{sent}</output>
+      </p>
+      <Dialog>
+        <DialogTrigger asChild>
+          <Button variant="outline" data-testid="open-dialog">
+            Partager
+          </Button>
+        </DialogTrigger>
+        <DialogContent closeLabel="Fermer" data-testid="dialog">
+          <DialogHeader>
+            <DialogTitle>Partager la commande</DialogTitle>
+            <DialogDescription>La page derrière est inerte : le toast s'affiche ici.</DialogDescription>
+          </DialogHeader>
+          <Button variant="secondary" data-testid="dialog-toast" onClick={() => toast.success('Lien copié', { description: 'UD-1042' })}>
+            Copier le lien
+          </Button>
+        </DialogContent>
+      </Dialog>
+      <Toaster />
+    </main>
+  );
+}
+
+function Dialogs() {
+  const [refuse, setRefuse] = useState(false);
+  const [deleted, setDeleted] = useState(0);
+  const [snap, setSnap] = useState<number | string | null>(0.5);
+  return (
+    <main className="grid min-h-[150svh] content-start justify-items-start gap-4 p-4" data-testid="page">
+      <h1 className="ud-h2 m-0">Dialogues</h1>
+      <div className="flex flex-wrap gap-2">
+        {(['sm', 'md', 'lg'] as const).map((size) => (
+          <Dialog key={size}>
+            <DialogTrigger asChild>
+              <Button variant="secondary" data-testid={`open-${size}`}>
+                Dialog {size}
+              </Button>
+            </DialogTrigger>
+            <DialogContent size={size} closeLabel="Fermer" data-testid={`dialog-${size}`}>
+              <DialogHeader>
+                <DialogTitle>Modifier la commande</DialogTitle>
+                <DialogDescription>Taille {size}.</DialogDescription>
+              </DialogHeader>
+              <Input aria-label="Client" defaultValue="Brasserie du Lac" />
+            </DialogContent>
+          </Dialog>
+        ))}
+      </div>
+      <div className="flex flex-wrap gap-2">
+        {(['bottom', 'top', 'right'] as const).map((side) => (
+          <Sheet key={side}>
+            <SheetTrigger asChild>
+              <Button variant="secondary" data-testid={`open-sheet-${side}`}>
+                Sheet {side}
+              </Button>
+            </SheetTrigger>
+            <SheetContent side={side} closeLabel="Fermer" data-testid={`sheet-${side}`}>
+              <SheetHeader>
+                <SheetTitle>Filtres</SheetTitle>
+                <SheetDescription>Côté {side}.</SheetDescription>
+              </SheetHeader>
+            </SheetContent>
+          </Sheet>
+        ))}
+        <Sheet>
+          <SheetTrigger asChild>
+            <Button variant="secondary" data-testid="open-sheet-nav">
+              Menu
+            </Button>
+          </SheetTrigger>
+          <SheetContent side="left" closeLabel="Fermer" aria-describedby={undefined} data-testid="sheet-nav">
+            <SheetHeader>
+              <SheetTitle>UDesign</SheetTitle>
+            </SheetHeader>
+            <nav aria-label="Principale" className="grid gap-1">
+              <a href="#jobs">Commandes</a>
+              <a href="#floor">Atelier</a>
+            </nav>
+          </SheetContent>
+        </Sheet>
+      </div>
+      <div className="flex flex-wrap items-center gap-2">
+        <ConfirmDialog
+          trigger={
+            <Button variant="destructive" data-testid="open-confirm">
+              Supprimer
+            </Button>
+          }
+          title="Supprimer 3 commandes"
+          description="Les commandes et leurs fichiers ne reviennent pas."
+          onConfirm={() =>
+            new Promise<void>((resolve, reject) =>
+              setTimeout(() => {
+                if (refuse) reject(new Error('Le serveur refuse la suppression.'));
+                else {
+                  setDeleted((n) => n + 1);
+                  resolve();
+                }
+              }, 400),
+            )
+          }
+        />
+        <label className="inline-flex items-center gap-2">
+          <Checkbox data-testid="refuse" checked={refuse} onCheckedChange={(value) => setRefuse(value === true)} />
+          Le serveur refuse
+        </label>
+        <span>
+          Supprimées <output data-testid="deleted">{deleted}</output>
+        </span>
+      </div>
+      <div className="flex flex-wrap gap-2">
+        <Drawer>
+          <DrawerTrigger data-testid="open-drawer" render={<Button variant="secondary" />}>
+            Signaler un problème
+          </DrawerTrigger>
+          <DrawerContent data-testid="drawer">
+            <DrawerHeader>
+              <DrawerTitle>Signaler un problème</DrawerTitle>
+              <DrawerDescription>Le chef d'atelier le reçoit tout de suite.</DrawerDescription>
+            </DrawerHeader>
+            <Textarea aria-label="Détail" rows={3} data-testid="drawer-field" />
+            <DrawerFooter>
+              <DrawerClose data-testid="drawer-close">Annuler</DrawerClose>
+            </DrawerFooter>
+          </DrawerContent>
+        </Drawer>
+        <Drawer snapPoints={[0.5, 1]} snapPoint={snap} onSnapPointChange={setSnap}>
+          <DrawerTrigger data-testid="open-drawer-snap" render={<Button variant="secondary" />}>
+            Historique
+          </DrawerTrigger>
+          <DrawerContent data-testid="drawer-snap">
+            <DrawerHeader>
+              <DrawerTitle>Historique de la commande</DrawerTitle>
+              <DrawerDescription>À mi-hauteur ; tirez vers le haut pour tout voir.</DrawerDescription>
+            </DrawerHeader>
+            <ul className="m-0 grid list-none gap-2 p-0">
+              {Array.from({ length: 30 }, (_, i) => (
+                <li key={i}>Étape {i + 1}</li>
+              ))}
+            </ul>
+          </DrawerContent>
+        </Drawer>
+        <output data-testid="snap">{String(snap)}</output>
+      </div>
+      <Tooltip shortcut="mod+k">
+        <TooltipTrigger asChild>
+          <Button variant="outline" data-testid="tooltip-trigger">
+            Rechercher
+          </Button>
+        </TooltipTrigger>
+        <TooltipContent data-testid="tooltip">Chercher une commande</TooltipContent>
+      </Tooltip>
+    </main>
+  );
+}
+
+const fixtures: Record<string, React.ComponentType> = { choices: Choices, 'choice-rows': ChoiceRows, footer: Footer, 'choices-phone': ChoicesPhone, 'choice-dialog': ChoiceDialog, galleries: Galleries, 'gallery-covered': CoveredGallery, specs: Specs, 'overlay-nesting': OverlayNesting, toasts: Toasts, dialogs: Dialogs };
 const Fixture = fixtures[new URLSearchParams(location.search).get('fixture') ?? ''] ?? (() => <p>Unknown fixture</p>);
 
 // Render once the local fonts have loaded, so every measurement is taken in Geist.

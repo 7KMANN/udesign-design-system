@@ -1,7 +1,4 @@
 import { useEffect, useState } from 'react';
-import { Badge } from '../components/Badge';
-import { Button } from '../components/Button';
-import { Card } from '../components/Card';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Badge as RegistryBadge } from '@/components/ui/badge';
 import { Button as RegistryButton } from '@/components/ui/button';
@@ -219,14 +216,23 @@ export function KitchenSink() {
           <p>Labels and markers preserve meaning without color perception.</p>
         </div>
         <Pages names={['badge', 'status-badge', 'alert']} />
+        {/* Each tone as it ships (W2-35, Δ-117): the tag (A, the default), the icon and word (B), the
+            solid tag, and the Alert on the tone's tint with its fixed icon. */}
         <div className="tone-grid">
           {TONES.map(([tone, label]) => (
-            <Card key={tone} className={`tone-card tone-${tone}`}>
-              <Badge variant={tone}>{tone}</Badge>
-              <strong>{label} surface</strong>
-              <span>Foreground, surface, and border remain paired.</span>
-              <Badge variant={tone} solid>Solid treatment</Badge>
-            </Card>
+            <RegistryCard key={tone}>
+              <CardContent className="grid content-start gap-3 p-[var(--space-4)]">
+                <div className="flex flex-wrap items-center gap-2">
+                  <RegistryBadge tone={tone}>{label}</RegistryBadge>
+                  <RegistryBadge tone={tone} variant="icon">{label}</RegistryBadge>
+                  <RegistryBadge tone={tone} variant="solid">Solid</RegistryBadge>
+                </div>
+                <Alert tone={tone} icon>
+                  <AlertTitle>{label} surface</AlertTitle>
+                  <AlertDescription>Foreground, surface, and border remain paired.</AlertDescription>
+                </Alert>
+              </CardContent>
+            </RegistryCard>
           ))}
         </div>
       </section>
@@ -289,7 +295,7 @@ export function KitchenSink() {
               <div data-testid="narrow-card" className="w-40 rounded-[var(--radius)] border border-[var(--border)] p-3">
                 <RegistryBadge tone="info" wrap>Embroidered with each player&apos;s name</RegistryBadge>
               </div>
-              <Pages names={['button', 'icon-button', 'badge', 'status-badge', 'tooltip', 'alert', 'card']} />
+              <Pages names={['button', 'icon-button', 'copy-button', 'badge', 'status-badge', 'tooltip', 'alert', 'card']} />
             </CardContent>
           </RegistryCard>
 
@@ -484,11 +490,11 @@ export function KitchenSink() {
           <p>Use Tab to inspect the focus indicator in all four profile combinations.</p>
         </div>
         <div className="action-row">
-          <Button>Save changes</Button>
-          <Button variant="secondary">Compare profiles</Button>
-          <Button variant="outline">Open details</Button>
-          <Button disabled>Unavailable</Button>
-          <button type="button" className="touch-sample" aria-label="Add item">+</button>
+          <RegistryButton variant="secondary">Compare profiles</RegistryButton>
+          <RegistryButton variant="outline">Open details</RegistryButton>
+          <RegistryButton variant="ghost">Show history</RegistryButton>
+          <RegistryButton variant="secondary" disabled>Unavailable</RegistryButton>
+          <IconButton variant="outline" icon={<span aria-hidden="true">+</span>} label="Add a row" />
         </div>
         <div className="selection-row" role="group" aria-label="Selection example">
           <button type="button" aria-pressed="false">Not selected</button>
@@ -505,13 +511,13 @@ export function KitchenSink() {
           </div>
           <p>Switch the preview to 375px and confirm that controls remain reachable.</p>
         </div>
-        <Card surface="sunken" className="responsive-token-list">
-          <code>--control-height</code>
-          <code>--content-gutter-mobile</code>
-          <code>--dialog-inline-size-mobile</code>
-          <code>--dialog-block-size-max</code>
-          <code>--safe-area-bottom</code>
-        </Card>
+        <ul className="responsive-token-list" aria-label="Mobile tokens">
+          <li><code>--control-height</code></li>
+          <li><code>--content-gutter-mobile</code></li>
+          <li><code>--dialog-inline-size-mobile</code></li>
+          <li><code>--dialog-block-size-max</code></li>
+          <li><code>--safe-area-bottom</code></li>
+        </ul>
       </section>
     </div>
   );

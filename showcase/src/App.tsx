@@ -30,13 +30,13 @@ type Page =
 const PAGES: Page[] = ['system', 'login', 'dashboard', 'analytics', 'task', 'print', 'ops-queue', 'ops-record', 'ops-table', 'ops-floor'];
 // Real operations screens (ECH-527): they live in the operations profile.
 const OPERATIONS_PAGES: Page[] = ['task', 'ops-queue', 'ops-record', 'ops-table', 'ops-floor'];
-// The pages as the workbench rail lists them. "imitation": built from the showcase-only Card, Badge
-// and Button (showcase/src/components/), renamed but not rebuilt from the registry yet.
+// The pages as the workbench rail lists them. Every page is built from registry parts (W2-35,
+// Δ-117): the showcase's own imitation Card, Badge and Button are gone.
 const RAIL_PAGES: WorkbenchPage[] = [
   { id: 'system', label: 'System matrix' },
-  { id: 'login', label: 'Form and focus', marker: 'imitation' },
-  { id: 'dashboard', label: 'Metrics and collection', marker: 'imitation' },
-  { id: 'analytics', label: 'Charts and entities', marker: 'imitation' },
+  { id: 'login', label: 'Form and focus' },
+  { id: 'dashboard', label: 'Metrics and collection' },
+  { id: 'analytics', label: 'Charts and entities' },
   { id: 'task', label: 'Task tool' },
   { id: 'print', label: 'Print' },
   { id: 'ops-queue', label: 'Job queue and peek' },
@@ -52,8 +52,17 @@ type Design = 'presentation' | 'operations';
 const DESIGNS: Design[] = ['presentation', 'operations'];
 type Theme = 'light' | 'dark';
 const THEMES: Theme[] = ['light', 'dark'];
-/** The Density control's words (D-70): the app-wide Appearance setting, written on <html>. */
-const DENSITY_LABEL: Record<Density, string> = { default: 'Default', compact: 'Compact', floor: 'Floor' };
+/**
+ * The Density control (D-70, D-11 amended): the app-wide Appearance setting, written on <html>.
+ * "default" is the person who has not chosen: no data-density, so each screen takes its product's
+ * own density and the production table opens compact. "standard" is the person's explicit 44px
+ * choice, data-density="default", which wins on every screen. The workbench's specimen knows only
+ * default, compact and floor: there "standard" is its default.
+ */
+type RootDensity = Density | 'standard';
+const ROOT_DENSITIES: readonly RootDensity[] = ['default', 'standard', 'compact', 'floor'];
+const DENSITY_LABEL: Record<RootDensity, string> = { default: 'Product default', standard: 'Standard', compact: 'Compact', floor: 'Floor' };
+const specimenDensity = (density: RootDensity): Density => (density === 'standard' ? 'default' : density);
 /** The single view: the resized box, or one iframe at the viewport's true width. */
 type SingleView = 'inline' | 'frame';
 type ProposalStatus = 'none' | 'loading' | 'ready' | 'missing';
@@ -74,7 +83,7 @@ interface ViewState {
   design: Design;
   theme: Theme;
   /** data-density on <html> (D-70). On the workbench it is the specimen's, as workbench.density. */
-  density: Density;
+  density: RootDensity;
   viewport: Viewport;
   tokens: string;
   proposal: string;
@@ -177,6 +186,13 @@ function parseFrames(value: string | null): FrameChoice[] | null {
   return frames as FrameChoice[];
 }
 
+/**
+ * ?lang=fr shows the task tool in French (wave 2 slice 3), so its toasts' "Annuler" can be checked.
+ * Read once: the language is the page's, not a control's, and every address the showcase writes
+ * keeps it.
+ */
+const PAGE_LANG: 'fr' | undefined = new URLSearchParams(window.location.search).get('lang') === 'fr' ? 'fr' : undefined;
+
 /** Today's defaults, unless the address names the view. */
 function readUrlState() {
   const params = new URLSearchParams(window.location.search);
@@ -186,7 +202,7 @@ function readUrlState() {
     page,
     design: oneOf(params.get('design'), DESIGNS) ?? (OPERATIONS_PAGES.includes(page) ? 'operations' : 'presentation'),
     theme: oneOf(params.get('theme'), THEMES) ?? 'light',
-    density: oneOf(params.get('density'), DENSITIES) ?? 'default',
+    density: oneOf(params.get('density'), ROOT_DENSITIES) ?? 'default',
     viewport: oneOf(params.get('viewport'), VIEWPORTS) ?? getInitialViewport(),
     tokens: validTokens(params.get('tokens')) ?? CURRENT,
     proposal: validProposal(params.get('proposal')) ?? '',
@@ -207,6 +223,7 @@ function toQuery(view: ViewState): string {
     `viewport=${view.viewport}`,
     `tokens=${view.tokens}`,
     ...(view.proposal ? [`proposal=${view.proposal}`] : []),
+    ...(PAGE_LANG && view.page === 'task' ? [`lang=${PAGE_LANG}`] : []),
     ...workbenchQuery(view.workbench),
   ].join('&');
 }
@@ -418,7 +435,7 @@ export default function App() {
   const [proposal, setProposal] = useState(initial.proposal);
   const [design, setDesign] = useState<Design>(initial.design);
   const [theme, setTheme] = useState<Theme>(initial.theme);
-  const [density, setDensity] = useState<Density>(initial.density);
+  const [density, setDensity] = useState<RootDensity>(initial.density);
   const [single, setSingle] = useState<SingleView>(initial.single);
   const [compare, setCompare] = useState(initial.compare);
   const [frames, setFrames] = useState<FrameChoice[]>(initial.frames);
@@ -453,7 +470,7 @@ export default function App() {
   const rootDensity = workbench ? 'default' : density;
   useEffect(() => {
     if (rootDensity === 'default') delete document.documentElement.dataset.density;
-    else document.documentElement.dataset.density = rootDensity;
+    else document.documentElement.dataset.density = specimenDensity(rootDensity);
   }, [rootDensity]);
 
   useEffect(() => {
@@ -479,7 +496,7 @@ export default function App() {
 
   // The address always names the view, so a link reopens it exactly.
   useEffect(() => {
-    const view = toQuery({ page: activePage, design, theme, density, viewport, tokens, proposal, workbench: workbench && { ...workbench, density } });
+    const view = toQuery({ page: activePage, design, theme, density, viewport, tokens, proposal, workbench: workbench && { ...workbench, density: specimenDensity(density) } });
     const extra = embed
       ? []
       : [
@@ -505,7 +522,7 @@ export default function App() {
       const page = oneOf(next.page, PAGES);
       const nextDesign = oneOf(next.design, DESIGNS);
       const nextTheme = oneOf(next.theme, THEMES);
-      const nextDensity = oneOf(next.density, DENSITIES);
+      const nextDensity = oneOf(next.density, ROOT_DENSITIES);
       const nextViewport = oneOf(next.viewport, VIEWPORTS);
       const nextTokens = validTokens(next.tokens);
       const nextProposal = validProposal(next.proposal);
@@ -605,7 +622,7 @@ export default function App() {
 
   const pageContent = workbench ? (
     <Workbench
-      view={{ ...workbench, density }}
+      view={{ ...workbench, density: specimenDensity(density) }}
       onChange={(next) => {
         setWorkbench(next);
         setDensity(next.density);
@@ -626,7 +643,7 @@ export default function App() {
       {activePage === 'login' && <Login />}
       {activePage === 'dashboard' && <Dashboard />}
       {activePage === 'analytics' && <Analytics />}
-      {activePage === 'task' && <TaskTool />}
+      {activePage === 'task' && <TaskTool lang={PAGE_LANG} />}
       {activePage === 'print' && <Print />}
       {activePage === 'ops-queue' && <OpsQueue />}
       {activePage === 'ops-record' && <OpsRecord />}
@@ -643,7 +660,7 @@ export default function App() {
     );
   }
 
-  const shared = { page: activePage, design, theme, density, viewport, workbench: workbench && { ...workbench, density } };
+  const shared = { page: activePage, design, theme, density, viewport, workbench: workbench && { ...workbench, density: specimenDensity(density) } };
   const chosen = findProposal(proposal);
   // Frames that all show options for one open question name it once, above them.
   const frameInfo = frames.map((frame) => findProposal(frame.proposal));
@@ -688,19 +705,21 @@ export default function App() {
           </button>
 
           {/* The app-wide Appearance setting (D-70): written on <html> and sent to every compare frame.
-              Floor is here to review the shop floor screens, which pin it themselves. */}
+              Product default is a person who has not chosen (the production table opens compact,
+              D-11 amended); Standard and Compact are a choice that wins everywhere. Floor is here to
+              review the shop floor screens, which pin it themselves. */}
           <label className="showcase-field">
             <span>Density</span>
             <select
-              value={density}
+              value={workbench ? specimenDensity(density) : density}
               data-testid="density-select"
               onChange={(event) => {
-                const next = event.target.value as Density;
+                const next = event.target.value as RootDensity;
                 setDensity(next);
-                setWorkbench((current) => (current ? { ...current, density: next } : current));
+                setWorkbench((current) => (current ? { ...current, density: specimenDensity(next) } : current));
               }}
             >
-              {DENSITIES.map((value) => (
+              {(workbench ? DENSITIES : ROOT_DENSITIES).map((value) => (
                 <option key={value} value={value}>{DENSITY_LABEL[value]}</option>
               ))}
             </select>
@@ -714,7 +733,7 @@ export default function App() {
                 const value = event.target.value;
                 if (value.startsWith(COMPONENT_OPTION)) {
                   const component = value.slice(COMPONENT_OPTION.length);
-                  setWorkbench((current) => (current ? { ...current, component, block: '' } : { ...defaultWorkbench(component), density }));
+                  setWorkbench((current) => (current ? { ...current, component, block: '' } : { ...defaultWorkbench(component), density: specimenDensity(density) }));
                   return;
                 }
                 openPage(value as Page);

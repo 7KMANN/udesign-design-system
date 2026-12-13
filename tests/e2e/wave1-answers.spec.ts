@@ -1,0 +1,182 @@
+import { expect, test, type Page } from "@playwright/test"
+
+// Kaleb's answers of 2026-12-12 on wave 1 (round 27): D-11 amended (Δ-106: a product's default
+// density, on <html> or on one dense screen, yields to the person's choice) and the label standard
+// (D-75, "E. Show less": a row shows title, due or Overdue, the status as its one box, the owner;
+// the method is a filter). Each page opens alone (embed=1), as tests/e2e/pages.spec.ts opens it.
+
+async function openPage(page: Page, name: string, theme: string, width: "desktop" | "tablet" | "mobile", extra = "") {
+  await page.goto(`/?embed=1&page=${name}&design=operations&theme=${theme}&viewport=${width}&tokens=current${extra}`)
+  await expect(page.locator(".showcase-embed")).toBeVisible({ timeout: 30_000 })
+  await page.evaluate(() => document.fonts.ready)
+  await page.mouse.move(0, 0)
+}
+
+const METHODS = ["Embroidery", "DTF", "Patch"]
+
+/** What each queue row draws: its boxes, its icon looks, its parts and its height. */
+const queueRows = (page: Page) =>
+  page.locator(".oq-row").evaluateAll((rows) =>
+    rows.map((row) => ({
+      text: (row as HTMLElement).innerText.replace(/\s+/g, " ").trim(),
+      height: (row as HTMLElement).offsetHeight,
+      boxes: row.querySelectorAll('[data-slot="badge"]:not([data-variant="icon"])').length,
+      boxWords: [...row.querySelectorAll('[data-slot="badge"]:not([data-variant="icon"])')].map((box) => box.textContent?.trim()),
+      icons: [...row.querySelectorAll('[data-slot="badge"][data-variant="icon"]')].map((badge) => ({
+        word: badge.textContent?.trim(),
+        mark: Boolean(badge.querySelector('[data-slot="badge-icon"]')),
+      })),
+      parts: [...row.querySelector(".oq-row-grid")!.children].map((part) => part.className.split(" ")[0]),
+    })),
+  )
+
+for (const theme of ["light", "dark"] as const) {
+  test(`job queue, ${theme}, 1280: a row shows four things, one box, Overdue as the icon look (D-75)`, async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 })
+    await openPage(page, "ops-queue", theme, "desktop")
+    const rows = await queueRows(page)
+    expect(rows.length).toBe(14)
+    for (const row of rows) {
+      expect(row.parts, row.text).toEqual(["oq-row-title", "oq-row-due", "oq-row-status", "oq-row-assignee"])
+      expect(row.boxes, `${row.text}: one box, the status`).toBe(1)
+      for (const word of row.boxWords) expect(METHODS, `${row.text}: no method in a box`).not.toContain(word)
+      // One line where the list is wide: the row is --row-height, 44 (calm by default, D-11 amended).
+      expect(row.height, row.text).toBe(44)
+    }
+    // No code and no client on a row: they are in the peek.
+    expect(rows.some((row) => /J-\d{4}/.test(row.text))).toBe(false)
+    const late = rows.filter((row) => row.text.includes("Overdue"))
+    expect(late.length).toBeGreaterThan(0)
+    for (const row of late) expect(row.icons, row.text).toEqual([{ word: expect.stringMatching(/^Overdue, /), mark: true }])
+    // A date that is not late is plain text, today's included.
+    for (const row of rows.filter((row) => !row.text.includes("Overdue"))) expect(row.icons, row.text).toEqual([])
+  })
+}
+
+test("job queue at 375: two lines, the title then status, due and owner, still one box", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 })
+  await openPage(page, "ops-queue", "light", "mobile")
+  const rows = await queueRows(page)
+  for (const row of rows) {
+    expect(row.boxes, row.text).toBe(1)
+    expect(row.height, row.text).toBeGreaterThanOrEqual(60)
+  }
+  const first = page.locator(".oq-row").first()
+  const box = async (selector: string) => (await first.locator(selector).boundingBox())!
+  const [title, status, due, owner] = [await box(".oq-row-title"), await box(".oq-row-status"), await box(".oq-row-due"), await box(".oq-row-assignee")]
+  expect(status.y).toBeGreaterThan(title.y + title.height - 1)
+  expect(due.x).toBeGreaterThan(status.x)
+  expect(owner.x).toBeGreaterThan(due.x)
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
+})
+
+// Wave 2 (W2-17) made both filters multiple-choice Pickers: a chip in the toolbar, its options in the popup.
+test("job queue: the method filter keeps only jobs that use the method, and the peek still names it", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 })
+  await openPage(page, "ops-queue", "light", "desktop")
+  const method = page.getByTestId("filter-method")
+  await expect(method).toHaveAccessibleName("Method: All methods")
+  // Beside the status filter, in the toolbar's one row.
+  const status = page.getByTestId("filter-status")
+  expect(Math.round((await method.boundingBox())!.y)).toBe(Math.round((await status.boundingBox())!.y))
+  await method.click()
+  const popup = page.locator('[data-slot="picker-content"]')
+  expect(await popup.getByRole("option").allTextContents()).toEqual(METHODS)
+  await popup.getByRole("option", { name: "Patch" }).click()
+  await page.keyboard.press("Escape")
+  await expect(popup).toHaveCount(0)
+  const rows = page.locator(".oq-row")
+  await expect.poll(() => rows.count()).toBeLessThan(14)
+  const count = await rows.count()
+  expect(count).toBeGreaterThan(0)
+  for (let index = 0; index < count; index++) {
+    await rows.nth(index).click()
+    const peek = page.getByRole("region", { name: "Job details" })
+    await expect(peek.locator("dt", { hasText: /^Method$/ }).locator("xpath=following-sibling::dd[1]")).toContainText("Patch")
+  }
+  await method.click()
+  await page.locator('[data-slot="picker-content"]').getByRole("option", { name: "Patch" }).click()
+  await page.keyboard.press("Escape")
+  await expect(rows).toHaveCount(14)
+})
+
+test("job queue below lg: the filters move into a sheet, and the toolbar keeps one row with its title", async ({ page }) => {
+  await page.setViewportSize({ width: 768, height: 900 })
+  await openPage(page, "ops-queue", "light", "tablet")
+  const toolbar = page.locator('[data-slot="app-shell-toolbar"]')
+  expect(await toolbar.evaluate((element) => (element as HTMLElement).offsetHeight)).toBe(44)
+  const title = toolbar.locator("h1")
+  expect(await title.evaluate((h1) => h1.scrollWidth <= h1.clientWidth && h1.clientWidth > 0)).toBe(true)
+  await expect(page.getByTestId("filter-method")).toBeHidden()
+  await toolbar.getByRole("button", { name: /^Filters/ }).click()
+  const sheet = page.getByRole("dialog", { name: "Filters" })
+  await sheet.getByTestId("filter-method-sheet").click()
+  await page.locator('[data-slot="picker-content"]').getByRole("option", { name: "DTF" }).click()
+  // The first Escape closes the Picker, the second the sheet.
+  await page.keyboard.press("Escape")
+  await expect(page.locator('[data-slot="picker-content"]')).toHaveCount(0)
+  await expect(sheet).toBeVisible()
+  await page.keyboard.press("Escape")
+  await expect(toolbar.getByRole("button", { name: "Filters (1)" })).toBeVisible()
+  expect(await page.locator(".oq-row").count()).toBeLessThan(14)
+})
+
+test("project record: payment and methods are plain facts, the status is the one box", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 })
+  await openPage(page, "ops-record", "light", "desktop")
+  const details = page.locator("dl").filter({ hasText: "Payment" }).first()
+  await expect(details).toContainText("Methods")
+  await expect(details.locator('[data-slot="badge"]')).toHaveCount(0)
+})
+
+test("production table: a missed date is the date and the Overdue icon look, never a coloured word alone", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 1000 })
+  await openPage(page, "ops-table", "light", "desktop")
+  await expect(page.getByText("Late", { exact: true })).toHaveCount(0)
+  const overdue = page.locator('tbody [data-slot="badge"][data-variant="icon"]')
+  expect(await overdue.count()).toBeGreaterThan(0)
+  await expect(overdue.first()).toHaveText("Overdue")
+  await expect(overdue.first().locator('[data-slot="badge-icon"]')).toHaveCount(1)
+})
+
+// Δ-106: the production table opens compact until the person chooses; their choice wins; the job
+// queue, with no default of its own, opens calm; touch and below 768px keep 44.
+const tableRow = (page: Page) => page.locator('[data-slot="table"] tbody tr[data-job]').first().evaluate((row) => (row as HTMLElement).offsetHeight)
+const queueRow = (page: Page) => page.locator(".oq-row").first().evaluate((row) => (row as HTMLElement).offsetHeight)
+
+test("density: the production table opens compact until the person chooses, and the choice wins (D-11 amended)", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 1000 })
+  for (const [extra, html, table] of [
+    ["", null, 36],
+    ["&density=standard", "default", 44],
+    ["&density=compact", "compact", 36],
+    ["&density=floor", "floor", 56],
+  ] as const) {
+    await openPage(page, "ops-table", "light", "desktop", extra)
+    expect(await page.evaluate(() => document.documentElement.getAttribute("data-density")), extra || "nothing chosen").toBe(html)
+    await expect(page.locator('[aria-label="Jobs"]')).toHaveAttribute("data-density-default", "compact")
+    expect(await tableRow(page), extra || "nothing chosen").toBe(table)
+  }
+  await openPage(page, "ops-queue", "light", "desktop")
+  expect(await queueRow(page), "the queue opens calm").toBe(44)
+  await page.setViewportSize({ width: 375, height: 812 })
+  await openPage(page, "ops-table", "light", "mobile")
+  expect(await page.evaluate(() => getComputedStyle(document.querySelector('[aria-label="Jobs"]')!).getPropertyValue("--row-height").trim())).toBe("44px")
+})
+
+test("the Appearance example offers Automatique, which keeps the production table compact, and Standard wins", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 })
+  await page.goto("/examples.html?screen=appearance&design=operations")
+  await expect(page.getByRole("heading", { name: "Apparence" })).toBeVisible({ timeout: 30_000 })
+  const density = () => page.evaluate(() => document.documentElement.getAttribute("data-density"))
+  await expect(page.getByRole("radio", { name: /Automatique/ })).toBeChecked()
+  await expect(page.getByText(/Automatique met le tableau de production en 36 px et le reste en 44 px\./)).toBeVisible()
+  expect(await density()).toBeNull()
+  await page.getByRole("radio", { name: /Standard/ }).click()
+  await expect.poll(density).toBe("default")
+  await page.reload()
+  await expect(page.getByRole("radio", { name: /Standard/ })).toBeChecked()
+  await expect.poll(density).toBe("default")
+  await page.getByRole("radio", { name: /Automatique/ }).click()
+  await expect.poll(density).toBeNull()
+})

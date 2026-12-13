@@ -2,7 +2,7 @@ import { Button } from '@/components/ui/button';
 import { Lockup } from '@/components/ui/lockup';
 import { ContactFooter, PageHeader, PageSection } from '@/components/ui/page-canvas';
 import { PresentationOrder } from '../../../../examples/presentation-order';
-import { examplePage, FramedExample, Markup, STATIC_CATALOG_BODY, STATIC_LOCKUP, StaticFrame } from '../example-kit';
+import { examplePage, FramedExample, Markup, STATIC_CATALOG_BODY, STATIC_CATALOG_SCRIPTS, STATIC_LOCKUP, StaticFrame } from '../example-kit';
 import type { ComponentSpec } from '../types';
 
 // The shell is sized by the viewport (min-h-svh), so the whole page is a frame: the reference screen
@@ -39,7 +39,7 @@ export default examplePage({
           pin="presentation"
           width={1280}
           height="50rem"
-          html={{ body: STATIC_CATALOG_BODY, bodyClass: 'ud-page-canvas' }}
+          html={{ body: STATIC_CATALOG_BODY, bodyClass: 'ud-page-canvas', scripts: STATIC_CATALOG_SCRIPTS }}
         />
       ),
     },
@@ -56,7 +56,7 @@ export default examplePage({
           pin="presentation"
           width={375}
           height="44rem"
-          html={{ body: STATIC_CATALOG_BODY, bodyClass: 'ud-page-canvas' }}
+          html={{ body: STATIC_CATALOG_BODY, bodyClass: 'ud-page-canvas', scripts: STATIC_CATALOG_SCRIPTS }}
         />
       ),
     },

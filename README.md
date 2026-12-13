@@ -105,6 +105,38 @@ A page that shows a product's photos also links Swiper 14.3.0's bundle and `dist
 the registry gallery's behaviour built for pages without React. Its skin is already in the tokens;
 its markup and API are in the file's opening comment.
 
+Wave 2 (v4.1.0, unreleased) adds static batch 2 and one script for the parts that need one,
+`dist/ud-static.js` (D-83, proposed). Link it once, `defer`, after the tokens:
+
+```html
+<script src="ud-static.js" defer></script>
+<button class="ud-btn ud-btn-ghost" type="button" data-ud-open="guide">Guide des tailles</button>
+<dialog class="ud-dialog" id="guide" aria-labelledby="guide-title">...</dialog>
+<div class="ud-toast-region" role="status" aria-label="Notifications"></div>
+```
+
+- `ud-dialog` and `ud-sheet` on a native `<dialog>` (`data-size` sm, md, lg; `data-side` right,
+  left, bottom), opened by `data-ud-open="its id"`, closed by Escape, the backdrop or
+  `data-ud-close`; a confirm is a `role="alertdialog"` form whose confirm sends an `ud-confirm`
+  event: `event.detail.waitUntil(promise)` holds it open while the action runs, and a refusal
+  keeps it open with its message. `udStatic.open(id)` and `udStatic.close(id)` work from a script.
+- `ud-toast`: `udStatic.toast(title, {tone, description})` and
+  `udStatic.toast.undo(title, onUndo)`, with the 8s window and Ctrl or Cmd+Z after it closed.
+- `ud-choice-group` (button, swatch and rows), `ud-product-tile`, `ud-copy` and `ud-checkbox`.
+- `ud-alert-dismiss`, the last child of a `ud-alert`: named "Fermer" or "Close" when it has no
+  name, it sends a cancelable `ud-dismiss` event on the alert, then hides it and moves the focus to
+  the next control.
+- `udStatic.mount(root)` mounts markup added after the page loaded; `udStatic.markup` writes each
+  part's markup.
+
+The markup of each class is in its comment in `css/components.css`, and
+`examples/static-catalog.html` uses them all but the alert's forms, which the workbench alert page
+shows (`?component=alert`). A Python generator copies `dist/py/udstatic/` beside
+it and writes the same markup, byte for byte the script's (`swatch_picker`, `choice_group`,
+`product_tile`, `dialog`, `sheet`, `confirm`, `toast_region`, `copy_button`, `checkbox`, `kbd`),
+every text through `html.escape`, with the standard library only. `dist/ud-gallery.js` stays a
+separate file.
+
 ## Install registry components
 
 Initialize shadcn in the consuming application and add the tagged namespace to `components.json`:
@@ -129,7 +161,7 @@ Install a single item by replacing `core` with its registry name:
 npx shadcn@latest add @udesign/button
 ```
 
-An item that uses another one names it as `@udesign/<name>`: `button` uses `spinner`; `alert`, `status-badge` and `rolling-consistency-chip` use `badge`; `icon-button` uses `button`; `metric-card` uses `card`. shadcn takes that item from the release your namespace points at, the same release as the item you add, so the tag in `components.json` is the one place to change when you upgrade.
+An item that uses another one names it as `@udesign/<name>`: `button` uses `spinner`; `alert` uses `badge` and `button`; `status-badge` and `rolling-consistency-chip` use `badge`; `icon-button` uses `button` and `tooltip`; `metric-card` uses `card`. shadcn takes that item from the release your namespace points at, the same release as the item you add, so the tag in `components.json` is the one place to change when you upgrade.
 
 The direct tagged URL works without the namespace only for an item that uses no other one, `core` among them:
 
@@ -143,9 +175,18 @@ Available base items:
 
 `button`, `badge`, `alert`, `card`, `input`, `textarea`, `select`, `native-select`, `choice-group`, `checkbox`, `switch`, `slider`, `field`, `description-list`, `dialog`, `sheet`, `tooltip`, `tabs`, `table`, `spinner`, `skeleton`, and `pressable`.
 
+`choice-group` installs `choice-group-core.ts` beside it, the columns and keys `dist/ud-static.js` runs too.
+
 Available patterns:
 
 `icon-button`, `status-badge`, `metric-card`, `empty-state`, `responsive-collection`, and `gallery` (installed on its own: it adds swiper).
+
+In v4.1.0 (unreleased) two of them grow:
+
+- `alert`: `icon` draws the tone's fixed icon (Badge B's); `AlertActions` holds one or two compact secondary or ghost Buttons; `onDismiss` adds a ghost close named "Fermer" or "Close" after the nearest `lang` (`dismissLabel` wins), and the focus moves to the next control when the alert goes; `flush` runs it edge to edge, square. Static twins: `ud-alert-icon`, `ud-alert-actions`, `ud-alert-dismiss` (its script is in `dist/ud-static.js`) and `ud-alert-flush`.
+- `icon-button`: its `label` shows in a Tooltip on hover (after 400ms) and on keyboard focus, never on touch or while disabled; `shortcut="mod+s"` adds the keys; `tooltip={false}` gives the bare button. It installs `tooltip`.
+
+In forced colours (a Windows contrast theme) the selected tab, a pressed toggle Button, the current NavItem and their `ud-*` twins fill with `Highlight` (Δ-118, proposed).
 
 Page shells, one per profile:
 
@@ -156,6 +197,28 @@ Operations navigation and the Appearance setting, in `core`:
 - `nav-item`: `NavItem`, one page in the sidebar or its phone sheet (`current` marks it with `aria-current="page"`, `count` adds a Counter, `asChild` takes your router's link), and `NavGroup`, a titled group whose heading folds it away.
 - `counter`: a count beside a label, in the tag shape; nothing shows at 0.
 - `use-appearance`: the `useAppearance` hook and `appearanceScript`, theme and density for the whole app (see "Appearance" below). It installs at `components/ui/use-appearance.ts`.
+- `use-overlay`: the overlay foundation (v4.1.0, unreleased): `Dialog`, `Sheet`, `Select`, `Tooltip` and every Base UI overlay read it. A Base UI popup opened in an open dialog or sheet portals into it, positions `fixed` and takes the first Escape; every overlay copies the `data-scenario` and `data-density` of the region it was opened from. No Base UI import. It installs at `components/ui/use-overlay.tsx` (DESIGN.md "Overlays").
+
+Overlays on Base UI, installed by name (not in `core` in v4.1.0: each adds `@base-ui/react` ~1.9.0, so install that package too):
+
+- `popover`: a box anchored to its trigger for content that is not a list (a short form, a preview). Compose with `render`, not `asChild`: `<PopoverTrigger render={<Button variant="secondary" />}>`.
+- `menu`: a list of actions opened from a button, with groups, checkbox and radio items, submenus and a destructive item last. Modal; below 768px it opens on the bottom edge. `<MenuTrigger render={<Button variant="ghost" size="icon" aria-label="Plus d'actions" />}>`.
+- `context-menu`: the menu of a row or a card, opened by a right click, Shift+F10, the menu key or a long press. Its items are `menu`'s, so it installs `menu` too.
+- `combobox`: a field for a form that types to find its value; `ComboboxInput` renders the registry `Input`.
+- `picker`: a value picked from a list with the search inside the popup (`trigger="chip"`, `"ghost"` or `"field"`, one or several choices, an optional create row). It applies at once: return a promise from `onValueChange` and a refusal puts the value back. It installs `combobox` too.
+- `drawer`: a bottom sheet for a phone task with a few fields: a swipe down closes it, it can rest at snap points, and a focused field stays above the keyboard. `<DrawerTrigger render={<Button variant="secondary" />}>`; `DrawerClose` is an outline Button. A Menu, a Picker, a Select or a Tooltip inside it works as it does elsewhere: it portals to `<body>` as the drawer's child, and the drawer has no transform to clip it.
+
+The toasts and the undo model, installed by name (not in `core` in v4.1.0: it adds `sonner` ^2.0.8):
+
+- `toaster`: `<Toaster />`, mounted once in the app root, and `toast`. `toast.success("Lien copié")` stays 5s (`--toast-duration`); `toast.error(...)` stays until closed. `toast.undo("Commande archivée", restore)` is for a change that has already applied: it shows "Annuler" for 8s (`--undo-window`) and puts the change on the document's undo stack, so Ctrl or Cmd+Z undoes it after the toast closed, anywhere but in a text field. `{ hold: true, onCommit: send }` is a tick's hold (3s, `--task-undo-window`, the task scenario's bar): nothing is sent until the hold ends, and an undo inside it sends nothing. While a Dialog, a Sheet or a Drawer is open the toasts render inside it. sonner's own `toast()` calls keep working, in the same look. It installs `undo-core.ts`, the stack with no React, beside it.
+
+The Radix overlays in `core` gain, in v4.1.0: `DialogContent size="sm" | "md" | "lg"` (320, 480 the default, 640), an entrance on `standard` and an exit on `fast` that leave no transform on the open dialog or sheet, and rounded open edges on a bottom or top sheet; `<Tooltip shortcut="mod+k">`, which shows the keys as a `KbdGroup` and names them in `aria-keyshortcuts` on the trigger, opens after `--motion-delay-tooltip` (400ms) on hover, at once on keyboard focus, never on touch, and needs no `TooltipProvider` of its own.
+
+In `core` with the overlays it labels:
+
+- `kbd`: `Kbd` and `KbdGroup`, a keycap naming a shortcut (`<KbdGroup keys="mod+z" />` shows ⌘ Z on a Mac, Ctrl Z elsewhere, Maj for Shift in French). Static twin: `ud-kbd`.
+- `copy-button`: `CopyButton`, copies a text a person needs elsewhere (`<CopyButton value={lien} label="Copier le lien" />`): outline by default, "Copié" with a check until the focus leaves, "Copie impossible" and the text selected (`selectTarget`) when the browser refuses. Its words follow `<html lang>`. Static twin: `ud-copy`. It installs its core, `copy-core.ts`.
+- `confirm-dialog`: `ConfirmDialog`, the last tier before a change that cannot come back. The title states the action and the confirm repeats it (`title="Supprimer 3 commandes"`); the confirm is destructive (`tone="trash"`: secondary, for a thing that goes to a trash), Cancel takes the focus, a press outside does nothing. Return a promise from `onConfirm`: the dialog holds while it runs and shows the error inline if it fails.
 
 The logo, in `core`:
 
@@ -286,25 +349,37 @@ chooses in the product's settings page, never a switch on a table or a page (D-7
 
 | `data-density` | Who sets it | Operations rows | Controls |
 |---|---|---|---|
-| absent or `default` | the default | 44px | 32px on a mouse from 768px, 44px on touch and below 768px |
+| absent | nobody yet: the product's own density | 44px, or 36px where `data-density-default="compact"` | as default |
+| `default` | the person, in settings (Standard) | 44px | 32px on a mouse from 768px, 44px on touch and below 768px |
 | `compact` | the person, in settings | 36px on a mouse from 768px, 44px on touch and below 768px | as default |
 | `floor` | a floor product, pinned on `<html>` | 56px, 60px on touch | 40px on a mouse from 768px, 44px below 768px, 52px on touch |
 
 Presentation reads no density. A value the tokens do not name selects the default.
 
+Until the person chooses, a product may open compact (D-11 amended, Δ-106, proposed): put
+`data-density-default="compact"` on `<html>` for the whole app (the hook's `defaultDensity:
+"compact"` does it), or on the root of one named dense screen, as the showcase's production table
+does on its table pane. It applies only while `<html>` has no `data-density`, so the person's
+choice, Standard included, always wins. Compact is the one product default.
+
 - **The hook:** install `@udesign/use-appearance`; `useAppearance({ storageKey, defaultTheme,
   defaultDensity, initial, onChange })` from `@/components/ui/use-appearance` returns `theme` (`light`, `dark` or `system`), `resolvedTheme`,
-  `density` (`default` or `compact`), `setTheme` and `setDensity`. It writes `data-theme` and
-  `data-density` on `<html>`; `system` follows `prefers-color-scheme` while the page is open. It
+  `density` (`auto` until the person chooses, then `default` or `compact`), `resolvedDensity`
+  (what applies outside a compact screen), `setTheme` and `setDensity` (`auto` hands the choice back
+  to the product). `defaultDensity` (`default` or `compact`) is the product's own density for the
+  whole app. It writes `data-theme`, `data-density` once the person chooses, and
+  `data-density-default` for a compact product on `<html>`; `system` follows `prefers-color-scheme` while the page is open. It
   stores the pair in `localStorage` under `storageKey` (`"ud-appearance"` by default, `null` for
   none). A product with accounts saves it per user in `onChange` and passes the saved value back
   as `initial`, which wins over the local copy. It never overwrites a pinned `data-density="floor"`.
-- **Before the first paint:** put `appearanceScript(storageKey)` in `<head>`, so the attributes
-  are on `<html>` before anything draws. In Next.js, in the root layout:
+- **Before the first paint:** put `appearanceScript(storageKey, { defaultTheme, defaultDensity })`
+  in `<head>`, with the hook's own defaults, so the attributes are on `<html>` before anything draws. In Next.js, in the root layout:
   `<script dangerouslySetInnerHTML={{ __html: appearanceScript() }} />`, with
   `suppressHydrationWarning` on `<html>`.
 - **The settings section:** copy `examples/appearance-settings.tsx`, an "Apparence" section with
-  two `ChoiceGroup`s: "Thème" (Clair, Sombre, Système) and "Densité" (Standard, Compacte). The showcase
+  two `ChoiceGroup`s: "Thème" (Clair, Sombre, Système) and "Densité" (Standard, Compacte). A product
+  with a screen that opens compact passes `compactScreens` (for example "le tableau de production"),
+  and "Densité" then offers Automatique first, which keeps that screen compact. The showcase
   renders it at `examples.html?screen=appearance` (add `&design=presentation` for that profile).
 - **Static pages:** write the attributes on `<html>` yourself; `data-density="compact"` only where
   the page wants compact rows.
@@ -369,7 +444,9 @@ npm run build-showcase
 npm run test:e2e
 ```
 
-`npm run test:e2e` builds the showcase once and serves the build on 127.0.0.1:4173 (`npm run serve:e2e`, `scripts/e2e-server.mjs`), with `dist/`, `history/` and `proposals/` copied when the run starts. Edits made during a run reach the next run. Set `E2E_PORT` to run on another port.
+The Python helpers have their own tests, `python -m unittest discover -s py/tests` (`tests/static-build.test.mjs` also compares their output with the script's, and skips that check, saying so, where Python is missing).
+
+`npm run test:e2e` builds the showcase once and serves the build on 127.0.0.1:4173 (`npm run serve:e2e`, `scripts/e2e-server.mjs`), with `dist/`, `history/` and `proposals/` copied when the run starts. Edits made during a run reach the next run. Set `E2E_PORT` to run on another port. Set `E2E_WORKERS` to run with fewer workers than Playwright's default (half the cores), for example `E2E_WORKERS=4 npm run validate` on a machine that runs out of sockets (Windows `ERR_NO_BUFFER_SPACE`); a `--workers` flag on the command line still wins.
 
 Run `npm run dev` for visual review. Check every design and theme combination at desktop, tablet, and 375px mobile widths. Keyboard through all controls and confirm that focus remains visible.
 
@@ -406,9 +483,12 @@ viewport and view; the row above the preview sets what it is drawn with:
   written yet changes nothing and says so. A proposal that is built into the base, answered or
   archived carries a `status` in the index and is not listed; with no live proposal the menu is
   hidden and `[` and `]` do nothing. An address that names a retired proposal loads without it.
-- **Density:** beside the theme, Default, Compact or Floor, written as `data-density` on `<html>`
-  as a product's Appearance setting does, and sent to every compare frame. Floor is there to
-  review the shop floor screens, which pin it themselves.
+- **Density:** beside the theme, Product default, Standard, Compact or Floor, written as
+  `data-density` on `<html>` as a product's Appearance setting does, and sent to every compare
+  frame. Product default is a person who has not chosen: no attribute, so the production table
+  opens compact on its own; Standard writes `default` and wins everywhere. Floor is there to
+  review the shop floor screens, which pin it themselves. The workbench's specimens offer Default,
+  Compact and Floor.
 - **View:** *Inline* narrows a box inside the window, so the window's media queries still apply.
   *Frame* shows the page in an iframe at the viewport's true width (1200, 768 or 375px), so a 375px
   check sees a phone's media queries. *Compare* shows the same page in 2 or 3 such frames side by
@@ -435,7 +515,9 @@ the tokens' and the proposal's. A new page is one file, `showcase/src/workbench/
 the format is at the top of `showcase/src/workbench/index.ts`. A static pattern that ships ahead of
 its React twin (search, progress, steps, pagination, disclosure; D-74) has a page under the name the
 twin will take: its React rows say the twin comes in wave 3, and its static rows show the class.
-The Login, Dashboard and Analytics pages are still built from the imitation; their rebuild from
-registry parts (W1-26) was cut from wave 1. The showcase's own imitation classes
-are `showcase-card`, `showcase-badge` and `showcase-button`, so the shipped `ud-*` classes render as
-they ship, and every showcase document loads Geist, Montserrat and JetBrains Mono from local files.
+Every showcase page, Login, Dashboard, Analytics and the System page included, is built from
+registry parts (W2-35, Δ-117, proposed); the showcase's imitation Badge, Button and Card and their
+`showcase-*` classes are gone. The shipped `ud-*` classes render as they ship, and every showcase
+document loads Geist, Montserrat and JetBrains Mono from local files. An open overlay is drawn in a
+frame of its own (`FramedExample`); on a page whose other states do not apply, that row takes the
+whole matrix width, at least 768px, so a desk window shows the desk form (Δ-140, proposed).

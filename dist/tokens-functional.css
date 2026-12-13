@@ -214,6 +214,9 @@
   --motion-easing-exit: cubic-bezier(0.4, 0, 1, 1); /* Accelerate, for something leaving: it starts still and speeds away. Never the overshoot curve - an exit that overshoots reads as a glitch, and an overshoot on anything that must not cross a layout boundary is a bug. */
   --motion-easing-emphasis: cubic-bezier(0.34, 1.56, 0.64, 1); /* A small settle-in overshoot, reserved for the rarer intensity-2 moment. Exits and layout-bounded elements do not use it. */
   --motion-delay-indicator: 200ms; /* Hold before revealing a pending indicator, so an operation that finishes quickly never flashes a spinner. Deliberately NOT collapsed under reduced motion - zeroing it would reintroduce the flash it exists to prevent. */
+  --motion-delay-tooltip: 400ms; /* Hover time before a tooltip opens (W2-03, D-82 proposed), keyboard focus opens it at once. Not collapsed under reduced motion: it waits for intent, it does not move anything. */
+  --undo-window: 8s; /* How long an undo toast offers Annuler after a change that applied at once (W2-03, D-77 proposed). Ctrl+Z still undoes after it closes. A tick in a task list keeps --task-undo-window. */
+  --toast-duration: 5s; /* How long a success or an info toast stays (W2-03, D-77 proposed). An error that needs action stays until it is closed. */
   --motion-loop-spin: 900ms; /* One full rotation of a busy indicator. Collapses to 0ms under reduced motion: the indicator still renders and still reports aria-busy, it just stops moving. */
   --motion-press-scale: 0.97; /* Transform scale for a pressed control - button, chip, tab, icon button. The acknowledgement half of the feedback floor, pairs with the --interactive-pressed background, which is what survives when motion is removed. */
   --motion-press-scale-subtle: 0.995; /* Transform scale for a pressed large surface - a card, a table row. 0.97 across a full-width row reads as a layout bug rather than a press. */
@@ -263,6 +266,13 @@
   --text-body-leading: 1.25rem;
   --sidebar-rail-width: 4rem; /* AppShell's sidebar as an icon rail, data-sidebar="rail" (D-69, W1-05). */
   --counter-height: 18px;
+  --overlay-border: transparent; /* No border colour on a popup or a modal surface: --shadow-3's 1px ring is the edge (W2-03). The border stays, transparent, so forced colours still draw it. */
+  --kbd-border: var(--border); /* A keycap's edge (Kbd, ud-kbd, W2-03). Its own hook, so A's --border-width: 0 inside panes cannot remove it: a keycap keeps a literal 1px in this colour. */
+  --z-sticky: 10; /* Stacking order (W2-03): a sticky header or bar inside the page. */
+  --z-toast: 40; /* Stacking order (W2-03): the toast region, below modals, a toast fired while a modal is open renders inside it. */
+  --z-modal: 50; /* Stacking order (W2-03): Dialog, Sheet and Drawer, with their backdrops. */
+  --z-popover: 60; /* Stacking order (W2-03): Popover, Menu, Picker and SelectContent, above a modal so a menu in a drawer shows. */
+  --z-tooltip: 70; /* Stacking order (W2-03): Tooltip, above every other layer. */
 }
 
 :root[data-theme="dark"], .dark {
@@ -410,6 +420,9 @@
 
   /* Elevation */
   --shadow-3: 0px 0px 0px 1px rgba(43,39,34,1), 0px 16px 40px -12px rgba(0,0,0,0.65);
+
+  /* Token hooks: this theme's own values */
+  --overlay-border: var(--border); /* The one edge of a popup or a modal surface in operations dark: --border (#474036), 1.75:1 on the dimmed page and on --popover, where --shadow-3's ring (#2b2722) is 1.21:1 (Δ-108, wave 2 fix). Light keeps it transparent. */
 }
 
 /* Operations conditions (D-69, D-70): tokens/conditions.tokens.json. Presentation reads none. */
@@ -445,7 +458,7 @@
   }
 }
 @media (min-width: 768px) and (pointer: fine) {
-  :root[data-density="compact"], :root [data-density="compact"] {
+  :root[data-density="compact"], :root [data-density="compact"], :root[data-density-default="compact"]:not([data-density]), :root:not([data-density]) [data-density-default="compact"] {
     --row-height: 36px;
     --table-head-height: max(36px, var(--control-height));
     --cell-padding-y: max(0px, (var(--row-height) - var(--control-height)) / 2);
@@ -899,16 +912,26 @@ span.ud-skeleton { display: inline-block; vertical-align: middle; }
    what happened, then a line on what to do:
    <div class="ud-alert ud-alert-warning"><p class="ud-alert-title">Épreuve en attente</p>
    <p class="ud-alert-description">Approuvez-la avant le 15 mars.</p></div>. ud-alert alone is the
-   neutral tone; ud-alert-neutral, -info, -success, -warning, -danger, -progress, -brand set it. An
-   icon goes first, an inline <svg aria-hidden="true">, and the text moves over for it. The tone
+   neutral tone; ud-alert-neutral, -info, -success, -warning, -danger, -progress, -brand set it. The
+   tone's fixed icon (Badge B's, D-72) goes first, <span class="ud-alert-icon" aria-hidden="true">
+   </span>, and the text moves over for it (an inline <svg aria-hidden="true"> still works). The tone
    fills it and draws its edge: an alert is not a card, so D-71 does not take its border. It is part
    of the page, not a live region: role="status" only when the alert itself is the news, and
-   role="alert" for an error that stops the work (D-48). Its actions and a dismiss come with
-   Alert's in wave 2. */
+   role="alert" for an error that stops the work (D-48). Wave 2 (W2-33, Δ-115): ud-alert-actions under
+   the text holds one or two ud-btn-secondary or ud-btn-ghost buttons, narrowed as Button compact,
+   never the accent; ud-alert-dismiss, a <button type="button" aria-label="Fermer"> last in the alert,
+   is the close in its corner, which dist/ud-static.js runs (it sends a cancelable "ud-dismiss" event
+   on the alert, then hides it); ud-alert-flush runs it edge to edge, square. */
 .ud-alert {
   --alert-tone-surface: var(--tone-neutral-surface);
   --alert-tone-border: var(--tone-neutral-border);
   --alert-tone-foreground: var(--tone-neutral-foreground);
+  --alert-tone-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3C/svg%3E");
+  /* The controls' ladder on a tint (Δ-115): a secondary action rests on the card colour, a ghost
+     hovers to it, and both press to the secondary pressed step. */
+  --secondary: var(--card);
+  --interactive-hover: var(--card);
+  --interactive-pressed: var(--secondary-pressed);
   position: relative;
   box-sizing: border-box;
   inline-size: 100%;
@@ -918,17 +941,89 @@ span.ud-skeleton { display: inline-block; vertical-align: middle; }
   background: var(--alert-tone-surface);
   color: var(--alert-tone-foreground);
 }
-.ud-alert-neutral { --alert-tone-surface: var(--tone-neutral-surface); --alert-tone-border: var(--tone-neutral-border); --alert-tone-foreground: var(--tone-neutral-foreground); }
-.ud-alert-info { --alert-tone-surface: var(--tone-info-surface); --alert-tone-border: var(--tone-info-border); --alert-tone-foreground: var(--tone-info-foreground); }
-.ud-alert-success { --alert-tone-surface: var(--tone-success-surface); --alert-tone-border: var(--tone-success-border); --alert-tone-foreground: var(--tone-success-foreground); }
-.ud-alert-warning { --alert-tone-surface: var(--tone-warning-surface); --alert-tone-border: var(--tone-warning-border); --alert-tone-foreground: var(--tone-warning-foreground); }
-.ud-alert-danger { --alert-tone-surface: var(--tone-danger-surface); --alert-tone-border: var(--tone-danger-border); --alert-tone-foreground: var(--tone-danger-foreground); }
-.ud-alert-progress { --alert-tone-surface: var(--tone-progress-surface); --alert-tone-border: var(--tone-progress-border); --alert-tone-foreground: var(--tone-progress-foreground); }
-.ud-alert-brand { --alert-tone-surface: var(--tone-brand-surface); --alert-tone-border: var(--tone-brand-border); --alert-tone-foreground: var(--tone-brand-foreground); }
-.ud-alert > svg { position: absolute; top: var(--space-4); left: var(--space-4); inline-size: 1rem; block-size: 1rem; }
-.ud-alert > svg ~ * { padding-left: 1.75rem; }
+.ud-alert-neutral {
+  --alert-tone-surface: var(--tone-neutral-surface);
+  --alert-tone-border: var(--tone-neutral-border);
+  --alert-tone-foreground: var(--tone-neutral-foreground);
+  --alert-tone-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3C/svg%3E");
+}
+.ud-alert-info {
+  --alert-tone-surface: var(--tone-info-surface);
+  --alert-tone-border: var(--tone-info-border);
+  --alert-tone-foreground: var(--tone-info-foreground);
+  --alert-tone-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpath d='M12 16v-4'/%3E%3Cpath d='M12 8h.01'/%3E%3C/svg%3E");
+}
+.ud-alert-success {
+  --alert-tone-surface: var(--tone-success-surface);
+  --alert-tone-border: var(--tone-success-border);
+  --alert-tone-foreground: var(--tone-success-foreground);
+  --alert-tone-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpath d='m16 9-5.5 5.5L8 12'/%3E%3C/svg%3E");
+}
+.ud-alert-warning {
+  --alert-tone-surface: var(--tone-warning-surface);
+  --alert-tone-border: var(--tone-warning-border);
+  --alert-tone-foreground: var(--tone-warning-foreground);
+  --alert-tone-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3'/%3E%3Cpath d='M12 9v4'/%3E%3Cpath d='M12 17h.01'/%3E%3C/svg%3E");
+}
+.ud-alert-danger {
+  --alert-tone-surface: var(--tone-danger-surface);
+  --alert-tone-border: var(--tone-danger-border);
+  --alert-tone-foreground: var(--tone-danger-foreground);
+  --alert-tone-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 16h.01'/%3E%3Cpath d='M12 8v4'/%3E%3Cpath d='M15.312 2a2 2 0 0 1 1.414.586l4.688 4.688A2 2 0 0 1 22 8.688v6.624a2 2 0 0 1-.586 1.414l-4.688 4.688a2 2 0 0 1-1.414.586H8.688a2 2 0 0 1-1.414-.586l-4.688-4.688A2 2 0 0 1 2 15.312V8.688a2 2 0 0 1 .586-1.414l4.688-4.688A2 2 0 0 1 8.688 2z'/%3E%3C/svg%3E");
+}
+.ud-alert-progress {
+  --alert-tone-surface: var(--tone-progress-surface);
+  --alert-tone-border: var(--tone-progress-border);
+  --alert-tone-foreground: var(--tone-progress-foreground);
+  --alert-tone-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpath d='M12 18a6 6 0 0 0 0-12z'/%3E%3C/svg%3E");
+}
+.ud-alert-brand {
+  --alert-tone-surface: var(--tone-brand-surface);
+  --alert-tone-border: var(--tone-brand-border);
+  --alert-tone-foreground: var(--tone-brand-foreground);
+  --alert-tone-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.12 2.12 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.12 2.12 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.12 2.12 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.12 2.12 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.12 2.12 0 0 0 1.597-1.16z'/%3E%3C/svg%3E");
+}
+.ud-alert > svg,
+.ud-alert > .ud-alert-icon { position: absolute; top: var(--space-4); left: var(--space-4); inline-size: 1rem; block-size: 1rem; }
+.ud-alert > svg ~ :not(.ud-alert-dismiss),
+.ud-alert > .ud-alert-icon ~ :not(.ud-alert-dismiss) { padding-left: 1.75rem; }
+.ud-alert-icon {
+  box-sizing: border-box;
+  background: currentColor;
+  -webkit-mask: var(--alert-tone-icon) center / contain no-repeat;
+  mask: var(--alert-tone-icon) center / contain no-repeat;
+}
 .ud-alert-title { margin: 0 0 var(--space-1); font-weight: var(--fw-semibold); line-height: 1; }
 .ud-alert-description { margin: 0; font-size: var(--text-sm, 0.875rem); line-height: 1.625; }
+.ud-alert-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin-top: var(--space-3); }
+.ud-alert-actions > .ud-btn { padding-inline: var(--control-padding-x-compact, 0.75rem); }
+.ud-alert:has(> .ud-alert-dismiss) { padding-right: calc(var(--control-height) + var(--space-2)); }
+.ud-alert-dismiss {
+  position: absolute;
+  top: var(--space-2);
+  right: var(--space-2);
+  box-sizing: border-box;
+  display: inline-grid;
+  place-items: center;
+  inline-size: var(--control-height);
+  block-size: var(--control-height);
+  min-inline-size: var(--touch-target-min);
+  min-block-size: var(--touch-target-min);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius);
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  transition: var(--motion-duration-instant) var(--motion-easing-standard);
+  transition-property: transform, background-color, color;
+}
+@media (hover: hover) {
+  .ud-alert-dismiss:hover { background: var(--interactive-hover); }
+}
+.ud-alert-dismiss:active { transform: scale(var(--motion-press-scale)); background: var(--interactive-pressed); }
+.ud-alert-dismiss:focus-visible { outline: var(--focus-ring-width, 2px) solid var(--interactive-focus); outline-offset: var(--focus-ring-offset, 2px); }
+.ud-alert-flush { border-right-width: 0; border-left-width: 0; border-radius: 0; }
 
 /* Avatar: a person's initial on the brand tone. Decorative, so it is aria-hidden and
    always sits beside the name: <span class="ud-avatar" aria-hidden="true">J</span>.
@@ -1414,6 +1509,39 @@ main:has(> :last-child > .ud-page-section-band:last-child) + .ud-contact-footer 
   font-variant-numeric: tabular-nums;
 }
 
+/* Kbd: a keycap naming a shortcut beside the control it runs, as Kbd does (D-78, W2-10). Decoration:
+   <kbd class="ud-kbd" aria-hidden="true">Ctrl</kbd>; the control carries aria-keyshortcuts. Write a
+   Mac's symbols (⌘ ⌥ ⇧) or, elsewhere, the words, in French "Ctrl", "Alt", "Maj". Keys pressed
+   together sit side by side, 4px apart, with no "+": wrap them in a span with
+   class="ud-kbd-group". 20px high, at least 20 wide, on --muted with its own edge, --kbd-border, a
+   literal 1px that --border-width cannot remove (Δ-108). */
+.ud-kbd {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  height: 1.25rem;
+  min-width: 1.25rem;
+  padding-inline: var(--space-1);
+  border: 1px solid var(--kbd-border, var(--border));
+  border-radius: var(--radius-sm);
+  background: var(--muted);
+  color: var(--muted-foreground);
+  font-family: var(--font-body);
+  font-size: var(--text-xs, 0.75rem);
+  font-weight: var(--fw-medium);
+  line-height: var(--text-xs-leading, 1rem);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.ud-kbd-group {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  flex-shrink: 0;
+}
+
 /* Static batch 1, five small patterns a generated page needs before their React twins (D-74,
    roadmap spec 22): ud-search, ud-progress, ud-steps, ud-pagination, ud-disclosure. CSS only, no
    script; their React twins come in wave 3. The icons are lucide's (search, check, chevron-left,
@@ -1630,7 +1758,554 @@ main:has(> :last-child > .ud-page-section-band:last-child) + .ud-contact-footer 
 .ud-disclosure > summary:focus-visible { outline: var(--focus-ring-width, 2px) solid var(--interactive-focus); outline-offset: var(--focus-ring-offset, 2px); }
 .ud-disclosure > :not(summary) { margin: 0; padding: var(--space-1) var(--space-2) var(--space-3); }
 
-/* Forced colours (Windows high contrast): the browser paints every background Canvas, so an icon
+/* Static batch 2 (wave 2, D-83, Δ-114): the twins of Dialog, ConfirmDialog, Sheet, Toaster,
+   ChoiceGroup, CopyButton and Checkbox, and the product tile. dist/ud-static.js gives them their
+   behaviour (its opening comment has the API; each module's comment its markup), on the React twins'
+   own cores; the generators' Python helpers (dist/py/udstatic) write the same markup. A part with a
+   script needs that file: without it a dialog never opens and a toast never shows. The icons are
+   lucide's (x, copy, check, minus; ISC licence, Lucide Icons and Contributors), drawn as masks. */
+
+/* Dialog and sheet: a native <dialog> opened with showModal() by a button that carries
+   data-ud-open="its id", the twins of Dialog, ConfirmDialog and Sheet, in their look. A dialog is
+   centred, sm 320, md 480 (the default) or lg 640 wide (data-size), 95vw on a phone; a sheet
+   (ud-sheet) sits on the screen's edge, data-side right (the default), left or bottom, a bottom
+   sheet rounding its top corners. Both are white surfaces, so they scope the panel's hover and
+   pressed steps. Parts: ud-dialog-header around ud-dialog-title (an <h2>, named by
+   aria-labelledby) and ud-dialog-description (aria-describedby), the body, ud-dialog-footer with
+   the buttons, the last one the action, and ud-dialog-close, a button with data-ud-close and an
+   aria-label, last in the dialog. A confirm is role="alertdialog" around a form, Cancel first and
+   autofocus. They enter on standard and leave on fast (@starting-style, Safari 17.5; without it
+   they open at once), and nothing transformed stays on the open dialog. The page stops scrolling
+   under an open modal. */
+.ud-dialog,
+.ud-sheet {
+  --surface-padding-default: var(--content-gutter-mobile, 1rem);
+  --interactive-hover: var(--panel-hover);
+  --interactive-pressed: var(--panel-pressed);
+  box-sizing: border-box;
+  max-height: var(--dialog-block-size-max, 100svh);
+  padding: var(--surface-padding, var(--surface-padding-default));
+  overflow-y: auto;
+  border: 0 solid var(--overlay-border, var(--border));
+  background: var(--surface-raised);
+  color: var(--surface-raised-foreground);
+  box-shadow: var(--shadow-3);
+  opacity: 0;
+  transition: opacity var(--motion-duration-fast) var(--motion-easing-exit), scale var(--motion-duration-fast) var(--motion-easing-exit), translate var(--motion-duration-fast) var(--motion-easing-exit), overlay var(--motion-duration-fast) allow-discrete, display var(--motion-duration-fast) allow-discrete;
+}
+@media (min-width: 640px) {
+  .ud-dialog,
+  .ud-sheet { --surface-padding-default: 1.5rem; }
+}
+.ud-dialog[open],
+.ud-sheet[open] {
+  opacity: 1;
+  transition-duration: var(--motion-duration-standard);
+  transition-timing-function: var(--motion-easing-enter);
+}
+.ud-dialog {
+  inset: 0;
+  inline-size: var(--dialog-inline-size-mobile, 95vw);
+  max-inline-size: 30rem;
+  block-size: fit-content;
+  margin: auto;
+  border-width: var(--border-width, 1px);
+  border-radius: var(--radius-lg);
+  scale: 0.98;
+}
+.ud-dialog[data-size="sm"] { max-inline-size: 20rem; }
+.ud-dialog[data-size="lg"] { max-inline-size: 40rem; }
+.ud-dialog[open] { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); scale: none; }
+.ud-dialog > form { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); margin: 0; }
+.ud-sheet {
+  --sheet-enter-from: 100% 0;
+  inset: 0 0 0 auto;
+  inline-size: 100%;
+  max-inline-size: none;
+  block-size: auto;
+  margin: 0;
+  border-left-width: var(--border-width, 1px);
+  translate: var(--sheet-enter-from);
+}
+@media (min-width: 640px) {
+  .ud-sheet { max-inline-size: 28rem; }
+}
+.ud-sheet[open] { display: flex; flex-direction: column; gap: var(--space-4); translate: none; }
+.ud-sheet[data-side="left"] {
+  --sheet-enter-from: -100% 0;
+  inset: 0 auto 0 0;
+  border-left-width: 0;
+  border-right-width: var(--border-width, 1px);
+}
+.ud-sheet[data-side="bottom"] {
+  --sheet-enter-from: 0 100%;
+  inset: auto 0 0 0;
+  max-inline-size: none;
+  border-left-width: 0;
+  border-top-width: var(--border-width, 1px);
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  padding-bottom: max(var(--content-gutter-mobile, 1rem), var(--safe-area-bottom, 0px));
+}
+@starting-style {
+  .ud-dialog[open] { opacity: 0; scale: 0.98; }
+  .ud-sheet[open] { opacity: 0; translate: var(--sheet-enter-from); }
+}
+.ud-dialog::backdrop,
+.ud-sheet::backdrop {
+  background: var(--backdrop);
+  opacity: 0;
+  transition: opacity var(--motion-duration-fast) var(--motion-easing-exit), overlay var(--motion-duration-fast) allow-discrete, display var(--motion-duration-fast) allow-discrete;
+}
+.ud-dialog[open]::backdrop,
+.ud-sheet[open]::backdrop {
+  opacity: 0.6;
+  transition-duration: var(--motion-duration-standard);
+  transition-timing-function: var(--motion-easing-enter);
+}
+@starting-style {
+  .ud-dialog[open]::backdrop,
+  .ud-sheet[open]::backdrop { opacity: 0; }
+}
+html:has(.ud-dialog:modal, .ud-sheet:modal) { overflow: hidden; }
+.ud-dialog-header { display: flex; flex-direction: column; gap: var(--space-2); text-align: left; }
+.ud-dialog-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--text-h3);
+  font-weight: var(--fw-semibold);
+  line-height: 1;
+}
+.ud-sheet .ud-dialog-title { line-height: inherit; }
+/* The title row keeps clear of the close button, as DialogTitle's does (D-41, D-69). */
+.ud-dialog:has(> .ud-dialog-close) .ud-dialog-title,
+.ud-sheet:has(> .ud-dialog-close) .ud-dialog-title {
+  min-height: calc(var(--control-height) / 2 + 0.75rem - var(--surface-padding, var(--surface-padding-default)));
+  padding-right: calc(var(--control-height) + 0.75rem - var(--surface-padding, var(--surface-padding-default)));
+}
+.ud-dialog-description {
+  margin: 0;
+  color: var(--muted-foreground);
+  font-size: var(--text-sm, 0.875rem);
+  line-height: var(--text-sm-leading, 1.25rem);
+}
+.ud-dialog-footer { display: flex; flex-direction: column-reverse; gap: var(--space-2); }
+@media (min-width: 640px) {
+  .ud-dialog-footer { flex-direction: row; flex-wrap: wrap-reverse; justify-content: flex-end; }
+}
+.ud-sheet .ud-dialog-footer { margin-top: auto; }
+.ud-dialog-close {
+  position: absolute;
+  top: var(--space-2);
+  right: var(--space-2);
+  box-sizing: border-box;
+  display: inline-grid;
+  place-items: center;
+  inline-size: var(--control-height);
+  block-size: var(--control-height);
+  min-inline-size: var(--touch-target-min);
+  min-block-size: var(--touch-target-min);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius);
+  background: none;
+  color: var(--muted-foreground);
+  cursor: pointer;
+  transition: var(--motion-duration-instant) var(--motion-easing-standard);
+  transition-property: transform, background-color, color;
+}
+.ud-dialog-close::before,
+.ud-toast-close::before,
+.ud-alert-dismiss::before {
+  content: "";
+  flex-shrink: 0;
+  inline-size: 1rem;
+  block-size: 1rem;
+  background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M18 6 6 18'/%3E%3Cpath d='m6 6 12 12'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M18 6 6 18'/%3E%3Cpath d='m6 6 12 12'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+@media (hover: hover) {
+  .ud-dialog-close:hover { background: var(--interactive-hover); color: var(--foreground); }
+}
+.ud-dialog-close:active { transform: scale(var(--motion-press-scale)); background: var(--interactive-pressed); }
+.ud-dialog-close:focus-visible { outline: var(--focus-ring-width, 2px) solid var(--interactive-focus); outline-offset: var(--focus-ring-offset, 2px); }
+
+/* Toast: what just happened, at the bottom end of the screen, gone after --toast-duration, an
+   error when closed; an undo toast offers Annuler for --undo-window, with the Ctrl Z keys on a
+   mouse. One region in the page from the start, <div class="ud-toast-region" role="status"
+   aria-label="Notifications"></div> (D-51); udStatic.toast() and udStatic.toast.undo() write the
+   toasts into it, each a popover="manual" in the top layer, stacked by the script, and into
+   ud-toast-slot, the open dialog's own region, while a dialog is open. Without popover the region is
+   the fixed list itself. The box is the popover surface with --shadow-3 and --radius-lg, 340 wide;
+   the tone icon is Badge B's (ud-badge-icon); the action and the close are ghost buttons; a tick's
+   hold (data-scenario="task") drains a bar over --task-undo-window. */
+.ud-toast-region,
+.ud-toast-slot {
+  position: fixed;
+  z-index: var(--z-toast, 40);
+  right: var(--space-4);
+  bottom: calc(var(--space-4) + var(--safe-area-bottom, 0px) + var(--toaster-inset-bottom, 0px));
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--space-2);
+  pointer-events: none;
+}
+.ud-toast {
+  --interactive-hover: var(--panel-hover);
+  --interactive-pressed: var(--panel-pressed);
+  box-sizing: border-box;
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+  inline-size: min(21.25rem, 100vw - 2rem);
+  margin: 0;
+  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-3);
+  overflow: hidden;
+  border: 1px solid var(--overlay-border, var(--border));
+  border-radius: var(--radius-lg);
+  background: var(--popover);
+  color: var(--popover-foreground);
+  box-shadow: var(--shadow-3);
+  font-size: var(--text-body, 1rem);
+  line-height: var(--text-body-leading, 1.5rem);
+  pointer-events: auto;
+  transition: opacity var(--motion-duration-fast) var(--motion-easing-exit), translate var(--motion-duration-standard) var(--motion-easing-enter), bottom var(--motion-duration-standard) var(--motion-easing-standard), overlay var(--motion-duration-fast) allow-discrete, display var(--motion-duration-fast) allow-discrete;
+}
+.ud-toast:popover-open {
+  position: fixed;
+  inset: auto var(--space-4) calc(var(--space-4) + var(--safe-area-bottom, 0px) + var(--toaster-inset-bottom, 0px) + var(--toast-stack-offset, 0px)) auto;
+}
+@starting-style {
+  .ud-toast:popover-open { opacity: 0; translate: 0 0.5rem; }
+}
+.ud-toast[data-closing] { opacity: 0; }
+/* A tick's hold is the task tool's: its touchable corner, --task-radius (D-65 departure 1). */
+.ud-toast[data-scenario="task"] { border-radius: var(--task-radius); }
+.ud-toast-icon { align-self: flex-start; margin-top: 0.125rem; }
+.ud-toast-text { display: flex; flex: 1 1 8rem; flex-direction: column; min-width: 0; }
+.ud-toast-title {
+  display: -webkit-box;
+  margin: 0;
+  overflow: hidden;
+  font-weight: var(--fw-medium);
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.ud-toast-description {
+  margin: 0;
+  color: var(--muted-foreground);
+  font-size: var(--text-sm, 0.875rem);
+  line-height: var(--text-sm-leading, 1.25rem);
+  overflow-wrap: anywhere;
+}
+.ud-toast-actions { display: flex; flex-shrink: 0; align-items: center; gap: var(--space-2); margin-inline-start: auto; }
+.ud-toast-action { padding: 0 var(--control-padding-x-compact, 0.75rem); }
+@media (pointer: coarse) {
+  .ud-toast-action > .ud-kbd-group { display: none; }
+}
+.ud-toast-close { color: var(--muted-foreground); }
+/* The hold's bar shows only where motion is welcome: hidden under reduced motion, as Toaster's
+   motion-reduce:hidden. Written as a no-preference block, so the tokens' task rule stays the
+   file's last reduced-motion block. */
+.ud-toast-countdown {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: none;
+  block-size: 2px;
+  background: var(--muted-foreground);
+  opacity: 0.4;
+  pointer-events: none;
+  transform-origin: left;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ud-toast-countdown { display: block; animation: ud-toast-countdown var(--task-undo-window) linear forwards; }
+}
+.ud-toast[data-paused] .ud-toast-countdown { animation-play-state: paused; }
+
+/* ChoiceGroup: one choice shown as buttons, the twin of ChoiceGroup (D-49, D-59), its columns from
+   the container queries above it in this file (data-slot="choice-group-items" and the
+   --choice-columns-N the markup writes). A wrapper with data-variant button (labelled buttons in
+   explicit columns), swatch (round colour swatches; the colour as --swatch on ud-choice-swatch,
+   product data) or rows (one row each: a ring mark, the label, its detail at the end); a
+   role="radiogroup" of role="radio" buttons, each ud-choice; ud-choice-group-note under it, tied by
+   aria-describedby. Chosen changes the boundary and the fill, never the colour alone; a choice that
+   cannot be had is dashed and struck through and says so in its aria-label. dist/ud-static.js gives
+   the one Tab stop and the arrow keys; udStatic.markup.choiceGroup writes it. */
+.ud-choice-group { display: grid; gap: var(--space-2); width: 100%; min-width: 0; }
+.ud-choice-group-items { display: grid; gap: var(--space-2); }
+.ud-choice-group[data-variant="swatch"] > .ud-choice-group-items { display: flex; flex-wrap: wrap; }
+.ud-choice {
+  --choice-press: var(--motion-press-scale);
+  --choice-selected-fill: var(--interactive-selected);
+  --choice-selected-ring: inset 0 0 0 1px var(--interactive-selected-border);
+  position: relative;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  height: var(--control-height);
+  min-height: var(--touch-target-min);
+  margin: 0;
+  padding: 0 var(--space-1);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  background: var(--card);
+  color: var(--card-foreground);
+  font: inherit;
+  font-size: var(--text-sm, 0.875rem);
+  font-weight: var(--fw-semibold);
+  line-height: 1.25;
+  text-align: center;
+  cursor: pointer;
+  transition: var(--motion-duration-instant) var(--motion-easing-standard);
+  transition-property: transform, background-color, border-color;
+}
+@media (hover: hover) {
+  .ud-choice:hover { background: var(--interactive-hover); }
+}
+.ud-choice[aria-checked="true"] {
+  border-color: var(--interactive-selected-border);
+  background: var(--choice-selected-fill);
+  color: var(--interactive-selected-foreground);
+  box-shadow: var(--choice-selected-ring);
+}
+.ud-choice:active { transform: scale(var(--choice-press)); background: var(--interactive-pressed); }
+.ud-choice:focus-visible { outline: var(--focus-ring-width, 2px) solid var(--interactive-focus); outline-offset: var(--focus-ring-offset, 2px); }
+.ud-choice[data-unavailable="true"] { border-style: dashed; }
+/* Disabled: not-allowed, and after the press, so a disabled choice neither presses nor hovers (React's
+   enabled:active); a chosen one keeps its chosen fill. */
+.ud-choice:disabled { cursor: not-allowed; transform: none; }
+.ud-choice:disabled[aria-checked="true"] { background: var(--choice-selected-fill); }
+.ud-choice:disabled[aria-checked="false"] { background: var(--interactive-disabled); color: var(--interactive-disabled-foreground); }
+.ud-choice-label { min-width: 0; overflow-wrap: anywhere; }
+.ud-choice[data-unavailable="true"] .ud-choice-label { text-decoration: line-through; }
+.ud-choice-group[data-variant="swatch"] .ud-choice {
+  --choice-selected-fill: var(--card);
+  --choice-selected-ring: 0 0 0 2px var(--interactive-selected-border);
+  flex-shrink: 0;
+  cursor: pointer;
+  width: var(--touch-target-min);
+  height: var(--touch-target-min);
+  padding: 0;
+  border-radius: var(--radius-pill);
+}
+/* A chosen swatch is marked by its ring alone, so it still hovers and presses as Swatch does. */
+@media (hover: hover) {
+  .ud-choice-group[data-variant="swatch"] .ud-choice:hover { background: var(--interactive-hover); }
+}
+.ud-choice-group[data-variant="swatch"] .ud-choice:active { background: var(--interactive-pressed); }
+.ud-choice-group[data-variant="swatch"] .ud-choice:disabled { cursor: not-allowed; }
+.ud-choice-group[data-variant="swatch"] .ud-choice:disabled[aria-checked="true"] { background: var(--card); }
+.ud-choice-group[data-variant="swatch"] .ud-choice:disabled[aria-checked="false"] { background: var(--interactive-disabled); }
+.ud-choice-swatch {
+  box-sizing: border-box;
+  width: 1.75rem;
+  height: 1.75rem;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-pill);
+  background: var(--swatch, transparent);
+}
+.ud-choice-group[data-variant="swatch"] .ud-choice[data-unavailable="true"]::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 2.25rem;
+  height: 2px;
+  border-radius: var(--radius-pill);
+  background: var(--interactive-disabled-foreground);
+  pointer-events: none;
+  transform: translate(-50%, -50%) rotate(-45deg);
+}
+.ud-choice-group[data-variant="rows"] .ud-choice {
+  --choice-press: var(--motion-press-scale-subtle);
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  gap: var(--space-1) var(--space-3);
+  width: 100%;
+  height: auto;
+  padding: var(--space-2) var(--space-3);
+  font-size: inherit;
+  font-weight: inherit;
+  line-height: inherit;
+  text-align: start;
+}
+.ud-choice-mark {
+  box-sizing: border-box;
+  flex-shrink: 0;
+  width: 1rem;
+  height: 1rem;
+  border: 2px solid var(--border-strong);
+  border-radius: var(--radius-pill);
+}
+.ud-choice[aria-checked="true"] .ud-choice-mark { border: 5px solid var(--interactive-selected-border); }
+.ud-choice-group[data-variant="rows"] .ud-choice-label { flex: 1; min-width: min(8ch, 100%); }
+.ud-choice-detail {
+  min-width: 0;
+  margin-inline-start: auto;
+  font-family: var(--font-numeric);
+  font-variant-numeric: var(--font-numeric-variant);
+  font-weight: var(--fw-semibold);
+  text-align: end;
+  overflow-wrap: anywhere;
+}
+.ud-choice-group-note {
+  margin: 0;
+  color: var(--muted-foreground);
+  font-size: var(--text-sm, 0.875rem);
+  line-height: 1.625;
+}
+
+/* Product tile: one product in a grid of products, its photo, its name and one meta line, the whole
+   tile one press (roadmap spec 23). ud-pressable ud-card carry the press and the surface; the photo
+   box keeps its ratio (--tile-ratio, square by default) and holds a cut-out whole (contain), or fills
+   with a photo that has a background of its own (data-fit="cover", D-63). A link opens the product;
+   a button with aria-pressed picks one. Selected (aria-current="true" on a link, aria-pressed="true"
+   on a button) draws the selected boundary. udStatic.markup.productTile writes it; no script. */
+.ud-product-tile { gap: var(--space-1); padding: var(--space-3); }
+.ud-product-tile-photo {
+  display: grid;
+  place-items: center;
+  margin-bottom: var(--space-2);
+  aspect-ratio: var(--tile-ratio, 1 / 1);
+  overflow: hidden;
+  border-radius: var(--radius);
+}
+.ud-product-tile-photo img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.ud-product-tile-photo[data-fit="cover"] img { object-fit: cover; }
+.ud-product-tile-title { font-weight: var(--fw-semibold); overflow-wrap: anywhere; }
+.ud-product-tile-meta {
+  color: var(--muted-foreground);
+  font-size: var(--text-sm, 0.875rem);
+  line-height: var(--text-sm-leading, 1.25rem);
+  font-variant-numeric: var(--font-numeric-variant);
+}
+.ud-product-tile[aria-pressed="true"],
+.ud-product-tile[aria-current="true"] { border-color: var(--interactive-selected-border); box-shadow: inset 0 0 0 1px var(--interactive-selected-border); }
+
+/* Copy: a ud-btn that copies a text, the twin of CopyButton. <button class="ud-btn ud-btn-outline
+   ud-copy" type="button" data-ud-copy="the text"><span class="ud-copy-label">Copier</span></button>,
+   or data-ud-copy-from="the id of what shows it". Copied (data-state="copied"): "Copié" and a check
+   until it loses the focus, said once in the page's one ud-copy-status region; failed: "Copie
+   impossible" and the text selected where the page shows it. Never the accent. */
+.ud-copy::before {
+  content: "";
+  flex-shrink: 0;
+  inline-size: 1rem;
+  block-size: 1rem;
+  background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect width='14' height='14' x='8' y='8' rx='2' ry='2'/%3E%3Cpath d='M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect width='14' height='14' x='8' y='8' rx='2' ry='2'/%3E%3Cpath d='M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+.ud-copy[data-state="copied"]::before {
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+.ud-copy-status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  border: 0;
+  white-space: nowrap;
+}
+
+/* Checkbox: a native <input type="checkbox" class="ud-checkbox"> drawn as Checkbox is, a 20px box
+   in a 44px target: the strong border (--border-strong) on the canvas tone, checked and "some"
+   (indeterminate) on --primary with the check or a dash in --primary-foreground, the canvas
+   ladder's hover, the press, the disabled roles. The browser gives it the keyboard, the form and
+   the change event. ud-checkbox-field is its label line, the whole line the press target:
+   <label class="ud-checkbox-field"><input class="ud-checkbox" type="checkbox" name="..."><span>Inter</span></label>.
+   On a static page a native control wearing its ud-* class is allowed, a bare one is not (ban 9,
+   D-84). data-indeterminate="true" starts it in the "some" state (dist/ud-static.js). */
+.ud-checkbox {
+  --checkbox-fill: var(--background);
+  --checkbox-edge: var(--border-strong);
+  --checkbox-hover: var(--canvas-hover);
+  --checkbox-hover-edge: var(--border-strong);
+  --checkbox-press: var(--interactive-pressed);
+  --checkbox-press-edge: var(--border-strong);
+  appearance: none;
+  -webkit-appearance: none;
+  box-sizing: border-box;
+  display: inline-grid;
+  flex-shrink: 0;
+  place-items: center;
+  inline-size: var(--touch-target-min);
+  block-size: var(--touch-target-min);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius);
+  background: none;
+  color: var(--primary-foreground);
+  vertical-align: middle;
+  cursor: pointer;
+  transition: var(--motion-duration-instant) var(--motion-easing-standard);
+  transition-property: transform, background-color;
+}
+.ud-checkbox:checked,
+.ud-checkbox:indeterminate {
+  --checkbox-fill: var(--primary);
+  --checkbox-edge: var(--primary);
+  --checkbox-hover: var(--primary-hover);
+  --checkbox-hover-edge: var(--primary-hover);
+  --checkbox-press: var(--primary-pressed);
+  --checkbox-press-edge: var(--primary-pressed);
+}
+.ud-checkbox::before,
+.ud-checkbox::after { content: ""; grid-area: 1 / 1; }
+.ud-checkbox::before {
+  box-sizing: border-box;
+  inline-size: 1.25rem;
+  block-size: 1.25rem;
+  border: 1px solid var(--checkbox-edge);
+  border-radius: var(--radius-sm);
+  background: var(--checkbox-fill);
+}
+.ud-checkbox:checked::after,
+.ud-checkbox:indeterminate::after { inline-size: 1rem; block-size: 1rem; background: currentColor; }
+.ud-checkbox:checked::after {
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+.ud-checkbox:indeterminate::after {
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+@media (hover: hover) {
+  .ud-checkbox:hover::before,
+  .ud-checkbox-field:hover > .ud-checkbox::before { border-color: var(--checkbox-hover-edge); background: var(--checkbox-hover); }
+}
+.ud-checkbox:active { transform: scale(var(--motion-press-scale)); }
+.ud-checkbox:active::before,
+.ud-checkbox-field:active > .ud-checkbox::before { border-color: var(--checkbox-press-edge); background: var(--checkbox-press); }
+.ud-checkbox:focus-visible { outline: var(--focus-ring-width, 2px) solid var(--interactive-focus); outline-offset: var(--focus-ring-offset, 2px); }
+.ud-checkbox:disabled { cursor: not-allowed; transform: none; color: var(--interactive-disabled-foreground); }
+.ud-checkbox:disabled::before,
+.ud-checkbox-field > .ud-checkbox:disabled::before { border-color: var(--interactive-disabled-foreground); background: var(--interactive-disabled); }
+.ud-checkbox-field {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: var(--touch-target-min);
+  padding-inline-end: var(--space-2);
+  cursor: pointer;
+}
+.ud-checkbox-field:has(> .ud-checkbox:disabled) { color: var(--interactive-disabled-foreground); cursor: not-allowed; }
+
+/* Forced colours (Windows high contrast): the browser paints every background Canvas and drops every
+   shadow, so an overlay's edge is its border (a transparent --overlay-border shows here), and an icon
    drawn as a mask over a background would vanish, where the React twins' SVG icons keep theirs. Each
    mask paints in the system's text colour, GrayText where its control is unavailable; a done step
    hides its number behind the check (Δ-98). */
@@ -1642,17 +2317,47 @@ main:has(> :last-child > .ud-page-section-band:last-child) + .ud-contact-footer 
   .ud-steps > li:has(~ li[aria-current="step"])::after,
   .ud-pagination-prev::before,
   .ud-pagination-next::after,
-  .ud-disclosure > summary::after {
+  .ud-disclosure > summary::after,
+  .ud-dialog-close::before,
+  .ud-toast-close::before,
+  .ud-alert-icon,
+  .ud-alert-dismiss::before,
+  .ud-copy::before,
+  .ud-copy[data-state="copied"]::before,
+  .ud-checkbox:checked::after,
+  .ud-checkbox:indeterminate::after {
     forced-color-adjust: none;
     background: CanvasText;
   }
   .ud-native-select:has(> select:disabled)::after,
   .ud-pagination-prev[aria-disabled="true"]::before,
-  .ud-pagination-next[aria-disabled="true"]::after { background: GrayText; }
+  .ud-pagination-next[aria-disabled="true"]::after,
+  .ud-checkbox:disabled:checked::after,
+  .ud-checkbox:disabled:indeterminate::after,
+  .ud-choice-group[data-variant="swatch"] .ud-choice[data-unavailable="true"]::after { background: GrayText; }
+  .ud-choice-group[data-variant="swatch"] .ud-choice[data-unavailable="true"]::after { forced-color-adjust: none; }
   .ud-steps > li:has(~ li[aria-current="step"])::before {
     forced-color-adjust: none;
     color: transparent;
     background: Canvas;
+  }
+  /* Current and selected states (W2-36, Δ-118): the fill and the inset ring are gone here, so the
+     pressed toggle, the current page in the sidebar and in the pagination are filled with Highlight,
+     never weight alone, as the React Button, NavItem and Tabs are. The fill is important: a hover or
+     a press keeps its own colours once the system palette is off, and would leave HighlightText on
+     them. A ud-btn keeps its transparent border as its edge; an unavailable one reads GrayText. */
+  .ud-btn[aria-pressed="true"]:not(:disabled),
+  .ud-nav-item[aria-current="page"],
+  .ud-pagination > a[aria-current="page"] {
+    forced-color-adjust: none;
+    border-color: Highlight !important;
+    background: Highlight !important;
+    color: HighlightText !important;
+  }
+  .ud-btn:disabled,
+  .ud-btn[aria-disabled="true"]:not([aria-busy="true"]) {
+    border-color: GrayText;
+    color: GrayText;
   }
 }
 
@@ -1863,7 +2568,7 @@ main:has(> :last-child > .ud-page-section-band:last-child) + .ud-contact-footer 
  * of a few"). Each width below is where one more 4rem cell fits, 0.5rem apart, and 9.25rem is where
  * three cells keep the 2.75rem touch target. The group writes, for its number of choices, the
  * columns of each range as --choice-columns-1 to --choice-columns-13; CHOICE_RANGES in
- * choice-group.tsx holds the same widths. The group is a size container, so its width never comes
+ * choice-group-core.ts, shared with the static ud-choice-group, holds the same widths. The group is a size container, so its width never comes
  * from its choices: it takes its parent's width and wraps by the column rule. Where its parent's
  * width comes from its content (a table cell, an inline-block, fit-content, an item sized by its
  * content, an absolutely positioned box), it asks for --choice-intrinsic: three touch targets,
@@ -1888,3 +2593,34 @@ main:has(> :last-child > .ud-page-section-band:last-child) + .ud-contact-footer 
 @container (min-width: 44.5rem) { [data-slot="choice-group-items"][data-variant="button"] { grid-template-columns: repeat(var(--choice-columns-11, 1), minmax(0, 1fr)); } }
 @container (min-width: 49rem) { [data-slot="choice-group-items"][data-variant="button"] { grid-template-columns: repeat(var(--choice-columns-12, 1), minmax(0, 1fr)); } }
 @container (min-width: 53.5rem) { [data-slot="choice-group-items"][data-variant="button"] { grid-template-columns: repeat(var(--choice-columns-13, 1), minmax(0, 1fr)); } }
+
+/*
+ * Overlay motion (wave 2, W2-21, D-81 proposed). A Dialog enters on standard (opacity, and scale
+ * from 0.98) and leaves on fast; a Sheet slides from its edge (the side sets --sheet-enter-from); the
+ * backdrop fades with them. Keyframes with no forwards fill: when one ends, nothing stays on the
+ * open dialog, so a fixed popup inside it is not clipped (base-ui-spike.md section 3.5), and Radix
+ * Presence waits for the leaving one to end before it unmounts. The individual scale and translate
+ * properties leave the transform property alone. Under reduced motion the durations are 0ms and the
+ * dialog still unmounts.
+ */
+@keyframes ud-overlay-in { from { opacity: 0; } }
+@keyframes ud-overlay-out { to { opacity: 0; } }
+@keyframes ud-dialog-in { from { opacity: 0; scale: 0.98; } }
+@keyframes ud-dialog-out { to { opacity: 0; scale: 0.98; } }
+@keyframes ud-sheet-in { from { translate: var(--sheet-enter-from, 0 100%); } }
+@keyframes ud-sheet-out { to { translate: var(--sheet-enter-from, 0 100%); } }
+
+/*
+ * A tick's hold (D-65 departure 8, W2-19): the undo toast's countdown bar drains over
+ * --task-undo-window. A hold, not motion: it never collapses under reduced motion, where the bar
+ * is hidden instead.
+ */
+@keyframes ud-toast-countdown { to { transform: scaleX(0); } }
+
+/*
+ * The task tool's popups (D-65 departure 1: menus and the toast take --task-radius, 6px). A popup
+ * portals out of the region, and its Base UI positioner copies the region's data-scenario (Δ-109):
+ * there the popup's --radius-lg reads the scenario's corner, so a Menu, a ContextMenu or a Picker
+ * opened in the task tool is 6px, not the profile's 10px or 16px.
+ */
+[data-scenario="task"][data-slot$="-positioner"] { --radius-lg: var(--task-radius); }

@@ -194,6 +194,19 @@ export const getJobs = () => jobs;
 export function saveJob(next: Job) {
   jobs = jobs.map((job) => (job.code === next.code ? next : job));
 }
+// Wave 2 slice 3 (W2-24): an archive takes a job off every list and puts it back on undo, where it
+// was; a delete, confirmed first, takes it off for good (D-77, D-81, proposed).
+export function removeJob(code: string): { job: Job; index: number } | null {
+  const index = jobs.findIndex((job) => job.code === code);
+  if (index < 0) return null;
+  const job = jobs[index];
+  jobs = jobs.filter((item) => item.code !== code);
+  return { job, index };
+}
+export function restoreJob(job: Job, index: number) {
+  if (jobs.some((item) => item.code === job.code)) return;
+  jobs = [...jobs.slice(0, index), job, ...jobs.slice(index)];
+}
 
 // The record opens the job the queue last opened, J-2431 (a draft quote) until then. Kept in the
 // session too, for a device frame, where switching page reloads the frame.

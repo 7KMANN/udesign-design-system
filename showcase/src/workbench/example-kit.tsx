@@ -93,6 +93,8 @@ export function examplePage(page: ExamplePage): ComponentSpec {
         }
       : undefined,
     measure: page.measure,
+    // A page with state columns draws its open overlays in frames across the row (Δ-140).
+    spanRestRows: (page.states?.length ?? 1) > 1,
   };
 }
 
@@ -231,6 +233,28 @@ function useFit(holder: HTMLElement | null, frame: HTMLIFrameElement | null, wid
   return fit;
 }
 
+/**
+ * A frame that takes a whole matrix row (spanRestRows) draws an open overlay as a desk shows it: at
+ * least 768px wide, scaled down when the row is narrower, so a 1280px window does not get the phone
+ * form (Δ-140). A cell's own frame keeps the cell's width.
+ */
+const ROW_FRAME_MIN = 768;
+function useRowFloor(holder: HTMLElement | null, width?: number): number | undefined {
+  const [floor, setFloor] = useState<number | undefined>(undefined);
+  useLayoutEffect(() => {
+    if (!holder || width || !holder.closest('[data-wb-span]')) {
+      setFloor(undefined);
+      return;
+    }
+    const measure = () => setFloor(holder.clientWidth > 0 && holder.clientWidth < ROW_FRAME_MIN + 2 ? ROW_FRAME_MIN : undefined);
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(holder);
+    return () => observer.disconnect();
+  }, [holder, width]);
+  return floor;
+}
+
 const holderStyle = (width: number | undefined, fit: Fit | null): CSSProperties | undefined =>
   width ? { inlineSize: '100%', overflow: 'hidden', blockSize: fit && fit.scale < 1 ? `${fit.height}px` : undefined } : undefined;
 
@@ -268,7 +292,7 @@ export interface FramedExampleProps {
  * toolbar (theme, profile, tokens, proposal) and the quadrant it sits in, by message, without
  * reloading.
  */
-export function FramedExample({ component, example, title, pin, width, height, children }: FramedExampleProps) {
+export function FramedExample({ component, example, title, pin, width: fixedWidth, height, children }: FramedExampleProps) {
   const key = `${component}:${example}`;
   const boxRef = useRef<HTMLDivElement>(null);
   const [frame, setFrame] = useState<HTMLIFrameElement | null>(null);
@@ -276,6 +300,8 @@ export function FramedExample({ component, example, title, pin, width, height, c
   const [src, setSrc] = useState<string | null>(null);
   const [ready, setReady] = useState(false);
   const [holder, setHolder] = useState<HTMLDivElement | null>(null);
+  const rowFloor = useRowFloor(holder, fixedWidth);
+  const width = fixedWidth ?? rowFloor;
   const size = useSize(frame);
   const fit = useFit(holder, frame, width);
 
@@ -367,8 +393,8 @@ export function StaticFrame({
   pin?: Design;
   width?: number;
   height?: string;
-  /** The <body> markup, plus the attributes to set on it. */
-  html: { body: string; bodyClass?: string; lang?: string };
+  /** The <body> markup, plus the attributes to set on it, and the scripts the page links (dist/ud-static.js). */
+  html: { body: string; bodyClass?: string; lang?: string; scripts?: readonly string[] };
 }) {
   const boxRef = useRef<HTMLDivElement>(null);
   const [frame, setFrame] = useState<HTMLIFrameElement | null>(null);
@@ -395,7 +421,7 @@ export function StaticFrame({
       </div>
       <p className="wbx-frame-meta">
         <span>
-          Static frame {size || 'loading'} CSS px{scaleNote(fit)}: dist/tokens.css and its ud-* classes only
+          Static frame {size || 'loading'} CSS px{scaleNote(fit)}: dist/tokens.css and its ud-* classes{html.scripts?.length ? `, with ${html.scripts.join(', ')}` : ' only'}
           {pin ? `, ${pin} profile pinned` : ''}.
         </span>
       </p>
@@ -405,7 +431,7 @@ export function StaticFrame({
 
 const absolute = (href: string | null | undefined) => (href ? new URL(href, document.baseURI).href : '');
 
-function staticDocument(view: HostView, html: { body: string; bodyClass?: string; lang?: string }): string {
+function staticDocument(view: HostView, html: { body: string; bodyClass?: string; lang?: string; scripts?: readonly string[] }): string {
   const tokens = absolute(document.getElementById('tokens-link')?.getAttribute('href'));
   const proposal = view.proposal ? absolute(document.getElementById('proposal-link')?.getAttribute('href')) : '';
   // The local faces (showcase/src/fonts.css): the static page measures in Geist, as the React one does.
@@ -413,6 +439,8 @@ function staticDocument(view: HostView, html: { body: string; bodyClass?: string
     .filter((link) => /fonts/.test(link.getAttribute('href') ?? ''))
     .map((link) => link.href);
   const links = [...fonts, tokens, proposal].filter(Boolean).map((href) => `<link rel="stylesheet" href="${href}">`);
+  // A static page's scripts, as it links them: deferred, so they run once the page is parsed.
+  const scripts = (html.scripts ?? []).map((src) => `<script src="${absolute(src)}" defer></script>`);
   // The static page pins its profile once, on its own <html> (rule 6): the host's, or the shell's
   // pin. An attribute map, since udesign-check reads only a literal profile on <html>.
   const root: Record<string, string> = { lang: html.lang ?? 'fr-CA', 'data-design': view.design, 'data-theme': view.theme };
@@ -424,6 +452,7 @@ function staticDocument(view: HostView, html: { body: string; bodyClass?: string
     `<html ${rootAttributes}>`,
     '<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">',
     ...links,
+    ...scripts,
     '</head>',
     `<body${html.bodyClass ? ` class="${html.bodyClass}"` : ''}>`,
     html.body,
@@ -436,6 +465,9 @@ function staticDocument(view: HostView, html: { body: string; bodyClass?: string
 /** examples/static-catalog.html, the shipped static reference screen: its <body> markup. */
 export const STATIC_CATALOG_BODY = staticCatalog.match(/<body[^>]*>([\s\S]*)<\/body>/)?.[1] ?? '';
 
+/** The scripts the catalog links, as the dev server serves them: dist/ud-static.js (D-83). */
+export const STATIC_CATALOG_SCRIPTS = Array.from(staticCatalog.matchAll(/<script src="\.\.(\/dist\/[^"]+)"/g), (match) => match[1]);
+
 /** The static lockup, as examples/static-catalog.html writes it. */
 export const STATIC_LOCKUP = staticCatalog.match(/<svg class="ud-lockup"[\s\S]*?<\/svg>/)?.[0] ?? '';
 
@@ -446,8 +478,8 @@ export const STATIC_LOCKUP_MARK = STATIC_LOCKUP.replace(/<g fill="currentColor">
 );
 
 /** Raw shipped markup in a cell: the static twin as a product writes it. */
-export const Markup = ({ html, className }: { html: string; className?: string }) => (
-  <div className={className} dangerouslySetInnerHTML={{ __html: html }} />
+export const Markup = ({ html, className, style }: { html: string; className?: string; style?: CSSProperties }) => (
+  <div className={className} style={style} dangerouslySetInnerHTML={{ __html: html }} />
 );
 
 // Links from the System matrix --------------------------------------------------------------------

@@ -1,4 +1,4 @@
-import { Info } from 'lucide-react';
+import { Info, Search } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { IconButton } from '@/components/ui/icon-button';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
@@ -19,6 +19,8 @@ export default examplePage({
     'Ban 13: an icon-only control has an accessible name of its own, not only a tooltip',
     'DESIGN.md "Elevation": overlays use --shadow-3',
     'Rule 4: it opens on the motion roles',
+    'D-82 (proposed), DESIGN.md "Overlays": it waits --motion-delay-tooltip (400ms, read once) on hover, opens at once on keyboard focus, and never on touch',
+    'D-82 (proposed): shortcut="mod+k" shows the keys as a KbdGroup after the label and names them in aria-keyshortcuts on the trigger',
   ],
   examples: [
     {
@@ -35,12 +37,33 @@ export default examplePage({
             </Tooltip>
             <Tooltip>
               <TooltipTrigger asChild>
-                <IconButton variant="ghost" icon={<Info className="size-4" aria-hidden="true" />} label="About this order" />
+                <IconButton tooltip={false} variant="ghost" icon={<Info className="size-4" aria-hidden="true" />} label="About this order" />
               </TooltipTrigger>
               <TooltipContent>About this order</TooltipContent>
             </Tooltip>
+            <Tooltip shortcut="mod+k">
+              <TooltipTrigger asChild>
+                <IconButton tooltip={false} variant="ghost" icon={<Search className="size-4" aria-hidden="true" />} label="Search the jobs" />
+              </TooltipTrigger>
+              <TooltipContent>Search the jobs</TooltipContent>
+            </Tooltip>
           </div>
         </TooltipProvider>
+      ),
+    },
+    {
+      name: 'Open, with a shortcut',
+      render: () => (
+        <FramedExample component="tooltip" example="Open, with a shortcut" title="Tooltip, open with its shortcut" height="14rem">
+          <div className="wbx-stage-center">
+            <Tooltip open onOpenChange={keep} shortcut="mod+k">
+              <TooltipTrigger asChild>
+                <IconButton tooltip={false} variant="ghost" icon={<Search className="size-4" aria-hidden="true" />} label="Search the jobs" />
+              </TooltipTrigger>
+              <TooltipContent>Search the jobs</TooltipContent>
+            </Tooltip>
+          </div>
+        </FramedExample>
       ),
     },
     {
@@ -84,5 +107,7 @@ export default examplePage({
     'Open in a cell':
       'TooltipContent portals to <body> unless its container prop names another element (W0-07). Drawn in <body>, it takes the page root\'s theme, not its quadrant\'s, so the workbench still shows each open state as a frame of its own.',
     'Static twin': 'None ships: a tooltip needs script for its positioning.',
+    Touch: 'A tap never opens it (Radix ignores a touch pointer); tests/e2e/overlays-slice3.spec.ts taps the trigger at 375 and finds no tooltip.',
+    'Inside a Drawer': 'It works inside the Base UI Drawer: the first Escape closes the tooltip, the second the drawer (showcase/fixtures.html?fixture=overlay-nesting&host=drawer&widget=tooltip).',
   },
 }) satisfies ComponentSpec;

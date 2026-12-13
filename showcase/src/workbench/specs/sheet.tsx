@@ -61,6 +61,9 @@ export default examplePage({
     'D-40: closeDisabled holds the close button while the action runs; hideClose removes it',
     'D-41: "Only the title row keeps clear of the close button."',
     'DESIGN.md "Layout": "Bottom actions include the safe-area inset."',
+    'D-81 (proposed), DESIGN.md "Dialogs and sheets": a bottom sheet rounds its top corners, a top sheet its bottom ones, at --radius-lg; a side sheet stays square',
+    'D-81 (proposed): it slides from its edge on standard and leaves on fast; the keyframes keep no fill',
+    'Δ-113 (proposed): a SheetContent with no description passes aria-describedby={undefined}, as the navigation sheet does',
   ],
   examples: [
     {
@@ -80,7 +83,7 @@ export default examplePage({
             <SheetTrigger asChild>
               <Button variant="outline">Open the navigation</Button>
             </SheetTrigger>
-            <SheetContent side="left" closeLabel="Fermer" className="w-[min(20rem,85vw)] bg-[var(--sidebar)] text-[var(--sidebar-foreground)]">
+            <SheetContent side="left" closeLabel="Fermer" aria-describedby={undefined} className="w-[min(20rem,85vw)] bg-[var(--sidebar)] text-[var(--sidebar-foreground)]">
               <SheetHeader>
                 <SheetTitle>
                   <Lockup className="h-6" />
@@ -115,6 +118,7 @@ export default examplePage({
             <SheetContent
               side="left"
               closeLabel="Fermer"
+              aria-describedby={undefined}
               onOpenAutoFocus={noAutoFocus}
               className="w-[min(20rem,85vw)] bg-[var(--sidebar)] text-[var(--sidebar-foreground)]"
             >

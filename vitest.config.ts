@@ -17,7 +17,10 @@ export default defineConfig({
   test: {
     environment: "jsdom",
     // tests/workbench: the showcase workbench's own logic (the forced-state engine).
-    include: ["tests/components/**/*.test.tsx", "tests/workbench/**/*.test.ts"],
+    include: ["tests/components/**/*.test.{ts,tsx}", "tests/workbench/**/*.test.ts"],
     setupFiles: ["tests/components/setup.ts"],
+    // A whole screen under axe, the first test of a file on a cold run, passed 5s on a loaded machine
+    // (wave 2 slice 3: 16 files in parallel, right after a build); 20s keeps a real hang visible.
+    testTimeout: 20_000,
   },
 })

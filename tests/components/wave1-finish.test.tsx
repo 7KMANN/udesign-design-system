@@ -2,6 +2,7 @@ import * as React from "react"
 import fs from "node:fs"
 import path from "node:path"
 import { render, screen } from "@testing-library/react"
+import userEvent from "@testing-library/user-event"
 import { describe, expect, it } from "vitest"
 
 import { NativeSelect } from "@/components/ui/native-select"
@@ -84,8 +85,28 @@ describe("the Appearance example (Δ-100, Δ-103)", () => {
     expect(head).toMatch(/if \(screen === 'appearance'\) \{\s*\(function\(\)/)
   })
 
-  it("the showcase entry passes density only in operations", () => {
+  it("the showcase entry passes density only in operations, and names the screen that opens compact", () => {
     const entry = fs.readFileSync(path.join(root, "showcase/src/examples-main.tsx"), "utf8")
-    expect(entry).toContain("<AppearanceSettings density={document.documentElement.dataset.design === 'operations'} />")
+    expect(entry).toContain(
+      "<AppearanceSettings density={document.documentElement.dataset.design === 'operations'} compactScreens=\"le tableau de production\" />",
+    )
+  })
+
+  it("offers Automatique only for a product with a screen that opens compact (D-11 amended)", async () => {
+    localStorage.clear()
+    const { unmount } = render(<AppearanceSettings />)
+    expect(screen.queryByRole("radio", { name: /Automatique/ })).not.toBeInTheDocument()
+    // Nothing chosen yet: the choice shows what is in effect, the product's default.
+    expect(screen.getByRole("radio", { name: /Standard/ })).toBeChecked()
+    unmount()
+    render(<AppearanceSettings compactScreens="le tableau de production" />)
+    expect(screen.getByRole("radio", { name: /Automatique/ })).toBeChecked()
+    expect(screen.getByText(/Automatique met le tableau de production en 36 px et le reste en 44 px\./)).toBeInTheDocument()
+    expect(document.documentElement).not.toHaveAttribute("data-density")
+    await userEvent.click(screen.getByRole("radio", { name: /Standard/ }))
+    expect(document.documentElement).toHaveAttribute("data-density", "default")
+    await userEvent.click(screen.getByRole("radio", { name: /Automatique/ }))
+    expect(document.documentElement).not.toHaveAttribute("data-density")
+    localStorage.clear()
   })
 })

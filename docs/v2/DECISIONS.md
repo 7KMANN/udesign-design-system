@@ -268,6 +268,17 @@ Dictated, first-hand, and binding on S1. Consequences:
    density are different axes.** Busy does not imply many accents. S1 must keep them separate in
    the prose, because conflating them is exactly the error the round-3 wording made.
 
+**Amended, 2026-12-12 · `PROPOSED`.** Asked whether wave 1's calmer operations screen (D-69) supersedes
+this conviction, amends it, or leaves it as it is, Kaleb chose "B. Amend (Recommended)". "UDesign values
+simplicity over minimalism" stays, and so do consequences 2 and 3. Consequence 1 now reads: operations
+opens calm, at 44px rows; a product may ship compact (36px) as the default for its dense screens, like
+the production table; the person's own Appearance choice wins over both. Lead's reading (a default,
+stated as such): a product sets its own density through the appearance hook (`defaultDensity`) and may
+open one named dense screen compact with `data-density-default="compact"` on its root, which yields to
+any density the person chose (Δ-106, which amends D-70). He also said AI-built screens tend to show too
+much and to prefer showing less (D-75). The original statement keeps its 2026-09-01 approval; the
+amendment becomes `APPROVED` when he approves the built pages in the browser, both themes and 375px.
+
 ### D-12 · Voice-in-the-UI · `CANON` - no approval needed
 
 `udesign-ground-truth.md:142-147` governs interface copy verbatim. Premium, honest, direct,
@@ -2026,6 +2037,13 @@ answer; it becomes `APPROVED` only when he approves the built pages in the brows
 `--input` (its overlay pins `#d6cdb9` in operations light, so under A that quadrant keeps the old field
 border until A's owner moves it).
 
+**Client PDFs, asked again on 2026-12-12 (wave 1 approval page, Q4):** should the print kit's secondary
+grey go back to `#706759` (A, which would make the kit keep its own grey and change D-66) or keep
+`#685f52` (B)? Kaleb: "Take all three (Recommended)", which takes B. Verified in the tree: the kit's
+`muted` follows presentation's `--muted-foreground`, `#685f52` (`print/tests/test_udprint.py`), 6.27:1 on
+the white page and 5.25:1 on the tinted decoration card. Nothing changes. Still `PROPOSED` until he
+approves the built pages.
+
 ### D-68 · A labelled specimen grid in the preview tool may show the accent many times · `PROPOSED`
 
 **Question (roadmap Q5, wave 0 plan W0-Q5):** in the preview tool, may a labelled specimen grid show the
@@ -2060,6 +2078,14 @@ toast (Recommended)": later waves, recorded there. W0-Q6 was not put to him: the
 recommendation, and he reviews it with the pages. The plan this round builds:
 `docs/research/2026-12-components/wave-1-plan.md`. "Lead's reading" marks where the workflow lead read
 an answer, a default stated as such; "planner's reading" marks the plan's own.
+
+**Kaleb's answers, 2026-12-12, on the four questions of `wave-1-approval.md` section 3** (each in the
+question dialog, the options in `_review/ech527/questions/README.md`, outside this repository): D-11
+"B. Amend (Recommended)" (D-11's amendment, Δ-106); the dark field border, the dark steps' second part
+and the PDF grey together, "Take all three (Recommended)" (Δ-63, Δ-62, D-67); the dark steps "B. One
+colour per step (Recommended)" (Δ-61). After browsing the job queue he also answered the labels question
+(`_review/ech527/questions/labels/README.md`) with "E. Show less (Recommended)" (D-75). Applied to
+v4.0.0 in this round.
 
 **Status:** every entry in this round is `PROPOSED`, pending Kaleb's approval of the built pages in the
 browser, both themes and 375px. Nothing here is released.
@@ -2139,11 +2165,15 @@ browser, both themes and 375px. Nothing here is released.
   quiet text 8.06. The cost: a dark muted fill (Tabs list, Skeleton, table footer) sits 1.04:1 off the
   panel, where it was 1.08. Light keeps A's values (muted and panel hover both #f4f1ea): a control on a
   muted fill reads the canvas ladder, as a card in the panel does (A rule 4), which the components take
-  in later slices.
+  in later slices. **Asked, 2026-12-12:** Kaleb chose "B. One colour per step (Recommended)", these
+  values. Verified in the tree (`tokens/functional.tokens.json`); `tests/contrast.test.mjs` now also
+  holds every hover, press and the well 1.03:1 or more off what they sit on, in all four quadrants, so
+  no step is 1.00:1 again (a tab's hover in the Tabs list 1.04, the dialog's close button 1.09).
 - **Δ-62 · Presentation dark pressed #3e382f.** `PROPOSED` (wave 1 plan 2.4; W1-03). Wave 0's #38322a was
   1.04:1 from selected #382f25. #3e382f is 1.13 from selected, 1.18 from hover, 1.28 from secondary;
   body text on it 10.28:1, quiet text 5.99, the focus ring 6.98, danger 5.84. Presentation light and
-  operations already sat 1.12 or more apart.
+  operations already sat 1.12 or more apart. **Asked, 2026-12-12:** "Take all three (Recommended)"
+  takes #3e382f. Already in the tree; nothing changes.
 - **Δ-63 · Dark field and control borders one step lighter, #7c705e.** `PROPOSED`, asked (wave 1 plan
   2.6; W1-04). #786c5a, which Kaleb approved in wave 0 (D-67 (c)), is 2.89:1 on presentation dark's
   `--muted` and on operations dark's `--secondary` (both #2b2722). #7c705e reaches 3.06 on both and 3.39
@@ -2152,7 +2182,12 @@ browser, both themes and 375px. Nothing here is released.
   `tests/contrast.test.mjs` is empty. One figure the plan did not list: in presentation dark a field on
   the hover step (#322d26) is 2.82:1; presentation has no surface that hovers under a field, so the test
   holds the canvas hover only in operations. The question for the approval page: "Dark field borders one
-  step lighter, #786c5a to #7c705e, so a field on a muted fill reaches 3:1?"
+  step lighter, #786c5a to #7c705e, so a field on a muted fill reaches 3:1?" **Asked, 2026-12-12:**
+  "Take all three (Recommended)" takes #7c705e, both dark profiles; already in the tree. One gap it
+  leaves, now recorded: a checkbox or a field in a selected row sits on the selected fill #382f25, where
+  #7c705e is 2.71:1 (light's #8a8172 is 3.22 on its selected fill). `KNOWN_BOUNDARY_GAPS` lists the pair
+  for both dark profiles, so it stays visible and fails if it starts to pass unseen. #847764 would reach
+  3.00:1: an open question for Kaleb, not taken.
 - **Δ-64 · Pointer and density come from a token group; cell padding follows the row.** `PROPOSED` (wave 1
   plan 3.2 and 2.10; W1-06). `tokens/conditions.tokens.json` holds one group per condition (a mouse from
   md, compact, the floor, the floor on touch), each with its media query and density in
@@ -2601,11 +2636,12 @@ md; 44 on touch and below 768; 40 on the floor); D-22 ("control height stays 44p
 (but its ban 33, amended by Δ-90), ban 24, Δ-22, Δ-23 and every motion role. Ban 12 is amended by D-72
 (Δ-105).
 
-**D-11 · `PROPOSED` superseded, pending Kaleb's own words.** D-11 is his dictated conviction: "UDesign
-values simplicity over minimalism", and "Density is not a fault in operations". A's calmer screen departs
-from its consequences 1 and 2. Only his words can supersede it, so D-11 is not marked superseded. The
-question for the approval page: "D-11 says density is not a fault in operations. Does A's calmer screen
-supersede that conviction, or amend it (calm by default, dense on request through the Compact setting)?"
+**D-11 · `PROPOSED` amended (Kaleb, 2026-12-12: "B. Amend (Recommended)").** D-11 is his dictated
+conviction: "UDesign values simplicity over minimalism", and "Density is not a fault in operations". A's
+calmer screen departed from its consequences 1 and 2, so the approval page asked whether it supersedes
+the conviction or amends it. He chose to amend: "simplicity over minimalism" stays; operations opens calm
+(44px rows); a product may ship compact (36px) as the default for its dense screens, like the production
+table. D-11's own record carries the amendment; Δ-106 builds it.
 
 ### D-70 · Row lines and density · `PROPOSED`
 
@@ -2657,6 +2693,11 @@ the pair a product's settings page offers:
   every compare frame. The workbench's density values become `default`, `compact` and `floor`. The
   ops-table page's density control, its per-table "Compact rows" switch and the `data-big-table` hook go,
   and so does the ops-queue page's row density menu.
+
+**Amended by Δ-106 (2026-12-12, D-11 amended):** "never per table or per page" now has one exception, a
+product's default for a named dense screen, which yields to the person's choice. `data-density` stays on
+`<html>` only and stays the person's choice (or the floor's pin); the screen carries
+`data-density-default="compact"`, a different attribute, so the person's choice still wins everywhere.
 
 ### D-71 · Cards carry no border; tone lives in the content · `PROPOSED`
 
@@ -2770,4 +2811,804 @@ The icons are lucide's own paths as CSS masks, held equal to lucide-react by
 (Δ-89). Planner's reading: these are classes a generated page uses before React twins exist, so they
 follow the shipped roles and add none.
 
-The next derived ID is Δ-106.
+### D-75 · Labels on a row: one box for the status, show less · `PROPOSED`
+
+**Kaleb, 2026-12-12, browsing the job queue:** "i think there is too many labels here the DTF and
+Embroidery part is what im not sure about maybe reduce to icon but you know too many labels isnt good",
+and "in most cases we dont need all that information in front of us so thats also a possibility". Shown
+options A to E (`_review/ech527/questions/labels/README.md`), he chose **"E. Show less (Recommended)"**. He
+also said AI-built screens tend to show too much: prefer showing less.
+
+**The standard (the labels README's proposed standard, which E applies; DESIGN.md "Labels on a row"):**
+
+1. **A box** (the tag, `StatusBadge`'s default look, D-72) is the record's status, its one lifecycle
+   state: at most one per row, card or peek header, never two side by side. A category, such as a
+   decoration method or a garment type, never takes a box, even a neutral one.
+2. **Icon and text in a tone** (`StatusBadge variant="icon"`) is an exception that needs action now, such
+   as Overdue: at most one per row, with the tone's fixed icon. A date that is not late is plain text.
+3. **Plain text, muted** is a stable fact: code, client, method, quantity, sizes, payment.
+4. **An icon alone** is only a control with an accessible name, never the only carrier of a fact.
+
+A list row shows what picks the next item: title, status, due or Overdue, owner. Everything else is in
+the peek and the full record; search still finds by code and client. A field people split by every day
+becomes a filter or a group heading. A table view keeps each field in its own column, in plain text,
+with the status as the one box.
+
+**Lead's readings (defaults, stated as such):** recorded as a decision (D-75), not a derived entry, since
+it binds every product's list rows. The labels README's open questions take its recommendations: E, not
+D; the job code leaves the row (the peek and the record keep it, search finds it); "Due today" stays
+plain, so only a missed date stands out. Payment is a fact (the README lists it), so the record shows it
+as plain text, not a toned box.
+
+**Built (the showcase; no token, component API or static class changes):**
+
+- The job queue (`showcase/src/pages/ops/OpsQueue.tsx`, `ops-queue.css`): each row shows the title, the due
+  date or Overdue, the status tag and the owner. Where the list is 40rem or wider they share one line at
+  `--row-height` (44; Δ-76's two-line row is gone there); narrower, the title takes the first line, then
+  status, due and owner (70px with the avatar). Overdue is `StatusBadge variant="icon" tone="warning"`, no
+  longer local markup. The method chips are gone from the row; a "Filter by method" select (All methods,
+  Embroidery, DTF, Patch; a `NativeSelect` for now, wave 2 may move it to its pickers) sits beside the
+  status filter (Δ-107). The peek already listed code, client, method, quantity, sizes, payment and owner.
+- The project record (`OpsRecord.tsx`): its Details card shows Payment and Methods as plain text, where
+  they were a toned tag and a tag per method; the status in its header is its one box.
+- The production table (`OpsTable.tsx`): a missed date showed "Late" as a red word, colour alone; it is now
+  the date plus `StatusBadge variant="icon" tone="warning"` "Overdue", in the table and its phone cards.
+- `tests/e2e/wave1-answers.spec.ts` holds it: one box at most per queue row, no method word on a row, the method
+  filter filters, Overdue is the icon look.
+
+**Checked and left (not clear departures, or owned elsewhere):** the floor's "Next in queue" rows show the
+code, garment, placement and quantity as muted text beside one status tag: the floor has no peek and the
+operator preps from these rows. The task tool (D-65, `APPROVED`) marks an overdue date with a Clock icon
+in its own overdue colour, not the warning tone's TriangleAlert, and its owner mark is an initial with an
+accessible name; D-65 owns both, so a change is a question for Kaleb, not a fix here.
+
+### Derived from the 2026-12-12 answers
+
+- **Δ-106 · A product's default density, on `<html>` or on one dense screen.** `PROPOSED` (D-11 amended;
+  lead's reading, a default stated as such; amends D-70). `data-density` on `<html>` is the person's
+  explicit choice or a floor product's pin, and it always wins. While `<html>` has none, the product's own
+  density applies: `data-density-default="compact"` on `<html>` for the whole app, or on the root of a
+  named dense screen. `tokens/conditions.tokens.json` marks the compact group `"product-default": true`
+  and `scripts/build.mjs` adds two selectors to its block, in both stylesheets:
+  `:root[data-design="operations"][data-density-default="compact"]:not([data-density])` and
+  `:root[data-design="operations"]:not([data-density]) [data-density-default="compact"]` (`:root…` alone
+  in the operations-only file); the documentation root `.design-operations` gets none. Compact is the
+  one product default; presentation reads none. The `use-appearance` hook's `density` is `auto` until
+  the person chooses (stored as such), then `default` or `compact`; `defaultDensity` (`default` or
+  `compact`) is the product's whole-app density and writes `data-density-default`; `resolvedDensity` is
+  what applies outside a compact screen; `setDensity("auto")` hands the choice back; `applyAppearance`
+  and `appearanceScript` write the same. The Appearance example offers Automatique first when the product
+  passes `compactScreens`, and says which screens it keeps compact. The showcase's production table pane
+  carries the attribute, so it opens at 36px on a mouse until a density is chosen; the toolbar's Density
+  control gains Standard (an explicit 44, `data-density="default"`) beside Product default (none),
+  Compact and Floor. Breaking only against unreleased v4.0.0: `AppearanceDensity` gains `auto`.
+- **Δ-107 · The queue's filters move into a sheet below lg.** `PROPOSED` (D-75; ban 30). With the method
+  filter the toolbar no longer fits one row between 768 and 1024px (the title went to 0px at 768). From lg
+  both selects sit in the toolbar; below lg a ghost "Filters" button (its count when any is on) opens a
+  right sheet with both, labelled, as the production table moves its view options. On a phone the search
+  and the button share the second row, where the status select used to be.
+
+The next derived ID is Δ-108.
+
+## Round 28 - 2026-12-12 (wave 2, overlays)
+
+**Numbers:** round 27 took D-75 (labels), so every D of `wave-2-plan.md` moves up one: the plan's
+D-75 is D-76, D-76 is D-77, D-77 is D-78, D-78 is D-79, D-79 is D-80, D-80 is D-81, D-81 is D-82, D-82
+is D-83, D-83 is D-84 and D-84 is D-85. Derived entries start at Δ-108 (round 27 ended there), not the
+plan's Δ-106.
+
+**Evidence:** wave 2 of `docs/research/2026-12-components/roadmap.md` section 5 (ECH-527, v4.1.0),
+built on the branch `feat/v4-waves` on top of v4.0.0 (round 27), unreleased. The plan:
+`docs/research/2026-12-components/wave-2-plan.md`, five slices (W2-01 to W2-38). The library spike:
+`docs/research/2026-12-components/base-ui-spike.md`.
+
+**Kaleb's answers, 2026-12-11, in the question dialog:** on the library (roadmap Q1) "Look first, then
+Base UI (Recommended)" (D-76); on undo (Q3) "Apply now, 8s Annuler toast (Recommended)" (D-77); on rows
+that hold controls (Q2) "Title opens, controls work (Recommended)" (wave 3's ListRow; the menus and
+pickers here work inside a row without opening it, D-85). "Lead's reading" marks where the workflow lead
+read an answer; "planner's reading" marks the plan's own; "slice's reading" marks a default a build slice
+took. Each is a default stated as such.
+
+**Status:** every entry in this round is `PROPOSED`, pending Kaleb's approval of the built pages in the
+browser, both themes and 375px. Nothing here is released. An entry whose slice has not run yet says so.
+
+### D-76 · Base UI carries new overlays · `PROPOSED`
+
+**Kaleb, Q1:** "Look first, then Base UI (Recommended)". The look shipped first (v4.0.0, on Radix); new
+menus, pickers and drawers are built on Base UI from v4.1.0; everything else moves in v5.0.0.
+
+**Rule (planner's reading, from the spike):**
+
+- `@base-ui/react` `~1.9.0` (renamed from `@base-ui-components/react`), a devDependency beside the Radix
+  packages; each Base UI item lists `@base-ui/react@~1.9.0` in its `dependencies`. Not in `core` in
+  v4.1.0, as the gallery is not; `scripts/test-registry.mjs` asserts `core` holds neither
+  `@base-ui/react` nor `sonner`. Dialog, Sheet, Select and Tooltip stay on Radix until v5.0.0.
+- The wrapper rule, built once in `use-overlay` (a hook item in `core`, no Base UI import): portal into
+  the host (the `OverlayHostContext` that `DialogContent` and `SheetContent` provide, else the nearest
+  `[role=dialog]` or `[role=alertdialog]` above a hidden anchor, skipping dialogs inside a Base UI
+  portal; a `container` prop overrides both); `positionMethod="fixed"` on every positioner; a
+  capture-phase Escape guard that prevents Escape while the popup has `data-open`, skipping IME
+  composition, so the first Escape closes the popup and not the dialog under it; no transform on an open
+  dialog (`DialogContent` centred with `inset-0 m-auto h-fit`, spike 3.5).
+- `render`, not `asChild`, on every Base UI part; `data-slot` on every part; state classes in the bracket
+  pair (`data-[state=open]:x data-[popup-open]:x`).
+
+**Cost (W2-01), measured 2026-12-12 on the installed packages.** The spike's method used esbuild, which is
+not installed here, so these come from a Vite 8 library build (Rolldown): production, minified, ESM, React
+and React DOM external, gzip level 9, 1 KB = 1,024 bytes, the registry files with their `cn` helper.
+
+| Set | Minified | Gzip |
+|---|---|---|
+| A, today: the registry's Dialog, Sheet, Select and Tooltip | 175.9 KB | 48.1 KB |
+| B: A plus Base UI Menu and Combobox (every part) and the registry Popover | 464.7 KB | 125.7 KB (+77.6) |
+| B plus the sonner Toaster | 504.3 KB | 135.6 KB (+87.5) |
+| The registry Popover alone, with `use-overlay` and `cn` | 184.4 KB | 51.4 KB |
+| sonner's Toaster alone | 39.9 KB | 10.3 KB |
+| `cn` alone (clsx and tailwind-merge), in every set | 40.3 KB | 10.1 KB |
+
+The spike measured +73.7 KB for wave 2's set with esbuild; this build measures +77.6 for B. The sets
+differ in two ways: B takes Menu's and Combobox's every part (slice 2's wrappers do not exist yet), and
+the registry files carry `cn`. Slice 2 measures its wrappers again. Toaster adds 9.9 KB on top of B.
+
+**Built, slice 1 (W2-01, W2-04, W2-05, W2-08, W2-09):** the packages; `use-overlay`; `DialogContent` and
+`SheetContent` as hosts with a toast slot; the Popover as the first wrapper; the overlay nesting fixture
+`showcase/fixtures.html?fixture=overlay-nesting&host=dialog|sheet|none&widget=popover` and its checks
+(the spike's section 14 steps 1 to 7, the WebKit repeats of section 13, reduced motion, the dialog's box
+at the spike's five sizes) in Chromium, Firefox and WebKit at 1280 and at 375 with touch.
+
+**Slice's reading:** Playwright refuses `test.use({ browserName })` inside a `describe` ("it forces a new
+worker"), so the checks live in `tests/e2e/overlay-nesting.ts` and run from one file per engine,
+`tests/e2e/overlay-nesting-chromium.spec.ts`, `-firefox` and `-webkit`, each setting the engine at its
+top. `playwright.config.ts` is unchanged. A touch drag that scrolls the popup is driven in Chromium only
+(through the protocol); WebKit and Firefox at 375 annotate the step "not measured" (spike section 13).
+
+**Open, not hidden:** a WebKit tap on a combobox option at 375 does not select (spike section 13). Slice 2
+keeps it as `test.fixme`; a real iPhone decides.
+
+### D-77 · Undo: apply now, an 8 second toast, Ctrl+Z after · `PROPOSED`
+
+**Kaleb, Q3:** "Apply now, 8s Annuler toast (Recommended)". The change saves at once, a toast offers
+Annuler for 8 seconds, Ctrl+Z still undoes after the toast closes. Ticking a task keeps its 3 second
+hold; deletes, invoices and money still confirm first (D-81).
+
+**Rule (planner's reading):** the Toaster on sonner; `--undo-window` 8s and `--toast-duration` 5s (success
+and info; an error that needs action stays until closed); toasts stack below modals and go inline inside
+one (the host's toast slot). Amends D-65 departure 8: `--task-undo-window`'s 3s hold stays, for ticks in
+task lists only (planner's reading of "if the undo window becomes system-wide").
+
+**Built, slice 1 (W2-03):** `--undo-window: 8s` and `--toast-duration: 5s` (a new `motion.hold` group in
+`tokens/udesign.tokens.json`; neither collapses under reduced motion, held by
+`tests/token-contract.test.mjs`); the toast slot in `DialogContent` and `SheetContent` (W2-05).
+
+**Built, slice 3 (W2-19, W2-24):**
+
+- `toaster` (`registry/new-york/ui/toaster.tsx`), not in `core` (it adds `sonner`), wraps sonner once.
+  `<Toaster />` goes once in the app root; the calls are `toast()`, `toast.success`, `toast.info`,
+  `toast.warning`, `toast.error`, `toast.dismiss` and `toast.undo(title, onUndo, { id, label,
+  description, hold, onCommit, from, lang, words })`. Bottom end, 16px from the edges plus the safe
+  area, 340 wide (the screen minus 32 below 600px), 3 visible, at `--z-toast`, a polite region named
+  "Notifications". A toast is `--popover` with `--overlay-border`, `--shadow-3` and `--radius-lg`; the
+  tone's icon is Badge B's (one per tone) with its word for a screen reader; at most one ghost action and
+  a ghost close; never the accent. The undo action shows a "Ctrl Z" keycap hint on a fine pointer only.
+- Time, read from the tokens as each toast opens: success and info `--toast-duration` (5s), undo
+  `--undo-window` (8s); an error stays until closed. Every timer waits while the pointer or the focus is
+  in the toasts (Δ-126).
+- `undo-core.ts`, a file of the toaster item with no React, so slice 4's static twin can share it: the
+  document's undo stack, 20 entries, newest first. Ctrl or Cmd+Z undoes the newest entry while its toast
+  is open and after it closed; it is left alone when the event was already handled, during IME
+  composition, with Shift or Alt, and in an input, a textarea, a select or a contenteditable, so a field
+  keeps its own undo. While a menu or a picker is open its popup keeps its keys (Δ-121), so Ctrl+Z waits
+  until it has closed. An undo shows "Annulé" / "Undone"; a failed one shows a danger toast that stays,
+  "Impossible d'annuler" / "Couldn't undo". No redo.
+- `hold: true` is a tick's hold (D-65 departure 8, kept for task lists): the window is
+  `--task-undo-window` (3s in the task scenario) with the countdown bar, the change is sent by
+  `onCommit` when the window ends, and an undo inside it sends nothing. A `toast.undo` with the id of an
+  open one replaces it and starts the window again, so a run of ticks stays one toast.
+- While a Dialog, a Sheet or a Drawer is open the page is inert, so the Toaster moves into that host's
+  toast slot (`use-overlay`) and its toasts stay reachable.
+- The words follow `<html lang>`, or the `lang` of the element the change came from (`from`); every word
+  is also a prop.
+- The ops pages use it (W2-24): the job queue's and the table's Archive; the table's bulk Move and
+  Assign and its row menu, where Ctrl+Z puts every row of the change back; the record's status, owner
+  and Archive; the floor's Step done. The task tool's ticks use `hold` (the 3s bar, "Annuler" in
+  French), and its own toast is gone.
+- Workbench page `?component=toaster`; fixture `fixtures.html?fixture=toasts`; tests
+  `tests/components/undo-core.test.ts`, `tests/components/toast-and-confirm.test.tsx`,
+  `tests/e2e/overlays-slice3.spec.ts` and `tests/e2e/ops-actions.spec.ts`.
+
+### D-78 · Popover, Menu, ContextMenu and Kbd join the registry · `PROPOSED`
+
+Roadmap specs 4 and 14 (planner's reading): Popover for content that is not a list (a short form, a
+preview), non-modal, never a menu; Menu and ContextMenu with no inputs (a list that needs a search is a
+Picker), destructive items last after a separator, a context menu never the only path, no accent; Kbd a
+keycap on `--muted` with its own `--kbd-border`.
+
+**Built, slice 1 (W2-08):** `popover` (`registry/new-york/ui/popover.tsx`): `Popover`, `PopoverTrigger`,
+`PopoverContent`, `PopoverTitle`, `PopoverDescription`. Base UI, non-modal, `positionMethod="fixed"`,
+4px from the trigger, flips before it clips, `max-h-[var(--available-height)]`, `--popover` with 6px
+inner padding, `--overlay-border`, `--radius-lg`, `--shadow-3`, `--z-popover`, the panel's hover and
+pressed steps inside it; opens on `fast` with the enter easing, opacity and 4px from the side it opens
+on, closes on `fast` with the exit easing. Not in `core`. Workbench page `?component=popover`, with the
+trigger's states and the open popover on the canvas, as a short form, on a card in the panel, inside a
+Dialog, inside a Sheet and at 375px.
+
+**Built, slice 2 (W2-10 to W2-12):**
+
+- `kbd` (`registry/new-york/ui/kbd.tsx`), in `core`: `Kbd` and `KbdGroup` (`keys="mod+z"`, keycaps 4px
+  apart, no "+"). 20px high, 12/16 at 500 with tabular figures, `--radius-sm`, `--muted` with
+  `--kbd-border`, `aria-hidden` (the words beside it carry the meaning). A Mac shows symbols (⌘ ⇧ ⌥ ↩);
+  every other platform shows words, French after `<html lang>`: Ctrl, Alt, Maj, Entrée, Échap. A letter
+  shows as a capital. The platform is read after hydration (the server renders the words). Static twin
+  `ud-kbd` and `ud-kbd-group` in `css/components.css` (part of Δ-114). The job queue's shortcut hint
+  uses it.
+- `menu` (`menu.tsx`): Base UI Menu, modal, `loopFocus`. `Menu`, `MenuTrigger` (compose a Button with
+  `render`), `MenuContent`, `MenuItem` (`icon`, `description`, `shortcut` as a trailing Kbd hidden on a
+  touch screen, `variant="destructive"`), `MenuCheckboxItem`, `MenuRadioGroup`, `MenuRadioItem`,
+  `MenuSub`, `MenuSubTrigger`, `MenuSubContent`, `MenuGroup`, `MenuLabel`, `MenuSeparator`. Items at
+  `--control-height` (32 on a mouse, 44 on touch and under 768px, 40 on the floor), the panel's hover and
+  pressed steps (the popup re-points `--interactive-hover` and `--interactive-pressed`), no accent, no
+  input. The destructive item is last, after a separator, in the danger tone's words.
+- `context-menu` (`context-menu.tsx`): Base UI ContextMenu with the Menu's popup and parts. It opens on a
+  right click, Shift+F10, the menu key (the trigger dispatches the same `contextmenu` at the focused
+  row) and a long press (500ms). It opens at the pointer, or at the row for the keys; closing puts the
+  focus back on the control it opened from. A page names the ticked rows in it (the production table:
+  "3 jobs", "Move 3 jobs to").
+- A press or a key inside any of these popups stops at the popup (Δ-121), so a menu inside a row never
+  opens the row (Q2, "Title opens, controls work (Recommended)").
+- Workbench pages `?component=kbd`, `?component=menu`, `?component=context-menu`; the nesting fixture's
+  `widget=menu` and `widget=context-menu`, with a submenu, inside a Dialog and a Sheet.
+
+**Built, slice 3 (W2-24):** the job queue's row ContextMenu that slice 2 left (Open, Move to, Assign to,
+Copy link, Archive, then Delete after a separator); Archive and Delete on the production table's row
+menu and its bulk bar (behind a "More actions" Menu, so the bar holds at 375); the record's "•••" Menu
+in its header (Move to and Assign to submenus, Copy link with the toast "Link copied", Archive, then
+Delete job). Archive applies with the undo toast (D-77); Delete asks first (D-81) and is not undoable.
+The task tool's own menu (`showcase/src/pages/task-tool/parts.tsx`) is the registry Menu now, its chips
+kept as triggers through `render` and one-choice lists as radio items.
+
+### D-79 · Combobox and Picker join the registry · `PROPOSED`
+
+Roadmap spec 5 (planner's reading): a Combobox for a field, a Picker for a value chosen from a list with
+a search; a choice applies at once (optimistic), never through a confirm.
+
+**Built, slice 2 (W2-13, W2-14):**
+
+- `combobox` (`combobox.tsx`): the field form of Base UI Combobox, non-modal, for a field that suggests
+  values while the person types. `ComboboxInput` renders the registry `Input` (`render={<Input />}`)
+  with `role="combobox"` and a button that shows the list; `ComboboxContent` (the trigger's width),
+  `ComboboxList`, `ComboboxItem`, `ComboboxEmpty`, `ComboboxGroup`, `ComboboxGroupLabel`.
+- `picker` (`picker.tsx`): one `Picker` component on Base UI Combobox, modal, with the search inside the
+  popup. Triggers `chip` (a row, a cell, a toolbar), `ghost` (a property in a peek) and `field` (a
+  form). One choice or several (`multiple`): several show a count ("3 sélectionnées" / "3 selected"), a
+  chip in a toolbar shows its label first. Flat or grouped options; the chosen options first, and the
+  list never reorders while it is open; a create row only with `onCreate`; `loading` shows a spinner
+  after `--motion-delay-indicator`; nothing found says "Aucun résultat pour « … »" / "No results for
+  “…”"; `mixed` marks what some ticked rows have. A choice applies at once: `onValueChange` may return a
+  promise, the trigger shows the new value while it saves, and a refusal puts the old value back with
+  a danger mark and "Non enregistré : la valeur est revenue." (Q3, "Apply now, 8s Annuler toast
+  (Recommended)"; the Annuler toast comes with slice 3). The words follow `<html lang>` as the gallery's
+  do, and every word is also a prop (`words`).
+- On a touch screen the popup takes the focus, not its search, so the phone keyboard does not cover the
+  sheet; closing puts the focus back on the trigger (Δ-123).
+- Workbench pages `?component=combobox` and `?component=picker`; the nesting fixture's
+  `widget=combobox`, `widget=picker` and a Picker inside a Popover, inside a Dialog and a Sheet.
+- Open, not hidden (spike section 13): in WebKit at 375 with touch a tap on a Combobox option does not
+  pick it. The check stays in the suite as `test.fixme` for the Combobox and the Picker; a real iPhone
+  decides.
+
+### D-80 · Phones get menus and pickers at the bottom; the Drawer joins · `PROPOSED`
+
+Planner's reading: below 768px a Menu, a ContextMenu and a Picker open as a sheet on the bottom edge;
+Popover and Tooltip stay anchored; D-36 keeps the nav in a left Sheet. The Drawer (Base UI) joins with
+swipe to close. The Drawer is slice 3 (W2-22).
+
+**Built, slice 2 (W2-15): the pinned popup is kept, not a Drawer.** Below 768px the same Base UI popup of
+the Menu, the ContextMenu and the Picker opens at the bottom edge: the wrapper's phone classes pin the
+positioner (`overlayPhoneSheet` in `use-overlay`: fixed, full width, bottom 0, no transform, at most
+70svh), the popup takes `--radius-lg` on its top corners, a grab handle and the bottom safe area, and a
+backdrop shows behind it. Items are 44px there. It passed the nesting checks in Chromium, Firefox and
+WebKit at 375 with touch, and the 375 fit, long press and 44px checks in
+`tests/e2e/menus-and-pickers.spec.ts`. Two things were fixed on the way (Δ-122): lifting the finger after
+a long press no longer presses the item or the backdrop under it. Open: in Firefox's touch emulation a
+tap on the Picker's backdrop does not close it (Base UI closes a combobox on touch only on an
+"intentional" press); Chromium and WebKit close it, and so does the Menu's backdrop in Firefox. A real
+Firefox for Android decides; the check is a `test.fixme` that names it.
+
+**Built, slice 3 (W2-22): the Drawer.** `drawer` (`drawer.tsx`) on Base UI's Drawer, bottom only, not in
+`core`: `Drawer`, `DrawerTrigger`, `DrawerContent`, `DrawerHeader`, `DrawerTitle`, `DrawerDescription`,
+`DrawerFooter`, `DrawerClose` (an outline Button). A swipe down closes it, as do Escape and a press on
+the backdrop; `snapPoints` lets it rest part way (built and tested: 0.5, then a drag up to 1); a focused
+field stays above the software keyboard (Base UI's `VirtualKeyboardProvider`). At most 85svh, full width
+on a phone and at most 640 above, top corners `--radius-lg`, `--surface-raised` with `--shadow-3`, a
+grab handle, at `--z-modal`. It moves by its top offset, never a transform, so nothing opened inside it
+is clipped, and it is an overlay host with a toast slot. Inside it, the nesting checks (host `drawer`)
+pass for the Menu, the Picker and Radix's Select and Tooltip in Chromium, Firefox and WebKit at 1280 and
+at 375 with touch, so no "NativeSelect only, no tooltip" rule is needed (Δ-129). A Radix layer open
+inside it takes the first Escape; the drawer closes on the next one, as a Dialog does. The shop floor's
+"Report a problem" opens in it (W2-24). Workbench page `?component=drawer`.
+
+### D-81 · ConfirmDialog; Dialog and Sheet motion, sizes, open-edge corners · `PROPOSED`
+
+Planner's reading: confirm tiers; no transform on an open dialog; keyframes without a `forwards` fill;
+deletes, invoices, money and anything sent outside the app confirm here and never go on the undo stack.
+The centring part is built in slice 1 (W2-05, D-76).
+
+**Built, slice 3 (W2-20, W2-21):**
+
+- `confirm-dialog` (`confirm-dialog.tsx`), in `core`, on the Radix Dialog: `role="alertdialog"`, a press
+  outside does nothing, the title a statement ("Supprimer 3 commandes") that the confirm label repeats.
+  The confirm is `destructive`, or `secondary` with `tone="trash"`, with `pending`, never the accent;
+  Cancel is outline and takes the focus, so Enter on open does nothing it cannot take back. `onConfirm`
+  may return a promise: while it runs the confirm is pending and the dialog holds (Escape and Cancel
+  wait, D-40); it closes when the promise resolves; when it rejects it stays open with the error in an
+  inline danger Alert ("L'action a échoué" / "The action failed") and the confirm can be pressed again.
+  Width `sm` (320) by default. `finalFocus` names where the focus goes once it closes, for a confirm
+  opened from a menu item that is gone by then (Δ-130). Words follow `<html lang>`; every word is a prop.
+- Dialog: enters on `standard` (opacity, and the `scale` property from 0.98) and leaves on `fast`; the
+  backdrop fades with it. Sheet: slides from its edge on `standard` (the `translate` property, from
+  `--sheet-enter-from`) and leaves on `fast`. The keyframes (`css/registry.css`: `ud-overlay-in/out`,
+  `ud-dialog-in/out`, `ud-sheet-in/out`) keep no `forwards` fill, so the open dialog or sheet carries no
+  transform and Radix's Presence waits for the leaving animation; under reduced motion both are 0ms and
+  it still unmounts.
+- Dialog sizes `sm` 320, `md` 480 (the default), `lg` 640 (Δ-125).
+- A bottom sheet rounds its top corners and a top sheet its bottom ones at `--radius-lg`; side sheets stay
+  square, flush with the screen's edge. This fixes the floor sheet's radius of 0.
+- Workbench pages `?component=confirm-dialog`, `?component=dialog` and `?component=sheet`; fixture
+  `fixtures.html?fixture=dialogs`.
+
+### D-82 · `--motion-delay-tooltip` (400ms) and the Tooltip shortcut · `PROPOSED`
+
+AGENTS.md rule 4: a new intent, so it needs Kaleb. Planner's reading: Tooltip opens after 400ms, a delay
+that never collapses under reduced motion, like `--motion-delay-indicator`; IconButton names itself.
+
+**Built, slice 1 (W2-03):** the token, `--motion-delay-tooltip: 400ms` (`motion.delay.tooltip`,
+`MOTION_DELAY_VAR` in `scripts/build.mjs`), published in `docs/motion-contract.md` and held out of the
+reduced-motion block by `tests/token-contract.test.mjs`.
+
+**Built, slice 3 (W2-23):** `tooltip.tsx` reads the delay once from `--motion-delay-tooltip` (400 if it
+cannot), opens at once on keyboard focus, and keeps Radix's 300ms skip between neighbours. Never on
+touch: a tap is a press, which closes it, so the focus it gives the trigger does not open it (tested at
+375). `<Tooltip shortcut="mod+k">` shows the keys as a `KbdGroup` after the label and writes
+`aria-keyshortcuts` on the trigger ("Control+K Meta+K"). A Tooltip with no `TooltipProvider` above
+brings its own (slice's reading: one tooltip on a page should not need the app wrapped first).
+Workbench page `?component=tooltip`.
+
+**Left for the next slice:** IconButton naming itself in a tooltip by default (with `tooltip={false}` to
+opt out), the brief's first cut line. A focused IconButton would open its tooltip at once, so every
+spec and baseline that focuses one needs checking; that is more than the time left in this slice.
+
+**Built, slice 5 (W2-23's cut line).** IconButton names itself in a Tooltip by default: its `label`
+shows after the 400ms delay on hover and at once on keyboard focus, never on touch; `shortcut` passes
+to the Tooltip (the keys and `aria-keyshortcuts`); `tooltip={false}` gives the bare button, for a
+place that already shows the words or has its own Tooltip (the Tooltip page's own triggers use it).
+Slice's readings: the tooltip's content is mounted only while it is open, so a page at rest holds the
+same button it did before and no baseline that does not hover moves; a focus that is not
+`:focus-visible` (a click, a tap) does not open it, so a pointer press never leaves a tooltip behind;
+a disabled IconButton shows none (Chromium still sends it pointer moves, Firefox does not, and a press
+on a disabled control must change nothing: `tests/e2e/press.spec.ts` caught it).
+`icon-button` now installs `@udesign/tooltip`. Checked in `tests/components/slice5.test.tsx` and
+`tests/e2e/wave2-finish.spec.ts` (hover, moving away, Tab, a touch tap, axe on the System page).
+
+### D-83 · Static script modules · `PROPOSED`
+
+Planner's reading: `dist/ud-static.js`, a sibling of D-54's `ud-gallery.js`, on cores shared with the React
+items; the Python helpers in `py/udstatic/`.
+
+**Built, slice 4 (W2-25 to W2-29, W2-31, W2-32).** One script, `dist/ud-static.js`, built by
+`scripts/build-static.mjs` (part of `npm run build`, after the gallery) from `js/static/*.ts`: a Vite
+library build, a readable IIFE, not minified, ES2019, its banner the opening comment of
+`js/static/index.ts`. 58 KB, 15.9 KB gzip. No React, no Swiper, no network; `dist/ud-gallery.js` stays its
+own file. One module a part (`dialog`, `toast`, `choice-group`, `copy`, `checkbox`, `kbd`,
+`product-tile`, and `html` for escaping), each exporting `markup()`; the script mounts every part on
+`DOMContentLoaded` and gives `window.udStatic`: `mount(root)` (safe to call again: a part claims its
+element once), `open(id)`, `close(id)`, `toast`, `toast.undo`, `undo()` and `markup.<part>()`.
+
+- **Shared cores.** The script runs the React items' own cores, so the twins cannot drift:
+  `choice-group-core.ts` (new: the column ranges, the width a group asks for, the keys it handles; the
+  React `ChoiceGroup` now imports it, same API, same markup, and the `choice-group-matrix` baseline did
+  not move), `copy-core.ts` (new, with the new `copy-button` item) and slice 3's `undo-core.ts`
+  (unchanged). The Kbd words are copied into `js/static/kbd.ts`, since `kbd.tsx` imports React;
+  `tests/components/static-parts.test.tsx` holds the two tables equal.
+- **Dialogs and sheets (W2-26).** A native `<dialog class="ud-dialog">` (`data-size` sm, md, lg) or
+  `ud-sheet` (`data-side` right, left, bottom), opened modal by any `data-ud-open="id"` button; Escape
+  arrives through `cancel`; a press on the backdrop closes it (read from the press landing on the dialog
+  outside its box, since `closedby` is not in Safari); `data-ud-close` closes it; `data-ud-held` holds
+  it (D-40); the focus returns to the opener. A confirm (`role="alertdialog"`, `data-ud-confirm`) is a
+  `method="dialog"` form, Cancel first with `autofocus`, and ignores the backdrop; its confirm sends a
+  cancelable `ud-confirm` event whose `detail.waitUntil(promise)` holds it while the action runs and
+  shows the refusal in its `ud-alert`. The look is Dialog's, ConfirmDialog's and Sheet's: the sizes,
+  corners, `--surface-raised`, `--shadow-3`, `--overlay-border`; `@starting-style` entrance on standard,
+  exit on fast, nothing transformed at rest; `html:has(:modal)` stops the page scrolling.
+- **Toasts (W2-27).** `ud-toast-region` (`role="status"`, in the page from the start, D-51). Each toast
+  is a `popover="manual"` in the top layer where the browser has popovers, else a fixed list in the
+  region. `udStatic.toast(title, {tone, description})` with `.success`, `.info`, `.warning`, `.error`
+  and `.dismiss`; `udStatic.toast.undo(title, onUndo, {hold, onCommit})` on `undo-core.ts`: 8s
+  (`--undo-window`), Ctrl or Cmd+Z after the toast closed, "Annulé" and "Impossible d'annuler" as in
+  React; the tone icon is Badge B's. While a `ud-dialog` is open, toasts go into its `.ud-toast-slot`.
+  At most three; timers wait on hover and focus. Words follow `<html lang>`.
+- **ChoiceGroup and swatch (W2-28).** `ud-choice-group` with `data-variant` button, swatch (the colour
+  through `--swatch`) and rows: one Tab stop, the arrows, Home and End, the keys stopped before a
+  gallery sees them, a bubbling `change` event, and a hidden input with `name`.
+- **Copy (W2-29).** `ud-copy`, the twin of the new `CopyButton`: see Δ-136.
+- **Python (W2-31).** `py/udstatic/`, built whole (the cut line was not needed): see Δ-137.
+- **Catalog (W2-32).** `examples/static-catalog.html` uses every part: see Δ-139. Its browser checks run
+  in Chromium, Firefox and WebKit (`tests/e2e/static-batch2.ts`).
+
+### D-84 · Ban 9 on static pages · `PROPOSED`
+
+Planner's reading: a native control wearing its `ud-*` twin (a checkbox with `ud-checkbox`) is allowed on a
+static page.
+
+**Built, slice 4 (W2-30).** DESIGN.md ban 9 now says it: on a static page, which has no `components/ui`,
+a native control wearing its `ud-*` twin (`ud-checkbox` on a checkbox, `ud-native-select` around a
+`<select>`) is allowed; a bare one is not, and a choice of a few is `ud-choice-group`, not native radios.
+`ud-checkbox` is a native checkbox drawn as `Checkbox` is: `appearance: none`, a 44px target, its 20px box
+in `::before` with the `--border-strong` edge (#8a8172 light, #7c705e dark, the D-63 and Δ-63 values),
+the primary fill and the check or minus mask in `::after` when ticked or partly ticked, and the
+disabled roles; `data-indeterminate="true"` starts it partly ticked (the script sets the property).
+`ud-checkbox-field` is the label line around it. Forced colours paint the marks in CanvasText, GrayText
+when disabled. The workbench Checkbox page has the static row, and MIRROR maps `checkbox` to both
+classes.
+
+### D-85 · D-45 extended to Base UI's scroll lock · `PROPOSED`
+
+Planner's reading: Base UI's lock sets no custom property, so D-45's `@property` does not apply to it;
+Menu, ContextMenu and Picker are modal, so the press that closes them never lands on the row under them
+(Q2, "Title opens, controls work (Recommended)"); no page-wide `scrollbar-gutter` rule.
+
+**Measured, slice 2 (W2-16):** one cycle (open, then Escape) in headless Chromium 1280x900 on the build
+machine, three runs each, from the trace (`UpdateLayoutTree` element counts and durations):
+
+| Page | Restyled in the cycle | Largest pass | Style, total | Largest style pass | Layout, total | Largest layout pass |
+|---|---|---|---|---|---|---|
+| `ops-queue`, operations, the status Picker, no page scroll | 199 to 207 elements | 38 | 4.8 to 7.8ms | 0.5 to 1.1ms | 0.8 to 1.9ms | 0.2 to 1.0ms |
+| Menu workbench page, presentation light, 5413px tall, scrolled 600px, a classic 15px scrollbar | 3622 to 3631 elements | 1204 | 29 to 49ms | 9.1 to 12.0ms | 10.7 to 15.0ms | 3.5 to 4.6ms |
+
+While open, Base UI sets `overflow: hidden` on `<body>` and `scrollbar-gutter: stable` inline on
+`<html>`, and takes both off when it closes: the page keeps its scroll (600px) and nothing moves
+sideways (the trigger stays at x 465 before, during and after). That inline style is Base UI's, for the
+open popup only; no page-wide `scrollbar-gutter` rule was added. On the long presentation page the pass
+that locks the scroll comes to 13 to 16.6ms of style and layout together (the first run passed 16ms), on
+a fast machine; a slower one takes longer. **Question for Kaleb:** keep the menus and pickers modal on
+long presentation pages (the closing press can never land on the page, Q2), or make them non-modal
+there (no restyle of the page, but the closing press reaches what is under it)? Lead's reading until he
+answers: keep them modal; the operations screens, where rows hold controls, cost under 2ms.
+The measuring script and its raw output are listed in the slice 2 report, not kept in the repository.
+
+### Derived in round 28, not asked
+
+- **Δ-108 · The overlay edge, the z-order and the keycap's edge.** `PROPOSED` (W2-03; planner's reading of
+  roadmap spec 4, 11 and 14). New hook tokens: `--overlay-border` (presentation `var(--border)`;
+  operations `transparent`, since its `--shadow-3` already draws a 1px ring, and the transparent border
+  still draws in forced colours); `--z-sticky` 10, `--z-toast` 40, `--z-modal` 50, `--z-popover` 60,
+  `--z-tooltip` 70 (a popover sits above a modal, toasts below it); `--kbd-border: var(--border)`, so a
+  keycap keeps its edge where `--border-width` is 0. Dialog, Sheet, SelectContent and Tooltip take
+  `--overlay-border` and their `--z-*` (W2-05): in operations their border colour turns transparent and
+  the ring draws the edge, which changes no baseline (no baselined shot opens an overlay). No reader yet,
+  each listed with its item in `scripts/test-registry.mjs`: `--kbd-border` (W2-10), `--z-toast` (W2-19),
+  `--z-sticky` (the table's sticky header stacks inside its own scroll box at `z-index: 1`).
+  Amended after the review (Δ-141): "nothing visible changes" held in operations light only. In
+  operations dark the ring (#2b2722) is 1.21:1 on the dimmed page, where the old 1px `--border-color`
+  (#474036) was 1.75:1, so a dialog and a picker opened in one lost their edge. Operations dark sets
+  `--overlay-border: var(--border)` (`tokens/functional.tokens.json` `dark.hook`, a group
+  `scripts/build.mjs` now writes into the operations dark blocks); light stays transparent.
+  `tests/contrast.test.mjs` holds the edge at 1.5:1 or more on the dimmed page, `--popover` and
+  `--surface-raised`.
+- **Δ-109 · A portalled overlay copies its region.** `PROPOSED` (W2-04, W2-05; plan 2.4). The hidden anchor
+  that finds the host also reads the nearest `data-scenario`, `data-density` and `data-density-default`
+  above it (never `<html>`'s) and writes them on the Base UI positioner and on `DialogContent`,
+  `SheetContent`, `SelectContent` and `TooltipContent`, so a popup opened from a floor or a compact
+  screen keeps that density. Slice's reading: `data-density-default` (Δ-106) is copied too, so a compact
+  screen's popups stay compact.
+- **Δ-110 · Button writes `data-variant` and `data-size`.** `PROPOSED` (W2-06; spike 8). Base UI
+  composition overwrites the inner `data-slot`, so a Button rendered by a trigger reads
+  `data-slot="popover-trigger"`. Button (and IconButton through it) writes its variant and size, and
+  style rules key on those; `tests/workbench/force-states.test.ts`'s fixtures move from
+  `[data-slot="button"]` to `[data-variant]`. Badge and ChoiceGroup also carry a `data-variant`, so a
+  rule for buttons alone reads `button[data-variant]`.
+- **Δ-111 · The checker reads Base UI.** `PROPOSED` (W2-07). `press-missing` (ban 16) also reads Base UI's
+  `CheckboxItem`, `RadioItem`, `SubmenuTrigger` and `Option`, and its Trigger, Item, Close and Thumb as
+  Radix's; Menu's and PreviewCard's triggers join the overlay triggers it leaves out; a part that renders
+  a component (`render={<Button />}`) takes that component's press. `docs/checker-rules.md` and
+  `tests/checker.test.mjs` hold it.
+- **Δ-112 · SelectContent and Tooltip on the shared overlay surface.** `PROPOSED` (W2-05; plan 3.1).
+  SelectContent moves from `--radius` to `--radius-lg`, as every popup: operations 6 to 10px,
+  presentation 10 to 16px; Select and Tooltip take
+  `--overlay-border`, `--z-popover` and `--z-tooltip`.
+- **Δ-113 · The nav sheets' `aria-describedby`.** `PROPOSED` (W2-21). A `SheetContent` with no
+  `SheetDescription` passes `aria-describedby={undefined}`, so nothing points at a missing id and Radix
+  does not warn: the three navigation sheets (`examples/operations-queue.tsx`,
+  `showcase/src/workbench/specs/app-shell.tsx`, `showcase/src/workbench/specs/sheet.tsx`) and the
+  ConfirmDialog with no description. Checked in `tests/e2e/overlays-slice3.spec.ts`.
+- **Δ-114 · Static twins `ud-dialog`, `ud-sheet`, `ud-toast`, `ud-kbd`, `ud-copy`, `ud-checkbox`,
+  `ud-choice-group`, `ud-product-tile`.** `PROPOSED`, slices 2 and 4. Slice 2 built `ud-kbd` and
+  `ud-kbd-group` beside the React Kbd (W2-10). Slice 4 built the rest in `css/components.css` (D-83,
+  D-84): MIRROR maps `dialog`, `sheet` and `confirm-dialog` to the `ud-dialog` parts, `toaster` to the
+  `ud-toast` parts, `choice-group`, `checkbox` and the new `copy-button` to theirs; `drawer` has none (a
+  static page uses the bottom `ud-sheet`). `ud-product-tile` is a static pattern (Δ-134). The pressed
+  classes `ud-dialog-close`, `ud-choice` and `ud-checkbox` join the checker's `PRESSED_CLASSES`. The
+  workbench ChoiceGroup and Checkbox matrices gain their static rows, which moves their two baselines
+  (`choice-group-matrix`, `checkbox-matrix`, the rows added and nothing else).
+- **Δ-115 · Alert actions, dismiss, flush and tone icons.** `PROPOSED` (W2-33; planner's reading that the
+  icons become D-72's). Amends Δ-82, whose "Alert keeps its own icons" ends: `tones.tsx`'s icons are
+  gone. Closes Δ-85's "wait for wave 2". Alert gains:
+  - `icon`: the tone's fixed icon first, Badge B's `toneIcons`, the one a toast shows, so a tone has one
+    icon everywhere. Opt-in, so an alert written without one is unchanged.
+  - `AlertActions`: one or two compact secondary or ghost Buttons under the text, never the accent
+    (rule 5: an alert repeats), wrapping on a narrow screen. On a tone's tint the alert sets its own
+    ladder (secondary rests on `--card`, ghost hovers to `--card`, both press to `--secondary-pressed`),
+    because the neutral hover step is 1.00:1 on the light danger tint (slice's reading).
+  - `onDismiss`: a ghost icon Button in the top-right corner, `data-slot="alert-dismiss"`, named
+    "Fermer" or "Close" after the nearest `lang` (`dismissLabel` and `lang` win). The text keeps clear
+    of it by one control and 8px. When the dismiss had the focus and the caller removes or hides the
+    alert, the focus moves to the next control, or the one before (slice's reading).
+  - `flush`: full width and square, the lines above and below only.
+
+  The static twin in the same change: `ud-alert-icon` (a mask of the same icon per tone),
+  `ud-alert-actions`, `ud-alert-dismiss` (pressed, so it joins the checker's `PRESSED_CLASSES`) and
+  `ud-alert-flush`; `js/static/alert.ts` in `dist/ud-static.js` names a dismiss with no name, sends a
+  cancelable `ud-dismiss` event, hides the alert and moves the focus the same way. ConfirmDialog's
+  refusal Alert uses `icon` instead of its own OctagonAlert. Checked: `tests/contrast.test.mjs` (every
+  tone's action and dismiss on its tint, both profiles and themes), `tests/component-css.test.mjs`
+  (MIRROR and the twins), `tests/components/slice5.test.tsx`, `tests/e2e/wave2-finish.spec.ts` (the
+  dismiss 44px at 375 on touch, in the corner; the actions alike on every tone). The workbench alert page
+  gains the layouts icon, actions, dismiss and flush (the flush specimen is 16rem, so it stays whole in
+  a quadrant), which grows the `alert-matrix` baseline.
+- **Δ-116 · `showcase/static-product.html`.** `PROPOSED` (W2-34). **Cut**, the brief's first cut line:
+  slice 5 ran past its time before it. The static catalog (`examples/static-catalog.html`, Δ-139)
+  already shows every batch 2 part on one page and is checked in three engines; a copy of a generated
+  product page that loads only `dist/` files moves to wave 3 or to the UDesign Pages migration.
+- **Δ-117 · The imitation pages from the registry and the Print link.** `PROPOSED` (W2-35). Closes Δ-91.
+  Login, Dashboard, Analytics and the System page (KitchenSink) are built from registry parts: Card,
+  Field, Input, Checkbox, Alert, Button, IconButton, Badge, MetricCard, Table, ResponsiveCollection,
+  EmptyState and Lockup. `showcase/src/components/{Badge,Button,Card}.tsx` are deleted with their
+  `showcase-card`, `showcase-badge` and `showcase-button` CSS and every page rule only they used;
+  `showcase/src/App.tsx` and the workbench rail mark no page as an imitation. Slice's readings: the
+  Dashboard's late orders are a MetricCard whose rise is the negative tone; its table region is named
+  "Work order table", so it does not repeat the section's "Active work orders" landmark; the System
+  page's action row keeps one primary at most (rule 5) with secondary, outline and ghost Buttons and an
+  IconButton. Print's "Open the PDF" is a `.text-link`: `--primary-text` at 500, underlined 1px at a
+  4px offset, 2px on hover (fine pointers), `--interactive-pressed` behind it on press, the focus ring
+  on keys. This moves six print baselines (below in the approval page).
+- **Δ-118 · Forced colours.** `PROPOSED` (W2-36). In Windows contrast themes the page's colours are
+  replaced and shadows dropped, so a state drawn by weight or tint alone disappears. The selected
+  TabsTrigger, a pressed toggle Button (`aria-pressed`), the current NavItem (`aria-current="page"`)
+  and their twins (`.ud-btn[aria-pressed="true"]`, `.ud-nav-item[aria-current="page"]`,
+  `.ud-pagination > a[aria-current="page"]`) are filled with `Highlight` and `HighlightText`
+  (`forced-color-adjust: none` on that state only). The fill is `!important` (slice's reading): once
+  the system palette is off for that state, a hover or a press would otherwise show its own colours
+  under `HighlightText`, as the first screenshot of a pressed selected tab did (white on beige). A
+  disabled selected tab or toggle keeps the system's `GrayText`; the tab is underlined so its
+  selection still shows. Every Button draws a `ButtonText` edge, and a disabled one `GrayText`. Overlays need no change: shadows go, and their border, transparent in
+  operations (`--overlay-border`), is drawn in the system's colour, so a Dialog or sheet keeps its edge.
+  Checked with `page.emulateMedia({ forcedColors: "active" })` in `tests/e2e/wave2-finish.spec.ts`
+  (Tabs, Button and `ud-btn`, NavItem and `ud-nav-item`, `ud-pagination`, the React Dialog in both
+  profiles, the static `ud-dialog`). Not covered: a real Windows contrast theme, and Firefox's and
+  WebKit's forced modes.
+- **Δ-119 · Test hardening.** `PROPOSED` (W2-37). `tests/e2e/workbench-coverage.spec.ts`: axe reads
+  inside every FramedExample frame (14 pages, operations light and presentation dark, with the
+  embed-page rules `landmark-one-main`, `page-has-heading-one` and `region` off), and a nameless
+  button seeded into a frame is caught; MetricCard joins `PAGES`. `tests/e2e/pages.spec.ts`: a 1024px
+  pass on touch where every control is 44px (the task tool's sidebar rows, 36px by D-65, are listed as
+  known), and axe on the four ops pages at `data-density="compact"`, light and dark; its target check
+  skips Base UI's hidden form inputs (`aria-hidden`, `tabindex="-1"`). `tests/contrast.test.mjs`: a
+  metric's change at 4.5:1 on `--card` and `--panel-card`. What the frame pass found and fixed: the
+  short-form Popover had no name (now "Edit the note"), and the open menus were squeezed to 137px, so
+  they took the phone form and scrolled sideways (Δ-140).
+
+- **Δ-120 · Pickers in the ops lists.** `PROPOSED` (W2-17, W2-18; slice's reading of the planner's
+  "Status and Owner cells").
+  - Job queue: the Status and Method filters are multiple-choice chip Pickers with their count (a field
+    Picker in the Filters sheet below 1024px); nothing chosen shows every job. The peek's status and
+    owner are ghost Pickers that apply at once and write the activity line; the status stays the one
+    box (D-75). The shortcut hint uses Kbd. Queue rows hold no Picker (`JobRow` is a button; wave 3).
+  - Production table: it has no Owner column, so the job's station (what "Assign" sets) is the owner
+    here: a new Station column after Due, a chip Picker in each row ("None" when unassigned). The
+    Status cell (shown when the rows are not grouped by status) is a chip Picker that shows the tone
+    tag. In a cell the chip has no edge of its own (`border-transparent`), so the table keeps its light
+    lines and the tag stays the one box; its chevron shows on the row's hover, on focus, while open and on
+    a touch screen, so thirty rows do not repeat it.
+  - The bulk bar's Move and Assign are Pickers that apply at once to the ticked rows and clear them, and
+    show what the ticked rows share as chosen and what only some have as mixed; the side sheet with its
+    Move and Assign buttons is gone. A row ContextMenu on the table names the count on a ticked row and
+    acts on every ticked row, as the bar does; on an unticked row it acts on that row and offers Copy
+    link. The Annuler toast for these changes came with slice 3 (D-77, Δ-127).
+- **Δ-121 · A popup stops its own presses.** `PROPOSED` (W2-11 to W2-14; Q2). React passes an event from a
+  portalled popup up through the component tree, so a press on a menu item inside a row reached the
+  row's own `onClick` and opened it. `isolateEvent` (in `use-overlay`) stops click, pointerdown and
+  keydown at the popup and its backdrop; a Picker's trigger stops its click and pointerdown, and only
+  its opening keys, so Tab still leaves it.
+- **Δ-122 · A long press, and lifting the finger.** `PROPOSED` (W2-12, W2-15). After a 500ms hold the
+  ContextMenu's trigger cancels the touch's compatibility mouse events, so the click a browser sends
+  when the finger lifts cannot run the item or press the backdrop of the sheet that opened under it.
+  Closing puts the focus back on the control the menu was opened from (the row, or the table row's
+  checkbox), not on the first control in the area.
+- **Δ-123 · The Picker on touch.** `PROPOSED` (W2-14, W2-15). On a touch open the popup takes the focus,
+  not the search, so the phone keyboard does not rise over the sheet; a tap on the search types. Closing
+  puts the focus on the trigger in every engine (WebKit does not focus a pressed button). Its live
+  region is mounted only while a change saves, so a table of Pickers holds no idle live regions.
+- **Δ-124 · The nesting checks for menus and pickers.** `PROPOSED` (W2-09 for slice 2's widgets). Check 2
+  waits for a widget that closes on its item to unmount before it opens it again; after a long press it
+  waits 550ms, Base UI's own guard against the lifting finger; WebKit's "ResizeObserver loop completed
+  with undelivered notifications" while a long menu scrolls under the wheel is the one console message
+  allowed (a notice, not an error, in the specification); on touch the submenu is opened and run by
+  taps, and Escape, Right and Left are checked with the keyboard at 1280. Two `test.fixme`, each naming
+  its reason: the WebKit 375 tap on a Combobox or Picker option (spike 13) and the Firefox touch tap on
+  the Picker's backdrop (D-80).
+
+- **Δ-125 · Dialog sizes, and the default narrows to 480.** `PROPOSED` (W2-21; roadmap spec 11).
+  `DialogContent` takes `size`: `sm` 320, `md` 480, `lg` 640, and the mobile inline size on a phone,
+  whichever is narrower. The default `md` is 480, down from Tailwind's `max-w-lg` (512): slice's reading
+  of the spec's "md 480 (default)". No baseline opens a dialog.
+- **Δ-126 · The Toaster waits on focus, and a toast's buttons wrap.** `PROPOSED` (W2-19). sonner pauses
+  its timers on hover only; the Toaster tells it when the focus enters and leaves the toasts, so a
+  keyboard user has the same time (WCAG 2.2.1), and the undo timers read the same state; a hidden tab
+  waits too. A toast's action and close wrap under the title when the title needs the room, as they
+  do in presentation's larger type, rather than squeezing it to one word a line.
+- **Δ-127 · The table's bulk bar no longer repeats a change.** `PROPOSED` (W2-24). The toast says what
+  changed ("Moved 3 jobs to On hold") and offers Undo, so the bar's own line about it is gone. Archive
+  and Delete for the ticked rows sit behind one "More actions" button, so the bar holds at 375.
+- **Δ-128 · The floor's step notice is the toast.** `PROPOSED` (W2-24). Step done applies at once and the
+  undo toast says it ("Press done on UD-2041", "Now: Check."); Job done says "UD-2041 done and packed"
+  with the next job, in place of the success Alert it showed before, which is gone. A problem report
+  keeps its warning Alert, which stays until dismissed.
+- **Δ-129 · Popups inside a Drawer portal to `<body>`.** `PROPOSED` (W2-22; spike section 4). A Base UI
+  popup opened inside the Drawer is not portalled into it: it goes to `<body>` as the drawer's child in
+  Base UI's own tree, which keeps it inside the drawer's focus trap and outside press and returns the
+  focus to its trigger. Portalled into the drawer, the drawer's focus manager took the focus back when
+  the popup's focused item left the page. The drawer has no transform, so nothing clips either way; its
+  toast slot still takes the toasts. Radix's Select and Tooltip inside it pass the same checks.
+- **Δ-130 · ConfirmDialog's `finalFocus`.** `PROPOSED` (W2-20, W2-24). A confirm opened from a menu item
+  has no trigger to return to once it closes (the item is gone), so `finalFocus` names the control, read
+  at that moment: the queue's neighbouring row, the table row's checkbox or the bulk bar's button, the
+  record's "•••" button.
+- **Δ-131 · The task tool in French, and toasts above a bottom bar.** `PROPOSED` (W2-24). The showcase's
+  task page takes `?lang=fr`, so the toast's "Annuler" can be checked; its words were already in both
+  languages (D-65). A screen with a bottom tab bar sets `--toaster-inset-bottom` on `<html>` to the
+  bar's height, and the Toaster sits above it (the task tool's phone bar does).
+- **Δ-132 · Tests for slice 3.** `PROPOSED`. `vitest.config.ts` also runs `tests/components/*.test.ts`
+  (it took `.tsx` only, so `undo-core.test.ts` would not have run), and gives a test 20s, not 5s: a
+  whole screen under axe, first in its file on a cold run right after a build, passed 5s on the build
+  machine with 16 files in parallel. The nesting checks wait for a host's entrance (W2-21) before
+  pressing inside it, measure the dialog's box at rest, and open a context menu in Firefox and WebKit
+  by Shift+F10 when the right click's late release closed it (both fire contextmenu on the press;
+  under load Base UI read the late release as a press held over the menu); the step is annotated.
+  Check 3 gives the host 5s, not 1.5s, to unmount after the second Escape, since the host now leaves
+  on fast before it unmounts (W2-21).
+  `tests/e2e/workbench.spec.ts`'s walk through every component page gets 600s, not 300s: wave 2 added
+  nine pages, and the 1280 walk with four quadrants passed 300s on a loaded run. Two fixtures,
+  `fixtures.html?fixture=toasts` and `?fixture=dialogs`, carry the browser checks of
+  `tests/e2e/overlays-slice3.spec.ts`; `tests/e2e/ops-actions.spec.ts` runs each ops flow end to end.
+  Press exemptions with reasons in `tests/motion-adoption.test.mjs`: `drawer.tsx#2` (DrawerClose renders
+  an outline Button), `toaster.tsx#1` (its action and close are ghost Buttons), `tooltip.tsx#1` (the
+  trigger passes through with `asChild`); the `--motion-duration-standard` and `--motion-delay-tooltip`
+  exemptions are deleted, since the overlays now read both.
+  Slice 4: the overlay-nesting fixture mounts a `Toaster` for its toast widget alone. The check "an undo
+  toast fired inside the drawer" had no Toaster to render into once the fixture's was removed, and
+  failed in all three engines in slice 4's full run.
+  Final check (the verify agent, test-only): check 1 polls the focus after each Tab instead of reading it
+  once. At a Drawer's last control, Tab lands on Base UI's focus guard, which moves the focus to the
+  first control on the next animation frame; the check read it in the same frame and pressed again, so
+  the focus left the page. Repeated alone it failed 7 of 20 in WebKit and 4 of 10 in Chromium; with
+  two frames between the presses it wrapped 20 of 20, so a person never meets it. The static toast
+  check waits for the undone toast to leave before it adds again: the leaving toast stays in the page
+  for `--motion-duration-fast`, and under load two toasts had the same title.
+
+- **Δ-133 · A dialog's footer wraps, and its content stays inside.** `PROPOSED` (W2-20, W2-21; found on
+  the built page). In presentation's larger type the 320 ConfirmDialog's "Supprimer 3 commandes" and
+  "Annuler" did not fit on one line: the footer pushed the dialog's grid column wider than the dialog,
+  and the description and the confirm were cut off at its edge. `DialogFooter` now wraps from `sm`
+  (`flex-wrap-reverse`, so the last button goes above the others, as the phone's column puts it on
+  top), and `DialogContent`'s column is `minmax(0, 1fr)`, so nothing inside passes its edge. Checked in
+  `tests/e2e/overlays-slice3.spec.ts`. No baseline opens a dialog.
+
+- **Δ-134 · `ud-product-tile`, a static pattern with no React component.** `PROPOSED` (W2-28; roadmap
+  spec 23, "its React form is Pressable plus Card"). One product in a grid: `ud-pressable ud-card
+  ud-product-tile` on a link (opens the product) or a button with `aria-pressed` (picks one on the page),
+  `aria-current` for the product the page shows; its photo at `--tile-ratio` (square by default),
+  `contain` unless `data-fit="cover"` (D-54, D-63); its title and one meta line, with a space between
+  them so the name reads "Heavy Tee 8 couleurs". Selected is the selected border and ring, never a
+  colour alone. No script: `udStatic.markup.productTile` and the Python `product_tile` write it. The
+  workbench page `?component=product-tile` is under `STATIC_ONLY` and `STATIC_PATTERNS`; its React row
+  says how to compose it.
+- **Δ-135 · How the static script mounts.** `PROPOSED` (slice's reading). Each part claims its element
+  with `data-ud-static-<part>`, so `udStatic.mount()` again, or markup added later, never doubles a
+  listener. The openers are one listener on the document. A dialog's toast slot is made when it mounts,
+  as the last child. The page's `<html lang>` picks the words at the moment of use.
+- **Δ-136 · Copy, one core for both twins.** `PROPOSED` (W2-29; slice's reading of the brief). The new
+  registry item `copy-button` (in `core`, installs `copy-core.ts` and `@udesign/button`) and the static
+  `ud-copy` share `copy-core.ts`: the words (fr "Copier", "Copié", "Copie impossible"; en "Copy",
+  "Copied", "Couldn't copy"), the clipboard write, reading a field's value or an element's text, and
+  selecting it for a copy by hand. `outline` by default, never the accent. Copied shows the check and
+  "Copié" until the button loses the focus, or the pointer leaves it while it has none: Safari does not
+  focus a button on a click, so no blur would come. A polite region says it once (in React a status
+  span beside the button; on a static page one shared `ud-copy-status`). On a refusal it says "Copie
+  impossible" and selects `selectTarget` (static: the element named by `data-ud-copy-from`). The static
+  copy swaps its label's words, so it always shows words; an icon-only copy is React only. Workbench
+  page `?component=copy-button`.
+- **Δ-137 · The Python helpers write the script's bytes.** `PROPOSED` (W2-31). `py/udstatic/` (standard
+  library only, every text through `html.escape`): `choice_group`, `swatch_picker`, `product_tile`,
+  `dialog`, `sheet`, `confirm`, `toast_region`, `copy_button` (its `from_id` is the script's `fromId`),
+  `checkbox` and `kbd`. `py/tests/cases.json` holds 29 shared cases; `python -m unittest discover -s
+  py/tests` runs 15 tests, and `tests/static-build.test.mjs` renders every case through both and
+  compares the bytes, skipping that one check with its reason where Python is missing. A small `num()`
+  writes numbers as JavaScript does (no `.0`). `scripts/build.mjs` copies the package to
+  `dist/py/udstatic/` without `__pycache__`; `.gitignore` gains `__pycache__/` and `*.pyc`. The
+  udesignpages repository is not touched.
+- **Δ-138 · The workbench reads the static script.** `PROPOSED` (slice's reading). The page-canvas
+  StaticFrame loads the scripts `examples/static-catalog.html` names (`STATIC_CATALOG_SCRIPTS`, parsed
+  from its `<script src="../dist/...">`), so the framed catalog's dialogs, toasts and choice groups work
+  there as on a product's page. The coverage test's class check accepts a class anywhere in a
+  `className` list. `CopyButton` joins the e2e coverage list and `Product tile` the static pages.
+- **Δ-139 · The static catalog shows batch 2.** `PROPOSED` (W2-32; slice's reading). The articles'
+  search gains a "Filtrer" button and a right `ud-sheet` with three `ud-checkbox` lines; a new
+  "Personnaliser le t-shirt coton épais" section holds three product tiles, a swatch picker (one colour
+  that cannot be had, with its note), sizes, a "Guide des tailles" `ud-dialog`, rows for the delay and
+  "Ajouter à la soumission", which applies at once with the 8s "Annuler" toast; "Vider la soumission"
+  opens the destructive confirm; a "Partager le catalogue" band has `ud-copy`. The bands alternate
+  again. Its one inline script is the page's own change behind the undo toast. It still has exactly one
+  primary button and passes the checker. `tests/e2e/static-catalog.spec.ts` keeps axe and the 375 fit
+  in every profile and theme, and runs `tests/e2e/static-batch2.ts` (keys, dialogs, sheet, confirm,
+  toast and undo, the dialog's slot, 375 fit with a dialog open; in Chromium also the copy, the
+  checkbox's drawing and axe with each overlay open), which `static-batch2-firefox.spec.ts` and
+  `static-batch2-webkit.spec.ts` run in those engines.
+
+**Left for the next slice:** IconButton's default tooltip (D-82), the brief's first cut line (slice 3).
+Slice 4 left nothing: every Python helper was built.
+
+**Slice 5 (W2-33 to W2-38), 2026-12-13.** Built IconButton's tooltip (D-82), Δ-115, Δ-117 to Δ-119 and
+the entries below. Cut: `showcase/static-product.html` (Δ-116), the brief's first cut line.
+
+- **Δ-140 · An open overlay's frame takes the matrix row.** `PROPOSED` (slice's reading; found by Δ-119).
+  On the Popover, Menu, ContextMenu, Combobox and Picker pages an open overlay is drawn in a frame in
+  the Rest column, with every other state n/a, so at 1280 the frame was 137px wide and showed the phone
+  form. A row whose rest cell draws and whose other states are n/a for one reason now takes the whole
+  row (`spanRestRows`, set by `examplePage` for pages with state columns): the frame gets the row's
+  width, at least 768px (scaled to fit when the row is narrower), and the reason is said once under
+  it. 43 rows take the row on those five pages (the Picker's "A refused change" too, which is not a
+  frame); rows whose states draw are unchanged, and no other page has such a row, so no matrix
+  baseline moves. A frame with a fixed width (the 375px phone rows) keeps it. The menu frames inside a
+  dialog and a sheet grow to 44rem and 40rem, so the open menu fits below its trigger.
+
+**Review fixes, 2026-12-13.** The skeptic's review of the built wave confirmed 19 findings to fix now;
+the fix agent built them in one change, with a test each. Four questions and four later items went to
+the lead, not built here.
+
+- **Δ-141 · Wave 2's review fixes.** `PROPOSED` (lead's reading of the skeptic's confirmed list; no new
+  rule). Each fix keeps an existing record's intent:
+  - A long press on a row (W2-18, W2-24): Base UI opens a context menu on its own 500ms timer and sends
+    no `contextmenu`, and iOS sends none, so the queue's menu opened with no items and the table's acted
+    on the last right-clicked row. The job queue and the production table read the row on `touchstart`
+    on the same `ContextMenuTrigger` (a touch outside a row clears it and skips Base UI's handler), and
+    `context-menu.tsx` says a page that reads the row must.
+  - Tooltip (D-82): a `Tooltip` passes no delay of its own to Radix unless given one, so a
+    `TooltipProvider`'s `delayDuration` reaches it; with no provider above, its own provider brings
+    `--motion-delay-tooltip`.
+  - Picker (D-79): picking what is already chosen returns before `onValueChange`; Base UI still closes a
+    one-choice popup.
+  - Forced colours (Δ-118): the Combobox's and the Picker's highlighted option draws a solid 2px
+    `Highlight` outline, inset 2px. The focus stays in the search, so `:focus-visible` never applied.
+  - The overlay edge in operations dark (Δ-108, amended above).
+  - The task tool's popups (D-65 departure 1, which D-77 did not amend): a Base UI positioner in
+    `data-scenario="task"` sets `--radius-lg: var(--task-radius)` (`css/registry.css`), and a tick's
+    hold toast takes `--task-radius` on its box (the box sits outside the region, so it reads the 6px
+    fallback; the static `ud-toast` carries the attribute and reads the token).
+  - Toasts copy their region (Δ-109): `toast()`, `toast.undo()` and the static twins read
+    `data-density`, `data-density-default` and `data-scenario` from `from` (`readRegionAttributes`, out
+    of `useRegionAttributes`), a hold staying the task scenario's. The shop floor passes its pane, so
+    its step toast's Undo and Close take the floor's 48px; the "Annulé" toast after an undo keeps the
+    undo toast's region and language.
+  - IconButton (D-82): the button does not point at its tooltip with `aria-describedby`, since the
+    tooltip repeats its name; a caller's own still wins.
+  - The undo-done toast (D-77): "Annulé" and its tone word follow the undo toast's language, React and
+    static; the tone word ends in a no-break space and a colon in French, a colon alone in English.
+  - A right click on an open Menu, submenu or ContextMenu is prevented and stays in the popup, after
+    the caller's handler (D-78): the open menu covers the next rows, so a second right click often
+    landed on it and drew the browser's menu over ours.
+  - The consumer notes the slices dropped from the plan (`CHANGELOG.md` For GlobalVision, For Boutique,
+    For UDesign Pages): GlobalVision's own `confirm-dialog.tsx`, its sonner Toaster, the WebKit tap,
+    the three anchored inputs, the tokens for the dialog keyframes, the hidden anchor span; Boutique's
+    old dialog motion; the colour choice's script. The corner numbers are given for both profiles, and
+    the AGENTS.md line on `render` names only the items whose trigger takes a Button.
+
+The next derived ID is Δ-142.

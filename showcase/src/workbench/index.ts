@@ -26,7 +26,7 @@
  *     notApplicable: (cell) => null,     // or a reason in words: the cell shows "n/a" and it
  *     render: (cell) => <Button variant={cell.values.variant} disabled={cell.state === 'disabled'} />,
  *     staticTwin: { label, classes, rowNotApplicable, notApplicable, render },  // when a ud-* class ships
- *     measure: '[data-slot="button"]',  // optional: what measure mode measures in a cell
+ *     measure: 'button[data-variant]',  // optional: what measure mode measures in a cell (a Button keeps data-variant when it renders another part)
  *   } satisfies ComponentSpec
  *
  * Rules for a spec:

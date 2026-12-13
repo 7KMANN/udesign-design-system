@@ -252,7 +252,14 @@
     "tracking-display": { "$type": "dimension", "$description": "Letter spacing of the display step (D-69, W1-05): the profile's own display tracking.", "$value": { "value": -0.025, "unit": "em" } },
     "text-body-leading": { "$type": "number", "$description": "Line height that goes with --text-body, set by AppShell on itself (D-69, W1-05). Presentation: the body step's 1.6. Operations: 20px on its 14px body.", "$value": 1.6 },
     "sidebar-rail-width": { "$type": "dimension", "$description": "AppShell's sidebar as an icon rail, data-sidebar=\"rail\" (D-69, W1-05).", "$value": { "value": 4, "unit": "rem" } },
-    "counter-height": { "$type": "dimension", "$description": "Counter, a count in the tag shape (D-72, W1-11): 20px in presentation, 18px in operations. Its least width is its height.", "$value": { "value": 20, "unit": "px" } }
+    "counter-height": { "$type": "dimension", "$description": "Counter, a count in the tag shape (D-72, W1-11): 20px in presentation, 18px in operations. Its least width is its height.", "$value": { "value": 20, "unit": "px" } },
+    "overlay-border": { "$type": "string", "$description": "The one edge of a popup or a modal surface (Popover, Menu, Picker, Tooltip, Toast, Dialog, Sheet, SelectContent; W2-03): presentation's border colour. Operations sets it transparent, because its --shadow-3 already draws a 1px ring; the transparent border still draws in forced colours, where shadows are removed.", "$value": "var(--border)" },
+    "kbd-border": { "$type": "string", "$description": "A keycap's edge (Kbd, ud-kbd; W2-03). Its own hook, so A's --border-width: 0 inside panes cannot remove it: a keycap keeps a literal 1px in this colour.", "$value": "var(--border)" },
+    "z-sticky": { "$type": "number", "$description": "Stacking order (W2-03): a sticky header or bar inside the page.", "$value": 10 },
+    "z-toast": { "$type": "number", "$description": "Stacking order (W2-03): the toast region, below modals; a toast fired while a modal is open renders inside it.", "$value": 40 },
+    "z-modal": { "$type": "number", "$description": "Stacking order (W2-03): Dialog, Sheet and Drawer, with their backdrops.", "$value": 50 },
+    "z-popover": { "$type": "number", "$description": "Stacking order (W2-03): Popover, Menu, Picker and SelectContent, above a modal so a menu in a drawer shows.", "$value": 60 },
+    "z-tooltip": { "$type": "number", "$description": "Stacking order (W2-03): Tooltip, above every other layer.", "$value": 70 }
   },
 
   "motion": {
@@ -276,7 +283,14 @@
     },
     "delay": {
       "$type": "duration",
-      "indicator": { "$description": "Hold before revealing a pending indicator, so an operation that finishes quickly never flashes a spinner. Deliberately NOT collapsed under reduced motion - zeroing it would reintroduce the flash it exists to prevent.", "$value": { "value": 200, "unit": "ms" } }
+      "indicator": { "$description": "Hold before revealing a pending indicator, so an operation that finishes quickly never flashes a spinner. Deliberately NOT collapsed under reduced motion - zeroing it would reintroduce the flash it exists to prevent.", "$value": { "value": 200, "unit": "ms" } },
+      "tooltip": { "$description": "Hover time before a tooltip opens (W2-03, D-82 proposed); keyboard focus opens it at once. Not collapsed under reduced motion: it waits for intent, it does not move anything.", "$value": { "value": 400, "unit": "ms" } }
+    },
+    "hold": {
+      "$type": "duration",
+      "$description": "Holds, not motion: how long something stays offered. Never collapsed under reduced motion.",
+      "undo-window": { "$description": "How long an undo toast offers Annuler after a change that applied at once (W2-03, D-77 proposed). Ctrl+Z still undoes after it closes. A tick in a task list keeps --task-undo-window.", "$value": { "value": 8, "unit": "s" } },
+      "toast-duration": { "$description": "How long a success or an info toast stays (W2-03, D-77 proposed). An error that needs action stays until it is closed.", "$value": { "value": 5, "unit": "s" } }
     },
     "loop": {
       "$type": "duration",

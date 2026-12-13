@@ -13,15 +13,17 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { ChoiceGroup } from '@/components/ui/choice-group';
 import { DescriptionDetails, DescriptionList, DescriptionTerm } from '@/components/ui/description-list';
+import { Drawer, DrawerContent, DrawerDescription, DrawerFooter, DrawerHeader, DrawerTitle, DrawerTrigger } from '@/components/ui/drawer';
 import { EmptyState } from '@/components/ui/empty-state';
 import { Field, FieldError, FieldLabel } from '@/components/ui/field';
 import { IconButton } from '@/components/ui/icon-button';
 import { Lockup } from '@/components/ui/lockup';
 import { NavItem } from '@/components/ui/nav-item';
 import { ProgressRing } from '@/components/ui/progress-ring';
-import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
+import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { StatusBadge } from '@/components/ui/status-badge';
 import { Textarea } from '@/components/ui/textarea';
+import { toast } from '@/components/ui/toaster';
 
 // Sample data: fictional businesses, as in the other showcase fixtures. The codes match the
 // production table page, where these jobs are assigned to Heat press 2.
@@ -286,8 +288,20 @@ export function OpsFloor() {
   const [missing, setMissing] = React.useState(false);
   const [sending, setSending] = React.useState(false);
   const [notice, setNotice] = React.useState<{ tone: 'success' | 'warning'; text: string } | null>(null);
-  const [announce, setAnnounce] = React.useState('');
   const paneRef = React.useRef<HTMLElement>(null);
+  // The sticky action bar: the toasts sit above it, never over Step done (--toaster-inset-bottom).
+  const barRef = React.useRef<HTMLDivElement>(null);
+  React.useLayoutEffect(() => {
+    const bar = barRef.current;
+    const style = document.documentElement.style;
+    if (!bar) return;
+    const observer = new ResizeObserver(() => style.setProperty('--toaster-inset-bottom', `${bar.offsetHeight}px`));
+    observer.observe(bar);
+    return () => {
+      observer.disconnect();
+      style.removeProperty('--toaster-inset-bottom');
+    };
+  }, [queue.length > 0]);
   const noteId = React.useId();
 
   const job = queue[0];
@@ -295,22 +309,30 @@ export function OpsFloor() {
   const later = Math.max(0, queue.length - 5);
   const last = step === STEPS.length - 1;
 
+  // A step applies at once, then the toast offers Undo for 8s and Ctrl+Z puts the step back after
+  // (W2-24; D-77, Kaleb, Q3: "Apply now, 8s Annuler toast"). The toast says what happened, so the
+  // success notice it replaces is gone (slice 3, Δ-128); a problem report keeps its notice. The toast
+  // comes from the pane, so it copies the floor's density and its buttons take the floor's targets.
   const stepDone = async () => {
     if (!job) return;
+    const before = { queue, step };
+    const putBack = () => {
+      setQueue(before.queue);
+      setStep(before.step);
+    };
     setPending(true);
     await wait(PENDING_MS);
     if (last) {
       const rest = queue.slice(1);
       setQueue(rest);
       setStep(0);
-      setNotice({ tone: 'success', text: rest.length ? `${job.code} is done and packed. ${rest[0].code} is up next.` : `${job.code} is done and packed. The queue is clear.` });
-      setAnnounce(rest.length ? `${job.code} done. Now on ${rest[0].code}, step Prepare.` : `${job.code} done. The queue is clear.`);
+      toast.undo(`${job.code} done and packed`, putBack, { description: rest.length ? `${rest[0].code} is up next.` : 'The queue is clear.', from: paneRef.current });
       paneRef.current?.scrollTo({ top: 0 });
     } else {
       // Pressing ends with every piece pressed.
       if (step === PRESS_STEP) setQueue((prev) => [{ ...prev[0], done: prev[0].qty }, ...prev.slice(1)]);
       setStep(step + 1);
-      setAnnounce(`${STEPS[step]} done. Now: ${STEPS[step + 1]}.`);
+      toast.undo(`${STEPS[step]} done on ${job.code}`, putBack, { description: `Now: ${STEPS[step + 1]}.`, from: paneRef.current });
     }
     setPending(false);
   };
@@ -399,24 +421,19 @@ export function OpsFloor() {
 
             {job ? (
               // Sticky at the foot of the screen, clear of the home indicator on a tablet or phone.
-              <div className="sticky bottom-0 z-[1] border-t border-[var(--border)] bg-[var(--card)] px-[var(--surface-padding,1rem)] pb-[max(var(--space-3),var(--safe-area-bottom))] pt-3">
+              <div ref={barRef} className="sticky bottom-0 z-[1] border-t border-[var(--border)] bg-[var(--card)] px-[var(--surface-padding,1rem)] pb-[max(var(--space-3),var(--safe-area-bottom))] pt-3">
                 <div className="mx-auto grid w-full max-w-[var(--content-max,none)] grid-cols-2 gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
-                  <Sheet open={problemOpen} onOpenChange={openProblem}>
-                    <SheetTrigger asChild>
-                      <Button variant="secondary" className="[font-size:var(--text-h3)]">
-                        Report a problem
-                      </Button>
-                    </SheetTrigger>
-                    <SheetContent
-                      side="bottom"
-                      data-density="floor"
-                      closeDisabled={sending}
-                      className="[font-size:var(--text-body)] md:mx-auto md:max-w-[36rem] md:border-x"
-                    >
-                      <SheetHeader>
-                        <SheetTitle>Report a problem</SheetTitle>
-                        <SheetDescription>A lead gets it at once, with job {job.code}.</SheetDescription>
-                      </SheetHeader>
+                  {/* A short phone task: the Drawer (W2-22, D-80). A swipe down, Escape or the backdrop
+                      closes it, except while the report sends. */}
+                  <Drawer open={problemOpen} onOpenChange={(open) => openProblem(open)}>
+                    <DrawerTrigger render={<Button variant="secondary" className="[font-size:var(--text-h3)]" />}>
+                      Report a problem
+                    </DrawerTrigger>
+                    <DrawerContent data-density="floor" data-testid="problem-drawer" className="[font-size:var(--text-body)]">
+                      <DrawerHeader>
+                        <DrawerTitle>Report a problem</DrawerTitle>
+                        <DrawerDescription>A lead gets it at once, with job {job.code}.</DrawerDescription>
+                      </DrawerHeader>
                       <Field>
                         <ChoiceGroup
                           variant="rows"
@@ -435,17 +452,17 @@ export function OpsFloor() {
                         <FieldLabel htmlFor={noteId}>Note for the lead (optional)</FieldLabel>
                         <Textarea id={noteId} rows={2} value={note} disabled={sending} onChange={(event) => setNote(event.target.value)} />
                       </Field>
-                      <SheetFooter>
+                      <DrawerFooter>
                         <Button variant="secondary" disabled={sending} onClick={() => openProblem(false)}>
                           Cancel
                         </Button>
-                        {/* The sheet's own accent: sending the report commits it. */}
+                        {/* The drawer's own accent: sending the report commits it. */}
                         <Button pending={sending} onClick={sendProblem}>
                           Send report
                         </Button>
-                      </SheetFooter>
-                    </SheetContent>
-                  </Sheet>
+                      </DrawerFooter>
+                    </DrawerContent>
+                  </Drawer>
                   {/* The one accent on this screen: it commits the step. */}
                   <Button pending={pending} onClick={stepDone} className="[font-size:var(--text-h3)] font-semibold">
                     {last ? 'Job done' : 'Step done'}
@@ -457,10 +474,6 @@ export function OpsFloor() {
         </AppShellPanes>
       </AppShell>
 
-      {/* Announces each step; rendered after the stack, never inside a gap (D-51). */}
-      <p className="sr-only" role="status">
-        {announce}
-      </p>
     </div>
   );
 }

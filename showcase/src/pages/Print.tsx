@@ -31,7 +31,7 @@ export function Print() {
             <h2 id="print-sheet-heading">Logo, colours, text roles and surfaces</h2>
           </div>
           <p>
-            Drawn by the kit itself. <a href="print/print-reference.pdf">Open the PDF</a> and print it at 100% to
+            Drawn by the kit itself. <a className="text-link" href="print/print-reference.pdf">Open the PDF</a> and print it at 100% to
             check sizes.
           </p>
         </div>

@@ -4,22 +4,24 @@
 // --nav-item-height and --toolbar-height through the shared nav, the table hooks through Table.
 // Sample data only: a fictional decoration shop, see queue-data.ts.
 import * as React from 'react';
-import { ChevronRight, FileText, Paperclip } from 'lucide-react';
+import { Archive, ArrowRightLeft, ChevronRight, Ellipsis, FileText, Link2, Paperclip, Trash2, UserRound } from 'lucide-react';
 import { AppShell, AppShellPane, AppShellPanes, AppShellToolbar } from '@/components/ui/app-shell';
 import { Avatar } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { DescriptionDetails, DescriptionList, DescriptionTerm } from '@/components/ui/description-list';
 import { EmptyState } from '@/components/ui/empty-state';
 import { Field, FieldLabel } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
+import { Menu, MenuContent, MenuItem, MenuSeparator, MenuSub, MenuSubContent, MenuSubTrigger, MenuTrigger } from '@/components/ui/menu';
 import { ResponsiveCollection } from '@/components/ui/responsive-collection';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { StatusBadge } from '@/components/ui/status-badge';
 import { Table, TableBody, TableCell, TableFooter, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Textarea } from '@/components/ui/textarea';
-import { DATA, DueDate, FAKE_DELAY, JobStatus, MethodChips, MUTED, NUM, OpsPhoneNav, OpsSidebar, Person, SMALL } from './OpsQueue';
+import { toast } from '@/components/ui/toaster';
+import { DATA, DueDate, FAKE_DELAY, JobStatus, methodWords, MUTED, NUM, OpsPhoneNav, OpsSidebar, Person, SMALL } from './OpsQueue';
 import {
   type Activity,
   getJobs,
@@ -32,8 +34,9 @@ import {
   nextStep,
   openQueue,
   PAYMENT,
-  type PaymentId,
   quantity,
+  removeJob,
+  restoreJob,
   saveJob,
   STATUS,
   STATUS_ORDER,
@@ -42,14 +45,6 @@ import {
   type ViewId,
 } from './queue-data';
 import './ops-queue.css';
-
-const PAYMENT_TONE: Record<PaymentId, 'neutral' | 'warning' | 'success' | 'info'> = {
-  'not-invoiced': 'neutral',
-  'payment-due': 'warning',
-  'deposit-due': 'warning',
-  'deposit-received': 'info',
-  paid: 'success',
-};
 
 function ActivityThread({ entries }: { entries: Activity[] }) {
   return (
@@ -188,11 +183,52 @@ export function OpsRecord() {
     });
   };
 
-  // A status picked by hand lands at once: a local change with nothing to wait for.
+  // A status or an owner picked by hand lands at once: a local change with nothing to wait for.
+  // The toast offers Undo for 8s and Ctrl+Z puts it back after (D-77, Kaleb, Q3: "Apply now, 8s
+  // Annuler toast"); the undo takes its activity line away too.
+  const changeTo = (patch: Partial<Pick<Job, 'status' | 'assignee'>>, text: string, said: string) => {
+    const before = { status: job.status, assignee: job.assignee };
+    const [entry] = log(job, text);
+    update({ ...job, ...patch, activity: [entry, ...job.activity] });
+    toast.undo(said, () => {
+      setJob((current) => {
+        const next = { ...current, ...before, activity: current.activity.filter((line) => line !== entry) };
+        saveJob(next);
+        return next;
+      });
+    });
+  };
   const changeStatus = (status: StatusId) => {
     if (status === job.status) return;
-    update({ ...job, status, activity: log(job, `changed the status to ${STATUS[status].label.toLowerCase()}`) });
-    setAnnouncement(`Status: ${STATUS[status].label}`);
+    changeTo({ status }, `changed the status to ${STATUS[status].label.toLowerCase()}`, `Moved ${job.code} to ${STATUS[status].label}`);
+  };
+  const assign = (assignee: string) => {
+    if (assignee === job.assignee) return;
+    changeTo({ assignee }, `gave it to ${assignee}`, `Gave ${job.code} to ${assignee}`);
+  };
+  const owners = Array.from(new Set(getJobs().map((item) => item.assignee))).sort((a, b) => a.localeCompare(b));
+
+  // W2-24: the record's "•••" menu. Archive applies with its undo; Delete confirms first (D-81).
+  const [archived, setArchived] = React.useState(false);
+  const [deleting, setDeleting] = React.useState(false);
+  const copyLink = () => {
+    void navigator.clipboard?.writeText(`${window.location.origin}/jobs/${job.code}`).catch(() => undefined);
+    toast.success('Link copied', { description: job.code });
+  };
+  const archive = () => {
+    const removed = removeJob(job.code);
+    if (!removed) return;
+    setArchived(true);
+    toast.undo(`Archived ${job.code}`, () => {
+      restoreJob(removed.job, removed.index);
+      setArchived(false);
+    }, { description: job.title });
+  };
+  const remove = async () => {
+    await new Promise((resolve) => window.setTimeout(resolve, FAKE_DELAY));
+    removeJob(job.code);
+    toast(`Deleted ${job.code}`);
+    openQueue('queue');
   };
 
   const saveNotes = () => {
@@ -247,9 +283,54 @@ export function OpsRecord() {
                     </div>
                     <p className={`m-0 ${SMALL}`}><span className="font-semibold">Next step:</span> {nextStep(job)}</p>
                   </div>
-                  {/* The screen's one accent-filled control: it commits work. */}
-                  {action ? <Button pending={sending} onClick={advance}>{action.label}</Button> : null}
+                  <div className="flex shrink-0 items-center gap-2">
+                    {/* The screen's one accent-filled control: it commits work. */}
+                    {action && !archived ? <Button pending={sending} onClick={advance}>{action.label}</Button> : null}
+                    {/* Everything else about the job, in one menu (W2-24). */}
+                    <Menu>
+                      <MenuTrigger render={<Button variant="ghost" size="icon" aria-label={`More actions for ${job.code}`} data-testid="record-more" />}>
+                        <Ellipsis className="size-4" aria-hidden="true" />
+                      </MenuTrigger>
+                      <MenuContent aria-label={`Actions for ${job.code}`}>
+                        <MenuSub>
+                          <MenuSubTrigger icon={<ArrowRightLeft />}>Move to</MenuSubTrigger>
+                          <MenuSubContent aria-label="Statuses">
+                            {STATUS_ORDER.map((id) => (
+                              <MenuItem key={id} disabled={id === job.status} onClick={() => changeStatus(id)}>
+                                {STATUS[id].label}
+                              </MenuItem>
+                            ))}
+                          </MenuSubContent>
+                        </MenuSub>
+                        <MenuSub>
+                          <MenuSubTrigger icon={<UserRound />}>Assign to</MenuSubTrigger>
+                          <MenuSubContent aria-label="Owners">
+                            {owners.map((name) => (
+                              <MenuItem key={name} disabled={name === job.assignee} onClick={() => assign(name)}>
+                                {name}
+                              </MenuItem>
+                            ))}
+                          </MenuSubContent>
+                        </MenuSub>
+                        <MenuItem icon={<Link2 />} onClick={copyLink}>
+                          Copy link
+                        </MenuItem>
+                        <MenuItem icon={<Archive />} disabled={archived} onClick={archive}>
+                          Archive
+                        </MenuItem>
+                        <MenuSeparator />
+                        <MenuItem variant="destructive" icon={<Trash2 />} onClick={() => setDeleting(true)}>
+                          Delete job
+                        </MenuItem>
+                      </MenuContent>
+                    </Menu>
+                  </div>
                 </header>
+                {archived ? (
+                  <p className={`m-0 ${SMALL} ${MUTED}`} data-testid="record-archived">
+                    Archived. It is off every list until you undo it.
+                  </p>
+                ) : null}
 
                 <Tabs defaultValue="overview" className="grid grid-cols-[minmax(0,1fr)] gap-4">
                   <TabsList aria-label="Record sections" className="justify-self-start">
@@ -358,14 +439,11 @@ export function OpsRecord() {
                       <DescriptionDetails>{job.contact}</DescriptionDetails>
                       <DescriptionTerm>Owner</DescriptionTerm>
                       <DescriptionDetails><Person name={job.assignee} /></DescriptionDetails>
+                      {/* Facts in plain text (D-75): the status in the header is the record's one box. */}
                       <DescriptionTerm>Payment</DescriptionTerm>
-                      <DescriptionDetails>
-                        <StatusBadge tone={PAYMENT_TONE[job.payment]} wrap>
-                          {PAYMENT[job.payment]}
-                        </StatusBadge>
-                      </DescriptionDetails>
+                      <DescriptionDetails>{PAYMENT[job.payment]}</DescriptionDetails>
                       <DescriptionTerm>Methods</DescriptionTerm>
-                      <DescriptionDetails><MethodChips job={job} /></DescriptionDetails>
+                      <DescriptionDetails>{methodWords(job)}</DescriptionDetails>
                     </DescriptionList>
                   </CardContent>
                 </Card>
@@ -383,6 +461,15 @@ export function OpsRecord() {
           </AppShellPane>
         </AppShellPanes>
       </AppShell>
+
+      <ConfirmDialog
+        open={deleting}
+        onOpenChange={setDeleting}
+        title={`Delete ${job.code}`}
+        description="The job, its lines and its files do not come back. Archive keeps it instead."
+        onConfirm={remove}
+        finalFocus={() => document.querySelector<HTMLElement>('[data-testid="record-more"]')}
+      />
 
       {/* Idle until something lands; outside every gap, so it takes no room. */}
       <p role="status" className="sr-only">{announcement}</p>

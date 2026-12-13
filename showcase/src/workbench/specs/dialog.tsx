@@ -70,6 +70,30 @@ const Behind = ({ children }: { children: string }) => (
 const keep = () => undefined;
 const noAutoFocus = (event: Event) => event.preventDefault();
 
+// One frame per size: each is its own example, so the accent Save appears once per frame.
+const sizeExample = (size: 'sm' | 'lg') => ({
+  name: `Open, size ${size}`,
+  render: () => (
+    <FramedExample component="dialog" example={`Open, size ${size}`} title={`Dialog, open at size ${size}`}>
+      <Behind>Open dialog</Behind>
+      <Dialog open onOpenChange={keep}>
+        <DialogContent size={size} closeLabel="Close dialog" onOpenAutoFocus={noAutoFocus}>
+          <DialogHeader>
+            <DialogTitle>{size === 'sm' ? 'Rename the view' : 'Compare the two quotes'}</DialogTitle>
+            <DialogDescription>
+              {size === 'sm' ? 'Size sm, 320 wide: one field or a confirm.' : 'Size lg, 640 wide: a form in two columns or a comparison.'}
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button variant="secondary">Cancel</Button>
+            <Button>Save</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </FramedExample>
+  ),
+});
+
 export default examplePage({
   name: 'dialog',
   title: 'Dialog',
@@ -84,6 +108,8 @@ export default examplePage({
     'DESIGN.md "Contrast and accessibility": "Dialogs require a title, description when helpful, focus containment, Escape behavior, and focus restoration."',
     'Rule 3: the clicked button shows pending',
     'DESIGN.md "Elevation": overlays use --shadow-3',
+    'D-81 (proposed), DESIGN.md "Dialogs and sheets": size sm 320, md 480 (the default), lg 640',
+    'D-81 (proposed): it enters on standard (opacity, scale from 0.98) and leaves on fast; the keyframes keep no fill, so the open dialog carries no transform',
   ],
   examples: [
     {
@@ -134,6 +160,8 @@ export default examplePage({
         </FramedExample>
       ),
     },
+    sizeExample('sm'),
+    sizeExample('lg'),
     {
       name: 'Phone, 375px',
       render: () => (

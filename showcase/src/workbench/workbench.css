@@ -115,13 +115,6 @@
   color: inherit;
 }
 
-.wb-rail-note {
-  margin: var(--space-2) 0 0;
-  color: var(--muted-foreground);
-  font-size: var(--text-xs);
-  line-height: var(--text-xs-leading);
-}
-
 /* Narrow: the rail sits above the page and its lists wrap into rows. */
 @container preview (max-width: 55.99rem) {
   .wb-rail {
@@ -555,4 +548,10 @@
   display: grid;
   gap: var(--space-2);
   max-inline-size: 72ch;
+}
+
+/* A row whose rest cell takes the row (spanRestRows, Δ-140): the reason the other columns are n/a,
+   said once under the frame. */
+.wb-span-note {
+  margin: var(--space-2) 0 0;
 }

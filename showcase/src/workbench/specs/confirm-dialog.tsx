@@ -1,0 +1,169 @@
+import { useState } from 'react';
+import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
+import { ConfirmDialog } from '@/components/ui/confirm-dialog';
+import { examplePage, FramedExample, Note } from '../example-kit';
+import type { ComponentSpec } from '../types';
+
+// A frame keeps its dialog open: Cancel and Escape change nothing there.
+const keep = () => undefined;
+const wait = (ms: number) => new Promise<void>((resolve) => window.setTimeout(resolve, ms));
+
+// Behind an open confirm in a frame: the page that opened it.
+const Behind = ({ children }: { children: string }) => (
+  <div className="wbx-stage-page">
+    <h1 className="ud-h2">Production</h1>
+    <p className="text-[var(--muted-foreground)]">The page under the backdrop.</p>
+    <Button variant="outline">{children}</Button>
+  </div>
+);
+
+function Live() {
+  const [deleted, setDeleted] = useState(0);
+  const [fail, setFail] = useState(false);
+  return (
+    <div className="grid gap-2">
+      <div className="flex flex-wrap gap-2">
+        <ConfirmDialog
+          trigger={<Button variant="destructive">Supprimer 3 commandes</Button>}
+          title="Supprimer 3 commandes"
+          description="Les commandes et leurs fichiers ne reviennent pas."
+          onConfirm={async () => {
+            await wait(1200);
+            if (fail) throw new Error('Le serveur ne répond pas.');
+            setDeleted((n) => n + 3);
+          }}
+        />
+        <ConfirmDialog
+          tone="trash"
+          trigger={<Button variant="secondary">Mettre à la corbeille</Button>}
+          title="Mettre 2 fichiers à la corbeille"
+          description="Ils restent 30 jours dans la corbeille."
+          onConfirm={() => setDeleted((n) => n + 2)}
+        />
+        <label className="flex items-center gap-2">
+          <Checkbox checked={fail} onCheckedChange={(on) => setFail(on === true)} />
+          The server refuses
+        </label>
+      </div>
+      <Note>Deleted {deleted}. The confirm holds while it runs; a refusal keeps it open with the error inline.</Note>
+    </div>
+  );
+}
+
+export default examplePage({
+  name: 'confirm-dialog',
+  title: 'ConfirmDialog',
+  group: 'Overlays',
+  useWhen:
+    'The last step before a change that cannot come back: a delete with no trash, an invoice, a payment or a refund, anything sent outside the app, every NocoDB delete. A change that applies at once takes the undo toast instead; a thing that goes to a trash takes the trash tone.',
+  source: 'registry/new-york/ui/confirm-dialog.tsx',
+  rules: [
+    'D-81 (proposed), DESIGN.md "Dialogs and sheets": role alertdialog; a press outside does nothing',
+    'D-81: the title is a statement ("Supprimer 3 commandes") and the confirm repeats it, never "OK"',
+    'D-81: the confirm is destructive, or secondary with tone="trash", with pending; never the accent. Cancel is outline and takes the focus',
+    'D-40: while onConfirm runs the dialog holds; a rejection keeps it open with the error in an inline Alert',
+    'D-77 (proposed; Kaleb, Q3): "deletes, invoices and money still confirm first"',
+  ],
+  examples: [
+    { name: 'Live', render: () => <Live /> },
+    {
+      name: 'Open, destructive',
+      render: () => (
+        <FramedExample component="confirm-dialog" example="Open, destructive" title="ConfirmDialog, open, destructive" height="24rem">
+          <Behind>Supprimer</Behind>
+          <ConfirmDialog open onOpenChange={keep} title="Supprimer 3 commandes" description="Les commandes et leurs fichiers ne reviennent pas." onConfirm={keep} />
+        </FramedExample>
+      ),
+    },
+    {
+      name: 'Open, trash',
+      render: () => (
+        <FramedExample component="confirm-dialog" example="Open, trash" title="ConfirmDialog, open, to the trash" height="24rem">
+          <Behind>Mettre à la corbeille</Behind>
+          <ConfirmDialog open onOpenChange={keep} tone="trash" title="Mettre 2 fichiers à la corbeille" description="Ils restent 30 jours dans la corbeille." onConfirm={keep} />
+        </FramedExample>
+      ),
+    },
+    {
+      name: 'Open, pending',
+      render: () => (
+        <FramedExample component="confirm-dialog" example="Open, pending" title="ConfirmDialog, open while it runs" height="24rem">
+          <Behind>Supprimer</Behind>
+          <PendingConfirm />
+        </FramedExample>
+      ),
+    },
+    {
+      name: 'Open, refused',
+      render: () => (
+        <FramedExample component="confirm-dialog" example="Open, refused" title="ConfirmDialog, open after a refusal" height="28rem">
+          <Behind>Supprimer</Behind>
+          <RefusedConfirm />
+        </FramedExample>
+      ),
+    },
+    {
+      name: 'Phone, 375px',
+      render: () => (
+        <FramedExample component="confirm-dialog" example="Phone, 375px" title="ConfirmDialog at 375px" width={375} height="28rem">
+          <Behind>Supprimer</Behind>
+          <ConfirmDialog open onOpenChange={keep} title="Supprimer la commande UD-1042" description="La commande et ses fichiers ne reviennent pas." onConfirm={keep} />
+        </FramedExample>
+      ),
+    },
+  ],
+  notInMatrix: {
+    'Static twin': 'The static ud-dialog of wave 2 slice 4 (W2-26) has the role="alertdialog" form for confirms.',
+    Focus: 'Cancel takes the focus on open, so Enter does nothing it cannot take back; tests/e2e/overlays-slice3.spec.ts checks it.',
+  },
+}) satisfies ComponentSpec;
+
+// Pressed once and held: its promise never settles in the frame.
+function PendingConfirm() {
+  const [started, setStarted] = useState(false);
+  return (
+    <ConfirmDialog
+      open
+      onOpenChange={keep}
+      title="Supprimer 3 commandes"
+      description="Les commandes et leurs fichiers ne reviennent pas."
+      onConfirm={() => new Promise<void>(() => undefined)}
+    >
+      {started ? null : <AutoPress onPress={() => setStarted(true)} />}
+    </ConfirmDialog>
+  );
+}
+
+// Pressed once and refused.
+function RefusedConfirm() {
+  const [started, setStarted] = useState(false);
+  return (
+    <ConfirmDialog
+      open
+      onOpenChange={keep}
+      title="Supprimer 3 commandes"
+      description="Les commandes et leurs fichiers ne reviennent pas."
+      onConfirm={() => Promise.reject(new Error('Le serveur ne répond pas. Rien n’a été supprimé.'))}
+    >
+      {started ? null : <AutoPress onPress={() => setStarted(true)} />}
+    </ConfirmDialog>
+  );
+}
+
+// Presses the confirm once it is on the page, so a frame shows the state the press leads to.
+function AutoPress({ onPress }: { onPress: () => void }) {
+  return (
+    <span
+      hidden
+      ref={(node) => {
+        if (!node) return;
+        window.setTimeout(() => {
+          const button = node.ownerDocument.querySelector<HTMLButtonElement>('[data-slot="confirm-dialog-confirm"]');
+          button?.click();
+          onPress();
+        }, 0);
+      }}
+    />
+  );
+}

@@ -25,6 +25,8 @@ const BUNDLES = ["core"]
  */
 const HOOKS: Record<string, string> = {
   "use-appearance": "examples/appearance-settings.tsx, and the showcase toolbar's Density control (W1-14, W1-15)",
+  "use-overlay":
+    "the Dialog, Sheet and Popover pages (?component=popover shows it inside both hosts) and showcase/fixtures.html?fixture=overlay-nesting (W2-04, W2-09)",
 }
 
 /**
@@ -38,6 +40,8 @@ const STATIC_ONLY: Record<string, string> = {
   steps: "ud-steps",
   pagination: "ud-pagination",
   disclosure: "ud-disclosure",
+  // Static batch 2 (W2-28, D-83): its React form is Pressable plus Card, so no twin is planned.
+  "product-tile": "ud-product-tile",
 }
 
 /**
@@ -85,6 +89,10 @@ const PAGES_BY_BUILDER: Record<string, readonly string[]> = {
     "app-shell",
   ],
   "wave 1 slice 2 (W1-11)": ["nav-item", "counter"],
+  "wave 2 slice 1 (W2-08)": ["popover"],
+  "wave 2 slice 2 (W2-10 to W2-14)": ["kbd", "menu", "context-menu", "combobox", "picker"],
+  "wave 2 slice 3 (W2-19, W2-20, W2-22)": ["toaster", "confirm-dialog", "drawer"],
+  "wave 2 slice 4 (W2-29)": ["copy-button"],
 }
 
 const components = registry.items
@@ -132,7 +140,8 @@ describe("workbench coverage", () => {
     expect(specFiles).toContain(name)
     const source = readFileSync(path.join(SPECS, `${name}.tsx`), "utf8")
     expect(source).toMatch(new RegExp(`\\bname:\\s*["'\`]${name}["'\`]`))
-    expect(source).toContain(`className="${cls}"`)
+    // The class on its element, alone or after the classes it composes with (ud-pressable ud-card ud-product-tile).
+    expect(source).toMatch(new RegExp(`className="(?:[\\w-]+ )*${cls}"`))
     expect(source).toContain("source: 'css/components.css'")
     const css = readFileSync(path.join(ROOT, "css/components.css"), "utf8")
     expect(css, `css/components.css ships .${cls}`).toContain(`.${cls}`)

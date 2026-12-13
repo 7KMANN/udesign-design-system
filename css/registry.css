@@ -20,7 +20,7 @@
  * of a few"). Each width below is where one more 4rem cell fits, 0.5rem apart, and 9.25rem is where
  * three cells keep the 2.75rem touch target. The group writes, for its number of choices, the
  * columns of each range as --choice-columns-1 to --choice-columns-13; CHOICE_RANGES in
- * choice-group.tsx holds the same widths. The group is a size container, so its width never comes
+ * choice-group-core.ts, shared with the static ud-choice-group, holds the same widths. The group is a size container, so its width never comes
  * from its choices: it takes its parent's width and wraps by the column rule. Where its parent's
  * width comes from its content (a table cell, an inline-block, fit-content, an item sized by its
  * content, an absolutely positioned box), it asks for --choice-intrinsic: three touch targets,
@@ -45,3 +45,34 @@
 @container (min-width: 44.5rem) { [data-slot="choice-group-items"][data-variant="button"] { grid-template-columns: repeat(var(--choice-columns-11, 1), minmax(0, 1fr)); } }
 @container (min-width: 49rem) { [data-slot="choice-group-items"][data-variant="button"] { grid-template-columns: repeat(var(--choice-columns-12, 1), minmax(0, 1fr)); } }
 @container (min-width: 53.5rem) { [data-slot="choice-group-items"][data-variant="button"] { grid-template-columns: repeat(var(--choice-columns-13, 1), minmax(0, 1fr)); } }
+
+/*
+ * Overlay motion (wave 2, W2-21, D-81 proposed). A Dialog enters on standard (opacity, and scale
+ * from 0.98) and leaves on fast; a Sheet slides from its edge (the side sets --sheet-enter-from); the
+ * backdrop fades with them. Keyframes with no forwards fill: when one ends, nothing stays on the
+ * open dialog, so a fixed popup inside it is not clipped (base-ui-spike.md section 3.5), and Radix
+ * Presence waits for the leaving one to end before it unmounts. The individual scale and translate
+ * properties leave the transform property alone. Under reduced motion the durations are 0ms and the
+ * dialog still unmounts.
+ */
+@keyframes ud-overlay-in { from { opacity: 0; } }
+@keyframes ud-overlay-out { to { opacity: 0; } }
+@keyframes ud-dialog-in { from { opacity: 0; scale: 0.98; } }
+@keyframes ud-dialog-out { to { opacity: 0; scale: 0.98; } }
+@keyframes ud-sheet-in { from { translate: var(--sheet-enter-from, 0 100%); } }
+@keyframes ud-sheet-out { to { translate: var(--sheet-enter-from, 0 100%); } }
+
+/*
+ * A tick's hold (D-65 departure 8, W2-19): the undo toast's countdown bar drains over
+ * --task-undo-window. A hold, not motion: it never collapses under reduced motion, where the bar
+ * is hidden instead.
+ */
+@keyframes ud-toast-countdown { to { transform: scaleX(0); } }
+
+/*
+ * The task tool's popups (D-65 departure 1: menus and the toast take --task-radius, 6px). A popup
+ * portals out of the region, and its Base UI positioner copies the region's data-scenario (Δ-109):
+ * there the popup's --radius-lg reads the scenario's corner, so a Menu, a ContextMenu or a Picker
+ * opened in the task tool is 6px, not the profile's 10px or 16px.
+ */
+[data-scenario="task"][data-slot$="-positioner"] { --radius-lg: var(--task-radius); }

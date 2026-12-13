@@ -155,6 +155,15 @@ const HOOK_VAR = {
   'text-body-leading': '--text-body-leading',
   'sidebar-rail-width': '--sidebar-rail-width',
   'counter-height': '--counter-height',
+  // Wave 2 (W2-03): the overlays' one edge, a keycap's edge, and the stacking order. Every reader
+  // writes the default as its var() fallback.
+  'overlay-border': '--overlay-border',
+  'kbd-border': '--kbd-border',
+  'z-sticky': '--z-sticky',
+  'z-toast': '--z-toast',
+  'z-modal': '--z-modal',
+  'z-popover': '--z-popover',
+  'z-tooltip': '--z-tooltip',
 };
 
 const RADIUS_VAR = { sm: '--radius-sm', base: '--radius', lg: '--radius-lg', pill: '--radius-pill' };
@@ -189,7 +198,10 @@ const MOTION_LOOP_VAR = { spin: '--motion-loop-spin' };
 const MOTION_PRESS_VAR = { scale: '--motion-press-scale', 'scale-subtle': '--motion-press-scale-subtle' };
 // Delay is deliberately absent from the reduced-motion collapse below: it
 // suppresses a flash, it does not move anything.
-const MOTION_DELAY_VAR = { indicator: '--motion-delay-indicator' };
+const MOTION_DELAY_VAR = { indicator: '--motion-delay-indicator', tooltip: '--motion-delay-tooltip' };
+// Holds (W2-03): how long something stays offered, an undo toast or a success toast. Not motion, so
+// absent from the reduced-motion collapse too.
+const MOTION_HOLD_VAR = { 'undo-window': '--undo-window', 'toast-duration': '--toast-duration' };
 
 // Moment: gamification-exclusive (ADR-0001). Compiled only under
 // [data-game="on"], never at bare :root - see formatMomentBlock.
@@ -368,7 +380,7 @@ function formatShadows(shadowSource) {
   return L;
 }
 
-function formatVarsBlock(t, baseTree, selector, { emitPrimitives = false, emitStructure = false, shadows } = {}) {
+function formatVarsBlock(t, baseTree, selector, { emitPrimitives = false, emitStructure = false, shadows, hooks } = {}) {
   const L = [];
   L.push(`${selector} {`);
 
@@ -411,6 +423,15 @@ function formatVarsBlock(t, baseTree, selector, { emitPrimitives = false, emitSt
       L.push('');
       L.push('  /* Elevation */');
       L.push(...formatShadows(shadows));
+    }
+    // And the hooks its profile moves in dark only (operations dark's --overlay-border, Δ-108).
+    const own = Object.keys(hooks ?? {}).filter((key) => !key.startsWith('$'));
+    if (own.length) {
+      const unnamed = own.filter((key) => !HOOK_VAR[key]);
+      if (unnamed.length) throw new Error(`dark hook tokens missing from HOOK_VAR in build.mjs: ${unnamed.join(', ')}`);
+      L.push('');
+      L.push("  /* Token hooks: this theme's own values */");
+      for (const key of own) L.push(`  ${HOOK_VAR[key]}: ${hookValue(hooks[key])};${descriptionComment(hooks[key])}`);
     }
     L.push('}');
     return L.join('\n');
@@ -486,6 +507,10 @@ function formatVarsBlock(t, baseTree, selector, { emitPrimitives = false, emitSt
   }
   for (const [key, name] of Object.entries(MOTION_DELAY_VAR)) {
     const token = baseTree.motion.delay?.[key];
+    if (token && token.$value) L.push(`  ${name}: ${dim(token.$value)};${descriptionComment(token)}`);
+  }
+  for (const [key, name] of Object.entries(MOTION_HOLD_VAR)) {
+    const token = baseTree.motion.hold?.[key];
     if (token && token.$value) L.push(`  ${name}: ${dim(token.$value)};${descriptionComment(token)}`);
   }
   for (const [key, name] of Object.entries(MOTION_LOOP_VAR)) {
@@ -624,7 +649,7 @@ function conditionGroups(conditionsTree) {
         const css = value && typeof value === 'object' ? dim(value) : String(value);
         return [key, css];
       });
-      return { name, media: where.media, density: where.density, values };
+      return { name, media: where.media, density: where.density, productDefault: where['product-default'] === true, values };
     });
 }
 
@@ -640,6 +665,14 @@ function formatConditionBlocks(conditionsTree, operationsTree, roots) {
   if (!groups.length) return '';
   for (const group of groups) for (const [key] of group.values) operationsValue(key, operationsTree);
   const densityForms = (density) => roots.flatMap((root) => [`${root}[data-density="${density}"]`, `${root} [data-density="${density}"]`]);
+  // A product's own default (D-11 amended, Δ-106): data-density-default on <html> for the whole
+  // app, or on a named dense screen's root. Either yields to any data-density on <html>, which is
+  // the person's explicit Appearance choice (or a floor product's pin). Products only, so the
+  // documentation root (.design-operations) gets none.
+  const productDefaultForms = (density) =>
+    roots
+      .filter((root) => root.startsWith(':root'))
+      .flatMap((root) => [`${root}[data-density-default="${density}"]:not([data-density])`, `${root}:not([data-density]) [data-density-default="${density}"]`]);
   const moved = [...new Set(groups.filter((group) => group.density).flatMap((group) => group.values.map(([key]) => key)))];
   const derived = Object.keys(HOOK_VAR)
     .filter((key) => !moved.includes(key))
@@ -666,7 +699,8 @@ function formatConditionBlocks(conditionsTree, operationsTree, roots) {
   const unconditional = new Set(groups.filter((g) => g.density && !g.media).map((g) => g.density));
   for (const group of groups.filter((g) => g.density)) {
     const values = [...group.values, ...(group.media && unconditional.has(group.density) ? [] : derived)];
-    L.push(...wrap(group.media, rule(densityForms(group.density), values)));
+    const selectors = [...densityForms(group.density), ...(group.productDefault ? productDefaultForms(group.density) : [])];
+    L.push(...wrap(group.media, rule(selectors, values)));
   }
   return L.join('\n');
 }
@@ -771,7 +805,7 @@ StyleDictionary.registerFormat({
       functionalDarkTree,
       baseTree,
       ':root[data-design="operations"][data-theme="dark"], :root[data-design="operations"].dark, .design-operations[data-theme="dark"], .design-operations.dark, .dark .design-operations',
-      { shadows: functionalTree.dark?.shadow },
+      { shadows: functionalTree.dark?.shadow, hooks: functionalTree.dark?.hook },
     ));
     L.push('');
     L.push(formatConditionBlocks(conditionsTree, functionalBaseTree, [':root[data-design="operations"]', '.design-operations']));
@@ -810,7 +844,7 @@ StyleDictionary.registerFormat({
     L.push('/* Standalone UDesign operations tokens: the operations profile at :root. */');
     L.push(formatVarsBlock(mergedTree, baseTree, ':root', { emitPrimitives: true, emitStructure: true }));
     L.push('');
-    L.push(formatVarsBlock(darkTree, baseTree, ':root[data-theme="dark"], .dark', { shadows: functionalTree.dark?.shadow }));
+    L.push(formatVarsBlock(darkTree, baseTree, ':root[data-theme="dark"], .dark', { shadows: functionalTree.dark?.shadow, hooks: functionalTree.dark?.hook }));
     L.push('');
     L.push(formatConditionBlocks(readConditions(), mergedTree, [':root']));
     L.push('');
@@ -856,3 +890,13 @@ fs.cpSync(path.resolve('print/udprint'), printOut, {
 });
 fs.copyFileSync(path.resolve('print/print.tokens.json'), path.join(printOut, 'print.tokens.json'));
 fs.copyFileSync(path.resolve('tokens/udesign.tokens.json'), path.join(printOut, 'udesign.tokens.json'));
+
+// Static batch 2 (wave 2, W2-31, D-83): the generators' Python helpers, which write the markup of
+// dist/ud-static.js's parts. A generator copies dist/py/udstatic whole, beside its copies of
+// dist/tokens.css and dist/ud-static.js, at the same release tag.
+const pyOut = path.resolve('dist/py/udstatic');
+fs.rmSync(path.resolve('dist/py'), { recursive: true, force: true });
+fs.cpSync(path.resolve('py/udstatic'), pyOut, {
+  recursive: true,
+  filter: (src) => !src.includes('__pycache__') && !src.endsWith('.pyc'),
+});

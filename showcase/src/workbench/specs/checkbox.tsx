@@ -1,6 +1,23 @@
 import { Checkbox } from '@/components/ui/checkbox';
 import type { ComponentSpec } from '../types';
 
+// The static twin (W2-30, D-84 proposed): a native checkbox wearing ud-checkbox, as
+// udStatic.markup.checkbox writes it. "Some" is a property HTML cannot write; dist/ud-static.js sets
+// it from data-indeterminate, and this ref does the same here.
+const StaticBox = ({ label, checked, disabled }: { label: string; checked: (typeof CHECKED)[number]; disabled: boolean }) => (
+  <input
+    className="ud-checkbox"
+    type="checkbox"
+    aria-label={label}
+    defaultChecked={checked === 'checked'}
+    disabled={disabled}
+    data-indeterminate={checked === 'indeterminate' ? 'true' : undefined}
+    ref={(input) => {
+      if (input) input.indeterminate = checked === 'indeterminate';
+    }}
+  />
+);
+
 // Rows: the real checked value, as Radix takes it. Indeterminate is a "select all" over a partial
 // selection, so it must read as neither checked nor unchecked.
 const CHECKED = ['unchecked', 'checked', 'indeterminate'] as const;
@@ -15,7 +32,7 @@ export default {
   source: 'registry/new-york/ui/checkbox.tsx',
   rules: [
     'Rule 2: a pressed state',
-    'Ban 9: no native checkbox outside components/ui',
+    'Ban 9: no native checkbox outside components/ui; on a static page one wearing ud-checkbox is allowed, a bare one is not (D-84, proposed)',
     'Ban 16: no control without a pressed state',
     'Ban 20: 44px targets on touch',
     'DESIGN.md Contrast: a boundary needs 3:1',
@@ -25,7 +42,7 @@ export default {
   states: ['rest', 'hover', 'pressed', 'focus-visible', 'disabled'],
   notInMatrix: {
     Pending: 'A checkbox has no pending state: what it saves shows the wait.',
-    'Static row': 'No static checkbox ships: Radix behaviour, and a native checkbox is ban 9 (tests/component-css.test.mjs).',
+    'Static label line': 'ud-checkbox-field puts the box in its label, the whole line the press target: examples/static-catalog.html shows it.',
   },
   label: 'Ship together',
   render: (cell) => (
@@ -35,5 +52,10 @@ export default {
       disabled={cell.state === 'disabled'}
     />
   ),
-  measure: ':scope > button',
+  staticTwin: {
+    label: 'Static ud-checkbox',
+    classes: () => 'ud-checkbox',
+    render: (cell) => <StaticBox label={cell.label} checked={cell.values.checked as (typeof CHECKED)[number]} disabled={cell.state === 'disabled'} />,
+  },
+  measure: ':scope > button, :scope > .ud-checkbox',
 } satisfies ComponentSpec;

@@ -1,0 +1,251 @@
+import fs from "node:fs"
+import path from "node:path"
+import { fileURLToPath } from "node:url"
+import AxeBuilder from "@axe-core/playwright"
+import { expect, test, type BrowserName, type Page } from "@playwright/test"
+
+// Static batch 2 (wave 2, W2-25 to W2-32, D-83 and D-84 proposed) in examples/static-catalog.html, as a
+// product copies it: dist/tokens.css and dist/ud-static.js, nothing else. The checks run in Chromium
+// (static-catalog.spec.ts), Firefox and WebKit (static-batch2-firefox.spec.ts, -webkit.spec.ts):
+// Playwright picks the engine per file. The page's Google Fonts are blocked, so a font never decides
+// a result.
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..")
+export const CATALOG = fs
+  .readFileSync(path.join(root, "examples/static-catalog.html"), "utf8")
+  .replace('href="../dist/tokens.css"', 'href="/dist/tokens.css"')
+  .replace('src="../dist/ud-static.js"', 'src="/dist/ud-static.js"')
+
+export async function openCatalog(page: Page, design: string, theme: string, width: number) {
+  await page.route(/fonts\.(googleapis|gstatic)\.com/, (route) => route.abort())
+  await page.setViewportSize({ width, height: 900 })
+  await page.goto("/examples.html")
+  const html = CATALOG.replace('data-design="presentation" data-theme="light"', `data-design="${design}" data-theme="${theme}"`)
+  await page.setContent(html, { waitUntil: "load" })
+  await expect.poll(() => page.evaluate(() => getComputedStyle(document.body).getPropertyValue("--control-height").trim())).not.toBe("")
+  // dist/ud-static.js mounted the page: the choice groups are claimed.
+  await expect(page.locator(".ud-choice-group[data-ud-static-choice-group]").first()).toBeAttached()
+}
+
+/** A colour the page resolves for a role, read off a probe. */
+const roleColour = (page: Page, role: string) =>
+  page.evaluate((value) => {
+    const span = document.createElement("span")
+    span.style.color = `var(${value})`
+    document.body.appendChild(span)
+    const colour = getComputedStyle(span).color
+    span.remove()
+    return colour
+  }, role)
+
+export function defineStaticBatch2(engine: BrowserName) {
+  test.describe(`static batch 2 in the catalog, ${engine}`, () => {
+    test("ChoiceGroup: one Tab stop, the arrows and Home choose, the unavailable colour is skipped, the hidden input follows", async ({ page }) => {
+      await openCatalog(page, "presentation", "light", 1280)
+      const sizes = page.getByRole("radiogroup", { name: "Taille" })
+      const medium = sizes.getByRole("radio", { name: "M" })
+      await expect(medium).toHaveAttribute("aria-checked", "true")
+      await expect(sizes.locator('[tabindex="0"]')).toHaveCount(1)
+      await medium.focus()
+      await page.keyboard.press("ArrowRight")
+      await expect(sizes.getByRole("radio", { name: "L", exact: true })).toBeFocused()
+      await expect(sizes.getByRole("radio", { name: "L", exact: true })).toHaveAttribute("aria-checked", "true")
+      await expect(page.locator('input[type="hidden"][name="taille"]')).toHaveValue("L")
+      await page.keyboard.press("Home")
+      await expect(sizes.getByRole("radio", { name: "XS" })).toBeFocused()
+      // Tab leaves the group in one step (WebKit's Tab skips buttons unless the person turns it on).
+      if (engine !== "webkit") {
+        await page.keyboard.press("Tab")
+        await expect(page.getByRole("button", { name: "Guide des tailles" })).toBeFocused()
+      }
+
+      const colours = page.getByRole("radiogroup", { name: "Couleur" })
+      await expect(colours).toHaveAccessibleDescription("Marine revient en janvier.")
+      await expect(colours.getByRole("radio", { name: "Marine, indisponible" })).toBeDisabled()
+      await colours.getByRole("radio", { name: "Sable" }).click()
+      await expect(page.locator('input[type="hidden"][name="couleur"]')).toHaveValue("sable")
+      await page.keyboard.press("ArrowRight")
+      await expect(colours.getByRole("radio", { name: "Noir" }), "the colour that cannot be had is skipped, and the arrow wraps").toBeFocused()
+
+      const delay = page.getByRole("radiogroup", { name: "Délai" })
+      await delay.getByRole("radio", { name: "Rapide, Sur devis" }).click()
+      await expect(page.locator('input[type="hidden"][name="delai"]')).toHaveValue("rapide")
+    })
+
+    test("Dialog: the opener opens it modal, the page stops scrolling, Escape closes it and the focus goes back", async ({ page }) => {
+      await openCatalog(page, "operations", "dark", 1280)
+      const opener = page.getByRole("button", { name: "Guide des tailles" })
+      await opener.focus()
+      await page.keyboard.press("Enter")
+      const dialog = page.getByRole("dialog", { name: "Guide des tailles" })
+      await expect(dialog).toBeVisible()
+      await expect(dialog).toHaveAccessibleDescription("Mesurez un vêtement que vous portez déjà, posé à plat.")
+      expect(await dialog.evaluate((el) => el.matches(":modal"))).toBe(true)
+      expect(await page.evaluate(() => getComputedStyle(document.documentElement).overflow)).toBe("hidden")
+      // At rest nothing stays transformed on the open dialog, so a popup inside it is not clipped (spike 3.5).
+      await expect.poll(() => dialog.evaluate((el) => getComputedStyle(el).scale)).toBe("none")
+      const box = (await dialog.boundingBox())!
+      expect(Math.round(box.width)).toBe(480)
+      await page.keyboard.press("Escape")
+      await expect(dialog).toBeHidden()
+      await expect(opener).toBeFocused()
+      expect(await page.evaluate(() => getComputedStyle(document.documentElement).overflow)).not.toBe("hidden")
+
+      // A press on the backdrop closes it; the close button too.
+      await opener.click()
+      await expect(dialog).toBeVisible()
+      await page.mouse.click(8, 450)
+      await expect(dialog).toBeHidden()
+      await opener.click()
+      await dialog.getByRole("button", { name: "Fermer" }).click()
+      await expect(dialog).toBeHidden()
+      await expect(opener).toBeFocused()
+    })
+
+    test("Sheet: on the right edge, its checkboxes tick by their label line, the close button closes it", async ({ page }) => {
+      await openCatalog(page, "presentation", "light", 1280)
+      await page.getByRole("button", { name: "Filtrer" }).click()
+      const sheet = page.getByRole("dialog", { name: "Filtrer les articles" })
+      await expect(sheet).toBeVisible()
+      await expect.poll(async () => Math.round(((await sheet.boundingBox())!).x + ((await sheet.boundingBox())!).width)).toBe(1280)
+      const dtf = sheet.getByRole("checkbox", { name: "Impression DTF" })
+      await expect(dtf).not.toBeChecked()
+      await sheet.getByText("Impression DTF").click()
+      await expect(dtf).toBeChecked()
+      await dtf.focus()
+      await page.keyboard.press("Space")
+      await expect(dtf).not.toBeChecked()
+      const target = (await dtf.boundingBox())!
+      expect(target.width).toBeGreaterThanOrEqual(44)
+      expect(target.height).toBeGreaterThanOrEqual(44)
+      await sheet.getByRole("button", { name: "Fermer" }).click()
+      await expect(sheet).toBeHidden()
+      await expect(page.getByRole("button", { name: "Filtrer" })).toBeFocused()
+    })
+
+    test("Confirm: an alertdialog, Cancel takes the focus, the backdrop does not close it, Escape does", async ({ page }) => {
+      await openCatalog(page, "presentation", "dark", 1280)
+      await page.getByRole("button", { name: "Vider la soumission" }).click()
+      const confirm = page.getByRole("alertdialog", { name: "Vider la soumission" })
+      await expect(confirm).toBeVisible()
+      await expect(confirm.getByRole("button", { name: "Annuler" })).toBeFocused()
+      await page.mouse.click(8, 450)
+      await expect(confirm, "a confirm closes only by a button or Escape").toBeVisible()
+      await page.keyboard.press("Escape")
+      await expect(confirm).toBeHidden()
+      await page.getByRole("button", { name: "Vider la soumission" }).click()
+      await confirm.getByRole("button", { name: "Vider la soumission" }).click()
+      await expect(confirm).toBeHidden()
+    })
+
+    test("Toast: the change applies at once, Annuler undoes it, Ctrl+Z undoes it after the toast closed", async ({ page }) => {
+      await openCatalog(page, "presentation", "light", 1280)
+      const count = page.locator("#soumission-compte")
+      await page.getByRole("button", { name: "Ajouter à la soumission" }).click()
+      await expect(count).toHaveText("3 articles dans votre soumission")
+      // A toast by its title: the "Annulé" toast names the change it undid in its description.
+      const added = () => page.locator(".ud-toast").filter({ has: page.locator(".ud-toast-title", { hasText: /^T-shirt coton épais ajouté$/ }) })
+      const toast = added()
+      await expect(toast).toBeVisible()
+      expect(await toast.evaluate((el) => el.matches(":popover-open")), "each toast is a popover in the top layer").toBe(true)
+      const box = (await toast.boundingBox())!
+      expect(box.x + box.width, "at the bottom end of the screen").toBeGreaterThan(1280 - 40)
+      expect(box.y + box.height).toBeGreaterThan(900 - 60)
+      await toast.getByRole("button", { name: /Annuler/ }).click()
+      await expect(count).toHaveText("2 articles dans votre soumission")
+      await expect(page.locator(".ud-toast").filter({ has: page.locator(".ud-toast-title", { hasText: /^Annulé$/ }) })).toBeVisible()
+      // The undone toast stays in the page while it leaves (--motion-duration-fast); under load a
+      // second add came before it was gone, so two toasts had this title.
+      await expect(added()).toHaveCount(0)
+
+      await page.getByRole("button", { name: "Ajouter à la soumission" }).click()
+      await expect(count).toHaveText("3 articles dans votre soumission")
+      await added().getByRole("button", { name: "Fermer" }).click()
+      await expect(added()).toHaveCount(0)
+      await page.locator("body").click({ position: { x: 5, y: 5 } })
+      await page.keyboard.press("Control+z")
+      await expect(count, "Ctrl or Cmd+Z after the toast closed").toHaveText("2 articles dans votre soumission")
+    })
+
+    test("Toast: inside an open dialog it shows in the dialog's slot, where it can be pressed", async ({ page }) => {
+      await openCatalog(page, "operations", "light", 1280)
+      await page.getByRole("button", { name: "Guide des tailles" }).click()
+      await page.evaluate(() => (window as unknown as { udStatic: { toast: (title: string) => void } }).udStatic.toast("Guide ouvert"))
+      const toast = page.locator("#guide > .ud-toast-slot > .ud-toast")
+      await expect(toast).toBeVisible()
+      await toast.getByRole("button", { name: "Fermer" }).click()
+      await expect(toast).toHaveCount(0)
+    })
+
+    test("at 375 the dialog fits the screen and the sheet takes its width", async ({ page }) => {
+      await openCatalog(page, "presentation", "light", 375)
+      await page.getByRole("button", { name: "Guide des tailles" }).click()
+      const dialog = page.getByRole("dialog", { name: "Guide des tailles" })
+      await expect(dialog).toBeVisible()
+      await expect.poll(async () => (await dialog.boundingBox())!.width).toBeLessThanOrEqual(375)
+      const box = (await dialog.boundingBox())!
+      expect(box.x).toBeGreaterThanOrEqual(0)
+      await page.keyboard.press("Escape")
+      await page.getByRole("button", { name: "Filtrer" }).click()
+      const sheet = page.getByRole("dialog", { name: "Filtrer les articles" })
+      await expect.poll(async () => Math.round((await sheet.boundingBox())!.width)).toBe(375)
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0)
+    })
+
+    if (engine === "chromium") {
+      test("Copy: copies the link, says Copié in a polite region until the focus leaves, never the accent", async ({ page, context }) => {
+        await context.grantPermissions(["clipboard-read", "clipboard-write"])
+        await openCatalog(page, "presentation", "light", 1280)
+        // By its class: its name is its words, which change.
+        const button = page.locator(".ud-copy")
+        await expect(button).toHaveAccessibleName("Copier le lien")
+        await button.click()
+        await expect(button).toHaveText("Copié")
+        await expect(button).toHaveAttribute("data-state", "copied")
+        await expect(page.locator(".ud-copy-status")).toHaveText("Copié")
+        expect(await page.evaluate(() => navigator.clipboard.readText())).toBe("https://example.com/c/club-exemple")
+        const icon = await button.evaluate((el) => getComputedStyle(el, "::before").maskImage || getComputedStyle(el, "::before").webkitMaskImage)
+        expect(icon, "the check replaces the copy icon").toContain("M20 6 9 17l-5-5")
+        expect(await button.evaluate((el) => getComputedStyle(el).backgroundColor)).not.toBe(await roleColour(page, "--primary"))
+        await page.keyboard.press("Tab")
+        await expect(button).toHaveText("Copier le lien")
+      })
+
+      test("Checkbox: the box is 20px in a 44px target, the strong border at rest, the primary fill when ticked", async ({ page }) => {
+        for (const theme of ["light", "dark"] as const) {
+          await openCatalog(page, "presentation", theme, 1280)
+          await page.getByRole("button", { name: "Filtrer" }).click()
+          const read = (name: string) =>
+            page.getByRole("checkbox", { name }).evaluate((input) => {
+              const box = getComputedStyle(input, "::before")
+              return { width: box.width, edge: box.borderTopColor, fill: box.backgroundColor, target: (input as HTMLElement).offsetWidth }
+            })
+          const [rest, ticked] = [await read("Impression DTF"), await read("Broderie")]
+          expect(rest.width).toBe("20px")
+          expect(rest.target).toBe(44)
+          expect(rest.edge).toBe(await roleColour(page, "--border-strong"))
+          expect(ticked.fill).toBe(await roleColour(page, "--primary"))
+        }
+      })
+
+      test("axe passes with the dialog, the sheet and a toast open", async ({ page }) => {
+        for (const [design, theme] of [["presentation", "light"], ["operations", "dark"]] as const) {
+          await openCatalog(page, design, theme, 1280)
+          await page.getByRole("button", { name: "Ajouter à la soumission" }).click()
+          await expect(page.locator(".ud-toast").first()).toBeVisible()
+          let result = await new AxeBuilder({ page }).analyze()
+          expect(result.violations.map((v) => `toast ${v.id}`), `${design} ${theme}`).toEqual([])
+          for (const [opener, role, name] of [["Guide des tailles", "dialog", "Guide des tailles"], ["Filtrer", "dialog", "Filtrer les articles"], ["Vider la soumission", "alertdialog", "Vider la soumission"]] as const) {
+            await page.getByRole("button", { name: opener }).click()
+            await expect(page.getByRole(role, { name })).toBeVisible()
+            await page.waitForTimeout(400)
+            result = await new AxeBuilder({ page }).analyze()
+            expect(result.violations.map((v) => `${name} ${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`), `${design} ${theme}`).toEqual([])
+            await page.keyboard.press("Escape")
+            await expect(page.getByRole(role, { name })).toBeHidden()
+          }
+        }
+      })
+    }
+  })
+}

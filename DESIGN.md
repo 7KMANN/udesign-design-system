@@ -179,7 +179,7 @@ For a list someone ticks through all day: everyday tasks, answering questions, f
 
 What it changes, as rules:
 
-1. Touchable elements (rows, question cards, the capture field, menus, the toast) take `--task-radius` (6px), since D-69 the operations control corners; it stays a literal so the scenario keeps it where the showcase draws it under presentation. The frame is the operations work panel. `PROPOSED D-69, Δ-67`
+1. Touchable elements (rows, question cards, the capture field, menus, the toast) take `--task-radius` (6px), since D-69 the operations control corners; it stays a literal so the scenario keeps it where the showcase draws it under presentation. The frame is the operations work panel. `PROPOSED D-69, Δ-67` A registry Menu, ContextMenu or Picker opened in the region takes it too: its positioner copies `data-scenario` (Δ-109), where `--radius-lg` reads `--task-radius`; so does the toast of a tick's hold. `PROPOSED Δ-141`
 2. Kinds of work take the `--task-cat-*` family: `day`, `business`, `ideas`, `dev`. It is neither a tone (status) nor an entity (record type), and never stands in for either. Two slots stay free under a cap of six.
 3. A category hue may fill a repeated control, the checked `TaskCheck`, and may color text, the list header, on a card or page only. Every hue sits beside its word (ban 11).
 4. The all-clear mark is `--task-tick` (brass). It is not a control. The scenario adds no accent-filled control: its screens spend none.
@@ -224,6 +224,8 @@ Theme changes alter semantic color assignments, not component APIs. Dark theme u
 
 Density is `data-density` on `<html>`, next to `data-theme`: `default` (44px rows), `compact` (36px rows on a mouse from 768px; touch keeps 44) or `floor`, which a shop floor screen sets for good (56px rows, 40px controls on a mouse, 44px below 768px, and its own larger touch values). It changes rows, cell padding, the toolbar and the body size, never a component's API. `presentation` reads none of it. The registry hook `use-appearance` writes both attributes and keeps the choice; `examples/appearance-settings.tsx` is the settings section products copy ("Apparence": Thème, Densité). `PROPOSED D-70`
 
+`data-density` on `<html>` is the person's explicit choice (or a floor product's pin), and it always wins. Until the person chooses, `<html>` carries no `data-density` and the product's own density applies: operations opens calm, at 44px, and a product may open its dense screens compact, like the production table. The product says so with `data-density-default="compact"`: on `<html>` for the whole app (the hook's `defaultDensity: "compact"`), or on the root of one named dense screen. Either yields to any `data-density` on `<html>`, so a person who chose Standard gets 44px there too. Compact is the one product default; a screen never sets `data-density` itself. The settings section then offers Automatique (the product's choice), Standard and Compacte, and names the screens Automatique keeps compact. `PROPOSED D-11 amended, Δ-106` (Kaleb, 2026-12-12: "B. Amend (Recommended)"; the attribute is the lead's reading)
+
 Set both attributes before first paint when server rendering (`appearanceScript` in `<head>`). A theme or density control must expose its current state, update the document attribute, and preserve the person's choice according to the host application's preference policy.
 
 ## Visual conviction
@@ -234,6 +236,7 @@ Every sentence in this section and the next carries its provenance. `CANON` cite
 - Considered, not decorated: premium shows through restraint and precision, never through ornament. `APPROVED 2026-09-01 D-11`
 - Nothing on the screen is there to look impressive; everything is there because it is doing a job. `APPROVED 2026-09-01 D-11`
 - Simplicity over minimalism: a dense working screen is correct, and "simple" means legible and direct, not sparse. `APPROVED 2026-09-01 D-11`
+- Calm by default: operations opens at 44px rows, and a product may open its dense screens compact (36px), like the production table, until the person chooses (see "Appearance: theme and density"). Show less: a row carries what picks the next item, and the rest waits in the peek (see "Labels on a row"). `PROPOSED D-11 amended 2026-12-12, D-75`
 - Never cheap, generic, or template-made: a screen never looks like it came out of a template someone else also bought. `APPROVED 2026-09-01 D-11`
 - Never provisional, unfinished, or uncertain: nothing floating, nothing thin, no dead controls, and no state that leaves you unsure the click registered. `APPROVED 2026-09-01 D-11`
 - The accent is called the accent in docs, code, class names, and interface copy, never by a colour name. `APPROVED 2026-09-01 D-13`
@@ -351,6 +354,8 @@ Controls require accessible names. Form fields require programmatic labels and c
 
 Respect `prefers-reduced-motion`. Animation may clarify a transition or progress state, but must not be the only indication that state changed.
 
+In forced colours (a Windows contrast theme) the system replaces every colour and drops shadows, so a state drawn by weight, tint or a shadow alone disappears. A selected or current state fills with `Highlight` and its text takes `HighlightText` (`forced-color-adjust: none` on that state only, and important, so a hover or a press never shows its own colours under `HighlightText`): the selected tab, a pressed toggle Button, the current `NavItem`, and their twins, `ud-btn[aria-pressed="true"]`, `ud-nav-item[aria-current="page"]` and `ud-pagination`'s current page. A disabled selected tab keeps `GrayText` and is underlined. Every Button draws an edge in `ButtonText`, a disabled one in `GrayText`. An overlay keeps its edge: its border, transparent in operations, is drawn in the system colour once the shadow is gone. A new selected or current state does the same, in React and in its twin. `PROPOSED Δ-118`
+
 ## Typography
 
 Montserrat carries display headings in the presentation profile. Geist carries interface text, buttons included, and dense operations layouts. JetBrains Mono is limited to codes, identifiers, timestamps, and aligned numeric readouts.
@@ -380,7 +385,7 @@ Controls take `--control-height`, by pointer and width. `PROPOSED D-69` (Kaleb: 
 | Mouse, from 768px | 44px | 32px, toolbars and compact included | 40px |
 | Touch, or below 768px | 44px | 44px | 44px below 768px; 52px on touch |
 
-Rows take `--row-height`: 44px by default, 36px compact on a mouse from 768px, 56px on the floor (60px on touch). A column header is `--table-head-height`, 36px. `PROPOSED D-70`
+Rows take `--row-height`: 44px by default, 36px compact on a mouse from 768px, 56px on the floor (60px on touch). Compact is the person's choice, or a product's default for a dense screen until the person chooses. A column header is `--table-head-height`, 36px. `PROPOSED D-70, Δ-106`
 
 The responsive contract includes:
 
@@ -435,8 +440,8 @@ Duration and easing are semantic roles, selected by intent, the same way every o
 | Intent | Duration | Use |
 | --- | --- | --- |
 | `instant` | 70ms | Press compression, toggle flip |
-| `fast` | 150ms | Hover, focus, in-place swap, small state change |
-| `standard` | 250ms | Panels, dialogs, list enter and exit, tab change |
+| `fast` | 150ms | Hover, focus, in-place swap, small state change, a dialog or sheet leaving `PROPOSED D-81` |
+| `standard` | 250ms | Panels, dialogs and sheets entering, list enter and exit, tab change `PROPOSED D-81` |
 | `emphasis` | 280ms | Intensity-2 reaction inside the acting component |
 | `slow` | 350ms | Route transition, shared-element morph. **The interaction ceiling.** |
 | `ambient` | 1200ms | One period of a continuous loop (shimmer, pulse). Not an interaction duration. |
@@ -451,7 +456,7 @@ A press scale eases only when the control transitions the property the scale set
 
 **Intensity is identical in the presentation and operations profiles.** The operations profile is not a quieter variant because it is "for work," and the presentation profile is not a louder variant because it is presentational - both render the same reaction. The build enforces this structurally: the compiled motion values are read from one source tree only, with no per-profile override path to diverge through.
 
-`prefers-reduced-motion: reduce` is baked into the compiled token layer itself - `--motion-duration-*` and `--motion-loop-*` collapse to `0ms`, `--motion-press-scale*` and `--moment-intensity-*-scale` collapse to `1` automatically, so a consuming component gets correct behavior by default without writing its own media query. Two things deliberately do **not** collapse: `--motion-delay-indicator`, which suppresses a spinner flash rather than moving anything, and every interaction colour including `--interactive-pressed` - reduced motion removes the movement, not the feedback. A control still darkens on press, still shows its focus ring, and still reports `aria-busy`. Motion is still never the only indicator of a state change: a component using these tokens for its sole signal of "something changed" is incomplete regardless of the reduced-motion question.
+`prefers-reduced-motion: reduce` is baked into the compiled token layer itself - `--motion-duration-*` and `--motion-loop-*` collapse to `0ms`, `--motion-press-scale*` and `--moment-intensity-*-scale` collapse to `1` automatically, so a consuming component gets correct behavior by default without writing its own media query. Two things deliberately do **not** collapse: the delays and holds, `--motion-delay-indicator` (it suppresses a spinner flash rather than moving anything), `--motion-delay-tooltip`, `--undo-window`, `--toast-duration` and `--task-undo-window` (time to read or undo, not movement; `PROPOSED D-77, D-82`), and every interaction colour including `--interactive-pressed` - reduced motion removes the movement, not the feedback. A control still darkens on press, still shows its focus ring, and still reports `aria-busy`. Motion is still never the only indicator of a state change: a component using these tokens for its sole signal of "something changed" is incomplete regardless of the reduced-motion question.
 
 ### `data-game`
 
@@ -493,6 +498,15 @@ The registry `Button` has three more variants. `ghost`: **use when** several con
 
 A badge holds one line, so a status in a table column or a toolbar stays whole and the table scrolls instead. Where a label can be wider than its container, such as a card on a phone, `Badge wrap` wraps it inside the container instead of running past its edge (ban 29). `APPROVED 2026-10-26 D-47`
 
+**Labels on a row.** Four looks, one job each. `PROPOSED D-75` (Kaleb, 2026-12-12: "E. Show less (Recommended)")
+
+- A box (the tag, `StatusBadge`'s default) is the record's status, its one lifecycle state: at most one per row, card or peek header, never two side by side. A category, such as a decoration method or a garment type, never takes a box, even a neutral one.
+- Icon and text in a tone (`StatusBadge variant="icon"`) is an exception that needs action now, such as Overdue: at most one per row, with the tone's fixed icon. A date that is not late, today's included, is plain text.
+- Plain text, muted, is a stable fact: code, client, method, quantity, sizes, payment. No tone, no box, no icon.
+- An icon alone is only a control with an accessible name (an icon button, the sidebar rail), never the only carrier of a fact someone reads to decide.
+
+A list row shows what picks the next item: its title, its status, its due date or Overdue, and its owner. Everything else is in the peek and the full record, and search still finds by code and client. A field people split by every day, such as the method, becomes a filter or a group heading, not a label on every row. A table view is for comparing fields, so there each field keeps its own column, in plain text, and the status is still the one box. `PROPOSED D-75`
+
 **`page-header`** (registry `PageHeader`, static `ud-page-header`) opens a `presentation` page: the lockup at left and at most one action at right, such as the way back or "Not you?", in one row at least `--touch-target-min` high, on the sections' column and gutters. The row keeps its height whoever is on the page, with or without its action, and the action never wraps. Navigation beyond one action belongs in the page, not the header. `APPROVED 2026-10-26 D-52`
 
 **`confidential-footer`** uses `{colors.canvas}`, `{colors.muted}`, and a `{colors.hairline}` top boundary. Its label remains sentence case and should only use the destructive role when the content represents a real warning.
@@ -517,11 +531,56 @@ A pending `Button` keeps its accessible name: its label turns transparent, never
 
 An `Alert` is part of the page: a notice shown with the page, such as a closed shop or a product's note, is met in reading order and announces nothing. Only an alert whose appearance is the news is a live region: `live` (`role="status"`) for a result, such as an order sent, and `live="assertive"` (`role="alert"`) for an error that stops the work. `APPROVED 2026-10-26 D-48`
 
+An `Alert` keeps its tone's surface and border in every form: it is not a card (D-71). `PROPOSED Δ-115`
+
+- **Icon.** `icon` draws the tone's fixed icon first, the one Badge B and a toast show (D-72), so a tone has one icon everywhere; an alert never brings its own.
+- **Actions.** `AlertActions` under the text holds one or two compact `secondary` or `ghost` Buttons, never the accent (an alert repeats, rule 5). On a tone's tint they take the alert's own ladder (rest on `--card`, press on `--secondary-pressed`), so they read on every tone.
+- **Dismiss.** `onDismiss` adds a ghost close in the top-right corner, named "Fermer" or "Close" after the nearest `lang`; the text keeps clear of it. The caller removes the alert, and the focus moves to the next control, never back to the top of the page. An error that must be fixed has no dismiss.
+- **Flush.** `flush` runs the alert edge to edge across a card or the top of a page: full width, square, the lines above and below only.
+- **Static twin.** `ud-alert` with `ud-alert-icon`, `ud-alert-actions`, `ud-alert-dismiss` and `ud-alert-flush`; `dist/ud-static.js` runs the dismiss (see "Static pages").
+
 ### Dialogs and sheets
 
 `DialogContent` and `SheetContent` put a close button in the top-right corner. While the dialog's action runs, `closeDisabled` disables it. `hideClose` removes it, for a dialog whose footer already offers the way out, such as a Cancel button. Neither prop touches Escape or a press outside: both still call `onOpenChange(false)`, and the caller decides there, ignoring the close while its action runs. `APPROVED 2026-10-26 D-40`
 
 Only the title row keeps clear of the close button. `DialogTitle` and `SheetTitle` reserve its width, and its height where the padding is tight (operations), so the description and anything placed in it run the full width, out to the footer's edge. Without a close button (`hideClose`) the title reserves nothing. `APPROVED 2026-10-26 D-41` The close button is a `--control-height` square (32px on a mouse in `operations`), and the title's room is computed from that height, so it holds at 32, 40 and 44. `PROPOSED D-69, Δ-80`
+
+Sizes, motion and corners (wave 2, v4.1.0, unreleased). `DialogContent` takes `size`: `sm` 320, `md` 480 (the default, from 512), `lg` 640, and the mobile inline size on a phone, whichever is narrower. A dialog enters on `standard` (opacity, and scale from 0.98) and leaves on `fast`; a sheet slides from its edge on `standard` and leaves on `fast`; the backdrop fades with them. The keyframes (`css/registry.css`) animate the `scale` and `translate` properties and keep no fill, so an open dialog or sheet carries no transform and Radix unmounts it when the leaving one ends; under reduced motion both are 0ms and it still unmounts. A bottom sheet rounds its top corners and a top sheet its bottom ones at `--radius-lg`; a side sheet stays square, flush with the screen's edge. A `SheetContent` with no description passes `aria-describedby={undefined}`, so nothing points at a missing id. From `sm` the footer is a row that wraps when its buttons do not fit (a long French confirm in a 320 dialog): the last button goes above the others, as the phone's column puts it on top, and the content never passes the dialog's edge (`PROPOSED Δ-133`). `PROPOSED D-81, Δ-113, Δ-125`
+
+**Confirm, last.** A change that applies at once gets the undo toast ("Toasts and undo"). A thing that goes to a trash gets a plain confirm; a thing that cannot come back (a delete with no trash, an invoice, a payment or a refund, anything sent outside the app) gets the destructive one, and a NocoDB delete always does. `ConfirmDialog` is `role="alertdialog"`; a press outside does nothing. Its title is a statement ("Supprimer 3 commandes") and the confirm repeats it, never "OK". The confirm is `destructive` (`secondary` with `tone="trash"`) with `pending`, never the accent; Cancel is outline and takes the focus. While `onConfirm` runs the dialog holds (D-40); it closes when it resolves and stays open with the error in an inline `Alert` when it rejects. A confirmed action does not go on the undo stack. `PROPOSED D-81`
+
+**Drawer.** A bottom sheet for a phone task with a few fields (report a problem, add a note), on Base UI's Drawer: a swipe down closes it, as do Escape and a press on the backdrop; it can rest at snap points; a focused field stays above the software keyboard. At most 85svh, full width on a phone and at most 640 above, top corners `--radius-lg`, on `--surface-raised` with `--shadow-3`, a grab handle, at `--z-modal`. It moves by its top offset, never a transform, so nothing opened inside it is clipped: a `Menu`, a `Picker`, a `Select` or a `Tooltip` portals to `<body>`, where Base UI keeps a popup inside the drawer's focus trap as its child (`PROPOSED Δ-129`), and a toast fired while it is open renders in it. A `Sheet` stays the panel for a desk, the navigation and anything that is not a short phone task. `PROPOSED D-80`
+**Static twins.** `ud-dialog`, `ud-sheet` and the confirm form, on a native `<dialog>` with `dist/ud-static.js` (see "Static pages"). The `Drawer` has none: a static page uses the bottom `ud-sheet`. `PROPOSED D-83, Δ-114`
+
+### Overlays
+
+Wave 2 (v4.1.0, unreleased) builds new overlays on Base UI (`@base-ui/react` ~1.9.0) while `Dialog`, `Sheet`, `Select` and `Tooltip` stay on Radix until v5.0.0. One rule, built once in `use-overlay` so no screen has to know it (`base-ui-spike.md` section 4): a Base UI popup opened inside an open `Dialog` or `Sheet` portals into it (the host gives its element through a context; without one, the popup's hidden anchor finds the dialog it sits in, skipping dialogs Base UI owns), it is positioned `fixed`, and the first Escape closes the popup, not the dialog under it. `DialogContent` is centred with `inset-0 m-auto h-fit`, never a translate: a transformed ancestor clips a fixed popup, so an open dialog carries no `transform`, `translate` or `scale`. Every overlay copies the `data-scenario`, `data-density` and `data-density-default` of the region it was opened from onto its own root, since a portal leaves that region. Base UI parts compose with `render`, Radix parts with `asChild`. `PROPOSED D-76`
+
+The shared surface: `--popover` for popups (Popover, Menu, Picker, Tooltip, Toast) and `--surface-raised` for Dialog and Sheet; one edge, `--overlay-border` (presentation's border colour; transparent in operations light, whose `--shadow-3` draws the ring; `--border` in operations dark, where the ring alone is 1.21:1 on the dimmed page); `--shadow-3`; `--radius-lg` for popups, dialogs and `SelectContent`, `--radius` for items and the tooltip. Stacking: `--z-sticky` 10, `--z-toast` 40, `--z-modal` 50, `--z-popover` 60, `--z-tooltip` 70, so a list opened in a dialog shows above it. Inside a popup, hover and pressed take the panel's ladder, as in a dialog. `PROPOSED Δ-108`
+
+**Tooltip.** A short label for a control, never anything interactive. It opens after `--motion-delay-tooltip` (400ms, read once) on hover, at once on keyboard focus, and without the delay for 300ms after a neighbour's closed; never on touch. `<Tooltip shortcut="mod+k">` shows the keys as a `KbdGroup` after the label and names them in `aria-keyshortcuts` on the trigger. A `Tooltip` with no `TooltipProvider` above brings its own; a `TooltipProvider`'s `delayDuration` sets the delay of every Tooltip under it that sets none of its own. `--radius` corners (6px operations, 10px presentation). `PROPOSED D-82` An `IconButton` names itself in one by default: its `label`, with `shortcut` when it has one; `tooltip={false}` gives the bare button, where the words already show or the button sits in a Tooltip of its own. A disabled one shows none. Its tooltip repeats the button's name, so the button does not point at it with `aria-describedby`: a screen reader says the name once.
+
+### Menus and pickers
+
+A list of actions is a `Menu`; the menu of a row or a card is a `ContextMenu` with the same items; a value chosen from a list is a `Picker`, with its search inside the popup; a field that types to find its value, in a form, is a `Combobox`. A box that is not a list is a `Popover`. `PROPOSED D-78, D-79`
+
+- **Items.** `--control-height` high (32 on a mouse in `operations`, 44 on touch and below `md`, 40 on the floor), a 16px icon column, 8px between the parts; a second line grows the item to 48. The active item takes the hover step and a press the pressed step, on the panel's ladder. A disabled item stays focusable with `aria-disabled` and says why on its second line. No accent and no input in a menu. A destructive item goes last, after a separator, in the danger ink. A shortcut shows as a `Kbd` at the item's end, on a fine pointer only.
+- **Modal.** Menus, context menus and pickers are modal: a transparent backdrop takes the press that closes them, so that press never lands on the row or the cell under them, and the page does not scroll under them. A `Popover` and a `Combobox` are not. A press on an item or an option inside a row never opens the row (Q2, "Title opens, controls work").
+- **Context menus.** A right click, Shift+F10 or the menu key on the focused row, or a long press on touch (500ms). On a ticked row the menu acts on every ticked row and names the count ("Déplacer 3 travaux vers"). Every action is also on the record's menu or the bulk bar. Focus returns to the row. A page that reads the row from the event reads it on `touchstart` too: a long press opens on the menu's own timer, and iOS sends no `contextmenu`. A right click on the open menu is the menu's: no browser menu draws over it.
+- **Pickers.** Triggers: `chip` (a row, a cell, a toolbar), `ghost` (a property in a peek, full width) and `field` (looks like `Input`). The panel is 240 to 320 wide, the search on top. One choice closes on the pick; several stay open, and the trigger shows the count ("3 sélectionnées"). The chosen options come first when it opens and never move while it is open. Every pick applies at once and never confirms; a change the page refuses goes back where the person sees it. Picking what is already chosen changes nothing: no call, no toast. A "Créer « … »" row shows when nothing matches, only where the page can create. Loading keeps the options; its spinner waits `--motion-delay-indicator`. Words follow `<html lang>`.
+- **Phones.** Below `md` a `Menu`, a `ContextMenu` and a `Picker` open as a sheet on the bottom edge: full width, top corners `--radius-lg`, a backdrop, a grab handle, at most 70svh, 44px items and the safe area below. It is the same popup, pinned to the edge, so the keys, roles and focus return stay. A `Picker` opened by touch keeps the keyboard down until the search is tapped. A `Popover`, a `Tooltip` and a `Combobox` stay anchored. `PROPOSED D-80`
+- **Kbd.** 20px high, 12/16 at weight 500 with tabular figures, `--radius-sm`, on `--muted` with `--kbd-border`. A Mac shows its symbols (⌘ ⌥ ⇧); elsewhere the words, in French "Ctrl", "Alt", "Maj". It is decoration (`aria-hidden`): the control carries `aria-keyshortcuts`. Static twin: `ud-kbd`, with `ud-kbd-group` for keys pressed together. `PROPOSED D-78`
+
+### Toasts and undo
+
+A toast acknowledges; it never carries the only copy of something the person must act on. `PROPOSED D-77`
+
+- **Place.** Bottom end, 16px from the edges plus the safe area, 340 wide (the screen minus 32 on a phone), up to 3 at once, at `--z-toast`. A polite region named "Notifications"; an error that stops the work is assertive. While a `Dialog`, a `Sheet` or a `Drawer` is open, everything outside it is inert, so the toasts render inside it, in its toast slot. A toast fired with `from` copies that element's region (its `data-density`, `data-density-default` and `data-scenario`), as a popup does, so a toast on the floor has the floor's targets.
+- **A toast.** On `--popover` with `--shadow-3` and `--radius-lg` (a tick's hold, and any toast from the task tool, `--task-radius`, D-65 departure 1). The tone's icon (Badge B's, one per tone) with its word for a screen reader; the title 14/20 at 500 as a noun and a past participle ("Commande archivée"); an optional muted line; at most one ghost action and a ghost close. Never the accent. No countdown bar, but a tick's hold.
+- **Time.** Success and info stay `--toast-duration` (5s); an undo `--undo-window` (8s); an error that needs action stays until closed. Every timer waits while the pointer is on the toasts or the focus is in them.
+- **Undo.** A status, an owner, a due date, a method, a move between groups and an archive apply at once: `toast.undo(title, onUndo)` shows "Annuler" with a "Ctrl Z" hint (⌘ Z on a Mac) on a fine pointer, and puts the change on the document's undo stack, the last 20. Ctrl or Cmd+Z undoes the newest change while its toast shows and after it closed, but never in a text field, a select or an editable region, whose own undo wins. An undo shows "Annulé" with the change as its line, in the undo toast's language; an undo that fails shows "Impossible d'annuler" until closed. There is no redo. A tick in a task list keeps its hold (D-65): 3s (`--task-undo-window`) with the scenario's countdown bar, nothing sent until it ends, and an undo inside it sends nothing.
+- **Never undo.** A delete with no trash, an invoice, a payment or a refund, anything sent outside the app and a NocoDB delete confirm first (`ConfirmDialog`, "Dialogs and sheets") and never go on the stack.
+- **Static twin.** `ud-toast` in a `ud-toast-region`, run by `udStatic.toast` and `udStatic.toast.undo` on the same `undo-core.ts` (see "Static pages"). `PROPOSED D-83, Δ-114`
 
 ### Choosing a select
 
@@ -546,6 +605,7 @@ Choose `Select` when an option needs more than a line of text, such as an icon o
 - A disabled group, such as one whose choice is saving, keeps its choice and its chosen look; the other choices take the disabled surface. With `name` it posts as a native radio group: the chosen value, or nothing while nothing is chosen or the group is disabled.
 - Its columns are explicit: one row when every choice gets 4rem; otherwise rows of one count, the last at most one shorter, never one choice alone on a row, in the fewest rows, unless rows of one count would take two rows more than filling the rows: then the rows fill, the last never alone. A cell never goes under the touch target. Container queries in `dist/tokens.css` lay them out, so the group needs the stylesheet of its own release.
 - It takes the width of its parent, never of its choices, and wraps there by the column rule, on a phone too: in a grid, a list item, a `fieldset` or a dialog it is never wider than its parent. Where the parent's width comes from its content (a table cell, an inline-block, `width: fit-content`, a flex or grid item sized by its content, an absolutely positioned box), the group asks for three touch targets, 9.25rem, or one row of its choices where that is narrower, and lays out its rows in that width.
+- Static twin `ud-choice-group` (`data-variant` `button`, `swatch` or `rows`; a swatch's colour through `--swatch`), written by `udStatic.markup.choiceGroup` or the Python `choice_group` and `swatch_picker`, and run by `dist/ud-static.js` on the same core, `choice-group-core.ts`: the columns, the width it asks for, the keys and a `change` event; with `name` a hidden input posts the choice. `PROPOSED D-83`
 
 ### Showing photos
 
@@ -565,24 +625,53 @@ Labels and their values read at a glance, such as a product's specifications, ar
 
 **`avatar`** (registry `Avatar`, static `ud-avatar`) is a person's first initial, uppercased with Quebec French rules, in a circle on the brand tone (`--tone-brand-surface`, `-border`, `-foreground`). **Use when** a person's name stands beside it, as a sender is signed: the name is always written next to it and the avatar never stands alone. It is decorative, `aria-hidden="true"`, since the name carries the meaning. With no letter to show (an empty or whitespace-only name) it renders nothing: the React `Avatar` returns null, and the static markup omits the element. Two sizes: `md` (2rem, the default) and `lg` (2.5rem, `ud-avatar-lg`). `APPROVED 2026-11-07 D-64`
 
+### Copying a text
+
+A text a person needs elsewhere, such as a link to share, an order number or a code, gets a `CopyButton` (`copy-button`, static `ud-copy`) beside where the page shows it. Both run one core, `copy-core.ts`. `PROPOSED D-83`
+
+- It is a `Button`, `outline` by default, `secondary` or `ghost`, never the accent: a copy is never the screen's one action. Its words are "Copier" (or the caller's, "Copier le lien") with the copy icon; an icon-only copy keeps its name in `aria-label`.
+- A press writes the text to the clipboard. It then says "Copié" with a check until it loses the focus, or the pointer leaves it while it has none, and a polite region says "Copié" once. Never the check alone.
+- When the browser refuses, it says "Copie impossible" and selects the text where the page shows it (`selectTarget`, static `data-ud-copy-from`), so the person copies it by hand.
+- Its words follow `<html lang>` (French by default, English "Copy", "Copied", "Couldn't copy") and each is also a prop.
+
+### Static pages
+
+A page without a build (UDesign Pages, the Shop Floor, a generator's output) uses the `ud-*` twins in `dist/tokens.css` and one script, `dist/ud-static.js`, for the parts that need one: `ud-dialog`, `ud-sheet` and the confirm, `ud-toast` with undo, `ud-choice-group`, `ud-copy` and `ud-checkbox`'s partly checked state, and the Mac keycaps of `ud-kbd`. It also runs `ud-alert-dismiss`, which hides its alert after a cancelable `ud-dismiss` event and moves the focus on. It is built from `js/static/*.ts`, one module a part, with no framework and no network; it mounts on `DOMContentLoaded` and gives `window.udStatic` (`mount(root)` for markup added later, `open`, `close`, `toast`, `toast.undo`, `undo`). Each part runs the core its React twin runs (`choice-group-core.ts`, `copy-core.ts`, `undo-core.ts`), so the two cannot drift, and each module writes its markup (`udStatic.markup`). `dist/ud-gallery.js` stays its own file, since it carries Swiper. `PROPOSED D-83`
+
+- **Generators.** `dist/py/udstatic` writes the same markup from Python, byte for byte the script's for the same inputs, every text through `html.escape`: `choice_group`, `swatch_picker`, `product_tile`, `dialog`, `sheet`, `confirm`, `toast_region`, `copy_button`, `checkbox` and `kbd`. Copy it beside the generator; it needs nothing outside the standard library.
+- **Dialogs and sheets.** A native `<dialog class="ud-dialog">`, `data-size` `sm`, `md` (the default) or `lg`, or `<dialog class="ud-sheet">` with `data-side` `right` (the default), `left` or `bottom`; a button with `data-ud-open="its id"` opens it, modal. Escape, a press on the backdrop and `data-ud-close` close it, the focus returns to the opener, and the page does not scroll under it. `data-ud-held` holds it open while its action runs (D-40). A confirm is `role="alertdialog"` around a `method="dialog"` form, Cancel first and focused; a press outside does nothing; its confirm sends an `ud-confirm` event whose `detail.waitUntil(promise)` holds it while the action runs. The same look, sizes, corners and motion as `Dialog`, `ConfirmDialog` and `Sheet`.
+- **Toasts.** One `<div class="ud-toast-region" role="status">` in the page from the start, so the first toast is read; `udStatic.toast(title, {tone, description})` and `udStatic.toast.undo(title, onUndo)` show it there (in the top layer as a manual popover where the browser has them), or in the open dialog's slot, with the 8s window and Ctrl or Cmd+Z after it closed. The words follow `<html lang>`. The rules are "Toasts and undo".
+- **Product tile.** `ud-product-tile` on `ud-pressable ud-card` is one product in a grid: its photo (`--tile-ratio`, square by default; `data-fit="cover"` as in "Showing photos"), its name, and one meta line. A link when it opens the product; a button with `aria-pressed` when it picks one on the page; `aria-current` marks the product the page shows. It has no React component: in React it is `Pressable` around the link with a `Card` inside. `PROPOSED Δ-134`
+- **Native controls.** A static page has no `components/ui`, so a native control wears its twin: a checkbox `ud-checkbox` (its 20px box in a 44px target, the `--border-strong` edge, the primary fill when ticked, `indeterminate` set by script), a `<select>` `ud-native-select`. Ban 9 allows that and bans a bare one. A choice of a few is `ud-choice-group`, not native radios. `PROPOSED D-84`
+
 ### Every other item
 
 One line for each registry item with no entry above, saying what it is for. The rules that bind them are the sections above and below: "Interaction states", "Contrast and accessibility" and "Registry components".
 
 - `button`: the action control. Its variants are the `button-primary`, `button-secondary` and `button-outline` entries above, and `ghost`, `destructive` and `link`.
-- `badge`: a short label in one tone, `subtle` (the tag, the default), `solid` or `icon`. A status is the `status-badge` entry above. `PROPOSED D-72`
-- `alert`: a message block in any tone (see "Feedback primitives").
+- `badge`: a short label in one tone, `subtle` (the tag, the default), `solid` or `icon`. A status is the `status-badge` entry above; which look a label on a row takes is "Labels on a row". `PROPOSED D-72, D-75`
+- `alert`: a message block in any tone, with an optional tone icon, actions, a dismiss and a flush form (see "Feedback primitives"). `PROPOSED Δ-115`
 - `input`: a one-line text field.
 - `textarea`: a text field of several lines, which the person can resize.
 - `field`: a label, help text and error text around one control, tied to it for assistive technology.
-- `checkbox`: a box that is checked, unchecked or partly checked, with a 44px touch target.
+- `checkbox`: a box that is checked, unchecked or partly checked, with a 44px touch target. Static twin `ud-checkbox`, a native checkbox drawn the same way (see "Static pages"). `PROPOSED D-84`
 - `switch`: a setting that is on or off.
 - `slider`: a value picked along a range, with a 44px touch target.
-- `tooltip`: a short label shown on hover and on keyboard focus.
+- `tooltip`: a short label shown on hover after 400ms and at once on keyboard focus, never on touch; an optional shortcut shows as keycaps (see "Overlays"). `PROPOSED D-82`
+- `popover`: a box anchored to its trigger for content that is not a list, such as a short form or a preview; non-modal, on Base UI, never a menu (see "Overlays"). `PROPOSED D-78`
+- `menu`: a list of actions opened from a button; modal, no inputs, a destructive item last after a separator (see "Menus and pickers"). `PROPOSED D-78`
+- `context-menu`: the menu of a row or a card, opened by a right click, Shift+F10, the menu key or a long press; a shortcut, never the only path (see "Menus and pickers"). `PROPOSED D-78`
+- `kbd`: a keycap naming a shortcut beside the control it runs; decoration, with `aria-keyshortcuts` on the control. `PROPOSED D-78`
+- `combobox`: a field that types to find its value in a list, for a form (see "Menus and pickers"). `PROPOSED D-79`
+- `picker`: a value picked from a list with the search inside the popup, in a row, a cell, a peek or a toolbar; applies at once, never confirms (see "Menus and pickers"). `PROPOSED D-79`
+- `toaster`: the toasts, bottom end, and the undo model: a change that applies at once offers "Annuler" for 8s, and Ctrl+Z undoes it after the toast closed (see "Toasts and undo"). `PROPOSED D-77`
+- `copy-button`: copies a text a person needs elsewhere and says "Copié"; never the accent (see "Copying a text"). `PROPOSED D-83`
+- `confirm-dialog`: the alert dialog before a change that cannot come back; its title states the action and the confirm repeats it (see "Dialogs and sheets"). `PROPOSED D-81`
+- `drawer`: a bottom sheet for a phone task with a few fields, closed by a swipe down (see "Dialogs and sheets"). `PROPOSED D-80`
 - `tabs`: views of one area, switched in place.
 - `table`: rows of data under column headers. A wide table scrolls inside its own region.
 - `dialog` and `sheet`: a modal window, and a panel from an edge that is full width on a phone (see "Dialogs and sheets").
-- `icon-button`: an action shown by its icon alone, with a label for assistive technology that it requires.
+- `icon-button`: an action shown by its icon alone, with the label it requires, which shows in a tooltip on hover and keyboard focus (see "Overlays"). `PROPOSED D-82`
 - `metric-card`: a figure and its change, positive, negative or neutral, kept apart from the status tones.
 - `empty-state`: what an empty collection shows, with an optional icon and the action that fills it.
 - `responsive-collection`: one collection with its desk and phone layouts given separately.
@@ -597,7 +686,7 @@ One line for each registry item with no entry above, saying what it is for. The 
 
 The source registry includes these base components: button, badge, alert, card, input, textarea, select, native-select, choice-group, checkbox, switch, slider, field, description-list, dialog, sheet, tooltip, tabs, table, spinner, skeleton, and pressable.
 
-The application patterns are icon-button, status-badge, avatar, metric-card, empty-state, responsive-collection, and gallery. Static batch 1 ships five patterns as `ud-*` classes in `dist/tokens.css` before their React twins, which come in wave 3: `ud-search`, `ud-progress`, `ud-steps`, `ud-pagination` and `ud-disclosure` (`PROPOSED D-74`). The page shells are page-canvas (`presentation`) and app-shell (`operations`), with nav-item and counter for the operations sidebar. The `use-appearance` hook sets theme and density on `<html>` (README "Appearance"). The `core` registry item installs the recommended set, shells included. `avatar` is not in `core`: install it by name, `@udesign/avatar`, like the items named next that core leaves out. Neither is `task-check`, the task tool scenario's tick (D-65): install it by name, `@udesign/task-check`, and render it only inside `data-scenario="task"`.
+The application patterns are icon-button, status-badge, avatar, metric-card, empty-state, responsive-collection, and gallery. Static batch 1 ships five patterns as `ud-*` classes in `dist/tokens.css` before their React twins, which come in wave 3: `ud-search`, `ud-progress`, `ud-steps`, `ud-pagination` and `ud-disclosure` (`PROPOSED D-74`). The page shells are page-canvas (`presentation`) and app-shell (`operations`), with nav-item and counter for the operations sidebar. The `use-appearance` hook sets theme and density on `<html>` (README "Appearance"). The `use-overlay` hook is the overlay foundation `Dialog`, `Sheet`, `Select`, `Tooltip` and every Base UI overlay read (see "Overlays"); it is in `core` and imports no Base UI. `popover`, `menu`, `context-menu`, `combobox`, `picker` and `drawer` are not in `core` in v4.1.0: each adds `@base-ui/react`, so install them by name, `@udesign/picker` (`PROPOSED D-76`). Nor is `toaster`, which adds `sonner` (`PROPOSED D-77`). `kbd`, `confirm-dialog` and `copy-button` are in `core`; `choice-group` and `copy-button` install their cores (`choice-group-core.ts`, `copy-core.ts`), which `dist/ud-static.js` runs too (`PROPOSED D-83`). Static batch 2 ships `ud-product-tile` as a static pattern with no React twin (see "Static pages"). `icon-button` installs `tooltip`, which shows its label (`PROPOSED D-82`). The `core` registry item installs the recommended set, shells included. `avatar` is not in `core`: install it by name, `@udesign/avatar`, like the items named next that core leaves out. Neither is `task-check`, the task tool scenario's tick (D-65): install it by name, `@udesign/task-check`, and render it only inside `data-scenario="task"`.
 
 The motion primitives - progress-ring, rolling-consistency-chip, and moment - are deliberately excluded from `core`, and so is gallery, which adds swiper to an application's dependencies. See "Motion primitives" above; `moment` in particular is gamification-exclusive and should only land in a repository that has declared `data-game="on"`. `APPROVED 2026-10-26 D-54` for the gallery
 
@@ -646,7 +735,7 @@ This is the one numbered list. Bans 1-19 keep the numbers they carried in `udesi
 6. Gradient-clipped text (`bg-clip-text`) and decorative gradients used for hierarchy.
 7. `uppercase` combined with wide tracking.
 8. `vh`, `dvh`, `h-screen` for layout heights. Use `svh`.
-9. Native `<select>`, checkbox, radio, range controls outside `components/ui`.
+9. Native `<select>`, checkbox, radio, range controls outside `components/ui`. On a static page, which has no `components/ui`, a native control wearing its `ud-*` twin (`ud-checkbox` on a checkbox, `ud-native-select` around a `<select>`) is allowed; a bare one is not. A choice of a few is `ud-choice-group`, not native radios. `PROPOSED D-84`
 10. Cool slate/zinc/gray neutrals in any form. UDesign neutrals are warm stone; they come from semantic roles, never restated locally.
 11. Color-only communication of status, metric, entity, or chart meaning.
 12. Pill-shaping every container. `rounded-full` is for genuine pills (avatars, dots, a switch's track), not cards, inputs or badges (a badge is a 4px tag, D-72).

@@ -30,6 +30,10 @@ const PAGES: Record<string, string> = {
   lockup: "Lockup",
   "page-canvas": "PageCanvas",
   "app-shell": "AppShell",
+  // Wave 2, W2-29: the copy button and its static twin.
+  "copy-button": "CopyButton",
+  // Wave 2, W2-37 (Δ-119): MetricCard had a page and a System link but no browser check.
+  "metric-card": "MetricCard",
 }
 // W1-25 (D-74): static batch 1's new patterns ship as ud-* classes before their React twins (wave 3).
 // Their pages open, fit 375 and pass axe like the others; the System matrix links registry items only.
@@ -39,6 +43,8 @@ const STATIC_PAGES: Record<string, string> = {
   steps: "Steps",
   pagination: "Pagination",
   disclosure: "Disclosure",
+  // Static batch 2 (W2-28, D-83): its React form is Pressable plus Card.
+  "product-tile": "Product tile",
 }
 const NAMES = Object.keys(PAGES)
 const ALL = { ...PAGES, ...STATIC_PAGES }
@@ -286,4 +292,62 @@ test.describe("workbench example pages", () => {
     }
     expect([...found].sort()).toEqual(KNOWN_AXE_DEFECTS)
   })
+
+  // W2-37 (Δ-119): the page check above leaves the frames out, so axe also runs inside every
+  // FramedExample. A frame is the showcase drawing one example (embed=1), part of a page and not a page
+  // of its own, so the rules about a whole page (one main, one h1, every part in a landmark) are off.
+  // First a violation seeded into a frame must be caught, so a pass below means the frames were read.
+  const FRAME_PAGES = ["dialog", "sheet", "tooltip", "popover", "menu", "context-menu", "combobox", "picker", "drawer", "toaster", "confirm-dialog", "app-shell", "page-canvas", "responsive-collection"]
+  const FRAME_RULES_OFF = ["landmark-one-main", "page-has-heading-one", "region"]
+
+  /** Every frame of the page, scrolled into view until it says it is ready. */
+  async function readyFrames(page: Page) {
+    const frames = page.locator("iframe[data-wbx-frame]")
+    const count = await frames.count()
+    const keys: string[] = []
+    for (let i = 0; i < count; i++) {
+      const element = frames.nth(i)
+      await element.scrollIntoViewIfNeeded()
+      await expect(element).toHaveAttribute("data-ready", "", { timeout: 30_000 })
+      keys.push((await element.getAttribute("data-wbx-frame"))!)
+    }
+    return keys
+  }
+
+  test("axe reads inside the example frames: a violation seeded into a frame is caught", async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 })
+    await openWorkbench(page, "component=dialog&design=operations&theme=light")
+    const seededFrame = await openFrame(page, "dialog:Open")
+    await seededFrame.element.evaluate((node) => {
+      const doc = (node as HTMLIFrameElement).contentDocument!
+      const seeded = doc.createElement("button")
+      seeded.dataset.seeded = ""
+      doc.body.appendChild(seeded)
+    })
+    const seeded = await new AxeBuilder({ page }).include('iframe[data-wbx-frame="dialog:Open"]').disableRules(FRAME_RULES_OFF).analyze()
+    expect(
+      seeded.violations.flatMap((violation) => violation.nodes.map((node) => `${violation.id} ${JSON.stringify(node.target)}`)),
+      "the seeded nameless button inside the frame",
+    ).toContainEqual(expect.stringMatching(/^button-name .*data-seeded/))
+  })
+
+  for (const name of FRAME_PAGES) {
+    test(`every example frame of ${name} passes axe, operations light and presentation dark`, async ({ page }) => {
+      test.setTimeout(240_000)
+      await page.setViewportSize({ width: 1280, height: 900 })
+      const found: string[] = []
+      for (const view of ["design=operations&theme=light", "design=presentation&theme=dark"]) {
+        await openWorkbench(page, `component=${name}&${view}`)
+        const keys = await readyFrames(page)
+        expect(keys.length, `${name} has frames`).toBeGreaterThan(0)
+        for (const key of keys) {
+          const result = await new AxeBuilder({ page }).include(`iframe[data-wbx-frame="${key}"]`).disableRules(FRAME_RULES_OFF).analyze()
+          for (const violation of result.violations) {
+            for (const node of violation.nodes) found.push(`${view} ${key} ${violation.id} ${node.target.join(" >> ")}`)
+          }
+        }
+      }
+      expect(found).toEqual([])
+    })
+  }
 })

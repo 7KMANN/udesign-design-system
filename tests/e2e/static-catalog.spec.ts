@@ -1,18 +1,13 @@
-import fs from "node:fs"
-import path from "node:path"
-import { fileURLToPath } from "node:url"
 import AxeBuilder from "@axe-core/playwright"
-import { expect, test, type Page } from "@playwright/test"
+import { expect, test } from "@playwright/test"
+import { defineStaticBatch2, openCatalog } from "./static-batch2"
 
 // W1-25 (D-74, Δ-85, Δ-86): examples/static-catalog.html, the shipped static reference screen, with
-// static batch 1 in it (ud-steps, ud-search, ud-pagination, ud-progress, ud-alert, ud-disclosure). It
-// is checked as a product copies it: dist/tokens.css and nothing else, in every profile and theme,
-// at 1280 and at 375. The page's Google Fonts are blocked, so a font never decides a result.
-
-const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..")
-const CATALOG = fs
-  .readFileSync(path.join(root, "examples/static-catalog.html"), "utf8")
-  .replace('href="../dist/tokens.css"', 'href="/dist/tokens.css"')
+// static batch 1 in it (ud-steps, ud-search, ud-pagination, ud-progress, ud-alert, ud-disclosure), and
+// since wave 2 static batch 2 (W2-32: the dialog, sheet and confirm, the toasts, the choice groups,
+// the product tiles, the copy button and the checkboxes; static-batch2.ts). It is checked as a product
+// copies it: dist/tokens.css and dist/ud-static.js, in every profile and theme, at 1280 and at 375.
+// The page's Google Fonts are blocked, so a font never decides a result.
 
 const VIEWS = [
   ["presentation", "light"],
@@ -20,15 +15,6 @@ const VIEWS = [
   ["operations", "light"],
   ["operations", "dark"],
 ] as const
-
-async function openCatalog(page: Page, design: string, theme: string, width: number) {
-  await page.route(/fonts\.(googleapis|gstatic)\.com/, (route) => route.abort())
-  await page.setViewportSize({ width, height: 900 })
-  await page.goto("/examples.html")
-  const html = CATALOG.replace('data-design="presentation" data-theme="light"', `data-design="${design}" data-theme="${theme}"`)
-  await page.setContent(html, { waitUntil: "load" })
-  await expect.poll(() => page.evaluate(() => getComputedStyle(document.body).getPropertyValue("--control-height").trim())).not.toBe("")
-}
 
 test.describe("the static catalog", () => {
   for (const [design, theme] of VIEWS) {
@@ -151,3 +137,5 @@ test.describe("the static catalog", () => {
     }
   })
 })
+
+defineStaticBatch2("chromium")

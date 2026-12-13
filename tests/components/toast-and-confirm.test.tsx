@@ -1,0 +1,269 @@
+import * as React from "react"
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react"
+import userEvent from "@testing-library/user-event"
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
+
+import { Button } from "@/components/ui/button"
+import { ConfirmDialog } from "@/components/ui/confirm-dialog"
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog"
+import { Toaster, toast, undoStack } from "@/components/ui/toaster"
+
+// Wave 2, slice 3 (W2-19, W2-20): the Toaster's undo model and ConfirmDialog's flows in jsdom (D-77,
+// D-81 proposed). The timers against the real tokens, the pause on hover and focus, the stack of 3
+// and the motion are measured in the browser: tests/e2e/overlays-slice3.spec.ts.
+
+const ctrlZ = (target: Element | Window = window) => fireEvent.keyDown(target, { key: "z", ctrlKey: true })
+
+beforeEach(() => {
+  document.documentElement.lang = "fr-CA"
+  undoStack.clear()
+})
+
+afterEach(() => {
+  act(() => {
+    toast.dismiss()
+  })
+  undoStack.clear()
+  document.documentElement.style.removeProperty("--undo-window")
+  document.documentElement.style.removeProperty("--task-undo-window")
+})
+
+describe("toast.undo and Ctrl+Z (W2-19)", () => {
+  it("shows the change with Annuler, and Ctrl+Z puts it back after the toast closed", async () => {
+    const onUndo = vi.fn()
+    render(<Toaster />)
+    act(() => {
+      toast.undo("Commande archivée", onUndo, { description: "UD-1042" })
+    })
+    const shown = await screen.findByText("Commande archivée")
+    const box = shown.closest('[data-slot="toast"]') as HTMLElement
+    expect(within(box).getByRole("button", { name: /Annuler/ })).toHaveAttribute("aria-keyshortcuts", "Control+Z Meta+Z")
+    expect(undoStack.size).toBe(1)
+
+    act(() => {
+      toast.dismiss()
+    })
+    await waitFor(() => expect(screen.queryByText("Commande archivée")).toBeNull())
+    expect(undoStack.size).toBe(1)
+
+    ctrlZ()
+    await waitFor(() => expect(onUndo).toHaveBeenCalledTimes(1))
+    expect(await screen.findByText("Annulé")).toBeInTheDocument()
+    expect(undoStack.size).toBe(0)
+  })
+
+  it("runs the undo from the toast's own action once, and takes the entry off the stack", async () => {
+    const onUndo = vi.fn()
+    render(<Toaster />)
+    act(() => {
+      toast.undo("Job archived", onUndo, { lang: "en" })
+    })
+    await userEvent.click(await screen.findByRole("button", { name: /Undo/ }))
+    await waitFor(() => expect(onUndo).toHaveBeenCalledTimes(1))
+    expect(await screen.findByText("Undone")).toBeInTheDocument()
+    ctrlZ()
+    expect(onUndo).toHaveBeenCalledTimes(1)
+  })
+
+  it("undoes the newest change first", async () => {
+    const order: string[] = []
+    render(<Toaster />)
+    act(() => {
+      toast.undo("First", () => void order.push("first"))
+      toast.undo("Second", () => void order.push("second"))
+    })
+    ctrlZ()
+    await waitFor(() => expect(order).toEqual(["second"]))
+    ctrlZ()
+    await waitFor(() => expect(order).toEqual(["second", "first"]))
+  })
+
+  it("leaves Ctrl+Z to a text field, and to a key a control already handled", async () => {
+    const onUndo = vi.fn()
+    render(
+      <>
+        <Toaster />
+        <input aria-label="Note" />
+        <div contentEditable suppressContentEditableWarning data-testid="editable">
+          text
+        </div>
+        <button type="button" onKeyDown={(event) => event.preventDefault()}>
+          Handles its own keys
+        </button>
+      </>,
+    )
+    act(() => {
+      toast.undo("Commande archivée", onUndo)
+    })
+    await screen.findByText("Commande archivée")
+    ctrlZ(screen.getByRole("textbox", { name: "Note" }))
+    ctrlZ(screen.getByTestId("editable"))
+    ctrlZ(screen.getByRole("button", { name: "Handles its own keys" }))
+    fireEvent.keyDown(window, { key: "z", ctrlKey: true, shiftKey: true })
+    expect(onUndo).not.toHaveBeenCalled()
+    expect(undoStack.size).toBe(1)
+  })
+
+  it("says Impossible d'annuler, and keeps saying it, when the undo fails", async () => {
+    render(<Toaster />)
+    act(() => {
+      toast.undo("Commande déplacée", () => Promise.reject(new Error("refused")))
+    })
+    await screen.findByText("Commande déplacée")
+    ctrlZ()
+    const failed = await screen.findByText("Impossible d'annuler")
+    const box = failed.closest('[data-slot="toast"]') as HTMLElement
+    expect(box).toHaveAttribute("data-tone", "danger")
+    expect(within(box).getByText("Commande déplacée")).toBeInTheDocument()
+    expect(undoStack.size).toBe(0)
+  })
+
+  it("holds a tick: nothing is sent until the window ends", async () => {
+    document.documentElement.style.setProperty("--task-undo-window", "80ms")
+    const onCommit = vi.fn()
+    render(<Toaster />)
+    act(() => {
+      toast.undo("Tâche terminée", () => undefined, { hold: true, onCommit })
+    })
+    const shown = await screen.findByText("Tâche terminée")
+    const box = shown.closest('[data-slot="toast"]') as HTMLElement
+    expect(box).toHaveAttribute("data-scenario", "task")
+    expect(box.querySelector('[data-slot="toast-countdown"]')).not.toBeNull()
+    expect(onCommit).not.toHaveBeenCalled()
+    await waitFor(() => expect(onCommit).toHaveBeenCalledTimes(1), { timeout: 4000 })
+  })
+
+  it("sends nothing when a held tick is undone inside its window", async () => {
+    const onCommit = vi.fn()
+    const onUndo = vi.fn()
+    render(<Toaster />)
+    act(() => {
+      toast.undo("Tâche terminée", onUndo, { hold: true, onCommit })
+    })
+    await screen.findByText("Tâche terminée")
+    ctrlZ()
+    await waitFor(() => expect(onUndo).toHaveBeenCalledTimes(1))
+    await new Promise((resolve) => setTimeout(resolve, 50))
+    expect(onCommit).not.toHaveBeenCalled()
+  })
+
+  it("renders inside an open dialog, in its toast slot, where the page behind is inert", async () => {
+    render(
+      <>
+        <Toaster />
+        <Dialog open>
+          <DialogContent closeLabel="Fermer">
+            <DialogTitle>Partager</DialogTitle>
+            <DialogDescription>Le lien de la commande.</DialogDescription>
+          </DialogContent>
+        </Dialog>
+      </>,
+    )
+    await screen.findByRole("dialog")
+    act(() => {
+      toast.success("Lien copié")
+    })
+    const shown = await screen.findByText("Lien copié")
+    expect(shown.closest('[data-slot="overlay-toast-slot"]')).not.toBeNull()
+    expect(shown.closest('[role="dialog"]')).not.toBeNull()
+  })
+
+  it("names the tone for a screen reader, in the page's language", async () => {
+    render(<Toaster />)
+    act(() => {
+      toast.success("Lien copié")
+      toast.error("Impossible d'enregistrer", { lang: "en" })
+    })
+    const success = (await screen.findByText("Lien copié")).closest('[data-slot="toast"]') as HTMLElement
+    expect(within(success).getByText("Succès :")).toHaveClass("sr-only")
+    const error = (await screen.findByText("Impossible d'enregistrer")).closest('[data-slot="toast"]') as HTMLElement
+    // French puts a no-break space before the colon; English none (wave 2 fix 9).
+    expect(within(error).getByText("Error:")).toHaveClass("sr-only")
+  })
+})
+
+describe("ConfirmDialog (W2-20)", () => {
+  it("is an alertdialog whose Cancel takes the focus, and whose confirm repeats the title", async () => {
+    render(<ConfirmDialog trigger={<Button>Supprimer</Button>} title="Supprimer 3 commandes" description="Elles ne reviennent pas." onConfirm={() => undefined} />)
+    await userEvent.click(screen.getByRole("button", { name: "Supprimer" }))
+    const dialog = await screen.findByRole("alertdialog", { name: "Supprimer 3 commandes" })
+    expect(within(dialog).getByRole("button", { name: "Annuler" })).toHaveFocus()
+    const confirm = within(dialog).getByRole("button", { name: "Supprimer 3 commandes" })
+    expect(confirm).toHaveAttribute("data-variant", "destructive")
+    expect(within(dialog).getByRole("button", { name: "Annuler" })).toHaveAttribute("data-variant", "outline")
+  })
+
+  it("takes the trash tier's secondary confirm, never the accent", async () => {
+    render(<ConfirmDialog defaultOpen tone="trash" title="Mettre 2 fichiers à la corbeille" onConfirm={() => undefined} />)
+    const dialog = await screen.findByRole("alertdialog")
+    expect(within(dialog).getByRole("button", { name: "Mettre 2 fichiers à la corbeille" })).toHaveAttribute("data-variant", "secondary")
+    expect(dialog.querySelector('[data-variant="default"]')).toBeNull()
+  })
+
+  it("does nothing on a press outside, and closes on Escape or Cancel", async () => {
+    const onOpenChange = vi.fn()
+    render(<ConfirmDialog defaultOpen title="Supprimer la commande" onConfirm={() => undefined} onOpenChange={onOpenChange} />)
+    await screen.findByRole("alertdialog")
+    const overlay = document.querySelector('[data-slot="dialog-overlay"]') as HTMLElement
+    fireEvent.pointerDown(overlay)
+    fireEvent.click(overlay)
+    expect(screen.getByRole("alertdialog")).toBeInTheDocument()
+    await userEvent.keyboard("{Escape}")
+    await waitFor(() => expect(screen.queryByRole("alertdialog")).toBeNull())
+    expect(onOpenChange).toHaveBeenLastCalledWith(false)
+  })
+
+  it("holds while the confirm runs, then closes when it resolves", async () => {
+    let resolve!: () => void
+    const onConfirm = vi.fn(() => new Promise<void>((r) => (resolve = r)))
+    render(<ConfirmDialog defaultOpen title="Supprimer la commande" onConfirm={onConfirm} />)
+    const dialog = await screen.findByRole("alertdialog")
+    const confirm = within(dialog).getByRole("button", { name: "Supprimer la commande" })
+    await userEvent.click(confirm)
+    expect(onConfirm).toHaveBeenCalledTimes(1)
+    expect(confirm).toHaveAttribute("aria-busy", "true")
+    // Escape and Cancel wait while it runs (D-40); a second press does not run it again.
+    await userEvent.keyboard("{Escape}")
+    await userEvent.click(within(dialog).getByRole("button", { name: "Annuler" }))
+    await userEvent.click(confirm)
+    expect(screen.getByRole("alertdialog")).toBeInTheDocument()
+    expect(onConfirm).toHaveBeenCalledTimes(1)
+    await act(async () => resolve())
+    await waitFor(() => expect(screen.queryByRole("alertdialog")).toBeNull())
+  })
+
+  it("stays open with the error in an inline Alert when the confirm rejects, and can be pressed again", async () => {
+    const onConfirm = vi.fn().mockRejectedValueOnce(new Error("Le serveur refuse.")).mockResolvedValueOnce(undefined)
+    render(<ConfirmDialog defaultOpen title="Supprimer la commande" onConfirm={onConfirm} />)
+    const dialog = await screen.findByRole("alertdialog")
+    await userEvent.click(within(dialog).getByRole("button", { name: "Supprimer la commande" }))
+    const alert = await within(dialog).findByRole("alert")
+    expect(alert).toHaveTextContent("L'action a échoué")
+    expect(alert).toHaveTextContent("Le serveur refuse.")
+    expect(within(dialog).getByRole("button", { name: "Supprimer la commande" })).not.toHaveAttribute("aria-busy")
+    await userEvent.click(within(dialog).getByRole("button", { name: "Supprimer la commande" }))
+    await waitFor(() => expect(screen.queryByRole("alertdialog")).toBeNull())
+    expect(onConfirm).toHaveBeenCalledTimes(2)
+  })
+
+  it("speaks English on an English page, and every word is a prop", async () => {
+    document.documentElement.lang = "en"
+    const { unmount } = render(<ConfirmDialog defaultOpen title="Delete 3 jobs" onConfirm={() => undefined} />)
+    expect(within(await screen.findByRole("alertdialog")).getByRole("button", { name: "Cancel" })).toBeInTheDocument()
+    unmount()
+    render(<ConfirmDialog defaultOpen title="Delete 3 jobs" confirmLabel="Delete them" cancelLabel="Keep them" onConfirm={() => undefined} />)
+    const dialog = await screen.findByRole("alertdialog")
+    expect(within(dialog).getByRole("button", { name: "Keep them" })).toBeInTheDocument()
+    expect(within(dialog).getByRole("button", { name: "Delete them" })).toBeInTheDocument()
+  })
+
+  it("points nothing at a missing description", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined)
+    render(<ConfirmDialog defaultOpen title="Supprimer la commande" onConfirm={() => undefined} />)
+    const dialog = await screen.findByRole("alertdialog")
+    const described = dialog.getAttribute("aria-describedby")
+    if (described) expect(document.getElementById(described)).not.toBeNull()
+    expect(warn.mock.calls.flat().join(" ")).not.toMatch(/Description|aria-describedby/)
+    warn.mockRestore()
+  })
+})

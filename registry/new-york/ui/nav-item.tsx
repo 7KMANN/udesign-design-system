@@ -46,6 +46,9 @@ const NavItem = React.forwardRef<HTMLButtonElement, NavItemProps>(
         // that outranked it left only the 0.995 scale, which reads as nothing.
         "transition-[transform,scale,background-color] duration-[var(--motion-duration-instant)] ease-[var(--motion-easing-standard)] hover:[&:not(:disabled):not(:active):not([aria-current=page])]:bg-[var(--interactive-hover)] active:scale-[var(--motion-press-scale-subtle)] active:bg-[var(--interactive-pressed)]",
         "aria-[current=page]:bg-[var(--sidebar-accent)] aria-[current=page]:font-semibold aria-[current=page]:text-[var(--sidebar-accent-foreground)] aria-[current=page]:not-disabled:active:bg-[var(--interactive-pressed)]",
+        // Forced colours drop the fill, which would leave the current page on weight alone: it is filled
+        // with Highlight there, as ud-nav-item's is (W2-36, Δ-118).
+        "forced-colors:aria-[current=page]:[forced-color-adjust:none] forced-colors:aria-[current=page]:bg-[color:Highlight]! forced-colors:aria-[current=page]:text-[color:HighlightText]!",
         // Disabled: not-allowed, no press, and the label dims, the current item's too, as ud-nav-item's does.
         "focus-visible:outline focus-visible:outline-[length:var(--focus-ring-width,2px)] focus-visible:outline-offset-[length:var(--focus-ring-offset,2px)] focus-visible:outline-[color:var(--interactive-focus)] disabled:cursor-not-allowed disabled:active:scale-100 disabled:bg-transparent disabled:text-[var(--interactive-disabled-foreground)] disabled:aria-[current=page]:text-[var(--interactive-disabled-foreground)]",
         className,

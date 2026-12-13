@@ -147,13 +147,6 @@ function Rail({
             </li>
           ))}
         </ul>
-        {pages.some((page) => page.marker === 'imitation') && (
-          <p className="wb-rail-note">
-            Imitation: built from showcase-only copies of Card, Badge and Button. Their classes were renamed so
-            the shipped ones render as they ship; the pages are not rebuilt from the registry yet. Decided by
-            recommendation, the owner may overturn it.
-          </p>
-        )}
       </div>
     </nav>
   );

@@ -629,42 +629,11 @@
 .tt-status[data-s="Done"] { background: var(--tone-success-solid); color: var(--tone-success-solid-foreground); }
 .tt-status svg { inline-size: 14px; block-size: 14px; }
 
-.tt-menu-anchor { position: relative; }
-.tt-menu {
-  position: absolute;
-  z-index: 30;
-  inset-block-start: calc(100% + 4px);
-  inset-inline-end: 0;
-  display: grid;
-  min-inline-size: 11rem;
-  padding: var(--space-1);
-  border: 1px solid var(--border-color);
-  border-radius: var(--task-radius);
-  background: var(--popover);
-  color: var(--popover-foreground);
-  box-shadow: var(--shadow-3);
-}
-.tt-menu button {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  min-height: 36px;
-  padding: 0 var(--space-2);
-  border: 0;
-  border-radius: 4px;
-  background: transparent;
-  color: inherit;
-  font-size: 0.8125rem;
-  text-align: start;
-  cursor: pointer;
-}
-.tt-menu button:hover, .tt-menu button:focus-visible { background: var(--interactive-hover); outline: none; }
-.tt-menu button:active { background: var(--interactive-pressed); }
+/* The registry Menu draws the menus (W2-24); the status swatch stays the task tool's. */
 .tt-menu-swatch { inline-size: 12px; block-size: 12px; border-radius: 3px; background: var(--tone-neutral-surface); box-shadow: inset 0 0 0 1px var(--border-strong); }
 .tt-menu-swatch[data-s="Working"] { background: var(--tone-progress-solid); box-shadow: none; }
 .tt-menu-swatch[data-s="Stuck"] { background: var(--tone-danger-solid); box-shadow: none; }
 .tt-menu-swatch[data-s="Done"] { background: var(--tone-success-solid); box-shadow: none; }
-.tt-menu button[aria-checked="true"]::after { content: "\2713"; margin-inline-start: auto; }
 
 .tt-horizon-chip {
   display: inline-flex;
@@ -810,55 +779,7 @@
 /* ------------------------------------------------------------------ */
 /* Toast                                                               */
 /* ------------------------------------------------------------------ */
-.tt-toast {
-  position: absolute;
-  z-index: 40;
-  inset-block-end: var(--space-4);
-  inset-inline-start: 50%;
-  translate: -50% 0;
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  max-inline-size: min(30rem, calc(100% - 2rem));
-  padding: var(--space-1) var(--space-1) var(--space-1) var(--space-4);
-  border-radius: calc(var(--task-radius) + 2px);
-  background: var(--foreground);
-  color: var(--background);
-  box-shadow: var(--shadow-3);
-  font-size: 0.875rem;
-  overflow: hidden;
-  animation: tt-toast-in var(--motion-duration-standard) var(--motion-easing-enter);
-}
-@keyframes tt-toast-in { from { opacity: 0; translate: -50% 8px; } }
-.tt-toast-text { min-inline-size: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-.tt-toast-undo {
-  flex: none;
-  min-height: 36px;
-  padding: 0 var(--space-3);
-  border: 0;
-  border-radius: var(--task-radius);
-  background: transparent;
-  color: var(--background);
-  font-size: 0.875rem;
-  font-weight: 700;
-  cursor: pointer;
-  transition: background-color var(--motion-duration-instant) var(--motion-easing-standard);
-}
-.tt-toast-undo:hover { background: color-mix(in srgb, var(--background) 16%, transparent); }
-.tt-toast-undo:active { background: color-mix(in srgb, var(--background) 26%, transparent); }
-.tt-toast-undo:focus-visible { outline: 2px solid var(--background); outline-offset: -2px; }
-.tt-toast-timer {
-  position: absolute;
-  inset: auto 0 0 0;
-  block-size: 2px;
-  background: var(--background);
-  opacity: 0.45;
-  transform-origin: left center;
-  animation: tt-timer var(--task-undo-window) linear forwards;
-}
-.tt-toast[data-paused="true"] .tt-toast-timer { animation-play-state: paused; }
-@keyframes tt-timer { to { transform: scaleX(0); } }
-@media (prefers-reduced-motion: reduce) { [data-scenario="task"] .tt-toast-timer { display: none; } }
+/* The toast is the registry Toaster's toast.undo with its hold (W2-24, D-77). */
 
 /* Mobile switcher and bottom bar: hidden on wide frames. */
 .tt-bottombar, .tt-listswitch { display: none; }
@@ -930,7 +851,6 @@
     box-shadow: none;
     animation-name: tt-sheet-in;
   }
-  .tt-toast { inset-block-end: calc(56px + var(--space-3)); }
   .tt-proj-head { grid-template-columns: auto minmax(0, 1fr); row-gap: var(--space-1); }
   .tt-proj-head .tt-proj-toggle { grid-column: 1 / -1; }
   .tt-proj-head .tt-proj-open { grid-row: 2; grid-column: 1; padding-inline-start: var(--space-3); }
@@ -973,7 +893,6 @@
 .tt-inline-mark { display: inline-flex; align-items: center; gap: 4px; }
 .tt-clear[data-compact] { padding: var(--space-4) var(--space-2); }
 .tt-clear[data-compact] svg { inline-size: 40px; block-size: 40px; }
-.tt-menu[data-align="start"] { inset-inline: 0 auto; }
 
 /* Question cards: the face holds the answers; the rest is behind More. */
 .tt-more {

@@ -50,7 +50,17 @@ No `linear` easing token is published. Loops tokenize only their period (`--moti
 | Token | Value | Applies to |
 | --- | --- | --- |
 | `--motion-delay-indicator` | 200ms | Hold before revealing a pending indicator, so a quick operation never flashes a spinner |
+| `--motion-delay-tooltip` | 400ms | Hover time before a tooltip opens; keyboard focus opens it at once (W2-03, proposed D-82, unreleased v4.1.0) |
 | `--motion-loop-spin` | 900ms | One rotation of a busy indicator |
+
+Holds are not motion: they say how long something stays offered, and they never collapse under
+reduced motion (W2-03, proposed D-77, unreleased v4.1.0).
+
+| Token | Value | Applies to |
+| --- | --- | --- |
+| `--undo-window` | 8s | An undo toast offers Annuler this long after a change that applied at once; Ctrl+Z still undoes after it closes |
+| `--toast-duration` | 5s | A success or an info toast; an error that needs action stays until it is closed |
+| `--task-undo-window` | 3s | The task scenario's tick (D-65): a change is sent this long after the last tick |
 
 ### 1.4 `--motion-press-scale*`
 
@@ -97,7 +107,7 @@ A published `--interactive-pressed` that no component references is a token laye
    }
    ```
 
-   Consumers selecting by token then behave correctly without writing a media query. **Durations collapse; colors do not.** The pressed background, the focus ring, and the disabled treatment all still apply - that is what keeps feedback present when motion is removed. `--motion-delay-indicator` also does not collapse: it suppresses a spinner flash rather than moving anything.
+   Consumers selecting by token then behave correctly without writing a media query. **Durations collapse; colors do not.** The pressed background, the focus ring, and the disabled treatment all still apply - that is what keeps feedback present when motion is removed. `--motion-delay-indicator` also does not collapse: it suppresses a spinner flash rather than moving anything. Nor do `--motion-delay-tooltip`, `--undo-window`, `--toast-duration` and `--task-undo-window`: a delay waits for intent and a hold keeps something offered, and neither moves anything.
 
 3. **Motion values are identical across visual profiles.** Profile governs type, radius, and elevation. It never governs motion. A build step that emits different motion output per profile is a defect, however reasonable the variation seemed.
 

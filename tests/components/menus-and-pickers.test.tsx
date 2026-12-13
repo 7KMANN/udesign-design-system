@@ -1,0 +1,191 @@
+import * as React from "react"
+import { act, fireEvent, render, screen } from "@testing-library/react"
+import userEvent from "@testing-library/user-event"
+import { afterEach, describe, expect, it, vi } from "vitest"
+
+import { isContextMenuKey } from "@/components/ui/context-menu"
+import { Kbd, KbdGroup, kbdLabel, kbdLanguage, kbdPlatform } from "@/components/ui/kbd"
+import { Menu, MenuContent, MenuItem, MenuTrigger } from "@/components/ui/menu"
+import { Picker, pickerMatches, pickerOrder, pickerWords } from "@/components/ui/picker"
+
+// Wave 2, slice 2 (W2-10 to W2-14, D-78 and D-79 proposed): the Kbd words, the Picker's search, order,
+// words and refusal, the ContextMenu keys, and a menu inside a pressable row (Q2). The browsers
+// measure the rest in tests/e2e/menus-and-pickers.spec.ts and tests/e2e/overlay-nesting.ts.
+
+afterEach(() => {
+  document.documentElement.lang = "en"
+})
+
+describe("Kbd (W2-10)", () => {
+  it("shows a Mac's symbols, and words elsewhere, in French and English", () => {
+    expect(kbdLabel("mod", "mac", "fr")).toBe("⌘")
+    expect(kbdLabel("mod", "other", "fr")).toBe("Ctrl")
+    expect(kbdLabel("shift", "other", "fr")).toBe("Maj")
+    expect(kbdLabel("shift", "other", "en")).toBe("Shift")
+    expect(kbdLabel("escape", "other", "fr")).toBe("Échap")
+    expect(kbdLabel("Enter", "other", "en")).toBe("Enter")
+    // A letter is a capital, as on the keycap; anything else shows as given.
+    expect(kbdLabel("j", "other", "en")).toBe("J")
+    expect(kbdLabel("F10", "other", "en")).toBe("F10")
+  })
+
+  it("reads the platform and the page language", () => {
+    expect(kbdPlatform({ platform: "MacIntel", userAgent: "" })).toBe("mac")
+    expect(kbdPlatform({ platform: "iPhone", userAgent: "" })).toBe("mac")
+    expect(kbdPlatform({ platform: "Win32", userAgent: "" })).toBe("other")
+    expect(kbdPlatform(undefined)).toBe("other")
+    document.documentElement.lang = "fr-CA"
+    expect(kbdLanguage()).toBe("fr")
+    document.documentElement.lang = "en"
+    expect(kbdLanguage()).toBe("en")
+  })
+
+  it("is hidden from assistive technology and splits a chord into keycaps", () => {
+    document.documentElement.lang = "fr-CA"
+    const { container } = render(
+      <p>
+        Annuler <KbdGroup keys="mod+z" platform="other" /> <Kbd name="shift" platform="other" />
+      </p>,
+    )
+    const caps = [...container.querySelectorAll('[data-slot="kbd"]')]
+    expect(caps.map((cap) => cap.textContent)).toEqual(["Ctrl", "Z", "Maj"])
+    expect(container.querySelector('[data-slot="kbd-group"]')).toHaveAttribute("aria-hidden", "true")
+    expect(caps.at(-1)).toHaveAttribute("aria-hidden", "true")
+  })
+})
+
+describe("ContextMenu keys (W2-12)", () => {
+  it("opens on the menu key and on Shift+F10, never on F10 alone", () => {
+    expect(isContextMenuKey({ key: "ContextMenu", shiftKey: false })).toBe(true)
+    expect(isContextMenuKey({ key: "F10", shiftKey: true })).toBe(true)
+    expect(isContextMenuKey({ key: "F10", shiftKey: false })).toBe(false)
+    expect(isContextMenuKey({ key: "Enter", shiftKey: true })).toBe(false)
+  })
+})
+
+describe("Picker helpers (W2-14)", () => {
+  const options = [
+    { value: "theo", label: "Théo" },
+    { value: "rosalie", label: "Rosalie", keywords: ["DTF"] },
+    { value: "maya", label: "Maya" },
+  ]
+
+  it("finds a label without its accents, or a keyword", () => {
+    expect(pickerMatches(options[0], "theo")).toBe(true)
+    expect(pickerMatches(options[0], "THÉ")).toBe(true)
+    expect(pickerMatches(options[1], "dtf")).toBe(true)
+    expect(pickerMatches(options[2], "zz")).toBe(false)
+    expect(pickerMatches(options[2], "  ")).toBe(true)
+  })
+
+  it("puts the chosen first, in their own order, group by group", () => {
+    expect(pickerOrder(options, ["maya"])[0].options.map((o) => o.value)).toEqual(["maya", "theo", "rosalie"])
+    const grouped = pickerOrder(
+      [
+        { label: "Atelier", options: [options[0], options[1]] },
+        { label: "Bureau", options: [options[2]] },
+      ],
+      ["rosalie"],
+    )
+    expect(grouped.map((g) => [g.label, g.options.map((o) => o.value)])).toEqual([
+      ["Atelier", ["rosalie", "theo"]],
+      ["Bureau", ["maya"]],
+    ])
+  })
+
+  it("speaks the page's language, and every word is also a prop", () => {
+    document.documentElement.lang = "fr-CA"
+    const fr = pickerWords()
+    expect(fr.count(3)).toBe("3 sélectionnées")
+    expect(fr.empty("zz")).toBe("Aucun résultat pour « zz »")
+    document.documentElement.lang = "en"
+    const en = pickerWords({ placeholder: "All statuses" })
+    expect(en.count(3)).toBe("3 selected")
+    expect(en.empty("zz")).toBe("No results for “zz”")
+    expect(en.placeholder).toBe("All statuses")
+  })
+})
+
+describe("Picker trigger (W2-14)", () => {
+  const items = [
+    { value: "ready", label: "Ready" },
+    { value: "done", label: "Done" },
+  ]
+
+  it("names its label and value, counts several, and stops a press from reaching the row (Q2)", () => {
+    const row = vi.fn()
+    const { unmount } = render(
+      <div onClick={row} onPointerDown={row}>
+        <Picker label="Status" trigger="chip" items={items} value="ready" />
+      </div>,
+    )
+    const trigger = screen.getByRole("combobox")
+    expect(trigger).toHaveAccessibleName("Status: Ready")
+    fireEvent.pointerDown(trigger)
+    fireEvent.click(trigger)
+    expect(row).not.toHaveBeenCalled()
+    unmount()
+    render(
+      <div onClick={row}>
+        <Picker multiple label="Status" trigger="chip" items={items} value={["ready", "done"]} />
+      </div>,
+    )
+    expect(screen.getByRole("combobox")).toHaveAccessibleName("Status: 2 selected")
+    // The label and the value are two spans, 6px apart (gap-1.5).
+    expect(screen.getByRole("combobox")).toHaveTextContent(/^Status:\s?2 selected$/)
+  })
+
+  it("applies at once, and shows a refused change by putting the value back", async () => {
+    const user = userEvent.setup()
+    let refuse: (reason: unknown) => void = () => undefined
+    const onError = vi.fn()
+    render(
+      <Picker
+        label="Status"
+        items={items}
+        value="ready"
+        onError={onError}
+        onValueChange={() =>
+          new Promise((_, reject) => {
+            refuse = reject
+          })
+        }
+      />,
+    )
+    const trigger = screen.getByRole("combobox")
+    await user.click(trigger)
+    await user.click(await screen.findByRole("option", { name: "Done" }))
+    // Optimistic: the trigger shows the new value while the change saves.
+    expect(trigger).toHaveAccessibleName("Status: Done")
+    await act(async () => {
+      refuse(new Error("offline"))
+    })
+    expect(trigger).toHaveAccessibleName("Status: Ready")
+    expect(trigger).toHaveAttribute("data-reverted")
+    expect(screen.getByText("Not saved: the value went back.")).toBeInTheDocument()
+    expect(onError).toHaveBeenCalledTimes(1)
+  })
+})
+
+describe("Menu in a pressable row (Q2)", () => {
+  it("a press on an item runs it and never reaches the row", async () => {
+    const user = userEvent.setup()
+    const row = vi.fn()
+    const item = vi.fn()
+    render(
+      <div onClick={row} onPointerDown={row}>
+        <Menu>
+          <MenuTrigger>Actions</MenuTrigger>
+          <MenuContent aria-label="Actions">
+            <MenuItem onClick={item}>Copy link</MenuItem>
+          </MenuContent>
+        </Menu>
+      </div>,
+    )
+    await user.click(screen.getByRole("button", { name: "Actions" }))
+    row.mockClear()
+    await user.click(await screen.findByRole("menuitem", { name: "Copy link" }))
+    expect(item).toHaveBeenCalledTimes(1)
+    expect(row).not.toHaveBeenCalled()
+  })
+})

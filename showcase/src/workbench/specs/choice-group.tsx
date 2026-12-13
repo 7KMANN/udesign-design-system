@@ -1,4 +1,6 @@
 import { ChoiceGroup, type Choice, type ChoiceGroupProps } from '@/components/ui/choice-group';
+import { markup as staticChoiceGroup } from '../../../../js/static/choice-group';
+import { Markup } from '../example-kit';
 import type { ComponentSpec, MatrixCell } from '../types';
 
 // Rows: the real state of one choice. Blocks: the three variants. Each cell is a group of one
@@ -30,6 +32,7 @@ export default {
     'Ban 20: 44px targets on touch',
     'D-49: a few short options as buttons',
     'D-59: options chosen by their detail are rows',
+    'D-83 (proposed): the static ud-choice-group runs the same choice-group-core.ts',
     'DESIGN.md Interaction states: selected is more than a colour shift',
   ],
   axes: [
@@ -39,7 +42,7 @@ export default {
   states: ['rest', 'hover', 'pressed', 'focus-visible', 'disabled'],
   notInMatrix: {
     Pending: 'A choice that saves holds the group with its disabled: the Disabled column.',
-    'Static row': 'No static choice group ships: it needs script for roving focus, the arrow keys and the column count (tests/component-css.test.mjs).',
+    'Static keys': 'The static row is the markup udStatic.markup.choiceGroup writes, unmounted here: dist/ud-static.js gives it the one Tab stop and the arrow keys (examples/static-catalog.html, tests/static-build.test.mjs).',
   },
   label: 'Medium',
   render: (cell) => (
@@ -53,5 +56,27 @@ export default {
       style={cell.values.variant === 'rows' ? { inlineSize: '14rem' } : undefined}
     />
   ),
+  staticTwin: {
+    label: 'Static ud-choice-group',
+    // The block's caption names the variant (data-variant); a longer label would widen the first column.
+    classes: () => 'ud-choice-group',
+    render: (cell) => {
+      const choice = choiceFor(cell);
+      // Rows size to their parent, as the React row's 14rem: a row's width, so the label and its detail share a line.
+      return (
+        <Markup
+          style={cell.values.variant === 'rows' ? { inlineSize: '14rem' } : undefined}
+          html={staticChoiceGroup({
+            label: 'Size',
+            lang: 'en',
+            variant: cell.values.variant as ChoiceGroupProps['variant'],
+            choices: [{ value: choice.value, label: String(choice.label), disabled: choice.disabled, swatch: choice.swatch, detail: choice.detail === undefined ? undefined : String(choice.detail) }],
+            value: cell.values.choice === 'chosen' ? 'm' : null,
+            disabled: cell.state === 'disabled',
+          })}
+        />
+      );
+    },
+  },
   measure: '[role="radio"]',
 } satisfies ComponentSpec;

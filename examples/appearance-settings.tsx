@@ -1,9 +1,12 @@
-// Reference screen, a settings section: the Appearance setting (D-70, proposed). Theme and
-// density are chosen once, here, for the whole app, and set on <html> beside data-design. Never
-// a switch on a table or a page. Put it in the product's settings page (GlobalVision's user
-// settings, Boutique's organizer settings), in either profile: a presentation product passes
-// density={false}: presentation reads no density (D-70), and a control that changes nothing is a
-// dead control (D-11, Δ-100).
+// Reference screen, a settings section: the Appearance setting (D-70, D-11 amended, proposed).
+// Theme and density are chosen once, here, for the whole app, and set on <html> beside
+// data-design. Never a switch on a table or a page. Put it in the product's settings page
+// (GlobalVision's user settings, Boutique's organizer settings), in either profile: a presentation
+// product passes density={false}: presentation reads no density (D-70), and a control that changes
+// nothing is a dead control (D-11, Δ-100).
+// Until the person chooses, the product's own density applies (defaultDensity, and any screen that
+// opens compact with data-density-default="compact", like the production table). A product with
+// such a screen names it in compactScreens: the section then offers Automatique, which keeps it.
 // Put appearanceScript() from the same module in the root layout's <head>, so the attributes are
 // on <html> before the first paint. Copy the parts you need.
 "use client"
@@ -11,7 +14,7 @@
 import * as React from "react"
 
 import { ChoiceGroup } from "@/components/ui/choice-group"
-import { useAppearance, type Appearance, type AppearanceDensity, type AppearanceTheme } from "@/components/ui/use-appearance"
+import { useAppearance, type Appearance, type AppearanceDensity, type AppearanceTheme, type ProductDensity } from "@/components/ui/use-appearance"
 
 const THEMES = [
   { value: "light", label: "Clair" },
@@ -31,13 +34,28 @@ export interface AppearanceSettingsProps {
   onSave?: (appearance: Appearance) => void
   /** Shows the Densité choice. Operations only: a presentation product passes false. Defaults to true. */
   density?: boolean
+  /** The product's density while the person has not chosen (pass the same to appearanceScript). */
+  defaultDensity?: ProductDensity
+  /**
+   * The screens that open compact while the person has not chosen, in a few words that fit the
+   * note's sentence, for example "le tableau de production". Given, the section offers Automatique
+   * first, which keeps them.
+   */
+  compactScreens?: string
 }
 
-export function AppearanceSettings({ saved, onSave, density: showDensity = true }: AppearanceSettingsProps) {
+export function AppearanceSettings({ saved, onSave, density: showDensity = true, defaultDensity = "default", compactScreens }: AppearanceSettingsProps) {
   // Applies on the spot and is kept in this browser; onSave keeps it for the person's account.
   // A choice that applies at once has no save button: this section spends no accent (rule 5).
-  const { theme, density, setTheme, setDensity } = useAppearance({ initial: saved, onChange: onSave })
+  const { theme, density, resolvedDensity, setTheme, setDensity } = useAppearance({ initial: saved, onChange: onSave, defaultDensity })
   const id = React.useId()
+  // Automatique only when it differs from both fixed choices: a product with no screen of its own
+  // density would show a third choice that changes nothing (show less).
+  const densities = compactScreens ? [{ value: "auto", label: "Automatique", detail: "Selon l’écran" }, ...DENSITIES] : DENSITIES
+  const densityValue = compactScreens ? density : density === "auto" ? resolvedDensity : density
+  const automatic = compactScreens
+    ? ` Automatique met ${compactScreens} en 36 px et le reste en ${defaultDensity === "compact" ? 36 : 44} px.`
+    : ""
 
   return (
     <section aria-labelledby={`${id}-title`} className="grid max-w-[36rem] gap-6">
@@ -71,10 +89,10 @@ export function AppearanceSettings({ saved, onSave, density: showDensity = true 
           <ChoiceGroup
             variant="rows"
             aria-labelledby={`${id}-density`}
-            choices={DENSITIES}
-            value={density}
+            choices={densities}
+            value={densityValue}
             onValueChange={(value) => setDensity(value as AppearanceDensity)}
-            note="La hauteur des rangées dans les tableaux, sur un ordinateur. Un écran tactile garde 44 px."
+            note={`La hauteur des rangées dans les tableaux, sur un ordinateur.${automatic} Un écran tactile garde 44 px.`}
           />
         </div>
       ) : null}

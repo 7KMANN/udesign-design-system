@@ -249,6 +249,16 @@ try {
   const withGallery = JSON.parse(fs.readFileSync(path.join(fixture, "package.json"), "utf8"))
   assert.match(withGallery.dependencies?.swiper ?? "", /^\^?14\.3\.0$/, `the gallery install must add swiper 14.3.0, got ${withGallery.dependencies?.swiper}`)
 
+  // The Popover (W2-08, D-76): one file into components/ui, its import of use-overlay (core) through the
+  // ui alias, and the Base UI release it was built on.
+  const popoverResult = await shadcn(["add", "@udesign/popover", "--cwd", fixture, "--yes", "--overwrite"])
+  if (popoverResult.stderr) process.stderr.write(popoverResult.stderr)
+  const popoverSource = fs.readFileSync(path.join(fixture, "components", "ui", "popover.tsx"), "utf8")
+  assert.ok(popoverSource.includes('from "@/components/ui/use-overlay"'), "the popover must import use-overlay through the ui alias")
+  assert.ok(fs.existsSync(path.join(fixture, "components", "ui", "use-overlay.tsx")), "the popover install needs use-overlay beside it")
+  const withPopover = JSON.parse(fs.readFileSync(path.join(fixture, "package.json"), "utf8"))
+  assert.match(withPopover.dependencies?.["@base-ui/react"] ?? "", /^~?1\.9\.\d+$/, `the popover install must add @base-ui/react ~1.9, got ${withPopover.dependencies?.["@base-ui/react"]}`)
+
   console.log(`clean registry install passed in ${fixture}`)
 } finally {
   if (server) {

@@ -1,0 +1,145 @@
+"""The Python helpers of py/udstatic: markup, escaping, the choice group's columns.
+
+    python -m unittest discover -s py/tests
+
+The byte-for-byte check against dist/ud-static.js is tests/static-build.test.mjs, which runs
+render_cases.py; these tests stand alone, with no Node.
+"""
+import json
+import os
+import sys
+import unittest
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.dirname(HERE))
+
+import udstatic  # noqa: E402
+from udstatic import _html  # noqa: E402
+from udstatic.choice_group import CHOICE_RANGES, choice_columns, choice_intrinsic  # noqa: E402
+from render_cases import render  # noqa: E402
+
+SIZES = [{'value': v, 'label': v} for v in ('S', 'M', 'L', 'XL')]
+
+
+class Escaping(unittest.TestCase):
+    def test_escape_is_html_escape_with_quotes(self):
+        self.assertEqual(_html.esc('<a href="x">L\'été & co</a>'), '&lt;a href=&quot;x&quot;&gt;L&#x27;été &amp; co&lt;/a&gt;')
+        self.assertEqual(_html.esc(None), '')
+
+    def test_attributes(self):
+        self.assertEqual(_html.attr('hidden', True), ' hidden')
+        self.assertEqual(_html.attr('hidden', False), '')
+        self.assertEqual(_html.attr('id', None), '')
+        self.assertEqual(_html.attr('data-n', 4), ' data-n="4"')
+        self.assertEqual(_html.num(9.25), '9.25')
+        self.assertEqual(_html.num(4.0), '4')
+
+    def test_every_value_is_escaped(self):
+        hostile = '"><script>alert(1)</script>'
+        outputs = [
+            udstatic.choice_group([{'value': hostile, 'label': hostile}], label=hostile, note=hostile, id='x', name=hostile, value=hostile),
+            udstatic.swatch_picker([{'value': 'a', 'label': hostile, 'swatch': hostile}], label=hostile),
+            udstatic.product_tile(hostile, meta=hostile, href=hostile, src=hostile, alt=hostile, ratio=hostile),
+            udstatic.dialog('d', hostile, description=hostile, close_label=hostile),
+            udstatic.sheet('s', hostile),
+            udstatic.confirm('c', hostile, description=hostile, action=hostile, fields={'k': hostile}),
+            udstatic.toast_region(label=hostile),
+            udstatic.copy_button(value=hostile, label=hostile),
+            udstatic.checkbox(label=hostile, name=hostile, value=hostile, aria_label=hostile),
+            udstatic.kbd(hostile),
+        ]
+        for html in outputs:
+            self.assertNotIn('<script>', html)
+            self.assertNotIn(hostile, html)
+
+
+class ChoiceGroup(unittest.TestCase):
+    def test_columns_match_the_react_group(self):
+        # The same cases as tests/components/choice-group.test.tsx.
+        for r in CHOICE_RANGES:
+            for n in range(1, int(r['fit']) + 1):
+                self.assertEqual(choice_columns(n, r), n)
+        at = lambda rem: [r for r in CHOICE_RANGES if r['from'] <= rem][-1]
+        self.assertEqual([choice_columns(n, at(13)) for n in (5, 6, 7)], [3, 3, 4])
+        self.assertEqual(choice_columns(3, at(9.25)), 3)
+        self.assertEqual(choice_columns(10, at(17.5)), 5)
+        self.assertEqual(choice_columns(8, at(13)), 4)
+        self.assertEqual(choice_columns(4, at(13)), 2)
+
+    def test_intrinsic_width(self):
+        self.assertEqual(choice_intrinsic(1, 'button'), 4)
+        self.assertEqual(choice_intrinsic(1, 'swatch'), 2.75)
+        self.assertEqual(choice_intrinsic(2, 'button'), 8.5)
+        self.assertEqual(choice_intrinsic(9, 'button'), 9.25)
+        self.assertEqual(choice_intrinsic(2, 'swatch'), 6)
+
+    def test_one_tab_stop_and_the_hidden_input(self):
+        html = udstatic.choice_group(SIZES, value='L', label='Taille', name='taille')
+        self.assertEqual(html.count('tabindex="0"'), 1)
+        self.assertIn('value="L" aria-checked="true" tabindex="0"', html)
+        self.assertIn('<input type="hidden" name="taille" value="L">', html)
+        self.assertIn('role="radiogroup"', html)
+        self.assertIn('--choice-columns-13: 4', html)
+
+    def test_nothing_chosen_puts_the_stop_on_the_first_that_can_be_had(self):
+        html = udstatic.choice_group([{'value': 'a', 'label': 'A', 'disabled': True}, {'value': 'b', 'label': 'B'}], label='x')
+        self.assertIn('value="b" aria-checked="false" tabindex="0"', html)
+        self.assertIn('aria-label="A, indisponible"', html)
+        self.assertNotIn('type="hidden"', html)
+
+    def test_swatch_picker_names_each_colour_in_words(self):
+        html = udstatic.swatch_picker([{'value': 'noir', 'label': 'Noir', 'swatch': '#000; color: red'}], value='noir', label='Couleur')
+        self.assertIn('data-variant="swatch"', html)
+        self.assertIn('aria-label="Noir"', html)
+        self.assertIn('style="--swatch: #000 color: red"', html)
+        self.assertNotIn('--choice-columns', html)
+
+
+class Overlays(unittest.TestCase):
+    def test_dialog(self):
+        html = udstatic.dialog('a', 'Adresse', description='Où livrer', footer='<b>x</b>')
+        self.assertTrue(html.startswith('<dialog class="ud-dialog" id="a" data-size="md" aria-labelledby="a-title" aria-describedby="a-description">'))
+        self.assertIn('<div class="ud-dialog-footer"><b>x</b></div>', html)
+        self.assertTrue(html.endswith('<button class="ud-dialog-close" type="button" data-ud-close aria-label="Fermer"></button></dialog>'))
+        self.assertNotIn('ud-dialog-close', udstatic.dialog('b', 'B', hide_close=True))
+
+    def test_sheet_and_confirm(self):
+        self.assertIn('class="ud-sheet" id="s" data-side="bottom"', udstatic.sheet('s', 'S', side='bottom'))
+        html = udstatic.confirm('c', 'Supprimer 3 commandes')
+        self.assertIn('role="alertdialog" data-size="sm" data-ud-confirm', html)
+        self.assertIn('<form method="dialog">', html)
+        self.assertIn('data-ud-close autofocus>Annuler</button><button class="ud-btn ud-btn-destructive" type="submit" value="confirm">Supprimer 3 commandes</button>', html)
+        self.assertIn('ud-btn ud-btn-secondary', udstatic.confirm('t', 'Corbeille', tone='trash'))
+
+    def test_toast_region_is_a_status_region(self):
+        self.assertEqual(udstatic.toast_region(), '<div class="ud-toast-region" role="status" aria-label="Notifications"></div>')
+
+
+class SmallParts(unittest.TestCase):
+    def test_copy_button(self):
+        self.assertEqual(udstatic.copy_button(value='abc'), '<button class="ud-btn ud-btn-outline ud-copy" type="button" data-ud-copy="abc"><span class="ud-copy-label">Copier</span></button>')
+        self.assertIn('data-ud-copy-from="code"', udstatic.copy_button(from_id='code', lang='en'))
+
+    def test_checkbox(self):
+        self.assertEqual(udstatic.checkbox(label='Inter', name='p', checked=True), '<label class="ud-checkbox-field"><input class="ud-checkbox" type="checkbox" name="p" checked><span>Inter</span></label>')
+        self.assertIn('data-indeterminate="true"', udstatic.checkbox(indeterminate=True, aria_label='x'))
+
+    def test_kbd(self):
+        self.assertEqual(udstatic.kbd('mod+z'), '<span class="ud-kbd-group" aria-hidden="true"><kbd class="ud-kbd" data-ud-key="mod">Ctrl</kbd><kbd class="ud-kbd">Z</kbd></span>')
+        self.assertEqual(udstatic.kbd('escape', lang='en'), '<kbd class="ud-kbd" aria-hidden="true" data-ud-key="escape">Esc</kbd>')
+        self.assertIn('>Maj</kbd>', udstatic.kbd('shift+a'))
+
+
+class SharedCases(unittest.TestCase):
+    def test_every_shared_case_renders(self):
+        with open(os.path.join(HERE, 'cases.json'), encoding='utf-8') as handle:
+            cases = json.load(handle)['cases']
+        self.assertGreaterEqual(len(cases), 20)
+        for case in cases:
+            html = render(case)
+            self.assertIsInstance(html, str)
+            self.assertTrue(html.startswith('<'), case['py'])
+
+
+if __name__ == '__main__':
+    unittest.main()

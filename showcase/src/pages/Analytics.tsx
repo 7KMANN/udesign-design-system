@@ -1,4 +1,8 @@
-import { Card } from '../components/Card';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+
+// Charts and entities, from registry parts (W2-35, Δ-117; it was a showcase imitation until wave
+// 2, Δ-91): two Cards hold the chart and its key. The bars and the entity chips stay this page's
+// own drawing, on the data and entity roles; the design system ships no chart.
 
 const SERIES = [
   { label: 'Screen print', value: 82, entity: 1 },
@@ -24,14 +28,13 @@ export function Analytics() {
 
       <div className="analytics-grid">
         <Card className="chart-card">
-          <div className="section-heading">
-            <div>
-              <p className="section-index">Weekly output</p>
-              <h2>Completed units by process</h2>
-            </div>
-            <span className="chart-total">360 units</span>
-          </div>
+          <CardHeader>
+            <p className="section-index">Weekly output</p>
+            <CardTitle as="h2">Completed units by process</CardTitle>
+            <CardDescription>360 units this week</CardDescription>
+          </CardHeader>
 
+          <CardContent>
           <div className="bar-chart" role="img" aria-label="Completed units by process. Screen print leads at 82 units and dispatch is lowest at 17 units.">
             {SERIES.map((series, index) => (
               <div className="bar-row" key={series.label}>
@@ -46,11 +49,15 @@ export function Analytics() {
               </div>
             ))}
           </div>
+          </CardContent>
         </Card>
 
-        <Card className="legend-card" surface="raised">
-          <p className="section-index">Series key</p>
-          <h2>Data and entity roles</h2>
+        <Card className="legend-card">
+          <CardHeader>
+            <p className="section-index">Series key</p>
+            <CardTitle as="h2">Data and entity roles</CardTitle>
+          </CardHeader>
+          <CardContent>
           <div className="series-legend">
             {SERIES.map((series, index) => (
               <div key={series.label}>
@@ -64,6 +71,7 @@ export function Analytics() {
             <strong>Tooltip surface</strong>
             <span>Embroidery: 68 units</span>
           </div>
+          </CardContent>
         </Card>
       </div>
 

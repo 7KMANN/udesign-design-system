@@ -1,8 +1,14 @@
 import { useState } from 'react';
-import { Badge } from '../components/Badge';
-import { Button } from '../components/Button';
-import { Card } from '../components/Card';
+import { Alert, AlertDescription } from '@/components/ui/alert';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardDescription, CardHeader } from '@/components/ui/card';
+import { Checkbox } from '@/components/ui/checkbox';
+import { Field, FieldLabel } from '@/components/ui/field';
+import { Input } from '@/components/ui/input';
+import { Lockup } from '@/components/ui/lockup';
 
+// Form and focus, from registry parts (W2-35, Δ-117; it was a showcase imitation until wave 2,
+// Δ-91): Card, Field, Input, Checkbox, Alert and Button, as a product would build a sign-in.
 export function Login() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -18,61 +24,66 @@ export function Login() {
 
   return (
     <div className="form-preview">
-      <Card surface="overlay" className="dialog-sample">
-        <header className="dialog-heading">
-          <span className="showcase-mark" aria-hidden="true">U</span>
-          <div>
-            <p className="preview-kicker">Secure workspace</p>
-            <h1>Sign in to UDesign</h1>
-          </div>
-        </header>
+      <Card className="login-card">
+        <CardHeader>
+          <Lockup variant="mark" title="" className="h-8 w-auto self-start" />
+          <p className="preview-kicker">Secure workspace</p>
+          {/* The page's one h1, in CardTitle's look: CardTitle's `as` stops at h2. */}
+          <h1 className="[font-family:var(--font-display)] text-[length:var(--text-h3)] font-[number:var(--fw-heading,600)] leading-none">
+            Sign in to UDesign
+          </h1>
+          <CardDescription>Inspect field labels, keyboard focus, validation, and mobile dialog sizing.</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <form onSubmit={handleSubmit} className="grid gap-4" noValidate>
+            <Field>
+              <FieldLabel htmlFor="login-email">Email address</FieldLabel>
+              <Input
+                id="login-email"
+                type="email"
+                autoComplete="email"
+                placeholder="name@udesign.com"
+                aria-describedby={invalid ? 'login-error' : undefined}
+                aria-invalid={invalid || undefined}
+                value={email}
+                onChange={(event) => setEmail(event.target.value)}
+              />
+            </Field>
 
-        <p className="dialog-description">Inspect field labels, keyboard focus, validation, and mobile dialog sizing.</p>
+            <Field>
+              <FieldLabel htmlFor="login-password">Password</FieldLabel>
+              <Input
+                id="login-password"
+                type="password"
+                autoComplete="current-password"
+                placeholder="Enter your password"
+                aria-describedby={invalid ? 'login-error' : undefined}
+                aria-invalid={invalid || undefined}
+                value={password}
+                onChange={(event) => setPassword(event.target.value)}
+              />
+            </Field>
 
-        <form onSubmit={handleSubmit} className="form-stack" noValidate>
-          <label className="form-field" htmlFor="login-email">
-            <span>Email address</span>
-            <input
-              id="login-email"
-              type="email"
-              autoComplete="email"
-              placeholder="name@udesign.com"
-              aria-describedby={invalid ? 'login-error' : undefined}
-              aria-invalid={invalid || undefined}
-              value={email}
-              onChange={(event) => setEmail(event.target.value)}
-            />
-          </label>
+            <label className="flex min-h-[var(--touch-target-min)] items-center gap-2">
+              <Checkbox />
+              <span>Keep this device signed in</span>
+            </label>
 
-          <label className="form-field" htmlFor="login-password">
-            <span>Password</span>
-            <input
-              id="login-password"
-              type="password"
-              autoComplete="current-password"
-              placeholder="Enter your password"
-              aria-describedby={invalid ? 'login-error' : undefined}
-              aria-invalid={invalid || undefined}
-              value={password}
-              onChange={(event) => setPassword(event.target.value)}
-            />
-          </label>
+            {message && (
+              <Alert
+                id={invalid ? 'login-error' : undefined}
+                tone={valid ? 'success' : 'danger'}
+                icon
+                live={invalid ? 'assertive' : 'polite'}
+              >
+                <AlertDescription>{message}</AlertDescription>
+              </Alert>
+            )}
 
-          <label className="checkbox-field">
-            <input type="checkbox" />
-            <span>Keep this device signed in</span>
-          </label>
-
-          {message && (
-            <div id={invalid ? 'login-error' : undefined} className={`form-message tone-${valid ? 'success' : 'danger'}`} role={invalid ? 'alert' : 'status'}>
-              <Badge variant={valid ? 'success' : 'danger'}>{valid ? 'Ready' : 'Needs attention'}</Badge>
-              <span>{message}</span>
-            </div>
-          )}
-
-          <Button type="submit">Sign in</Button>
-          <Button variant="secondary" disabled>Single sign-on unavailable</Button>
-        </form>
+            <Button type="submit">Sign in</Button>
+            <Button variant="secondary" disabled>Single sign-on unavailable</Button>
+          </form>
+        </CardContent>
       </Card>
     </div>
   );

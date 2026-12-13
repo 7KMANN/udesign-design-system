@@ -71,6 +71,10 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
       <Comp
         ref={ref}
         data-slot="button"
+        // data-variant and data-size key a stylesheet rule for buttons (W2-06): a Base UI part that
+        // renders a Button (render={<Button />}) writes its own data-slot over this one, and keeps these.
+        data-variant={variant}
+        data-size={size}
         aria-busy={pending || undefined}
         aria-disabled={busy && !disabled ? true : ariaDisabled}
         disabled={asChild ? undefined : disabled}
@@ -87,6 +91,11 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
         }
         className={cn(
           "relative inline-flex cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-[var(--radius)] text-[length:var(--text-body,1rem)] leading-[var(--text-body-leading,1.5rem)] font-medium transition-[transform,scale,background-color,color,opacity] duration-[var(--motion-duration-instant)] ease-[var(--motion-easing-standard)] active:scale-[var(--motion-press-scale)] focus-visible:outline focus-visible:outline-[length:var(--focus-ring-width,2px)] focus-visible:outline-offset-[length:var(--focus-ring-offset,2px)] focus-visible:outline-[color:var(--interactive-focus)] disabled:cursor-not-allowed disabled:active:scale-100",
+          // Forced colours (W2-36, Δ-118): the browser drops every fill, so a button draws an edge, as
+          // ud-btn's transparent border does; a pressed toggle (aria-pressed) is filled with Highlight,
+          // important, so a hover or a press, whose own colours show once the palette is off, never
+          // leaves HighlightText on them; an unavailable one reads GrayText.
+          "forced-colors:border forced-colors:border-[color:ButtonText] forced-colors:aria-pressed:enabled:[forced-color-adjust:none] forced-colors:aria-pressed:enabled:border-[color:Highlight]! forced-colors:aria-pressed:enabled:bg-[color:Highlight]! forced-colors:aria-pressed:enabled:text-[color:HighlightText]! forced-colors:disabled:border-[color:GrayText] forced-colors:disabled:text-[color:GrayText]",
           // A pending button keeps its own colours. Greying it out reads as
           // "broken", which is the opposite of what it is doing.
           busy ? "cursor-progress active:scale-100" : "disabled:bg-[var(--interactive-disabled)] disabled:text-[var(--interactive-disabled-foreground)]",

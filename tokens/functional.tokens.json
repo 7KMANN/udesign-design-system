@@ -119,7 +119,8 @@
     "badge-weight": { "$type": "number", "$value": 500 },
     "tracking-display": { "$type": "dimension", "$value": { "value": -0.02, "unit": "em" } },
     "text-body-leading": { "$type": "dimension", "$value": { "value": 1.25, "unit": "rem" } },
-    "counter-height": { "$type": "dimension", "$value": { "value": 18, "unit": "px" } }
+    "counter-height": { "$type": "dimension", "$value": { "value": 18, "unit": "px" } },
+    "overlay-border": { "$type": "string", "$description": "No border colour on a popup or a modal surface: --shadow-3's 1px ring is the edge (W2-03). The border stays, transparent, so forced colours still draw it.", "$value": "transparent" }
   },
 
   "shadow": {
@@ -169,6 +170,10 @@
       "$type": "color",
       "raised": { "$description": "Dialog and Sheet sit on the panel's tone; --shadow-3's 1px rim separates them, and hover on them shows (1.09:1).", "$value": "{role.card}" },
       "sunken": { "$description": "The well: 1.03:1 on a card in the panel, 1.10:1 on the panel.", "$value": { "colorSpace": "srgb", "components": [0.047, 0.043, 0.039], "hex": "#0c0b0a" } }
+    },
+    "hook": {
+      "$description": "Operations dark values of the token hooks: only those dark moves away from the operations value.",
+      "overlay-border": { "$type": "string", "$description": "The one edge of a popup or a modal surface in operations dark: --border (#474036), 1.75:1 on the dimmed page and on --popover, where --shadow-3's ring (#2b2722) is 1.21:1 (Δ-108, wave 2 fix). Light keeps it transparent.", "$value": "var(--border)" }
     },
     "shadow": {
       "$type": "shadow",

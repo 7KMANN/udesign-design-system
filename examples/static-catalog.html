@@ -1,8 +1,10 @@
 <!DOCTYPE html>
 <!-- Reference screen, static HTML, presentation profile: a client catalog.
-     Built only from the component classes in dist/tokens.css; no inline <style>, no script.
+     Built only from the component classes in dist/tokens.css, no inline <style>; dist/ud-static.js gives
+     the static batch 2 parts their behaviour (the dialogs, the toasts, the choice groups' keys, the copy
+     button), and one short script at the end wires this page's own action.
      Copy the parts you need; the restraint travels with each part.
-     Link your synced copy of dist/tokens.css. Placeholder data: no real client or product. -->
+     Link your synced copies of dist/tokens.css and dist/ud-static.js. Placeholder data: no real client or product. -->
 <html lang="fr-CA" data-design="presentation" data-theme="light">
 
 <head>
@@ -10,6 +12,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Catalogue, Club exemple</title>
     <link rel="stylesheet" href="../dist/tokens.css">
+    <!-- dist/ud-static.js (D-83): one script for every static part; it mounts them when the page is parsed. -->
+    <script src="../dist/ud-static.js" defer></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Montserrat:wght@700;800;900&display=swap" rel="stylesheet">
@@ -60,9 +64,25 @@
             <h2 id="articles" class="ud-h2">Articles <span class="ud-counter">8</span></h2>
             <!-- ud-search: one field that finds within the catalog. The form carries role="search" and the
                  wrapper draws the magnifier; without a script, Enter sends the form to the same page. -->
-            <form class="ud-search" role="search" action="" method="get" style="max-width: 24rem; margin-top: var(--space-6);">
-                <input class="ud-input" type="search" name="q" aria-label="Chercher un article" placeholder="Chercher un article">
-            </form>
+            <div style="display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); margin-top: var(--space-6);">
+                <form class="ud-search" role="search" action="" method="get" style="flex: 1 1 16rem; max-width: 24rem;">
+                    <input class="ud-input" type="search" name="q" aria-label="Chercher un article" placeholder="Chercher un article">
+                </form>
+                <!-- ud-sheet: a native <dialog> on the screen's edge (data-side right, left or bottom), opened by any
+                     button with data-ud-open="its id". Escape, the backdrop and data-ud-close close it, and the focus
+                     goes back to the button. Its checkboxes are native, wearing ud-checkbox (ban 9, D-84). -->
+                <button class="ud-btn ud-btn-outline" type="button" data-ud-open="filtres">Filtrer</button>
+            </div>
+            <dialog class="ud-sheet" id="filtres" data-side="right" aria-labelledby="filtres-title" aria-describedby="filtres-description">
+                <div class="ud-dialog-header"><h2 class="ud-dialog-title" id="filtres-title">Filtrer les articles</h2><p class="ud-dialog-description" id="filtres-description">Montrer seulement les articles décorés de ces façons.</p></div>
+                <form id="filtres-form" action="" method="get" style="display: grid; gap: var(--space-1);">
+                    <label class="ud-checkbox-field"><input class="ud-checkbox" type="checkbox" name="decoration" value="broderie" checked><span>Broderie</span></label>
+                    <label class="ud-checkbox-field"><input class="ud-checkbox" type="checkbox" name="decoration" value="dtf"><span>Impression DTF</span></label>
+                    <label class="ud-checkbox-field"><input class="ud-checkbox" type="checkbox" name="decoration" value="ecusson"><span>Écusson</span></label>
+                </form>
+                <div class="ud-dialog-footer"><button class="ud-btn ud-btn-outline" type="button" data-ud-close>Annuler</button><button class="ud-btn ud-btn-secondary" type="submit" form="filtres-form">Afficher les articles</button></div>
+                <button class="ud-dialog-close" type="button" data-ud-close aria-label="Fermer"></button>
+            </dialog>
             <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr)); gap: var(--space-6); margin-top: var(--space-8);">
 
                 <!-- ud-card floats on --shadow-2 in presentation, inside its neutral --card-border: no shadow
@@ -107,7 +127,51 @@
             </nav>
         </section>
 
-        <section class="ud-page-section" aria-labelledby="tailles">
+        <section class="ud-page-section" aria-labelledby="personnaliser">
+            <h2 id="personnaliser" class="ud-h2">Personnaliser le t-shirt coton épais</h2>
+            <!-- ud-product-tile: one product in a grid, its photo, its name and one meta line, the whole tile one
+                 press (ud-pressable ud-card). A tile that opens a product is a link; the one the page shows carries
+                 aria-current="true". Its photo keeps a square box and a cut-out whole; data-fit="cover" fills it. -->
+            <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr)); gap: var(--space-4); max-width: 40rem; margin-top: var(--space-6);">
+                <a class="ud-pressable ud-card ud-product-tile" href="t-shirt.html" aria-current="true"><span class="ud-product-tile-photo"><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1 1'%3E%3Crect width='1' height='1' fill='%23e3ddd2'/%3E%3C/svg%3E" alt="" loading="lazy" decoding="async"></span><span class="ud-product-tile-title">Coupe régulière</span> <span class="ud-product-tile-meta">8 couleurs</span></a>
+                <a class="ud-pressable ud-card ud-product-tile" href="t-shirt-ajuste.html"><span class="ud-product-tile-photo"><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1 1'%3E%3Crect width='1' height='1' fill='%23e3ddd2'/%3E%3C/svg%3E" alt="" loading="lazy" decoding="async"></span><span class="ud-product-tile-title">Coupe ajustée</span> <span class="ud-product-tile-meta">6 couleurs</span></a>
+                <a class="ud-pressable ud-card ud-product-tile" href="t-shirt-manches-longues.html"><span class="ud-product-tile-photo"><img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1 1'%3E%3Crect width='1' height='1' fill='%23e3ddd2'/%3E%3C/svg%3E" alt="" loading="lazy" decoding="async"></span><span class="ud-product-tile-title">Manches longues</span> <span class="ud-product-tile-meta">5 couleurs</span></a>
+            </div>
+            <!-- ud-choice-group: one choice shown as buttons (D-49): swatches for the colours, each named in words,
+                 labelled buttons in explicit columns for the sizes, rows for options chosen by their detail (D-59).
+                 One Tab stop, the arrow keys move and choose (dist/ud-static.js); the hidden input posts the value.
+                 A choice that cannot be had is struck through and says so; the note says why. -->
+            <div style="display: grid; gap: var(--space-6); max-width: 24rem; margin-top: var(--space-8);">
+                <div style="display: grid; gap: var(--space-2);">
+                    <h3 id="couleur" class="ud-h3">Couleur</h3>
+                    <div class="ud-choice-group" id="couleur-choix" data-slot="choice-group" data-variant="swatch" data-name="couleur" style="--choice-intrinsic: 9.25rem"><div class="ud-choice-group-items" role="radiogroup" data-slot="choice-group-items" data-variant="swatch" aria-labelledby="couleur" aria-describedby="couleur-choix-note"><button class="ud-choice" type="button" role="radio" data-slot="choice-group-item" value="noir" aria-checked="true" tabindex="0" aria-label="Noir"><span class="ud-choice-swatch" style="--swatch: #1b1b1b"></span></button><button class="ud-choice" type="button" role="radio" data-slot="choice-group-item" value="blanc" aria-checked="false" tabindex="-1" aria-label="Blanc"><span class="ud-choice-swatch" style="--swatch: #f4f1ea"></span></button><button class="ud-choice" type="button" role="radio" data-slot="choice-group-item" value="sable" aria-checked="false" tabindex="-1" aria-label="Sable"><span class="ud-choice-swatch" style="--swatch: #d8c7a6"></span></button><button class="ud-choice" type="button" role="radio" data-slot="choice-group-item" value="marine" aria-checked="false" tabindex="-1" data-unavailable="true" disabled aria-label="Marine, indisponible"><span class="ud-choice-swatch" style="--swatch: #1f2a44"></span></button></div><p class="ud-choice-group-note" id="couleur-choix-note">Marine revient en janvier.</p><input type="hidden" name="couleur" value="noir"></div>
+                </div>
+                <div style="display: grid; gap: var(--space-2);">
+                    <h3 id="taille" class="ud-h3">Taille</h3>
+                    <div class="ud-choice-group" id="taille-choix" data-slot="choice-group" data-variant="button" data-name="taille" style="--choice-intrinsic: 9.25rem"><div class="ud-choice-group-items" role="radiogroup" data-slot="choice-group-items" data-variant="button" aria-labelledby="taille" style="--choice-columns-1: 1; --choice-columns-2: 2; --choice-columns-3: 3; --choice-columns-4: 3; --choice-columns-5: 3; --choice-columns-6: 3; --choice-columns-7: 6; --choice-columns-8: 6; --choice-columns-9: 6; --choice-columns-10: 6; --choice-columns-11: 6; --choice-columns-12: 6; --choice-columns-13: 6"><button class="ud-choice" type="button" role="radio" data-slot="choice-group-item" value="XS" aria-checked="false" tabindex="-1"><span class="ud-choice-label">XS</span></button><button class="ud-choice" type="button" role="radio" data-slot="choice-group-item" value="S" aria-checked="false" tabindex="-1"><span class="ud-choice-label">S</span></button><button class="ud-choice" type="button" role="radio" data-slot="choice-group-item" value="M" aria-checked="true" tabindex="0"><span class="ud-choice-label">M</span></button><button class="ud-choice" type="button" role="radio" data-slot="choice-group-item" value="L" aria-checked="false" tabindex="-1"><span class="ud-choice-label">L</span></button><button class="ud-choice" type="button" role="radio" data-slot="choice-group-item" value="XL" aria-checked="false" tabindex="-1"><span class="ud-choice-label">XL</span></button><button class="ud-choice" type="button" role="radio" data-slot="choice-group-item" value="2XL" aria-checked="false" tabindex="-1"><span class="ud-choice-label">2XL</span></button></div><input type="hidden" name="taille" value="M"></div>
+                    <!-- ud-dialog: a native <dialog> opened by data-ud-open, centred, sm, md (the default) or lg wide. -->
+                    <button class="ud-btn ud-btn-ghost" type="button" data-ud-open="guide" style="justify-self: start;">Guide des tailles</button>
+                    <dialog class="ud-dialog" id="guide" data-size="md" aria-labelledby="guide-title" aria-describedby="guide-description">
+                        <div class="ud-dialog-header"><h2 class="ud-dialog-title" id="guide-title">Guide des tailles</h2><p class="ud-dialog-description" id="guide-description">Mesurez un vêtement que vous portez déjà, posé à plat.</p></div>
+                        <dl class="ud-description-list"><dt>Poitrine</dt><dd>D’une aisselle à l’autre, puis doublez.</dd><dt>Longueur</dt><dd>Du haut de l’épaule au bas du vêtement.</dd></dl>
+                        <div class="ud-dialog-footer"><button class="ud-btn ud-btn-secondary" type="button" data-ud-close>Compris</button></div>
+                        <button class="ud-dialog-close" type="button" data-ud-close aria-label="Fermer"></button>
+                    </dialog>
+                </div>
+                <div style="display: grid; gap: var(--space-2);">
+                    <h3 id="delai" class="ud-h3">Délai</h3>
+                    <div class="ud-choice-group" id="delai-choix" data-slot="choice-group" data-variant="rows" data-name="delai" style="--choice-intrinsic: 8.5rem"><div class="ud-choice-group-items" role="radiogroup" data-slot="choice-group-items" data-variant="rows" aria-labelledby="delai" aria-describedby="delai-choix-note"><button class="ud-choice" type="button" role="radio" data-slot="choice-group-item" value="standard" aria-checked="true" tabindex="0" aria-label="Standard, 2 à 3 semaines"><span class="ud-choice-mark"></span><span class="ud-choice-label">Standard</span><span class="ud-choice-detail">2 à 3 semaines</span></button><button class="ud-choice" type="button" role="radio" data-slot="choice-group-item" value="rapide" aria-checked="false" tabindex="-1" aria-label="Rapide, Sur devis"><span class="ud-choice-mark"></span><span class="ud-choice-label">Rapide</span><span class="ud-choice-detail">Sur devis</span></button></div><p class="ud-choice-group-note" id="delai-choix-note">Le délai compte à partir du paiement.</p><input type="hidden" name="delai" value="standard"></div>
+                </div>
+            </div>
+            <!-- ud-toast: the change applies at once and a toast offers Annuler for 8 seconds; Ctrl or Cmd+Z still
+                 undoes it after the toast closed (D-77). The script at the end of the page calls udStatic.toast.undo. -->
+            <div style="display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); margin-top: var(--space-8);">
+                <button class="ud-btn ud-btn-secondary" type="button" id="ajouter">Ajouter à la soumission</button>
+                <p class="ud-label" id="soumission-compte">2 articles dans votre soumission</p>
+            </div>
+        </section>
+
+        <section class="ud-page-section ud-page-section-band" aria-labelledby="tailles">
             <h2 id="tailles" class="ud-h2">Quantités par taille</h2>
             <!-- ud-progress: how far a known amount has gone, its value in words above it and in aria-valuetext.
                  A count a script fills in after the page loads shows a ud-skeleton the size of its words until
@@ -152,9 +216,15 @@
                     </tbody>
                 </table>
             </div>
+            <!-- The confirm: a ud-dialog with role="alertdialog" around a form, for a change that cannot come back.
+                 Its title states the action and its confirm repeats it; Cancel is first and takes the focus; the
+                 backdrop does not close it. A form without action sends "ud-confirm", whose detail.waitUntil(promise)
+                 holds it with the confirm pending (D-40); a form with action posts. -->
+            <button class="ud-btn ud-btn-outline" type="button" data-ud-open="vider" style="margin-top: var(--space-6);">Vider la soumission</button>
+            <dialog class="ud-dialog" id="vider" role="alertdialog" data-size="sm" data-ud-confirm aria-labelledby="vider-title" aria-describedby="vider-description"><form method="dialog"><div class="ud-dialog-header"><h2 class="ud-dialog-title" id="vider-title">Vider la soumission</h2><p class="ud-dialog-description" id="vider-description">Les articles et leurs tailles seront retirés. Cette action est définitive.</p></div><div class="ud-dialog-footer"><button class="ud-btn ud-btn-outline" type="button" data-ud-close autofocus>Annuler</button><button class="ud-btn ud-btn-destructive" type="submit" value="confirm">Vider la soumission</button></div></form></dialog>
         </section>
 
-        <section class="ud-page-section ud-page-section-band" aria-labelledby="questions">
+        <section class="ud-page-section" aria-labelledby="questions">
             <h2 id="questions" class="ud-h2">Questions</h2>
             <!-- ud-disclosure: a question and its answer, closed until asked. The browser gives it the keyboard;
                  several in a row separate by space, never by lines. -->
@@ -169,6 +239,18 @@
                 </details>
             </div>
         </section>
+
+        <section class="ud-page-section ud-page-section-band" aria-labelledby="partager">
+            <h2 id="partager" class="ud-h2">Partager le catalogue</h2>
+            <p class="ud-label" style="max-width: 52ch; margin-top: var(--space-4);">Envoyez ce lien aux joueurs pour qu’ils inscrivent leur taille.</p>
+            <!-- ud-copy: a ud-btn that copies the text of data-ud-copy-from (or data-ud-copy). It says "Copié" with a
+                 check until it loses the focus, once, in a polite region; when the browser refuses, "Copie impossible"
+                 and the text is selected for a copy by hand. Never the accent. -->
+            <div style="display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); margin-top: var(--space-6);">
+                <code id="lien-catalogue" class="ud-label" style="overflow-wrap: anywhere;">https://example.com/c/club-exemple</code>
+                <button class="ud-btn ud-btn-outline ud-copy" type="button" data-ud-copy-from="lien-catalogue"><span class="ud-copy-label">Copier le lien</span></button>
+            </div>
+        </section>
     </main>
 
     <!-- ud-contact-footer: the business's public contact, which the page writes. Placeholder data. -->
@@ -177,5 +259,23 @@
         <p class="ud-label"><a href="tel:+18195550100">819 555-0100</a> · <a href="mailto:contact@example.com">contact@example.com</a></p>
     </footer>
 
+    <!-- ud-toast-region: the page's one toast region, in the page from the start, so a screen reader hears the
+         first toast (D-51). dist/ud-static.js writes the toasts into it. -->
+    <div class="ud-toast-region" role="status" aria-label="Notifications"></div>
+
+    <!-- This page's own action, as a product writes it: the change applies at once, and the toast undoes it. -->
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            var button = document.getElementById("ajouter");
+            var count = document.getElementById("soumission-compte");
+            var items = 2;
+            var show = function () { count.textContent = items + " articles dans votre soumission"; };
+            button.addEventListener("click", function () {
+                items += 1;
+                show();
+                window.udStatic.toast.undo("T-shirt coton épais ajouté", function () { items -= 1; show(); });
+            });
+        });
+    </script>
 </body>
 </html>

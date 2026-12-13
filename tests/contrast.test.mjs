@@ -64,9 +64,13 @@ function ratioOf(tree, a, b) {
 const PENDING_V4 = {};
 
 // Boundaries the approved values do not clear on every surface, listed so a gap stays visible; a
-// value that clears one is a new decision. Empty since wave 1 (W1-04): the dark field and control
-// border #7c705e clears presentation dark's --muted (3.06), where #786c5a was 2.89 (W0-15, W0-17).
-const KNOWN_BOUNDARY_GAPS = {};
+// value that clears one is a new decision. W1-04: the dark field and control border #7c705e clears
+// presentation dark's --muted (3.06), where #786c5a was 2.89 (W0-15, W0-17). Kaleb took #7c705e on
+// 2026-12-12 ("Take all three (Recommended)", Δ-63). One gap stays: on the selected fill #382f25 (a
+// checkbox or a field in a selected row) #7c705e is 2.71:1, in both dark profiles. #847764 would
+// reach 3.00:1; that is an open question for Kaleb, not taken here.
+const SELECTED_FILL_GAP = [['role.input', 'interactive.selected'], ['role.border-strong', 'interactive.selected']];
+const KNOWN_BOUNDARY_GAPS = { 'brand dark': SELECTED_FILL_GAP, 'functional dark': SELECTED_FILL_GAP };
 
 function assertOrPending(themeName, tree, foreground, background, minimum, lists = [PENDING_V4, KNOWN_BOUNDARY_GAPS]) {
   const ratio = ratioOf(tree, foreground, background);
@@ -146,6 +150,38 @@ for (const [themeName, tree] of profiles) {
     }
   });
 
+  // W2-37 (Δ-119): MetricCard lost its tone fill in wave 1 (D-71, Δ-77), so its change sits on the
+  // card itself, white on the canvas or --panel-card in the work panel, a Dialog or a Sheet.
+  test(`${themeName} a metric's change reads 4.5:1 on a card and a card in the panel`, () => {
+    for (const metric of ['positive', 'negative', 'neutral']) {
+      for (const surface of ['role.card', 'role.panel-card']) assertPair(tree, `metric.${metric}.foreground`, surface);
+    }
+  });
+
+  // W2-33 (Δ-115): Alert's actions and dismiss sit on the tone's tint, on the alert's own ladder: a
+  // secondary action rests on --card, a ghost hovers to --card, both press to --secondary-pressed
+  // (the neutral hover step matches the light danger tint at 1.00:1). Each step shows on the tint
+  // and against the one before it; the words hold 4.5:1 and the dismiss's X, in the tone's ink, 3:1.
+  test(`${themeName} an alert's actions and dismiss read on every tone's tint`, () => {
+    for (const tone of ['neutral', 'info', 'success', 'warning', 'danger', 'progress', 'brand']) {
+      const tint = `tone.${tone}.surface`;
+      for (const step of ['role.card', 'role.secondary-pressed']) {
+        const ratio = ratioOf(tree, step, tint);
+        assert(ratio >= 1.03, `${step} on the ${tone} tint is ${ratio.toFixed(2)}:1, a step that does not show`);
+      }
+      assertPair(tree, 'role.foreground', tint);
+      for (const step of ['role.card', 'role.secondary-pressed']) assertOrPending(themeName, tree, `tone.${tone}.foreground`, step, 3, []);
+    }
+    for (const [a, b] of [['role.secondary-hover', 'role.card'], ['role.secondary-pressed', 'role.card'], ['role.secondary-pressed', 'role.secondary-hover']]) {
+      const ratio = ratioOf(tree, a, b);
+      assert(ratio >= 1.03, `${a} on ${b} is ${ratio.toFixed(2)}:1, an action step that does not show`);
+    }
+    for (const fill of ['role.card', 'role.secondary-hover', 'role.secondary-pressed']) {
+      assertPair(tree, 'role.secondary-foreground', fill);
+      assertPair(tree, 'role.foreground', fill);
+    }
+  });
+
   test(`${themeName} focus ring and switch boundary meet 3:1 on every surface`, () => {
     for (const surface of ['role.background', 'role.card', 'role.popover', 'surface.raised']) {
       for (const boundary of ['interactive.focus', 'role.muted-foreground']) {
@@ -197,6 +233,35 @@ for (const [themeName, tree] of profiles) {
     }
   });
 
+  // A checkbox box or a field inside a selected row sits on the selected fill. Light clears it
+  // (3.22:1); dark is the listed gap above.
+  test(`${themeName} a field's border and a control boundary on the selected fill`, () => {
+    for (const boundary of ['role.input', 'role.border-strong']) assertOrPending(themeName, tree, boundary, 'interactive.selected', 3);
+  });
+
+  // Kaleb, 2026-12-12, dark steps "B. One colour per step (Recommended)" (Δ-61): every hover, press
+  // and the well show against what they sit on, so no step is 1.00:1. A tab's hover sits in the Tabs
+  // list (--muted); the dialog's close button's hover sits on the dialog (--surface-raised); the well
+  // sits in a card in the panel and in the panel.
+  test(`${themeName} every hover, press and the well show on what they sit on (no 1.00:1 step)`, () => {
+    for (const [a, b] of [
+      ['interactive.hover', 'role.muted'],
+      ['interactive.hover', 'surface.raised'],
+      ['interactive.hover', 'role.card'],
+      ['interactive.hover', 'role.background'],
+      ['interactive.hover', 'role.panel-card'],
+      ['interactive.pressed', 'interactive.hover'],
+      ['interactive.pressed', 'role.muted'],
+      ['interactive.selected', 'interactive.pressed'],
+      ['role.muted', 'role.card'],
+      ['surface.sunken', 'role.card'],
+      ['surface.sunken', 'role.panel-card'],
+    ]) {
+      const ratio = ratioOf(tree, a, b);
+      assert(ratio >= 1.03, `${a} on ${b} is ${ratio.toFixed(2)}:1, a step that does not show`);
+    }
+  });
+
   // W0-18: the slider's range reads against its track and the surface; the thumb's ring against the track.
   // W0-22: a selected row's bar reads on the selected fill.
   test(`${themeName} slider parts and the selected row's bar meet 3:1`, () => {
@@ -220,6 +285,29 @@ for (const [themeName, tree] of profiles) {
     assertOrPending(themeName, tree, 'role.foreground', 'tone.neutral.surface', 3, []);
     assertPair(tree, 'tone.neutral.foreground', 'tone.neutral.surface');
     for (const surface of ['role.background', 'role.card', 'role.panel-card']) assertOrPending(themeName, tree, 'role.foreground', surface, 3, []);
+  });
+
+  // W2-03 (plan 3.1): a popup (Popover, Menu, Picker, Toast) draws on --popover and scopes the
+  // panel's ladder for its items, as DialogContent does. Its hover and press show on it and on each
+  // other; a destructive item's word, in the danger foreground, reads on the popup at rest, hover and
+  // pressed; an item's muted second line reads on the hover and pressed steps; a toast's title and
+  // muted line read on --popover. A keycap (Kbd) is ink or muted text on --muted.
+  test(`${themeName} popup items, toasts and keycaps meet their contrast`, () => {
+    for (const [a, b] of [
+      ['role.panel-hover', 'role.popover'],
+      ['role.panel-pressed', 'role.popover'],
+      ['role.panel-pressed', 'role.panel-hover'],
+    ]) {
+      const ratio = ratioOf(tree, a, b);
+      assert(ratio >= 1.03, `${a} on ${b} is ${ratio.toFixed(2)}:1, a popup step that does not show`);
+    }
+    for (const surface of ['role.popover', 'role.panel-hover', 'role.panel-pressed']) {
+      assertOrPending(themeName, tree, 'tone.danger.foreground', surface, 4.5, []);
+      assertOrPending(themeName, tree, 'role.popover-foreground', surface, 4.5, []);
+      assertOrPending(themeName, tree, 'role.muted-foreground', surface, 4.5, []);
+    }
+    assertOrPending(themeName, tree, 'role.foreground', 'role.muted', 4.5, []);
+    assertOrPending(themeName, tree, 'role.muted-foreground', 'role.muted', 4.5, []);
   });
 
   // W0-27, W0-28: the solid buttons' three steps. Each keeps its text at 4.5:1 and each step shows
@@ -341,3 +429,28 @@ for (const [themeName, tree] of operationsScenario) {
     assertPair(tree, 'scenario.task.tick-on', 'scenario.task.tick');
   });
 }
+
+// Wave 2 fix (Δ-108): operations dark puts --overlay-border back to --border, because its ring
+// alone (--shadow-3's 1px #2b2722) is 1.21:1 on the dimmed page, and a dialog or a popup in a
+// dialog had no visible edge. The edge must show on the page under the backdrop (--backdrop at 60%,
+// dialog.tsx and ud-dialog) and on the surfaces a popup opens over: --popover and --surface-raised.
+// 1.5:1 is the floor taken here (the border is 1.75:1, the ring 1.21:1). Light keeps it transparent.
+function blend(top, bottom, alpha) {
+  const channel = (hex, offset) => Number.parseInt(hex.slice(offset, offset + 2), 16);
+  return `#${[1, 3, 5].map((offset) => Math.round(channel(top, offset) * alpha + channel(bottom, offset) * (1 - alpha)).toString(16).padStart(2, '0')).join('')}`;
+}
+
+test('operations dark: an overlay keeps a visible edge on the dimmed page, the popover and a raised surface', () => {
+  const tree = profiles[3][1];
+  assert.equal(functional.hook['overlay-border'].$value, 'transparent', 'operations light keeps the ring as its edge');
+  const hook = getPath(tree, 'hook.overlay-border');
+  assert.equal(hook?.$value, 'var(--border)', 'operations dark draws its overlay edge in --border');
+  const edge = resolveHex(tree, 'role.border');
+  const ring = getPath(functional, 'dark.shadow.3').$value[0].color.hex;
+  const dimmed = blend(resolveHex(tree, 'role.backdrop'), resolveHex(tree, 'role.background'), 0.6);
+  for (const [name, surface] of [['the dimmed page', dimmed], ['role.popover', resolveHex(tree, 'role.popover')], ['surface.raised', resolveHex(tree, 'surface.raised')]]) {
+    const ratio = contrast(edge, surface);
+    assert(ratio >= 1.5, `the overlay edge ${edge} on ${name} (${surface}) is ${ratio.toFixed(2)}:1, under 1.5:1`);
+    assert(ratio > contrast(ring, surface), `the edge shows more than the ring alone on ${name}`);
+  }
+});

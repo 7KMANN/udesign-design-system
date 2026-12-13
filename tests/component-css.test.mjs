@@ -33,19 +33,31 @@ const MIRROR = {
   "nav-item": ["ud-nav", "ud-nav-item", "ud-nav-group"],
   counter: ["ud-counter"],
   "use-appearance": "a hook: a static page writes data-theme and data-density on <html> itself",
-  alert: ["ud-alert", "ud-alert-neutral", "ud-alert-info", "ud-alert-success", "ud-alert-warning", "ud-alert-danger", "ud-alert-progress", "ud-alert-brand", "ud-alert-title", "ud-alert-description"],
+  "use-overlay": "a hook for React portals: a static page's native <dialog> and popover (D-83, wave 2 slice 4) need no host lookup or Escape guard, since the top layer stacks them",
+  popover: "needs script for positioning and dismissal (Base UI); the static overlays of wave 2 slice 4 are ud-dialog, ud-sheet and ud-toast",
+  kbd: ["ud-kbd", "ud-kbd-group"],
+  menu: "needs script for roving focus, typeahead, submenus and dismissal (Base UI); a static page offers its actions as buttons or links",
+  "context-menu": "needs script for the right click, the keys and the long press (Base UI); a static page offers the same actions another way, as every context menu must",
+  combobox: "needs script to filter and pick as one types (Base UI); a static form uses ud-native-select or an <input> with a <datalist>",
+  picker: "needs script for the search, the order and the apply-at-once (Base UI); a static page uses ud-native-select or the static ChoiceGroup",
+  // Static batch 2 (W2-26 to W2-30, D-83, Δ-114): the twins below run dist/ud-static.js.
+  toaster: ["ud-toast-region", "ud-toast-slot", "ud-toast", "ud-toast-icon", "ud-toast-text", "ud-toast-title", "ud-toast-description", "ud-toast-actions", "ud-toast-action", "ud-toast-close", "ud-toast-countdown"],
+  "confirm-dialog": ["ud-dialog", "ud-dialog-header", "ud-dialog-title", "ud-dialog-description", "ud-dialog-footer"],
+  drawer: "needs script for the swipe, the snap points and the keyboard inset (Base UI); a static page uses the bottom ud-sheet (W2-26)",
+  "copy-button": ["ud-copy", "ud-copy-status"],
+  alert: ["ud-alert", "ud-alert-neutral", "ud-alert-info", "ud-alert-success", "ud-alert-warning", "ud-alert-danger", "ud-alert-progress", "ud-alert-brand", "ud-alert-title", "ud-alert-description", "ud-alert-icon", "ud-alert-actions", "ud-alert-dismiss", "ud-alert-flush"],
   select: "Radix behaviour, and a native <select> is ban 9",
   "native-select": ["ud-native-select"],
-  "choice-group": "needs script for roving focus, the arrow keys and the column count; its container queries ship in css/registry.css",
+  "choice-group": ["ud-choice-group", "ud-choice-group-items", "ud-choice", "ud-choice-label", "ud-choice-swatch", "ud-choice-mark", "ud-choice-detail", "ud-choice-group-note"],
   gallery: ["ud-gallery", "ud-gallery-main", "ud-gallery-thumbs", "ud-gallery-thumb", "ud-gallery-whole", "ud-gallery-view", "ud-gallery-view-close"],
   "description-list": ["ud-description-list"],
-  checkbox: "Radix behaviour, and a native checkbox is ban 9",
+  checkbox: ["ud-checkbox", "ud-checkbox-field"],
   "task-check": "Radix behaviour, and a native checkbox is ban 9; scenario-only (D-65), no static use",
   switch: "Radix behaviour; no generator wrote one",
   slider: "Radix behaviour, and a native range is ban 9",
   field: "no generator wrote a label, hint and error group; .ud-label covers the label",
-  dialog: "needs script for focus trap and dismissal; no generator wrote one",
-  sheet: "needs script for focus trap and dismissal; no generator wrote one",
+  dialog: ["ud-dialog", "ud-dialog-header", "ud-dialog-title", "ud-dialog-description", "ud-dialog-footer", "ud-dialog-close"],
+  sheet: ["ud-sheet", "ud-dialog-header", "ud-dialog-title", "ud-dialog-description", "ud-dialog-footer", "ud-dialog-close"],
   tooltip: "needs script for positioning; no generator wrote one",
   tabs: "needs script for roving focus; no generator wrote one",
   "icon-button": ["ud-btn-icon"],
@@ -71,6 +83,8 @@ const STATIC_PATTERNS = {
   steps: ["ud-steps"],
   pagination: ["ud-pagination", "ud-pagination-prev", "ud-pagination-next"],
   disclosure: ["ud-disclosure"],
+  // Static batch 2 (W2-28): the product tile, whose React form is Pressable plus Card.
+  "product-tile": ["ud-product-tile", "ud-product-tile-photo", "ud-product-tile-title", "ud-product-tile-meta"],
 }
 
 const rules = [...css.replace(/\/\*[\s\S]*?\*\//g, "").matchAll(/([^{}]+)\{([^{}]*)\}/g)].map((m) => ({
@@ -247,6 +261,13 @@ test("the static classes read the token hooks, with today's values as fallbacks"
     [".ud-nav-item[aria-current=\"page\"]", "background: var(--sidebar-accent)"],
     [".ud-counter", "height: var(--counter-height, 1.25rem)"],
     [".ud-counter", "min-width: var(--counter-height, 1.25rem)"],
+    // W2-10: ud-kbd reads what Kbd reads: 20px high and wide, --radius-sm, --muted, a literal 1px --kbd-border.
+    [".ud-kbd", "height: 1.25rem"],
+    [".ud-kbd", "min-width: 1.25rem"],
+    [".ud-kbd", "border: 1px solid var(--kbd-border, var(--border))"],
+    [".ud-kbd", "border-radius: var(--radius-sm)"],
+    [".ud-kbd", "background: var(--muted)"],
+    [".ud-kbd", "font-variant-numeric: tabular-nums"],
     [".ud-counter", "border-radius: var(--badge-radius, 4px)"],
     // W1-21, W1-22, W1-24: Button, the fields and Badge read the same hooks as their React twins.
     [".ud-btn", "height: var(--control-height)"],
@@ -557,7 +578,7 @@ test("ud-alert reads the same tone roles, corners and hairline as Alert", () => 
     assert.ok(base.includes(declaration), `.ud-alert must declare ${declaration}`)
   }
   const react = fs.readFileSync(path.join(root, "registry/new-york/ui/alert.tsx"), "utf8")
-  for (const read of ["rounded-[var(--radius-lg)]", "border-[length:var(--border-width,1px)]", "p-4", "[&>svg]:absolute", "[&>svg~*]:pl-7", "font-semibold leading-none", "text-[length:var(--text-sm,0.875rem)] leading-relaxed"]) {
+  for (const read of ["rounded-[var(--radius-lg)]", "border-[length:var(--border-width,1px)]", "p-4", "[&>svg]:absolute", "[&>svg]:size-4", "[&>svg~:not([data-slot=alert-dismiss])]:pl-7", "font-semibold leading-none", "text-[length:var(--text-sm,0.875rem)] leading-relaxed"]) {
     assert.ok(react.includes(read), `Alert reads ${read}, as ud-alert does`)
   }
   for (const tone of ["neutral", "info", "success", "warning", "danger", "progress", "brand"]) {
@@ -567,9 +588,42 @@ test("ud-alert reads the same tone roles, corners and hairline as Alert", () => 
       assert.ok(react.includes(`var(--tone-${tone}-${part})`), `Alert's ${tone} reads --tone-${tone}-${part}`)
     }
   }
-  assert.match(body(".ud-alert > svg ~ *"), /padding-left:\s*1\.75rem/, "the text moves over for the icon, as [&>svg~*]:pl-7")
+  assert.match(body(".ud-alert > svg ~ :not(.ud-alert-dismiss),\n.ud-alert > .ud-alert-icon ~ :not(.ud-alert-dismiss)"), /padding-left:\s*1\.75rem/, "the text moves over for the icon, as [&>svg~...]:pl-7, and the dismiss does not")
   assert.match(body(".ud-alert-title"), /font-weight:\s*var\(--fw-semibold\)/)
   assert.match(body(".ud-alert-description"), /font-size:\s*var\(--text-sm, 0\.875rem\)/)
+})
+
+// W2-33 (Δ-115): Alert's wave 2 parts and their twins. The icon is the tone's fixed icon, the one
+// Badge B draws (D-72): ud-alert-icon's masks are ud-badge-icon's, byte for byte, and Alert renders
+// badge.tsx's toneIcons. The actions narrow as Button compact; the dismiss is a control square in
+// the corner that the text keeps clear of, with the shared hover, press and focus; flush is square.
+test("Alert's icon, actions, dismiss and flush match their ud-alert twins", () => {
+  const body = (selector) => rules.find((r) => r.selector === selector)?.body ?? assert.fail(`${selector} rule missing`)
+  const icon = (b) => b.match(/--(?:badge|alert)-tone-icon:\s*(url\("[^"]+"\))/)?.[1]
+  for (const tone of ["neutral", "info", "success", "warning", "danger", "progress", "brand"]) {
+    const badge = icon(body(tone === "neutral" ? ".ud-badge" : `.ud-badge-${tone}`))
+    assert.ok(badge, `ud-badge-${tone} sets its icon`)
+    assert.equal(icon(body(`.ud-alert-${tone}`)), badge, `ud-alert-${tone}'s icon is Badge B's`)
+  }
+  assert.equal(icon(body(".ud-alert")), icon(body(".ud-badge")), "ud-alert alone draws the neutral icon")
+  assert.equal((body(".ud-alert-icon").match(/var\(--alert-tone-icon\)/g) ?? []).length, 2, "the mask and its -webkit- twin")
+  assert.match(body(".ud-alert-icon"), /background:\s*currentColor/)
+  const react = fs.readFileSync(path.join(root, "registry/new-york/ui/alert.tsx"), "utf8")
+  assert.match(react, /import \{ toneIcons, type UDesignTone \} from "@\/components\/ui\/badge"/, "Alert draws badge.tsx's toneIcons")
+  assert.match(body(".ud-alert-actions"), /margin-top:\s*var\(--space-3\)/)
+  assert.ok(react.includes("mt-3 flex flex-wrap items-center gap-2"), "AlertActions: 12px under the text, 8px apart, wrapping")
+  assert.match(body(".ud-alert-actions > .ud-btn"), /padding-inline:\s*var\(--control-padding-x-compact, 0\.75rem\)/, "as Button compact")
+  const dismiss = body(".ud-alert-dismiss")
+  for (const declaration of ["top: var(--space-2)", "right: var(--space-2)", "inline-size: var(--control-height)", "block-size: var(--control-height)", "min-inline-size: var(--touch-target-min)", "color: inherit"]) {
+    assert.ok(dismiss.includes(declaration), `.ud-alert-dismiss must declare ${declaration}`)
+  }
+  assert.ok(react.includes("absolute right-2 top-2 text-current"), "Alert's dismiss: 8px from the corner, in the tone's ink")
+  assert.match(body(".ud-alert:has(> .ud-alert-dismiss)"), /padding-right:\s*calc\(var\(--control-height\) \+ var\(--space-2\)\)/)
+  assert.ok(react.includes("pr-[calc(var(--control-height,2.75rem)_+_var(--space-2,0.5rem))]"), "the text keeps clear of the dismiss, as the twin")
+  assert.match(body(".ud-alert-dismiss:active"), /background:\s*var\(--interactive-pressed\)/)
+  assert.match(body(".ud-alert-dismiss:focus-visible"), /outline:\s*var\(--focus-ring-width, 2px\) solid var\(--interactive-focus\)/)
+  assert.match(body(".ud-alert-flush"), /border-radius:\s*0/)
+  assert.ok(react.includes("rounded-none border-x-0"), "Alert flush: square, no side lines")
 })
 
 // W1-25: ud-skeleton is Skeleton's twin: the muted fill at --radius, a pulse once per
