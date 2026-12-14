@@ -477,13 +477,23 @@ span.ud-skeleton { display: inline-block; vertical-align: middle; }
    --header-divider under the column header, drawn inside its cells. A list is not a table and
    draws none.
    ud-table-sticky on the <table>: the header cells stick while the rows scroll under them, inside
-   a ud-table-scroll that has a height of its own.
+   a ud-table-scroll that has a height of its own. They take the fill under the table (wave 1 issue
+   3, W3-09): the canvas by default, the work panel's --card in the operations app shell, the raised surface
+   in a dialog or a sheet, the card's own fill in a card; --table-fill on an ancestor wins.
+   ud-table-sticky-start on a th and the tds of a leading column (W3-09): it stays at the start while
+   the rest scrolls sideways, at style="--sticky-offset: 2.75rem" from the start (0 by default), on
+   its row's fill; the table needs ud-table-sticky-columns, which rests the rows on that fill.
+   ud-table-sticky-edge on the last such column draws a line at its end once the region has scrolled
+   sideways (data-scrolled on the ud-table-scroll, set by the page's own script on scroll).
    ud-table-group on a body <tr>: a group heading, <th scope="rowgroup" colspan="N">, at the row's
    height in quiet 12/16 text.
    ud-table-sort: <th aria-sort="ascending"><button class="ud-table-sort" type="button">Échéance
    </button></th>. The button draws the order's arrow (lucide arrow-up, arrow-down, chevrons-up-down,
    ISC licence, Lucide Icons and Contributors). Only the sorted column carries aria-sort. */
-.ud-table-scroll { width: 100%; overflow-x: auto; }
+.ud-table-scroll { width: 100%; overflow-x: auto; --table-surface: var(--table-fill, var(--background)); }
+:is([data-design="operations"], .design-operations) :is(.ud-app-shell-panes, [data-slot="app-shell-panes"]) .ud-table-scroll { --table-surface: var(--table-fill, var(--card)); }
+:is(.ud-dialog, .ud-sheet, [data-slot="dialog-content"], [data-slot="sheet-content"], [data-slot="drawer-content"]) .ud-table-scroll { --table-surface: var(--table-fill, var(--surface-raised)); }
+:is(.ud-card, [data-slot="card"]):is(.ud-card, [data-slot="card"]) .ud-table-scroll.ud-table-scroll { --table-surface: var(--table-fill, var(--card-fill, var(--card))); }
 .ud-table-scroll:focus-visible { outline: var(--focus-ring-width, 2px) solid var(--interactive-focus); outline-offset: calc(var(--focus-ring-width, 2px) * -1); }
 .ud-table { width: 100%; border-collapse: collapse; caption-side: bottom; font-size: var(--text-sm, 0.875rem); }
 .ud-table tr {
@@ -511,7 +521,13 @@ span.ud-skeleton { display: inline-block; vertical-align: middle; }
 .ud-table tfoot { border-top: var(--border-width, 1px) solid var(--border); background: var(--muted); font-weight: var(--fw-medium); }
 .ud-table caption { margin-top: var(--space-4); font-size: var(--text-sm, 0.875rem); color: var(--muted-foreground); }
 .ud-table .ud-table-numeric { text-align: right; font-family: var(--font-numeric); font-variant-numeric: var(--font-numeric-variant); }
-.ud-table-sticky thead th { position: sticky; top: 0; z-index: 1; background: var(--card-fill, var(--card)); }
+.ud-table-sticky thead th { position: sticky; top: 0; z-index: 3; background: var(--table-surface, var(--card-fill, var(--card))); }
+.ud-table.ud-table-sticky-columns { border-collapse: separate; border-spacing: 0; }
+.ud-table-sticky-columns tbody > tr:not([data-state="selected"]) { background: var(--table-surface, var(--card)); }
+.ud-table .ud-table-sticky-start { position: sticky; inset-inline-start: var(--sticky-offset, 0px); z-index: 1; background-color: inherit; }
+.ud-table thead .ud-table-sticky-start { z-index: 4; background: var(--table-surface, var(--card-fill, var(--card))); }
+.ud-table .ud-table-sticky-edge::after { content: ""; position: absolute; inset-block: 0; inset-inline-end: 0; inline-size: var(--border-width, 1px); pointer-events: none; }
+[data-scrolled] .ud-table .ud-table-sticky-edge::after { background: var(--border); }
 /* The header's height stays clear at the top of the region, so a control the keyboard reaches going
    back up scrolls into view below the sticky header, never under it (WCAG 2.4.11, Δ-97). */
 .ud-table-scroll:has(> .ud-table-sticky) { scroll-padding-top: var(--table-head-height, var(--row-height, var(--touch-target-min))); }
@@ -1093,9 +1109,13 @@ main:has(> :last-child > .ud-page-section-band:last-child) + .ud-contact-footer 
    (Kaleb, 2026-12-12: "Previous, Page 5 of 12, Next (Recommended)"; Δ-145): Précédent, Page 5 sur
    12, Suivant; the numbers and gaps hide. From 768px the page line hides and the numbers show. A
    screen reader hears the page line on a phone and the current number's aria-current on a desk,
-   never both. A nav without the page line keeps its numbers at every width. */
+   never both. A nav without the page line keeps its numbers at every width.
+   The React Pagination writes this markup (W3-12, D-95): links when each page has an address, or
+   <button type="button"> when the page changes in place, the same look; a button end with nowhere
+   to go keeps aria-disabled="true" and its focus. */
 .ud-pagination { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1); }
 .ud-pagination > a,
+.ud-pagination > button,
 .ud-pagination > span {
   box-sizing: border-box;
   display: inline-flex;
@@ -1114,21 +1134,28 @@ main:has(> :last-child > .ud-page-section-band:last-child) + .ud-contact-footer 
   font-variant-numeric: tabular-nums;
   text-decoration: none;
 }
+.ud-pagination > button { margin: 0; border: 0; background: transparent; font-family: inherit; }
 .ud-pagination > span { color: var(--muted-foreground); }
-.ud-pagination > a[href] {
+.ud-pagination > a[href],
+.ud-pagination > button:not([aria-disabled="true"]) {
   cursor: pointer;
   transition: var(--motion-duration-instant) var(--motion-easing-standard);
   transition-property: transform, background-color;
 }
 @media (hover: hover) {
-  .ud-pagination > a[href]:hover { background: var(--interactive-hover); }
+  .ud-pagination > a[href]:hover,
+  .ud-pagination > button:not([aria-disabled="true"]):hover { background: var(--interactive-hover); }
 }
 /* After hover, so the pointer never hides where you are; before press, so a press still shows. Only a
    link with an address hovers, presses or takes focus: an end with aria-disabled has none. */
-.ud-pagination > a[aria-current="page"] { background: var(--interactive-selected); box-shadow: inset 0 0 0 1px var(--interactive-selected-border); font-weight: var(--fw-semibold); }
-.ud-pagination > a[href]:active { transform: scale(var(--motion-press-scale)); background: var(--interactive-pressed); }
-.ud-pagination > a[href]:focus-visible { outline: var(--focus-ring-width, 2px) solid var(--interactive-focus); outline-offset: var(--focus-ring-offset, 2px); }
-.ud-pagination > a[aria-disabled="true"] { cursor: not-allowed; color: var(--interactive-disabled-foreground); }
+.ud-pagination > a[aria-current="page"],
+.ud-pagination > button[aria-current="page"] { background: var(--interactive-selected); box-shadow: inset 0 0 0 1px var(--interactive-selected-border); font-weight: var(--fw-semibold); }
+.ud-pagination > a[href]:active,
+.ud-pagination > button:not([aria-disabled="true"]):active { transform: scale(var(--motion-press-scale)); background: var(--interactive-pressed); }
+.ud-pagination > a[href]:focus-visible,
+.ud-pagination > button:focus-visible { outline: var(--focus-ring-width, 2px) solid var(--interactive-focus); outline-offset: var(--focus-ring-offset, 2px); }
+.ud-pagination > a[aria-disabled="true"],
+.ud-pagination > button[aria-disabled="true"] { cursor: not-allowed; color: var(--interactive-disabled-foreground); }
 .ud-pagination-prev::before,
 .ud-pagination-next::after {
   content: "";
@@ -1152,6 +1179,7 @@ main:has(> :last-child > .ud-page-section-band:last-child) + .ud-contact-footer 
 @media (max-width: 767.98px) {
   .ud-pagination:has(> .ud-pagination-page) { flex-wrap: nowrap; justify-content: space-between; }
   .ud-pagination:has(> .ud-pagination-page) > a:not(.ud-pagination-prev):not(.ud-pagination-next),
+  .ud-pagination:has(> .ud-pagination-page) > button:not(.ud-pagination-prev):not(.ud-pagination-next),
   .ud-pagination:has(> .ud-pagination-page) > span:not(.ud-pagination-page) { display: none; }
   .ud-pagination > .ud-pagination-page { flex: 1 1 auto; }
 }
@@ -2012,7 +2040,8 @@ html:has(.ud-dialog:modal, .ud-sheet:modal) { overflow: hidden; }
      them. A ud-btn keeps its transparent border as its edge; an unavailable one reads GrayText. */
   .ud-btn[aria-pressed="true"]:not(:disabled),
   .ud-nav-item[aria-current="page"],
-  .ud-pagination > a[aria-current="page"] {
+  .ud-pagination > a[aria-current="page"],
+  .ud-pagination > button[aria-current="page"] {
     forced-color-adjust: none;
     border-color: Highlight !important;
     background: Highlight !important;

@@ -198,8 +198,13 @@ describe("Table (W1-18, D-69, D-70)", () => {
     const { container } = render(<Sorted />)
     const table = container.querySelector("table") as HTMLElement
     expect(table).toHaveAttribute("data-sticky-header")
-    expect(table).toHaveClass("[&>thead>tr>th]:sticky", "[&>thead>tr>th]:top-0", "[&>thead>tr>th]:bg-[var(--card-fill,var(--card))]")
+    // W3-09 (wave 1 issue 3): the fill is the surface under the table, set on the region by context.
+    expect(table).toHaveClass("[&>thead>tr>th]:sticky", "[&>thead>tr>th]:top-0", "[&>thead>tr>th]:bg-[var(--table-surface,var(--card-fill,var(--card)))]")
     const region = screen.getByRole("region", { name: "Jobs" })
+    expect(region).toHaveClass(
+      "[--table-surface:var(--table-fill,var(--background))]",
+      "[[data-slot=card][data-slot=card][data-slot=card]_&]:[--table-surface:var(--table-fill,var(--card-fill,var(--card)))]",
+    )
     expect(region).toHaveAttribute("tabindex", "0")
     expect(region).toHaveClass("focus-visible:outline-[color:var(--interactive-focus)]", "focus-visible:outline-offset-[calc(var(--focus-ring-width,2px)*-1)]")
   })

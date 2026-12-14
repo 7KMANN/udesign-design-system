@@ -14,33 +14,63 @@ export interface TableProps extends React.HTMLAttributes<HTMLTableElement> {
    * cells, so it sticks with them.
    */
   stickyHeader?: boolean
+  /**
+   * Some cells are sticky="start" (TableHead, TableCell): the body rows rest on the table's surface,
+   * so those cells hide what scrolls under them and still take the row's hover and selection.
+   */
+  stickyColumns?: boolean
+  /** Props for the scroll region (role="region"), such as a ref, aria-rowcount's live count or a scroll handler. */
+  regionProps?: React.HTMLAttributes<HTMLDivElement> & { ref?: React.Ref<HTMLDivElement> }
 }
 
 // The scroll region takes focus so a keyboard can scroll a wide table; its ring is drawn inside
 // the region, as ud-table-scroll's is, so the pane's edge never clips it.
-// stickyHeader fills the header cells with the surface they sit on: --card-fill inside a Card (its
-// own fill, the canvas tone in the work panel), --card elsewhere. It also keeps the header's height
-// clear at the top of the region (scroll-padding-top), so a control the keyboard reaches going back
-// up scrolls into view below the header, never under it (WCAG 2.4.11, Δ-97).
+// The surface a table sits on (wave 1 issue 3, W3-09): what stays put while the rows scroll, the
+// sticky header and the sticky leading columns, takes the fill under the table, so the bare canvas
+// shows no white strip. --table-surface is set on the region from where it sits: the canvas
+// (--background) by default; the work panel's --card (its --shell-panel) in the operations AppShellPanes;
+// --surface-raised in a Dialog, a Sheet or a Drawer; the card's own fill in a Card (--card-fill,
+// the panel card in the work panel). Each later context outranks the one before it, so a Card in a
+// pane is the card's. A page whose own pane paints another fill sets --table-fill on it, and that
+// wins in every context. ud-table-sticky reads the same values.
+const surface = [
+  "[--table-surface:var(--table-fill,var(--background))]",
+  "[:is([data-design=operations],.design-operations)_[data-slot=app-shell-panes]_&]:[--table-surface:var(--table-fill,var(--card))]",
+  "[:is([data-slot=dialog-content],[data-slot=sheet-content],[data-slot=drawer-content])_&]:[--table-surface:var(--table-fill,var(--surface-raised))]",
+  "[[data-slot=card][data-slot=card][data-slot=card]_&]:[--table-surface:var(--table-fill,var(--card-fill,var(--card)))]",
+].join(" ")
+
+// stickyHeader fills the header cells with that surface. It also keeps the header's height clear at
+// the top of the region (scroll-padding-top), so a control the keyboard reaches going back up
+// scrolls into view below the header, never under it (WCAG 2.4.11, Δ-97).
+// stickyColumns (W3-09): TableHead and TableCell with sticky="start" stay at the start while the rest
+// scrolls sideways. Body rows then rest on the surface, so the sticky cells inherit an opaque fill
+// that still follows the row's hover and selection, and the borders are separate so each sticky cell
+// keeps its own row line. DataTable sets it from its columns' meta.
 const Table = React.forwardRef<HTMLTableElement, TableProps>(
-  ({ className, scrollLabel = "Scrollable table", stickyHeader = false, ...props }, ref) => (
+  ({ className, scrollLabel = "Scrollable table", stickyHeader = false, stickyColumns = false, regionProps, ...props }, ref) => (
     <div
       data-slot="table-container"
       aria-label={scrollLabel}
-      className={cn(
-        "relative w-full overflow-x-auto focus-visible:outline focus-visible:outline-[length:var(--focus-ring-width,2px)] focus-visible:outline-offset-[calc(var(--focus-ring-width,2px)*-1)] focus-visible:outline-[color:var(--interactive-focus)]",
-        stickyHeader && "scroll-pt-[var(--table-head-height,var(--row-height,var(--touch-target-min)))]",
-      )}
       role="region"
       tabIndex={0}
+      {...regionProps}
+      className={cn(
+        "relative w-full overflow-x-auto focus-visible:outline focus-visible:outline-[length:var(--focus-ring-width,2px)] focus-visible:outline-offset-[calc(var(--focus-ring-width,2px)*-1)] focus-visible:outline-[color:var(--interactive-focus)]",
+        surface,
+        stickyHeader && "scroll-pt-[var(--table-head-height,var(--row-height,var(--touch-target-min)))]",
+        regionProps?.className,
+      )}
     >
       <table
         ref={ref}
         data-slot="table"
         data-sticky-header={stickyHeader || undefined}
+        data-sticky-columns={stickyColumns || undefined}
         className={cn(
           "w-full caption-bottom text-[length:var(--text-sm,0.875rem)] leading-[var(--text-sm-leading,1.25rem)]",
-          stickyHeader && "[&>thead>tr>th]:sticky [&>thead>tr>th]:top-0 [&>thead>tr>th]:z-[1] [&>thead>tr>th]:bg-[var(--card-fill,var(--card))]",
+          stickyHeader && "[&>thead>tr>th]:sticky [&>thead>tr>th]:top-0 [&>thead>tr>th]:z-[3] [&>thead>tr>th]:bg-[var(--table-surface,var(--card-fill,var(--card)))]",
+          stickyColumns && "border-separate border-spacing-0 [&>tbody>tr:not([data-state=selected])]:bg-[var(--table-surface,var(--card))]",
           className,
         )}
         {...props}
@@ -78,6 +108,9 @@ TableFooter.displayName = "TableFooter"
 // none: it is not a Table.
 // A group heading (data-row="group") is a body row at the row's height whose one header cell,
 // <th scope="rowgroup" colSpan={columns}>, names the rows under it: 12/16, weight 600, quiet text.
+// A long or virtual table names its rows for assistive technology: aria-rowcount on Table (every
+// row, the header row included) and aria-rowindex on each TableRow (from 1, the header row's), as
+// DataTable writes them; both pass through as attributes.
 const TableRow = React.forwardRef<HTMLTableRowElement, React.HTMLAttributes<HTMLTableRowElement>>(
   ({ className, ...props }, ref) => <tr ref={ref} data-slot="table-row" className={cn("min-h-[var(--touch-target-min)] transition-[background-color] duration-[var(--motion-duration-instant)] ease-[var(--motion-easing-standard)] [tbody>&>*]:border-b-[length:var(--row-divider-width,1px)] [tbody>&>*]:border-b-[var(--row-divider)] [tbody:last-of-type>&:last-child>*]:border-b-0 [tbody>&:not([data-state=selected]):not([data-row=group])]:hover:bg-[var(--interactive-hover)] data-[state=selected]:bg-[var(--interactive-selected)] [&[data-state=selected]>:first-child]:shadow-[inset_2px_0_0_var(--interactive-selected-border)] [&[data-row=group]>th]:h-[var(--row-height,var(--touch-target-min))] [&[data-row=group]>th]:text-[length:var(--text-xs,0.75rem)] [&[data-row=group]>th]:leading-[var(--text-xs-leading,1rem)] [&[data-row=group]>th]:font-semibold [&[data-row=group]>th]:text-[var(--muted-foreground)]", className)} {...props} />,
 )
@@ -89,7 +122,33 @@ const numeric = "text-right [font-family:var(--font-numeric)] [font-variant-nume
 
 export type TableSort = "ascending" | "descending" | "none"
 
-export interface TableHeadProps extends React.ThHTMLAttributes<HTMLTableCellElement> {
+/**
+ * A cell that stays at the start while the rest of the row scrolls sideways (W3-09): sticky="start"
+ * with its offset from the table's start edge (the widths of the sticky cells before it). It takes
+ * its row's fill (Table stickyColumns makes the rows opaque), and a header cell sits over the rows.
+ * stickyEdge marks the last sticky cell: a 1px line at its end once the table has scrolled sideways
+ * (data-scrolled on the region).
+ */
+export interface StickyCellProps {
+  sticky?: "start"
+  /** The start offset, a length: "0px", "2.75rem", or a number of pixels. */
+  stickyOffset?: string | number
+  stickyEdge?: boolean
+}
+
+const stickyCell = "sticky z-[1] [background-color:inherit] [&[data-sticky-edge]]:after:pointer-events-none [&[data-sticky-edge]]:after:absolute [&[data-sticky-edge]]:after:inset-y-0 [&[data-sticky-edge]]:after:right-0 [&[data-sticky-edge]]:after:w-[var(--border-width,1px)] [&[data-sticky-edge]]:after:content-[''] [[data-scrolled]_&[data-sticky-edge]]:after:bg-[var(--border)]"
+
+function stickyProps({ sticky, stickyOffset, stickyEdge }: StickyCellProps, style: React.CSSProperties | undefined) {
+  if (sticky !== "start") return { style }
+  const offset = typeof stickyOffset === "number" ? `${stickyOffset}px` : (stickyOffset ?? "0px")
+  return {
+    "data-sticky": "start",
+    "data-sticky-edge": stickyEdge ? "" : undefined,
+    style: { insetInlineStart: offset, ...style },
+  }
+}
+
+export interface TableHeadProps extends React.ThHTMLAttributes<HTMLTableCellElement>, StickyCellProps {
   numeric?: boolean
   /** The column's sort order, written as aria-sort on the header cell (left off at "none"). */
   sort?: TableSort
@@ -104,11 +163,11 @@ const sortIcons = { ascending: ArrowUp, descending: ArrowDown, none: ChevronsUpD
 // reader the order; the eye gets the arrow and the label in the text colour. Only the sorted
 // column carries aria-sort (ARIA 1.2).
 const TableHead = React.forwardRef<HTMLTableCellElement, TableHeadProps>(
-  ({ children, className, numeric: isNumeric, onSort, sort, ...props }, ref) => {
+  ({ children, className, numeric: isNumeric, onSort, sort, sticky, stickyOffset, stickyEdge, style, ...props }, ref) => {
     const sorted = sort === "ascending" || sort === "descending"
     const Icon = sortIcons[sort ?? "none"]
     return (
-      <th ref={ref} data-slot="table-head" aria-sort={sorted ? sort : undefined} className={cn("h-[var(--table-head-height,var(--row-height,var(--touch-target-min)))] px-[var(--cell-padding-x,1rem)] text-left align-middle font-medium text-[var(--muted-foreground)]", isNumeric && "text-right", className)} {...props}>
+      <th ref={ref} data-slot="table-head" aria-sort={sorted ? sort : undefined} {...stickyProps({ sticky, stickyOffset, stickyEdge }, style)} className={cn("h-[var(--table-head-height,var(--row-height,var(--touch-target-min)))] px-[var(--cell-padding-x,1rem)] text-left align-middle font-medium text-[var(--muted-foreground)]", isNumeric && "text-right", sticky === "start" && cn(stickyCell, "[thead_&[data-sticky]]:z-[4] [thead_&[data-sticky]]:bg-[var(--table-surface,var(--card-fill,var(--card)))]"), className)} {...props}>
         {onSort ? (
           <Button type="button" variant="ghost" size="compact" data-sorted={sorted || undefined} onClick={onSort} className={cn("-mx-2 gap-1 px-2 text-[length:inherit] leading-[inherit] text-[var(--muted-foreground)] data-[sorted]:text-[var(--foreground)]", isNumeric && "flex-row-reverse")}>
             {children}
@@ -123,8 +182,14 @@ const TableHead = React.forwardRef<HTMLTableCellElement, TableHeadProps>(
 )
 TableHead.displayName = "TableHead"
 
-const TableCell = React.forwardRef<HTMLTableCellElement, React.TdHTMLAttributes<HTMLTableCellElement> & { numeric?: boolean }>(
-  ({ className, numeric: isNumeric, ...props }, ref) => <td ref={ref} data-slot="table-cell" className={cn("h-[var(--row-height,var(--touch-target-min))] px-[var(--cell-padding-x,1rem)] py-[var(--cell-padding-y,var(--surface-padding,1rem))] align-middle", isNumeric && numeric, className)} {...props} />,
+export interface TableCellProps extends React.TdHTMLAttributes<HTMLTableCellElement>, StickyCellProps {
+  numeric?: boolean
+}
+
+const TableCell = React.forwardRef<HTMLTableCellElement, TableCellProps>(
+  ({ className, numeric: isNumeric, sticky, stickyOffset, stickyEdge, style, ...props }, ref) => (
+    <td ref={ref} data-slot="table-cell" {...stickyProps({ sticky, stickyOffset, stickyEdge }, style)} className={cn("h-[var(--row-height,var(--touch-target-min))] px-[var(--cell-padding-x,1rem)] py-[var(--cell-padding-y,var(--surface-padding,1rem))] align-middle", isNumeric && numeric, sticky === "start" && stickyCell, className)} {...props} />
+  ),
 )
 TableCell.displayName = "TableCell"
 

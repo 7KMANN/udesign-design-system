@@ -92,3 +92,43 @@ export const totalOf = (job: Job) => job.qty * job.unit;
 
 /** Late: due before today and not done yet. */
 export const isLate = (job: Job) => job.status !== 'done' && job.due < TODAY;
+
+/**
+ * A long production run for the virtual rows (W3-13, D-89): n jobs from a seeded generator, so the
+ * same seed gives the same rows on every load and in every test. It reuses the clients, garments,
+ * methods, stations and statuses of JOBS above, so no new business appears; codes continue from
+ * UD-2071. makeJobs(n) with n at or under JOBS.length returns the first n of JOBS unchanged.
+ */
+export function makeJobs(n: number, seed = 1): Job[] {
+  if (n <= JOBS.length) return JOBS.slice(0, Math.max(0, n));
+  // mulberry32: a small seeded generator, enough for sample rows.
+  let state = seed >>> 0;
+  const random = () => {
+    state = (state + 0x6d2b79f5) >>> 0;
+    let t = state;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+  const pick = <T,>(list: readonly T[]) => list[Math.floor(random() * list.length)];
+  const clients = [...new Set(JOBS.map((job) => job.client))];
+  const garments = [...new Set(JOBS.map((job) => job.garment))];
+  const start = Date.UTC(2026, 11, 1);
+  const jobs = [...JOBS];
+  for (let index = JOBS.length; index < n; index += 1) {
+    const status = pick(STATUSES).key;
+    const due = new Date(start + Math.floor(random() * 60) * 86_400_000).toISOString().slice(0, 10);
+    jobs.push({
+      code: `UD-${2041 + index}`,
+      client: pick(clients),
+      garment: pick(garments),
+      method: pick(METHODS),
+      qty: 12 + Math.floor(random() * 240),
+      unit: 900 + Math.floor(random() * 40) * 100,
+      due,
+      status,
+      station: status === 'production' || random() < 0.3 ? pick(STATIONS) : undefined,
+    });
+  }
+  return jobs;
+}

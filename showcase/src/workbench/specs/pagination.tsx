@@ -1,13 +1,20 @@
-import type { ReactNode } from 'react';
-import { examplePage, Note } from '../example-kit';
+import { useState, type ReactNode } from 'react';
+import { Pagination } from '@/components/ui/pagination';
+import { examplePage } from '../example-kit';
 import type { ComponentSpec, MatrixCell } from '../types';
 
-// Static batch 1 (W1-25, D-74, roadmap spec 22): ud-pagination ships before its React twin, which
-// comes in wave 3 under this page's name. The current page is in ink on the selected role, never the
-// accent fill; the ends are ud-pagination-prev and ud-pagination-next. Under 768px it is one line
-// (Kaleb, 2026-12-12: "Previous, Page 5 of 12, Next (Recommended)"; Δ-145): Previous, the
-// ud-pagination-page line, Next; open this page with &viewport=mobile to see it.
-const REACT_LATER = () => <Note>No React twin yet: it comes in wave 3 (D-74). The row below is the static pattern.</Note>;
+// Static batch 1 (W1-25, D-74, roadmap spec 22): ud-pagination shipped first; its React twin,
+// Pagination, comes in wave 3 (W3-12, D-95) and writes the same markup, so both read one stylesheet.
+// The current page is in ink on the selected role, never the accent fill; the ends are
+// ud-pagination-prev and ud-pagination-next. Under 768px it is one line (Kaleb, 2026-12-12:
+// "Previous, Page 5 of 12, Next (Recommended)"; Δ-145): Previous, the ud-pagination-page line, Next;
+// open this page with &viewport=mobile to see it.
+
+/** The React twin, live: its buttons change the page in place. The words follow the cell's lang. */
+function Live({ start, of, label, lang }: { start: number; of: number; label: string; lang?: 'fr' | 'en' }) {
+  const [page, setPage] = useState(start);
+  return <Pagination page={page} pageCount={of} onPageChange={setPage} label={label} lang={lang} />;
+}
 
 // The links go nowhere in the workbench: a click on one would leave the page.
 const stay = (event: { preventDefault: () => void }) => event.preventDefault();
@@ -53,14 +60,15 @@ export default examplePage({
   title: 'Pagination',
   group: 'Navigation',
   useWhen:
-    'The pages of a long list or catalog, each a link to its own address: a nav named for what it pages, the current page aria-current="page", Previous and Next at the ends. On a phone (under 768px) one line: Previous, "Page 5 of 12", Next; on a desk the numbers. Static only for now; the React twin comes in wave 3.',
-  source: 'css/components.css',
+    'The pages of a long list or catalog: a nav named for what it pages, the current page aria-current="page", Previous and Next at the ends. On a phone (under 768px) one line: Previous, "Page 5 of 12", Next; on a desk the numbers with gaps (1 … 4 5 6 … 12). React Pagination writes links with href(page), or buttons that change the page in place with onPageChange; ud-pagination is the same markup.',
+  source: 'registry/new-york/ui/pagination.tsx',
   rules: [
-    'D-74: static batch 1, CSS only, its React twin in wave 3',
+    'D-74: static batch 1 shipped ud-pagination first; D-95 (proposed): the React twin, in core, writes the same markup (W3-12)',
     'Roadmap spec 22: "the current page in ink and the selected role, not the accent fill"',
     'Rule 2: every link hovers, presses and shows its focus ring (tests/component-css.test.mjs)',
     'Ban 20: each link is --control-height, a touch target on a phone',
     'Kaleb, 2026-12-12: "Previous, Page 5 of 12, Next (Recommended)": under 768px ud-pagination-page replaces the numbers (Δ-145)',
+    'The words follow the nearest lang: "Précédent", "Page 5 sur 12", "Suivant"',
   ],
   // Rest and focus only: a run of pages needs a wide cell, and four columns would wrap it. Hover and
   // press are the ladder fills every control shares; the static catalog shows them live.
@@ -68,7 +76,7 @@ export default examplePage({
   examples: [
     {
       name: 'First page',
-      render: REACT_LATER,
+      render: (cell) => <Live start={1} of={3} label={`React ${named(cell)}`} />,
       static: (cell) => (
         <Pages first label={named(cell)} page={1} of={3}>
           <Page n={1} current />
@@ -79,7 +87,7 @@ export default examplePage({
     },
     {
       name: 'Middle of a long run',
-      render: REACT_LATER,
+      render: (cell) => <Live start={5} of={12} label={`React ${named(cell)}`} />,
       static: (cell) => (
         <Pages label={named(cell)} page={5} of={12}>
           <Page n={1} />
@@ -93,7 +101,7 @@ export default examplePage({
     },
     {
       name: 'Last page',
-      render: REACT_LATER,
+      render: (cell) => <Live start={3} of={3} label={`React ${named(cell)}`} />,
       static: (cell) => (
         <Pages last label={named(cell)} page={3} of={3}>
           <Page n={1} />
@@ -104,7 +112,8 @@ export default examplePage({
     },
     {
       name: 'No page line',
-      render: REACT_LATER,
+      // React Pagination always writes the page line; the static row shows an older nav without it.
+      render: (cell) => <Live start={2} of={3} label={`React ${named(cell)}`} lang="en" />,
       // An older nav without ud-pagination-page keeps its numbers at every width, wrapping on a phone.
       static: (cell) => (
         <Pages label={named(cell)}>
@@ -123,5 +132,5 @@ export default examplePage({
     'Hover, pressed': 'The ladder fills every control shares, held by tests/component-css.test.mjs; four columns would wrap the run. examples/static-catalog.html shows them live.',
     Disabled: 'An end with no page to go to is aria-disabled with no href: the First and Last page rows show it.',
   },
-  measure: '.ud-pagination > a',
+  measure: '.ud-pagination > a, .ud-pagination > button',
 }) satisfies ComponentSpec;

@@ -3846,8 +3846,57 @@ money confirm first.
 | ListRow with `useSelection` and `useShortcut` (and the registry Checkbox, Counter, `cn`) | 78.7 KB | 21.7 KB |
 | BulkBar (with Menu, Picker, Button, `cn`) | 338.7 KB | 92.9 KB |
 
-- The virtual limits, the 10,000-row numbers (W3-14), rows opening from the title cell and
-  `ResponsiveCollection mount="one"` are slice 2's.
+- **Slice 2 (W3-09 to W3-14), 2026-12-13:** `DataTable` (`data-table`, not in `core`) draws with the
+  registry `Table`. Columns are TanStack column defs built with `dataTableColumns<T>()`, their `meta`
+  typed through `tableFeatures({ columnMeta: metaHelper<DataTableColumnMeta>() })`: `label`, `numeric`,
+  `sticky: "start"`, `hideable`, `width`, `minWidth`, `aggregate` (`"sum"` or `"count"`),
+  `formatAggregate`, `groupLabel`, `groupOrder`, `cellClassName`. One column sorts (`rowSortingFeature`,
+  `enableMultiSort: false`, no removal; one `natural` comparator: numbers by value, text with its
+  numbers read as numbers); `columnVisibilityFeature` hides columns. Grouping is DataTable's own over the
+  sorted rows, not TanStack's grouping feature: one column, its groups in `meta.groupOrder` then in the
+  order met, so a sort never moves a group (lead's reading: TanStack 9's grouped row model reorders the
+  groups by the sort). The selection is `useSelection`, never TanStack's row selection, so a list and a
+  table share one model.
+- **Rows open from the title cell** (`rowTitle`): a link with `rowHref` (through `linkAs`) or a button
+  with `onOpen`, with its own press and ring, a `--touch-target-min` box (its cell drops its vertical
+  padding), so a tablet finger gets 44 (`tests/e2e/pages.spec.ts` at 1024 on touch). A table row has no press (rule 2); the check, the cell
+  Pickers and the "•••" work in place. Lead's reading of Kaleb's Q2 ("Title opens, controls work
+  (Recommended)") for tables: a list stretches its title over the row; a table cannot, since the sticky
+  cells before the title sit on top of a stretched `::after`, and its cells hold figures people select.
+- **Virtual rows (W3-10):** past `virtualizeAt` (1,000 leaf rows) on `(min-width: 768px) and (pointer:
+  fine)`, `useVirtualizer` on the Table's own scroll region renders the rows in view, overscan 10, and
+  the focused row (a `rangeExtractor` adds it), between two spacer rows (`<tr aria-hidden="true">` with
+  one `colSpan` cell). The table is `table-layout: fixed` with a `<colgroup>` from the columns' widths.
+  Rows are measured (`measureElement`); the estimate is `--row-height` read from the region, so 36 and
+  44 both hold. `aria-rowcount` on the table (every row, the header and the group headings included)
+  and `aria-rowindex` on each row. The region needs a height (the pane's); it never grows past
+  `100svh`. Limits (DESIGN.md "Data tables"): find in page and print see the rendered rows only; cells
+  do not wrap; the group heading does not stick in virtual mode; the range and "Select all" act on the
+  data; touch from 768px pages 100 rows at a time (Δ-163).
+- **W3-14, measured 2026-12-13** on the production table (`&rows=10000`, 1440 x 1000, Chromium), this
+  machine with two other slices testing at once. "First row" is the time from navigation start to the
+  first table row; the scroll is 2 s of script moving the region 120px a frame (about 7,200px a
+  second, a hard fling), with the long tasks counted. Log: the slice's scratch `w3-14-perf.jsonl`.
+
+| Build | First row, 30 rows | First row, 10,000 rows | Rows in the page (load, after scroll) | Scroll: frames in 2 s, long tasks, longest |
+|---|---|---|---|---|
+| Test build (React development, as `tests/e2e` serve it), before the fixes below | 2,219 ms | 3,972 ms | 34, 46 | 5, 2, 950 ms |
+| Test build, after them | 2,104 ms | 2,544 ms (+440) | 34, 46 | 11, 8, 246 ms |
+| Production build, three runs | 594 to 901 ms | 675 to 879 ms (-39 to +263) | 34, 45 | 30, 28, 103 ms |
+
+  The hard gate (fewer than 80 rows in the page) holds, and `tests/e2e/data-table.spec.ts` asserts it.
+  The loose gate (first render under 1,000 ms) holds in production; the test asserts the 10,000 rows'
+  cost over 30 rows under 1,000 ms, since the development build's page load alone is about 2 s. Three
+  fixes came from the first measure: one shared `Intl.Collator` for the sort (`localeCompare` with
+  options built one per comparison, about a second on 10,000 rows); rows memoized, so a scroll renders
+  only the rows it brings in (TanStack 9's `useTable` returns a new instance each render, so the rows
+  use the standalone `FlexRender`); and the "•••" builds its items when it opens. What is left of a
+  frame is mounting the rows that come into view: on the production table each row has two Pickers
+  (Base UI Combobox) and a Menu. Layout and style take 160 ms and 103 ms of the 2 s; script the rest.
+- **`ResponsiveCollection mount="one"` (W3-11):** `useSyncExternalStore` on `(min-width: 768px)`; the
+  server and the first hydrating render write both layouts, so the markup matches; after it only the one
+  that fits is mounted. DataTable passes it with `mobile`, so a long table is not built twice. The
+  default stays `"both"`.
 
 ### D-90 · Filter bar, chips, and view state in the address · `PROPOSED`
 
@@ -3885,8 +3934,20 @@ against D-76's 125.7 KB: the registry Dialog, Sheet, Select, Tooltip and Popover
 
 ### D-95 · EmptyState, Progress, Pagination, Search, Steps and Disclosure in React · `PROPOSED`
 
-Slices 2 and 5 have not run yet. Kaleb's phone pagination: "Previous, Page 5 of 12, Next (Recommended)"
-(the static form is Δ-145).
+Slice 5 has not run yet for EmptyState's cause, Progress, Search, Steps and Disclosure. Kaleb's phone
+pagination: "Previous, Page 5 of 12, Next (Recommended)" (the static form is Δ-145).
+
+**Pagination (slice 2, W3-12):** `pagination` is in `core` and imports nothing but `cn`. It writes the
+`ud-pagination` markup (`nav.ud-pagination`, `ud-pagination-prev`, the numbers, `<span
+aria-hidden="true">…</span>` for a gap, `ud-pagination-page`, `ud-pagination-next`), so one stylesheet
+draws both: from 768px the numbers, under 768px one line, "Précédent", "Page 5 sur 12", "Suivant" ("en"
+from the nearest `lang`: "Previous", "Page 5 of 12", "Next"). `paginationRange(page, pageCount,
+siblings = 1)`: every page up to 7; else the first, the current one and its neighbours, the last, a gap
+where two or more pages are skipped (a gap never hides a single page). Links with `href(page)` (through
+`linkAs`), buttons with `onPageChange`; the current page `aria-current="page"` (ink on
+`--interactive-selected` with its border, never the accent); an end with nowhere to go `aria-disabled`,
+a link with no address or a button that keeps its focus. `tests/contrast.test.mjs` holds the current
+page's ink on the selected and pressed fills.
 
 ### Derived (wave 3)
 
@@ -3915,7 +3976,15 @@ the status or owner Picker (the bulk bar's for ticked rows); Move, Assign, then 
 Delete in the floating bar. The queue's `.oq-row` rules go. Closes wave 2's "queue-row pickers wait for
 wave 3's ListRow".
 
-**Δ-151 · The production table on DataTable.** `PROPOSED` Slice 2, not run yet.
+**Δ-151 · The production table on DataTable.** `PROPOSED` Slice 2 (W3-13): `OpsTable` draws its rows with
+`DataTable`. The hand-made sticky `tableClass`, `SortHead` and `GroupToggle` go. The job code is the
+title cell, a link to its record (`?page=ops-record&job=…`), and the sticky leading column; the station
+and status Pickers stay in their cells; the "•••" and the right click hold the row's menu as before. The
+pane keeps `data-density-default="compact"` (Δ-106) and its own one-height view bar (Δ-101), now driven by
+`useSelection`. `table-data.ts` gains `makeJobs(n, seed)` (mulberry32, the clients, garments, methods,
+statuses and stations already in the file; no new names), and `&rows=` loads up to 100,000 jobs. Under
+768px the jobs are `ListRow`s (the client, the code, the status and the due date), 25 a page, with the
+one-line Pagination. A visible change: the ops-table baselines move (plan section 9).
 
 **Δ-152 · The Method filter as a chip, filters in a Drawer under 768px.** `PROPOSED` Slice 3, not run
 yet.
@@ -3967,4 +4036,49 @@ under it they always show, as controls take the touch size there (Kaleb: "32 eve
 (Recommended)", 44 on touch and under 768px), so a phone-width window with a mouse shows the checks it
 would show on a phone.
 
-The next derived ID is Δ-161.
+**Wave 3 slice 2's own entries (Δ-161 to Δ-167).** Slices 2, 3 and 4 were built at once in separate
+worktrees, each starting at Δ-161: the merge renumbers the later slices' entries and their references.
+
+**Δ-161 · A group heading stays at `--row-height`.** `PROPOSED` (lead's reading) The brief asked for 44
+group rows; Δ-60 makes a group heading a body row at the row's height, so it is 36 in a compact table
+and 44 at regular density, on `--muted`, sticky under the header outside virtual mode.
+
+**Δ-162 · The sticky parts take the surface under the table.** `PROPOSED` (lead's reading of wave 1 issue 3)
+The scroll region sets a private `--table-surface` from where it sits: `--background` on the canvas, the
+work panel's `--card` in the operations `AppShellPanes`, `--surface-raised` in a Dialog, a Sheet or a
+Drawer, the card's fill in a Card; `--table-fill` on an ancestor wins in every case (the production
+table's pane paints the card from 768px and sets it). The sticky header (z-index 3, was 1, so the sticky
+group heading at 2 passes under it) and the sticky columns (their rows rest on the surface, the cells
+inherit the row's fill, so hover and the ticked fill still show) read it. `ud-table` keeps in step:
+`.ud-table-scroll` sets the same `--table-surface`, and `ud-table-sticky-columns`,
+`ud-table-sticky-start` (with `--sticky-offset`) and `ud-table-sticky-edge` are new. The header's fill
+changes on the canvas, from the card fill to the canvas: a visible change.
+
+**Δ-163 · Touch pages, it does not virtualize.** `PROPOSED` (lead's reading) Past `virtualizeAt` on a coarse
+pointer from 768px, DataTable pages its rows 100 at a time with `Pagination` and writes `aria-rowcount`
+and `aria-rowindex`; under 768px `mobile` gives the phone list, 25 a page. A virtual table under a finger
+scrolls fast enough to show blank rows, and a tablet press reads better as pages.
+
+**Δ-164 · The production table keeps its own view bar.** `PROPOSED` (lead's reading) Its Move and Assign
+chips, the "•••" with Archive and Delete, and Clear stay as they were, driven by `useSelection`, so the
+tested names and the bar's one height (Δ-101) hold. `DataTable`'s `bar` takes `BulkBar placement="bar"`
+for a new table; the workbench shows it.
+
+**Δ-165 · `aria-rowcount` and `aria-rowindex` only when rows are missing.** `PROPOSED` (lead's reading) A
+table with every row in the page writes neither; a virtual or paged one writes both, the header row 1.
+
+**Δ-166 · DataTable installs `selection-core.ts`.** `PROPOSED` (lead's reading) DataTable ranges and ticks
+the page in its shown order with `selection-core`'s pure functions; the registry names every import, so
+`data-table` installs `selection-core.ts` as its own file, as `use-selection` does (Δ-158).
+
+**Δ-167 · `ud-pagination` styles buttons.** `PROPOSED` (lead's reading) The React twin writes `<button
+type="button">` when the page changes in place; every `ud-pagination > a` rule has its `> button` twin
+(rest, hover, press, focus, current, disabled, the phone line and forced colours), so a static page and
+React look the same.
+
+**Left for the next slice:** W3-15, ListRows' virtual mode (`aria-setsize`, `aria-posinset`), the first
+item on the cut line: `list-row` is in `core`, and `core` must stay free of `@tanstack/*`
+(`scripts/test-registry.mjs`), so it needs either its own small windowing or a `ListRows` slot that
+`data-table` fills; the plan should choose.
+
+The next derived ID is Δ-168.

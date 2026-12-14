@@ -276,7 +276,8 @@
       "name": "responsive-collection",
       "type": "registry:component",
       "title": "Responsive Collection",
-      "description": "Explicit desktop and mobile render slots for ergonomic collection layouts.",
+      "description": "Explicit desktop and mobile render slots for ergonomic collection layouts; mount=\"one\" mounts only the one that fits.",
+      "docs": "<ResponsiveCollection desktop={<Table …/>} mobile={<ListRows …/>} />. Switches at 768px. mount=\"both\" (the default) renders both and hides one with CSS; mount=\"one\" (W3-11, D-89 proposed) mounts only the layout that fits after hydration, through useSyncExternalStore on (min-width: 768px), and the server renders both, so nothing mismatches on hydration. DataTable passes mount=\"one\", so a long table is never built twice.",
       "registryDependencies": ["utils"],
       "files": [{ "path": "registry/new-york/ui/responsive-collection.tsx", "type": "registry:component", "target": "components/ui/responsive-collection.tsx" }]
     },
@@ -521,6 +522,28 @@
       "files": [{ "path": "registry/new-york/ui/bulk-bar.tsx", "type": "registry:ui", "target": "components/ui/bulk-bar.tsx" }]
     },
     {
+      "name": "pagination",
+      "type": "registry:ui",
+      "title": "Pagination",
+      "description": "The pages of a long list or table: the numbers with gaps from 768px, one line under it (Previous, Page 5 of 12, Next).",
+      "docs": "<Pagination page={5} pageCount={12} onPageChange={setPage} label=\"Pages des travaux\" />, or href={(page) => `?page=${page}`} for links (linkAs takes your router's Link, ban 17). Kaleb, 2026-12-12: \"Previous, Page 5 of 12, Next (Recommended)\": one line on a phone, the numbers on a desk; \"Précédent\", \"Page 5 sur 12\", \"Suivant\" in French, the words after the nearest lang. A nav named \"Pagination\"; the current page is aria-current=\"page\" in ink on the selected role, never the accent; an end with nowhere to go is aria-disabled. Controls are --control-height (32 on a mouse, 44 on touch and under 768px). It writes the ud-pagination markup, so its look is ud-pagination in dist/tokens.css, the static twin. In core. See DESIGN.md \"Data tables\".",
+      "registryDependencies": ["utils"],
+      "files": [{ "path": "registry/new-york/ui/pagination.tsx", "type": "registry:ui", "target": "components/ui/pagination.tsx" }]
+    },
+    {
+      "name": "data-table",
+      "type": "registry:ui",
+      "title": "DataTable",
+      "description": "A table of records on TanStack Table 9: one sorted column, visible columns, one grouping with sums, the selection, sticky leading columns, and virtual rows past 1,000.",
+      "docs": "const col = dataTableColumns<Job>(); <DataTable data={jobs} columns={columns} getRowId={(j) => j.code} rowLabel={(j) => j.code} scrollLabel=\"Travaux\" selection={selection} rowTitle=\"code\" rowHref={(j) => `/jobs/${j.code}`} rowActions={(j) => <MenuItem …/>} grouping=\"status\" mobile={(j) => <ListRow value={j.code} …/>} />. Column meta: label, numeric, sticky: \"start\" (give it a width), hideable, width, minWidth, aggregate \"sum\" | \"count\", groupLabel, groupOrder. A row has no press: it opens from its title cell (rowTitle: a link with rowHref, a button with onOpen); the check (useSelection, 32 on a mouse, 44 on touch), the cell Pickers and the trailing \"•••\" work in place, and the same items fill the row's ContextMenu. Shift+click or Shift+Space ranges; Escape clears the ticks. loading draws skeleton rows; empty={{ cause: \"no-results\" | \"nothing-yet\" | \"error\", onClear, onRetry }} an EmptyState. page, pageCount and onPageChange add Pagination; onLoadMore adds \"Afficher 100 de plus\". Past virtualizeAt (1,000) rows on a fine pointer from 768px only the rows in view render, between spacer rows, with aria-rowcount and aria-rowindex: give the table a height. Not in core: it adds @tanstack/react-table ~9.3.1 and @tanstack/react-virtual ~3.14.34, and @base-ui/react ~1.9.0 through its menus. See DESIGN.md \"Data tables\".",
+      "dependencies": ["@tanstack/react-table@~9.3.1", "@tanstack/react-virtual@~3.14.34", "@base-ui/react@~1.9.0", "lucide-react@~1.91.0"],
+      "registryDependencies": ["utils", "@udesign/button", "@udesign/checkbox", "@udesign/context-menu", "@udesign/empty-state", "@udesign/list-row", "@udesign/menu", "@udesign/pagination", "@udesign/responsive-collection", "@udesign/skeleton", "@udesign/table", "@udesign/use-selection"],
+      "files": [
+        { "path": "registry/new-york/ui/data-table.tsx", "type": "registry:ui", "target": "components/ui/data-table.tsx" },
+        { "path": "registry/new-york/ui/selection-core.ts", "type": "registry:lib", "target": "components/ui/selection-core.ts" }
+      ]
+    },
+    {
       "name": "core",
       "type": "registry:item",
       "title": "UDesign Core",
@@ -582,7 +605,8 @@
         { "path": "registry/new-york/ui/use-selection.ts", "type": "registry:hook", "target": "components/ui/use-selection.ts" },
         { "path": "registry/new-york/ui/selection-core.ts", "type": "registry:lib", "target": "components/ui/selection-core.ts" },
         { "path": "registry/new-york/ui/use-shortcut.ts", "type": "registry:hook", "target": "components/ui/use-shortcut.ts" },
-        { "path": "registry/new-york/ui/undo-core.ts", "type": "registry:component", "target": "components/ui/undo-core.ts" }
+        { "path": "registry/new-york/ui/undo-core.ts", "type": "registry:component", "target": "components/ui/undo-core.ts" },
+        { "path": "registry/new-york/ui/pagination.tsx", "type": "registry:ui", "target": "components/ui/pagination.tsx" }
       ]
     }
   ]

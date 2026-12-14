@@ -172,7 +172,8 @@ test("the scroll region shows the same focus ring as ud-table-scroll", async ({ 
 })
 
 // Plan 3.8: stickyHeader (React) and ud-table-sticky (static): the header cells stay in view while
-// the rows scroll under them, the divider with them, on an opaque fill.
+// the rows scroll under them, the divider with them, on an opaque fill: the surface under the table
+// (W3-09, Δ-162), on the workbench's Page surface the canvas.
 test("a sticky header stays visible as the rows scroll under it, React and static", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 })
   const bench = await openWorkbench(page, "component=table&design=operations&theme=light")
@@ -189,12 +190,19 @@ test("a sticky header stays visible as the rows scroll under it, React and stati
       const th = el.querySelector("thead th")!
       const box = th.getBoundingClientRect()
       const hit = document.elementFromPoint(box.left + 4, box.top + box.height / 2)
-      return { head: box.top, scrolled: el.scrollTop, onTop: th.contains(hit), fill: getComputedStyle(th).backgroundColor, line: getComputedStyle(th).boxShadow }
+      // W3-09 (wave 1 issue 3, Δ-162): the fill is the surface under the table, here the page canvas.
+      const probe = document.createElement("div")
+      probe.style.background = "var(--background)"
+      el.parentElement!.appendChild(probe)
+      const canvas = getComputedStyle(probe).backgroundColor
+      probe.remove()
+      return { head: box.top, scrolled: el.scrollTop, onTop: th.contains(hit), fill: getComputedStyle(th).backgroundColor, canvas, line: getComputedStyle(th).boxShadow }
     })
     expect(after.scrolled, kind).toBe(60)
     expect(after.head, `${kind}: the header did not move`).toBeCloseTo(before.head, 0)
     expect(after.onTop, `${kind}: the header is drawn over the rows`).toBe(true)
-    expect(after.fill, `${kind}: an opaque fill`).toBe("rgb(255, 255, 255)")
+    expect(after.fill, `${kind}: an opaque fill, the canvas it sits on`).toBe(after.canvas)
+    expect(after.fill, `${kind}: opaque`).toMatch(/^rgb\(/)
     expect(after.line, `${kind}: the divider sticks with it`).toMatch(/ 0px -1px 0px 0px inset$/)
   }
 })

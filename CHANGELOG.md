@@ -16,6 +16,12 @@ Each entry is `PROPOSED` in `docs/v2/DECISIONS.md` round 29, pending Kaleb's app
 - Static `ud-list-row` family (W3-05, Δ-153): `ud-list-rows`, `ud-list-row`, `ud-list-row-check`, `ud-list-row-title`, `ud-list-row-meta` (with `data-drop`), `ud-list-row-controls`, `ud-list-row-actions`, `ud-list-group` on `<details>` and `ud-list-group-toggle` on its `<summary>`. CSS only: a ticked native `ud-checkbox` fills its row by `:has`. `udesign-check` lends a press to `ud-list-row-title` and `ud-list-group-toggle`. `examples/static-catalog.html` gains "Commandes de l'équipe".
 - Workbench pages `?component=list-row` and `?component=bulk-bar` (W3-05, W3-06).
 - `@tanstack/react-table` `~9.3.1` and `@tanstack/react-virtual` `~3.14.34` installed as devDependencies (W3-01, D-89), for DataTable (slice 2); never in `core`. Their cost, and Base UI Autocomplete's (D-94), are in round 29.
+- `data-table` (W3-09, W3-10, D-89, not in `core`: it adds `@tanstack/react-table` and `@tanstack/react-virtual`, and `@base-ui/react` through its menus): `DataTable` on TanStack Table 9 under the registry `Table`. `dataTableColumns<T>()` builds typed columns with `meta` (`label`, `numeric`, `sticky: "start"`, `hideable`, `width`, `aggregate`, `groupLabel`, `groupOrder`); one sorted column; `columnVisibility`; one grouping whose headings carry the fold, the count and the sums; the check column from `useSelection`; the title cell opens the row (a link with `rowHref` and `linkAs`, or `onOpen`); `rowActions` fills the "•••" and the row's context menu; skeleton rows; the empty state by cause; `Pagination` or "Afficher 100 de plus"; `mobile` turns the rows into `ListRow`s under 768px, 25 a page. Past 1,000 rows on a mouse from 768px only the rows in view render, with `aria-rowcount` and `aria-rowindex` (W3-10); on touch it pages 100 at a time (Δ-163).
+- `pagination` (W3-12, D-95, in `core`): `Pagination`, the React twin of `ud-pagination`. From 768px the numbers with gaps; under 768px one line, "Précédent", "Page 5 sur 12", "Suivant" (Kaleb: "Previous, Page 5 of 12, Next (Recommended)"). Links with `href(page)` or buttons with `onPageChange`; the ends `aria-disabled`; `paginationRange` is exported.
+- `table` (W3-09, D-89, Δ-162): `TableHead` and `TableCell` take `sticky="start"`, `stickyOffset` and `stickyEdge`, `Table` takes `stickyColumns` and `regionProps`; `aria-rowcount` and `aria-rowindex` pass through. Static twin: `ud-table-sticky-columns`, `ud-table-sticky-start`, `ud-table-sticky-edge`.
+- `responsive-collection` (W3-11, D-89): `mount="one"` mounts only the layout that fits after hydration; the default stays `"both"`.
+- Workbench pages `?component=data-table` and React cells on `?component=pagination` (W3-09, W3-12); `?component=responsive-collection` shows `mount="one"`.
+- The production table (`?page=ops-table`) takes `&rows=10000`, a seeded run of 10,000 jobs for the virtual rows (W3-13, Δ-151).
 
 ### Fixed
 
@@ -23,24 +29,31 @@ Each entry is `PROPOSED` in `docs/v2/DECISIONS.md` round 29, pending Kaleb's app
 - The job queue (W3-07, Δ-148, Δ-150): rows are `ListRow`s; the status and the owner are ghost Pickers that work in the row; a press on the row opens the peek; ticked rows bring the floating bulk bar (Move, Assign, then Archive and Delete), whose actions apply at once with their undo toast and clear the ticks; Delete confirms first. The open row takes the hover tone, and the selected fill now means ticked. The hint line names X.
 - The queue's row fits the 44rem list beside the peek: its columns are sized by the profile's small text, so every title shows at 1440 in `operations` and the owner's name is no longer cut off in `presentation`; the rows start on the line above them (Δ-160). `ud-list-row` shows the check and the "•••" under 768px with a mouse too, as on touch (Δ-160).
 - AGENTS.md rule 2, DESIGN.md's Pressable line, the checker's `div-onclick` message and `docs/checker-rules.md` name ListRow for a row that holds controls (W3-08, D-86).
+- A sticky table header, and now a sticky column, take the fill of the surface under the table (the canvas, the work panel's card, a raised overlay, a card's own fill) instead of the card fill, so no white strip shows on the canvas (wave 1 issue 3, W3-09, Δ-162). `--table-fill` on an ancestor wins.
+- The production table (W3-13, Δ-151) is `DataTable`: the hand-made sticky classes, sort headers and group toggles go; the job code is a link to its record and the column that stays put; a row is no longer a press. Under 768px it is a list of `ListRow`s, 25 a page, with the phone pagination. It keeps its one-height view bar (Δ-101) and opens compact (Δ-106).
+- `ud-pagination` styles `<button>` controls as it styles links, for the React twin's in-place pages (W3-12, Δ-167).
 
 ### For GlobalVision
 
 - A list of records with controls on each row (a leads list, ECHELON's items) is `ListRows` of `ListRow`, not a `Pressable` around a row or a `div` with `onClick` (D-86). Pass `selection={useSelection({ ids })}` for ticks and a `BulkBar` after the list; a bulk action receives `selection.action` and adds the page's query for an "all" (D-87).
 - Bind page keys with `useShortcut`, never a raw `keydown` listener: it stands down in fields, dialogs and menus and when the person turns single keys off (D-88). The Appearance provider (v4.0.0's note) stores `singleKeys` with the theme and the density; put the switch in the settings page.
 - Install `@tanstack/react-table` 9 and `@tanstack/react-virtual` 3 when DataTable lands (slice 2); the leads tables on v8.21 move in the same change or keep v8 under an npm alias (plan section 7).
+- A table of records is `DataTable` (D-89): the leads tables move off their own TanStack v8 setup to `dataTableColumns` and `meta`, with `rowHref` and `linkAs={Link}` on the name column, `rowActions` for the row menu, and `selection={useSelection({ ids })}`. Give the table's pane a height for a list past 1,000 rows. Paging is `Pagination` (in `core`), with `href` for an address per page.
 
 ### For Boutique
 
 - Nothing to change for slice 1: Boutique's lists are static. A list a person works through can use the `ud-list-row` family with native `ud-checkbox` ticks; there is no static range or bulk bar (Δ-153).
+- A paged catalogue or order list can take `Pagination` (`@udesign/pagination`, or the `ud-pagination` markup as before): one line under 768px, "Précédent", "Page 5 sur 12", "Suivant" (D-95). Boutique has no data table; nothing else to change.
 
 ### For UDesign Pages
 
 - Copy the `ud-list-row` rules with `dist/tokens.css` when a page lists orders or items a person ticks (Δ-153). The checker lends a press to `ud-list-row-title`.
+- A table with a leading column that stays put is `ud-table` with `ud-table-sticky-columns`, the column's cells `ud-table-sticky-start` (the last one also `ud-table-sticky-edge`); the sticky header and column read `--table-surface`, which the scroll region sets from where it sits (Δ-162). Pagination keeps its `ud-pagination` markup; React writes the same.
 
 ### For Shop Floor
 
 - A phone list of jobs is `ListRows`: the check always shows on touch, rows stack under a 40rem list, and the floating bulk bar sits above the toasts at the screen's foot (D-86, D-87, Δ-149). Single keys matter little on a phone; a hardware keyboard on a press tablet gets J, K and X.
+- A long job list on a phone is `DataTable` with `mobile` (its rows as `ListRow`s, 25 a page, the one-line Pagination), or `ListRows` with `Pagination`; virtual rows are a desk mouse feature, and touch pages 100 at a time (D-89, Δ-163). Shop Floor keeps regular density (Δ-143).
 
 ## Unreleased: v4.1.0
 
