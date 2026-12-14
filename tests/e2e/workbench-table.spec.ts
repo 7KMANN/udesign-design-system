@@ -199,6 +199,70 @@ test("a sticky header stays visible as the rows scroll under it, React and stati
   }
 })
 
+// Wave 2 open issue 12: the sticky header stacks at --z-sticky (it read z-index 1, and --z-sticky had
+// no reader), inside a region that isolates its stacking: over the rows and over a sticky cell (a
+// sticky column's, z-index 1), and the table whole stays under what the page lays over it, a sticky
+// bar of the page's own (z-index 2), a toast (--z-toast) or a popup (--z-popover). React and static.
+test("a sticky header stacks at --z-sticky inside its region: over a sticky cell, under the page's bars, toasts and popups", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 })
+  const bench = await openWorkbench(page, "component=table&design=operations&theme=light")
+  for (const kind of ["react", "static"] as const) {
+    const region = cellOf(bench, kind, "Sorted, sticky header").getByRole("region")
+    await region.scrollIntoViewIfNeeded()
+    const stack = await region.evaluate((el) => {
+      const th = el.querySelector("thead th") as HTMLElement
+      const probe = document.createElement("i")
+      probe.style.zIndex = "var(--z-sticky)"
+      probe.style.position = "relative"
+      th.appendChild(probe)
+      const sticky = getComputedStyle(probe).zIndex
+      probe.remove()
+      return { z: getComputedStyle(th).zIndex, sticky, isolation: getComputedStyle(el).isolation }
+    })
+    expect(stack.sticky, `${kind}: --z-sticky resolves`).toBe("10")
+    expect(stack.z, `${kind}: the header cells read --z-sticky`).toBe(stack.sticky)
+    expect(stack.isolation, `${kind}: the region isolates its stacking`).toBe("isolate")
+
+    await region.evaluate((el) => el.scrollTo({ top: 60 }))
+    // A body cell made sticky as a sticky column's is (z-index 1), now under the header: the header wins.
+    const overCell = await region.evaluate((el) => {
+      const th = el.querySelector("thead th")!
+      const box = th.getBoundingClientRect()
+      const x = box.left + 4
+      const y = box.top + box.height / 2
+      const cell = Array.from(el.querySelectorAll("tbody td")).find((td) => {
+        const r = td.getBoundingClientRect()
+        return r.left <= x && r.right > x && r.top <= y && r.bottom > y
+      }) as HTMLElement | undefined
+      if (!cell) return "no row under the header"
+      cell.style.position = "sticky"
+      cell.style.left = "0px"
+      cell.style.zIndex = "1"
+      const onTop = th.contains(document.elementFromPoint(x, y))
+      cell.style.removeProperty("position")
+      cell.style.removeProperty("left")
+      cell.style.removeProperty("z-index")
+      return onTop
+    })
+    expect(overCell, `${kind}: the header is drawn over a sticky cell`).toBe(true)
+
+    // What the page lays over the header wins: its own sticky bar at 2, a toast, a popup.
+    for (const z of ["2", "var(--z-toast)", "var(--z-popover)"]) {
+      const covered = await region.evaluate((el, zIndex) => {
+        const box = el.querySelector("thead th")!.getBoundingClientRect()
+        const layer = document.createElement("div")
+        layer.style.cssText = `position: fixed; left: ${box.left}px; top: ${box.top}px; width: ${box.width}px; height: ${box.height}px; z-index: ${zIndex};`
+        document.body.appendChild(layer)
+        const hit = document.elementFromPoint(box.left + 4, box.top + box.height / 2)
+        layer.remove()
+        return hit === layer
+      }, z)
+      expect(covered, `${kind}: a layer at ${z} covers the header`).toBe(true)
+    }
+    await region.evaluate((el) => el.scrollTo({ top: 0 }))
+  }
+})
+
 // Plan 3.8: TableHead sort and onSort render a ghost button with the order's arrow, and aria-sort on
 // the sorted column's th only. Static: ud-table-sort in a th that carries aria-sort.
 test("a sortable header is a ghost button with its arrow, and aria-sort names the sorted column", async ({ page }) => {

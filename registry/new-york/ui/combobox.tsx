@@ -29,12 +29,28 @@ import { type OverlayContainer, type StateClassName, isolateEvent, useEscapeGuar
 // the keyboard. The content follows the overlay rule of use-overlay.tsx (portal into the open Dialog
 // or Sheet around it, fixed, the first Escape closes the list only).
 //
-// Open, not hidden (base-ui-spike.md section 13): in Playwright's WebKit at 375px with touch, a tap on
-// an option does not select it (Base UI prevents pointerdown on options to keep the focus in the
-// field, and that WebKit sends no click after it). A real iPhone decides; the suite keeps the step as
-// test.fixme.
+// A tap on an option selects it in every engine (base-ui-spike.md section 13, wave 2 open issue 1):
+// see tapSelects below. Measured in Playwright's WebKit at 375px; a real iPhone is unconfirmed.
 
 const Combobox = ComboboxPrimitive.Root
+
+/**
+ * Put on an option's onPointerDownCapture, so a tap selects it. Base UI prevents the pointerdown on
+ * every option, to keep the focus in the field. After a prevented pointerdown, WebKit sends neither
+ * the mousedown, the mouseup nor the click of a tap (measured in Playwright's WebKit; Chromium and
+ * Firefox still send the click, as the Pointer Events specification says), so the option never
+ * selected. On a touch pointer this lets Base UI's own handler, which runs right after it, record
+ * the press without preventing it. Base UI still prevents the mousedown that follows, and that is
+ * what keeps the focus in place. A mouse, a pen and the keys are unchanged.
+ */
+function tapSelects(event: React.PointerEvent<HTMLElement>) {
+  if (event.pointerType !== "touch") return
+  const preventDefault = event.preventDefault
+  // Swallows the next call only (Base UI's, in the same handler chain), then puts the method back.
+  event.preventDefault = () => {
+    event.preventDefault = preventDefault
+  }
+}
 
 /** The popup's surface, shared with the Picker: --popover, the one overlay edge, --shadow-3, --radius-lg, the panel's hover steps. */
 const comboboxSurfaceClasses = cn(
@@ -156,8 +172,17 @@ export interface ComboboxItemProps extends React.ComponentPropsWithoutRef<typeof
   icon?: React.ReactNode
 }
 
-const ComboboxItem = React.forwardRef<HTMLDivElement, ComboboxItemProps>(({ children, className, icon, ...props }, ref) => (
-  <ComboboxPrimitive.Item ref={ref} data-slot="combobox-item" className={withBaseClassName(comboboxItemClasses, className as StateClassName<ComboboxPrimitive.Item.State>)} {...props}>
+const ComboboxItem = React.forwardRef<HTMLDivElement, ComboboxItemProps>(({ children, className, icon, onPointerDownCapture, ...props }, ref) => (
+  <ComboboxPrimitive.Item
+    ref={ref}
+    data-slot="combobox-item"
+    className={withBaseClassName(comboboxItemClasses, className as StateClassName<ComboboxPrimitive.Item.State>)}
+    onPointerDownCapture={(event) => {
+      onPointerDownCapture?.(event)
+      tapSelects(event)
+    }}
+    {...props}
+  >
     {icon ? (
       <span aria-hidden="true" className="flex size-4 shrink-0 items-center justify-center text-[var(--muted-foreground)]">
         {icon}
@@ -210,4 +235,5 @@ export {
   ComboboxList,
   comboboxItemClasses,
   comboboxSurfaceClasses,
+  tapSelects,
 }

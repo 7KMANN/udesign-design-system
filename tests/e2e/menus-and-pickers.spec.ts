@@ -1,5 +1,6 @@
 import AxeBuilder from "@axe-core/playwright"
 import { expect, test, type Locator, type Page } from "@playwright/test"
+import { NO_TOUCH_HOLD } from "./touch-reach"
 
 // Wave 2 slice 2 (W2-10 to W2-18, D-78 to D-80): the Menu, the ContextMenu and the Picker by the
 // keyboard (plan 3.5), presses inside a row or a cell (Q2 "Title opens, controls work"), the long
@@ -202,7 +203,7 @@ test.describe("phones (W2-15)", () => {
   test.use({ viewport: { width: 375, height: 812 }, hasTouch: true, isMobile: true })
 
   test("a long press opens the menu at the bottom edge; lifting the finger runs nothing; it fits at 375", async ({ page, browserName }) => {
-    test.skip(browserName !== "chromium", "the touch hold goes through the Chromium DevTools protocol")
+    test.skip(browserName !== "chromium", NO_TOUCH_HOLD)
     await openFixture(page, "context-menu")
     const row = page.getByTestId("widget-trigger")
     const box = (await row.boundingBox())!

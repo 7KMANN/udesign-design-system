@@ -1,9 +1,10 @@
 import AxeBuilder from "@axe-core/playwright"
-import { expect, test, type Locator, type Page } from "@playwright/test"
+import { expect, test, type Page } from "@playwright/test"
 
-// Wave 2's last slice (ECH-527, round 28, slice 5), measured in the browser: forced colours (W2-36,
-// Δ-118), the pages rebuilt from registry parts and the Print link (W2-35, Δ-117), Alert's dismiss
-// and actions (W2-33, Δ-115) and IconButton's default tooltip (W2-23's cut line, D-82).
+// Wave 2's last slice (ECH-527, round 28, slice 5), measured in the browser: the pages rebuilt from
+// registry parts and the Print link (W2-35, Δ-117), Alert's dismiss and actions (W2-33, Δ-115) and
+// IconButton's default tooltip (W2-23's cut line, D-82). Its forced colours checks (W2-36, Δ-118) run
+// in Chromium and Firefox from forced-colours.ts.
 
 async function openPage(page: Page, name: string, design: string, theme: string, width: "desktop" | "mobile", extra = "") {
   await page.goto(`/?embed=1&page=${name}&design=${design}&theme=${theme}&viewport=${width}&tokens=current${extra}`)
@@ -24,171 +25,7 @@ async function openWorkbench(page: Page, query: string) {
   return bench
 }
 
-/** The colours an element draws, as the browser computes them (forced colours included). */
-const paint = (element: Locator) =>
-  element.evaluate((node) => {
-    const style = getComputedStyle(node)
-    return { background: style.backgroundColor, color: style.color, border: style.borderTopColor, borderWidth: style.borderTopWidth, adjust: style.getPropertyValue("forced-color-adjust") }
-  })
-
-/** A system colour as this browser resolves it, read off a probe the forced palette leaves alone. */
-const systemColour = (page: Page, name: string) =>
-  page.evaluate((keyword) => {
-    const probe = document.createElement("i")
-    probe.style.cssText = `forced-color-adjust: none; background-color: ${keyword};`
-    document.body.appendChild(probe)
-    const value = getComputedStyle(probe).backgroundColor
-    probe.remove()
-    return value
-  }, name)
-
-test.describe("forced colours (W2-36, Δ-118)", () => {
-  test.beforeEach(async ({ page }) => {
-    await page.emulateMedia({ forcedColors: "active" })
-    await page.setViewportSize({ width: 1280, height: 900 })
-  })
-
-  test("the selected tab is filled with Highlight; every tab keeps an edge", async ({ page }) => {
-    const bench = await openWorkbench(page, "component=tabs&design=operations&theme=light")
-    expect(await page.evaluate(() => matchMedia("(forced-colors: active)").matches)).toBe(true)
-    const highlight = await systemColour(page, "Highlight")
-    const tabs = bench.locator('td[data-wb-cell][data-wb-kind="react"][data-state="rest"] [role="tab"]')
-    const selected = await paint(tabs.and(page.locator('[data-state="active"]')).first())
-    const other = await paint(tabs.and(page.locator('[data-state="inactive"]')).first())
-    expect(selected.background).toBe(highlight)
-    expect(other.background).not.toBe(highlight)
-    expect(selected.color).not.toBe(other.color)
-    expect(parseFloat(other.borderWidth)).toBeGreaterThan(0)
-  })
-
-  test("a selected tab stays Highlight while hovered, pressed and focused; a disabled one is underlined, never a fill", async ({ page }) => {
-    const bench = await openWorkbench(page, "component=tabs&design=operations&theme=light")
-    const highlight = await systemColour(page, "Highlight")
-    const highlightText = await systemColour(page, "HighlightText")
-    // The workbench forces hover, pressed and focus visible on their cells; once the palette is off
-    // for the selected tab, those states' own colours would show under HighlightText.
-    for (const state of ["hover", "pressed", "focus-visible"]) {
-      const tab = bench.locator(`td[data-wb-cell][data-wb-kind="react"][data-state="${state}"] [role="tab"][data-state="active"]`).first()
-      const drawn = await paint(tab)
-      expect(drawn.background, `selected tab, ${state}`).toBe(highlight)
-      expect(drawn.color, `selected tab, ${state}`).toBe(highlightText)
-    }
-    const disabled = bench.locator('td[data-wb-cell][data-wb-kind="react"][data-state="disabled"] [role="tab"][data-state="active"]').first()
-    const drawn = await paint(disabled)
-    expect(drawn.background).not.toBe(highlight)
-    expect(await disabled.evaluate((node) => getComputedStyle(node).textDecorationLine)).toContain("underline")
-  })
-
-  test("a pressed toggle Button and a pressed ud-btn are filled with Highlight; a rest one draws an edge", async ({ page }) => {
-    await openPage(page, "system", "operations", "light", "desktop")
-    const highlight = await systemColour(page, "Highlight")
-    await page.evaluate(() => {
-      const host = document.createElement("div")
-      host.id = "forced-static"
-      host.innerHTML =
-        '<button type="button" class="ud-btn ud-btn-ghost" aria-pressed="true">On</button>' +
-        '<button type="button" class="ud-btn ud-btn-ghost" aria-pressed="false">Off</button>'
-      document.querySelector(".showcase-embed")!.appendChild(host)
-    })
-    const pressed = await paint(page.getByRole("button", { name: "Pressed action" }))
-    const rest = await paint(page.getByRole("button", { name: "Compare profiles" }))
-    expect(pressed.background).toBe(highlight)
-    expect(rest.background).not.toBe(highlight)
-    expect(parseFloat(rest.borderWidth), "a secondary Button keeps an edge where its fill is gone").toBeGreaterThan(0)
-    const on = await paint(page.locator("#forced-static button").first())
-    const off = await paint(page.locator("#forced-static button").nth(1))
-    expect(on.background).toBe(highlight)
-    // Hovered and pressed, the toggle keeps its Highlight fill, React and static alike.
-    for (const button of [page.getByRole("button", { name: "Pressed action" }), page.locator("#forced-static button").first()]) {
-      await button.hover()
-      await page.mouse.down()
-      expect((await paint(button)).background, "pressed while held").toBe(highlight)
-      await page.mouse.up()
-      await page.mouse.move(0, 0)
-    }
-    expect(off.background).not.toBe(highlight)
-    expect(parseFloat(off.borderWidth)).toBeGreaterThan(0)
-  })
-
-  test("the current NavItem and ud-nav-item, and ud-pagination's current page, are filled with Highlight", async ({ page }) => {
-    let bench = await openWorkbench(page, "component=nav-item&design=operations&theme=light")
-    const highlight = await systemColour(page, "Highlight")
-    for (const kind of ["react", "static"] as const) {
-      const current = bench.locator(`td[data-wb-cell][data-wb-kind="${kind}"][data-state="rest"] [aria-current="page"]`).first()
-      const plain = bench.locator(`td[data-wb-cell][data-wb-kind="${kind}"][data-state="rest"] :is(button, a):not([aria-current])`).first()
-      expect((await paint(current)).background, `${kind} current`).toBe(highlight)
-      expect((await paint(plain)).background, `${kind} rest`).not.toBe(highlight)
-    }
-    bench = await openWorkbench(page, "component=pagination&design=operations&theme=light")
-    const page2 = bench.locator('.ud-pagination > a[aria-current="page"]').first()
-    const other = bench.locator('.ud-pagination > a[href]:not([aria-current])').first()
-    expect((await paint(page2)).background).toBe(highlight)
-    expect((await paint(other)).background).not.toBe(highlight)
-  })
-
-  test("an open Dialog keeps its edge, in operations too, where --overlay-border is transparent", async ({ page }) => {
-    for (const design of ["operations", "presentation"] as const) {
-      await page.goto(`/fixtures.html?fixture=dialogs&design=${design}`)
-      await page.getByTestId("open-md").click()
-      const dialog = page.getByTestId("dialog-md")
-      await expect(dialog).toBeVisible()
-      const look = await paint(dialog)
-      expect(parseFloat(look.borderWidth), design).toBeGreaterThanOrEqual(1)
-      expect(look.border, `${design}: the edge is painted, not transparent`).not.toBe("rgba(0, 0, 0, 0)")
-      expect(look.border).not.toBe(look.background)
-      await page.keyboard.press("Escape")
-    }
-    // The static twin: ud-dialog draws the same edge.
-    await openPage(page, "system", "operations", "light", "desktop")
-    const edge = await page.evaluate(() => {
-      const dialog = document.createElement("dialog")
-      dialog.className = "ud-dialog"
-      dialog.textContent = "Edge"
-      document.body.appendChild(dialog)
-      dialog.showModal()
-      const style = getComputedStyle(dialog)
-      const value = { width: style.borderTopWidth, colour: style.borderTopColor, background: style.backgroundColor }
-      dialog.close()
-      dialog.remove()
-      return value
-    })
-    expect(parseFloat(edge.width)).toBeGreaterThanOrEqual(1)
-    expect(edge.colour).not.toBe("rgba(0, 0, 0, 0)")
-    expect(edge.colour).not.toBe(edge.background)
-  })
-})
-
-test.describe("forced colours: the highlighted option (wave 2 fix 4)", () => {
-  // The focus stays in the search, so the highlighted option is a cursor, never :focus-visible, and
-  // the forced palette drops its hover fill. It draws a solid Highlight outline instead.
-  test("the Picker's highlighted option has a solid outline in Highlight; the others none", async ({ page }) => {
-    await page.emulateMedia({ forcedColors: "active" })
-    await page.setViewportSize({ width: 1280, height: 900 })
-    await page.goto("/fixtures.html?fixture=overlay-nesting&host=none&widget=picker")
-    const trigger = page.getByTestId("widget-trigger")
-    await expect(trigger).toBeVisible({ timeout: 30_000 })
-    const highlight = await systemColour(page, "Highlight")
-    await trigger.focus()
-    await page.keyboard.press("Enter")
-    const popup = page.locator('[data-slot="picker-content"]')
-    await expect(popup).toBeVisible()
-    await page.keyboard.press("ArrowDown")
-    await page.keyboard.press("ArrowDown")
-    const outline = (option: Locator) =>
-      option.evaluate((node) => {
-        const style = getComputedStyle(node)
-        return { style: style.outlineStyle, width: style.outlineWidth, colour: style.outlineColor }
-      })
-    const lit = popup.locator('[data-slot="picker-option"][data-highlighted]')
-    await expect(lit).toHaveCount(1)
-    const drawn = await outline(lit)
-    expect(drawn.style).toBe("solid")
-    expect(parseFloat(drawn.width)).toBeGreaterThanOrEqual(2)
-    expect(drawn.colour).toBe(highlight)
-    const rest = await outline(popup.locator('[data-slot="picker-option"]:not([data-highlighted])').first())
-    expect(rest.style).toBe("none")
-  })
-})
+// Forced colours (W2-36, Δ-118, wave 2 fix 4): tests/e2e/forced-colours.ts, in Chromium and Firefox.
 
 test.describe("wave 2 review fixes in the browser (Δ-141)", () => {
   test("operations dark: the confirm has a visible --border edge; operations light keeps it transparent", async ({ page }) => {

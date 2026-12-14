@@ -148,13 +148,17 @@
   gap: var(--space-3) var(--space-4);
   margin-block-end: var(--space-4);
 }
+/* Today's header: the title and the scope switch share a line while both fit. Where they do not
+   (French "Aujourd'hui" at presentation's 40px on a phone), the switch wraps under the title instead
+   of drawing over it; the title keeps its size and never narrows under its longest word. The date
+   line takes a line of its own, 4px under (wave 2 open issue 7). */
 .tt-head-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
-  row-gap: 0;
+  row-gap: var(--space-1);
 }
-.tt-head-grid .tt-sub { grid-column: 1 / -1; }
+.tt-head-grid h2 { flex: 1 1 auto; }
+.tt-head-grid .tt-scope { flex: none; }
+.tt-head-grid .tt-sub { flex: 1 0 100%; margin-block-start: 0; }
 .tt-head h2 {
   margin: 0;
   font-family: var(--font-display);
@@ -880,6 +884,17 @@
 /* In the showcase's phone preview the frame runs edge to edge, as it would on a phone. */
 @container preview (max-width: 480px) {
   .tt-frame { margin-inline: 0; border-inline: 0; }
+}
+
+/* On a phone, and in a device frame at a phone's width (?embed=1, whose window is the frame), the
+   tool is the screen, as on the real page: the shell takes the screen's height and the frame drops
+   its margin and edges, so the bottom bar sits at the screen's foot and the toasts sit above it
+   (--toaster-inset-bottom), never over it (wave 2 open issue 7). A desk's phone-width preview keeps
+   the fixed height. */
+@media (max-width: 480px) {
+  .tt-frame { margin: 0; border: 0; }
+  .tt-shell,
+  .tt-shell[data-panel="open"] { block-size: 100vh; block-size: 100dvh; }
 }
 
 /* ================================================================== */

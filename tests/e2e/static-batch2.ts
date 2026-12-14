@@ -177,6 +177,96 @@ export function defineStaticBatch2(engine: BrowserName) {
       await expect(toast).toHaveCount(0)
     })
 
+    // Wave 2 open issue 5: a browser without the Popover API (before Safari 17, before Firefox 125)
+    // takes the list fallback, measured here in a browser with showPopover removed before the page
+    // loads, as tests/static-build.test.mjs measures it in jsdom.
+    test("Toast without the Popover API: the region is the list, at the bottom end, on top, three at once, Annuler works", async ({ page }) => {
+      await page.addInitScript(() => {
+        for (const name of ["showPopover", "hidePopover", "togglePopover"]) delete (HTMLElement.prototype as unknown as Record<string, unknown>)[name]
+      })
+      await openCatalog(page, "presentation", "light", 1280)
+      expect(await page.evaluate(() => typeof (HTMLElement.prototype as unknown as Record<string, unknown>).showPopover), "this page has no Popover API").toBe("undefined")
+      const region = page.locator(".ud-toast-region")
+      const count = page.locator("#soumission-compte")
+      await page.getByRole("button", { name: "Ajouter à la soumission" }).click()
+      await expect(count).toHaveText("3 articles dans votre soumission")
+      const toast = region.locator(":scope > .ud-toast").filter({ has: page.locator(".ud-toast-title", { hasText: /^T-shirt coton épais ajouté$/ }) })
+      await expect(toast).toBeVisible()
+      await expect(toast, "no popover attribute: the toast stays in the region's list").not.toHaveAttribute("popover")
+      expect(await region.evaluate((el) => getComputedStyle(el).position)).toBe("fixed")
+      const box = (await toast.boundingBox())!
+      expect(box.x + box.width, "at the bottom end of the screen").toBeGreaterThan(1280 - 40)
+      expect(box.y + box.height).toBeGreaterThan(900 - 60)
+      const onTop = await page.evaluate(({ x, y }) => Boolean(document.elementFromPoint(x, y)?.closest(".ud-toast")), { x: box.x + box.width / 2, y: box.y + box.height / 2 })
+      expect(onTop, "the toast is above the page, where a press reaches it").toBe(true)
+      await toast.getByRole("button", { name: /Annuler/ }).click()
+      await expect(count).toHaveText("2 articles dans votre soumission")
+      await expect(toast).toHaveCount(0)
+
+      // Three at once, the newest lowest, one under the other with no overlap.
+      await page.evaluate(() => {
+        const api = (window as unknown as { udStatic: { toast: { dismiss: () => void } & ((title: string) => void) } }).udStatic
+        api.toast.dismiss()
+        for (const title of ["Note 1", "Note 2", "Note 3", "Note 4"]) api.toast(title)
+      })
+      const live = region.locator(":scope > .ud-toast:not([data-closing])")
+      await expect(live).toHaveCount(3)
+      await expect(live.locator(".ud-toast-title")).toHaveText(["Note 2", "Note 3", "Note 4"])
+      const boxes = await live.evaluateAll((nodes) => nodes.map((node) => node.getBoundingClientRect()).map((rect) => ({ top: rect.top, bottom: rect.bottom })))
+      for (let i = 1; i < boxes.length; i += 1) expect(boxes[i].top, `toast ${i + 1} sits under toast ${i}`).toBeGreaterThanOrEqual(boxes[i - 1].bottom - 0.5)
+      expect(boxes[2].bottom).toBeGreaterThan(900 - 60)
+    })
+
+    // Wave 2 open issue 5: @starting-style needs Safari 17.5. A browser without it drops those
+    // blocks; the dialog then opens at once, fully drawn, with no motion (DESIGN.md: no motion is
+    // never broken). Measured by deleting the blocks from the loaded sheets.
+    test("Dialog without @starting-style (Safari before 17.5): it opens at once, fully drawn, and closes", async ({ page }) => {
+      await openCatalog(page, "operations", "light", 1280)
+      type Api = { udStatic: { open: (id: string) => boolean; close: (id: string) => boolean } }
+      // Read in the task that opens it, before any frame: what the first frame draws.
+      const openAndRead = () =>
+        page.evaluate(() => {
+          ;(window as unknown as Api).udStatic.open("guide")
+          const dialog = document.getElementById("guide")!
+          const style = getComputedStyle(dialog)
+          return { opacity: style.opacity, scale: style.scale, moving: dialog.getAnimations().length }
+        })
+      const dialog = page.getByRole("dialog", { name: "Guide des tailles" })
+      const withMotion = await openAndRead()
+      expect(withMotion.moving, "with @starting-style the dialog enters with a transition").toBeGreaterThan(0)
+      expect(withMotion.opacity).toBe("0")
+      await page.keyboard.press("Escape")
+      await expect(dialog).toBeHidden()
+      const removed = await page.evaluate(() => {
+        const strip = (owner: CSSStyleSheet | CSSGroupingRule): number => {
+          let count = 0
+          for (let i = owner.cssRules.length - 1; i >= 0; i -= 1) {
+            const rule = owner.cssRules[i]
+            if (rule.cssText.trimStart().startsWith("@starting-style")) {
+              owner.deleteRule(i)
+              count += 1
+            } else if ("cssRules" in rule && typeof (rule as CSSGroupingRule).deleteRule === "function") count += strip(rule as CSSGroupingRule)
+          }
+          return count
+        }
+        let count = 0
+        for (const sheet of Array.from(document.styleSheets)) {
+          try {
+            count += strip(sheet)
+          } catch {
+            // A sheet from another origin: not the tokens.
+          }
+        }
+        return count
+      })
+      expect(removed, "the dialog's, the sheet's and the backdrop's @starting-style blocks were there").toBeGreaterThanOrEqual(2)
+      const without = await openAndRead()
+      expect(without, "drawn whole in the first frame, nothing moving").toEqual({ opacity: "1", scale: "none", moving: 0 })
+      await expect(dialog).toBeVisible()
+      await page.keyboard.press("Escape")
+      await expect(dialog).toBeHidden()
+    })
+
     test("at 375 the dialog fits the screen and the sheet takes its width", async ({ page }) => {
       await openCatalog(page, "presentation", "light", 375)
       await page.getByRole("button", { name: "Guide des tailles" }).click()
@@ -192,42 +282,80 @@ export function defineStaticBatch2(engine: BrowserName) {
       expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0)
     })
 
-    if (engine === "chromium") {
-      test("Copy: copies the link, says Copié in a polite region until the focus leaves, never the accent", async ({ page, context }) => {
-        await context.grantPermissions(["clipboard-read", "clipboard-write"])
-        await openCatalog(page, "presentation", "light", 1280)
-        // By its class: its name is its words, which change.
-        const button = page.locator(".ud-copy")
-        await expect(button).toHaveAccessibleName("Copier le lien")
-        await button.click()
+    // Wave 2 open issue 3: the copy and the checkbox run in the three engines. The clipboard is read
+    // back where Playwright lets a page read it: Chromium with the clipboard permissions, Firefox
+    // without (Playwright's Firefox allows the asynchronous clipboard). WebKit writes it, but neither
+    // readText nor a paste reads it back there (refused, measured with and without
+    // grantPermissions(["clipboard-read"]); clipboard-write is an unknown permission in WebKit), so
+    // WebKit checks the text the button hands to navigator.clipboard.writeText.
+    test("Copy: copies the link, says Copié in a polite region until the focus leaves, never the accent", async ({ page, context }) => {
+      if (engine === "chromium") await context.grantPermissions(["clipboard-read", "clipboard-write"])
+      if (engine === "webkit") {
+        test.info().annotations.push({ type: "clipboard not read back", description: "WebKit refuses navigator.clipboard.readText and a paste here: the written text is read off writeText" })
+        await page.addInitScript(() => {
+          const written: string[] = []
+          const write = navigator.clipboard.writeText.bind(navigator.clipboard)
+          Object.assign(window, { udWritten: written })
+          navigator.clipboard.writeText = (text: string) => {
+            written.push(text)
+            return write(text)
+          }
+        })
+      }
+      await openCatalog(page, "presentation", "light", 1280)
+      // By its class: its name is its words, which change.
+      const button = page.locator(".ud-copy")
+      await expect(button).toHaveAccessibleName("Copier le lien")
+      await button.click()
+      await expect(button).toHaveText("Copié")
+      await expect(button).toHaveAttribute("data-state", "copied")
+      await expect(page.locator(".ud-copy-status")).toHaveText("Copié")
+      const copied =
+        engine === "webkit"
+          ? await page.evaluate(() => (window as unknown as { udWritten: string[] }).udWritten.join("|"))
+          : await page.evaluate(() => navigator.clipboard.readText())
+      expect(copied).toBe("https://example.com/c/club-exemple")
+      const icon = await button.evaluate((el) => getComputedStyle(el, "::before").maskImage || getComputedStyle(el, "::before").webkitMaskImage)
+      expect(icon, "the check replaces the copy icon").toContain("M20 6 9 17l-5-5")
+      expect(await button.evaluate((el) => getComputedStyle(el).backgroundColor)).not.toBe(await roleColour(page, "--primary"))
+      const focused = () => button.evaluate((el) => el.ownerDocument.activeElement === el)
+      if (engine === "webkit") {
+        // WebKit does not focus a button on a click, as Safari (measured): the pointer leaving the
+        // button stands in for the blur (copy.ts). Each path is driven on its own, so neither leans
+        // on what the page holds after the button (a Tab that wraps and scrolls the pointer off it).
+        expect(await focused(), "WebKit does not focus a button on a click").toBe(false)
+        await page.mouse.move(0, 0)
+        await expect(button, "the pointer leaving it").toHaveText("Copier le lien")
+        await button.focus()
+        await page.keyboard.press("Enter")
         await expect(button).toHaveText("Copié")
-        await expect(button).toHaveAttribute("data-state", "copied")
-        await expect(page.locator(".ud-copy-status")).toHaveText("Copié")
-        expect(await page.evaluate(() => navigator.clipboard.readText())).toBe("https://example.com/c/club-exemple")
-        const icon = await button.evaluate((el) => getComputedStyle(el, "::before").maskImage || getComputedStyle(el, "::before").webkitMaskImage)
-        expect(icon, "the check replaces the copy icon").toContain("M20 6 9 17l-5-5")
-        expect(await button.evaluate((el) => getComputedStyle(el).backgroundColor)).not.toBe(await roleColour(page, "--primary"))
-        await page.keyboard.press("Tab")
-        await expect(button).toHaveText("Copier le lien")
-      })
+      } else {
+        expect(await focused(), `${engine} focuses a button on a click`).toBe(true)
+      }
+      // The blur: the focus leaves, the pointer still on the button in Chromium and Firefox, never on
+      // it in WebKit, so it is the blur that brings the words back.
+      await page.keyboard.press("Tab")
+      await expect(button, "the focus leaving it").toHaveText("Copier le lien")
+    })
 
-      test("Checkbox: the box is 20px in a 44px target, the strong border at rest, the primary fill when ticked", async ({ page }) => {
-        for (const theme of ["light", "dark"] as const) {
-          await openCatalog(page, "presentation", theme, 1280)
-          await page.getByRole("button", { name: "Filtrer" }).click()
-          const read = (name: string) =>
-            page.getByRole("checkbox", { name }).evaluate((input) => {
-              const box = getComputedStyle(input, "::before")
-              return { width: box.width, edge: box.borderTopColor, fill: box.backgroundColor, target: (input as HTMLElement).offsetWidth }
-            })
-          const [rest, ticked] = [await read("Impression DTF"), await read("Broderie")]
-          expect(rest.width).toBe("20px")
-          expect(rest.target).toBe(44)
-          expect(rest.edge).toBe(await roleColour(page, "--border-strong"))
-          expect(ticked.fill).toBe(await roleColour(page, "--primary"))
-        }
-      })
+    test("Checkbox: the box is 20px in a 44px target, the strong border at rest, the primary fill when ticked", async ({ page }) => {
+      for (const theme of ["light", "dark"] as const) {
+        await openCatalog(page, "presentation", theme, 1280)
+        await page.getByRole("button", { name: "Filtrer" }).click()
+        const read = (name: string) =>
+          page.getByRole("checkbox", { name }).evaluate((input) => {
+            const box = getComputedStyle(input, "::before")
+            return { width: box.width, edge: box.borderTopColor, fill: box.backgroundColor, target: (input as HTMLElement).offsetWidth }
+          })
+        const [rest, ticked] = [await read("Impression DTF"), await read("Broderie")]
+        expect(rest.width).toBe("20px")
+        expect(rest.target).toBe(44)
+        expect(rest.edge).toBe(await roleColour(page, "--border-strong"))
+        expect(ticked.fill).toBe(await roleColour(page, "--primary"))
+      }
+    })
 
+    if (engine === "chromium") {
       test("axe passes with the dialog, the sheet and a toast open", async ({ page }) => {
         for (const [design, theme] of [["presentation", "light"], ["operations", "dark"]] as const) {
           await openCatalog(page, design, theme, 1280)

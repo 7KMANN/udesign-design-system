@@ -1,5 +1,6 @@
 import AxeBuilder from "@axe-core/playwright"
 import { expect, test, type Page } from "@playwright/test"
+import { goto } from "./navigate"
 
 // W0-33 (ECH-527, docs/research/2026-12-components/wave-0-plan.md section 2.6): the task, print and
 // operations pages with today's tokens, in every quadrant at 1440 and 375. showcase.spec.ts covers
@@ -76,7 +77,8 @@ const TARGETS =
   'a[href], button, input:not([type="hidden"]), select, textarea, summary, [role="button"], [role="tab"], [role="checkbox"], [role="switch"], [role="radio"], [role="slider"], [role="combobox"], [role="menuitem"], [role="option"], [tabindex]:not([tabindex="-1"])'
 
 async function openPage(page: Page, name: PageName, design: string, theme: string, width: "desktop" | "tablet" | "mobile", extra = "") {
-  await page.goto(`/?embed=1&page=${name}&design=${design}&theme=${theme}&viewport=${width}&tokens=current${extra}`)
+  // goto: once more if Windows refused the socket (net::ERR_NO_BUFFER_SPACE, tests/e2e/navigate.ts).
+  await goto(page, `/?embed=1&page=${name}&design=${design}&theme=${theme}&viewport=${width}&tokens=current${extra}`)
   // A page under the full suite's parallel load can take longer than the 5s default to draw.
   await expect(page.locator(".showcase-embed")).toBeVisible({ timeout: 30_000 })
   await expect(page.locator("html")).toHaveAttribute("data-design", design)

@@ -5,7 +5,7 @@ import { Combobox as ComboboxPrimitive } from "@base-ui/react/combobox"
 import { Check, ChevronDown, CircleAlert, Minus, Plus, Search } from "lucide-react"
 
 import { cn } from "@/lib/utils"
-import { comboboxItemClasses, comboboxSurfaceClasses } from "@/components/ui/combobox"
+import { comboboxItemClasses, comboboxSurfaceClasses, tapSelects } from "@/components/ui/combobox"
 import { Spinner } from "@/components/ui/spinner"
 import { type OverlayContainer, isolateEvent, overlayPhoneSheet, useEscapeGuard, useHostContainer, useMergedRefs, usePortalAnchor, useRegionAttributes } from "@/components/ui/use-overlay"
 
@@ -355,6 +355,7 @@ function Picker(props: PickerProps) {
         data-slot="picker-option"
         data-mixed={isMixed || undefined}
         className={comboboxItemClasses}
+        onPointerDownCapture={tapSelects}
       >
         {o.icon ? (
           <span aria-hidden="true" className="flex size-4 shrink-0 items-center justify-center text-[var(--muted-foreground)]">
@@ -435,7 +436,19 @@ function Picker(props: PickerProps) {
         </span>
       ) : null}
       <ComboboxPrimitive.Portal container={host}>
-        <ComboboxPrimitive.Backdrop data-slot="picker-backdrop" className={overlayPhoneSheet.backdrop} onClick={isolateEvent()} onPointerDown={isolateEvent()} />
+        {/* A press on the backdrop keeps the focus in the popup until it closes, and the focus then
+            returns to the trigger (wave 2 open issue 2). Base UI closes a combobox on a touch only
+            at the click; the press's mousedown used to move the focus out of the popup first, which
+            Base UI reads as a press inside its own tree until a microtask clears it, and where no
+            microtask runs between the mousedown and the click (Playwright's Firefox touch) the
+            click was ignored and the picker stayed open. The Menu closes on the touch itself. */}
+        <ComboboxPrimitive.Backdrop
+          data-slot="picker-backdrop"
+          className={overlayPhoneSheet.backdrop}
+          onClick={isolateEvent()}
+          onPointerDown={isolateEvent()}
+          onMouseDown={(event) => event.preventDefault()}
+        />
         <ComboboxPrimitive.Positioner
           data-slot="picker-positioner"
           positionMethod="fixed"
@@ -481,7 +494,7 @@ function Picker(props: PickerProps) {
             </ComboboxPrimitive.Empty>
             <ComboboxPrimitive.List data-slot="picker-list" aria-busy={loading || undefined} className="min-h-0 flex-1 overflow-y-auto overscroll-contain scroll-py-1 empty:hidden">
               {canCreate ? (
-                <ComboboxPrimitive.Item value={CREATE} data-slot="picker-create" className={comboboxItemClasses}>
+                <ComboboxPrimitive.Item value={CREATE} data-slot="picker-create" className={comboboxItemClasses} onPointerDownCapture={tapSelects}>
                   <Plus aria-hidden="true" className="text-[var(--muted-foreground)]" />
                   <span className="min-w-0 flex-1 truncate">{words.create(query.trim())}</span>
                 </ComboboxPrimitive.Item>

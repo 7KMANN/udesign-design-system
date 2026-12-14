@@ -11,7 +11,8 @@ export interface TableProps extends React.HTMLAttributes<HTMLTableElement> {
    * The header cells stick to the top of the table's scroll region while the rows scroll under
    * them. The region scrolls on its own only when it has a height: give it one from the pane that
    * holds still (a parent's `[&_[role=region]]:h-full`). The header's line is drawn inside its
-   * cells, so it sticks with them.
+   * cells, so it sticks with them. The header cells stack at --z-sticky, over the rows and any
+   * sticky cell (a sticky column's header cell stacks one above it).
    */
   stickyHeader?: boolean
 }
@@ -22,13 +23,16 @@ export interface TableProps extends React.HTMLAttributes<HTMLTableElement> {
 // own fill, the canvas tone in the work panel), --card elsewhere. It also keeps the header's height
 // clear at the top of the region (scroll-padding-top), so a control the keyboard reaches going back
 // up scrolls into view below the header, never under it (WCAG 2.4.11, Δ-97).
+// The region isolates its stacking (as ud-table-scroll does): the header's --z-sticky orders it over
+// the rows inside the table, and the whole table stays under the page's own sticky bars, the toasts
+// and every popup, whatever their order in the page.
 const Table = React.forwardRef<HTMLTableElement, TableProps>(
   ({ className, scrollLabel = "Scrollable table", stickyHeader = false, ...props }, ref) => (
     <div
       data-slot="table-container"
       aria-label={scrollLabel}
       className={cn(
-        "relative w-full overflow-x-auto focus-visible:outline focus-visible:outline-[length:var(--focus-ring-width,2px)] focus-visible:outline-offset-[calc(var(--focus-ring-width,2px)*-1)] focus-visible:outline-[color:var(--interactive-focus)]",
+        "relative isolate w-full overflow-x-auto focus-visible:outline focus-visible:outline-[length:var(--focus-ring-width,2px)] focus-visible:outline-offset-[calc(var(--focus-ring-width,2px)*-1)] focus-visible:outline-[color:var(--interactive-focus)]",
         stickyHeader && "scroll-pt-[var(--table-head-height,var(--row-height,var(--touch-target-min)))]",
       )}
       role="region"
@@ -40,7 +44,7 @@ const Table = React.forwardRef<HTMLTableElement, TableProps>(
         data-sticky-header={stickyHeader || undefined}
         className={cn(
           "w-full caption-bottom text-[length:var(--text-sm,0.875rem)] leading-[var(--text-sm-leading,1.25rem)]",
-          stickyHeader && "[&>thead>tr>th]:sticky [&>thead>tr>th]:top-0 [&>thead>tr>th]:z-[1] [&>thead>tr>th]:bg-[var(--card-fill,var(--card))]",
+          stickyHeader && "[&>thead>tr>th]:sticky [&>thead>tr>th]:top-0 [&>thead>tr>th]:z-[var(--z-sticky,10)] [&>thead>tr>th]:bg-[var(--card-fill,var(--card))]",
           className,
         )}
         {...props}

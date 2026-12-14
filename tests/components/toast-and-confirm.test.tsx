@@ -133,6 +133,29 @@ describe("toast.undo and Ctrl+Z (W2-19)", () => {
     await waitFor(() => expect(onCommit).toHaveBeenCalledTimes(1), { timeout: 4000 })
   })
 
+  // Wave 2 open issue 8: sonner's <li> draws the box, outside the task region, so it saw no
+  // --task-radius and its corner read the 6px fallback. The Toast copies its scenario onto the <li>,
+  // so the corner reads the token wherever the toast is drawn (the browser's computed corner:
+  // tests/e2e/task-tool-phone.ts).
+  it("copies a hold's scenario, or the region's from `from`, onto sonner's box, and nothing onto a plain toast", async () => {
+    const region = document.createElement("div")
+    region.dataset.scenario = "task"
+    const source = document.createElement("button")
+    region.append(source)
+    document.body.append(region)
+    render(<Toaster />)
+    act(() => {
+      toast.undo("Tâche terminée", () => undefined, { hold: true })
+      toast.success("Liste renommée", { from: source })
+      toast("Lien copié")
+    })
+    const boxOf = async (title: string) => (await screen.findByText(title)).closest("[data-sonner-toast]") as HTMLElement
+    expect(await boxOf("Tâche terminée")).toHaveAttribute("data-scenario", "task")
+    expect(await boxOf("Liste renommée")).toHaveAttribute("data-scenario", "task")
+    expect(await boxOf("Lien copié")).not.toHaveAttribute("data-scenario")
+    region.remove()
+  })
+
   it("sends nothing when a held tick is undone inside its window", async () => {
     const onCommit = vi.fn()
     const onUndo = vi.fn()

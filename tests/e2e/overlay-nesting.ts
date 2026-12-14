@@ -1,5 +1,7 @@
 import AxeBuilder from "@axe-core/playwright"
 import { expect, test, type BrowserName, type Locator, type Page } from "@playwright/test"
+import { goto } from "./navigate"
+import { NO_TOUCH_DRAG, NO_TOUCH_HOLD } from "./touch-reach"
 
 // W2-09 (wave 2 plan section 2.2, D-76 proposed): the overlay nesting checks of base-ui-spike.md
 // (section 14, steps 1 to 7), on showcase/fixtures.html?fixture=overlay-nesting. Each Base UI widget
@@ -17,8 +19,8 @@ import { expect, test, type BrowserName, type Locator, type Page } from "@playwr
 //   2. Outside press: pressing an item runs it and keeps the host open; a real press on a free part
 //      of the host closes the popup only.
 //   3. Escape: the first closes the popup only, the second the host.
-//   4. Scroll: a long popup scrolls by wheel (1280) or by a touch drag (Chromium at 375), and the
-//      page behind does not move.
+//   4. Scroll: a long popup scrolls by wheel (1280, and Firefox at 375) or by a touch drag (Chromium
+//      at 375), and the page behind does not move. WebKit at 375 is a named skip (NO_TOUCH_DRAG).
 //   5. Accessibility tree: the popup and its item are in it (Radix hides everything outside its host).
 //   6. Axe on the host and the popup adds nothing to the host alone.
 //   7. No console error.
@@ -65,20 +67,28 @@ const byTestId = (id: string) => (page: Page) => page.getByTestId(id)
 async function openContextMenu(page: Page, touch: boolean, engine: BrowserName) {
   const row = page.getByTestId("widget-trigger")
   if (!touch) {
+    await page.evaluate(() => {
+      window.udContextMenuClose = undefined
+    })
     await row.click({ button: "right" })
     if (engine === "chromium") return
     // Firefox and WebKit fire contextmenu on the press, before the button comes up (Chromium on
-    // Windows fires it on the release). When a loaded machine delays the release past Base UI's
-    // guard, Base UI reads it as a press held and released over the open menu and closes it (seen
-    // in traces of the full suite: the menu mounts on contextmenu and unmounts on the late mouseup).
-    // A person's right click releases at once. Then the row's own keys open it, and the step says
-    // so (wave 2 slice 3, an open issue in its report).
-    const opened = await page
-      .locator(`${WIDGETS.find((widget) => widget.name === "context-menu")!.popup}[data-open]`)
-      .waitFor({ state: "visible", timeout: 1500 })
-      .then(() => true, () => false)
-    if (opened) return
-    test.info().annotations.push({ type: "late release", description: `${engine}: the right click's late mouseup closed the menu; opened with Shift+F10` })
+    // Windows fires it on the release). Base UI opens the menu there, and a release that comes more
+    // than 500ms later reads to it as a press held and let go off the menu, which closes it
+    // ("cancel-open", ContextMenuTrigger's LONG_PRESS_DELAY). A person's right click lets go at once;
+    // under the full suite's load Playwright's release came later (seen in traces). Then the row's
+    // own keys open it, and the step says so (Δ-132).
+    // Decided exactly (wave 2 open issue 4): the click has returned, so the release has been handled,
+    // and the fixture wrote the reason as Base UI closed the menu, before any frame
+    // (window.udContextMenuClose). The 1.5s wait for the menu this replaces could read it open in the
+    // frame before its close was drawn, and the check then went on with a menu that was leaving.
+    // Only that late release may close it: any other reason (an outside press, a lost focus) is a
+    // regression the Shift+F10 below would hide.
+    const closedBy = await page.evaluate(() => window.udContextMenuClose ?? null)
+    if (closedBy === null) return
+    expect(closedBy, "only a late release may close the menu after a right click (Base UI's cancel-open)").toBe("cancel-open")
+    test.info().annotations.push({ type: "late release", description: `${engine}: the right click's release came after Base UI's 500ms and closed the menu (${closedBy}); opened with Shift+F10` })
+    await expectClosed(page, WIDGETS.find((widget) => widget.name === "context-menu")!)
     await row.focus()
     await page.keyboard.press("Shift+F10")
     return
@@ -96,9 +106,9 @@ async function openContextMenu(page: Page, touch: boolean, engine: BrowserName) 
     await page.waitForTimeout(550)
     return
   }
-  // WebKit and Firefox cannot hold a touch here (spike section 13): the contextmenu event a long
-  // press sends on Android opens it instead.
-  test.info().annotations.push({ type: "long press not driven", description: `${engine} at 375: opened by the contextmenu event a long press sends` })
+  // WebKit and Firefox cannot hold a touch here (NO_TOUCH_HOLD): the contextmenu event a long press
+  // sends on Android opens it instead.
+  test.info().annotations.push({ type: "long press not driven", description: `${engine} at 375: ${NO_TOUCH_HOLD}; opened by the contextmenu event a long press sends` })
   await row.dispatchEvent("contextmenu", { bubbles: true, cancelable: true, clientX: point.x, clientY: point.y, button: 2 })
 }
 
@@ -169,6 +179,7 @@ const WIDGETS: readonly Widget[] = [
   },
 ]
 
+// Opened with goto (tests/e2e/navigate.ts): once more if Windows refused the socket.
 const fixture = (host: Host, widget: string, extra = "") => `/fixtures.html?fixture=overlay-nesting&host=${host}&widget=${widget}${extra}`
 
 /** Console errors and page errors, read at the end of each test (check 7). */
@@ -193,16 +204,62 @@ const POPOVER = WIDGETS[0]
 const popup = (page: Page, widget: Widget = POPOVER) => page.locator(widget.popup)
 const host = (page: Page) => page.getByTestId("host")
 
+/** What the page saw of one tap (tap, below). */
+interface TapReading {
+  start: number
+  end: number
+  click: boolean
+  prevented: boolean
+}
+declare global {
+  interface Window {
+    udTap?: TapReading
+  }
+}
+
+/**
+ * A tap, as a person's (wave 2 open issue 4). Playwright's Firefox sends a tap's touchend only once the
+ * page has handled its touchstart, so a page slow to handle it (a loaded machine) makes the touch last
+ * as long. Past about 300ms Firefox reads the touch as a long press and sends no mousedown, mouseup or
+ * click after it (measured: a touch of 265ms or less clicked, one of 365ms or more never did). Every
+ * control these checks tap acts on that mousedown or click, so such a tap did nothing: in the wave 2
+ * fix stage the combobox in a dialog (Firefox at 375) never opened. A person's tap is quick. So the page
+ * records each tap (the touch's length from the events' own time stamps), and when Firefox sent no click
+ * after it (its mouse events have all arrived when tap() returns) and nothing prevented the touchend,
+ * the step says so and taps again, up to three taps; after a third long press its own check decides.
+ */
+async function tap(target: Locator) {
+  const page = target.page()
+  if (page.context().browser()?.browserType().name() !== "firefox") return target.tap()
+  for (let attempt = 1; attempt <= 3; attempt += 1) {
+    await page.evaluate(() => {
+      const reading = { start: 0, end: 0, click: false, prevented: false }
+      window.udTap = reading
+      document.addEventListener("touchstart", (event) => (reading.start = event.timeStamp), { capture: true, once: true })
+      document.addEventListener("touchend", (event) => (reading.end = event.timeStamp), { capture: true, once: true })
+      window.addEventListener("touchend", (event) => (reading.prevented = event.defaultPrevented), { once: true })
+      document.addEventListener("click", () => (reading.click = true), { capture: true, once: true })
+    })
+    await target.tap()
+    const reading = await page.evaluate(() => window.udTap ?? null)
+    if (!reading || reading.end === 0 || reading.click || reading.prevented) return
+    test.info().annotations.push({
+      type: "tap read as a long press",
+      description: `firefox, tap ${attempt}: the touch lasted ${Math.round(reading.end - reading.start)}ms (the page was that slow to handle its touchstart) and Firefox sent no click${attempt < 3 ? "; tapped again" : ""}`,
+    })
+  }
+}
+
 async function press(page: Page, testId: string, touch: boolean) {
   const target = page.getByTestId(testId)
-  if (touch) await target.tap()
+  if (touch) await tap(target)
   else await target.click()
   // A host enters on standard (wave 2 slice 3, W2-21: a dialog scales in, a sheet slides from its
   // edge, a drawer rises). A person presses inside it once it is there; a point read while it moves
   // misses, so the checks wait for its entrance to end.
   if (testId === "open-host") {
     await expect(host(page)).toBeVisible()
-    await host(page).evaluate((el) => Promise.all(el.getAnimations().map((a) => a.finished.catch(() => undefined))))
+    await hostEntered(page)
   }
 }
 
@@ -223,9 +280,55 @@ async function openAll(page: Page, hostName: Host, touch: boolean, widget: Widge
   await openWidget(page, widget, touch, engine)
 }
 
-/** Waits until the popup is gone: closed and unmounted after its exit (up to 1.5s, spike section 2). */
+/** What still reads as open: Base UI's data-open, Radix's data-state "open" (a tooltip's "delayed-open"). */
+const STILL_OPEN = '[data-open], [data-state$="open"]'
+
+/**
+ * How many animations still run on the elements or inside them: a spinner's, which never ends, and a
+ * paused one are left out. Polled, never awaited: a page that stops drawing on a loaded machine never
+ * finishes an animation, and an awaited `finished` then held the test to its 300s (WebKit, a busy page).
+ */
+const animationsRunning = (target: Locator, subtree = true) =>
+  target.evaluateAll(
+    (elements, inside) =>
+      elements
+        .flatMap((element) => element.getAnimations({ subtree: inside }))
+        .filter((animation) => animation.playState === "running" && animation.effect?.getComputedTiming().endTime !== Infinity).length,
+    subtree,
+  )
+
+/** Waits for the host's own entrance to end, polled (animationsRunning), never awaited. */
+const hostEntered = (page: Page) => expect.poll(() => animationsRunning(host(page), false), { message: "the host's entrance runs to its end" }).toBe(0)
+
+/**
+ * Waits until an overlay is gone: it closes, its exit runs, then it unmounts (wave 2 open issue 4).
+ * The close is at once: Base UI drops data-open and Radix sets data-state="closed" in the event that
+ * closes it. The exit runs on --motion-duration-fast and the library unmounts the overlay when it ends.
+ * A fixed 1.5s for all of it was the spike's allowance for a loaded WebKit (base-ui-spike.md section
+ * 2), not a budget, and under the full suite's load a popup or a host was still leaving at it: the
+ * machine sets how long the end of an exit takes to reach the page. So the wait follows the overlay,
+ * each step on its own: the close, the end of its exit, the unmount.
+ */
+async function expectGone(target: Locator, what = "it") {
+  await expect(target.and(target.page().locator(STILL_OPEN)), `${what} closes`).toHaveCount(0)
+  await expect.poll(() => animationsRunning(target), { message: `${what}'s exit runs to its end` }).toBe(0)
+  await expect(target, `${what} unmounts once its exit has run`).toHaveCount(0)
+}
+
+/** Waits until the popup is gone (expectGone). */
 async function expectClosed(page: Page, widget: Widget = POPOVER) {
-  await expect(popup(page, widget)).toHaveCount(0, { timeout: 1500 })
+  await expectGone(popup(page, widget), "the popup")
+}
+
+/**
+ * Waits until the popup is at rest: Base UI's starting style gone and every animation on the page run
+ * to its end. Axe reads colours as drawn: during the entrance the popup is at part opacity, and a
+ * contrast finding read then is the fade's (wave 2 open issue 4: Firefox at 375, the picker in a sheet,
+ * read 120ms after the tap into a 250ms entrance). At rest the popup has none.
+ */
+async function atRest(page: Page, widget: Widget) {
+  await expect(page.locator(`${widget.popup}[data-starting-style]`), "the popup's entrance has started").toHaveCount(0)
+  await expect.poll(() => animationsRunning(page.locator("body")), { message: "every animation on the page has run to its end" }).toBe(0)
 }
 
 /** The row under a context menu never opens (Q2): its open count stays 0, where the fixture has one. */
@@ -284,7 +387,7 @@ export function defineOverlayNesting(engine: BrowserName) {
 
           test(`${widget} ${where}: focus enters, returns to the trigger, and never leaves the host (check 1)`, async ({ page }) => {
             const errors = watchErrors(page)
-            await page.goto(fixture(hostName, widget))
+            await goto(page, fixture(hostName, widget))
             await openAll(page, hostName, size.touch, w, engine)
             await expect.poll(() => focusInside(page, w.focusIn), { message: "focus moves into the popup" }).toBe(true)
             await page.keyboard.press("Escape")
@@ -322,21 +425,20 @@ export function defineOverlayNesting(engine: BrowserName) {
           })
 
           test(`${widget} ${where}: an item runs, and a press outside closes the popup only (check 2)`, async ({ page }) => {
-            // Open, not hidden (base-ui-spike.md section 13): in WebKit at 375 with touch a tap on a
-            // Base UI Combobox option does not select it. A real iPhone decides (W2-13).
-            test.fixme(engine === "webkit" && size.touch && (widget === "combobox" || widget === "picker"), "spike 13: a WebKit tap on a Combobox option at 375 does not select it; a real iPhone decides")
-            // Open (wave 2 slice 2): in Firefox's touch emulation on the desktop a tap on the Picker's
-            // backdrop does not close it (Base UI closes a combobox on a touch only for an
-            // "intentional" press); Chromium and WebKit close it, and so does the Menu's backdrop in
-            // Firefox. A real Firefox for Android decides.
-            test.fixme(engine === "firefox" && size.touch && widget === "picker", "Firefox touch emulation: a tap on the Picker's backdrop does not close it; a real Firefox for Android decides")
+            // A tap on a Combobox or Picker option selects it in WebKit at 375 too (wave 2 open issue
+            // 1): Base UI prevented the option's pointerdown, and this WebKit sends no click after a
+            // prevented pointerdown. tapSelects (combobox.tsx) lets the tap through. A real iPhone is
+            // unconfirmed. A tap on the Picker's backdrop closes it in Firefox too (open issue 2): the
+            // backdrop keeps the focus in the popup (picker.tsx).
             const errors = watchErrors(page)
-            await page.goto(fixture(hostName, widget))
+            await goto(page, fixture(hostName, widget))
             await openAll(page, hostName, size.touch, w, engine)
             const item = w.item(page)
-            if (size.touch) await item.tap()
+            if (size.touch) await tap(item)
             else await item.click()
             await expect(page.getByTestId("widget-ran")).toHaveText("1")
+            // Why Base UI prevents the option's press: the focus stays in the field. The tap keeps it.
+            if (widget === "combobox") await expect.poll(() => page.evaluate(() => document.activeElement?.getAttribute("data-testid")), { message: "the focus stays in the field" }).toBe("widget-trigger")
             await expectRowShut(page)
             if (hostName !== "none") await expect(host(page)).toBeVisible()
             if (w.closesOnItem) {
@@ -346,6 +448,8 @@ export function defineOverlayNesting(engine: BrowserName) {
             await expect(popup(page, w)).toBeVisible()
             await pressAt(page, await freePoint(page, hostName, w), size.touch)
             await expectClosed(page, w)
+            // The Picker returns the focus to its trigger when a press outside closes it (plan 3.5).
+            if (widget === "picker") await expect.poll(() => page.evaluate(() => document.activeElement?.getAttribute("data-testid")), { message: "the focus returns to the trigger" }).toBe("widget-trigger")
             await expectRowShut(page)
             if (hostName !== "none") await expect(host(page)).toBeVisible()
             expect(errors, "no console error (check 7)").toEqual([])
@@ -353,30 +457,33 @@ export function defineOverlayNesting(engine: BrowserName) {
 
           test(`${widget} ${where}: the first Escape closes the popup only, the second the host (check 3)`, async ({ page }) => {
             const errors = watchErrors(page)
-            await page.goto(fixture(hostName, widget))
+            await goto(page, fixture(hostName, widget))
             await openAll(page, hostName, size.touch, w, engine)
             await page.keyboard.press("Escape")
             await expectClosed(page, w)
             if (hostName !== "none") {
               await expect(host(page)).toBeVisible()
               await page.keyboard.press("Escape")
-              // The host leaves on fast now (W2-21) and unmounts when that ends: more time than a
-              // popup's 1.5s on a loaded WebKit.
-              await expect(host(page)).toHaveCount(0, { timeout: 5000 })
+              // The host leaves on fast (W2-21) and unmounts when that ends.
+              await expectGone(host(page), "the host")
             }
             expect(errors, "no console error (check 7)").toEqual([])
           })
 
           test(`${widget} ${where}: a long popup scrolls and the page behind does not (check 4)`, async ({ page }) => {
+            // Wave 2 open issue 3: a touch drag is driven in Chromium only (NO_TOUCH_DRAG). Firefox at
+            // 375 (a touch window with a wheel) scrolls by the wheel instead; mobile WebKit has neither.
+            test.skip(engine === "webkit" && size.touch, `${NO_TOUCH_DRAG}; mobile WebKit has no wheel either, so nothing can scroll the popup here`)
             const errors = watchErrors(page)
-            await page.goto(fixture(hostName, widget, "&long=1"))
+            await goto(page, fixture(hostName, widget, "&long=1"))
             await openAll(page, hostName, size.touch, w, engine)
             const list = page.locator(w.scroller)
             const room = await list.evaluate((el) => ({ scrollHeight: el.scrollHeight, clientHeight: el.clientHeight }))
             expect(room.scrollHeight, "the long popup is taller than its room, so it scrolls").toBeGreaterThan(room.clientHeight)
             const box = (await list.boundingBox())!
             const centre = { x: box.x + box.width / 2, y: box.y + box.height / 2 }
-            if (!size.touch) {
+            if (!size.touch || engine === "firefox") {
+              if (size.touch) test.info().annotations.push({ type: "wheel, not a drag", description: `firefox at 375: ${NO_TOUCH_DRAG}. The wheel scrolls the phone form's list instead; a real phone settles the drag.` })
               await page.mouse.move(centre.x, centre.y)
               await page.mouse.wheel(0, 240)
             } else if (engine === "chromium") {
@@ -387,13 +494,6 @@ export function defineOverlayNesting(engine: BrowserName) {
               await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: at(centre.y + 60) })
               for (let step = 1; step <= 10; step += 1) await cdp.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: at(centre.y + 60 - step * 15) })
               await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] })
-            } else {
-              test.info().annotations.push({
-                type: "not measured",
-                description: `${engine} at 375 with touch: no drag can be driven here (spike section 13; WebKit's Touch constructor throws, Firefox has no protocol drag). A real phone settles it.`,
-              })
-              expect(errors).toEqual([])
-              return
             }
             await expect.poll(() => list.evaluate((el) => el.scrollTop), { message: "the popup scrolled" }).toBeGreaterThan(0)
             expect(await page.evaluate(() => window.scrollY), "the page behind did not scroll").toBe(0)
@@ -402,7 +502,7 @@ export function defineOverlayNesting(engine: BrowserName) {
 
           test(`${widget} ${where}: the popup is in the accessibility tree and adds no axe violation (checks 5 and 6)`, async ({ page }) => {
             const errors = watchErrors(page)
-            await page.goto(fixture(hostName, widget))
+            await goto(page, fixture(hostName, widget))
             const scope = hostName === "none" ? '[data-testid="page"]' : '[data-testid="host"]'
             if (hostName !== "none") {
               await press(page, "open-host", size.touch)
@@ -420,6 +520,7 @@ export function defineOverlayNesting(engine: BrowserName) {
               // Portalled into the host, so Radix does not hide it: it sits inside the host's tree.
               expect(await popup(page, w).evaluate((el) => Boolean(el.closest('[data-testid="host"]')))).toBe(true)
             }
+            await atRest(page, w)
             const after = await new AxeBuilder({ page }).include(scope).include(w.popup).analyze()
             const known = new Set(before.violations.map((violation) => violation.id))
             expect(after.violations.filter((violation) => !known.has(violation.id)).map((violation) => `${violation.id}: ${violation.help}`)).toEqual([])
@@ -434,13 +535,13 @@ export function defineOverlayNesting(engine: BrowserName) {
           const w = WIDGETS.find((entry) => entry.name === name)!
           test(`${name} inside a ${hostName}: a submenu opens, its item runs, and Escape or Left steps back one level`, async ({ page }) => {
             const errors = watchErrors(page)
-            await page.goto(fixture(hostName, name))
+            await goto(page, fixture(hostName, name))
             await openAll(page, hostName, size.touch, w, engine)
             const subTrigger = page.getByTestId("widget-sub-trigger")
             const sub = page.getByTestId("widget-sub-popup")
             if (size.touch) {
               // On touch a tap opens the submenu over its parent, and a tap on its item runs it.
-              await subTrigger.tap()
+              await tap(subTrigger)
               await expect(sub).toBeVisible()
               await expect(popup(page, w), "the parent stays open under its submenu").toBeVisible()
             } else {
@@ -451,18 +552,18 @@ export function defineOverlayNesting(engine: BrowserName) {
               // Escape closes the submenu only; Right opens it again and Left closes it, the focus
               // back on its trigger.
               await page.keyboard.press("Escape")
-              await expect(sub).toHaveCount(0, { timeout: 1500 })
+              await expectGone(sub, "the submenu")
               await expect(popup(page, w)).toBeVisible()
               await page.keyboard.press("ArrowRight")
               await expect(sub).toBeVisible()
               await page.keyboard.press("ArrowLeft")
-              await expect(sub).toHaveCount(0, { timeout: 1500 })
+              await expectGone(sub, "the submenu")
               await expect.poll(() => page.evaluate(() => document.activeElement?.getAttribute("data-testid"))).toBe("widget-sub-trigger")
               await page.keyboard.press("ArrowRight")
               await expect(sub).toBeVisible()
             }
             const subItem = page.getByTestId("widget-sub-item")
-            if (size.touch) await subItem.tap()
+            if (size.touch) await tap(subItem)
             else await subItem.click()
             await expect(page.getByTestId("widget-ran")).toHaveText("1")
             await expectClosed(page, w)
@@ -473,10 +574,9 @@ export function defineOverlayNesting(engine: BrowserName) {
         }
 
         test(`a picker inside a popover inside a ${hostName}: it picks, then Escape closes one layer at a time`, async ({ page }) => {
-          test.fixme(engine === "webkit" && size.touch, "spike 13: a WebKit tap on a Combobox option at 375 does not select it; a real iPhone decides")
           const errors = watchErrors(page)
           const picker = WIDGETS.find((entry) => entry.name === "picker")!
-          await page.goto(fixture(hostName, "picker-in-popover"))
+          await goto(page, fixture(hostName, "picker-in-popover"))
           await press(page, "open-host", size.touch)
           await expect(host(page)).toBeVisible()
           await press(page, "outer-trigger", size.touch)
@@ -486,7 +586,7 @@ export function defineOverlayNesting(engine: BrowserName) {
           // The picker's popup portals to the host, above the popover, never clipped by it.
           expect(await popup(page, picker).evaluate((el) => Boolean(el.closest('[data-testid="host"]')))).toBe(true)
           const option = picker.item(page)
-          if (size.touch) await option.tap()
+          if (size.touch) await tap(option)
           else await option.click()
           await expect(page.getByTestId("widget-ran")).toHaveText("1")
           await expectClosed(page, picker)
@@ -496,10 +596,10 @@ export function defineOverlayNesting(engine: BrowserName) {
           await expectClosed(page, picker)
           await expect(outer).toBeVisible()
           await page.keyboard.press("Escape")
-          await expect(outer).toHaveCount(0, { timeout: 1500 })
+          await expectGone(outer, "the popover")
           await expect(host(page)).toBeVisible()
           await page.keyboard.press("Escape")
-          await expect(host(page)).toHaveCount(0, { timeout: 1500 })
+          await expectGone(host(page), "the host")
           expect(errors, "no console error (check 7)").toEqual([])
         })
       }
@@ -509,35 +609,35 @@ export function defineOverlayNesting(engine: BrowserName) {
       // shows one (D-82). Both pass, so a drawer needs neither NativeSelect nor a rule against tooltips.
       test("a Radix Select inside the drawer: it picks, then Escape closes the list, then the drawer", async ({ page }) => {
         const errors = watchErrors(page)
-        await page.goto(fixture("drawer", "select"))
+        await goto(page, fixture("drawer", "select"))
         await press(page, "open-host", size.touch)
         await expect(host(page)).toBeVisible()
         await press(page, "widget-trigger", size.touch)
         await expect(page.getByTestId("widget-popup")).toBeVisible()
-        if (size.touch) await page.getByTestId("widget-item").tap()
+        if (size.touch) await tap(page.getByTestId("widget-item"))
         else await page.getByTestId("widget-item").click()
         await expect(page.getByTestId("widget-ran")).toHaveText("1")
-        await expect(page.getByTestId("widget-popup")).toHaveCount(0, { timeout: 1500 })
+        await expectGone(page.getByTestId("widget-popup"), "the list")
         await expect(host(page)).toBeVisible()
         await expect(page.getByTestId("widget-trigger")).toContainText("In production")
         await page.getByTestId("widget-trigger").focus()
         await page.keyboard.press("Enter")
         await expect(page.getByTestId("widget-popup")).toBeVisible()
         await page.keyboard.press("Escape")
-        await expect(page.getByTestId("widget-popup")).toHaveCount(0, { timeout: 1500 })
+        await expectGone(page.getByTestId("widget-popup"), "the list")
         await expect(host(page), "the first Escape closes the list only").toBeVisible()
         await page.keyboard.press("Escape")
-        await expect(host(page)).toHaveCount(0, { timeout: 1500 })
+        await expectGone(host(page), "the host")
         expect(errors, "no console error (check 7)").toEqual([])
       })
 
       test("a Radix Tooltip inside the drawer: focus shows it at once with its shortcut, Escape closes it only", async ({ page }) => {
         const errors = watchErrors(page)
-        await page.goto(fixture("drawer", "tooltip"))
+        await goto(page, fixture("drawer", "tooltip"))
         await press(page, "open-host", size.touch)
         await expect(host(page)).toBeVisible()
         if (size.touch) {
-          await page.getByTestId("widget-trigger").tap()
+          await tap(page.getByTestId("widget-trigger"))
           await page.waitForTimeout(700)
           await expect(page.getByTestId("widget-popup"), "a tap never shows a tooltip").toHaveCount(0)
           expect(errors).toEqual([])
@@ -549,16 +649,16 @@ export function defineOverlayNesting(engine: BrowserName) {
         // Radix draws the content twice (the second copy is the hidden label): the first holds 2 keycaps.
         await expect(page.locator('[data-slot="tooltip-shortcut"]').first().locator('[data-slot="kbd"]')).toHaveCount(2)
         await page.keyboard.press("Escape")
-        await expect(page.getByTestId("widget-popup")).toHaveCount(0, { timeout: 1500 })
+        await expectGone(page.getByTestId("widget-popup"), "the tooltip")
         await expect(host(page), "the first Escape closes the tooltip only").toBeVisible()
         await page.keyboard.press("Escape")
-        await expect(host(page)).toHaveCount(0, { timeout: 1500 })
+        await expectGone(host(page), "the host")
         expect(errors, "no console error (check 7)").toEqual([])
       })
 
       test("an undo toast fired inside the drawer shows in the drawer's slot and its action works", async ({ page }) => {
         const errors = watchErrors(page)
-        await page.goto(fixture("drawer", "toast"))
+        await goto(page, fixture("drawer", "toast"))
         await press(page, "open-host", size.touch)
         await expect(host(page)).toBeVisible()
         await press(page, "widget-trigger", size.touch)
@@ -567,7 +667,7 @@ export function defineOverlayNesting(engine: BrowserName) {
         await expect(toast).toBeVisible()
         expect(await toast.evaluate((el) => Boolean(el.closest('[data-slot="overlay-toast-slot"]'))), "inline in the host's slot").toBe(true)
         const action = toast.locator('[data-slot="toast-action"]')
-        if (size.touch) await action.tap()
+        if (size.touch) await tap(action)
         else await action.click()
         await expect(page.getByTestId("widget-ran")).toHaveText("0")
         await expect(host(page)).toBeVisible()
@@ -579,7 +679,7 @@ export function defineOverlayNesting(engine: BrowserName) {
         // and once closed the dialog on a press inside it. Both steps, repeated.
         test("popover inside a dialog: reopened ten times, it stays open each time", async ({ page }) => {
           const errors = watchErrors(page)
-          await page.goto(fixture("dialog", "popover"))
+          await goto(page, fixture("dialog", "popover"))
           await openAll(page, "dialog", false)
           for (let i = 0; i < 10; i += 1) {
             await page.keyboard.press("Escape")
@@ -595,7 +695,7 @@ export function defineOverlayNesting(engine: BrowserName) {
 
         test("popover inside a dialog: ten presses inside the dialog close the popup, never the dialog", async ({ page }) => {
           const errors = watchErrors(page)
-          await page.goto(fixture("dialog", "popover"))
+          await goto(page, fixture("dialog", "popover"))
           await press(page, "open-host", false)
           for (let i = 0; i < 10; i += 1) {
             await page.getByTestId("widget-trigger").click()
@@ -611,7 +711,7 @@ export function defineOverlayNesting(engine: BrowserName) {
       if (!size.touch) {
         test("reduced motion: the popover still opens, closes and unmounts", async ({ page }) => {
           await page.emulateMedia({ reducedMotion: "reduce" })
-          await page.goto(fixture("dialog", "popover"))
+          await goto(page, fixture("dialog", "popover"))
           await openAll(page, "dialog", false)
           expect(await popup(page).evaluate((el) => getComputedStyle(el).transitionDuration)).toMatch(/^0s(, 0s)*$/)
           await page.keyboard.press("Escape")
@@ -630,11 +730,11 @@ export function defineOverlayNesting(engine: BrowserName) {
         ]) {
           test(`DialogContent keeps today's box at ${viewport.width}x${viewport.height}`, async ({ page }) => {
             await page.setViewportSize(viewport)
-            await page.goto(fixture("dialog", "popover", "&long=1"))
+            await goto(page, fixture("dialog", "popover", "&long=1"))
             await press(page, "open-host", false)
             await expect(host(page)).toBeVisible()
             // Measured once the dialog's entrance (scale from 0.98, W2-21) has ended.
-            await host(page).evaluate((el) => Promise.all(el.getAnimations().map((a) => a.finished.catch(() => undefined))))
+            await hostEntered(page)
             const reading = await page.evaluate(() => window.udMeasureDialog?.() ?? null)
             expect(reading).not.toBeNull()
             const { now, today } = reading!
@@ -656,7 +756,7 @@ export function defineOverlayNesting(engine: BrowserName) {
         // edge, every part reachable, instead of being clipped by the dialog's box and scroll.
         test("a popover in a dialog is not clipped by it", async ({ page }) => {
           await page.setViewportSize({ width: 1280, height: 520 })
-          await page.goto(fixture("dialog", "popover"))
+          await goto(page, fixture("dialog", "popover"))
           await openAll(page, "dialog", false)
           const fits = await popup(page).evaluate((el) => el.scrollHeight <= el.clientHeight + 1)
           expect(fits, "the popup shows its whole content").toBe(true)
@@ -667,7 +767,7 @@ export function defineOverlayNesting(engine: BrowserName) {
 
         // Plan 2.4: a portalled overlay copies the region it was opened from.
         test("the dialog and the popover copy the region's scenario and density", async ({ page }) => {
-          await page.goto(fixture("dialog", "popover", "&region=1"))
+          await goto(page, fixture("dialog", "popover", "&region=1"))
           await openAll(page, "dialog", false)
           await expect(host(page)).toHaveAttribute("data-scenario", "task")
           await expect(host(page)).toHaveAttribute("data-density", "floor")

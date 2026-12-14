@@ -98,7 +98,9 @@ const tableClass = [
   '[--check-col:calc(max(0px,var(--cell-padding-x,1rem)_-_(var(--check-size)_-_1.25rem)_/_2)_+_var(--check-size))]',
   '[&_tr[data-job]:not([data-state=selected])]:bg-[var(--card)] [&_tr[data-job]>td:nth-child(-n+2)]:sticky [&_tr[data-job]>td:nth-child(-n+2)]:z-[1] [&_tr[data-job]>td:nth-child(-n+2)]:[background-color:inherit]',
   '[&_tr[data-job]>td:first-child]:left-0 [&_tr[data-job]>td:nth-child(2)]:left-[var(--check-col)]',
-  '[&_thead_th:nth-child(-n+2)]:z-[2] [&_thead_th:first-child]:left-0 [&_thead_th:nth-child(2)]:left-[var(--check-col)]',
+  // Their header cells stack one above the sticky header's --z-sticky, so the header scrolled sideways
+  // passes under them too.
+  '[&_thead_th:nth-child(-n+2)]:z-[calc(var(--z-sticky,10)_+_1)] [&_thead_th:first-child]:left-0 [&_thead_th:nth-child(2)]:left-[var(--check-col)]',
   // Once the rest has scrolled under them, a line marks the edge of the columns that stay.
   '[&_tr[data-job]>td:nth-child(2)]:[border-right:var(--border-width,1px)_solid_transparent] [&_thead_th:nth-child(2)]:[border-right:var(--border-width,1px)_solid_transparent]',
   '[&[data-scrolled]_tr[data-job]>td:nth-child(2)]:[border-right-color:var(--border)] [&[data-scrolled]_thead_th:nth-child(2)]:[border-right-color:var(--border)]',

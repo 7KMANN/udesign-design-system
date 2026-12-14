@@ -103,7 +103,7 @@ export default examplePage({
     'D-76 (proposed): inside an open Dialog or Sheet it portals into it, is positioned fixed, and the first Escape closes the list only',
     'Rule 2: an option shows the hover step when active and the pressed step on a press; the chevron has its own press',
     'Ban 20: 44px targets on touch: the field and the options are --control-height',
-    'Open issue, base-ui-spike.md section 13: in Playwright\'s WebKit at 375px with touch a tap on an option does not select it; a real iPhone decides',
+    'Wave 2 open issue 1 (proposed): a tap selects an option in WebKit too, where Base UI\'s prevented press sent no click (tapSelects); measured in Playwright\'s WebKit at 375px, a real iPhone is unconfirmed',
   ],
   states: ['rest', 'hover', 'pressed', 'focus-visible', 'disabled'],
   notApplicable: (example, state) =>
@@ -198,7 +198,7 @@ export default examplePage({
         <FramedExample component="combobox" example="Phone, 375px" title="Combobox, open at 375px" width={375} height="26rem">
           <div className="wbx-stage-page">
             <GarmentField open />
-            <Note>The list stays under the field on a phone: a sheet on the bottom edge would sit under the keyboard. Open issue: a WebKit tap on an option at 375px (base-ui-spike.md section 13).</Note>
+            <Note>The list stays under the field on a phone: a sheet on the bottom edge would sit under the keyboard. A tap on an option selects it in Playwright's WebKit at 375px too (wave 2 open issue 1); a real iPhone is unconfirmed.</Note>
           </div>
         </FramedExample>
       ),

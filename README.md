@@ -115,6 +115,13 @@ Wave 2 (v4.1.0, unreleased) adds static batch 2 and one script for the parts tha
 <div class="ud-toast-region" role="status" aria-label="Notifications"></div>
 ```
 
+`npm run build` writes it twice from the same sources: `dist/ud-static.js`, readable, whose opening
+comment documents the parts and the API, and `dist/ud-static.min.js`, the same code minified (about
+27 KB, 9 KB gzip, against 60 KB and 16 KB), with its source map `dist/ud-static.min.js.map` beside
+it. Both give the same `window.udStatic` (`tests/static-build.test.mjs` holds them to it). Link one,
+never both: `<script src="ud-static.min.js" defer></script>`. A page that copies the minified file
+copies its map with it, so the browser's tools show the sources.
+
 - `ud-dialog` and `ud-sheet` on a native `<dialog>` (`data-size` sm, md, lg; `data-side` right,
   left, bottom), opened by `data-ud-open="its id"`, closed by Escape, the backdrop or
   `data-ud-close`; a confirm is a `role="alertdialog"` form whose confirm sends an `ud-confirm`
