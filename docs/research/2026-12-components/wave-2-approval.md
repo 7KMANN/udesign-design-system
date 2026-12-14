@@ -1,6 +1,11 @@
 # Wave 2 approval list
 
-Status: for Kaleb's review, nothing approved. Written 2026-12-13 for ECH-527 after the build of wave 2,
+Status: Approved by Kaleb 2026-12-13 ("Approuve all", scope "Waves 0, 1 and 2"), as built; release waits for his go.
+
+Question 132 (`showcase/static-product.html`, Δ-116) is not approved as built: Kaleb answered "Build
+it in wave 4 (Recommended)", so it moves to wave 4 and Δ-116 stays `PROPOSED`.
+
+Status when written: for Kaleb's review, nothing approved. Written 2026-12-13 for ECH-527 after the build of wave 2,
 "Overlays" (v4.1.0), on `feat/v4-waves`, as the uncommitted working tree on top of wave 1 (`9989495`,
 v4.0.0, unreleased) and wave 0 (v3.10.0, unreleased). Nothing is released, versioned, tagged, committed
 or pushed. Every record is `PROPOSED` in `docs/v2/DECISIONS.md` round 28 (D-76 to D-85, Δ-108 to
@@ -479,14 +484,16 @@ Each with its options; "as built" marks what the pages show today.
 131. **The dark field border on the selected fill** (#382f25) is 2.71:1. (a) Keep #7c705e, as built.
      (b) Move to #847764, 3.00:1. (Δ-63, from your wave 1 answers)
 132. **`showcase/static-product.html`** was cut. (a) Build it in wave 3. (b) Keep the static catalog as
-     the reference, as today. (Δ-116)
+     the reference, as today. (Δ-116) **Moved to wave 4:** Kaleb, 2026-12-13, "Build it in wave 4
+     (Recommended)"; not approved as built.
 
 ## 4. Held items, later items and open issues
 
 ### Held, not built
 
 - `showcase/static-product.html` (W2-34, Δ-116): cut at slice 5's first cut line. The static catalog
-  shows every batch 2 part and is checked in three engines (question 132).
+  shows every batch 2 part and is checked in three engines (question 132). Moved to wave 4 (Kaleb,
+  2026-12-13).
 
 ### Later (from the review, not built here)
 

@@ -1,6 +1,8 @@
 # Wave 0 approval list
 
-Status: for Kaleb's review, nothing approved. Written 2026-12-12 for ECH-527 after the overnight build of
+Status: Approved by Kaleb 2026-12-13 ("Approuve all", scope "Waves 0, 1 and 2"), as built; release waits for his go.
+
+Status when written: for Kaleb's review, nothing approved. Written 2026-12-12 for ECH-527 after the overnight build of
 wave 0 on `feat/v4-waves` (from `919c047`). Nothing is released, tagged, committed or pushed. Every record
 is `PROPOSED` in `docs/v2/DECISIONS.md` round 26 (D-67, D-68, Δ-30 to Δ-58) until you approve the pages
 in the browser. The plan is [`wave-0-plan.md`](wave-0-plan.md); the changelog is `CHANGELOG.md`

@@ -1,6 +1,8 @@
 # Wave 1 approval list
 
-Status: for Kaleb's review, nothing approved. Written 2026-12-12 for ECH-527 after the overnight build of
+Status: Approved by Kaleb 2026-12-13 ("Approuve all", scope "Waves 0, 1 and 2"), as built; release waits for his go.
+
+Status when written: for Kaleb's review, nothing approved. Written 2026-12-12 for ECH-527 after the overnight build of
 wave 1, "The look" (v4.0.0, A. Quiet Canvas), on `feat/v4-waves`, as the uncommitted working tree on top
 of wave 0 (`3e85687`, v3.10.0, unreleased). Nothing is released, versioned, tagged, committed or pushed.
 Every record is `PROPOSED` in `docs/v2/DECISIONS.md` round 27 (D-69 to D-75, Δ-59 to Δ-107; D-11

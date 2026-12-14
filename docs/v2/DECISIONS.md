@@ -268,8 +268,9 @@ Dictated, first-hand, and binding on S1. Consequences:
    density are different axes.** Busy does not imply many accents. S1 must keep them separate in
    the prose, because conflating them is exactly the error the round-3 wording made.
 
-**Amended, 2026-12-12 · `PROPOSED`.** Asked whether wave 1's calmer operations screen (D-69) supersedes
-this conviction, amends it, or leaves it as it is, Kaleb chose "B. Amend (Recommended)". "UDesign values
+**Amended, 2026-12-12 · `APPROVED` Kaleb, 2026-12-13.** Asked whether wave 1's calmer operations
+screen (D-69) supersedes this conviction, amends it, or leaves it as it is, Kaleb chose "B. Amend
+(Recommended)". "UDesign values
 simplicity over minimalism" stays, and so do consequences 2 and 3. Consequence 1 now reads: operations
 opens calm, at 44px rows; a product may ship compact (36px) as the default for its dense screens, like
 the production table; the person's own Appearance choice wins over both. Lead's reading (a default,
@@ -278,6 +279,8 @@ open one named dense screen compact with `data-density-default="compact"` on its
 any density the person chose (Δ-106, which amends D-70). He also said AI-built screens tend to show too
 much and to prefer showing less (D-75). The original statement keeps its 2026-09-01 approval; the
 amendment becomes `APPROVED` when he approves the built pages in the browser, both themes and 375px.
+
+Approved by Kaleb 2026-12-13: "Approuve all" (scope: "Waves 0, 1 and 2"), as built.
 
 ### D-12 · Voice-in-the-UI · `CANON` - no approval needed
 
@@ -1780,9 +1783,13 @@ put to him: the build takes the plan's recommendation for each, and he reviews t
 browser. Until then they are open in the sense of `NEEDS-APPROVAL`: a later segment may not build on them
 as settled, and nothing here is released.
 
+**Approved, 2026-12-13:** Kaleb approved waves 0, 1 and 2 in the question dialog: "Approuve all", then,
+asked which lists it covers, "Waves 0, 1 and 2". Every entry in this round is now `APPROVED`, as built
+(`wave-0-approval.md`). Releasing v3.10.0 still waits for his separate go.
+
 ### Derived in round 26, not asked
 
-- **Δ-30 · Every registry part names itself with `data-slot`.** `PROPOSED` (W0-01). `data-slot="<item>-<part>"`
+- **Δ-30 · Every registry part names itself with `data-slot`.** `APPROVED` (W0-01). `data-slot="<item>-<part>"`
   on every part that renders an element, after shadcn's convention, written before `{...props}` so a caller
   can set its own. It extends the slots the branch had already put on AppShell, Table, Card, Button, Badge
   and Input. Parts that render no element get none (`Dialog`, `DialogPortal`, `Sheet`, `SheetPortal`,
@@ -1793,7 +1800,8 @@ as settled, and nothing here is released.
   render what Radix renders. With `asChild`, the trigger's slot replaces the child's, as in shadcn. Held by
   `scripts/test-registry.mjs`: a file with no entry, a slot the map does not list and an exported part with
   no slot all fail.
-- **Δ-31 · The 25 token hooks change nothing by default.** `PROPOSED` (W0-Q4, by the plan's recommendation;
+  Approved by Kaleb 2026-12-13: "Approuve all" (scope: "Waves 0, 1 and 2"), as built.
+- **Δ-31 · The 25 token hooks change nothing by default.** `APPROVED` (W0-Q4, by the plan's recommendation;
   W0-06). The 23 hooks already on the branch, and two new ones: `--field-padding-y` (0.5rem, the block
   padding of Input, Textarea, SelectTrigger, NativeSelect and `ud-input`, so a shorter field keeps its value
   whole) and `--table-head-height` (`var(--row-height)`, read by TableHead and `ud-table th`). Each reader
@@ -1802,101 +1810,122 @@ as settled, and nothing here is released.
   file could not be used as the left side: the workbench's own labels read `--text-sm` and `--text-xs`,
   which v3.9.0 lacks.) A hook whose default is another variable resolves where it is declared, so a region
   that sets its own `--row-height` sets `--table-head-height` too if its header should follow.
-- **Δ-32 · Every focus ring reads `--focus-ring-width` and `--focus-ring-offset`.** `PROPOSED` (W0-02). The
+  Approved by Kaleb 2026-12-13: "Approuve all" (scope: "Waves 0, 1 and 2"), as built.
+- **Δ-32 · Every focus ring reads `--focus-ring-width` and `--focus-ring-offset`.** `APPROVED` (W0-02). The
   hooks were published with no reader, so under proposal A the React button drew a 1px gap and `ud-btn` a
   2px one. Defaults are today's 2px and 2px. A ring drawn inside its control (the fields, TaskCheck,
   `ud-table-scroll`, the gallery's corner button) reads the width only, as DESIGN.md "Interaction
   states" draws a field's ring inside its border. The close buttons of Dialog and Sheet keep their ring
   and read its width.
-- **Δ-33 · `--border-width` draws surface hairlines, never a control's boundary.** `PROPOSED` (W0-03). Card,
+  Approved by Kaleb 2026-12-13: "Approuve all" (scope: "Waves 0, 1 and 2"), as built.
+- **Δ-33 · `--border-width` draws surface hairlines, never a control's boundary.** `APPROVED` (W0-03). Card,
   Alert, Dialog and Sheet edges and the Table's lines read it, React and static (`ud-card`, `ud-table`). A
   field, checkbox, choice or switch keeps a literal 1px: a boundary that identifies a control holds 3:1
   (DESIGN.md "Contrast and accessibility") and no token may remove it. Held by `scripts/test-registry.mjs`
   and `tests/component-css.test.mjs`.
-- **Δ-34 · A one-line badge reads `--text-xs-leading`.** `PROPOSED` (W0-04). Badge and `ud-badge` at one
+  Approved by Kaleb 2026-12-13: "Approuve all" (scope: "Waves 0, 1 and 2"), as built.
+- **Δ-34 · A one-line badge reads `--text-xs-leading`.** `APPROVED` (W0-04). Badge and `ud-badge` at one
   line: the badge stays 24px tall in every quadrant (its `min-h-6` holds it), measured in Chromium. The
   wrapped form keeps `leading-tight`: the hook would add about 1px a line, a visible change left for a
   decision in slice 2.
-- **Δ-35 · Every hook has a reader, or is named as a screen hook.** `PROPOSED` (W0-05).
+  Approved by Kaleb 2026-12-13: "Approuve all" (scope: "Waves 0, 1 and 2"), as built.
+- **Δ-35 · Every hook has a reader, or is named as a screen hook.** `APPROVED` (W0-05).
   `--nav-item-height`, `--content-max` and `--peek-width` are read by the operations screens only; each is
   listed with the wave that adds its part (NavItem in wave 1, the record page and Peek in wave 4). Any other
   hook with no reader in the registry or `css/components.css` fails `scripts/test-registry.mjs`.
-- **Δ-36 · Overlay contents take a `container`.** `PROPOSED` (W0-07). `DialogContent`, `SheetContent`,
+  Approved by Kaleb 2026-12-13: "Approuve all" (scope: "Waves 0, 1 and 2"), as built.
+- **Δ-36 · Overlay contents take a `container`.** `APPROVED` (W0-07). `DialogContent`, `SheetContent`,
   `TooltipContent` and `SelectContent` take `container?: HTMLElement | null` and draw into it in place of
   `<body>`; the dialog's and the sheet's overlay go with it. Additive: without it nothing changes.
-- **Δ-37 · Avatar forwards its ref.** `PROPOSED` (W0-08). DESIGN.md "Registry components must" asks every
+  Approved by Kaleb 2026-12-13: "Approuve all" (scope: "Waves 0, 1 and 2"), as built.
+- **Δ-37 · Avatar forwards its ref.** `APPROVED` (W0-08). DESIGN.md "Registry components must" asks every
   part to forward its ref; the ref reaches the span. A name with no letter still renders nothing (v3.7.1).
-- **Δ-38 · A table row lights on hover in the body only.** `PROPOSED` (W0-10). The header row took the hover
+  Approved by Kaleb 2026-12-13: "Approuve all" (scope: "Waves 0, 1 and 2"), as built.
+- **Δ-38 · A table row lights on hover in the body only.** `APPROVED` (W0-10). The header row took the hover
   fill, and the header's muted text on it measured 4.15:1 in operations light, under 4.5:1 (DESIGN.md
   "Contrast and accessibility"). `ud-table` already scoped hover to `tbody`. The plan's `[tbody>&]:hover`
   sorted after the selected fill in Tailwind 3 and would have replaced it under the pointer, so the rule
   also skips a selected row: `[tbody>&:not([data-state=selected])]:hover`. A selected row keeps its fill.
   The six known axe lines of the workbench's table page are gone.
-- **Δ-39 · `ud-input` shows when it is invalid.** `PROPOSED` (W0-12). D-44 says every field shows when it is
+  Approved by Kaleb 2026-12-13: "Approuve all" (scope: "Waves 0, 1 and 2"), as built.
+- **Δ-39 · `ud-input` shows when it is invalid.** `APPROVED` (W0-12). D-44 says every field shows when it is
   invalid; the static twin kept its empty border (`#d6cdb9`) where Input draws the danger colour.
   `.ud-input[aria-invalid="true"]` now takes `--tone-danger-foreground`, equal to Input's in all four
   quadrants. Visible on the workbench input and textarea pages.
-- **Δ-40 · A text field answers a press with its focus ring.** `PROPOSED` (W0-13). Ban 16 asks every
+  Approved by Kaleb 2026-12-13: "Approuve all" (scope: "Waves 0, 1 and 2"), as built.
+- **Δ-40 · A text field answers a press with its focus ring.** `APPROVED` (W0-13). Ban 16 asks every
   interactive element for a pressed state. On pointer down, before the button comes back up, Chromium
   matches `:focus-visible` on a text field and Input, Textarea and `ud-input` draw their 2px inset ring.
   That ring is the field's press; no `:active` style is added. Held by `tests/e2e/workbench-hooks.spec.ts`.
   The sentence for DESIGN.md "Interaction states" is shown with slice 2.
-- **Δ-41 · The table's lines are the border role.** `PROPOSED` (branch work, unreleased since v3.9.0). A bare
+  Approved by Kaleb 2026-12-13: "Approuve all" (scope: "Waves 0, 1 and 2"), as built.
+- **Δ-41 · The table's lines are the border role.** `APPROVED` (branch work, unreleased since v3.9.0). A bare
   `border-b` took Tailwind 3's cool grey in a consumer, which ban 10 rules out; the header, row and footer
   lines now name `--border`.
+  Approved by Kaleb 2026-12-13: "Approuve all" (scope: "Waves 0, 1 and 2"), as built.
 
-- **Δ-42 · Checkbox: a 3:1 box, and a dash for "some".** `PROPOSED` (W0-16, W0-Q2 by the plan's
+- **Δ-42 · Checkbox: a 3:1 box, and a dash for "some".** `APPROVED` (W0-16, W0-Q2 by the plan's
   recommendation). The empty box drew `--border`, 1.15 to 2.18:1 against the page; it now draws
   `--border-strong`, 3:1 or more with D-67's values. An indeterminate box drew the check on an empty box,
   1.04 to 1.10:1 in dark and the same glyph as checked in light; it now fills like checked and draws lucide's
   `Minus`, ink on the accent (7.05:1 light, 10.37:1 dark), and presses like checked. A checked box keeps the
   accent in wave 0 (W0-Q3, by the plan's recommendation); the ink fill is shown beside it in wave 1, when
   selection columns arrive.
-- **Δ-43 · The slider's parts at 3:1.** `PROPOSED` (W0-18). Track `--border` (was `--interactive-disabled`,
+  Approved by Kaleb 2026-12-13: "Approuve all" (scope: "Waves 0, 1 and 2"), as built.
+- **Δ-43 · The slider's parts at 3:1.** `APPROVED` (W0-18). Track `--border` (was `--interactive-disabled`,
   1.03 to 1.23:1), range `--interactive-selected-border` (was `--primary`, 2.09 and 2.44:1 in light), the
   thumb's ring `--muted-foreground` (was `--border`), as the Switch's track. Measured: the range on its track
   is 3.08:1 in presentation light and 6.15:1 or more in dark, 3.53:1 or more on every surface, and the thumb's
   ring on the track 3.52:1 or more. Gap: in operations light the track is `--border` `#d6cdb9`, so the range on
   it is 2.61:1 until v4.0.0 lightens `--border` (3.08:1 under proposal A). `tests/contrast.test.mjs` and
   `tests/e2e/workbench-boundaries.spec.ts` list it.
-- **Δ-44 · A selected tab and a chosen choice show their press.** `PROPOSED` (W0-19). The selected fill
+  Approved by Kaleb 2026-12-13: "Approuve all" (scope: "Waves 0, 1 and 2"), as built.
+- **Δ-44 · A selected tab and a chosen choice show their press.** `APPROVED` (W0-19). The selected fill
   outranked `active:bg-[var(--interactive-pressed)]`, so only the 0.97 scale moved, and that is 1 under
   reduced motion (ban 16, AGENTS.md rule 2). `[&[data-state=active]:active]` on TabsTrigger and
   `[&[aria-checked=true]:active]` on a ChoiceGroup button and row take `--interactive-pressed`. The
   selected text on it is 12.84:1 in presentation light and 11.23:1 in dark.
-- **Δ-45 · A checked or on control that is disabled takes the disabled roles.** `PROPOSED` (W0-20). DESIGN.md
+  Approved by Kaleb 2026-12-13: "Approuve all" (scope: "Waves 0, 1 and 2"), as built.
+- **Δ-45 · A checked or on control that is disabled takes the disabled roles.** `APPROVED` (W0-20). DESIGN.md
   "Interaction states": "Disabled controls use the disabled surface and foreground roles". A disabled checked
   Checkbox and Switch kept the accent and TaskCheck its hue; they now take `--interactive-disabled` and
   `--interactive-disabled-foreground` (TaskCheck's check too). The check, the dash and the Switch thumb's
   place still say the state. ChoiceGroup keeps its chosen look on purpose (D-49).
-- **Δ-46 · Disabled without opacity: Tabs, SelectItem, FieldLabel.** `PROPOSED` (W0-21). "Opacity alone is
+  Approved by Kaleb 2026-12-13: "Approuve all" (scope: "Waves 0, 1 and 2"), as built.
+- **Δ-46 · Disabled without opacity: Tabs, SelectItem, FieldLabel.** `APPROVED` (W0-21). "Opacity alone is
   not a complete disabled treatment." A disabled tab (opacity 0.5) and select item (0.5) take
   `--interactive-disabled-foreground`, and a disabled active tab the disabled fill. FieldLabel's
   `peer-disabled:opacity-60` never matched (the label comes first and Input has no `peer` class); `Field` is
   now `group/field`, and the label takes the disabled colour and cursor when the field holds a disabled
   control (`group-has-[:disabled]/field`, Tailwind 3.4 and 4). No static rule: no static page in `examples/`
   writes a label and a field, so `ud-label` beside a disabled `ud-input` waits for one.
-- **Δ-47 · A selected table row draws a bar at its start.** `PROPOSED` (W0-22). "Selected state needs more than
+  Approved by Kaleb 2026-12-13: "Approuve all" (scope: "Waves 0, 1 and 2"), as built.
+- **Δ-47 · A selected table row draws a bar at its start.** `APPROVED` (W0-22). "Selected state needs more than
   a subtle color shift": the selected fill is 1.02:1 on the page in presentation light. The first cell of a
   selected row draws a 2px inset `--interactive-selected-border` bar (3.46:1 on the selected fill in light,
   7.89:1 in dark); a box-shadow moves no layout. Hover already skips a selected row (Δ-38), so the plan's
   `data-[state=selected]:hover` was not needed. `ud-table tbody tr[data-state="selected"]` takes the fill,
   keeps it under the pointer and draws the same bar.
-- **Δ-48 · Disabled ghost and link buttons draw no box.** `PROPOSED` (W0-23). The base disabled fill put a
+  Approved by Kaleb 2026-12-13: "Approuve all" (scope: "Waves 0, 1 and 2"), as built.
+- **Δ-48 · Disabled ghost and link buttons draw no box.** `APPROVED` (W0-23). The base disabled fill put a
   `#efe9dd` box on two variants that have no surface at rest, so a disabled link read as another control.
   They add `disabled:bg-transparent` and keep the disabled text colour; `ud-btn-ghost` the same.
-- **Δ-49 · The link button's height follows its size.** `PROPOSED` (W0-24, D-33). The link variant's own
+  Approved by Kaleb 2026-12-13: "Approuve all" (scope: "Waves 0, 1 and 2"), as built.
+- **Δ-49 · The link button's height follows its size.** `APPROVED` (W0-24, D-33). The link variant's own
   `h-auto min-h-[var(--touch-target-min)] px-1` kept a compact link at 44px on a desk, where every other
   compact button is 36px, and its `px-1` never applied. It is gone: the size sets height, touch minimum and
   padding, so a compact link is 36px on a fine pointer from md and 44px on touch (ban 20).
-- **Δ-50 · `ud-input` text matches Input.** `PROPOSED` (W0-25). It inherited 16px at every width; Input is
+  Approved by Kaleb 2026-12-13: "Approuve all" (scope: "Waves 0, 1 and 2"), as built.
+- **Δ-50 · `ud-input` text matches Input.** `APPROVED` (W0-25). It inherited 16px at every width; Input is
   16px below 768px, so iOS does not zoom (D-43), and `--text-sm` from 768px. UDesign Pages' forms get 14px
   text on a desk.
-- **Δ-51 · `ud-btn-icon`, the static icon button.** `PROPOSED` (W0-26, ban 20). A `ud-btn` holding only an
+  Approved by Kaleb 2026-12-13: "Approuve all" (scope: "Waves 0, 1 and 2"), as built.
+- **Δ-51 · `ud-btn-icon`, the static icon button.** `APPROVED` (W0-26, ban 20). A `ud-btn` holding only an
   icon had a minimum height and no minimum width: 42px wide at 375 under the pick. `.ud-btn-icon` is
   `inline-size: var(--touch-target-min); padding-inline: 0`, the twin of `Button size="icon"`, a 44px square.
+  Approved by Kaleb 2026-12-13: "Approuve all" (scope: "Waves 0, 1 and 2"), as built.
 
-- **Δ-52 · A static hover applies only where the pointer can hover.** `PROPOSED` (W0-32). Every `:hover`
+- **Δ-52 · A static hover applies only where the pointer can hover.** `APPROVED` (W0-32). Every `:hover`
   rule in `css/components.css` sits inside `@media (hover: hover)`: the button variants, `ud-pressable`, a
   `ud-table` body row, the contact footer's links and the gallery's controls (a skin the React `Gallery`
   shares). Tailwind 4 writes React's `hover:` classes inside the same media, so in a product the twins
@@ -1905,7 +1934,8 @@ as settled, and nothing here is released.
   has no media, so on a touch phone a React cell shows its hover where the static cell shows rest
   (measured at 375 with touch emulated) until the showcase moves to Tailwind 4 (Δ-58). Held by
   `tests/component-css.test.mjs`.
-- **Δ-53 · The registry compiles the same under Tailwind 3 and Tailwind 4.** `PROPOSED` (W0-30's audit, the
+  Approved by Kaleb 2026-12-13: "Approuve all" (scope: "Waves 0, 1 and 2"), as built.
+- **Δ-53 · The registry compiles the same under Tailwind 3 and Tailwind 4.** `APPROVED` (W0-30's audit, the
   source fixes v3.x takes). The products compile this source with Tailwind 4, this repository with
   Tailwind 3. Every class in the registry and the examples was compiled with both (Tailwind 4.1.13, read
   from GlobalVision's install): of the 574 that Tailwind 3 compiles, Tailwind 4 drops none.
@@ -1932,7 +1962,8 @@ as settled, and nothing here is released.
 
   Held by `scripts/test-registry.mjs` over every registry file and every example: a border width with no
   colour, `outline-none`, and a bare `ring` or `rounded` fail.
-- **Δ-54 · Browser tests for the task, print and operations pages.** `PROPOSED` (W0-33).
+  Approved by Kaleb 2026-12-13: "Approuve all" (scope: "Waves 0, 1 and 2"), as built.
+- **Δ-54 · Browser tests for the task, print and operations pages.** `APPROVED` (W0-33).
   `tests/e2e/pages.spec.ts` opens `task`, `print`, `ops-queue`, `ops-record`, `ops-table` and `ops-floor`
   alone (`embed=1`) at 1440 and 375 in all four quadrants (print in light only, and again with the print
   media emulated), one test each: axe, no sideways scroll, every control 44px or more at 375, and a
@@ -1943,13 +1974,15 @@ as settled, and nothing here is released.
   `page-has-heading-one`); the print page has no `<main>` when opened alone, since in the preview tool it
   sits in the tool's own. A link inside a line of text is exempt from the target check, as WCAG 2.5.8
   exempts it.
-- **Δ-55 · README and DESIGN.md name every item.** `PROPOSED` (W0-34). README's install section names
+  Approved by Kaleb 2026-12-13: "Approuve all" (scope: "Waves 0, 1 and 2"), as built.
+- **Δ-55 · README and DESIGN.md name every item.** `APPROVED` (W0-34). README's install section names
   `lockup` (in `core`) and `avatar`, `task-check`, `progress-ring`, `rolling-consistency-chip` and
   `moment` (installed by name), one line each. DESIGN.md "Components" gains "Every other item": the 25
   items with no entry of their own, in 21 lines, each saying what the item is for, from its
   `registry.json` description. No new rule. `scripts/test-registry.mjs` fails when README misses a
   registry item or DESIGN.md "Components" misses a component.
-- **Δ-56 · The Base UI spike passes, under four conditions.** `PROPOSED` (W0-35; the evidence for wave 2's
+  Approved by Kaleb 2026-12-13: "Approuve all" (scope: "Waves 0, 1 and 2"), as built.
+- **Δ-56 · The Base UI spike passes, under four conditions.** `APPROVED` (W0-35; the evidence for wave 2's
   base, roadmap Q1 (b)). Full result: `docs/research/2026-12-components/base-ui-spike.md`. A Base UI Menu
   and Combobox (`@base-ui/react` 1.9.0) opened inside the registry's Radix `Dialog` and `Sheet` pass the
   plan's checks 1 to 7 in Chromium and Firefox (1280 with a mouse, 375 with touch) and in WebKit at 1280,
@@ -1969,20 +2002,23 @@ as settled, and nothing here is released.
   `html { scrollbar-gutter: stable }` or non-modal menus, each a decision for Kaleb. One class list
   serves both bases under Tailwind 3 and 4 when written `data-[state=open]:x data-[open]:x`. The spike
   ran outside the repository; section 14 of the result says how to rebuild it.
-- **Δ-57 · The browser tests run against a build of the showcase.** `PROPOSED` (repository tooling, in
+  Approved by Kaleb 2026-12-13: "Approuve all" (scope: "Waves 0, 1 and 2"), as built.
+- **Δ-57 · The browser tests run against a build of the showcase.** `APPROVED` (repository tooling, in
   support of wave 0; nothing installed changes). The dev server compiled each module on first request
   and pushed a hot update into every open page when a file was saved during a run, and one random test
   per run failed its 30s wait. `scripts/e2e-server.mjs` builds the showcase once (React's development
   build, not minified) and serves it with `vite preview`; `dist/`, `history/` and `proposals/` are
   copied when the run starts. `npm run dev:test` is now `npm run serve:e2e`, and `E2E_PORT` moves the
   server off 4173. `npm run dev` is unchanged.
-- **Δ-58 · React 18 and Tailwind 3 stay supported through v3.x.** `PROPOSED` (W0-Q6, by the plan's
+  Approved by Kaleb 2026-12-13: "Approuve all" (scope: "Waves 0, 1 and 2"), as built.
+- **Δ-58 · React 18 and Tailwind 3 stay supported through v3.x.** `APPROVED` (W0-Q6, by the plan's
   recommendation; not put to Kaleb). README "Compatibility target" keeps its promise until v4.0.0, a
   breaking release already, drops it. So W0-29 (React 19), W0-30's move of the showcase to Tailwind 4 and
   W0-31 (shadcn CLI 4) wait for v4.0.0; v3.x takes only what holds under both, Δ-52 and Δ-53. Until then
   the showcase and the tests run Tailwind 3 and React 18 while the products run Tailwind 4 and React 19,
   and `scripts/test-registry.mjs` holds the source to what compiles the same under both. Dropping the
   promise in v4.0.0 needs Kaleb's answer.
+  Approved by Kaleb 2026-12-13: "Approuve all" (scope: "Waves 0, 1 and 2"), as built.
 
 The next derived ID is Δ-59.
 
@@ -1999,7 +2035,9 @@ The next derived ID is Δ-59.
 - The plan's `proposals/wave-0-fixes/` overlay: the fixes went into the code, so before and after come
   from screenshots and the Tokens picker (v3.9.0 against the worktree).
 
-### D-67 · Contrast colours, and a pressed role for each solid button · `PROPOSED` · amends D-37
+### D-67 · Contrast colours, and a pressed role for each solid button · `APPROVED` Kaleb, 2026-12-13 · amends D-37
+
+Approved by Kaleb 2026-12-13: "Approuve all" (scope: "Waves 0, 1 and 2"), as built.
 
 **Question (W0-Q1, wave 0 plan section 7):** (a) three steps on the accent button, with a new pressed
 token, and a darker destructive press, with a new token; (b) presentation secondary text from `#706759`
@@ -2044,7 +2082,9 @@ grey go back to `#706759` (A, which would make the kit keep its own grey and cha
 the white page and 5.25:1 on the tinted decoration card. Nothing changes. Still `PROPOSED` until he
 approves the built pages.
 
-### D-68 · A labelled specimen grid in the preview tool may show the accent many times · `PROPOSED`
+### D-68 · A labelled specimen grid in the preview tool may show the accent many times · `APPROVED` Kaleb, 2026-12-13
+
+Approved by Kaleb 2026-12-13: "Approuve all" (scope: "Waves 0, 1 and 2"), as built.
 
 **Question (roadmap Q5, wave 0 plan W0-Q5):** in the preview tool, may a labelled specimen grid show the
 accent button many times?
@@ -2099,9 +2139,14 @@ as it was proposed.
 **Status:** every entry in this round is `PROPOSED`, pending Kaleb's approval of the built pages in the
 browser, both themes and 375px. Nothing here is released.
 
+**Approved, 2026-12-13:** Kaleb approved waves 0, 1 and 2 in the question dialog: "Approuve all", then,
+asked which lists it covers, "Waves 0, 1 and 2". Every entry in this round is now `APPROVED`, as built
+(`wave-1-approval.md`), with the amendments of his 2026-12-12 answers (D-11's, Δ-106, Δ-142 to Δ-146).
+Releasing v4.0.0 still waits for his separate go, after v3.10.0.
+
 ### Derived in round 27, not asked
 
-- **Δ-59 · v4.0.0 builds on React 19, Tailwind 4 and shadcn CLI 4.** `PROPOSED` (W0-29, W0-30, W0-31;
+- **Δ-59 · v4.0.0 builds on React 19, Tailwind 4 and shadcn CLI 4.** `APPROVED` (W0-29, W0-30, W0-31;
   W0-Q6 by the plan's recommendation, not put to Kaleb). Δ-58 said dropping the React 18 and Tailwind 3
   promise in v4.0.0 needs his answer: this entry builds it, and it stands only if he approves it with the
   pages. README "Compatibility target" now lists React 19, Tailwind CSS 4.x and shadcn CLI 4.
@@ -2154,7 +2199,9 @@ browser, both themes and 375px. Nothing here is released.
   - **Baselines regenerated:** 20 page baselines (ops-queue, ops-record, ops-table and ops-floor at 1440,
     ops-record at 375, all four quadrants) for items 3 and 4, and the Alert and StatusBadge matrices,
     with and without proposal A, for item 4.
-- **Δ-60 · Corners by role, and the two header rows.** `PROPOSED` (wave 1 plan 2.1 and 2.2; W1-01). A's
+
+  Approved by Kaleb 2026-12-13: "Approuve all" (scope: "Waves 0, 1 and 2"), as built.
+- **Δ-60 · Corners by role, and the two header rows.** `APPROVED` (wave 1 plan 2.1 and 2.2; W1-01). A's
   README table reads 4/6/10 and roadmap 2.1 left "controls at 4" open, but A's own stylesheet, its
   departures ("Controls are 6px, not 4") and specs 2, 8 and 15 give controls 6. So in operations
   `--radius` (6px) is for controls, nav items, filled rows, fields and task rows; `--radius-sm` (4px)
@@ -2163,7 +2210,8 @@ browser, both themes and 375px. Nothing here is released.
   stylesheet, roadmap 2.1 and spec 3 say a row header in the body stays a 44px row. Three sources
   against one: the column header row is `--table-head-height` (36 on a mouse), a group heading is a
   body row at `--row-height`.
-- **Δ-61 · Operations dark: one distinct step each.** `PROPOSED` (wave 1 plan 2.3; W1-02). Built as A
+  Approved by Kaleb 2026-12-13: "Approuve all" (scope: "Waves 0, 1 and 2"), as built.
+- **Δ-61 · Operations dark: one distinct step each.** `APPROVED` (wave 1 plan 2.3; W1-02). Built as A
   had it, dark `--muted`, `--canvas-hover`, `--panel-hover` and `--surface-raised` were all #211e1a, its
   pressed #25211c sat 1.027:1 above that hover (under the 1.03 floor), a dialog's close button showed no
   hover, and the well #12100e was 1.00:1 against a card in the panel. Built instead: `--surface-raised`
@@ -2178,12 +2226,14 @@ browser, both themes and 375px. Nothing here is released.
   values. Verified in the tree (`tokens/functional.tokens.json`); `tests/contrast.test.mjs` now also
   holds every hover, press and the well 1.03:1 or more off what they sit on, in all four quadrants, so
   no step is 1.00:1 again (a tab's hover in the Tabs list 1.04, the dialog's close button 1.09).
-- **Δ-62 · Presentation dark pressed #3e382f.** `PROPOSED` (wave 1 plan 2.4; W1-03). Wave 0's #38322a was
+  Approved by Kaleb 2026-12-13: "Approuve all" (scope: "Waves 0, 1 and 2"), as built.
+- **Δ-62 · Presentation dark pressed #3e382f.** `APPROVED` (wave 1 plan 2.4; W1-03). Wave 0's #38322a was
   1.04:1 from selected #382f25. #3e382f is 1.13 from selected, 1.18 from hover, 1.28 from secondary;
   body text on it 10.28:1, quiet text 5.99, the focus ring 6.98, danger 5.84. Presentation light and
   operations already sat 1.12 or more apart. **Asked, 2026-12-12:** "Take all three (Recommended)"
   takes #3e382f. Already in the tree; nothing changes.
-- **Δ-63 · Dark field and control borders one step lighter, #7c705e.** `PROPOSED`, asked (wave 1 plan
+  Approved by Kaleb 2026-12-13: "Approuve all" (scope: "Waves 0, 1 and 2"), as built.
+- **Δ-63 · Dark field and control borders one step lighter, #7c705e.** `APPROVED`, asked (wave 1 plan
   2.6; W1-04). #786c5a, which Kaleb approved in wave 0 (D-67 (c)), is 2.89:1 on presentation dark's
   `--muted` and on operations dark's `--secondary` (both #2b2722). #7c705e reaches 3.06 on both and 3.39
   or more on every other dark surface a field sits on; it keeps his intent, is 4 units brighter, and
@@ -2197,7 +2247,8 @@ browser, both themes and 375px. Nothing here is released.
   #7c705e is 2.71:1 (light's #8a8172 is 3.22 on its selected fill). `KNOWN_BOUNDARY_GAPS` lists the pair
   for both dark profiles, so it stays visible and fails if it starts to pass unseen. #847764 would reach
   3.00:1: an open question for Kaleb, not taken.
-- **Δ-64 · Pointer and density come from a token group; cell padding follows the row.** `PROPOSED` (wave 1
+  Approved by Kaleb 2026-12-13: "Approuve all" (scope: "Waves 0, 1 and 2"), as built.
+- **Δ-64 · Pointer and density come from a token group; cell padding follows the row.** `APPROVED` (wave 1
   plan 3.2 and 2.10; W1-06). `tokens/conditions.tokens.json` holds one group per condition (a mouse from
   md, compact, the floor, the floor on touch), each with its media query and density in
   `$extensions["com.udesign.condition"]`; `scripts/build.mjs` emits each as its own block after the
@@ -2217,7 +2268,8 @@ browser, both themes and 375px. Nothing here is released.
   **Amended by Δ-142:** the floor groups (`density-floor`, `density-floor-fine`, `density-floor-coarse`)
   and every floor value above are withdrawn; the compact and `default` blocks carry `--row-height` and
   `--cell-padding-y` only, since no density moves a control.
-- **Δ-65 · The wave 1 roles and hooks, values only.** `PROPOSED` (wave 1 plan 3.1; W1-05). Roles:
+  Approved by Kaleb 2026-12-13: "Approuve all" (scope: "Waves 0, 1 and 2"), as built.
+- **Δ-65 · The wave 1 roles and hooks, values only.** `APPROVED` (wave 1 plan 3.1; W1-05). Roles:
   `--canvas-hover`, `--canvas-pressed`, `--panel-hover`, `--panel-pressed`, `--panel-card`,
   `--shell-edge`, `--row-divider`, `--header-divider`, `--card-border`, `--secondary-hover`,
   `--secondary-pressed`, and `--destructive-hover` (#a83730 light, #973c34 dark, between rest and pressed:
@@ -2232,7 +2284,8 @@ browser, both themes and 375px. Nothing here is released.
   until the item takes it off. Operations light `--muted-foreground` is 3.97:1 on `--secondary-pressed`
   (#d6cdb9): a secondary button's steps carry only `--secondary-foreground` (10.90), so the test holds
   them to that.
-- **Δ-66 · The proposals are retired.** `PROPOSED` (wave 1 plan 5, first part; W1-08).
+  Approved by Kaleb 2026-12-13: "Approuve all" (scope: "Waves 0, 1 and 2"), as built.
+- **Δ-66 · The proposals are retired.** `APPROVED` (wave 1 plan 5, first part; W1-08).
   `proposals/index.json` gives each entry a `status`: `in-base` (A, `a-opt-lines-tables`,
   `a-opt-density-toggle`), `answered` (the other four options), `archived` (B, B2, C, H); `recommended`
   is false on all. A's and the six options' `tokens.css` are comments now, so an old link loads nothing;
@@ -2241,7 +2294,8 @@ browser, both themes and 375px. Nothing here is released.
   loads without an overlay (`tests/e2e/showcase.spec.ts`). The checks and baselines that ran with A as an
   overlay run on the base: `tests/e2e/proposal-options.spec.ts` and the 16 `-a-quiet-canvas` matrix
   baselines are deleted. Hiding the empty menu and the frozen v3.10.0 compare are slice 2's (W1-15).
-- **Δ-67 · The task scenario keeps a literal 6px corner and takes the 44px row.** `PROPOSED` (wave 1 plan
+  Approved by Kaleb 2026-12-13: "Approuve all" (scope: "Waves 0, 1 and 2"), as built.
+- **Δ-67 · The task scenario keeps a literal 6px corner and takes the 44px row.** `APPROVED` (wave 1 plan
   3.1; W1-01). The plan has `--task-radius` read `var(--radius)`. The scenario compiles under
   `[data-scenario="task"]` in either profile, and the showcase draws the task page in all four
   quadrants: under presentation's 10px the 20px tick became a circle, which reads as a radio button.
@@ -2250,8 +2304,9 @@ browser, both themes and 375px. Nothing here is released.
   (was 48), the operations base row, also a literal (D-65 keeps the density setting out of the
   scenario); the presentation quadrant of the task page shows it too. Whether the tick should read
   `--radius-sm` (4px, a small mark by Δ-60) is for the slice that touches `task-check`.
+  Approved by Kaleb 2026-12-13: "Approuve all" (scope: "Waves 0, 1 and 2"), as built.
 
-- **Δ-68 · Static twins of the shell and its navigation.** `PROPOSED` (wave 1 plan 3.9 and 3.11; W1-13).
+- **Δ-68 · Static twins of the shell and its navigation.** `APPROVED` (wave 1 plan 3.9 and 3.11; W1-13).
   `css/components.css`: `ud-app-shell` gets the work panel of D-69 (the inset, corners, rim, divider,
   clipping, panel fill and panel ladder, and the body size), and loses the rule that forced its toolbar's
   controls to the compact height. New: `ud-nav` (the sidebar's column), `ud-nav-item` (`aria-current="page"`
@@ -2261,20 +2316,23 @@ browser, both themes and 375px. Nothing here is released.
   lend a press (`bin/rules.mjs`). Shown in the workbench static rows of app-shell, nav-item and counter,
   `tests/fixtures/app-shell-components.html`, and a `ud-counter` beside the "Articles" heading of
   `examples/static-catalog.html`. A static page has no rail and no counter cap.
-- **Δ-69 · Counter reads a new hook, `--counter-height`.** `PROPOSED` (wave 1 plan 3.5; W1-11, D-72). The plan
+  Approved by Kaleb 2026-12-13: "Approuve all" (scope: "Waves 0, 1 and 2"), as built.
+- **Δ-69 · Counter reads a new hook, `--counter-height`.** `APPROVED` (wave 1 plan 3.5; W1-11, D-72). The plan
   gives Counter 18px in operations and 20px in presentation and names no token, so the hook carries it:
   20px by default, 18px in operations (`tokens/udesign.tokens.json`, `tokens/functional.tokens.json`).
   Its least width is its height, so a one-digit count is square. Neutral tone, `--badge-radius` corners,
   the numeric family with tabular figures, the text-xs size at weight 500. `max` shows "99+" and keeps the
   full count as its text.
-- **Δ-70 · The Appearance hook ships as `components/ui/use-appearance.ts`.** `PROPOSED` (wave 1 plan 3.3;
+  Approved by Kaleb 2026-12-13: "Approuve all" (scope: "Waves 0, 1 and 2"), as built.
+- **Δ-70 · The Appearance hook ships as `components/ui/use-appearance.ts`.** `APPROVED` (wave 1 plan 3.3;
   W1-14). The plan names `registry/new-york/hooks/` or `lib/`. The showcase, the tests and the type check
   resolve `@/components/ui/*` to `registry/new-york/ui`, and `scripts/test-registry.mjs` holds every
   registry file to that folder, so the hook sits beside the components: `registry/new-york/ui/use-appearance.ts`,
   item type `registry:hook`, target `components/ui/use-appearance.ts`, in the `core` bundle. A product imports
   it from `@/components/ui/use-appearance`. The workbench coverage test lists hooks apart: a hook draws
   nothing, so it names where it is shown instead of a matrix.
-- **Δ-71 · The showcase compares against a frozen v3.10.0.** `PROPOSED` (wave 1 plan 5; W1-15). v3.10.0 is
+  Approved by Kaleb 2026-12-13: "Approuve all" (scope: "Waves 0, 1 and 2"), as built.
+- **Δ-71 · The showcase compares against a frozen v3.10.0.** `APPROVED` (wave 1 plan 5; W1-15). v3.10.0 is
   built but not tagged, so `history/` has no snapshot of it. Its tokens are frozen at
   `showcase/public/frozen/v3.10.0/tokens.css` (`git show 3e85687:dist/tokens.css`, LF), the Tokens picker
   lists it as "v3.10.0 (frozen)" while `versions.js` lacks it, and compare opens on
@@ -2282,15 +2340,17 @@ browser, both themes and 375px. Nothing here is released.
   tokens under today's components, so it shows the token change, not the component change. The Proposal
   menu, its compare menus and the `[` and `]` shortcuts hide while no proposal is live (all are retired,
   Δ-66). When v3.10.0 is released, its history snapshot replaces the frozen file and the entry goes.
+  Approved by Kaleb 2026-12-13: "Approuve all" (scope: "Waves 0, 1 and 2"), as built.
 
-- **Δ-72 · A field in a card in the panel reads a new role, `--panel-card-field`.** `PROPOSED` (wave 1 plan
+- **Δ-72 · A field in a card in the panel reads a new role, `--panel-card-field`.** `APPROVED` (wave 1 plan
   3.6 and 2.11; W1-16, D-71). Plan 3.6 says a card in the panes, a Dialog or a Sheet turns its fields
   white. Fields fill with `--background`, so the card must set `--background` for what sits in it. Set to
   `--card`, it would turn presentation's fields white in a card in a dialog, where they take the page tone
   everywhere else. So a role carries it: `--panel-card-field` is `--card` in operations (white light,
   #191714 dark, the panel's own fill) and `--background` in presentation, so presentation does not move.
   `tests/contrast.test.mjs` holds it 1.03:1 or more off `--panel-card` and the field border 3:1 on it.
-- **Δ-73 · How Card, Dialog and Sheet carry D-71.** `PROPOSED` (wave 1 plan 3.6 and 2.11; W1-16). Card
+  Approved by Kaleb 2026-12-13: "Approuve all" (scope: "Waves 0, 1 and 2"), as built.
+- **Δ-73 · How Card, Dialog and Sheet carry D-71.** `APPROVED` (wave 1 plan 3.6 and 2.11; W1-16). Card
   draws `--card-border` (transparent in operations, `--border` in presentation, planner's reading),
   `--radius-lg`, `--shadow-2` (none in operations), and its fill through `--card-fill`, a property of the
   component, not a token, so a caller's `bg-*` still replaces it through `cn` (the production table's
@@ -2303,7 +2363,8 @@ browser, both themes and 375px. Nothing here is released.
   `CardHeader` stays a column and turns into a two-column grid only when it holds the new `CardAction`
   (title at the start, one secondary or ghost action at the end, never the accent), so a page that made
   its header a row keeps it. `CardTitle` reads `--fw-heading`.
-- **Δ-74 · Static twins of the card and the table.** `PROPOSED` (wave 1 plan 3.4, 3.6 and 3.8; W1-16,
+  Approved by Kaleb 2026-12-13: "Approuve all" (scope: "Waves 0, 1 and 2"), as built.
+- **Δ-74 · Static twins of the card and the table.** `APPROVED` (wave 1 plan 3.4, 3.6 and 3.8; W1-16,
   W1-19). `css/components.css`: `ud-card` reads `--card-border` and `--card-fill` and takes the panel card
   inside `ud-app-shell-panes`; `ud-card-header` holds a title and one action on a line. `ud-table` draws
   `--row-divider` at `--row-divider-width` on the cells of every body row but the table's last (the row
@@ -2317,7 +2378,8 @@ browser, both themes and 375px. Nothing here is released.
   the classes that lend a press (`bin/rules.mjs`). The static hover now skips a selected row and a
   group heading, as Table's does. `examples/static-catalog.html` groups its sizes table; it shows the
   sort and sticky classes in a comment only, since a static page sorts nothing.
-- **Δ-75 · Table's details.** `PROPOSED` (wave 1 plan 3.8; W1-18). The row line sits on the cells
+  Approved by Kaleb 2026-12-13: "Approuve all" (scope: "Waves 0, 1 and 2"), as built.
+- **Δ-75 · Table's details.** `APPROVED` (wave 1 plan 3.8; W1-18). The row line sits on the cells
   (`[tbody>&>*]`), and only the last row of the last body loses it, so a grouped table keeps the line
   between its groups (as `a-opt-lines-tables` did). A footer row draws no line under it: it is the table's
   last row. `aria-sort` is written only on the sorted column; a sortable column at `none` has none (ARIA
@@ -2328,7 +2390,8 @@ browser, both themes and 375px. Nothing here is released.
   white strip, so a sticky table belongs in the panel or a card. The production table page uses
   `stickyHeader`, `sort` and `onSort`, and `data-row="group"`; its sticky first two columns stay the
   page's own until wave 3.
-- **Δ-76 · A list row separates by space; the queue's two-line row is `--row-height` plus 16.** `PROPOSED`
+  Approved by Kaleb 2026-12-13: "Approuve all" (scope: "Waves 0, 1 and 2"), as built.
+- **Δ-76 · A list row separates by space; the queue's two-line row is `--row-height` plus 16.** `APPROVED`
   (wave 1 plan 2.8 and 2.9; W1-20, D-70). A two-line list row is `--row-height` plus 16 (60; 52 compact;
   72 floor); a one-line list row is `--row-height`. The queue's rule says so as its comment and stays page
   CSS until ListRow (wave 3) makes it a variant. With no line under them, the record's phone list of
@@ -2336,7 +2399,8 @@ browser, both themes and 375px. Nothing here is released.
   where they sat a few pixels outside it), and the record's rows take 12px above and below (they had
   `--cell-padding-y`, which is 0 on touch); its subtotal sits under a rule, as `TableFooter`'s does. The
   task tool's dev list keeps its box and loses its row lines.
-- **Δ-77 · MetricCard's change.** `PROPOSED` (wave 1 plan 3.6; W1-17, D-71). New props: `change` (the
+  Approved by Kaleb 2026-12-13: "Approuve all" (scope: "Waves 0, 1 and 2"), as built.
+- **Δ-77 · MetricCard's change.** `APPROVED` (wave 1 plan 3.6; W1-17, D-71). New props: `change` (the
   signed figure, "+8", "−4 points", "±0") and `trend` (`up`, `down` or `flat`; by default from the tone:
   positive up, negative down, neutral flat). The change is drawn in the tone's
   `--metric-*-foreground`, in the numeric face, with lucide `ArrowUp`, `ArrowDown` or `Minus` before it;
@@ -2344,7 +2408,8 @@ browser, both themes and 375px. Nothing here is released.
   and the tone whether that is good: fewer reprints is a positive change with a down arrow. A
   MetricCard with a tone and no `change` now shows no tone at all (the card has none): the showcase's
   kitchen sink gains a change.
-- **Δ-78 · Button: one height, and its own steps.** `PROPOSED` (wave 1 plan 3.5; W1-21, D-69). Every
+  Approved by Kaleb 2026-12-13: "Approuve all" (scope: "Waves 0, 1 and 2"), as built.
+- **Δ-78 · Button: one height, and its own steps.** `APPROVED` (wave 1 plan 3.5; W1-21, D-69). Every
   size is `--control-height` high; compact narrows only the padding, so presentation's compact button
   goes from 36 to 44 and `--control-height-compact` loses Button as a reader (the hook stays for other
   readers). The icon size is a `--control-height` square, never below the touch target. The static
@@ -2352,7 +2417,8 @@ browser, both themes and 375px. Nothing here is released.
   secondary button, as it was. The table's sort button inherits the header's text size. The
   `ud-table-sort` control is `--control-height` high. Secondary hover and pressed, destructive hover and
   pressed read their roles in React and static (`ud-btn-destructive` and `ud-btn-link` are new).
-- **Δ-79 · Pending details.** `PROPOSED` (D-73; W1-21). React: while pending the hover and active
+  Approved by Kaleb 2026-12-13: "Approuve all" (scope: "Waves 0, 1 and 2"), as built.
+- **Δ-79 · Pending details.** `APPROVED` (D-73; W1-21). React: while pending the hover and active
   classes are removed (so the button does not step under the pointer), the press scale is 1, the
   cursor is `progress`, and the click handler stops both the default action and the event, so a submit
   button does not submit. The Spinner (`data-slot="button-spinner"`) starts at opacity 0 and fades in
@@ -2360,7 +2426,8 @@ browser, both themes and 375px. Nothing here is released.
   hidden by `-webkit-text-fill-color` and its children at opacity 0, the ring an `::after` on
   `ud-spin`, with `@starting-style` for the delay. `tests/motion-adoption.test.mjs` no longer exempts
   `--motion-delay-indicator`: Button reads it.
-- **Δ-80 · Fields at 32 and the close button's room.** `PROPOSED` (wave 1 plan 3.7; W1-22, D-41,
+  Approved by Kaleb 2026-12-13: "Approuve all" (scope: "Waves 0, 1 and 2"), as built.
+- **Δ-80 · Fields at 32 and the close button's room.** `APPROVED` (wave 1 plan 3.7; W1-22, D-41,
   Δ-25). Input and the Select trigger keep `--field-padding-y`; NativeSelect sets padding-block 0 so its
   one line centres (A rule 6). A Textarea with `rows` is `--control-height` tall at one row, its padding
   computed from the line (`(--control-height - 1lh - 2px) / 2`); one without `rows` keeps 6rem. The
@@ -2370,13 +2437,15 @@ browser, both themes and 375px. Nothing here is released.
   --surface-padding`, so the next row starts under the icon at 32, 40 and 44.
   The static native select is new: `ud-native-select` wraps a `select` with lucide's `chevron-down` as a
   mask, and lends its press like the others (`bin/rules.mjs`).
-- **Δ-81 · Hover on Checkbox, Switch and Tabs.** `PROPOSED` (wave 1 plan 2.3 and 3.10; W1-23). An
+  Approved by Kaleb 2026-12-13: "Approuve all" (scope: "Waves 0, 1 and 2"), as built.
+- **Δ-81 · Hover on Checkbox, Switch and Tabs.** `APPROVED` (wave 1 plan 2.3 and 3.10; W1-23). An
   unchecked Checkbox and Switch take `--canvas-hover` under the pointer, a checked or mixed one
   `--primary-hover`; a checked one pressed takes `--primary-pressed` (it took the unchecked step). The
   Tabs list sets the canvas ladder on itself, so an inactive tab's hover and press read
   `--canvas-hover` and `--canvas-pressed` on the muted fill; the active tab keeps its fill under the
   pointer. The forced-state matrices show the hover row (`workbench-controls.spec.ts`).
-- **Δ-82 · Badge details.** `PROPOSED` (D-72; W1-24). Badge gains `busy`, writes `data-variant`, and
+  Approved by Kaleb 2026-12-13: "Approuve all" (scope: "Waves 0, 1 and 2"), as built.
+- **Δ-82 · Badge details.** `APPROVED` (D-72; W1-24). Badge gains `busy`, writes `data-variant`, and
   exports `toneIcons`. A caller still passing `variant="outline"` gets the tag at run time and a type
   error. The icon is sized from the line (`--text-sm-leading` minus 4px), so 14 in operations and 16
   in presentation without a hook of its own. The tag's padding is computed from `--badge-height`, so the
@@ -2384,18 +2453,21 @@ browser, both themes and 375px. Nothing here is released.
   the queue, record, table and floor status badges lose their dot icon; the card page's status uses
   `variant="icon"`. The floor's larger badge text stays the page's override. Alert keeps its own icons
   (`tones.tsx`), which do not match the badge's: a later wave decides whether they should.
-- **Δ-83 · The static badge and spinner.** `PROPOSED` (D-72; W1-24). Each tone class sets
+  Approved by Kaleb 2026-12-13: "Approuve all" (scope: "Waves 0, 1 and 2"), as built.
+- **Δ-83 · The static badge and spinner.** `APPROVED` (D-72; W1-24). Each tone class sets
   `--badge-tone-surface`, `-foreground`, `-solid`, `-solid-foreground` and `-icon`; the icon look's
   `::before` is a CSS mask of the tone's lucide icon as an SVG data URI, coloured
   `--badge-tone-foreground`, held equal to lucide-react's own icon nodes by
   `tests/component-css.test.mjs`. `ud-badge` sets `border: 0`, since a page's preflight would otherwise
   draw one. `ud-spinner` (16px) and `ud-spinner-sm` (12px) are new; a busy icon badge hides its icon
   and shows the spinner in its place.
-- **Δ-84 · lucide-react is pinned.** `PROPOSED` (W1-24). Every registry item that imports lucide-react
+  Approved by Kaleb 2026-12-13: "Approuve all" (scope: "Waves 0, 1 and 2"), as built.
+- **Δ-84 · lucide-react is pinned.** `APPROVED` (W1-24). Every registry item that imports lucide-react
   lists `lucide-react@~1.91.0`, the version the static masks are drawn from (the toolchain move installed
   1.91; 0.435 also has the seven names, but its paths differ). In 1.x `TriangleAlert` and `OctagonAlert`
   are aliases of `triangle-exclamation-point` and `octagon-exclamation-point`; the test follows the alias.
-- **Δ-85 · `ud-alert`, the twin of Alert.** `PROPOSED` (roadmap spec 21; W1-25). The static class reads
+  Approved by Kaleb 2026-12-13: "Approuve all" (scope: "Waves 0, 1 and 2"), as built.
+- **Δ-85 · `ud-alert`, the twin of Alert.** `APPROVED` (roadmap spec 21; W1-25). The static class reads
   what Alert reads today: the tone's surface, border and foreground through `--alert-tone-*` (set by
   `ud-alert-neutral` to `ud-alert-brand`; `ud-alert` alone is neutral), `--radius-lg` corners, the
   `--border-width` hairline, 16px padding, an icon first at 16px with the text moved over 1.75rem,
@@ -2403,7 +2475,8 @@ browser, both themes and 375px. Nothing here is released.
   leaves its border. Actions, a dismiss and the `flush` form wait for wave 2, with the React side, so the
   twins stay in step. A static page writes `role="status"` or `role="alert"` itself (D-48). The Alert
   matrix gains its static row under every tone and layout.
-- **Δ-86 · `ud-skeleton`, and Skeleton's pulse back on its motion role.** `PROPOSED` (W1-25). The static
+  Approved by Kaleb 2026-12-13: "Approuve all" (scope: "Waves 0, 1 and 2"), as built.
+- **Δ-86 · `ud-skeleton`, and Skeleton's pulse back on its motion role.** `APPROVED` (W1-25). The static
   class is the muted fill at `--radius`, pulsing to half opacity once per `--motion-duration-ambient`
   (1200ms) on `--motion-easing-standard`, only under `prefers-reduced-motion: no-preference`. Building it
   showed that the React Skeleton ran at Tailwind's 2s since the toolchain move: under Tailwind 4 its
@@ -2412,12 +2485,14 @@ browser, both themes and 375px. Nothing here is released.
   (Tailwind 4 still emits its `pulse` keyframes), so both twins pulse alike; `scripts/test-registry.mjs`
   and `tests/e2e/static-catalog.spec.ts` hold it. The static catalog shows no skeleton, since nothing on
   it loads; its comment shows the markup.
-- **Δ-87 · `--tracking-display` has its reader.** `PROPOSED` (D-69; W1-27). The generated `.ud-display`
+  Approved by Kaleb 2026-12-13: "Approuve all" (scope: "Waves 0, 1 and 2"), as built.
+- **Δ-87 · `--tracking-display` has its reader.** `APPROVED` (D-69; W1-27). The generated `.ud-display`
   helper reads `letter-spacing: var(--tracking-display, <its own value>)` in both profiles (-0.025em
   presentation, -0.02em operations), so nothing moves and a page or region can set the hook.
   `scripts/test-registry.mjs` reads the typography helpers of `dist/tokens.css` as a reader source.
   `--sidebar-rail-width` stays published with no reader until the rail (W1-12, wave 4).
-- **Δ-88 · Static-only workbench pages.** `PROPOSED` (D-74; W1-25). Each new pattern has a workbench page
+  Approved by Kaleb 2026-12-13: "Approuve all" (scope: "Waves 0, 1 and 2"), as built.
+- **Δ-88 · Static-only workbench pages.** `APPROVED` (D-74; W1-25). Each new pattern has a workbench page
   under the name its React twin will take (`search`, `progress`, `steps`, `pagination`, `disclosure`),
   `source: 'css/components.css'`, its React rows a note that the twin comes in wave 3. The page header's
   Install line says no React item exists yet. `tests/workbench/coverage.test.ts` lists them in
@@ -2425,14 +2500,16 @@ browser, both themes and 375px. Nothing here is released.
   Pagination page shows rest and focus only: four columns would wrap a run of pages, and its hover and
   press are the shared ladder steps, held by `tests/component-css.test.mjs`. The Skeleton and Spinner
   pages gain static rows (`ud-spinner` shipped in slice 4, Δ-83).
-- **Δ-89 · The static catalog uses static batch 1.** `PROPOSED` (W1-25). `examples/static-catalog.html`
+  Approved by Kaleb 2026-12-13: "Approuve all" (scope: "Waves 0, 1 and 2"), as built.
+- **Δ-89 · The static catalog uses static batch 1.** `APPROVED` (W1-25). `examples/static-catalog.html`
   gains the order's steps in its head, a search field and pagination around its articles (the count is
   now 8, four to a page), the sizes received as a progress bar with an info alert, and a questions band
   of two disclosures; placeholder fr-CA copy, no real data. New `tests/e2e/static-catalog.spec.ts` runs
   axe and the 375 overflow check on it in all four quadrants. That found a defect older than this wave:
   the sizes section and its table region had the same name ("Quantités par taille", axe
   landmark-unique); the region is now "Tableau des quantités par taille".
-- **Δ-90 · The documents follow the wave.** `PROPOSED` (W1-27). DESIGN.md: the frontmatter notes the
+  Approved by Kaleb 2026-12-13: "Approuve all" (scope: "Waves 0, 1 and 2"), as built.
+- **Δ-90 · The documents follow the wave.** `APPROVED` (W1-27). DESIGN.md: the frontmatter notes the
   operations corners, heights and card border in comments, its button padding is `0px 16px` (the height
   sets the block size), and `rounded.sm` reads 7px, the presentation token since before this wave (it
   said 6px); "Theme behavior" becomes "Appearance: theme and density"; the responsive contract gains the
@@ -2442,11 +2519,13 @@ browser, both themes and 375px. Nothing here is released.
   classes, the pointer and density sizes, the two missing hooks, and "Tailwind compatibility" now says
   Tailwind 4 only and maps the roles with `@theme inline` (a plain `@theme` resolves them at `:root`, so
   a region with its own profile or density kept the page's values).
-- **Δ-91 · The imitation pages' rebuild is cut from wave 1.** `PROPOSED` (W1-26, a cut line in the plan).
+  Approved by Kaleb 2026-12-13: "Approuve all" (scope: "Waves 0, 1 and 2"), as built.
+- **Δ-91 · The imitation pages' rebuild is cut from wave 1.** `APPROVED` (W1-26, a cut line in the plan).
   Login, Dashboard and Analytics stay on the showcase imitation (`showcase-card`, `showcase-badge`,
   `showcase-button`) and keep their "imitation" mark in the rail. The rebuild from registry parts moves
   to wave 2 (lead's reading of the plan's cut order: it was to go before W1-25's patterns).
-- **Δ-92 · A field's focus is its border in the focus colour.** `PROPOSED` (Kaleb, 2026-12-12, browsing
+  Approved by Kaleb 2026-12-13: "Approuve all" (scope: "Waves 0, 1 and 2"), as built.
+- **Δ-92 · A field's focus is its border in the focus colour.** `APPROVED` (Kaleb, 2026-12-12, browsing
   wave 1: "this double seelct bug is weird", his screenshot the record page's Due date field). Amends
   DESIGN.md "Interaction states", where a field drew its ring inside its border. What drew the lines,
   measured on `?page=ops-record` in both themes, by a mouse click and by Tab: the showcase's fallback
@@ -2464,7 +2543,8 @@ browser, both themes and 375px. Nothing here is released.
   moves into Tailwind's base layer, so a component's own ring wins over it, as in a product. Same in
   both profiles and themes, by mouse and keyboard. The date field's blue segment highlight is the
   browser's own and is left alone.
-- **Δ-93 · The pointer says what a press does.** `PROPOSED` (Kaleb, 2026-12-12: "most buttons dont use
+  Approved by Kaleb 2026-12-13: "Approuve all" (scope: "Waves 0, 1 and 2"), as built.
+- **Δ-93 · The pointer says what a press does.** `APPROVED` (Kaleb, 2026-12-12: "most buttons dont use
   the clicl effect the mouse stays the same weird"). Tailwind 4's preflight sets `cursor: default` on a
   `<button>`, so the React parts lost the hand the static `ud-btn` kept. Every enabled interactive part
   shows the pointer: Button and IconButton (and so the Table's sort header and any trigger drawn as a
@@ -2485,20 +2565,23 @@ browser, both themes and 375px. Nothing here is released.
   may sit on a link the browser would follow. Pressed with a real mouse (down, no up) on every part:
   each enabled one changes in all four quadrants, each disabled one does not in operations light (the
   rules that withhold a press read no colour, so one quadrant holds them) (`tests/e2e/press.spec.ts`).
-- **Δ-94 · NavItem's press steps the fill; a disabled current item dims.** `PROPOSED` (Kaleb's press
+  Approved by Kaleb 2026-12-13: "Approuve all" (scope: "Waves 0, 1 and 2"), as built.
+- **Δ-94 · NavItem's press steps the fill; a disabled current item dims.** `APPROVED` (Kaleb's press
   remark above). NavItem's hover outranked its press, as `ud-nav-item`'s did, so pressing an item that
   was not current showed only the 0.995 scale, which reads as nothing: hover now leaves a pressed,
   disabled or current item alone, and the press shows `--interactive-pressed`, React and static. A
   disabled current item keeps its tab fill and dims its label in React too
   (`disabled:aria-[current=page]:`), as `ud-nav-item` already did.
-- **Δ-95 · The production table's selected row shows its fill.** `PROPOSED` (a review of the built pages,
+  Approved by Kaleb 2026-12-13: "Approuve all" (scope: "Waves 0, 1 and 2"), as built.
+- **Δ-95 · The production table's selected row shows its fill.** `APPROVED` (a review of the built pages,
   2026-12-12, after Kaleb browsed wave 1; the approval walk-through's stop 2). The page's opaque row fill
   `[&_tr[data-job]]:bg-[var(--card)]`, there so its two sticky columns hide what scrolls under them, has
   specificity 0,2,1 and beat TableRow's `data-[state=selected]:` fill at 0,2,0, so a ticked row stayed
   #ffffff light and #191714 dark. The page rule now skips a selected row
   (`[&_tr[data-job]:not([data-state=selected])]:`); the selected fill (#f3ead9 light, #382f25 dark) shows,
   and the two sticky cells inherit it. The hover rule still wins on an unselected row. Showcase only.
-- **Δ-96 · A select reads the canvas ladder.** `PROPOSED` (same review). A select rests on `--background`,
+  Approved by Kaleb 2026-12-13: "Approuve all" (scope: "Waves 0, 1 and 2"), as built.
+- **Δ-96 · A select reads the canvas ladder.** `APPROVED` (same review). A select rests on `--background`,
   the canvas tone; in the work panel and in a Dialog or a Sheet, operations light's hover is
   `--panel-hover`, the same #f4f1ea, so "Filter by status" and "Group by" showed no hover (measured,
   rest and hover both rgb(244, 241, 234)). NativeSelect's `<select>`, SelectTrigger and the static
@@ -2508,14 +2591,16 @@ browser, both themes and 375px. Nothing here is released.
   group heading row does the same for its toggle on the muted fill. Presentation and dark draw the same
   values as before, since there the ladders alias. The NativeSelect and Select matrices, taken on the
   page surface, did not move.
-- **Δ-97 · A sticky header keeps the focused row in view.** `PROPOSED` (same review; WCAG 2.4.11, AA).
+  Approved by Kaleb 2026-12-13: "Approuve all" (scope: "Waves 0, 1 and 2"), as built.
+- **Δ-97 · A sticky header keeps the focused row in view.** `APPROVED` (same review; WCAG 2.4.11, AA).
   Going back up the production table with Shift+Tab at 1280x800 and 1280x720, "Select UD-2047", "UD-2043"
   and "UD-2059" landed with their top at 130 under a sticky header that ends at 167: 0% visible. `Table
   stickyHeader` adds `scroll-pt-[var(--table-head-height,var(--row-height,var(--touch-target-min)))]` to
   its scroll region, and `.ud-table-scroll:has(> .ud-table-sticky)` sets the same `scroll-padding-top`,
   so the browser scrolls a focused control into view below the header. Measured after: over 44 steps,
   default and compact, no control lands under it.
-- **Δ-98 · Static mask icons paint in forced colours.** `PROPOSED` (same review). In forced colours the
+  Approved by Kaleb 2026-12-13: "Approuve all" (scope: "Waves 0, 1 and 2"), as built.
+- **Δ-98 · Static mask icons paint in forced colours.** `APPROVED` (same review). In forced colours the
   browser paints every background Canvas, so each icon a static class draws as a CSS mask over a
   background vanished (`.ud-native-select::after` and `.ud-search::before` computed rgb(255, 255, 255)),
   while the React twins keep their SVG icons. One `@media (forced-colors: active)` block in
@@ -2525,35 +2610,41 @@ browser, both themes and 375px. Nothing here is released.
   with nowhere to go, and keeps a done step's number hidden (Canvas behind a transparent figure). Every
   class it covers is new in wave 1. `tests/component-css.test.mjs` fails on any future mask the block
   does not cover.
-- **Δ-99 · The task panel's ticked step shows its check.** `PROPOSED` (same review; the approval
+  Approved by Kaleb 2026-12-13: "Approuve all" (scope: "Waves 0, 1 and 2"), as built.
+- **Δ-99 · The task panel's ticked step shows its check.** `APPROVED` (same review; the approval
   walk-through's stop 5). The page rule `.tt-subitems li[data-checked="true"] span` also reached TaskCheck's
   box, a span inside the li, so the check on "Check the thickness on the spec sheet" was #685f52 on
   #0f7a6c, about 1.2:1. Older than wave 1. The two rules now reach the step's own text only
   (`li > span`: Shown and Content both render one); the check is white on #0f7a6c in light and ink on
   #4fc7b2 in dark. Showcase only.
-- **Δ-100 · The Appearance example shows the density only where it applies.** `PROPOSED` (same review).
+  Approved by Kaleb 2026-12-13: "Approuve all" (scope: "Waves 0, 1 and 2"), as built.
+- **Δ-100 · The Appearance example shows the density only where it applies.** `APPROVED` (same review).
   On `examples.html?screen=appearance&design=presentation` the Densité choice changed nothing:
   presentation reads no density (D-70), and D-11 says no dead controls. `AppearanceSettings` takes
   `density` (default `true`) and renders the Densité group only when it is true; the showcase passes it in
   operations only, and the header comment says a presentation product passes `density={false}`. Its title
   and description move from 4px to `--space-2` (D-50). `tests/e2e/showcase.spec.ts` sets the theme only
   in presentation.
-- **Δ-101 · Selecting rows moves nothing.** `PROPOSED` (same review). The production table's view bar is
+  Approved by Kaleb 2026-12-13: "Approuve all" (scope: "Waves 0, 1 and 2"), as built.
+- **Δ-101 · Selecting rows moves nothing.** `APPROVED` (same review). The production table's view bar is
   `min-h-[calc(var(--touch-target-min)+var(--space-2))]`, border-box, so with its 1px line it was 40 at
   rest and 41 once the 32px bulk actions came in, and the table moved 1px (measured, the header's y 258.53
   to 259.53). The minimum now adds the line, `+var(--border-width,1px)`, and the line reads the same hook:
   41 in both states, 53 at 375. The eight ops-table page baselines move 1px down below the bar and were
   regenerated after their diffs were read. Showcase only.
-- **Δ-102 · The table workbench's static tags carry their tone.** `PROPOSED` (same review). The static row
+  Approved by Kaleb 2026-12-13: "Approuve all" (scope: "Waves 0, 1 and 2"), as built.
+- **Δ-102 · The table workbench's static tags carry their tone.** `APPROVED` (same review). The static row
   drew `<span class="ud-badge">` while the React row passes `tone` to StatusBadge; it now writes
   `ud-badge ud-badge-<tone>`. No baseline holds the Table matrix. Showcase only.
-- **Δ-103 · The Appearance page paints a stored theme before React mounts.** `PROPOSED` (same review).
+  Approved by Kaleb 2026-12-13: "Approuve all" (scope: "Waves 0, 1 and 2"), as built.
+- **Δ-103 · The Appearance page paints a stored theme before React mounts.** `APPROVED` (same review).
   `showcase/examples.html` hard-coded `data-theme="light"` and read no `&theme=`, so a stored dark theme
   painted light until React mounted (it waits for the fonts). With `screen=appearance`, its head script now
   runs the string `appearanceScript("ud-appearance")` returns, as a product puts it in `<head>`
   (`tests/components/wave1-finish.test.tsx` holds the two equal). That page's theme is switched with its
   own Clair, Sombre and Système choices; the approval list says so.
-- **Δ-104 · The v4.0.0 consumer notes match the consumers.** `PROPOSED` (same review, checked in the
+  Approved by Kaleb 2026-12-13: "Approuve all" (scope: "Waves 0, 1 and 2"), as built.
+- **Δ-104 · The v4.0.0 consumer notes match the consumers.** `APPROVED` (same review, checked in the
   sibling repositories). CHANGELOG "Unreleased: v4.0.0" now says: `--sidebar-accent` in operations is the
   current item's fill, not a hover tint (GlobalVision's shadcn Sidebar reads it for hover and active, so
   until the rail in wave 4 its menu hover points at `--interactive-hover`); GlobalVision re-adds
@@ -2564,15 +2655,19 @@ browser, both themes and 375px. Nothing here is released.
   wrapping buttons add `py-2`; UDesign Pages' `.ud-btn` sets its own size, and its three local badge
   classes that set only `border-color` add a border, with a new `public/design-system/v4.0.0/` copy and
   its two pins moved.
-- **Δ-105 · The records agree.** `PROPOSED` (same review). DESIGN.md task rule 5 said counts and codes
+  Approved by Kaleb 2026-12-13: "Approuve all" (scope: "Waves 0, 1 and 2"), as built.
+- **Δ-105 · The records agree.** `APPROVED` (same review). DESIGN.md task rule 5 said counts and codes
   share one face; it now says counts take the body face and codes stay mono (`--font-data`), as D-69 and
   D-65 departure 5 say. DESIGN.md's D-19 figures paragraph gains the D-69 note. D-69 "Keeps" no longer
   lists ban 12 (D-72 amends it: a badge is a 4px tag) and says ban 33 is amended by Δ-90 (a padding role
   is geometry); D-69's task bullet says the literal 6px corner (Δ-67) instead of "the profile's corners".
   The approval list runs to this entry, has a line for Δ-92 to Δ-105, and marks open issue 10 fixed by
   Δ-93.
+  Approved by Kaleb 2026-12-13: "Approuve all" (scope: "Waves 0, 1 and 2"), as built.
 
-### D-69 · The operations archetype is A. Quiet Canvas · `PROPOSED`
+### D-69 · The operations archetype is A. Quiet Canvas · `APPROVED` Kaleb, 2026-12-13
+
+Approved by Kaleb 2026-12-13: "Approuve all" (scope: "Waves 0, 1 and 2"), as built.
 
 **Kaleb, 2026-12-11, on the look:** "the more im looking at it the more im liking the A So swithc to that".
 **On control size:** "32 everywhere on a mouse (Recommended)". On the field border, his answer to wave
@@ -2651,16 +2746,18 @@ md; 44 on touch and below 768; 40 on the floor); D-22 ("control height stays 44p
 **Amended by Δ-142 (Kaleb, 2026-12-12: "Yep remove floor"):** every floor value above is withdrawn:
 the controls' "40 on the floor" and "52 on floor touch", the toolbar's "56 on the floor", NavItem's "40
 on the floor" and the "40 on the floor" in the amendment of D-33 and ban 20. Controls are 32 on a mouse
-from md and 44 on touch and below 768px, the toolbar 44, with no density that moves them. `PROPOSED`.
+from md and 44 on touch and below 768px, the toolbar 44, with no density that moves them. `APPROVED`.
 
-**D-11 · `PROPOSED` amended (Kaleb, 2026-12-12: "B. Amend (Recommended)").** D-11 is his dictated
+**D-11 · `APPROVED` amended (Kaleb, 2026-12-12: "B. Amend (Recommended)").** D-11 is his dictated
 conviction: "UDesign values simplicity over minimalism", and "Density is not a fault in operations". A's
 calmer screen departed from its consequences 1 and 2, so the approval page asked whether it supersedes
 the conviction or amends it. He chose to amend: "simplicity over minimalism" stays; operations opens calm
 (44px rows); a product may ship compact (36px) as the default for its dense screens, like the production
 table. D-11's own record carries the amendment; Δ-106 builds it.
 
-### D-70 · Row lines and density · `PROPOSED`
+### D-70 · Row lines and density · `APPROVED` Kaleb, 2026-12-13
+
+Approved by Kaleb 2026-12-13: "Approuve all" (scope: "Waves 0, 1 and 2"), as built.
 
 **Kaleb, 2026-12-11, on row lines (Q6):** "Lists none, tables light (Recommended)". **On density (Q7):** "44
 default 36 toggle but this is a main GLOBALVISION setting for example or anywhere in a project settings
@@ -2721,9 +2818,11 @@ product's default for a named dense screen, which yields to the person's choice.
 person's choice only. `use-appearance` keeps nothing pinned: a leftover `data-density="floor"` selects no
 tokens (the operations profile's own values apply) and the hook replaces it. The showcase's Density
 control and the workbench offer no Floor. The floor's job rows named under "Row lines" are Shop Floor's
-press screen at the normal density (Δ-143). `PROPOSED`.
+press screen at the normal density (Δ-143). `APPROVED`.
 
-### D-71 · Cards carry no border; tone lives in the content · `PROPOSED`
+### D-71 · Cards carry no border; tone lives in the content · `APPROVED` Kaleb, 2026-12-13
+
+Approved by Kaleb 2026-12-13: "Approuve all" (scope: "Waves 0, 1 and 2"), as built.
 
 **Kaleb, 2026-12-11 (Q4):** "No border ever, tone in content (Recommended)".
 
@@ -2751,9 +2850,11 @@ MetricCard drops its tone fill and border in both profiles.
 
 **Amended by Δ-146 (Kaleb, 2026-12-12: "Arrow plus hidden word (Recommended)"):** the coloured arrow and
 the sign stay, and a word only a screen reader hears says the direction before the change: "hausse" or
-"baisse" ("stable" when flat, lead's reading), in English "up", "down" or "no change". `PROPOSED`.
+"baisse" ("stable" when flat, lead's reading), in English "up", "down" or "no change". `APPROVED`.
 
-### D-72 · Badges: the tag and the icon · `PROPOSED`
+### D-72 · Badges: the tag and the icon · `APPROVED` Kaleb, 2026-12-13
+
+Approved by Kaleb 2026-12-13: "Approuve all" (scope: "Waves 0, 1 and 2"), as built.
 
 **Kaleb, 2026-12-11:** "I really like B but having icons for each will be hard to maintain so A and B".
 
@@ -2788,7 +2889,9 @@ presentation); the components follow in slice 4.
 
 **Amends:** ban 12 (a badge is a 4px tag, not a genuine pill) (Δ-105).
 
-### D-73 · A pending button keeps focus · `PROPOSED` · amends AGENTS.md rule 3's wording
+### D-73 · A pending button keeps focus · `APPROVED` Kaleb, 2026-12-13 · amends AGENTS.md rule 3's wording
+
+Approved by Kaleb 2026-12-13: "Approuve all" (scope: "Waves 0, 1 and 2"), as built.
 
 **No owner words:** roadmap spec 2. A pending Button hides its label, shows a Spinner after
 `--motion-delay-indicator`, keeps its width and `aria-busy`, and keeps focus: `aria-disabled="true"`
@@ -2807,7 +2910,9 @@ primitives" says so; AGENTS.md rule 3's wording is left for the docs slice.
 `aria-disabled="true"`, not `disabled`, so focus stays, and ignores clicks, Enter, Space and form submit
 until it settles (Δ-90).
 
-### D-74 · Static batch 1's new patterns · `PROPOSED`
+### D-74 · Static batch 1's new patterns · `APPROVED` Kaleb, 2026-12-13
+
+Approved by Kaleb 2026-12-13: "Approuve all" (scope: "Waves 0, 1 and 2"), as built.
 
 **No owner words:** roadmap spec 22. `ud-search`, `ud-progress`, `ud-steps`, `ud-pagination` and
 `ud-disclosure`, CSS only, whose React twins come in wave 3. A cut line: if slice 5 does not build them,
@@ -2842,9 +2947,11 @@ follow the shipped roles and add none.
 **Amended by Δ-145 (Kaleb, 2026-12-12: "Previous, Page 5 of 12, Next (Recommended)"):** `ud-pagination`
 is one line on a phone, "Précédent", "Page 5 sur 12" (`ud-pagination-page`), "Suivant", and the numbers
 on a desk, with the page line as what a screen reader hears on a phone. Its React twin keeps the same
-markup in wave 3. `PROPOSED`.
+markup in wave 3. `APPROVED`.
 
-### D-75 · Labels on a row: one box for the status, show less · `PROPOSED`
+### D-75 · Labels on a row: one box for the status, show less · `APPROVED` Kaleb, 2026-12-13
+
+Approved by Kaleb 2026-12-13: "Approuve all" (scope: "Waves 0, 1 and 2"), as built.
 
 **Kaleb, 2026-12-12, browsing the job queue:** "i think there is too many labels here the DTF and
 Embroidery part is what im not sure about maybe reduce to icon but you know too many labels isnt good",
@@ -2898,7 +3005,7 @@ floor's rows are Shop Floor's phone press screen at the normal density; the read
 
 ### Derived from the 2026-12-12 answers
 
-- **Δ-106 · A product's default density, on `<html>` or on one dense screen.** `PROPOSED` (D-11 amended;
+- **Δ-106 · A product's default density, on `<html>` or on one dense screen.** `APPROVED` (D-11 amended;
   lead's reading, a default stated as such; amends D-70). `data-density` on `<html>` is the person's
   explicit choice or a floor product's pin (no pin since Δ-142), and it always wins. While `<html>` has none, the product's own
   density applies: `data-density-default="compact"` on `<html>` for the whole app, or on the root of a
@@ -2916,11 +3023,13 @@ floor's rows are Shop Floor's phone press screen at the normal density; the read
   carries the attribute, so it opens at 36px on a mouse until a density is chosen; the toolbar's Density
   control gains Standard (an explicit 44, `data-density="default"`) beside Product default (none),
   Compact and Floor. Breaking only against unreleased v4.0.0: `AppearanceDensity` gains `auto`.
-- **Δ-107 · The queue's filters move into a sheet below lg.** `PROPOSED` (D-75; ban 30). With the method
+  Approved by Kaleb 2026-12-13: "Approuve all" (scope: "Waves 0, 1 and 2"), as built.
+- **Δ-107 · The queue's filters move into a sheet below lg.** `APPROVED` (D-75; ban 30). With the method
   filter the toolbar no longer fits one row between 768 and 1024px (the title went to 0px at 768). From lg
   both selects sit in the toolbar; below lg a ghost "Filters" button (its count when any is on) opens a
   right sheet with both, labelled, as the production table moves its view options. On a phone the search
   and the button share the second row, where the status select used to be.
+  Approved by Kaleb 2026-12-13: "Approuve all" (scope: "Waves 0, 1 and 2"), as built.
 
 The next derived ID is Δ-108.
 
@@ -2928,7 +3037,7 @@ The next derived ID is Δ-108.
 
 Recorded 2026-12-13. Round 28 had already taken Δ-108 to Δ-141, so these continue at Δ-142.
 
-- **Δ-142 · The floor density is removed.** `PROPOSED` (Kaleb, 2026-12-12: "Yep remove floor"; amends
+- **Δ-142 · The floor density is removed.** `APPROVED` (Kaleb, 2026-12-12: "Yep remove floor"; amends
   D-69, D-70, Δ-64, Δ-70 and Δ-106). `tokens/conditions.tokens.json` loses `density-floor`,
   `density-floor-fine` and `density-floor-coarse`: the 56px rows (60 on touch), the 40px controls on a
   mouse from md (52 on touch, 48 compact, 48px targets), the 56px toolbar, the 20px padding and the 16px
@@ -2945,7 +3054,8 @@ Recorded 2026-12-13. Round 28 had already taken Δ-108 to Δ-141, so these conti
   token comment that gave a floor value is rewritten; DESIGN.md loses the floor column of its control
   table, its rows, ban 20's 40px and ban 33's example. Breaking only against unreleased v4.0.0
   (`CHANGELOG.md` "Unreleased: v4.0.0", Breaking).
-- **Δ-143 · Shop Floor: operations at the normal density, phone first.** `PROPOSED` (Kaleb, 2026-12-12:
+  Approved by Kaleb 2026-12-13: "Approuve all" (scope: "Waves 0, 1 and 2"), as built.
+- **Δ-143 · Shop Floor: operations at the normal density, phone first.** `APPROVED` (Kaleb, 2026-12-12:
   "operations keep regular density but its for mobile so take that in context"; later, as the lead
   relayed it, Shop Floor is rebuilt from a prompt once the reskin is far enough along, and this
   repository documents only what it needs). The showcase's `ops-floor` page drops `data-density="floor"`
@@ -2955,7 +3065,8 @@ Recorded 2026-12-13. Round 28 had already taken Δ-108 to Δ-141, so these conti
   `data-density`, the local overrides for the floor's sizes dropped and not replaced, phone first. Lead's
   reading: "for mobile" is the 44px touch targets operations already has on touch and below 768px, so no
   new token or density.
-- **Δ-144 · GlobalVision: the Appearance setting owns theme and density; next-themes goes.** `PROPOSED`
+  Approved by Kaleb 2026-12-13: "Approuve all" (scope: "Waves 0, 1 and 2"), as built.
+- **Δ-144 · GlobalVision: the Appearance setting owns theme and density; next-themes goes.** `APPROVED`
   (Kaleb, 2026-12-12: "New Appearance setting (Recommended)"). A consumer note only; nothing in
   GlobalVision is edited from here. Read in its tree (read only): `components/theme-provider.tsx` wraps
   next-themes, `app/[lang]/layout.tsx` renders `ThemeProvider attribute="data-theme"
@@ -2968,7 +3079,8 @@ Recorded 2026-12-13. Round 28 had already taken Δ-108 to Δ-141, so these conti
   `suppressHydrationWarning` kept. Lead's reading, a default stated as such: the carried-over density is
   `"auto"`, not the plan's `"default"`, so a person who never chose a density keeps the production
   table's compact default (Δ-106).
-- **Δ-145 · `ud-pagination` on a phone: one line.** `PROPOSED` (Kaleb, 2026-12-12: "Previous, Page 5 of 12,
+  Approved by Kaleb 2026-12-13: "Approuve all" (scope: "Waves 0, 1 and 2"), as built.
+- **Δ-145 · `ud-pagination` on a phone: one line.** `APPROVED` (Kaleb, 2026-12-12: "Previous, Page 5 of 12,
   Next (Recommended)"; amends D-74). A new `ud-pagination-page` span, "Page 5 sur 12", sits before the
   last link. Under 768px a nav that holds it is one line (`flex-wrap: nowrap`, the ends at the edges),
   and its numbered links and gaps are `display: none`; from 768px the page line is `display: none` and
@@ -2980,7 +3092,8 @@ Recorded 2026-12-13. Round 28 had already taken Δ-108 to Δ-141, so these conti
   `examples/static-catalog.html` and on the Pagination workbench page (which adds a "No page line" row);
   held by `tests/component-css.test.mjs` and `tests/e2e/static-catalog.spec.ts`. The React `Pagination`
   is wave 3's, with the same markup.
-- **Δ-146 · MetricCard: a word only a screen reader hears.** `PROPOSED` (Kaleb, 2026-12-12: "Arrow plus
+  Approved by Kaleb 2026-12-13: "Approuve all" (scope: "Waves 0, 1 and 2"), as built.
+- **Δ-146 · MetricCard: a word only a screen reader hears.** `APPROVED` (Kaleb, 2026-12-12: "Arrow plus
   hidden word (Recommended)"; amends D-71 and Δ-77). Before the change, a `sr-only` span
   (`data-slot="metric-card-trend"`) says "hausse", "baisse" or "stable", in English "up", "down" or "no
   change"; the arrow stays `aria-hidden`, the colour and the sign do not move. Lead's readings: the flat
@@ -2990,6 +3103,7 @@ Recorded 2026-12-13. Round 28 had already taken Δ-108 to Δ-141, so these conti
   makes it a client component (`"use client"`) that renders the French word until it has mounted. No
   static twin of MetricCard exists (its workbench page says no `ud-*` class ships for it), so none is
   changed. Held by `tests/components/cards-and-tables.test.tsx` and `tests/e2e/workbench-card.spec.ts`.
+  Approved by Kaleb 2026-12-13: "Approuve all" (scope: "Waves 0, 1 and 2"), as built.
 
 The next derived ID is Δ-147.
 
@@ -3015,6 +3129,13 @@ took. Each is a default stated as such.
 **Status:** every entry in this round is `PROPOSED`, pending Kaleb's approval of the built pages in the
 browser, both themes and 375px. Nothing here is released. An entry whose slice has not run yet says so.
 
+**Approved, 2026-12-13:** Kaleb approved waves 0, 1 and 2 in the question dialog: "Approuve all", then,
+asked which lists it covers, "Waves 0, 1 and 2". Every entry in this round is now `APPROVED`, as built
+(`wave-2-approval.md`, its questions 119 to 131 as built), but one: Δ-116, `showcase/static-product.html`,
+stays `PROPOSED`, since his answer to question 132 was "Build it in wave 4 (Recommended)". The fixes of
+wave 2's open issues (Δ-182 to Δ-191, after round 29) were not shown to him and stay `PROPOSED`.
+Releasing v4.1.0 still waits for his separate go.
+
 **Amended from round 27 (Δ-142, recorded 2026-12-13; Kaleb: "Yep remove floor"):** the floor density is
 gone. Where an entry below names the floor (D-78's items and D-79's options "40 on the floor", D-81's
 floor sheet, Δ-109 and Δ-141's 48px step toast, Δ-128's floor step notice, a popup opened "from a
@@ -3022,7 +3143,9 @@ floor"), read the normal operations values: 32 on a mouse from md, 44 on touch a
 press screen keeps its Drawer, its toast and its step flow at that density (Δ-143). The entries stay as
 recorded.
 
-### D-76 · Base UI carries new overlays · `PROPOSED`
+### D-76 · Base UI carries new overlays · `APPROVED` Kaleb, 2026-12-13
+
+Approved by Kaleb 2026-12-13: "Approuve all" (scope: "Waves 0, 1 and 2"), as built.
 
 **Kaleb, Q1:** "Look first, then Base UI (Recommended)". The look shipped first (v4.0.0, on Radix); new
 menus, pickers and drawers are built on Base UI from v4.1.0; everything else moves in v5.0.0.
@@ -3075,7 +3198,9 @@ top. `playwright.config.ts` is unchanged. A touch drag that scrolls the popup is
 **Open, not hidden:** a WebKit tap on a combobox option at 375 does not select (spike section 13). Slice 2
 keeps it as `test.fixme`; a real iPhone decides.
 
-### D-77 · Undo: apply now, an 8 second toast, Ctrl+Z after · `PROPOSED`
+### D-77 · Undo: apply now, an 8 second toast, Ctrl+Z after · `APPROVED` Kaleb, 2026-12-13
+
+Approved by Kaleb 2026-12-13: "Approuve all" (scope: "Waves 0, 1 and 2"), as built.
 
 **Kaleb, Q3:** "Apply now, 8s Annuler toast (Recommended)". The change saves at once, a toast offers
 Annuler for 8 seconds, Ctrl+Z still undoes after the toast closes. Ticking a task keeps its 3 second
@@ -3126,7 +3251,9 @@ task lists only (planner's reading of "if the undo window becomes system-wide").
   `tests/components/undo-core.test.ts`, `tests/components/toast-and-confirm.test.tsx`,
   `tests/e2e/overlays-slice3.spec.ts` and `tests/e2e/ops-actions.spec.ts`.
 
-### D-78 · Popover, Menu, ContextMenu and Kbd join the registry · `PROPOSED`
+### D-78 · Popover, Menu, ContextMenu and Kbd join the registry · `APPROVED` Kaleb, 2026-12-13
+
+Approved by Kaleb 2026-12-13: "Approuve all" (scope: "Waves 0, 1 and 2"), as built.
 
 Roadmap specs 4 and 14 (planner's reading): Popover for content that is not a list (a short form, a
 preview), non-modal, never a menu; Menu and ContextMenu with no inputs (a list that needs a search is a
@@ -3176,7 +3303,9 @@ Delete job). Archive applies with the undo toast (D-77); Delete asks first (D-81
 The task tool's own menu (`showcase/src/pages/task-tool/parts.tsx`) is the registry Menu now, its chips
 kept as triggers through `render` and one-choice lists as radio items.
 
-### D-79 · Combobox and Picker join the registry · `PROPOSED`
+### D-79 · Combobox and Picker join the registry · `APPROVED` Kaleb, 2026-12-13
+
+Approved by Kaleb 2026-12-13: "Approuve all" (scope: "Waves 0, 1 and 2"), as built.
 
 Roadmap spec 5 (planner's reading): a Combobox for a field, a Picker for a value chosen from a list with
 a search; a choice applies at once (optimistic), never through a confirm.
@@ -3206,7 +3335,9 @@ a search; a choice applies at once (optimistic), never through a confirm.
   pick it. The check stays in the suite as `test.fixme` for the Combobox and the Picker; a real iPhone
   decides.
 
-### D-80 · Phones get menus and pickers at the bottom; the Drawer joins · `PROPOSED`
+### D-80 · Phones get menus and pickers at the bottom; the Drawer joins · `APPROVED` Kaleb, 2026-12-13
+
+Approved by Kaleb 2026-12-13: "Approuve all" (scope: "Waves 0, 1 and 2"), as built.
 
 Planner's reading: below 768px a Menu, a ContextMenu and a Picker open as a sheet on the bottom edge;
 Popover and Tooltip stay anchored; D-36 keeps the nav in a left Sheet. The Drawer (Base UI) joins with
@@ -3237,7 +3368,9 @@ at 375 with touch, so no "NativeSelect only, no tooltip" rule is needed (Δ-129)
 inside it takes the first Escape; the drawer closes on the next one, as a Dialog does. The shop floor's
 "Report a problem" opens in it (W2-24). Workbench page `?component=drawer`.
 
-### D-81 · ConfirmDialog; Dialog and Sheet motion, sizes, open-edge corners · `PROPOSED`
+### D-81 · ConfirmDialog; Dialog and Sheet motion, sizes, open-edge corners · `APPROVED` Kaleb, 2026-12-13
+
+Approved by Kaleb 2026-12-13: "Approuve all" (scope: "Waves 0, 1 and 2"), as built.
 
 Planner's reading: confirm tiers; no transform on an open dialog; keyframes without a `forwards` fill;
 deletes, invoices, money and anything sent outside the app confirm here and never go on the undo stack.
@@ -3266,7 +3399,9 @@ The centring part is built in slice 1 (W2-05, D-76).
 - Workbench pages `?component=confirm-dialog`, `?component=dialog` and `?component=sheet`; fixture
   `fixtures.html?fixture=dialogs`.
 
-### D-82 · `--motion-delay-tooltip` (400ms) and the Tooltip shortcut · `PROPOSED`
+### D-82 · `--motion-delay-tooltip` (400ms) and the Tooltip shortcut · `APPROVED` Kaleb, 2026-12-13
+
+Approved by Kaleb 2026-12-13: "Approuve all" (scope: "Waves 0, 1 and 2"), as built.
 
 AGENTS.md rule 4: a new intent, so it needs Kaleb. Planner's reading: Tooltip opens after 400ms, a delay
 that never collapses under reduced motion, like `--motion-delay-indicator`; IconButton names itself.
@@ -3299,7 +3434,9 @@ on a disabled control must change nothing: `tests/e2e/press.spec.ts` caught it).
 `icon-button` now installs `@udesign/tooltip`. Checked in `tests/components/slice5.test.tsx` and
 `tests/e2e/wave2-finish.spec.ts` (hover, moving away, Tab, a touch tap, axe on the System page).
 
-### D-83 · Static script modules · `PROPOSED`
+### D-83 · Static script modules · `APPROVED` Kaleb, 2026-12-13
+
+Approved by Kaleb 2026-12-13: "Approuve all" (scope: "Waves 0, 1 and 2"), as built.
 
 Planner's reading: `dist/ud-static.js`, a sibling of D-54's `ud-gallery.js`, on cores shared with the React
 items; the Python helpers in `py/udstatic/`.
@@ -3344,7 +3481,9 @@ element once), `open(id)`, `close(id)`, `toast`, `toast.undo`, `undo()` and `mar
 - **Catalog (W2-32).** `examples/static-catalog.html` uses every part: see Δ-139. Its browser checks run
   in Chromium, Firefox and WebKit (`tests/e2e/static-batch2.ts`).
 
-### D-84 · Ban 9 on static pages · `PROPOSED`
+### D-84 · Ban 9 on static pages · `APPROVED` Kaleb, 2026-12-13
+
+Approved by Kaleb 2026-12-13: "Approuve all" (scope: "Waves 0, 1 and 2"), as built.
 
 Planner's reading: a native control wearing its `ud-*` twin (a checkbox with `ud-checkbox`) is allowed on a
 static page.
@@ -3360,7 +3499,9 @@ disabled roles; `data-indeterminate="true"` starts it partly ticked (the script 
 when disabled. The workbench Checkbox page has the static row, and MIRROR maps `checkbox` to both
 classes.
 
-### D-85 · D-45 extended to Base UI's scroll lock · `PROPOSED`
+### D-85 · D-45 extended to Base UI's scroll lock · `APPROVED` Kaleb, 2026-12-13
+
+Approved by Kaleb 2026-12-13: "Approuve all" (scope: "Waves 0, 1 and 2"), as built.
 
 Planner's reading: Base UI's lock sets no custom property, so D-45's `@property` does not apply to it;
 Menu, ContextMenu and Picker are modal, so the press that closes them never lands on the row under them
@@ -3387,7 +3528,7 @@ The measuring script and its raw output are listed in the slice 2 report, not ke
 
 ### Derived in round 28, not asked
 
-- **Δ-108 · The overlay edge, the z-order and the keycap's edge.** `PROPOSED` (W2-03; planner's reading of
+- **Δ-108 · The overlay edge, the z-order and the keycap's edge.** `APPROVED` (W2-03; planner's reading of
   roadmap spec 4, 11 and 14). New hook tokens: `--overlay-border` (presentation `var(--border)`;
   operations `transparent`, since its `--shadow-3` already draws a 1px ring, and the transparent border
   still draws in forced colours); `--z-sticky` 10, `--z-toast` 40, `--z-modal` 50, `--z-popover` 60,
@@ -3404,34 +3545,40 @@ The measuring script and its raw output are listed in the slice 2 report, not ke
   `scripts/build.mjs` now writes into the operations dark blocks); light stays transparent.
   `tests/contrast.test.mjs` holds the edge at 1.5:1 or more on the dimmed page, `--popover` and
   `--surface-raised`.
-- **Δ-109 · A portalled overlay copies its region.** `PROPOSED` (W2-04, W2-05; plan 2.4). The hidden anchor
+  Approved by Kaleb 2026-12-13: "Approuve all" (scope: "Waves 0, 1 and 2"), as built.
+- **Δ-109 · A portalled overlay copies its region.** `APPROVED` (W2-04, W2-05; plan 2.4). The hidden anchor
   that finds the host also reads the nearest `data-scenario`, `data-density` and `data-density-default`
   above it (never `<html>`'s) and writes them on the Base UI positioner and on `DialogContent`,
   `SheetContent`, `SelectContent` and `TooltipContent`, so a popup opened from a floor or a compact
   screen keeps that density. Slice's reading: `data-density-default` (Δ-106) is copied too, so a compact
   screen's popups stay compact.
-- **Δ-110 · Button writes `data-variant` and `data-size`.** `PROPOSED` (W2-06; spike 8). Base UI
+  Approved by Kaleb 2026-12-13: "Approuve all" (scope: "Waves 0, 1 and 2"), as built.
+- **Δ-110 · Button writes `data-variant` and `data-size`.** `APPROVED` (W2-06; spike 8). Base UI
   composition overwrites the inner `data-slot`, so a Button rendered by a trigger reads
   `data-slot="popover-trigger"`. Button (and IconButton through it) writes its variant and size, and
   style rules key on those; `tests/workbench/force-states.test.ts`'s fixtures move from
   `[data-slot="button"]` to `[data-variant]`. Badge and ChoiceGroup also carry a `data-variant`, so a
   rule for buttons alone reads `button[data-variant]`.
-- **Δ-111 · The checker reads Base UI.** `PROPOSED` (W2-07). `press-missing` (ban 16) also reads Base UI's
+  Approved by Kaleb 2026-12-13: "Approuve all" (scope: "Waves 0, 1 and 2"), as built.
+- **Δ-111 · The checker reads Base UI.** `APPROVED` (W2-07). `press-missing` (ban 16) also reads Base UI's
   `CheckboxItem`, `RadioItem`, `SubmenuTrigger` and `Option`, and its Trigger, Item, Close and Thumb as
   Radix's; Menu's and PreviewCard's triggers join the overlay triggers it leaves out; a part that renders
   a component (`render={<Button />}`) takes that component's press. `docs/checker-rules.md` and
   `tests/checker.test.mjs` hold it.
-- **Δ-112 · SelectContent and Tooltip on the shared overlay surface.** `PROPOSED` (W2-05; plan 3.1).
+  Approved by Kaleb 2026-12-13: "Approuve all" (scope: "Waves 0, 1 and 2"), as built.
+- **Δ-112 · SelectContent and Tooltip on the shared overlay surface.** `APPROVED` (W2-05; plan 3.1).
   SelectContent moves from `--radius` to `--radius-lg`, as every popup: operations 6 to 10px,
   presentation 10 to 16px; Select and Tooltip take
   `--overlay-border`, `--z-popover` and `--z-tooltip`.
-- **Δ-113 · The nav sheets' `aria-describedby`.** `PROPOSED` (W2-21). A `SheetContent` with no
+  Approved by Kaleb 2026-12-13: "Approuve all" (scope: "Waves 0, 1 and 2"), as built.
+- **Δ-113 · The nav sheets' `aria-describedby`.** `APPROVED` (W2-21). A `SheetContent` with no
   `SheetDescription` passes `aria-describedby={undefined}`, so nothing points at a missing id and Radix
   does not warn: the three navigation sheets (`examples/operations-queue.tsx`,
   `showcase/src/workbench/specs/app-shell.tsx`, `showcase/src/workbench/specs/sheet.tsx`) and the
   ConfirmDialog with no description. Checked in `tests/e2e/overlays-slice3.spec.ts`.
+  Approved by Kaleb 2026-12-13: "Approuve all" (scope: "Waves 0, 1 and 2"), as built.
 - **Δ-114 · Static twins `ud-dialog`, `ud-sheet`, `ud-toast`, `ud-kbd`, `ud-copy`, `ud-checkbox`,
-  `ud-choice-group`, `ud-product-tile`.** `PROPOSED`, slices 2 and 4. Slice 2 built `ud-kbd` and
+  `ud-choice-group`, `ud-product-tile`.** `APPROVED`, slices 2 and 4. Slice 2 built `ud-kbd` and
   `ud-kbd-group` beside the React Kbd (W2-10). Slice 4 built the rest in `css/components.css` (D-83,
   D-84): MIRROR maps `dialog`, `sheet` and `confirm-dialog` to the `ud-dialog` parts, `toaster` to the
   `ud-toast` parts, `choice-group`, `checkbox` and the new `copy-button` to theirs; `drawer` has none (a
@@ -3439,7 +3586,8 @@ The measuring script and its raw output are listed in the slice 2 report, not ke
   classes `ud-dialog-close`, `ud-choice` and `ud-checkbox` join the checker's `PRESSED_CLASSES`. The
   workbench ChoiceGroup and Checkbox matrices gain their static rows, which moves their two baselines
   (`choice-group-matrix`, `checkbox-matrix`, the rows added and nothing else).
-- **Δ-115 · Alert actions, dismiss, flush and tone icons.** `PROPOSED` (W2-33; planner's reading that the
+  Approved by Kaleb 2026-12-13: "Approuve all" (scope: "Waves 0, 1 and 2"), as built.
+- **Δ-115 · Alert actions, dismiss, flush and tone icons.** `APPROVED` (W2-33; planner's reading that the
   icons become D-72's). Amends Δ-82, whose "Alert keeps its own icons" ends: `tones.tsx`'s icons are
   gone. Closes Δ-85's "wait for wave 2". Alert gains:
   - `icon`: the tone's fixed icon first, Badge B's `toneIcons`, the one a toast shows, so a tone has one
@@ -3464,11 +3612,12 @@ The measuring script and its raw output are listed in the slice 2 report, not ke
   dismiss 44px at 375 on touch, in the corner; the actions alike on every tone). The workbench alert page
   gains the layouts icon, actions, dismiss and flush (the flush specimen is 16rem, so it stays whole in
   a quadrant), which grows the `alert-matrix` baseline.
+  Approved by Kaleb 2026-12-13: "Approuve all" (scope: "Waves 0, 1 and 2"), as built.
 - **Δ-116 · `showcase/static-product.html`.** `PROPOSED` (W2-34). **Cut**, the brief's first cut line:
   slice 5 ran past its time before it. The static catalog (`examples/static-catalog.html`, Δ-139)
   already shows every batch 2 part on one page and is checked in three engines; a copy of a generated
   product page that loads only `dist/` files moves to wave 3 or to the UDesign Pages migration.
-- **Δ-117 · The imitation pages from the registry and the Print link.** `PROPOSED` (W2-35). Closes Δ-91.
+- **Δ-117 · The imitation pages from the registry and the Print link.** `APPROVED` (W2-35). Closes Δ-91.
   Login, Dashboard, Analytics and the System page (KitchenSink) are built from registry parts: Card,
   Field, Input, Checkbox, Alert, Button, IconButton, Badge, MetricCard, Table, ResponsiveCollection,
   EmptyState and Lockup. `showcase/src/components/{Badge,Button,Card}.tsx` are deleted with their
@@ -3480,7 +3629,8 @@ The measuring script and its raw output are listed in the slice 2 report, not ke
   IconButton. Print's "Open the PDF" is a `.text-link`: `--primary-text` at 500, underlined 1px at a
   4px offset, 2px on hover (fine pointers), `--interactive-pressed` behind it on press, the focus ring
   on keys. This moves six print baselines (below in the approval page).
-- **Δ-118 · Forced colours.** `PROPOSED` (W2-36). In Windows contrast themes the page's colours are
+  Approved by Kaleb 2026-12-13: "Approuve all" (scope: "Waves 0, 1 and 2"), as built.
+- **Δ-118 · Forced colours.** `APPROVED` (W2-36). In Windows contrast themes the page's colours are
   replaced and shadows dropped, so a state drawn by weight or tint alone disappears. The selected
   TabsTrigger, a pressed toggle Button (`aria-pressed`), the current NavItem (`aria-current="page"`)
   and their twins (`.ud-btn[aria-pressed="true"]`, `.ud-nav-item[aria-current="page"]`,
@@ -3495,7 +3645,8 @@ The measuring script and its raw output are listed in the slice 2 report, not ke
   (Tabs, Button and `ud-btn`, NavItem and `ud-nav-item`, `ud-pagination`, the React Dialog in both
   profiles, the static `ud-dialog`). Not covered: a real Windows contrast theme, and Firefox's and
   WebKit's forced modes.
-- **Δ-119 · Test hardening.** `PROPOSED` (W2-37). `tests/e2e/workbench-coverage.spec.ts`: axe reads
+  Approved by Kaleb 2026-12-13: "Approuve all" (scope: "Waves 0, 1 and 2"), as built.
+- **Δ-119 · Test hardening.** `APPROVED` (W2-37). `tests/e2e/workbench-coverage.spec.ts`: axe reads
   inside every FramedExample frame (14 pages, operations light and presentation dark, with the
   embed-page rules `landmark-one-main`, `page-has-heading-one` and `region` off), and a nameless
   button seeded into a frame is caught; MetricCard joins `PAGES`. `tests/e2e/pages.spec.ts`: a 1024px
@@ -3505,8 +3656,9 @@ The measuring script and its raw output are listed in the slice 2 report, not ke
   metric's change at 4.5:1 on `--card` and `--panel-card`. What the frame pass found and fixed: the
   short-form Popover had no name (now "Edit the note"), and the open menus were squeezed to 137px, so
   they took the phone form and scrolled sideways (Δ-140).
+  Approved by Kaleb 2026-12-13: "Approuve all" (scope: "Waves 0, 1 and 2"), as built.
 
-- **Δ-120 · Pickers in the ops lists.** `PROPOSED` (W2-17, W2-18; slice's reading of the planner's
+- **Δ-120 · Pickers in the ops lists.** `APPROVED` (W2-17, W2-18; slice's reading of the planner's
   "Status and Owner cells").
   - Job queue: the Status and Method filters are multiple-choice chip Pickers with their count (a field
     Picker in the Filters sheet below 1024px); nothing chosen shows every job. The peek's status and
@@ -3523,21 +3675,26 @@ The measuring script and its raw output are listed in the slice 2 report, not ke
     Move and Assign buttons is gone. A row ContextMenu on the table names the count on a ticked row and
     acts on every ticked row, as the bar does; on an unticked row it acts on that row and offers Copy
     link. The Annuler toast for these changes came with slice 3 (D-77, Δ-127).
-- **Δ-121 · A popup stops its own presses.** `PROPOSED` (W2-11 to W2-14; Q2). React passes an event from a
+
+  Approved by Kaleb 2026-12-13: "Approuve all" (scope: "Waves 0, 1 and 2"), as built.
+- **Δ-121 · A popup stops its own presses.** `APPROVED` (W2-11 to W2-14; Q2). React passes an event from a
   portalled popup up through the component tree, so a press on a menu item inside a row reached the
   row's own `onClick` and opened it. `isolateEvent` (in `use-overlay`) stops click, pointerdown and
   keydown at the popup and its backdrop; a Picker's trigger stops its click and pointerdown, and only
   its opening keys, so Tab still leaves it.
-- **Δ-122 · A long press, and lifting the finger.** `PROPOSED` (W2-12, W2-15). After a 500ms hold the
+  Approved by Kaleb 2026-12-13: "Approuve all" (scope: "Waves 0, 1 and 2"), as built.
+- **Δ-122 · A long press, and lifting the finger.** `APPROVED` (W2-12, W2-15). After a 500ms hold the
   ContextMenu's trigger cancels the touch's compatibility mouse events, so the click a browser sends
   when the finger lifts cannot run the item or press the backdrop of the sheet that opened under it.
   Closing puts the focus back on the control the menu was opened from (the row, or the table row's
   checkbox), not on the first control in the area.
-- **Δ-123 · The Picker on touch.** `PROPOSED` (W2-14, W2-15). On a touch open the popup takes the focus,
+  Approved by Kaleb 2026-12-13: "Approuve all" (scope: "Waves 0, 1 and 2"), as built.
+- **Δ-123 · The Picker on touch.** `APPROVED` (W2-14, W2-15). On a touch open the popup takes the focus,
   not the search, so the phone keyboard does not rise over the sheet; a tap on the search types. Closing
   puts the focus on the trigger in every engine (WebKit does not focus a pressed button). Its live
   region is mounted only while a change saves, so a table of Pickers holds no idle live regions.
-- **Δ-124 · The nesting checks for menus and pickers.** `PROPOSED` (W2-09 for slice 2's widgets). Check 2
+  Approved by Kaleb 2026-12-13: "Approuve all" (scope: "Waves 0, 1 and 2"), as built.
+- **Δ-124 · The nesting checks for menus and pickers.** `APPROVED` (W2-09 for slice 2's widgets). Check 2
   waits for a widget that closes on its item to unmount before it opens it again; after a long press it
   waits 550ms, Base UI's own guard against the lifting finger; WebKit's "ResizeObserver loop completed
   with undelivered notifications" while a long menu scrolls under the wheel is the one console message
@@ -3545,38 +3702,46 @@ The measuring script and its raw output are listed in the slice 2 report, not ke
   taps, and Escape, Right and Left are checked with the keyboard at 1280. Two `test.fixme`, each naming
   its reason: the WebKit 375 tap on a Combobox or Picker option (spike 13) and the Firefox touch tap on
   the Picker's backdrop (D-80).
+  Approved by Kaleb 2026-12-13: "Approuve all" (scope: "Waves 0, 1 and 2"), as built.
 
-- **Δ-125 · Dialog sizes, and the default narrows to 480.** `PROPOSED` (W2-21; roadmap spec 11).
+- **Δ-125 · Dialog sizes, and the default narrows to 480.** `APPROVED` (W2-21; roadmap spec 11).
   `DialogContent` takes `size`: `sm` 320, `md` 480, `lg` 640, and the mobile inline size on a phone,
   whichever is narrower. The default `md` is 480, down from Tailwind's `max-w-lg` (512): slice's reading
   of the spec's "md 480 (default)". No baseline opens a dialog.
-- **Δ-126 · The Toaster waits on focus, and a toast's buttons wrap.** `PROPOSED` (W2-19). sonner pauses
+  Approved by Kaleb 2026-12-13: "Approuve all" (scope: "Waves 0, 1 and 2"), as built.
+- **Δ-126 · The Toaster waits on focus, and a toast's buttons wrap.** `APPROVED` (W2-19). sonner pauses
   its timers on hover only; the Toaster tells it when the focus enters and leaves the toasts, so a
   keyboard user has the same time (WCAG 2.2.1), and the undo timers read the same state; a hidden tab
   waits too. A toast's action and close wrap under the title when the title needs the room, as they
   do in presentation's larger type, rather than squeezing it to one word a line.
-- **Δ-127 · The table's bulk bar no longer repeats a change.** `PROPOSED` (W2-24). The toast says what
+  Approved by Kaleb 2026-12-13: "Approuve all" (scope: "Waves 0, 1 and 2"), as built.
+- **Δ-127 · The table's bulk bar no longer repeats a change.** `APPROVED` (W2-24). The toast says what
   changed ("Moved 3 jobs to On hold") and offers Undo, so the bar's own line about it is gone. Archive
   and Delete for the ticked rows sit behind one "More actions" button, so the bar holds at 375.
-- **Δ-128 · The floor's step notice is the toast.** `PROPOSED` (W2-24). Step done applies at once and the
+  Approved by Kaleb 2026-12-13: "Approuve all" (scope: "Waves 0, 1 and 2"), as built.
+- **Δ-128 · The floor's step notice is the toast.** `APPROVED` (W2-24). Step done applies at once and the
   undo toast says it ("Press done on UD-2041", "Now: Check."); Job done says "UD-2041 done and packed"
   with the next job, in place of the success Alert it showed before, which is gone. A problem report
   keeps its warning Alert, which stays until dismissed.
-- **Δ-129 · Popups inside a Drawer portal to `<body>`.** `PROPOSED` (W2-22; spike section 4). A Base UI
+  Approved by Kaleb 2026-12-13: "Approuve all" (scope: "Waves 0, 1 and 2"), as built.
+- **Δ-129 · Popups inside a Drawer portal to `<body>`.** `APPROVED` (W2-22; spike section 4). A Base UI
   popup opened inside the Drawer is not portalled into it: it goes to `<body>` as the drawer's child in
   Base UI's own tree, which keeps it inside the drawer's focus trap and outside press and returns the
   focus to its trigger. Portalled into the drawer, the drawer's focus manager took the focus back when
   the popup's focused item left the page. The drawer has no transform, so nothing clips either way; its
   toast slot still takes the toasts. Radix's Select and Tooltip inside it pass the same checks.
-- **Δ-130 · ConfirmDialog's `finalFocus`.** `PROPOSED` (W2-20, W2-24). A confirm opened from a menu item
+  Approved by Kaleb 2026-12-13: "Approuve all" (scope: "Waves 0, 1 and 2"), as built.
+- **Δ-130 · ConfirmDialog's `finalFocus`.** `APPROVED` (W2-20, W2-24). A confirm opened from a menu item
   has no trigger to return to once it closes (the item is gone), so `finalFocus` names the control, read
   at that moment: the queue's neighbouring row, the table row's checkbox or the bulk bar's button, the
   record's "•••" button.
-- **Δ-131 · The task tool in French, and toasts above a bottom bar.** `PROPOSED` (W2-24). The showcase's
+  Approved by Kaleb 2026-12-13: "Approuve all" (scope: "Waves 0, 1 and 2"), as built.
+- **Δ-131 · The task tool in French, and toasts above a bottom bar.** `APPROVED` (W2-24). The showcase's
   task page takes `?lang=fr`, so the toast's "Annuler" can be checked; its words were already in both
   languages (D-65). A screen with a bottom tab bar sets `--toaster-inset-bottom` on `<html>` to the
   bar's height, and the Toaster sits above it (the task tool's phone bar does).
-- **Δ-132 · Tests for slice 3.** `PROPOSED`. `vitest.config.ts` also runs `tests/components/*.test.ts`
+  Approved by Kaleb 2026-12-13: "Approuve all" (scope: "Waves 0, 1 and 2"), as built.
+- **Δ-132 · Tests for slice 3.** `APPROVED`. `vitest.config.ts` also runs `tests/components/*.test.ts`
   (it took `.tsx` only, so `undo-core.test.ts` would not have run), and gives a test 20s, not 5s: a
   whole screen under axe, first in its file on a cold run right after a build, passed 5s on the build
   machine with 16 files in parallel. The nesting checks wait for a host's entrance (W2-21) before
@@ -3603,16 +3768,18 @@ The measuring script and its raw output are listed in the slice 2 report, not ke
   two frames between the presses it wrapped 20 of 20, so a person never meets it. The static toast
   check waits for the undone toast to leave before it adds again: the leaving toast stays in the page
   for `--motion-duration-fast`, and under load two toasts had the same title.
+  Approved by Kaleb 2026-12-13: "Approuve all" (scope: "Waves 0, 1 and 2"), as built.
 
-- **Δ-133 · A dialog's footer wraps, and its content stays inside.** `PROPOSED` (W2-20, W2-21; found on
+- **Δ-133 · A dialog's footer wraps, and its content stays inside.** `APPROVED` (W2-20, W2-21; found on
   the built page). In presentation's larger type the 320 ConfirmDialog's "Supprimer 3 commandes" and
   "Annuler" did not fit on one line: the footer pushed the dialog's grid column wider than the dialog,
   and the description and the confirm were cut off at its edge. `DialogFooter` now wraps from `sm`
   (`flex-wrap-reverse`, so the last button goes above the others, as the phone's column puts it on
   top), and `DialogContent`'s column is `minmax(0, 1fr)`, so nothing inside passes its edge. Checked in
   `tests/e2e/overlays-slice3.spec.ts`. No baseline opens a dialog.
+  Approved by Kaleb 2026-12-13: "Approuve all" (scope: "Waves 0, 1 and 2"), as built.
 
-- **Δ-134 · `ud-product-tile`, a static pattern with no React component.** `PROPOSED` (W2-28; roadmap
+- **Δ-134 · `ud-product-tile`, a static pattern with no React component.** `APPROVED` (W2-28; roadmap
   spec 23, "its React form is Pressable plus Card"). One product in a grid: `ud-pressable ud-card
   ud-product-tile` on a link (opens the product) or a button with `aria-pressed` (picks one on the page),
   `aria-current` for the product the page shows; its photo at `--tile-ratio` (square by default),
@@ -3621,11 +3788,13 @@ The measuring script and its raw output are listed in the slice 2 report, not ke
   colour alone. No script: `udStatic.markup.productTile` and the Python `product_tile` write it. The
   workbench page `?component=product-tile` is under `STATIC_ONLY` and `STATIC_PATTERNS`; its React row
   says how to compose it.
-- **Δ-135 · How the static script mounts.** `PROPOSED` (slice's reading). Each part claims its element
+  Approved by Kaleb 2026-12-13: "Approuve all" (scope: "Waves 0, 1 and 2"), as built.
+- **Δ-135 · How the static script mounts.** `APPROVED` (slice's reading). Each part claims its element
   with `data-ud-static-<part>`, so `udStatic.mount()` again, or markup added later, never doubles a
   listener. The openers are one listener on the document. A dialog's toast slot is made when it mounts,
   as the last child. The page's `<html lang>` picks the words at the moment of use.
-- **Δ-136 · Copy, one core for both twins.** `PROPOSED` (W2-29; slice's reading of the brief). The new
+  Approved by Kaleb 2026-12-13: "Approuve all" (scope: "Waves 0, 1 and 2"), as built.
+- **Δ-136 · Copy, one core for both twins.** `APPROVED` (W2-29; slice's reading of the brief). The new
   registry item `copy-button` (in `core`, installs `copy-core.ts` and `@udesign/button`) and the static
   `ud-copy` share `copy-core.ts`: the words (fr "Copier", "Copié", "Copie impossible"; en "Copy",
   "Copied", "Couldn't copy"), the clipboard write, reading a field's value or an element's text, and
@@ -3636,7 +3805,8 @@ The measuring script and its raw output are listed in the slice 2 report, not ke
   impossible" and selects `selectTarget` (static: the element named by `data-ud-copy-from`). The static
   copy swaps its label's words, so it always shows words; an icon-only copy is React only. Workbench
   page `?component=copy-button`.
-- **Δ-137 · The Python helpers write the script's bytes.** `PROPOSED` (W2-31). `py/udstatic/` (standard
+  Approved by Kaleb 2026-12-13: "Approuve all" (scope: "Waves 0, 1 and 2"), as built.
+- **Δ-137 · The Python helpers write the script's bytes.** `APPROVED` (W2-31). `py/udstatic/` (standard
   library only, every text through `html.escape`): `choice_group`, `swatch_picker`, `product_tile`,
   `dialog`, `sheet`, `confirm`, `toast_region`, `copy_button` (its `from_id` is the script's `fromId`),
   `checkbox` and `kbd`. `py/tests/cases.json` holds 29 shared cases; `python -m unittest discover -s
@@ -3645,12 +3815,14 @@ The measuring script and its raw output are listed in the slice 2 report, not ke
   writes numbers as JavaScript does (no `.0`). `scripts/build.mjs` copies the package to
   `dist/py/udstatic/` without `__pycache__`; `.gitignore` gains `__pycache__/` and `*.pyc`. The
   udesignpages repository is not touched.
-- **Δ-138 · The workbench reads the static script.** `PROPOSED` (slice's reading). The page-canvas
+  Approved by Kaleb 2026-12-13: "Approuve all" (scope: "Waves 0, 1 and 2"), as built.
+- **Δ-138 · The workbench reads the static script.** `APPROVED` (slice's reading). The page-canvas
   StaticFrame loads the scripts `examples/static-catalog.html` names (`STATIC_CATALOG_SCRIPTS`, parsed
   from its `<script src="../dist/...">`), so the framed catalog's dialogs, toasts and choice groups work
   there as on a product's page. The coverage test's class check accepts a class anywhere in a
   `className` list. `CopyButton` joins the e2e coverage list and `Product tile` the static pages.
-- **Δ-139 · The static catalog shows batch 2.** `PROPOSED` (W2-32; slice's reading). The articles'
+  Approved by Kaleb 2026-12-13: "Approuve all" (scope: "Waves 0, 1 and 2"), as built.
+- **Δ-139 · The static catalog shows batch 2.** `APPROVED` (W2-32; slice's reading). The articles'
   search gains a "Filtrer" button and a right `ud-sheet` with three `ud-checkbox` lines; a new
   "Personnaliser le t-shirt coton épais" section holds three product tiles, a swatch picker (one colour
   that cannot be had, with its note), sizes, a "Guide des tailles" `ud-dialog`, rows for the delay and
@@ -3662,6 +3834,7 @@ The measuring script and its raw output are listed in the slice 2 report, not ke
   toast and undo, the dialog's slot, 375 fit with a dialog open; in Chromium also the copy, the
   checkbox's drawing and axe with each overlay open), which `static-batch2-firefox.spec.ts` and
   `static-batch2-webkit.spec.ts` run in those engines.
+  Approved by Kaleb 2026-12-13: "Approuve all" (scope: "Waves 0, 1 and 2"), as built.
 
 **Left for the next slice:** IconButton's default tooltip (D-82), the brief's first cut line (slice 3).
 Slice 4 left nothing: every Python helper was built.
@@ -3669,7 +3842,7 @@ Slice 4 left nothing: every Python helper was built.
 **Slice 5 (W2-33 to W2-38), 2026-12-13.** Built IconButton's tooltip (D-82), Δ-115, Δ-117 to Δ-119 and
 the entries below. Cut: `showcase/static-product.html` (Δ-116), the brief's first cut line.
 
-- **Δ-140 · An open overlay's frame takes the matrix row.** `PROPOSED` (slice's reading; found by Δ-119).
+- **Δ-140 · An open overlay's frame takes the matrix row.** `APPROVED` (slice's reading; found by Δ-119).
   On the Popover, Menu, ContextMenu, Combobox and Picker pages an open overlay is drawn in a frame in
   the Rest column, with every other state n/a, so at 1280 the frame was 137px wide and showed the phone
   form. A row whose rest cell draws and whose other states are n/a for one reason now takes the whole
@@ -3679,12 +3852,13 @@ the entries below. Cut: `showcase/static-product.html` (Δ-116), the brief's fir
   frame); rows whose states draw are unchanged, and no other page has such a row, so no matrix
   baseline moves. A frame with a fixed width (the 375px phone rows) keeps it. The menu frames inside a
   dialog and a sheet grow to 44rem and 40rem, so the open menu fits below its trigger.
+  Approved by Kaleb 2026-12-13: "Approuve all" (scope: "Waves 0, 1 and 2"), as built.
 
 **Review fixes, 2026-12-13.** The skeptic's review of the built wave confirmed 19 findings to fix now;
 the fix agent built them in one change, with a test each. Four questions and four later items went to
 the lead, not built here.
 
-- **Δ-141 · Wave 2's review fixes.** `PROPOSED` (lead's reading of the skeptic's confirmed list; no new
+- **Δ-141 · Wave 2's review fixes.** `APPROVED` (lead's reading of the skeptic's confirmed list; no new
   rule). Each fix keeps an existing record's intent:
   - A long press on a row (W2-18, W2-24): Base UI opens a context menu on its own 500ms timer and sends
     no `contextmenu`, and iOS sends none, so the queue's menu opened with no items and the table's acted
@@ -3720,6 +3894,8 @@ the lead, not built here.
     the three anchored inputs, the tokens for the dialog keyframes, the hidden anchor span; Boutique's
     old dialog motion; the colour choice's script. The corner numbers are given for both profiles, and
     the AGENTS.md line on `render` names only the items whose trigger takes a Button.
+
+  Approved by Kaleb 2026-12-13: "Approuve all" (scope: "Waves 0, 1 and 2"), as built.
 
 The next derived ID is Δ-142. Round 27's remaining answers then took Δ-142 to Δ-146 (2026-12-13), so the next
 derived ID is Δ-147.
