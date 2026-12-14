@@ -7,7 +7,7 @@ import type { ComponentSpec, MatrixCell } from '../types';
 // choice, so the forced state lands on that choice alone. The Disabled column is the group's own
 // disabled, which holds a chosen choice where it is (a group whose choice is saving).
 const CHOICE = ['chosen', 'not chosen', 'unavailable'] as const;
-const VARIANTS = ['button', 'swatch', 'rows'] as const satisfies readonly NonNullable<ChoiceGroupProps['variant']>[];
+const VARIANTS = ['button', 'swatch', 'rows', 'segmented'] as const satisfies readonly NonNullable<ChoiceGroupProps['variant']>[];
 
 const choiceFor = (cell: MatrixCell): Choice => ({
   value: 'm',
@@ -23,7 +23,7 @@ export default {
   title: 'ChoiceGroup',
   group: 'Fields',
   useWhen:
-    "One choice from a few short options read at a glance: a garment's sizes, a product's options, its colours as swatches. Options chosen by what each carries, such as a price, are rows. A list past a dozen or so is a select.",
+    "One choice from a few short options read at a glance: a garment's sizes, a product's options, its colours as swatches. Options chosen by what each carries, such as a price, are rows. Two to five views or modes in a toolbar (a list's scope, list or table) are segmented. A list past a dozen or so is a select; several choices at once are a ToggleGroup.",
   source: 'registry/new-york/ui/choice-group.tsx',
   rules: [
     'Rule 2: a pressed state',
@@ -32,6 +32,7 @@ export default {
     'Ban 20: 44px targets on touch',
     'D-49: a few short options as buttons',
     'D-59: options chosen by their detail are rows',
+    'D-93 (proposed, amends D-49): a few views or modes in a toolbar are segmented; the knob does not slide',
     'D-83 (proposed): the static ud-choice-group runs the same choice-group-core.ts',
     'DESIGN.md Interaction states: selected is more than a colour shift',
   ],

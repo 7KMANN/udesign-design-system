@@ -192,6 +192,63 @@ export function defineStaticBatch2(engine: BrowserName) {
       expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0)
     })
 
+    // Wave 3 slice 4 (W3-24, W3-25, D-93 proposed): the segmented ChoiceGroup and the ToggleGroup's static
+    // twins, in all three engines (plan 3.10).
+    test("segmented ChoiceGroup: the radio group's keys, the knob's edge and bold label, the width does not move", async ({ page }) => {
+      for (const [design, theme] of [["operations", "light"], ["presentation", "dark"]] as const) {
+        await openCatalog(page, design, theme, 1280)
+        const scope = page.getByRole("radiogroup", { name: "Portée" })
+        const mine = scope.getByRole("radio", { name: "Les miennes" })
+        await expect(mine).toHaveAttribute("aria-checked", "true")
+        await expect(scope.locator('[tabindex="0"]')).toHaveCount(1)
+        const width = (await scope.boundingBox())!.width
+        const knob = () =>
+          scope.locator('[aria-checked="true"]').evaluate((button) => {
+            const before = getComputedStyle(button, "::before")
+            return { edge: before.borderTopColor, weight: getComputedStyle(button.querySelector(".ud-choice-label")!).fontWeight }
+          })
+        const chosen = await knob()
+        expect(chosen.edge, `${design} ${theme}`).toBe(await roleColour(page, "--interactive-selected-border"))
+        expect(chosen.weight).toBe("600")
+        await mine.focus()
+        await page.keyboard.press("ArrowRight")
+        const team = scope.getByRole("radio", { name: "L’équipe" })
+        await expect(team).toBeFocused()
+        await expect(team).toHaveAttribute("aria-checked", "true")
+        await expect(page.locator('input[type="hidden"][name="portee"]')).toHaveValue("equipe")
+        // The bold label's width is kept at rest, so choosing never moves the segments.
+        expect(Math.abs((await scope.boundingBox())!.width - width)).toBeLessThan(0.5)
+        await page.keyboard.press("End")
+        await expect(scope.getByRole("radio", { name: "Toutes" })).toHaveAttribute("aria-checked", "true")
+      }
+    })
+
+    test("ToggleGroup: native checkboxes in labels, Space ticks one, the check and the selected fill show, no script", async ({ page }) => {
+      await openCatalog(page, "operations", "dark", 1280)
+      const group = page.getByRole("group", { name: "Propriétés affichées" })
+      const due = group.getByRole("checkbox", { name: "Échéance" })
+      await expect(due).not.toBeChecked()
+      const look = (name: string) =>
+        group.locator("label.ud-toggle", { hasText: name }).evaluate((label) => ({
+          fill: getComputedStyle(label).backgroundColor,
+          check: getComputedStyle(label.querySelector(".ud-toggle-check")!).display,
+          height: label.getBoundingClientRect().height,
+        }))
+      expect((await look("Échéance")).check).toBe("none")
+      await due.focus()
+      await page.keyboard.press("Space")
+      await expect(due).toBeChecked()
+      const on = await look("Échéance")
+      expect(on.check).toBe("block")
+      // The fill as a colour, whichever way the engine writes an opaque one.
+      const opaque = (colour: string) => colour.replace(/^rgba\((\d+), (\d+), (\d+), 1\)$/, "rgb($1, $2, $3)")
+      expect(opaque(on.fill)).toBe(opaque(await roleColour(page, "--interactive-selected")))
+      // 32 on a mouse, never under the control height (Kaleb: "32 everywhere on a mouse (Recommended)").
+      expect(on.height).toBeGreaterThanOrEqual(32)
+      await group.locator("label.ud-toggle", { hasText: "Client" }).click()
+      await expect(group.getByRole("checkbox", { name: "Client" })).not.toBeChecked()
+    })
+
     if (engine === "chromium") {
       test("Copy: copies the link, says Copié in a polite region until the focus leaves, never the accent", async ({ page, context }) => {
         await context.grantPermissions(["clipboard-read", "clipboard-write"])

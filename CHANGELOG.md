@@ -16,6 +16,12 @@ Each entry is `PROPOSED` in `docs/v2/DECISIONS.md` round 29, pending Kaleb's app
 - Static `ud-list-row` family (W3-05, Δ-153): `ud-list-rows`, `ud-list-row`, `ud-list-row-check`, `ud-list-row-title`, `ud-list-row-meta` (with `data-drop`), `ud-list-row-controls`, `ud-list-row-actions`, `ud-list-group` on `<details>` and `ud-list-group-toggle` on its `<summary>`. CSS only: a ticked native `ud-checkbox` fills its row by `:has`. `udesign-check` lends a press to `ud-list-row-title` and `ud-list-group-toggle`. `examples/static-catalog.html` gains "Commandes de l'équipe".
 - Workbench pages `?component=list-row` and `?component=bulk-bar` (W3-05, W3-06).
 - `@tanstack/react-table` `~9.3.1` and `@tanstack/react-virtual` `~3.14.34` installed as devDependencies (W3-01, D-89), for DataTable (slice 2); never in `core`. Their cost, and Base UI Autocomplete's (D-94), are in round 29.
+- `toggle-group` (W3-24, D-93, not in `core`: it adds `@base-ui/react`): `ToggleGroup` and `ToggleGroupItem`, several choices each on or off on its own, `aria-pressed` buttons with one Tab stop and the arrows; on is the selected fill and edge plus a check. Static twin `ud-toggle-group`: native checkboxes in `<label class="ud-toggle">`, no script. `udesign-check` lends `ud-toggle` its press.
+- `ChoiceGroup variant="segmented"` (W3-25, D-93 amends D-49): two to five views or modes on a track, the chosen one a knob with the selected edge and a 600 label, no slide; the same keys and core. Static twin `ud-choice-group data-variant="segmented"`, written by `udStatic.markup.choiceGroup` and the Python `choice_group`.
+- `use-view-state` (W3-26, D-91, a hook, not in `core`: it reads the Toaster): `useViewState({ store, builtIn, fields, defaults })`, the working state in the address, the active view, `dirty`, `update`, `select`, `save`, `saveAsNew`, `saveDisplay`, `resetDisplay`, `discard`, `rename`, `duplicate`, `remove`, `setDefault`. It installs `saved-views-core.ts` (no React): `ViewState`, `SavedView`, `ViewStore`, `normaliseView`, `isSameView`, `createLocalViewStore`, the address helpers and `memoryAddress` for tests.
+- `saved-views` (W3-27, D-91, not in `core`: its Menu and Popover add Base UI): `ViewTabs`, a list's views as link tabs in a `nav` named "Views", the unsaved dot with its hidden words, "Save view", the view menu (Delete confirms first) and "+" to name a new view. Views past the width scroll sideways; the "More (n)" menu is left for later.
+- `display-options` (W3-28, D-91, not in `core`): `DisplayOptions`, a ghost "Display" button (Shift+V) and its 320 popover: Group by, Sort by and Descending, the page's switches, the visible properties as a ToggleGroup, Reset and Set as default; `inline` for the Filters sheet under 768px. No density.
+- Workbench pages `?component=toggle-group`, `?component=saved-views` and `?component=display-options`; the ChoiceGroup page gains the segmented rows (W3-24, W3-25, W3-27, W3-28).
 
 ### Fixed
 
@@ -23,24 +29,31 @@ Each entry is `PROPOSED` in `docs/v2/DECISIONS.md` round 29, pending Kaleb's app
 - The job queue (W3-07, Δ-148, Δ-150): rows are `ListRow`s; the status and the owner are ghost Pickers that work in the row; a press on the row opens the peek; ticked rows bring the floating bulk bar (Move, Assign, then Archive and Delete), whose actions apply at once with their undo toast and clear the ticks; Delete confirms first. The open row takes the hover tone, and the selected fill now means ticked. The hint line names X.
 - The queue's row fits the 44rem list beside the peek: its columns are sized by the profile's small text, so every title shows at 1440 in `operations` and the owner's name is no longer cut off in `presentation`; the rows start on the line above them (Δ-160). `ud-list-row` shows the check and the "•••" under 768px with a mouse too, as on touch (Δ-160).
 - AGENTS.md rule 2, DESIGN.md's Pressable line, the checker's `div-onclick` message and `docs/checker-rules.md` name ListRow for a row that holds controls (W3-08, D-86).
+- The job queue and the production table keep their views (W3-29, Δ-161): the queue's views All jobs, Mine, Overdue and a saved Embroidery view, its Display with group, sort and "Show completed jobs"; the table's views All jobs, Overdue and DTF, its Display with group, sort and the visible columns, and its sortable headers write the view. The table's "View" sheet and its Group by select went. The showcase keeps a page's view params in its address, so a reload and Back keep the view (Δ-161).
 
 ### For GlobalVision
 
 - A list of records with controls on each row (a leads list, ECHELON's items) is `ListRows` of `ListRow`, not a `Pressable` around a row or a `div` with `onClick` (D-86). Pass `selection={useSelection({ ids })}` for ticks and a `BulkBar` after the list; a bulk action receives `selection.action` and adds the page's query for an "all" (D-87).
 - Bind page keys with `useShortcut`, never a raw `keydown` listener: it stands down in fields, dialogs and menus and when the person turns single keys off (D-88). The Appearance provider (v4.0.0's note) stores `singleKeys` with the theme and the density; put the switch in the settings page.
 - Install `@tanstack/react-table` 9 and `@tanstack/react-virtual` 3 when DataTable lands (slice 2); the leads tables on v8.21 move in the same change or keep v8 under an npm alias (plan section 7).
+- A list or a table with saved views takes `useViewState` with a `ViewStore` on the product's own storage (a NocoDB table or the user's settings, not localStorage), `ViewTabs` in the view bar and `DisplayOptions` beside it (D-91). The working state is in the address: read it on the server for the first render if the page renders there. A built-in view is the product's code; a person's views are rows.
+- Hidden columns: pass the view's `columns` to the table (`tableColumnVisibility` in the showcase's `table-views.ts` shows the shape for TanStack's `columnVisibility`). Density stays the Appearance setting, never a display option (D-70).
+- A toolbar choice of a few views or modes is `ChoiceGroup variant="segmented"`; several on or off at once is `ToggleGroup` (D-93).
 
 ### For Boutique
 
 - Nothing to change for slice 1: Boutique's lists are static. A list a person works through can use the `ud-list-row` family with native `ud-checkbox` ticks; there is no static range or bulk bar (Δ-153).
+- A group-ordering page that offers "list or grid" or a scope can use `ud-choice-group data-variant="segmented"` with `dist/ud-static.js`; a set of options each on or off is `ud-toggle-group` on native checkboxes, no script (D-93).
 
 ### For UDesign Pages
 
 - Copy the `ud-list-row` rules with `dist/tokens.css` when a page lists orders or items a person ticks (Δ-153). The checker lends a press to `ud-list-row-title`.
+- Copy the `ud-toggle` and segmented `ud-choice-group` rules with `dist/tokens.css` when a page shows a choice of views or properties; the Python `choice_group(..., variant="segmented")` writes the segmented markup (D-93). Saved views need script: a static page links its views as plain links (D-91).
 
 ### For Shop Floor
 
 - A phone list of jobs is `ListRows`: the check always shows on touch, rows stack under a 40rem list, and the floating bulk bar sits above the toasts at the screen's foot (D-86, D-87, Δ-149). Single keys matter little on a phone; a hardware keyboard on a press tablet gets J, K and X.
+- Saved views suit a phone list (Mine, Overdue): `ViewTabs` scroll sideways at 375, and Display is a section of the Filters sheet, not a popover (D-91, Δ-161). The segments and toggles are 44 on touch (D-93).
 
 ## Unreleased: v4.1.0
 

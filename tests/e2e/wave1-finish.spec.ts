@@ -104,10 +104,14 @@ for (const { design, theme } of QUADRANTS) {
     expect(filterHover, "off the toolbar's fill").not.toBe(await fill(toolbar))
     expect(filterHover, "on the interactive ladder").toBe(await resolved(filter, "--interactive-hover"))
     await openPage(page, "ops-table", design, theme, "desktop")
-    const groupBy = page.getByRole("combobox", { name: "Group by" })
+    // Wave 3 slice 4 (W3-29, D-91 proposed): Group by moved from the toolbar into Display; the select
+    // reads the canvas ladder there too.
+    await page.getByRole("button", { name: "Display" }).click()
+    const groupBy = page.getByRole("dialog", { name: "Display" }).getByRole("combobox", { name: "Group by" })
     const groupByHover = await hoverFill(page, groupBy)
     expect(groupByHover, "Group by hovers").not.toBe(await fill(groupBy))
     expect(groupByHover, "on the canvas ladder").toBe(await resolved(groupBy, "--canvas-hover"))
+    await page.keyboard.press("Escape")
     const toggle = page.locator("tr[data-row=group] button").first()
     const cell = await fill(page.locator("tr[data-row=group] > th").first())
     const hover = await hoverFill(page, toggle)

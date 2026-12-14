@@ -1,0 +1,22 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "toggle-group",
+  "title": "ToggleGroup",
+  "description": "Several choices, each on or off on its own, such as the properties a list shows: buttons with aria-pressed, the selected fill and a check while on.",
+  "dependencies": [
+    "@base-ui/react@~1.9.0"
+  ],
+  "registryDependencies": [
+    "utils"
+  ],
+  "files": [
+    {
+      "path": "registry/new-york/ui/toggle-group.tsx",
+      "content": "\"use client\"\n\nimport * as React from \"react\"\nimport { Toggle as TogglePrimitive } from \"@base-ui/react/toggle\"\nimport { ToggleGroup as ToggleGroupPrimitive } from \"@base-ui/react/toggle-group\"\n\nimport { cn } from \"@/lib/utils\"\n\n// ToggleGroup (wave 3, W3-24, D-93 proposed): several choices, each on or off on its own, such as the\n// properties a list shows. On Base UI's ToggleGroup and Toggle (D-76): a role=\"group\" of buttons with\n// aria-pressed, one Tab stop, the arrow keys move between them (Home, End), Space and Enter press.\n// It renders the static twin's classes, ud-toggle-group and ud-toggle in dist/tokens.css, so the\n// React group and a static page's checkboxes read one rule set. On: the selected fill and edge plus a\n// check before the label, never the fill alone (ban 11). One choice of a few is a ChoiceGroup\n// (variant=\"segmented\" in a toolbar), not this.\n\nexport interface ToggleGroupProps extends Omit<React.ComponentPropsWithoutRef<typeof ToggleGroupPrimitive>, \"multiple\" | \"className\" | \"value\" | \"defaultValue\" | \"onValueChange\"> {\n  /** The values that are on, controlled. */\n  value?: string[]\n  defaultValue?: string[]\n  onValueChange?: (value: string[]) => void\n  className?: string\n}\n\nconst ToggleGroup = React.forwardRef<HTMLDivElement, ToggleGroupProps>(({ className, onValueChange, ...props }, ref) => (\n  <ToggleGroupPrimitive\n    ref={ref}\n    data-slot=\"toggle-group\"\n    // Several on at once: a group where only one may be on is a ChoiceGroup.\n    multiple\n    onValueChange={onValueChange ? (value) => onValueChange(value as string[]) : undefined}\n    className={cn(\"ud-toggle-group\", className)}\n    {...props}\n  />\n))\nToggleGroup.displayName = \"ToggleGroup\"\n\nexport interface ToggleGroupItemProps extends Omit<React.ComponentPropsWithoutRef<typeof TogglePrimitive>, \"className\"> {\n  /** What the group's value holds while this one is on. */\n  value: string\n  className?: string\n}\n\nconst ToggleGroupItem = React.forwardRef<HTMLButtonElement, ToggleGroupItemProps>(({ children, className, ...props }, ref) => (\n  <TogglePrimitive ref={ref} data-slot=\"toggle-group-item\" className={cn(\"ud-toggle\", className)} {...props}>\n    {/* lucide's check, drawn by ud-toggle-check: shown while on, the same mark a static toggle carries. */}\n    <svg className=\"ud-toggle-check\" viewBox=\"0 0 24 24\" aria-hidden=\"true\" focusable=\"false\">\n      <path d=\"M20 6 9 17l-5-5\" />\n    </svg>\n    {children}\n  </TogglePrimitive>\n))\nToggleGroupItem.displayName = \"ToggleGroupItem\"\n\nexport { ToggleGroup, ToggleGroupItem }\n",
+      "type": "registry:ui",
+      "target": "components/ui/toggle-group.tsx"
+    }
+  ],
+  "docs": "<ToggleGroup aria-label=\"Propriétés affichées\" value={columns} onValueChange={setColumns}><ToggleGroupItem value=\"client\">Client</ToggleGroupItem>…</ToggleGroup>. On Base UI ToggleGroup and Toggle (D-76): a role=group of buttons with aria-pressed, one Tab stop, the arrow keys move (Home, End), Space and Enter press; value is an array, always several (multiple). The control's height (32 on a mouse, 44 on touch and under 768px), 12 inline, the strong border at rest; on: the selected fill and edge plus a check before the label, never the fill alone. One choice of a few is ChoiceGroup (variant=\"segmented\" in a toolbar), not this. A ToggleGroupItem alone is a single toggle (pressed, onPressedChange), as DisplayOptions' Descending. It renders ud-toggle-group and ud-toggle from dist/tokens.css, the static twin, where each toggle is a label around a native checkbox, with no script. Not in core: it adds @base-ui/react. See DESIGN.md \"Choosing one of a few\".",
+  "type": "registry:ui"
+}

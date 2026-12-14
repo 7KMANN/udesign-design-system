@@ -39,21 +39,24 @@ import { BulkBar } from '@/components/ui/bulk-bar';
 import { Button } from '@/components/ui/button';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { ContextMenu, ContextMenuContent, ContextMenuTrigger } from '@/components/ui/context-menu';
+import { DisplayOptions } from '@/components/ui/display-options';
 import { DescriptionDetails, DescriptionList, DescriptionTerm } from '@/components/ui/description-list';
 import { EmptyState } from '@/components/ui/empty-state';
 import { Field, FieldLabel } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 import { Kbd } from '@/components/ui/kbd';
-import { ListRow, ListRowMeta, ListRows } from '@/components/ui/list-row';
+import { ListRow, ListRowGroup, ListRowMeta, ListRows } from '@/components/ui/list-row';
 import { Lockup } from '@/components/ui/lockup';
 import { MenuGroup, MenuItem, MenuLabel, MenuSeparator, MenuSub, MenuSubContent, MenuSubTrigger } from '@/components/ui/menu';
 import { NavGroup, NavItem } from '@/components/ui/nav-item';
 import { Picker, type PickerOption } from '@/components/ui/picker';
+import { ViewTabs } from '@/components/ui/saved-views';
 import { Sheet, SheetClose, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { StatusBadge } from '@/components/ui/status-badge';
 import { toast } from '@/components/ui/toaster';
 import { useSelection } from '@/components/ui/use-selection';
 import { useShortcut } from '@/components/ui/use-shortcut';
+import { useViewState } from '@/components/ui/use-view-state';
 import {
   clearPendingView,
   getJobs,
@@ -80,6 +83,7 @@ import {
   TODAY,
   type ViewId,
 } from './queue-data';
+import { filterValues, groupJobs, matchesFilters, QUEUE_BUILT_IN, QUEUE_FIELDS, QUEUE_GROUPS, QUEUE_SORT, QUEUE_SORTS, QUEUE_SWITCHES, queueViewStore, sortJobs, withFilter } from './queue-views';
 import './ops-queue.css';
 
 // Figures go through the numeric pair, codes through the data face (DESIGN.md "Typography").
@@ -476,9 +480,14 @@ export function OpsQueue() {
   const [jobs, setJobs] = React.useState<Job[]>(getJobs);
   const [view, setView] = React.useState<ViewId>(() => getPendingView() ?? 'queue');
   const [query, setQuery] = React.useState('');
-  const [status, setStatus] = React.useState<StatusId[]>([]);
-  // The method is a filter, not a label on every row (D-75).
-  const [method, setMethod] = React.useState<Method[]>([]);
+  // Saved views (W3-29, D-91): the filters and the display live in the address, the views in this
+  // browser's storage. The method is a filter, not a label on every row (D-75).
+  const views = useViewState({ store: queueViewStore, builtIn: QUEUE_BUILT_IN, fields: QUEUE_FIELDS, defaults: { sort: QUEUE_SORT }, lang: 'en' });
+  const status = filterValues(views.state, 'status') as StatusId[];
+  const setStatus = (values: StatusId[]) => views.update((state) => withFilter(state, 'status', values));
+  const method = filterValues(views.state, 'method') as Method[];
+  const setMethod = (values: Method[]) => views.update((state) => withFilter(state, 'method', values));
+  const showCompleted = Boolean(views.state.options?.completed);
   // A desktop opens on a highlighted job with its peek, so the screen shows its pattern. A phone
   // opens on the list alone: there the peek covers it. The highlight is the open job while the peek
   // shows; the ticks are apart (useSelection).
@@ -491,12 +500,25 @@ export function OpsQueue() {
   React.useEffect(() => () => timers.current.forEach((timer) => window.clearTimeout(timer)), []);
 
   const needle = query.trim().toLowerCase();
-  const visible = jobs
-    .filter(inView[view])
-    .filter((job) => !status.length || status.includes(job.status))
-    .filter((job) => !method.length || methods(job).some((m) => method.includes(m)))
-    .filter((job) => !needle || `${job.code} ${job.title} ${job.client}`.toLowerCase().includes(needle))
-    .sort((a, b) => (view === 'done' ? b.due.localeCompare(a.due) : a.due.localeCompare(b.due)));
+  const matching = jobs
+    // "Show completed jobs" (Display) brings the picked-up jobs back into the queue.
+    .filter((job) => inView[view](job) || (showCompleted && view === 'queue' && job.status === 'picked-up'))
+    .filter((job) => matchesFilters(job, views.state.filters))
+    .filter((job) => !needle || `${job.code} ${job.title} ${job.client}`.toLowerCase().includes(needle));
+  // Done lists the latest first unless the view sorts otherwise.
+  const sort = views.state.sort ?? (view === 'done' ? { id: 'due', desc: true } : QUEUE_SORT);
+  const groups = groupJobs(sortJobs(matching, sort), views.state.group);
+  // Grouped, the list's order is the groups' order, so J and K and the ticks follow what shows.
+  const visible = groups ? groups.flatMap((group) => group.jobs) : sortJobs(matching, sort);
+  const sortWords = sort.id === 'code' ? 'by job code' : sort.id === 'client' ? 'by client' : sort.desc ? 'latest first' : 'soonest due first';
+  const renderRows = (row: (job: Job) => React.ReactNode) =>
+    groups
+      ? groups.map((group) => (
+          <ListRowGroup key={group.key} value={`group-${group.key}`} label={group.label} count={group.jobs.length}>
+            {group.jobs.map(row)}
+          </ListRowGroup>
+        ))
+      : visible.map(row);
   const index = visible.findIndex((job) => job.code === selected);
   const selectedJob = jobs.find((job) => job.code === selected) ?? null;
   // The ticked rows (D-87): a filter or a view drops the ones that leave the list.
@@ -804,6 +826,10 @@ export function OpsQueue() {
                     <SheetDescription>Changes apply at once.</SheetDescription>
                   </SheetHeader>
                   <QueueFilters {...filters} inSheet />
+                  {/* Under 768px Display is a section here, not a button (plan 3.7). */}
+                  <div className="border-t border-[var(--border)] pt-4 md:hidden">
+                    <DisplayOptions inline views={views} groupBy={QUEUE_GROUPS} sortBy={QUEUE_SORTS} switches={QUEUE_SWITCHES} lang="en" />
+                  </div>
                 </SheetContent>
               </Sheet>
             </div>
@@ -816,8 +842,14 @@ export function OpsQueue() {
             <div className={`oq-content flex min-h-full flex-col${selection.count ? ' max-md:pb-20' : ''}`}>
               {listed ? (
                 <>
+                  {/* The view bar (W3-29, D-91): the saved views as link tabs, then Display (Shift+V). On a
+                      phone Display is a section of the Filters sheet. */}
+                  <div className="oq-view-bar flex min-h-11 items-center gap-2 border-b border-[var(--border)] px-[var(--cell-padding-x,1rem)]">
+                    <ViewTabs views={views} lang="en" className="min-w-0 flex-1" data-testid="queue-views" />
+                    <DisplayOptions views={views} groupBy={QUEUE_GROUPS} sortBy={QUEUE_SORTS} switches={QUEUE_SWITCHES} lang="en" className="max-md:hidden" />
+                  </div>
                   <div className={`flex min-h-[var(--touch-target-min)] items-center gap-4 border-b border-[var(--border)] px-[var(--cell-padding-x,1rem)] ${SMALL} ${MUTED}`}>
-                    <p className="m-0 mr-auto"><span className={NUM}>{visible.length}</span> {visible.length === 1 ? 'job' : 'jobs'}, {view === 'done' ? 'latest first' : 'soonest due first'}</p>
+                    <p className="m-0 mr-auto"><span className={NUM}>{visible.length}</span> {visible.length === 1 ? 'job' : 'jobs'}, {sortWords}</p>
                     <span className="max-lg:hidden"><ShortcutHint /></span>
                   </div>
                   {visible.length ? (
@@ -865,7 +897,7 @@ export function OpsQueue() {
                       }}
                       lang="en"
                     >
-                      {visible.map((job) => (
+                      {renderRows((job) => (
                         <ListRow
                           key={job.code}
                           // data-job names the row for the list's one ContextMenu (W2-24).
@@ -918,7 +950,7 @@ export function OpsQueue() {
                       <EmptyState
                         title="No jobs match"
                         description={needle ? `Nothing in ${VIEW_TITLE[view].toLowerCase()} matches "${query.trim()}".` : 'No job in this view matches these filters.'}
-                        action={<Button variant="secondary" onClick={() => { setQuery(''); setStatus([]); setMethod([]); }}>Clear filters</Button>}
+                        action={<Button variant="secondary" onClick={() => { setQuery(''); views.update((state) => ({ ...state, filters: [] })); }}>Clear filters</Button>}
                       />
                     </div>
                   )}

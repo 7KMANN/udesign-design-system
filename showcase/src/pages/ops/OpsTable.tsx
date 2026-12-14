@@ -17,20 +17,21 @@ import { Card } from '@/components/ui/card';
 import { Checkbox } from '@/components/ui/checkbox';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { ContextMenu, ContextMenuContent, ContextMenuTrigger } from '@/components/ui/context-menu';
+import { DisplayOptions } from '@/components/ui/display-options';
 import { EmptyState } from '@/components/ui/empty-state';
-import { Field, FieldLabel } from '@/components/ui/field';
 import { IconButton } from '@/components/ui/icon-button';
 import { Input } from '@/components/ui/input';
 import { Lockup } from '@/components/ui/lockup';
 import { Menu, MenuContent, MenuGroup, MenuItem, MenuLabel, MenuSeparator, MenuSub, MenuSubContent, MenuSubTrigger, MenuTrigger } from '@/components/ui/menu';
 import { NavItem } from '@/components/ui/nav-item';
-import { NativeSelect } from '@/components/ui/native-select';
 import { Picker, type PickerOption } from '@/components/ui/picker';
 import { ResponsiveCollection } from '@/components/ui/responsive-collection';
+import { ViewTabs } from '@/components/ui/saved-views';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { StatusBadge } from '@/components/ui/status-badge';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { toast } from '@/components/ui/toaster';
+import { useViewState } from '@/components/ui/use-view-state';
 import {
   formatCount,
   formatDue,
@@ -44,6 +45,7 @@ import {
   type StatusKey,
   totalOf,
 } from './table-data';
+import { matchesTableFilters, TABLE_BUILT_IN, TABLE_COLUMNS, TABLE_FIELDS, TABLE_GROUPS, TABLE_SORT, TABLE_SORTS, type TableColumn, tableViewStore } from './table-views';
 
 type GroupBy = 'status' | 'method' | 'none';
 type SortKey = 'code' | 'client' | 'qty' | 'total' | 'due';
@@ -176,41 +178,6 @@ function Due({ job }: { job: Job }) {
   );
 }
 
-// Group by: in the toolbar from xl, in the view sheet below it. One component, two places.
-function ViewControls({
-  groupBy,
-  onGroupBy,
-  inSheet = false,
-}: {
-  groupBy: GroupBy;
-  onGroupBy: (g: GroupBy) => void;
-  inSheet?: boolean;
-}) {
-  const groupId = React.useId();
-  const select = (
-    <NativeSelect
-      id={groupId}
-      aria-label={inSheet ? undefined : 'Group by'}
-      value={groupBy}
-      onChange={(event) => onGroupBy(event.target.value as GroupBy)}
-      className={inSheet ? undefined : 'w-44'}
-    >
-      <option value="status">Group by status</option>
-      <option value="method">Group by method</option>
-      <option value="none">No grouping</option>
-    </NativeSelect>
-  );
-  if (!inSheet) return select;
-  return (
-    <div className="grid gap-6">
-      <Field>
-        <FieldLabel htmlFor={groupId}>Group rows</FieldLabel>
-        {select}
-      </Field>
-    </div>
-  );
-}
-
 // A header that sorts: TableHead's own ghost button, its arrow and aria-sort on the th (W1-18).
 function SortHead({ label, sortKey, sort, onSort, numeric = false }: { label: string; sortKey: SortKey; sort: Sort; onSort: (k: SortKey) => void; numeric?: boolean }) {
   const order = sort.key !== sortKey ? 'none' : sort.dir === 'asc' ? 'ascending' : 'descending';
@@ -254,8 +221,14 @@ export function OpsTable() {
   // Where the confirm closes onto: the row's checkbox it came from, or the bar.
   const returnTo = React.useRef<string | null>(null);
   const [query, setQuery] = React.useState('');
-  const [groupBy, setGroupBy] = React.useState<GroupBy>('status');
-  const [sort, setSort] = React.useState<Sort>({ key: 'due', dir: 'asc' });
+  // Saved views (W3-29, D-91): the group, the sort, the visible columns and the filters live in the
+  // address, the views in this browser's storage. Display writes them (ViewControls went).
+  const views = useViewState({ store: tableViewStore, builtIn: TABLE_BUILT_IN, fields: TABLE_FIELDS, defaults: { sort: TABLE_SORT }, lang: 'en' });
+  const groupBy: GroupBy = views.state.group === 'status' || views.state.group === 'method' ? views.state.group : 'none';
+  const sortState = views.state.sort ?? TABLE_SORT;
+  const sort: Sort = { key: sortState.id as SortKey, dir: sortState.desc ? 'desc' : 'asc' };
+  // A column shows unless the view lists the ones it shows and leaves it out.
+  const shows = (column: TableColumn) => !views.state.columns || views.state.columns.includes(column);
   const [selected, setSelected] = React.useState<Set<string>>(() => new Set());
   const [collapsed, setCollapsed] = React.useState<Set<string>>(() => new Set());
   const [section, setSection] = React.useState('Production');
@@ -268,9 +241,10 @@ export function OpsTable() {
   const idBase = React.useId();
 
   const needle = query.trim().toLowerCase();
+  const inView = jobs.filter((j) => matchesTableFilters(j, views.state.filters));
   const visible = needle
-    ? jobs.filter((j) => [j.code, j.client, j.garment, j.method, statusOf(j.status).label].some((v) => v.toLowerCase().includes(needle)))
-    : jobs;
+    ? inView.filter((j) => [j.code, j.client, j.garment, j.method, statusOf(j.status).label].some((v) => v.toLowerCase().includes(needle)))
+    : inView;
 
   const sorted = [...visible].sort((a, b) => {
     const av = sort.key === 'total' ? totalOf(a) : a[sort.key];
@@ -319,7 +293,7 @@ export function OpsTable() {
       return next;
     });
   const onSort = (key: SortKey) =>
-    setSort((prev) => (prev.key === key ? { key, dir: prev.dir === 'asc' ? 'desc' : 'asc' } : { key, dir: key === 'qty' || key === 'total' ? 'desc' : 'asc' }));
+    views.update({ sort: sort.key === key ? { id: key, desc: sort.dir === 'asc' } : { id: key, desc: key === 'qty' || key === 'total' } });
 
   // Every change applies at once (D-79, Q3 "Apply now"): the Picker shows the new value while this
   // saves, and puts the old one back if it rejects. Then the toast offers Undo for 8s, and Ctrl+Z
@@ -388,8 +362,14 @@ export function OpsTable() {
   const menuApply = (change: Change) => void (menuRow && selected.has(menuRow) ? applyBulk(change) : apply(new Set(menuCodes), change));
   const deleteTitle = deleting ? (deleting.length === 1 ? `Delete ${deleting[0]}` : `Delete ${jobsWord(deleting.length)}`) : 'Delete';
 
-  const viewControls = (inSheet: boolean) => (
-    <ViewControls groupBy={groupBy} onGroupBy={setGroupBy} inSheet={inSheet} />
+  // The group heading row spans the columns before Total, so the group's sum reads down the Total
+  // column; the columns after it take the rest. Hidden columns leave the spans (W3-29).
+  const showMethod = groupBy !== 'method' && shows('method');
+  const showStatus = groupBy !== 'status' && shows('status');
+  const beforeTotal = 2 + [shows('client'), shows('garment'), showMethod, shows('qty'), shows('unit')].filter(Boolean).length;
+  const afterTotal = [shows('due'), shows('station'), showStatus].filter(Boolean).length;
+  const display = (inline: boolean) => (
+    <DisplayOptions inline={inline} views={views} groupBy={TABLE_GROUPS} sortBy={TABLE_SORTS} columns={[...TABLE_COLUMNS]} lang="en" className={inline ? undefined : 'max-md:hidden'} />
   );
 
   // One context menu for the table (W2-18): right click, Shift+F10, the menu key or a long press on a
@@ -465,16 +445,16 @@ export function OpsTable() {
             <Checkbox className={checkSize} checked={allShown} onCheckedChange={(on) => toggleAll(on === true)} aria-label="Select all shown jobs" />
           </TableHead>
           <SortHead label="Code" sortKey="code" sort={sort} onSort={onSort} />
-          <SortHead label="Client" sortKey="client" sort={sort} onSort={onSort} />
-          <TableHead>Garment</TableHead>
-          {groupBy === 'method' ? null : <TableHead>Method</TableHead>}
-          <SortHead label="Qty" sortKey="qty" sort={sort} onSort={onSort} numeric />
-          <TableHead numeric className="whitespace-nowrap">Unit price</TableHead>
-          <SortHead label="Total" sortKey="total" sort={sort} onSort={onSort} numeric />
-          <SortHead label="Due" sortKey="due" sort={sort} onSort={onSort} />
-          <TableHead>Station</TableHead>
+          {shows('client') ? <SortHead label="Client" sortKey="client" sort={sort} onSort={onSort} /> : null}
+          {shows('garment') ? <TableHead>Garment</TableHead> : null}
+          {showMethod ? <TableHead>Method</TableHead> : null}
+          {shows('qty') ? <SortHead label="Qty" sortKey="qty" sort={sort} onSort={onSort} numeric /> : null}
+          {shows('unit') ? <TableHead numeric className="whitespace-nowrap">Unit price</TableHead> : null}
+          {shows('total') ? <SortHead label="Total" sortKey="total" sort={sort} onSort={onSort} numeric /> : null}
+          {shows('due') ? <SortHead label="Due" sortKey="due" sort={sort} onSort={onSort} /> : null}
+          {shows('station') ? <TableHead>Station</TableHead> : null}
           {/* The field the rows are grouped by is in each group's header, so its column steps aside. */}
-          {groupBy === 'status' ? null : <TableHead>Status</TableHead>}
+          {showStatus ? <TableHead>Status</TableHead> : null}
         </TableRow>
       </TableHeader>
       {groups.map((group) => {
@@ -486,18 +466,20 @@ export function OpsTable() {
               // A group heading is a body row at the row's height, never hovered (W1-18). Its toggle
               // sits on the muted fill, so it reads the canvas ladder, as a tab in TabsList does (Δ-96).
               <TableRow data-row="group" className="[--interactive-hover:var(--canvas-hover)] [--interactive-pressed:var(--canvas-pressed)]">
-                <TableHead scope="rowgroup" colSpan={groupBy === 'method' ? 6 : 7} className="bg-[var(--muted)] py-0">
+                <TableHead scope="rowgroup" colSpan={shows('total') ? beforeTotal : beforeTotal + afterTotal} className="bg-[var(--muted)] py-0">
                   {/* The label stays in view when the table scrolls sideways. */}
                   <span className="sticky left-[var(--cell-padding-x,1rem)] inline-flex">
                     <GroupToggle group={group} open={open} controls={bodyId} onToggle={() => toggleGroup(group.key)} />
                   </span>
                 </TableHead>
                 {/* The group's sum sits in the Total column, so it reads down with the rows. */}
-                <TableCell numeric className="whitespace-nowrap bg-[var(--muted)] font-semibold">
-                  <span className="sr-only">Total </span>
-                  {formatMoney(group.jobs.reduce((sum, j) => sum + totalOf(j), 0))}
-                </TableCell>
-                <TableCell colSpan={groupBy === 'method' ? 3 : 2} className="bg-[var(--muted)]" />
+                {shows('total') ? (
+                  <TableCell numeric className="whitespace-nowrap bg-[var(--muted)] font-semibold">
+                    <span className="sr-only">Total </span>
+                    {formatMoney(group.jobs.reduce((sum, j) => sum + totalOf(j), 0))}
+                  </TableCell>
+                ) : null}
+                {shows('total') && afterTotal ? <TableCell colSpan={afterTotal} className="bg-[var(--muted)]" /> : null}
               </TableRow>
             ) : null}
             {open
@@ -510,17 +492,20 @@ export function OpsTable() {
                         <Checkbox className={checkSize} checked={isSelected} onCheckedChange={(on) => toggle(job.code, on === true)} aria-label={`Select ${job.code}`} />
                       </TableCell>
                       <TableCell className={`whitespace-nowrap ${code}`}>{job.code}</TableCell>
-                      <TableCell className="whitespace-nowrap font-medium">{job.client}</TableCell>
-                      <TableCell className="whitespace-nowrap">{job.garment}</TableCell>
-                      {groupBy === 'method' ? null : <TableCell className="whitespace-nowrap">{job.method}</TableCell>}
-                      <TableCell numeric>{formatCount(job.qty)}</TableCell>
-                      <TableCell numeric>{formatMoney(job.unit)}</TableCell>
-                      <TableCell numeric className="font-medium">{formatMoney(totalOf(job))}</TableCell>
-                      <TableCell>
-                        <Due job={job} />
-                      </TableCell>
+                      {shows('client') ? <TableCell className="whitespace-nowrap font-medium">{job.client}</TableCell> : null}
+                      {shows('garment') ? <TableCell className="whitespace-nowrap">{job.garment}</TableCell> : null}
+                      {showMethod ? <TableCell className="whitespace-nowrap">{job.method}</TableCell> : null}
+                      {shows('qty') ? <TableCell numeric>{formatCount(job.qty)}</TableCell> : null}
+                      {shows('unit') ? <TableCell numeric>{formatMoney(job.unit)}</TableCell> : null}
+                      {shows('total') ? <TableCell numeric className="font-medium">{formatMoney(totalOf(job))}</TableCell> : null}
+                      {shows('due') ? (
+                        <TableCell>
+                          <Due job={job} />
+                        </TableCell>
+                      ) : null}
                       {/* The station and the status change in place: a press on the chip opens its Picker,
                           never the row (Q2). No block padding: the chip is a control's height. */}
+                      {shows('station') ? (
                       <TableCell className="py-0">
                         <Picker
                           label={`Station of ${job.code}`}
@@ -533,7 +518,8 @@ export function OpsTable() {
                           data-testid={`station-${job.code}`}
                         />
                       </TableCell>
-                      {groupBy === 'status' ? null : (
+                      ) : null}
+                      {!showStatus ? null : (
                         <TableCell className="py-0">
                           <Picker
                             label={`Status of ${job.code}`}
@@ -660,28 +646,33 @@ export function OpsTable() {
             // The browser's own clear mark is drawn in its colours, not ours; Escape still clears the field.
             className="max-md:order-last md:w-56 [&::-webkit-search-cancel-button]:appearance-none"
           />
-          <div className="hidden items-center gap-2 xl:flex">{viewControls(false)}</div>
-          <Sheet>
-            <SheetTrigger asChild>
-              {/* A toolbar is a group of peers: ghost. */}
-              <Button variant="ghost" className="xl:hidden">
-                <SlidersHorizontal className="size-4" aria-hidden="true" />
-                View
-              </Button>
-            </SheetTrigger>
-            <SheetContent side="right" className="w-full sm:max-w-sm">
-              <SheetHeader>
-                <SheetTitle>View options</SheetTitle>
-                <SheetDescription>Changes apply at once.</SheetDescription>
-              </SheetHeader>
-              {viewControls(true)}
-            </SheetContent>
-          </Sheet>
         </AppShellToolbar>
 
         <AppShellPanes>
           {/* A named dense screen: compact by default, the person's Appearance choice wins (Δ-106). */}
           <AppShellPane aria-label="Jobs" data-density-default="compact" className="md:flex md:flex-col md:bg-[var(--card)] md:overflow-hidden">
+            {/* The view bar (W3-29, D-91): the saved views as link tabs, then Display (Shift+V). Under
+                768px Display is a sheet with the same section. */}
+            <div className="flex min-h-11 shrink-0 items-center gap-2 border-b border-[var(--border)] bg-[var(--card)] px-[var(--cell-padding-x,1rem)]">
+              <ViewTabs views={views} lang="en" className="min-w-0 flex-1" />
+              {display(false)}
+              <Sheet>
+                <SheetTrigger asChild>
+                  {/* A toolbar is a group of peers: ghost. */}
+                  <Button variant="ghost" className="shrink-0 md:hidden" data-testid="display-sheet">
+                    <SlidersHorizontal className="size-4" aria-hidden="true" />
+                    Display
+                  </Button>
+                </SheetTrigger>
+                <SheetContent side="right" className="w-full sm:max-w-sm">
+                  <SheetHeader>
+                    <SheetTitle>Display</SheetTitle>
+                    <SheetDescription>Changes apply at once.</SheetDescription>
+                  </SheetHeader>
+                  <div className="[&_[data-slot=display-options-section]>h3]:hidden">{display(true)}</div>
+                </SheetContent>
+              </Sheet>
+            </div>
             {/* The view bar keeps one height in both states, so selecting rows never moves the table:
                 its min-height is border-box, so it counts the buttons, the padding and its line (Δ-101). */}
             <div
@@ -759,7 +750,7 @@ export function OpsTable() {
               <div className="ml-auto flex min-w-0 items-center gap-4">
                 {count ? null : (
                   <p className="min-w-0 truncate text-[var(--muted-foreground)] max-lg:hidden">
-                    {grouped ? `Grouped by ${groupBy}, sorted` : 'Sorted'} by {SORT_NAMES[sort.key]}, {sort.dir === 'asc' ? 'lowest first' : 'highest first'}
+                    {grouped ? `Grouped by ${groupBy}, sorted` : 'Sorted'} by {SORT_NAMES[sort.key] ?? sort.key}, {sort.dir === 'asc' ? 'lowest first' : 'highest first'}
                   </p>
                 )}
               </div>
@@ -809,8 +800,8 @@ export function OpsTable() {
               ) : (
                 <div className="p-[var(--surface-padding,1rem)]">
                   <EmptyState
-                    title="No jobs match your search"
-                    description={`Nothing in production matches "${query.trim()}".`}
+                    title={query.trim() ? 'No jobs match your search' : 'No jobs in this view'}
+                    description={query.trim() ? `Nothing in production matches "${query.trim()}".` : 'No job matches what this view shows.'}
                     action={
                       // Outline, not secondary: a secondary fill disappears on the sunken empty state.
                       <Button variant="outline" onClick={() => setQuery('')}>

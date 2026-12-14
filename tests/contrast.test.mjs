@@ -401,6 +401,38 @@ for (const [themeName, tree] of profiles) {
     }
   });
 
+  // W3-25 (D-93, proposed, amends D-49): the segmented ChoiceGroup. Its labels sit on the track (--muted,
+  // --panel-card-field in a card in the panel) and on its hover and pressed steps (the secondary ladder);
+  // the chosen label sits on the knob (--card, --panel-card in the panel). The knob's edge
+  // (--interactive-selected-border) marks the choice, so it holds 3:1 on the track, never the fill alone
+  // (ban 11). The track's own 1px edge (--border) is decoration: the knob and the label carry the state.
+  test(`${themeName} a segmented choice's labels read on the track and its steps, the knob's edge on the track`, () => {
+    for (const fill of ['role.muted', 'role.panel-card-field', 'role.secondary-hover', 'role.secondary-pressed', 'role.card', 'role.panel-card']) {
+      assertPair(tree, 'role.foreground', fill);
+    }
+    for (const track of ['role.muted', 'role.panel-card-field']) {
+      assertOrPending(themeName, tree, 'interactive.selected-border', track, 3, []);
+    }
+  });
+
+  // W3-24 (D-93, proposed): a ToggleGroup's toggle. Off, its 1px --border-strong edge holds 3:1 on the
+  // surfaces it sits on (the popover that holds Display, the card, the page); on, the selected fill,
+  // its edge and the check in the selected words. W3-27: a view tab's words, quiet at rest, hold 4.5:1
+  // on the view bar and on the hover and pressed steps.
+  test(`${themeName} a toggle's edge, a pressed toggle and a view tab read on their surfaces`, () => {
+    for (const surface of ['role.popover', 'role.card', 'role.background']) {
+      assertOrPending(themeName, tree, 'role.border-strong', surface, 3);
+      assertPair(tree, 'role.foreground', surface);
+    }
+    assertPair(tree, 'interactive.selected-foreground', 'interactive.selected');
+    for (const surface of ['interactive.selected', 'role.popover']) {
+      assertOrPending(themeName, tree, 'interactive.selected-border', surface, 3, []);
+    }
+    for (const fill of ['role.card', 'role.background', 'interactive.hover', 'interactive.pressed']) {
+      assertPair(tree, 'role.muted-foreground', fill);
+    }
+  });
+
   test(`${themeName} accent and danger text meet 4.5:1 on every surface`, () => {
     for (const text of ['role.primary-text', 'tone.danger.foreground']) {
       for (const surface of ['role.background', 'role.card', 'role.popover', 'role.muted', 'surface.raised', 'interactive.hover']) {

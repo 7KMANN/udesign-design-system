@@ -63,6 +63,11 @@ const requiredItems = [
   "use-shortcut",
   "list-row",
   "bulk-bar",
+  // Wave 3 slice 4 (W3-24 to W3-28, D-91 and D-93 proposed).
+  "toggle-group",
+  "use-view-state",
+  "saved-views",
+  "display-options",
   "core",
 ]
 
@@ -650,6 +655,10 @@ const SLOTS = {
   "toaster.tsx": ["toast", "toast-icon", "toast-title", "toast-description", "toast-actions", "toast-action", "toast-close", "toast-countdown"],
   "tooltip.tsx": ["tooltip-trigger", "tooltip-content", "tooltip-shortcut"],
   "use-overlay.tsx": ["portal-anchor", "overlay-toast-slot"],
+  // Wave 3 slice 4 (W3-24, W3-27, W3-28).
+  "toggle-group.tsx": ["toggle-group", "toggle-group-item"],
+  "saved-views.tsx": ["view-tabs", "view-tabs-nav", "view-tab", "view-tab-dirty", "view-tabs-save", "view-tabs-more", "view-tabs-new"],
+  "display-options.tsx": ["display-options", "display-options-trigger", "display-options-section", "display-options-group", "display-options-sort", "display-options-desc", "display-options-switch", "display-options-columns", "display-options-reset", "display-options-default"],
 }
 // An item that renders another item is that part and keeps its slot (wave-0-plan.md section 4).
 // MetricCard keeps "card", so a rule for cards still reaches it, and names its tone.

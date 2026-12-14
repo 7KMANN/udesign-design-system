@@ -215,6 +215,48 @@ Lists, in v4.2.0 (unreleased):
 - `use-selection` (in `core`): `useSelection({ ids, total })`, the ticks, the anchor, the range and "Select all 312"; a bulk action receives `selection.action`, `{ mode: "some", ids }` or `{ mode: "all", except }`. It installs `selection-core.ts`, which has no React.
 - `use-shortcut` (in `core`): `useShortcut("j", handler, { target, enabled })`, the one way a component binds a key, with the guards (never while typing, in a dialog or a menu, or with single keys off). It installs `undo-core.ts` for its field guard, so `undo-core.ts` is in `core` from v4.2.0.
 - `bulk-bar` (not in `core`: it adds `@base-ui/react` ~1.9.0 through its Menu and Pickers): the actions for the ticked rows, `placement="float"` at the foot of a list or `"bar"` in a table's view bar. Actions apply at once with `toast.undo`; give a delete `destructive: true` and confirm it with `ConfirmDialog`.
+- `toggle-group` (not in `core`: it adds `@base-ui/react`): `ToggleGroup` and `ToggleGroupItem`, several choices each on or off (`value` is a list). Static twin: `ud-toggle-group`, native checkboxes in `<label class="ud-toggle">`, no script. One choice of a few in a toolbar is `<ChoiceGroup variant="segmented">` (static `ud-choice-group data-variant="segmented"`).
+- `use-view-state` (not in `core`: it reads the Toaster): `useViewState({ store, builtIn, fields, defaults })`, a list's saved views with the working state in the address. It installs `saved-views-core.ts`, which has no React: the types, `createLocalViewStore` and the address helpers.
+- `saved-views` (not in `core`): `ViewTabs`, the views as link tabs with the unsaved dot, "Save view", the view menu and "+".
+- `display-options` (not in `core`): `DisplayOptions`, the "Display" button (Shift+V) with group, sort, the page's switches and the visible properties; `inline` for the Filters sheet under 768px.
+
+The views are stored by the product, behind `ViewStore`. `createLocalViewStore` keeps them in the browser, for a product with no server; a product with one implements the four calls:
+
+```tsx
+import { useViewState } from "@/components/ui/use-view-state"
+import { ViewTabs } from "@/components/ui/saved-views"
+import { DisplayOptions } from "@/components/ui/display-options"
+import type { SavedView, ViewStore } from "@/components/ui/saved-views-core"
+
+const builtIn: SavedView[] = [
+  { id: "all", name: "Toutes les commandes", scope: "built-in", state: { filters: [] } },
+  { id: "mine", name: "Les miennes", scope: "built-in", state: { filters: [{ field: "owner", op: "is", values: [me] }] } },
+]
+
+// The person's views as rows of the product's own table.
+const store: ViewStore = {
+  list: () => api.get("/views?list=orders"),
+  save: (view) => api.put(`/views/${view.id}`, view), // resolves with the view as saved
+  remove: (id) => api.delete(`/views/${id}`),
+  canSaveShared: user.isOwner,
+  getDefault: () => api.get("/views/default?list=orders"),
+  setDefault: (id) => api.put("/views/default?list=orders", { id }),
+}
+
+function Orders() {
+  const views = useViewState({ store, builtIn, fields: [{ id: "status" }, { id: "owner" }], defaults: { sort: { id: "due", desc: false } } })
+  const rows = orders.filter((order) => matches(order, views.state.filters)) // views.state: filters, q, sort, group, columns, options
+  return (
+    <>
+      <div className="flex items-center gap-2">
+        <ViewTabs views={views} className="min-w-0 flex-1" />
+        <DisplayOptions views={views} groupBy={[{ value: "status", label: "Statut" }]} sortBy={[{ value: "due", label: "Échéance" }]} />
+      </div>
+      {/* the list or the table, from rows and views.state */}
+    </>
+  )
+}
+```
 
 The toasts and the undo model, installed by name (not in `core` in v4.1.0: it adds `sonner` ^2.0.8):
 

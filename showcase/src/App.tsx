@@ -30,6 +30,8 @@ type Page =
 const PAGES: Page[] = ['system', 'login', 'dashboard', 'analytics', 'task', 'print', 'ops-queue', 'ops-record', 'ops-table', 'ops-floor'];
 // Real operations screens (ECH-527): they live in the operations profile.
 const OPERATIONS_PAGES: Page[] = ['task', 'ops-queue', 'ops-record', 'ops-table', 'ops-floor'];
+/** The params a page writes itself (W3-29: the saved view, its filters and display), kept beside the showcase's own. */
+const PAGE_STATE_PARAMS = ['view', 'q', 'sort', 'group', 'cols', 'opts', 'status', 'method', 'owner', 'due'];
 // The pages as the workbench rail lists them. Every page is built from registry parts (W2-35,
 // Δ-117): the showcase's own imitation Card, Badge and Button are gone.
 const RAIL_PAGES: WorkbenchPage[] = [
@@ -496,6 +498,7 @@ export default function App() {
   }, [embed]);
 
   // The address always names the view, so a link reopens it exactly.
+  const addressPage = useRef(activePage);
   useEffect(() => {
     const view = toQuery({ page: activePage, design, theme, density, viewport, tokens, proposal, workbench: workbench && { ...workbench, density: specimenDensity(density) } });
     const extra = embed
@@ -506,7 +509,13 @@ export default function App() {
             ? ['compare=1', `frames=${frames.map((frame) => `${frame.tokens}:${frame.proposal || 'none'}`).join(',')}`]
             : []),
         ];
-    const query = `?${[...(embed ? ['embed=1'] : []), view, ...extra].join('&')}`;
+    // A page's own state (wave 3: its saved view, filters and display, D-91) stays in the address
+    // while the page stays, and goes when another page opens.
+    const samePage = addressPage.current === activePage;
+    addressPage.current = activePage;
+    const current = new URLSearchParams(window.location.search);
+    const own = samePage && !workbench ? PAGE_STATE_PARAMS.filter((name) => current.has(name)).map((name) => `${name}=${encodeURIComponent(current.get(name) ?? '').replace(/%2C/gi, ',')}`) : [];
+    const query = `?${[...(embed ? ['embed=1'] : []), view, ...extra, ...own].join('&')}`;
     if (window.location.search !== query) {
       window.history.replaceState(window.history.state, '', `${window.location.pathname}${query}${window.location.hash}`);
     }

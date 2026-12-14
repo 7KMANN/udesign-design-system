@@ -224,13 +224,14 @@ Words follow <html lang>: French, or English for en. */
 			detailed ? choice.detail : null,
 			unavailable ? unavailableWord : null
 		].filter((part) => part !== null).join(", ");
-		const needsName = variant !== "button" || unavailable;
+		const needsName = variant !== "button" && variant !== "segmented" || unavailable;
 		const open = `<button class="ud-choice" type="button" role="radio" data-slot="choice-group-item"${attr("value", choice.value)}${attr("aria-checked", choice.value === chosen ? "true" : "false")}${attr("tabindex", choice.value === stop ? "0" : "-1")}${attr("data-unavailable", unavailable ? "true" : null)}${attr("disabled", unavailable || Boolean(options.disabled))}${attr("aria-label", needsName ? name : null)}>`;
 		let inner;
 		if (variant === "swatch") {
 			var _choice$swatch;
 			inner = `<span class="ud-choice-swatch"${attr("style", `--swatch: ${((_choice$swatch = choice.swatch) !== null && _choice$swatch !== void 0 ? _choice$swatch : "transparent").replace(/[;{}]/g, "")}`)}></span>`;
 		} else if (variant === "rows") inner = `<span class="ud-choice-mark"></span><span class="ud-choice-label">${esc(choice.label)}</span>${detailed ? `<span class="ud-choice-detail">${esc(choice.detail)}</span>` : ""}`;
+		else if (variant === "segmented") inner = `<span class="ud-choice-label"${attr("data-text", choice.label)}>${esc(choice.label)}</span>`;
 		else inner = `<span class="ud-choice-label">${esc(choice.label)}</span>`;
 		return `${open}${inner}</button>`;
 	}

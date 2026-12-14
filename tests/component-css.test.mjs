@@ -75,6 +75,13 @@ const MIRROR = {
   "bulk-bar": "the selection needs script (the range, the count, Select all, the apply-at-once with undo); a static list ticks its rows with native checkboxes and offers its actions as buttons (plan 3.10)",
   "use-selection": "a hook: a static list's ticks are native checkboxes, drawn by ud-list-row's :has(), with no range (plan 3.10)",
   "use-shortcut": "a hook: a static page binds no single keys (no static selection script, plan 3.10)",
+  // Wave 3 slice 4 (W3-24 to W3-28, D-91, D-93): ToggleGroup renders these classes itself, so the React
+  // group and a static page's checkboxes read one stylesheet (plan 3.10). The segmented ChoiceGroup
+  // reads choice-group's classes, under data-variant="segmented".
+  "toggle-group": ["ud-toggle-group", "ud-toggle", "ud-toggle-input", "ud-toggle-check"],
+  "saved-views": "a saved view is kept, changed and saved by script; a static page links its views as ud-link-tabs, one link a view (plan 3.10)",
+  "display-options": "the display is part of a saved view, which needs script; a static page offers its sort and group as links or a ud-native-select in a form (plan 3.10)",
+  "use-view-state": "a hook: a static page has no working state, its address is the view (plan 3.10)",
   core: "a bundle, not a component",
 }
 

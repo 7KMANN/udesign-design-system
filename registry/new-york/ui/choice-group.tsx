@@ -33,8 +33,11 @@ export interface ChoiceGroupProps extends Omit<React.HTMLAttributes<HTMLDivEleme
    * button (default): labelled buttons in explicit columns, for sizes and options. swatch: round colour
    * swatches in a row that wraps. rows: one full-width row per choice, a radio mark, the label at the
    * start and its detail at the end, for options chosen by their detail, such as each one's price.
+   * segmented (W3-25, D-93 proposed): two to five short views or modes side by side in a track, at
+   * their content's width, as a list's scope or a layout; the chosen one is a knob with the selected
+   * edge and a 600 label. It renders the static twin's classes (ud-choice-group in dist/tokens.css).
    */
-  variant?: "button" | "swatch" | "rows"
+  variant?: "button" | "swatch" | "rows" | "segmented"
   /** The line under the group, tied to it by aria-describedby: what the buttons do not carry, such as a surcharge or what cannot be had. */
   note?: React.ReactNode
   /** Words a choice that cannot be had adds to its name. English by default: pass the interface's language (fr-CA first). */
@@ -133,6 +136,8 @@ const ChoiceGroup = React.forwardRef<HTMLDivElement, ChoiceGroupProps>(
     // Where the parent's width comes from its content, the group asks for three touch targets, or
     // one row of its choices where that is narrower (choiceIntrinsic). Columns: the button variant only.
     const intrinsic = choiceIntrinsic(choices.length, variant)
+    // Segmented draws with the static twin's classes, so the React track and ud-choice-group cannot drift.
+    const segmented = variant === "segmented"
     const columns = variant === "button" ? (Object.fromEntries(choiceColumnVars(choices.length)) as React.CSSProperties) : undefined
 
     return (
@@ -140,7 +145,7 @@ const ChoiceGroup = React.forwardRef<HTMLDivElement, ChoiceGroupProps>(
         ref={ref}
         data-slot="choice-group"
         data-variant={variant}
-        className={cn("grid w-full min-w-0 gap-2", className)}
+        className={cn(segmented ? "ud-choice-group" : "grid w-full min-w-0 gap-2", className)}
         style={{ "--choice-intrinsic": `${intrinsic}rem`, ...style } as React.CSSProperties}
         {...props}
       >
@@ -153,7 +158,7 @@ const ChoiceGroup = React.forwardRef<HTMLDivElement, ChoiceGroupProps>(
           aria-describedby={[describedBy, note ? noteId : null].filter(Boolean).join(" ") || undefined}
           aria-disabled={disabled || undefined}
           onKeyDown={onKeyDown}
-          className={variant === "swatch" ? "flex flex-wrap gap-2" : "grid gap-2"}
+          className={segmented ? "ud-choice-group-items" : variant === "swatch" ? "flex flex-wrap gap-2" : "grid gap-2"}
           style={columns}
         >
           {choices.map((choice) => {
@@ -177,7 +182,9 @@ const ChoiceGroup = React.forwardRef<HTMLDivElement, ChoiceGroupProps>(
                 // Every choice: the hand, a press that eases under Tailwind 3 and 4, and a ring for the keyboard;
                 // a disabled choice shows not-allowed and does not press.
                 className={
-                  variant === "rows"
+                  segmented
+                    ? "ud-choice"
+                    : variant === "rows"
                     ? cn(rowPress, rowClass)
                     : cn(
                         "relative cursor-pointer transition-[transform,scale,background-color,border-color] duration-[var(--motion-duration-instant)] ease-[var(--motion-easing-standard)] active:scale-[var(--motion-press-scale)] focus-visible:outline focus-visible:outline-[length:var(--focus-ring-width,2px)] focus-visible:outline-offset-[length:var(--focus-ring-offset,2px)] focus-visible:outline-[color:var(--interactive-focus)] disabled:cursor-not-allowed disabled:active:scale-100",
@@ -210,6 +217,14 @@ const ChoiceGroup = React.forwardRef<HTMLDivElement, ChoiceGroupProps>(
                     {unavailable ? <span aria-hidden="true" className="pointer-events-none absolute left-1/2 top-1/2 h-0.5 w-9 -translate-x-1/2 -translate-y-1/2 -rotate-45 rounded-full bg-[var(--interactive-disabled-foreground)]" /> : null}
                     <span className="sr-only">{unavailable ? `${choice.label}, ${unavailableLabel}` : choice.label}</span>
                   </>
+                ) : segmented ? (
+                  <>
+                    {/* data-text: a hidden 600 copy reserves the chosen label's width, so the knob never shifts its neighbours. */}
+                    <span aria-hidden={unavailable || undefined} data-text={choice.label} className={cn("ud-choice-label", unavailable && "line-through")}>
+                      {choice.label}
+                    </span>
+                    {unavailable ? <span className="sr-only">{`${choice.label}, ${unavailableLabel}`}</span> : null}
+                  </>
                 ) : (
                   <>
                     <span aria-hidden={unavailable || undefined} className={cn("min-w-0 [overflow-wrap:anywhere]", unavailable && "line-through")}>
@@ -224,7 +239,7 @@ const ChoiceGroup = React.forwardRef<HTMLDivElement, ChoiceGroupProps>(
           })}
         </div>
         {note ? (
-          <p id={noteId} data-slot="choice-group-note" className="text-[length:var(--text-sm,0.875rem)] leading-relaxed text-[var(--muted-foreground)]">
+          <p id={noteId} data-slot="choice-group-note" className={segmented ? "ud-choice-group-note" : "text-[length:var(--text-sm,0.875rem)] leading-relaxed text-[var(--muted-foreground)]"}>
             {note}
           </p>
         ) : null}
