@@ -1,6 +1,6 @@
 {
   "$schema": "https://www.designtokens.org/schemas/2025.10/format.json",
-  "$description": "Operations conditions (D-69, D-70): values the operations profile moves by pointer and by density. build.mjs emits each group as its own block after the operations blocks, inside the group's media query and on its density attribute; presentation reads none of them. A density is set once on <html> beside data-design and data-theme, from the person's Appearance choice (data-density=\"default\" or \"compact\") or by a floor product (data-density=\"floor\"); a value no group names selects nothing. While <html> has no data-density, the person has not chosen and the product's own default applies: data-density-default=\"compact\" on <html> for the whole app, or on a named dense screen's root (D-11 amended, Δ-106); a group with \"product-default\": true answers it. Hooks whose operations value reads another variable are declared again in every density block, so they resolve on the element that carries the attribute.",
+  "$description": "Operations conditions (D-69, D-70): values the operations profile moves by pointer and by density. build.mjs emits each group as its own block after the operations blocks, inside the group's media query and on its density attribute; presentation reads none of them. A density is set once on <html> beside data-design and data-theme, from the person's Appearance choice (data-density=\"default\" or \"compact\"); a value no group names selects nothing, so a page that still sets the removed data-density=\"floor\" gets the profile's own values (Kaleb, 2026-12-12: \"Yep remove floor\"; Δ-142). While <html> has no data-density, the person has not chosen and the product's own default applies: data-density-default=\"compact\" on <html> for the whole app, or on a named dense screen's root (D-11 amended, Δ-106); a group with \"product-default\": true answers it. Hooks whose operations value reads another variable are declared again in every density block, so they resolve on the element that carries the attribute.",
 
   "condition": {
     "pointer-fine": {
@@ -14,37 +14,6 @@
       "$description": "Compact: the person's Appearance choice, or a product's default for the whole app or for a named dense screen such as the production table (D-11 amended, Δ-106), which yields to the person's choice. 36px rows on a mouse from md; touch and below 768px keep 44 (ban 20). The header, cell padding and controls follow the row and the pointer.",
       "$extensions": { "com.udesign.condition": { "media": "(min-width: 768px) and (pointer: fine)", "density": "compact", "product-default": true } },
       "row-height": { "$type": "dimension", "$value": { "value": 36, "unit": "px" } }
-    },
-    "density-floor": {
-      "$description": "The floor, pinned by a floor product (Shop Floor, a press screen), never a user choice: 56px rows, a 56px toolbar, 16px body. Its controls are 40 on a mouse from md (density-floor-fine) and 52 on touch (density-floor-coarse); below 768px a fine pointer keeps the 44px touch floor (ban 20), as the default does.",
-      "$extensions": { "com.udesign.condition": { "density": "floor" } },
-      "row-height": { "$type": "dimension", "$value": { "value": 56, "unit": "px" } },
-      "control-height": { "$type": "dimension", "$value": { "value": 44, "unit": "px" } },
-      "control-height-compact": { "$type": "dimension", "$value": { "value": 44, "unit": "px" } },
-      "touch-target-min": { "$type": "dimension", "$value": { "value": 44, "unit": "px" } },
-      "toolbar-height": { "$type": "dimension", "$value": { "value": 56, "unit": "px" } },
-      "surface-padding": { "$type": "dimension", "$value": { "value": 20, "unit": "px" } },
-      "text-body": { "$type": "dimension", "$value": { "value": 1, "unit": "rem" } },
-      "text-body-leading": { "$type": "dimension", "$value": { "value": 1.5, "unit": "rem" } },
-      "text-sm": { "$type": "dimension", "$value": { "value": 0.875, "unit": "rem" } },
-      "text-sm-leading": { "$type": "dimension", "$value": { "value": 1.25, "unit": "rem" } },
-      "text-h1": { "$type": "dimension", "$value": { "value": 1.5, "unit": "rem" } },
-      "text-h1-fluid": { "$type": "string", "$value": "var(--text-h1)" }
-    },
-    "density-floor-fine": {
-      "$description": "The floor on a mouse from md: 40px controls (Kaleb, 2026-12-11: \"40 on the floor\").",
-      "$extensions": { "com.udesign.condition": { "media": "(min-width: 768px) and (pointer: fine)", "density": "floor" } },
-      "control-height": { "$type": "dimension", "$value": { "value": 40, "unit": "px" } },
-      "control-height-compact": { "$type": "dimension", "$value": { "value": 40, "unit": "px" } },
-      "touch-target-min": { "$type": "dimension", "$value": { "value": 40, "unit": "px" } }
-    },
-    "density-floor-coarse": {
-      "$description": "The floor on touch: 60px rows, 52px controls (48 compact), 48px targets.",
-      "$extensions": { "com.udesign.condition": { "media": "(pointer: coarse)", "density": "floor" } },
-      "row-height": { "$type": "dimension", "$value": { "value": 60, "unit": "px" } },
-      "control-height": { "$type": "dimension", "$value": { "value": 52, "unit": "px" } },
-      "control-height-compact": { "$type": "dimension", "$value": { "value": 48, "unit": "px" } },
-      "touch-target-min": { "$type": "dimension", "$value": { "value": 48, "unit": "px" } }
     }
   }
 }

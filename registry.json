@@ -8,7 +8,7 @@
       "type": "registry:ui",
       "title": "Button",
       "description": "UDesign action control with semantic variants, press and pending feedback, and accessible touch targets.",
-      "docs": "One height (D-69): every size is --control-height, 32px on a mouse from md in operations, 44px on touch and below md, 40px on the floor; compact narrows the padding only and icon is a square. The pending prop (D-73) turns the label transparent, keeps the width, reports aria-busy and shows a spinner after --motion-delay-indicator. A pending button keeps focus: it is aria-disabled, not disabled, and ignores clicks, Enter and Space until pending ends. The label stays the accessible name: a pending button needs no aria-label. Press treatment is per-variant: a neutral surface darkens to the pressed role while a solid surface has no deeper solid role to move to, and every variant keeps a non-motion colour signal since --motion-press-scale collapses to 1 under reduced motion. See DESIGN.md.",
+      "docs": "One height (D-69): every size is --control-height, 32px on a mouse from md in operations, 44px on touch and below md; compact narrows the padding only and icon is a square. The pending prop (D-73) turns the label transparent, keeps the width, reports aria-busy and shows a spinner after --motion-delay-indicator. A pending button keeps focus: it is aria-disabled, not disabled, and ignores clicks, Enter and Space until pending ends. The label stays the accessible name: a pending button needs no aria-label. Press treatment is per-variant: a neutral surface darkens to the pressed role while a solid surface has no deeper solid role to move to, and every variant keeps a non-motion colour signal since --motion-press-scale collapses to 1 under reduced motion. See DESIGN.md.",
       "dependencies": ["@radix-ui/react-slot"],
       "registryDependencies": ["utils", "@udesign/spinner"],
       "files": [{ "path": "registry/new-york/ui/button.tsx", "type": "registry:ui", "target": "components/ui/button.tsx" }]
@@ -350,7 +350,7 @@
       "type": "registry:ui",
       "title": "Nav Item",
       "description": "AppShell navigation: NavItem for one page, NavGroup for a titled group that folds away.",
-      "docs": "Put NavItems in a nav inside AppShellSidebar, and render the same nav in the phone Sheet. current marks the page the user is on (aria-current=\"page\") as a tab of the work panel with a 600 label; never the accent (rule 5). icon takes a 16px lucide icon, count a Counter at the end. asChild renders your router's link: <NavItem asChild current><Link href=\"/jobs\">Jobs</Link></NavItem>. Height --nav-item-height: 32px on a mouse from md in operations, 44px on touch and below md, 40px on the floor. NavGroup's heading is a disclosure button with aria-expanded; its items sit below it. See DESIGN.md \"Components\".",
+      "docs": "Put NavItems in a nav inside AppShellSidebar, and render the same nav in the phone Sheet. current marks the page the user is on (aria-current=\"page\") as a tab of the work panel with a 600 label; never the accent (rule 5). icon takes a 16px lucide icon, count a Counter at the end. asChild renders your router's link: <NavItem asChild current><Link href=\"/jobs\">Jobs</Link></NavItem>. Height --nav-item-height: 32px on a mouse from md in operations, 44px on touch and below md. NavGroup's heading is a disclosure button with aria-expanded; its items sit below it. See DESIGN.md \"Components\".",
       "dependencies": ["@radix-ui/react-slot", "lucide-react@~1.91.0"],
       "registryDependencies": ["utils", "@udesign/counter"],
       "files": [{ "path": "registry/new-york/ui/nav-item.tsx", "type": "registry:ui", "target": "components/ui/nav-item.tsx" }]
@@ -360,7 +360,7 @@
       "type": "registry:hook",
       "title": "useAppearance",
       "description": "The Appearance setting: theme (light, dark, system) and density (default, compact), set once on <html> for the whole app.",
-      "docs": "useAppearance() returns theme, resolvedTheme, density, setTheme and setDensity, and writes data-theme and data-density on <html>. System follows prefers-color-scheme. The pair is stored in localStorage (storageKey, null for none); onChange saves it per user, and initial takes the server's value. Put appearanceScript() in <head> so the attributes are set before the first paint. A floor product pins data-density=\"floor\" on <html> and the hook leaves it. It installs beside the components, at components/ui/use-appearance.ts. Copy the settings section from examples/appearance-settings.tsx. See README \"Appearance\".",
+      "docs": "useAppearance() returns theme, resolvedTheme, density, setTheme and setDensity, and writes data-theme and data-density on <html>. System follows prefers-color-scheme. The pair is stored in localStorage (storageKey, null for none); onChange saves it per user, and initial takes the server's value. Put appearanceScript() in <head> so the attributes are set before the first paint. There is no floor density: a data-density=\"floor\" left on <html> selects nothing and the hook replaces it (Δ-142). It installs beside the components, at components/ui/use-appearance.ts. Copy the settings section from examples/appearance-settings.tsx. See README \"Appearance\".",
       "files": [{ "path": "registry/new-york/ui/use-appearance.ts", "type": "registry:hook", "target": "components/ui/use-appearance.ts" }]
     },
     {
@@ -477,11 +477,55 @@
       "files": [{ "path": "registry/new-york/ui/drawer.tsx", "type": "registry:ui", "target": "components/ui/drawer.tsx" }]
     },
     {
+      "name": "use-selection",
+      "type": "registry:hook",
+      "title": "useSelection",
+      "description": "The selection model of a list or a table: ticked rows, the anchor, Shift ranges, the page and \"Select all 312\", kept apart from the highlight.",
+      "docs": "const selection = useSelection({ ids, total }) with ids the rows shown, in the order shown (sorted, filtered, folded groups left out). toggle(id) ticks and sets the anchor; range(id) gives every row from the anchor the anchor's state; extend(from, to) for Shift+arrows; selectPage(), selectAll() (\"Select all 312\", mode all with except), clear(). When ids changes, ticked rows that left drop out (pruneOnChange); paging keeps every tick. action is what a bulk action receives: { mode: \"some\", ids } or { mode: \"all\", except }, to which the product adds its query. selection-core.ts, which installs beside it, has no React. See DESIGN.md \"Lists and rows\".",
+      "files": [
+        { "path": "registry/new-york/ui/use-selection.ts", "type": "registry:hook", "target": "components/ui/use-selection.ts" },
+        { "path": "registry/new-york/ui/selection-core.ts", "type": "registry:lib", "target": "components/ui/selection-core.ts" }
+      ]
+    },
+    {
+      "name": "use-shortcut",
+      "type": "registry:hook",
+      "title": "useShortcut",
+      "description": "The one way a component binds a key, with the guards: never while typing, in a dialog or a menu, or with single keys turned off.",
+      "docs": "useShortcut(\"j\", handler, { target, enabled, allowInFields }). Keys: \"j\", \"shift+x\", \"mod+k\" (Cmd on a Mac, Ctrl elsewhere), \"Escape\", \"ArrowDown\", \"space\". A handled key calls preventDefault; a handler that returns false leaves it. Every key skips a handled event, IME composition, a text field (allowInFields lets Ctrl+K through) and the focus in a dialog, a menu or a listbox. A single key (a letter, with or without Shift) also skips Ctrl, Alt or Meta and <html data-single-keys=\"off\">, the Appearance setting's switch (WCAG 2.1.4). undo-core.ts, which installs beside it, gives isEditableTarget. See DESIGN.md \"Keyboard\".",
+      "files": [
+        { "path": "registry/new-york/ui/use-shortcut.ts", "type": "registry:hook", "target": "components/ui/use-shortcut.ts" },
+        { "path": "registry/new-york/ui/undo-core.ts", "type": "registry:component", "target": "components/ui/undo-core.ts" }
+      ]
+    },
+    {
+      "name": "list-row",
+      "type": "registry:ui",
+      "title": "ListRow",
+      "description": "One item of a list someone works through: the title opens it, stretched over the row; the check, the pickers and the actions sit on top and work in place.",
+      "docs": "<ListRows aria-label=\"Travaux\" selection={selection} highlight={h} onHighlightChange={setH}><ListRow value=\"J-2418\" title=\"48 hoodies\" onOpen={open} meta={<ListRowMeta>Due Dec 18</ListRowMeta>} controls={<Picker trigger=\"ghost\" …/>} /></ListRows>. Kaleb, Q2: \"Title opens, controls work (Recommended)\". The title is a button (onOpen) or a link (href) whose ::after covers the row; the controls are on top. One Tab stop, the highlighted row's title (tabStop=\"check\" for the task tool); the controls are reached by keys, the context menu and the peek. Keys (keys=\"page\" on the document, \"list\" inside it): J, K and the arrows move the highlight; Home, End; Enter and O open; X and Space tick, Shift ranges; Ctrl or Cmd+A ticks the page; Escape closes the page's peek (onEscape), then clears the ticks; T folds the group. Shift+click ranges; Ctrl or Cmd+click on a button title toggles. The highlight is apart from the ticks; the ring is drawn inside the row. ListRowGroup folds; ListRowMeta drop={1|2|3} leaves as the list narrows. No line between rows. Its look is ud-list-row in dist/tokens.css, the static twin. In core. See DESIGN.md \"Lists and rows\".",
+      "registryDependencies": ["utils", "@udesign/checkbox", "@udesign/counter", "@udesign/use-selection", "@udesign/use-shortcut"],
+      "files": [
+        { "path": "registry/new-york/ui/list-row.tsx", "type": "registry:ui", "target": "components/ui/list-row.tsx" },
+        { "path": "registry/new-york/ui/selection-core.ts", "type": "registry:lib", "target": "components/ui/selection-core.ts" }
+      ]
+    },
+    {
+      "name": "bulk-bar",
+      "type": "registry:ui",
+      "title": "BulkBar",
+      "description": "The actions for the ticked rows, shown only while rows are ticked: floating at the foot of a list, or in a table's view bar.",
+      "docs": "<BulkBar selection={selection} listId=\"queue\" actions={[{ id: \"move\", label: \"Déplacer vers\", options, onPick }, { id: \"delete\", label: \"Supprimer\", onSelect, destructive: true }]} />. Kaleb, Q3: \"Apply now, 8s Annuler toast (Recommended)\": an action applies at once with toast.undo and clears the ticks; deletes, invoices and money confirm first (ConfirmDialog). placement=\"float\" (lists): bottom centre of the pane, --popover, --shadow-3, --radius-lg; below 768px fixed to the foot, and it sets --toaster-inset-bottom so the toasts sit above it. placement=\"bar\" (tables): inline in the view bar. The count, \"Select all 312\" when it applies, up to 3 ghost actions from 768px (1 below), \"•••\" with the rest and the destructive ones last, a ghost close. An action with options is a Picker in the bar and a submenu in \"•••\". role=group, never takes the focus; when an action ends the selection the focus goes back to the list. Words follow <html lang>. Not in core: it adds @base-ui/react (Menu, Picker). See DESIGN.md \"Lists and rows\".",
+      "dependencies": ["@base-ui/react@~1.9.0", "lucide-react@~1.91.0"],
+      "registryDependencies": ["utils", "@udesign/button", "@udesign/menu", "@udesign/picker", "@udesign/use-selection"],
+      "files": [{ "path": "registry/new-york/ui/bulk-bar.tsx", "type": "registry:ui", "target": "components/ui/bulk-bar.tsx" }]
+    },
+    {
       "name": "core",
       "type": "registry:item",
       "title": "UDesign Core",
       "description": "Complete UDesign new-york component and pattern source set.",
-      "docs": "UDesign core installed. Before you build: every interaction shows a visible change within 100ms; every interactive element has a pressed state; every async control shows pending in itself (Button has a pending prop); a clickable row or card is Pressable, never a div with onClick; durations and easings come from --motion-* roles. Emphasis: one accent-filled control per screen, never inside a repeated row, card, or list item. Read AGENTS.md, then DESIGN.md.",
+      "docs": "UDesign core installed. Before you build: every interaction shows a visible change within 100ms; every interactive element has a pressed state; every async control shows pending in itself (Button has a pending prop); a clickable card is Pressable and a row that holds controls a ListRow (its title is the one press, stretched over the row; its controls sit on top), never a div with onClick; durations and easings come from --motion-* roles. Emphasis: one accent-filled control per screen, never inside a repeated row, card, or list item. Read AGENTS.md, then DESIGN.md.",
       "dependencies": [
         "@radix-ui/react-checkbox",
         "@radix-ui/react-dialog",
@@ -533,7 +577,12 @@
         { "path": "registry/new-york/ui/use-overlay.tsx", "type": "registry:hook", "target": "components/ui/use-overlay.tsx" },
         { "path": "registry/new-york/ui/spinner.tsx", "type": "registry:ui", "target": "components/ui/spinner.tsx" },
         { "path": "registry/new-york/ui/skeleton.tsx", "type": "registry:ui", "target": "components/ui/skeleton.tsx" },
-        { "path": "registry/new-york/ui/pressable.tsx", "type": "registry:ui", "target": "components/ui/pressable.tsx" }
+        { "path": "registry/new-york/ui/pressable.tsx", "type": "registry:ui", "target": "components/ui/pressable.tsx" },
+        { "path": "registry/new-york/ui/list-row.tsx", "type": "registry:ui", "target": "components/ui/list-row.tsx" },
+        { "path": "registry/new-york/ui/use-selection.ts", "type": "registry:hook", "target": "components/ui/use-selection.ts" },
+        { "path": "registry/new-york/ui/selection-core.ts", "type": "registry:lib", "target": "components/ui/selection-core.ts" },
+        { "path": "registry/new-york/ui/use-shortcut.ts", "type": "registry:hook", "target": "components/ui/use-shortcut.ts" },
+        { "path": "registry/new-york/ui/undo-core.ts", "type": "registry:component", "target": "components/ui/undo-core.ts" }
       ]
     }
   ]

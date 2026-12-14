@@ -311,16 +311,6 @@ export default examplePage({
       ),
     },
     {
-      name: 'Floor, 40px options',
-      render: () => (
-        <FramedExample component="picker" example="Floor, 40px options" title="Picker, open on the floor" width={1024} height="26rem">
-          <div className="wbx-stage-page" data-scenario="floor">
-            <OpenPicker />
-          </div>
-        </FramedExample>
-      ),
-    },
-    {
       name: 'Phone, 375px',
       render: () => (
         <FramedExample component="picker" example="Phone, 375px" title="Picker, open at 375px on the bottom edge" width={375} height="40rem">

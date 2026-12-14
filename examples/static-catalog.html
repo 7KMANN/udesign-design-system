@@ -118,11 +118,13 @@
 
             </div>
             <!-- ud-pagination: each page is a link to its own address. The current page is in ink on the
-                 selected role, never the accent; an end with no page to go to has aria-disabled and no href. -->
+                 selected role, never the accent; an end with no page to go to has aria-disabled and no href.
+                 On a phone it is one line: Précédent, the ud-pagination-page line, Suivant. -->
             <nav class="ud-pagination" aria-label="Pages du catalogue" style="margin-top: var(--space-8);">
                 <a class="ud-pagination-prev" aria-disabled="true">Précédent</a>
                 <a href="?page=1" aria-current="page">1</a>
                 <a href="?page=2">2</a>
+                <span class="ud-pagination-page">Page 1 sur 2</span>
                 <a class="ud-pagination-next" href="?page=2">Suivant</a>
             </nav>
         </section>
@@ -222,6 +224,41 @@
                  holds it with the confirm pending (D-40); a form with action posts. -->
             <button class="ud-btn ud-btn-outline" type="button" data-ud-open="vider" style="margin-top: var(--space-6);">Vider la soumission</button>
             <dialog class="ud-dialog" id="vider" role="alertdialog" data-size="sm" data-ud-confirm aria-labelledby="vider-title" aria-describedby="vider-description"><form method="dialog"><div class="ud-dialog-header"><h2 class="ud-dialog-title" id="vider-title">Vider la soumission</h2><p class="ud-dialog-description" id="vider-description">Les articles et leurs tailles seront retirés. Cette action est définitive.</p></div><div class="ud-dialog-footer"><button class="ud-btn ud-btn-outline" type="button" data-ud-close autofocus>Annuler</button><button class="ud-btn ud-btn-destructive" type="submit" value="confirm">Vider la soumission</button></div></form></dialog>
+        </section>
+
+        <section class="ud-page-section" aria-labelledby="commandes">
+            <h2 id="commandes" class="ud-h2">Commandes de l’équipe</h2>
+            <!-- ud-list-row (W3-05, D-86 proposed): a list someone works through. The title is the one press, a link
+                 stretched over the row; the check sits on top and works in place, and a ticked one fills its row
+                 (:has, no script). No line between rows. A group is a <details> whose summary folds it. A static
+                 list has no J and K, no range and no bulk bar: those need ListRow. Placeholder orders. -->
+            <div class="ud-list-rows" style="max-width: 48rem; margin-top: var(--space-6);">
+                <details class="ud-list-group" open>
+                    <summary class="ud-list-group-toggle">En cours <span class="ud-counter">2</span></summary>
+                    <ul aria-label="Commandes en cours">
+                        <li class="ud-list-row">
+                            <span class="ud-list-row-check"><input class="ud-checkbox" type="checkbox" aria-label="Sélectionner Commande 1042"></span>
+                            <a class="ud-list-row-title" href="#commande-1042" aria-describedby="commande-1042-faits">Commande 1042, 24 t-shirts</a>
+                            <span class="ud-list-row-meta" id="commande-1042-faits"><span>Pour le 18 déc.</span><span class="ud-badge ud-badge-progress">En production</span></span>
+                        </li>
+                        <li class="ud-list-row">
+                            <span class="ud-list-row-check"><input class="ud-checkbox" type="checkbox" aria-label="Sélectionner Commande 1045" checked></span>
+                            <a class="ud-list-row-title" href="#commande-1045" aria-describedby="commande-1045-faits">Commande 1045, 12 casquettes</a>
+                            <span class="ud-list-row-meta" id="commande-1045-faits"><span>Pour le 20 déc.</span><span class="ud-badge ud-badge-neutral">En attente</span></span>
+                        </li>
+                    </ul>
+                </details>
+                <details class="ud-list-group" open>
+                    <summary class="ud-list-group-toggle">Livrées <span class="ud-counter">1</span></summary>
+                    <ul aria-label="Commandes livrées">
+                        <li class="ud-list-row">
+                            <span class="ud-list-row-check"><input class="ud-checkbox" type="checkbox" aria-label="Sélectionner Commande 1031"></span>
+                            <a class="ud-list-row-title" href="#commande-1031" aria-describedby="commande-1031-faits">Commande 1031, 30 cotons ouatés</a>
+                            <span class="ud-list-row-meta" id="commande-1031-faits"><span>Livrée le 3 déc.</span><span class="ud-badge ud-badge-success">Livrée</span></span>
+                        </li>
+                    </ul>
+                </details>
+            </div>
         </section>
 
         <section class="ud-page-section" aria-labelledby="questions">

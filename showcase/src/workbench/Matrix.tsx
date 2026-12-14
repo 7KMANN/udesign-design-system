@@ -261,7 +261,7 @@ function SurfaceFrame({ surface, children }: { surface: Surface; children: React
   );
 }
 
-const DENSITY_PROBES: Density[] = ['default', 'compact', 'floor'];
+const DENSITY_PROBES: Density[] = ['default', 'compact'];
 const DENSITY_TOKENS = ['--row-height', '--control-height', '--control-height-compact', '--touch-target-min'];
 
 /** True when the active tokens give every density the same values: the control then changes nothing. */

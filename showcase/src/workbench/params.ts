@@ -21,11 +21,12 @@ export const SURFACE_LABEL: Record<Surface, string> = {
 /**
  * The app-wide density (D-70, wave 1 plan 3.2 and 3.3): the showcase toolbar's Density control, the
  * address key density=, and on the workbench the specimen region's data-density. "default" leaves
- * the attribute off; compact and floor set it. "comfortable" is gone, and so is "none", which was
- * the default under another name.
+ * the attribute off; compact sets it. "comfortable" is gone, and so is "none", which was the default
+ * under another name, and "floor" (Kaleb, 2026-12-12: "Yep remove floor"; Δ-142): density=floor in
+ * an old address reads as the default.
  */
-export type Density = 'default' | 'compact' | 'floor';
-export const DENSITIES: readonly Density[] = ['default', 'compact', 'floor'];
+export type Density = 'default' | 'compact';
+export const DENSITIES: readonly Density[] = ['default', 'compact'];
 
 /** The workbench's part of the address, beside the showcase's own keys. */
 export interface WorkbenchView {
@@ -35,7 +36,7 @@ export interface WorkbenchView {
   quadrants: boolean;
   /** surface=card|muted|sunken|panel (page is the default). */
   surface: Surface;
-  /** density=compact|floor (default leaves it out). */
+  /** density=compact (default leaves it out). */
   density: Density;
   /** measure=1: each cell prints its rendered width and height. */
   measure: boolean;

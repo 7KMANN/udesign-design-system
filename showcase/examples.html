@@ -22,7 +22,7 @@
     // word for word (tests/components/wave1-finish.test.tsx holds it equal). Without it a stored dark
     // theme painted light until React mounted (Δ-103).
     if (screen === 'appearance') {
-      (function(){var d=document.documentElement,s={};try{s=JSON.parse(localStorage.getItem("ud-appearance")||"null")||{}}catch(e){}var t=s.theme==="light"||s.theme==="dark"||s.theme==="system"?s.theme:"system";if(t==="system")t=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";d.setAttribute("data-theme",t);if(d.getAttribute("data-density")!=="floor"){if(s.density==="compact"||s.density==="default")d.setAttribute("data-density",s.density);else d.removeAttribute("data-density")}})()
+      (function(){var d=document.documentElement,s={};try{s=JSON.parse(localStorage.getItem("ud-appearance")||"null")||{}}catch(e){}var t=s.theme==="light"||s.theme==="dark"||s.theme==="system"?s.theme:"system";if(t==="system")t=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";d.setAttribute("data-theme",t);if(s.density==="compact"||s.density==="default")d.setAttribute("data-density",s.density);else d.removeAttribute("data-density");if(s.singleKeys==="off")d.setAttribute("data-single-keys","off")})()
     }
   </script>
 </head>

@@ -254,8 +254,8 @@ export interface ToastOptions {
   assertive?: boolean
   /**
    * The element the change came from: its nearest lang picks the words, and the toast copies its
-   * region (the nearest data-density, data-density-default and data-scenario), so a toast fired on
-   * the floor has the floor's targets.
+   * region (the nearest data-density, data-density-default and data-scenario), so a toast fired in
+   * a compact region or the task scenario looks as that region does.
    */
   from?: Element | null
   /** The language of the words, over <html lang>. */

@@ -107,6 +107,8 @@ const PRESS_EXEMPT = {
   "copy-button.tsx#1": "CopyButton renders the registry Button, which carries its own press; type=\"button\" only keeps it from submitting a form (W2-29, D-83 proposed)",
   "toaster.tsx#1": "Toast's action and close are the registry Button (ghost), which carries its own press; type=\"button\" only keeps them from submitting a form (W2-19, D-77 proposed)",
   "alert.tsx#1": "Alert's dismiss is the registry Button (ghost, size icon), which carries its own press; type=\"button\" only keeps it from submitting a form (W2-33, Δ-115 proposed)",
+  "list-row.tsx#2": "ListRowGroup's fold button wears the static skin, ud-list-group-toggle, whose press is .ud-list-group-toggle:active in css/components.css, held by tests/component-css.test.mjs: one press for the React and the static group (W3-05, D-86 proposed)",
+  "list-row.tsx#5": "ListRow's title wears the static skin, ud-list-row-title, stretched over the row: its press is the row's, .ud-list-row:has(> .ud-list-row-title:active) on --interactive-pressed in css/components.css, held by tests/component-css.test.mjs (W3-05, D-86 proposed)",
   "tooltip.tsx#1": "TooltipTrigger passes through to the consumer's element (asChild, the registry Button or IconButton), whose press is its own; it adds only aria-keyshortcuts for the shortcut slot (W2-23, D-82 proposed)",
 }
 

@@ -51,7 +51,7 @@ const AppShellSidebar = React.forwardRef<HTMLElement, React.HTMLAttributes<HTMLE
 )
 AppShellSidebar.displayName = "AppShellSidebar"
 
-// The top of the work panel: --toolbar-height (44, 56 on the floor), the rim on three
+// The top of the work panel: --toolbar-height (44), the rim on three
 // sides from md and the header divider under it. Its controls keep the profile's own
 // height: 32 on a mouse from md in operations, 44 on touch and below md (ban 20).
 const AppShellToolbar = React.forwardRef<HTMLElement, React.HTMLAttributes<HTMLElement>>(

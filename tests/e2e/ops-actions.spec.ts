@@ -83,7 +83,7 @@ test.describe("Job queue (W2-24)", () => {
     await expect(page.locator(`li[data-job="${code}"]`)).toHaveCount(0)
     await expect(toastNamed(page, `Deleted ${code}`)).toBeVisible()
     await expect(toastNamed(page, `Deleted ${code}`).getByRole("button", { name: /Undo/ })).toHaveCount(0)
-    await page.locator("li[data-job]").first().locator("button").first().focus()
+    await page.locator("li[data-job]").first().locator('[data-slot="list-row-title"]').focus()
     await pressUndo(page)
     await page.waitForTimeout(300)
     await expect(page.locator(`li[data-job="${code}"]`)).toHaveCount(0)
@@ -293,7 +293,7 @@ test.describe("Row menus on touch (W2-24)", () => {
   })
 })
 
-test.describe("Shop floor at 375 (W2-24)", () => {
+test.describe("Shop Floor's press screen at 375 (W2-24, Δ-143)", () => {
   test.use({ hasTouch: true, isMobile: true })
 
   test("Report a problem opens in the Drawer with a rounded top; Step done applies with the toast and Ctrl+Z puts it back", async ({ page }) => {
@@ -319,18 +319,28 @@ test.describe("Shop floor at 375 (W2-24)", () => {
     await expect.poll(() => stepNow.innerText()).toBe(before)
   })
 
-  test("the step toast copies the floor's density: its Undo and Close are at least the floor's 48px", async ({ page }) => {
+  // Kaleb, 2026-12-12: "Yep remove floor" (Δ-142) and "operations keep regular density but its for
+  // mobile so take that in context" (Δ-143). The press screen is the operations profile at its normal
+  // density, phone first: no data-density anywhere, its rows and controls the 44px touch targets.
+  test("the press screen keeps the normal density on a phone: no floor, 44px targets, and the step toast's Undo and Close too", async ({ page }) => {
     await openPage(page, "ops-floor", "mobile")
+    await expect(page.locator("[data-density]")).toHaveCount(0)
+    const shell = page.locator('[data-slot="app-shell"]').first()
+    const sizes = await shell.evaluate((el) => {
+      const style = getComputedStyle(el)
+      return { row: style.getPropertyValue("--row-height").trim(), control: style.getPropertyValue("--control-height").trim(), target: style.getPropertyValue("--touch-target-min").trim(), body: style.getPropertyValue("--text-body").trim() }
+    })
+    expect(sizes).toEqual({ row: "44px", control: "44px", target: "44px", body: "0.875rem" })
+    const stepDone = (await page.getByRole("button", { name: "Step done" }).boundingBox())!
+    expect(stepDone.height).toBeGreaterThanOrEqual(44)
     await page.getByRole("button", { name: "Step done" }).tap()
     const done = toastNamed(page, / done on /)
     await expect(done).toBeVisible()
-    await expect(done).toHaveAttribute("data-density", "floor")
-    const floor = await page.locator('[data-density="floor"]').first().evaluate((el) => parseFloat(getComputedStyle(el).getPropertyValue("--touch-target-min")))
-    expect(floor).toBeGreaterThanOrEqual(48)
+    await expect(done).not.toHaveAttribute("data-density")
     for (const part of ["toast-action", "toast-close"]) {
       const size = (await done.locator(`[data-slot="${part}"]`).boundingBox())!
-      expect(size.height, part).toBeGreaterThanOrEqual(floor)
-      expect(size.width, part).toBeGreaterThanOrEqual(floor)
+      expect(size.height, part).toBeGreaterThanOrEqual(44)
+      expect(size.width, part).toBeGreaterThanOrEqual(44)
     }
   })
 })

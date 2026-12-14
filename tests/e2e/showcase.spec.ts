@@ -454,7 +454,6 @@ test("the Density control writes data-density on <html> and the address, and a c
     "default",
     "standard",
     "compact",
-    "floor",
   ])
   // The page has no density control of its own any more.
   await expect(page.locator("[data-density-control], [data-density-switch], [data-big-table]")).toHaveCount(0)

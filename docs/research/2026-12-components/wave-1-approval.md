@@ -17,7 +17,7 @@ of 2026-12-12 are built: see "Your answers of 2026-12-12" after section 3. The p
   Appearance page of stop 10, which switches with its own Clair, Sombre and Système choices), `&viewport=mobile`
   gives 375px; on a quadrants page (`&quadrants=1`) presentation and operations, light and dark, sit side
   by side. AGENTS.md asks for both themes and 375px before approval.
-- The toolbar's new Density control (Product default, Standard, Compact, Floor) is the app-wide setting
+- The toolbar's new Density control (Product default, Standard, Compact; Floor is gone, Δ-142) is the app-wide setting
   a product puts in its settings page; there is no per-table switch any more. Product default is a person
   who has not chosen, so the production table opens compact on its own; Standard is a chosen 44px. In an
   address: `&density=standard` or `&density=compact`.
@@ -48,8 +48,9 @@ Appearance page takes its theme from its own Clair, Sombre and Système choices 
    http://localhost:3000/?page=ops-table&design=operations&density=compact
 3. Job record: cards without borders, a card in the panel with white fields, MetricCard.
    http://localhost:3000/?page=ops-record&design=operations&theme=light
-4. Shop floor: 56px rows, 40px controls on a mouse, the 56px toolbar, no row lines.
-   http://localhost:3000/?page=ops-floor&design=operations&theme=light
+4. Shop Floor's phone press screen: the normal operations density (44px rows and touch targets on a
+   phone), no row lines; the floor density is gone (Δ-142, Δ-143).
+   http://localhost:3000/?page=ops-floor&design=operations&theme=light&viewport=mobile
 5. Task tool: 44px rows, 6px corners, no row lines. http://localhost:3000/?page=task&design=operations&theme=light
 6. Badges, A and B, seven tones, busy: http://localhost:3000/?component=badge&quadrants=1 and
    http://localhost:3000/?component=status-badge&quadrants=1
@@ -83,10 +84,10 @@ Approve or reject each line. In brackets: the plan item, then its record.
    the slider's filled part 3.08:1 on its track. (W1-01, W1-07, D-69)
    http://localhost:3000/?component=slider&quadrants=1
 6. Controls are 32px on a mouse from 768px in operations, toolbars and compact included; 44 on touch
-   and below 768px; 40 on the floor. Presentation keeps 44. (W1-06, D-69, Δ-64)
+   and below 768px. Presentation keeps 44. (W1-06, D-69, Δ-64; the floor's 40 is gone, Δ-142)
    http://localhost:3000/?component=button&quadrants=1 , then the same with `&viewport=mobile`
-7. Compact rows are 36px on a mouse from 768px. The floor is 56px rows, 40px controls, a 56px toolbar and
-   a 16px body; below 768px its controls are 44 (a departure from the plan, Δ-64). (W1-06, D-70, Δ-64)
+7. Compact rows are 36px on a mouse from 768px. The floor density this line described is gone
+   (Δ-142, your answer "Yep remove floor"); the press screen is at the normal density. (W1-06, D-70, Δ-64)
    http://localhost:3000/?page=ops-table&design=operations&density=compact and
    http://localhost:3000/?page=ops-floor&design=operations&theme=light&viewport=mobile , sheets `contact/17-density-default-vs-compact.png` and `contact/04-ops-floor-1280.png`
 8. Task rows are 44px (were 48), in the presentation quadrant of the task page too; the tick keeps a
@@ -113,7 +114,7 @@ Approve or reject each line. In brackets: the plan item, then its record.
     Système), "Densité" (Standard, Compacte), the Densité group in operations only. (W1-14, D-70,
     Δ-70, Δ-100) http://localhost:3000/examples.html?screen=appearance , then `&design=presentation`
     (the theme choice only). This page has no viewport key: narrow the window to 375px.
-15. The showcase has a Density control beside Theme (Default, Compact, Floor). The production table's
+15. The showcase has a Density control beside Theme (Product default, Standard, Compact; no Floor since Δ-142). The production table's
     "Compact rows" switch and the queue's density menu are gone. (W1-15, D-70, Δ-71)
     http://localhost:3000/?page=ops-table&design=operations
 16. The Proposal menu is hidden; an old proposal address loads the base. (W1-08, W1-15, Δ-66)
@@ -300,7 +301,8 @@ Answer yes or no. A no reverts that default only.
 
 ### Slice 1 (tokens)
 
-59. The floor's controls are 44 below 768px and 40 only on a mouse from 768px? (Δ-64)
+59. The floor's controls are 44 below 768px and 40 only on a mouse from 768px? (Δ-64; withdrawn with the
+    floor, Δ-142)
 60. The task tick keeps a literal 6px corner (so presentation's 10px does not make it a circle)? (Δ-67)
 61. The 44px task row also shows in the presentation quadrant of the task page? (Δ-67)
 62. A `default` density block that restores the profile inside a compact region, and a 1.5rem body line
@@ -314,7 +316,7 @@ Answer yes or no. A no reverts that default only.
 66. Counter's height is a new hook, `--counter-height`, 18px operations and 20px presentation? (Δ-69)
 67. The static nav group is `<details><summary>`? (Δ-68)
 68. The showcase's Density control offers Floor, only to review the floor screens (the hook offers
-    Standard and Compacte only)? (D-70)
+    Standard and Compacte only)? (D-70; withdrawn with the floor, Δ-142)
 69. The queue's NavGroups are open by default? (D-69)
 70. Counter's "99+" cap is React only; the static counter has none? (Δ-69)
 71. The presentation toolbar's controls at 44 (line 11) and the 1px inset (line 12)? (D-69)
@@ -438,6 +440,43 @@ Each is `PROPOSED` until you approve it there.
 - **`E2E_WORKERS`** (tooling): `E2E_WORKERS=4 npm run validate` runs the browser tests with 4 workers;
   README "Build and verify".
 
+Your remaining answers (applied 2026-12-13, round 27, Δ-142 to Δ-146):
+
+- **The floor density, "Yep remove floor"** (D-70 amended, Δ-142): the Density control offers Product
+  default, Standard and Compact, no Floor; an old Floor address opens on Product default:
+  http://localhost:3000/?page=ops-table&design=operations&density=floor . The workbench's Density
+  offers Default and Compact, and the table, menu and picker pages lose their Floor examples:
+  http://localhost:3000/?component=table&quadrants=1 , http://localhost:3000/?component=menu&quadrants=1 ,
+  http://localhost:3000/?component=picker&quadrants=1 . A product that set `data-density="floor"` falls
+  back to the normal values (CHANGELOG v4.0.0, Breaking).
+- **Shop Floor, "operations keep regular density but its for mobile so take that in context"** (Δ-143):
+  the press screen is operations at the normal density, phone first: 44px rows, step button and toast
+  buttons on a phone, the 14px body, its badge back to the normal tag. Its menu label is "Shop Floor,
+  phone press screen"; the address is unchanged. In a 375px frame, so the phone's 44px targets apply:
+  http://localhost:3000/?page=ops-floor&design=operations&viewport=mobile&frame=1 , then `&theme=dark` ,
+  then the desk, http://localhost:3000/?page=ops-floor&design=operations (32px controls on a mouse). The consumer note is CHANGELOG v4.0.0 "For Shop Floor".
+- **GlobalVision's theme, "New Appearance setting (Recommended)"** (Δ-144): a note only, CHANGELOG
+  v4.0.0 "For GlobalVision": the provider swap, the storage key and the no-flash script that replace
+  next-themes. The Appearance section it points to:
+  http://localhost:3000/examples.html?screen=appearance
+- **Phone pagination, "Previous, Page 5 of 12, Next (Recommended)"** (D-74 amended, Δ-145): the static
+  `ud-pagination` is one line at 375 and the numbers on a desk. The workbench page is in English
+  (Previous, Page 5 of 12, Next). The line follows the width, so look in a 375px frame (`&frame=1`; the
+  inline 375 box keeps the window's width and shows the numbers):
+  http://localhost:3000/?component=pagination&design=operations&viewport=mobile&frame=1 , then
+  `&theme=dark` , then the desk, http://localhost:3000/?component=pagination&quadrants=1 . In the
+  static catalog, in French under the articles, the 375 frame shows Précédent, Page 1 sur 2, Suivant
+  and the 1280 frame the numbers:
+  http://localhost:3000/?component=page-canvas&design=presentation&theme=light . The React Pagination
+  comes in wave 3.
+- **Metric trend, "Arrow plus hidden word (Recommended)"** (D-71 amended, Δ-146): MetricCard's change
+  reads "hausse +8", "baisse" or "stable" to a screen reader on a French page, "up +8", "down" or "no
+  change" on an English one; nothing changes on screen (the word is hidden). The showcase is in English,
+  so it says "up": http://localhost:3000/?component=metric-card&quadrants=1 and the metrics page
+  http://localhost:3000/?page=dashboard&design=operations ; to hear it, a screen reader on the change,
+  or the accessibility tree of the browser's developer tools. The French words are held by
+  `tests/components/cards-and-tables.test.tsx`.
+
 ## 4. Held items and open issues
 
 ### Held, not built
@@ -485,6 +524,14 @@ Each is `PROPOSED` until you approve it there.
     `KNOWN_BOUNDARY_GAPS`); #847764 would reach 3.00. The floor's "Next in queue" rows and the task
     tool's overdue mark (a Clock in its own colour) were checked against the label standard and left:
     the floor has no peek, and D-65 owns the task tool (D-75).
+18. From the remaining answers (Δ-142 to Δ-146), for wave 3's planner: the React `Pagination` (wave 3)
+    must write the same markup as the static twin, a `ud-pagination-page` line ("Page 5 sur 12",
+    "Page 5 of 12" in English) before Next, one line under 768px and the numbers from 768px, the current
+    number `aria-current="page"`; its slice owns the French and English words ("Précédent", "Suivant",
+    "Previous", "Next"). Δ-142 to Δ-146 are taken, so wave 3's derived entries start at Δ-147.
+19. MetricCard has no static twin (its workbench page says so), so the hidden word is React only; a
+    static metric pattern, if one comes, needs the same word. MetricCard is now a client component
+    (`"use client"`), which matters for a GlobalVision server component that rendered it directly.
 
 ### Release order
 
@@ -517,3 +564,10 @@ Each was regenerated only after its diff was read; the reasons are the slices' o
   proposal live).
 - **Final check after the fixes (2026-12-12):** no baseline regenerated; the full suite, 397 tests:
   396 passed, 1 skipped (the same live-proposal test).
+- **Your remaining answers (2026-12-13), 7:** the ops-floor page shots at 1440 in all four quadrants
+  and at 375 in both operations themes: the press screen drops the floor density (normal 44px rows on a
+  phone, 32px controls on a mouse, the 44px toolbar, 16px padding, the 14px body) and its badge
+  override, so the presentation shots change only in the two "Ready" tags (Δ-142, Δ-143). The Button
+  matrix: 905 pixels of anti-aliasing at a new subpixel offset, the matrix itself unchanged; the
+  likely cause is the page's D-69 rule line, which drops the floor and re-wraps the rules above it
+  (inferred, not proven). The ops-floor shots at 375 in presentation did not move.

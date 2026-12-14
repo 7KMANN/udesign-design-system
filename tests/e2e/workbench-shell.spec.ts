@@ -175,7 +175,7 @@ test("the job queue's sidebar is NavItem in NavGroups: the current page marked, 
   await expect(sidebar.getByRole("button", { name: "Clients" })).toBeVisible()
 })
 
-test("NavItem: 32 on a mouse in operations, 44 in presentation and at 375, 40 on the floor", async ({ page }) => {
+test("NavItem: 32 on a mouse in operations, compact included, 44 in presentation and at 375", async ({ page }) => {
   const heights = (bench: Locator, kind: "react" | "static") =>
     cellOf(bench, kind, { kind: "current" }, "rest")
       .locator('[data-slot="nav-item"], .ud-nav-item')
@@ -183,8 +183,9 @@ test("NavItem: 32 on a mouse in operations, 44 in presentation and at 375, 40 on
   await page.setViewportSize({ width: 1280, height: 900 })
   let bench = await openWorkbench(page, "component=nav-item&design=operations")
   expect([await heights(bench, "react"), await heights(bench, "static")]).toEqual([32, 32])
-  bench = await openWorkbench(page, "component=nav-item&design=operations&density=floor")
-  expect([await heights(bench, "react"), await heights(bench, "static")]).toEqual([40, 40])
+  // Compact moves rows, never a control; the floor's 40 is gone (Δ-142).
+  bench = await openWorkbench(page, "component=nav-item&design=operations&density=compact")
+  expect([await heights(bench, "react"), await heights(bench, "static")]).toEqual([32, 32])
   bench = await openWorkbench(page, "component=nav-item&design=presentation")
   expect([await heights(bench, "react"), await heights(bench, "static")]).toEqual([44, 44])
   await page.setViewportSize({ width: 375, height: 812 })

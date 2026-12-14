@@ -31,7 +31,7 @@ const PRIMITIVES = /(?:^|[\\/])(?:components[\\/]ui|registry[\\/][\w-]+[\\/]ui)[
 // The static classes of dist/tokens.css that carry their own :active rule. Only these lend a
 // primitive its press, not any ud- class (tests/checker.test.mjs keeps the list in step with
 // css/components.css).
-export const PRESSED_CLASSES = ['ud-btn', 'ud-pressable', 'ud-nav-item', 'ud-table-sort', 'ud-native-select', 'ud-gallery-thumb', 'ud-gallery-whole', 'ud-gallery-view-close', 'ud-dialog-close', 'ud-choice', 'ud-checkbox', 'ud-alert-dismiss'];
+export const PRESSED_CLASSES = ['ud-btn', 'ud-pressable', 'ud-nav-item', 'ud-table-sort', 'ud-native-select', 'ud-gallery-thumb', 'ud-gallery-whole', 'ud-gallery-view-close', 'ud-dialog-close', 'ud-choice', 'ud-checkbox', 'ud-alert-dismiss', 'ud-list-row-title', 'ud-list-group-toggle'];
 // The parts that take a press in a primitive file (ban 16, press-missing). Radix and Base UI name
 // them alike: Trigger, Item, Close, Thumb; Base UI adds CheckboxItem, RadioItem, SubmenuTrigger and
 // Option (W2-07). An overlay's own Trigger is left out (it wraps a Button), Menu and PreviewCard
@@ -290,7 +290,7 @@ function checkJs(text, add, tree, spacing) {
     const on = tag.search(/\bonClick\s*=\s*\{/);
     if (on < 0) continue;
     const handler = balanced(tag, tag.indexOf('{', on)).replace(/\s/g, '');
-    if (!/^\{\(?\w+\)?=>\w+\.stopPropagation\(\)\}$/.test(handler)) add('div-onclick', m.index, 'a <div> or <motion.div> with onClick; a clickable row, card or item is Pressable');
+    if (!/^\{\(?\w+\)?=>\w+\.stopPropagation\(\)\}$/.test(handler)) add('div-onclick', m.index, 'a <div> or <motion.div> with onClick; a clickable card or item is Pressable, and a row that holds controls is a ListRow: its title is the one press, stretched over the row; its controls sit on top and work in place');
   }
 
   for (const m of code.matchAll(/<AppShellToolbar(?![\w.])/g)) {

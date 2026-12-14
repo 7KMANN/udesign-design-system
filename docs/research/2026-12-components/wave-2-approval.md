@@ -10,6 +10,12 @@ or pushed. Every record is `PROPOSED` in `docs/v2/DECISIONS.md` round 28 (D-76 t
 0's, [`wave-0-approval.md`](wave-0-approval.md), wait too. Releasing waits for your go-ahead: "v3.10.0
 before v4.0.0 is fine. Releasing itself still waits for my go-ahead."
 
+Since then, your answer "Yep remove floor" (2026-12-12, applied 2026-12-13 in round 27, Δ-142) removed
+the floor density from v4.0.0. Where a line below names the floor's sizes (40px items, 48px toast
+buttons, a Floor choice), read the normal operations values: 32 on a mouse, 44 on touch and under 768px.
+The press screen keeps its Drawer, toast and step flow at that density, phone first (Δ-143); its lines
+are in wave 1's list, "Your answers of 2026-12-12".
+
 Numbering: round 27 took D-75 (labels), so the plan's D-75 to D-84 are D-76 to D-85 here, and derived
 entries start at Δ-108.
 
@@ -117,7 +123,7 @@ Approve or reject each line. In brackets: the plan item, then its record.
    corners, closes on Escape or a press outside. (W2-08, D-78)
    http://localhost:3000/?component=popover&quadrants=1 , sheets `contact/17-wb-new-popover-kbd.png`
    and `contact/25-open-popover-menu-context-menu.png`
-2. Menu: items 32px on a mouse (44 on touch and under 768px, 40 on the floor) with an icon, a second
+2. Menu: items 32px on a mouse (44 on touch and under 768px; the floor's 40 is gone, Δ-142) with an icon, a second
    line or a shortcut keycap; checkbox and radio items; submenus; the red item last after a line; no
    accent. (W2-11, D-78) http://localhost:3000/?component=menu&quadrants=1 , sheets
    `contact/18-wb-new-menu-context-menu-1.png and -2.png` and `contact/25-open-popover-menu-context-menu.png`
@@ -175,7 +181,8 @@ Approve or reject each line. In brackets: the plan item, then its record.
     http://localhost:3000/?page=ops-record&design=operations , sheets `contact/02-ops-record-1280.png`
     and `contact/31-ops-actions-1280.png` (the menu, then the confirm)
 15. Shop floor: "Report a problem" opens in the Drawer; "Step done" applies at once with the 8s toast,
-    in place of the success notice; the toast's Undo and Close are 48px, as the floor's buttons. (W2-24,
+    in place of the success notice; the toast's Undo and Close are 48px, as the floor's buttons (44px since
+    Δ-142). (W2-24,
     Δ-128, Δ-141) http://localhost:3000/?page=ops-floor&design=operations&viewport=mobile , sheets
     `contact/04-ops-floor-1280.png`, `contact/05-ops-pages-375-light.png` and
     `contact/32-ops-actions-375.png` (the Drawer, then the step toast)
@@ -270,7 +277,7 @@ Approve or reject each line. In brackets: the plan item, then its record.
     `contact/31-ops-actions-1280.png` (Record: Delete job asks first, dark)
 39. The task tool's menus and its tick toast are 6px (D-65 departure 1), not 10 or 16.
     http://localhost:3000/?page=task&design=operations and `&design=presentation`
-40. The floor's step toast has 48px Undo and Close on a phone (line 15).
+40. The floor's step toast has 48px Undo and Close on a phone (line 15). (44px since Δ-142.)
 41. A long press on a queue row opens that row's menu at 375 (line 12).
 42. Picking the value already chosen shows no toast.
     http://localhost:3000/?page=ops-table&design=operations , pick a row's station twice
@@ -426,7 +433,7 @@ building them. They show on the right side of sheets 01, 03, 05 and 06.
 110. The Appearance hook stores "auto" until the person chooses, and "Automatique" shows in the
      Appearance section only when a product names compact screens? (Δ-106)
 111. The showcase's Density control: Product default (nothing chosen), Standard (a chosen 44px),
-     Compact, Floor? (Δ-106)
+     Compact, Floor? (Δ-106; Floor withdrawn, Δ-142)
 112. "Overdue" in the warning tone with its icon; "Due today" stays plain grey text? (D-75)
 113. The job code leaves the queue row and stays in the peek, the record and the table? (D-75)
 114. Payment is a fact, so it is plain text on the record, not a box? (D-75)

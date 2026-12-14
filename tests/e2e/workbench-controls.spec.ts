@@ -414,8 +414,9 @@ for (const [width, viewport] of [
 // Wave 1, slice 4: one height, fields at 32, hover on the small controls -------------------------
 
 // W1-21, W1-22 (D-69): an icon button and every field are --control-height: 32 on a mouse from md in
-// operations, 40 on the floor, 44 in presentation and at 375 (ban 20). A one-line Textarea is as tall
+// operations, compact included, 44 in presentation and at 375 (ban 20). A one-line Textarea is as tall
 // as an Input, and no field's line is taller than the box that clips it, React and static alike.
+// The floor's 40 is gone (Δ-142).
 for (const [width, viewport] of [
   [1280, "desktop"],
   [375, "mobile"],
@@ -429,14 +430,15 @@ for (const [width, viewport] of [
       ["native-select", "select", { field: "chosen" }, true],
       ["select", '[role="combobox"]', { field: "chosen" }, false],
     ]
-    for (const density of ["default", "floor"]) {
+    for (const density of ["default", "compact"]) {
       for (const [component, selector, values, twin] of controls) {
-        const bench = await openWorkbench(page, `component=${component}&quadrants=1&viewport=${viewport}${density === "floor" ? "&density=floor" : ""}`)
+        const bench = await openWorkbench(page, `component=${component}&quadrants=1&viewport=${viewport}${density === "compact" ? "&density=compact" : ""}`)
         for (const quadrant of QUADRANTS) {
-          // The floor is an operations density: presentation has none (density-inert).
-          if (density === "floor" && quadrant.startsWith("presentation")) continue
+          // Compact is an operations density: presentation has none (density-inert).
+          if (density === "compact" && quadrant.startsWith("presentation")) continue
           const scope = bench.locator(`[data-quadrant="${quadrant}"]`)
-          const expected = quadrant.startsWith("presentation") || width < 768 ? 44 : density === "floor" ? 40 : 32
+          // Compact moves rows, never a control.
+          const expected = quadrant.startsWith("presentation") || width < 768 ? 44 : 32
           for (const kind of twin ? (["react", "static"] as const) : (["react"] as const)) {
             const measured = await cellOf(scope, kind, values, "rest")
               .locator(selector)

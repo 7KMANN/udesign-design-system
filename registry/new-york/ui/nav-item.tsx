@@ -20,7 +20,7 @@ export interface NavItemProps extends React.ButtonHTMLAttributes<HTMLButtonEleme
 
 /**
  * One navigation item of AppShell's sidebar or its phone sheet (D-69, spec 8). --nav-item-height
- * high (32 on a mouse from md, 44 on touch and below md, 40 on the floor), --radius corners, 8px
+ * high (32 on a mouse from md, 44 on touch and below md), --radius corners, 8px
  * inline padding, a 16px icon and an 8px gap, the label in --text-body. Navigation is chrome: never
  * the accent (rule 5). The current item is a tab of the work panel (--sidebar-accent) with a 600
  * label, so it never reads as a hover. Hover and press use the ladder of the surface it sits on.

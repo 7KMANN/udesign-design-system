@@ -1,3 +1,5 @@
+"use client"
+
 import * as React from "react"
 import { ArrowDown, ArrowUp, Minus } from "lucide-react"
 
@@ -6,6 +8,20 @@ import { cn } from "@/lib/utils"
 
 export type MetricTone = "positive" | "negative" | "neutral"
 export type MetricTrend = "up" | "down" | "flat"
+export type MetricLanguage = "fr" | "en"
+
+/** The word a screen reader hears for the direction, before the change (Δ-146). */
+export const METRIC_TREND_WORDS: Record<MetricLanguage, Record<MetricTrend, string>> = {
+  fr: { up: "hausse", down: "baisse", flat: "stable" },
+  en: { up: "up", down: "down", flat: "no change" },
+}
+
+/** The language of the words: the nearest lang above the element, else <html lang>. English when it starts with "en". */
+export function metricLanguage(from?: Element | null): MetricLanguage {
+  if (typeof document === "undefined") return "fr"
+  const lang = from?.closest("[lang]")?.getAttribute("lang") ?? document.documentElement.lang ?? ""
+  return /^en/i.test(lang) ? "en" : "fr"
+}
 
 export interface MetricCardProps extends React.HTMLAttributes<HTMLDivElement> {
   /** The change, with its sign: "+8", "−3 %", "0". Drawn in the metric tone beside its arrow. */
@@ -18,12 +34,18 @@ export interface MetricCardProps extends React.HTMLAttributes<HTMLDivElement> {
   /** Which way the figure moved. Defaults from the tone: positive up, negative down, neutral flat. */
   trend?: MetricTrend
   value: React.ReactNode
+  /** The language of the direction word, over the nearest lang. */
+  lang?: MetricLanguage
+  /** Any direction word, over the language's ("hausse", "baisse", "stable"). */
+  words?: Partial<Record<MetricTrend, string>>
 }
 
 // Tone lives in the content (D-71): the card is a plain Card in both profiles, and the change is
 // drawn in the metric tone with its sign and an arrow, so it never relies on colour alone (ban 11).
 // The arrow says which way the figure moved and the tone whether that is good: fewer defects is a
-// positive change with a down arrow.
+// positive change with a down arrow. The arrow is decoration to a screen reader, so a word only it
+// hears says the direction first (Kaleb, 2026-12-12: "Arrow plus hidden word (Recommended)"; Δ-146):
+// "hausse", "baisse" or "stable", in English "up", "down" or "no change", after the nearest lang.
 const changeTones: Record<MetricTone, string> = {
   positive: "text-[var(--metric-positive-foreground)]",
   negative: "text-[var(--metric-negative-foreground)]",
@@ -33,12 +55,23 @@ const trendOf: Record<MetricTone, MetricTrend> = { positive: "up", negative: "do
 const arrows = { up: ArrowUp, down: ArrowDown, flat: Minus } as const
 
 const MetricCard = React.forwardRef<HTMLDivElement, MetricCardProps>(
-  ({ change, className, detail, label, tone = "neutral", trend, value, ...props }, ref) => {
+  ({ change, className, detail, label, lang, tone = "neutral", trend, value, words: wordsProp, ...props }, ref) => {
+    const own = React.useRef<HTMLDivElement | null>(null)
+    const [language, setLanguage] = React.useState<MetricLanguage>(lang ?? "fr")
+    React.useEffect(() => {
+      setLanguage(lang ?? metricLanguage(own.current))
+    }, [lang])
+    const setRef = (node: HTMLDivElement | null) => {
+      own.current = node
+      if (typeof ref === "function") ref(node)
+      else if (ref) ref.current = node
+    }
     const direction = trend ?? trendOf[tone]
     const Arrow = arrows[direction]
+    const word = { ...METRIC_TREND_WORDS[language], ...wordsProp }[direction]
     const hasChange = change != null && change !== ""
     return (
-      <Card ref={ref} data-tone={tone} className={cn(className)} {...props}>
+      <Card ref={setRef} data-tone={tone} className={cn(className)} {...props}>
         <CardHeader className="pb-2"><p data-slot="metric-card-label" className="text-[length:var(--text-sm,0.875rem)] leading-[var(--text-sm-leading,1.25rem)] font-medium text-[var(--muted-foreground)]">{label}</p></CardHeader>
         <CardContent>
           <p data-slot="metric-card-value" className="[font-family:var(--font-numeric)] [font-variant-numeric:var(--font-numeric-variant)] text-2xl font-semibold">{value}</p>
@@ -47,6 +80,7 @@ const MetricCard = React.forwardRef<HTMLDivElement, MetricCardProps>(
               {hasChange ? (
                 <div data-slot="metric-card-change" data-trend={direction} className={cn("inline-flex items-center gap-1 [font-family:var(--font-numeric)] [font-variant-numeric:var(--font-numeric-variant)] font-medium", changeTones[tone])}>
                   <Arrow className="size-4 shrink-0" aria-hidden="true" />
+                  <span data-slot="metric-card-trend" className="sr-only">{`${word} `}</span>
                   {change}
                 </div>
               ) : null}

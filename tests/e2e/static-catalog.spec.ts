@@ -112,6 +112,46 @@ test.describe("the static catalog", () => {
     await expect(question.getByText("Comparez avec un vêtement")).toBeVisible()
   })
 
+  // Δ-145 (Kaleb, 2026-12-12: "Previous, Page 5 of 12, Next (Recommended)"): on a phone the pages are
+  // one line, Précédent, "Page 1 sur 2", Suivant, the numbers hidden; on a desk the numbers, the line
+  // hidden. A screen reader hears one or the other, never both.
+  for (const [design, theme] of VIEWS) {
+    test(`ud-pagination is one line at 375 and the numbers at 1280, ${design} ${theme}`, async ({ page }) => {
+      await openCatalog(page, design, theme, 375)
+      const pages = page.getByRole("navigation", { name: "Pages du catalogue" })
+      const line = pages.locator(".ud-pagination-page")
+      await expect(line).toBeVisible()
+      await expect(line).toHaveText("Page 1 sur 2")
+      await expect(pages.locator('[aria-current="page"]')).toBeHidden()
+      await expect(pages.getByRole("link")).toHaveCount(1)
+      await expect(pages.getByRole("link", { name: "Suivant" })).toBeVisible()
+      await expect(pages.locator(".ud-pagination-prev")).toBeVisible()
+      const boxes = await pages.evaluate((nav) =>
+        Array.from(nav.children)
+          .filter((child) => getComputedStyle(child).display !== "none")
+          .map((child) => {
+            const box = child.getBoundingClientRect()
+            return { text: (child as HTMLElement).innerText.trim(), top: box.top, height: box.height, right: box.right }
+          }),
+      )
+      expect(boxes.map((box) => box.text)).toEqual(["Précédent", "Page 1 sur 2", "Suivant"])
+      expect(new Set(boxes.map((box) => Math.round(box.top))).size, "one line").toBe(1)
+      for (const box of boxes) expect(box.height, box.text).toBeGreaterThanOrEqual(44)
+      const navRight = await pages.evaluate((nav) => nav.getBoundingClientRect().right)
+      expect(boxes.at(-1)!.right, "Suivant sits at the end").toBeCloseTo(navRight, 0)
+      const snapshot = await pages.ariaSnapshot()
+      expect(snapshot).toContain("Page 1 sur 2")
+      expect(snapshot).not.toMatch(/link "1"/)
+
+      await openCatalog(page, design, theme, 1280)
+      const desk = page.getByRole("navigation", { name: "Pages du catalogue" })
+      await expect(desk.locator(".ud-pagination-page")).toBeHidden()
+      await expect(desk.locator('[aria-current="page"]')).toBeVisible()
+      await expect(desk.getByRole("link")).toHaveCount(3)
+      expect(await desk.ariaSnapshot()).not.toContain("Page 1 sur 2")
+    })
+  }
+
   // Δ-86: React's Skeleton and ud-skeleton pulse at the same pace, --motion-duration-ambient, and
   // neither moves under reduced motion. Under Tailwind 4 the React one ran Tailwind's 2s.
   test("the React and static skeletons pulse on the same motion role, and hold still under reduced motion", async ({ page }) => {

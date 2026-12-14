@@ -277,7 +277,8 @@ describe("useAppearance and appearanceScript (W1-14, D-70, D-11 amended)", () =>
   it("keeps the pair in localStorage and reads it back, and stores nothing with storageKey null", () => {
     const first = renderHook(() => useAppearance())
     act(() => first.result.current.setDensity("compact"))
-    expect(JSON.parse(localStorage.getItem("ud-appearance")!)).toEqual({ theme: "system", density: "compact" })
+    // Single keys are stored with the pair from v4.2.0 (D-88): "on" until the person turns them off.
+    expect(JSON.parse(localStorage.getItem("ud-appearance")!)).toEqual({ theme: "system", density: "compact", singleKeys: "on" })
     first.unmount()
     const second = renderHook(() => useAppearance())
     expect(second.result.current.density).toBe("compact")
@@ -296,17 +297,42 @@ describe("useAppearance and appearanceScript (W1-14, D-70, D-11 amended)", () =>
     expect(result.current).toMatchObject({ theme: "light", density: "compact" })
     act(() => result.current.setDensity("default"))
     expect(onChange).toHaveBeenCalledTimes(1)
-    expect(onChange).toHaveBeenCalledWith({ theme: "light", density: "default" })
+    expect(onChange).toHaveBeenCalledWith({ theme: "light", density: "default", singleKeys: "on" })
     act(() => result.current.setDensity("default"))
     expect(onChange).toHaveBeenCalledTimes(1)
   })
 
-  it("never overwrites a floor density the product pinned on <html>", () => {
+  // D-88 (W3-04): single-key shortcuts are part of Appearance. Off writes data-single-keys="off" on
+  // <html>, which every single key reads (use-shortcut); on removes it. Stored, and written by the
+  // script before the first paint.
+  it("turns single-key shortcuts off and on, stores the choice and writes it before the first paint", () => {
+    const { result, unmount } = renderHook(() => useAppearance())
+    expect(result.current.singleKeys).toBe("on")
+    expect(root).not.toHaveAttribute("data-single-keys")
+    act(() => result.current.setSingleKeys("off"))
+    expect(root).toHaveAttribute("data-single-keys", "off")
+    expect(JSON.parse(localStorage.getItem("ud-appearance")!)).toMatchObject({ singleKeys: "off" })
+    unmount()
+    root.removeAttribute("data-single-keys")
+    new Function(appearanceScript())()
+    expect(root).toHaveAttribute("data-single-keys", "off")
+    const again = renderHook(() => useAppearance())
+    expect(again.result.current.singleKeys).toBe("off")
+    act(() => again.result.current.setSingleKeys("on"))
+    expect(root).not.toHaveAttribute("data-single-keys")
+    again.unmount()
+  })
+
+  // Δ-142 (Kaleb, 2026-12-12: "Yep remove floor"): a product that still pins the removed floor
+  // density falls back to the normal one. The hook keeps nothing pinned: until the person chooses,
+  // <html> carries no data-density, then their choice.
+  it("replaces a leftover floor density: none until the person chooses, then their choice", () => {
     root.setAttribute("data-density", "floor")
     const { result } = renderHook(() => useAppearance({ defaultTheme: "dark" }))
-    act(() => result.current.setDensity("compact"))
-    expect(root).toHaveAttribute("data-density", "floor")
+    expect(root).not.toHaveAttribute("data-density")
     expect(root).toHaveAttribute("data-theme", "dark")
+    act(() => result.current.setDensity("compact"))
+    expect(root).toHaveAttribute("data-density", "compact")
   })
 
   it("ignores a stored value it does not know", () => {
@@ -322,11 +348,12 @@ describe("useAppearance and appearanceScript (W1-14, D-70, D-11 amended)", () =>
     expect(root).toHaveAttribute("data-theme", "dark")
     expect(root).toHaveAttribute("data-density", "compact")
 
+    // A leftover floor density (Δ-142) is removed before the first paint when nothing is chosen.
     localStorage.clear()
     root.setAttribute("data-density", "floor")
     new Function(appearanceScript("app", { defaultTheme: "light" }))()
     expect(root).toHaveAttribute("data-theme", "light")
-    expect(root).toHaveAttribute("data-density", "floor")
+    expect(root).not.toHaveAttribute("data-density")
 
     localStorage.setItem("app", "not json")
     root.setAttribute("data-density", "compact")

@@ -12,7 +12,7 @@ import { readRegionAttributes } from "@/components/ui/use-overlay"
 import { toast as staticToast } from "../../js/static/toast"
 
 // Wave 2's review fixes (ECH-527, round 28, Δ-141), the parts jsdom can hold. The long press, the
-// forced colours, the corners and the floor's targets are measured in the browser:
+// forced colours, the corners and the toast's targets on a phone are measured in the browser:
 // tests/e2e/ops-actions.spec.ts, tests/e2e/wave2-finish.spec.ts.
 
 afterEach(() => {
@@ -165,13 +165,13 @@ describe("readRegionAttributes (fix 7)", () => {
     document.documentElement.setAttribute("data-density", "compact")
     const { container } = render(
       <div data-scenario="task">
-        <section data-density="floor" data-testid="shell">
+        <section data-density="default" data-testid="shell">
           <p data-testid="inside">Step</p>
         </section>
       </div>,
     )
-    expect(readRegionAttributes(screen.getByTestId("inside"))).toEqual({ "data-scenario": "task", "data-density": "floor" })
-    expect(readRegionAttributes(screen.getByTestId("shell"))).toEqual({ "data-scenario": "task", "data-density": "floor" })
+    expect(readRegionAttributes(screen.getByTestId("inside"))).toEqual({ "data-scenario": "task", "data-density": "default" })
+    expect(readRegionAttributes(screen.getByTestId("shell"))).toEqual({ "data-scenario": "task", "data-density": "default" })
     expect(readRegionAttributes(container)).toEqual({})
     expect(readRegionAttributes(null)).toEqual({})
     document.documentElement.removeAttribute("data-density")
@@ -191,24 +191,24 @@ describe("Toasts copy the region they came from (fix 7) and undo in their own la
     document.querySelectorAll(".ud-toast-region").forEach((node) => node.remove())
   })
 
-  it("an undo toast fired from the floor carries the floor's density; a hold stays the task scenario's", async () => {
+  it("an undo toast fired from a compact region carries its density; a hold stays the task scenario's", async () => {
     document.documentElement.lang = "en"
     render(
       <>
         <Toaster />
-        <section data-density="floor" data-testid="floor">
+        <section data-density="compact" data-testid="pane">
           <button type="button">Step done</button>
         </section>
         <section data-scenario="report" data-testid="other" />
       </>,
     )
     act(() => {
-      toast.undo("Pressing done on UD-2044", () => undefined, { from: screen.getByTestId("floor") })
+      toast.undo("Pressing done on UD-2044", () => undefined, { from: screen.getByTestId("pane") })
       toast.undo("Tick", () => undefined, { from: screen.getByTestId("other"), hold: true })
     })
-    const floor = (await screen.findByText("Pressing done on UD-2044")).closest('[data-slot="toast"]') as HTMLElement
-    expect(floor).toHaveAttribute("data-density", "floor")
-    expect(floor).not.toHaveAttribute("data-scenario")
+    const pane = (await screen.findByText("Pressing done on UD-2044")).closest('[data-slot="toast"]') as HTMLElement
+    expect(pane).toHaveAttribute("data-density", "compact")
+    expect(pane).not.toHaveAttribute("data-scenario")
     const tick = (await screen.findByText("Tick")).closest('[data-slot="toast"]') as HTMLElement
     expect(tick).toHaveAttribute("data-scenario", "task")
   })
@@ -218,7 +218,7 @@ describe("Toasts copy the region they came from (fix 7) and undo in their own la
     render(
       <>
         <Toaster />
-        <div lang="fr-CA" data-density="floor" data-testid="region" />
+        <div lang="fr-CA" data-density="compact" data-testid="region" />
       </>,
     )
     act(() => {
@@ -227,7 +227,7 @@ describe("Toasts copy the region they came from (fix 7) and undo in their own la
     await userEvent.click(await screen.findByRole("button", { name: /^Annuler/ }))
     const done = (await screen.findByText("Annulé")).closest('[data-slot="toast"]') as HTMLElement
     expect(done).toHaveAttribute("lang", "fr")
-    expect(done).toHaveAttribute("data-density", "floor")
+    expect(done).toHaveAttribute("data-density", "compact")
     expect(within(done).getByText("Succès :")).toHaveClass("sr-only")
     expect(done.textContent).not.toContain("Success")
   })
@@ -247,12 +247,12 @@ describe("Toasts copy the region they came from (fix 7) and undo in their own la
     document.documentElement.lang = "en"
     const region = document.createElement("div")
     region.setAttribute("lang", "fr-CA")
-    region.setAttribute("data-density", "floor")
+    region.setAttribute("data-density", "compact")
     document.body.appendChild(region)
     const restore = vi.fn()
     staticToast.undo("Tâche faite", restore, { from: region })
     const undoBox = Array.from(document.querySelectorAll<HTMLElement>(".ud-toast")).find((node) => node.textContent?.includes("Tâche faite"))!
-    expect(undoBox).toHaveAttribute("data-density", "floor")
+    expect(undoBox).toHaveAttribute("data-density", "compact")
     undoBox.querySelector<HTMLButtonElement>("[data-ud-toast-action]")!.click()
     await waitFor(() => expect(restore).toHaveBeenCalledTimes(1))
     const done = await waitFor(() => {
@@ -261,7 +261,7 @@ describe("Toasts copy the region they came from (fix 7) and undo in their own la
       return found!
     })
     expect(done).toHaveAttribute("lang", "fr")
-    expect(done).toHaveAttribute("data-density", "floor")
+    expect(done).toHaveAttribute("data-density", "compact")
     expect(done.querySelector(".ud-toast-icon")).toHaveAttribute("aria-label", "Succès")
     region.remove()
   })

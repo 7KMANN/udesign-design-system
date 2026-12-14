@@ -1,0 +1,677 @@
+"use client"
+
+import * as React from "react"
+
+import { cn } from "@/lib/utils"
+import { Checkbox } from "@/components/ui/checkbox"
+import { Counter } from "@/components/ui/counter"
+import { SELECTION_WORDS, selectionLanguage, type SelectionWords } from "@/components/ui/selection-core"
+import type { UseSelectionResult } from "@/components/ui/use-selection"
+import { useShortcut } from "@/components/ui/use-shortcut"
+
+// ListRow (wave 3, roadmap spec 7, D-86 proposed): one item of a list someone works through, such as a
+// job queue. Kaleb, Q2: "Title opens, controls work (Recommended)". Rules:
+// - The title is the one press: a <button> (opens in the page, such as a peek) or an <a href> (opens a
+//   page) whose ::after stretches over the row, so a press anywhere on it opens it. The check, the
+//   controls (pickers) and the actions ("•••") sit on top and work in place; their popups stop their
+//   events (isolateEvent), so a press in them never opens the row.
+// - A list, not a grid or a listbox: a listbox may not hold the check and the pickers, and a grid's
+//   cell navigation is the edit grid's (wave 5). Every control keeps its own role.
+// - One Tab stop: the highlighted row's title (roving tabindex). The check, the controls and the
+//   actions are tabindex -1, reached by the keys (X or Space, S, A), the row's context menu (Shift+F10)
+//   and the peek. tabStop="check" makes the check the Tab stop instead (the task tool, D-65 rule 9).
+// - J and K (or the arrows) move the highlight, which is apart from the ticks: J and K never tick, a
+//   tick never moves the highlight. A click sets the highlight; hover never does. When the highlighted
+//   row leaves, the highlight moves to the next row, else the previous.
+// - The ring is drawn inside the row, on the title's ::after, so no pane or list that clips cuts it.
+// - Its look is ud-list-row in dist/tokens.css, shared with static pages (D-83's pattern), so the
+//   component needs the stylesheet of its release.
+//
+//   const selection = useSelection({ ids })
+//   <ListRows aria-label="Travaux" selection={selection} highlight={h} onHighlightChange={setH}>
+//     {jobs.map((job) => (
+//       <ListRow key={job.code} value={job.code} title={job.title} onOpen={() => open(job.code)}
+//         meta={<ListRowMeta>{due(job)}</ListRowMeta>} controls={<Picker trigger="ghost" … />} />
+//     ))}
+//   </ListRows>
+
+export interface ListRowWords extends SelectionWords {
+  /** The check's name: "Sélectionner 24 casquettes brodées". */
+  select: (title: string) => string
+}
+
+export const LIST_ROW_WORDS: Record<"fr" | "en", ListRowWords> = {
+  fr: { ...SELECTION_WORDS.fr, select: (title) => `Sélectionner ${title}` },
+  en: { ...SELECTION_WORDS.en, select: (title) => `Select ${title}` },
+}
+
+const useIsomorphicLayoutEffect = typeof window === "undefined" ? React.useEffect : React.useLayoutEffect
+
+const FOCUSABLE = 'button, a[href], input, select, textarea, [tabindex]:not([tabindex="-1"]), [role="button"], [role="checkbox"], [role="combobox"]'
+const ITEM = '[data-slot="list-row"], [data-slot="list-row-group-toggle"]'
+
+interface ListRowsContextValue {
+  highlight: string | null
+  tabStop: string | null
+  tabStopPart: "title" | "check"
+  selection?: UseSelectionResult
+  words: ListRowWords
+  setHighlight: (value: string) => void
+  /** Space on a title ticks (a selection, and the keys listen): its key up must not open the row. */
+  spaceTicks: boolean
+  /** A press on a title: Shift ranges, Ctrl or Cmd toggles a button title. True when it took the press. */
+  titlePress: (value: string, event: React.MouseEvent<HTMLElement>) => boolean
+  checkPress: (value: string, event: React.MouseEvent<HTMLElement>) => void
+}
+
+const ListRowsContext = React.createContext<ListRowsContextValue | null>(null)
+
+function useListRows(part: string): ListRowsContextValue {
+  const context = React.useContext(ListRowsContext)
+  if (!context) throw new Error(`${part} must be inside <ListRows>`)
+  return context
+}
+
+/** The rows and group headings shown, in the order J and K walk them. */
+function itemsIn(root: HTMLElement | null): HTMLElement[] {
+  return root ? Array.from(root.querySelectorAll<HTMLElement>(ITEM)) : []
+}
+
+/** The element that takes the focus for an item: a group's toggle, a row's title, or its check with tabStop="check". */
+function focusTarget(item: HTMLElement | null, part: "title" | "check"): HTMLElement | null {
+  if (!item) return null
+  if (item.matches('[data-slot="list-row-group-toggle"]')) return item
+  if (part === "check") {
+    const check = item.querySelector<HTMLElement>('[data-slot="list-row-check"] :is(button, input, [role="checkbox"])')
+    if (check) return check
+  }
+  return item.querySelector<HTMLElement>('[data-slot="list-row-title"]')
+}
+
+export interface ListRowsProps extends Omit<React.HTMLAttributes<HTMLDivElement>, "onChange"> {
+  /** The list's name, on its <ul>. A grouped list names each group by its heading instead. */
+  "aria-label"?: string
+  /** The selection (useSelection). Each row gets its check, and the count is said in a polite region. */
+  selection?: UseSelectionResult
+  /** The highlighted row's value: the keyboard's place, apart from the ticks. */
+  highlight?: string | null
+  defaultHighlight?: string | null
+  onHighlightChange?: (value: string | null) => void
+  /** Where the keys listen: the whole page (the list is the screen's subject), inside the list, or nowhere. */
+  keys?: "page" | "list" | "none"
+  /** The row's Tab stop: its title (the default) or its check (the task tool, D-65 rule 9). */
+  tabStop?: "title" | "check"
+  /** Children are ListRowGroup sections instead of rows. */
+  grouped?: boolean
+  /** The page's own Escape step, between an open popup and clearing the ticks (closing its peek). Return true when it took the press. */
+  onEscape?: () => boolean | void
+  /** Every word, in place of the page language's (LIST_ROW_WORDS). */
+  words?: Partial<ListRowWords>
+  /** The words' language; by default the list's nearest lang, else <html lang>. */
+  lang?: "fr" | "en"
+}
+
+const ListRows = React.forwardRef<HTMLDivElement, ListRowsProps>(
+  (
+    {
+      "aria-label": ariaLabel,
+      children,
+      className,
+      defaultHighlight = null,
+      grouped = false,
+      highlight: highlightProp,
+      keys = "page",
+      lang,
+      onEscape,
+      onHighlightChange,
+      selection,
+      tabStop: tabStopPart = "title",
+      words: wordProps,
+      ...props
+    },
+    ref,
+  ) => {
+    const rootRef = React.useRef<HTMLDivElement | null>(null)
+    const setRoot = React.useCallback(
+      (node: HTMLDivElement | null) => {
+        rootRef.current = node
+        if (typeof ref === "function") ref(node)
+        else if (ref) ref.current = node
+      },
+      [ref],
+    )
+    const [language, setLanguage] = React.useState<"fr" | "en">(lang ?? "fr")
+    useIsomorphicLayoutEffect(() => setLanguage(lang ?? selectionLanguage(rootRef.current)), [lang])
+    const words = { ...LIST_ROW_WORDS[language], ...wordProps }
+
+    const [inner, setInner] = React.useState<string | null>(defaultHighlight)
+    const highlight = highlightProp !== undefined ? highlightProp : inner
+    const highlightRef = React.useRef(highlight)
+    highlightRef.current = highlight
+    const setHighlight = React.useCallback(
+      (value: string | null) => {
+        if (value === highlightRef.current) return
+        highlightRef.current = value
+        if (highlightProp === undefined) setInner(value)
+        onHighlightChange?.(value)
+      },
+      [highlightProp, onHighlightChange],
+    )
+
+    // The order shown, read from the rows rendered: a folded group's rows are not there.
+    const [order, setOrder] = React.useState<string[]>([])
+    const orderRef = React.useRef<string[]>([])
+    const focusInside = React.useRef(false)
+    useIsomorphicLayoutEffect(() => {
+      const root = rootRef.current
+      const next = itemsIn(root).map((item) => item.dataset.value ?? "")
+      const previous = orderRef.current
+      orderRef.current = next
+      if (next.length !== previous.length || next.some((value, index) => value !== previous[index])) setOrder(next)
+      // The highlighted row left (filtered out, archived): the next row, else the previous one. The
+      // focus follows only if it was in the list and has nowhere else to be.
+      const current = highlightRef.current
+      if (current !== null && !next.includes(current) && previous.includes(current)) {
+        const at = previous.indexOf(current)
+        const after = previous.slice(at + 1).find((value) => next.includes(value))
+        const before = previous.slice(0, at).reverse().find((value) => next.includes(value))
+        const moved = after ?? before ?? null
+        const active = document.activeElement
+        const lost = focusInside.current && (!active || active === document.body || !active.isConnected)
+        setHighlight(moved)
+        if (lost && moved) {
+          const item = itemsIn(root).find((node) => node.dataset.value === moved) ?? null
+          window.requestAnimationFrame(() => focusTarget(item, tabStopPart)?.focus())
+        }
+      }
+    })
+
+    // The controls and the actions are reached by keys, the context menu and the peek: never by Tab.
+    // A control that renders later, or sets its own tabindex again, is caught by the observer.
+    React.useEffect(() => {
+      const root = rootRef.current
+      if (!root) return
+      const untab = () => {
+        root.querySelectorAll<HTMLElement>('[data-slot="list-row-controls"], [data-slot="list-row-actions"]').forEach((slot) => {
+          slot.querySelectorAll<HTMLElement>(FOCUSABLE).forEach((node) => {
+            if (node.getAttribute("tabindex") !== "-1") node.setAttribute("tabindex", "-1")
+          })
+        })
+      }
+      untab()
+      if (typeof MutationObserver === "undefined") return
+      const observer = new MutationObserver(untab)
+      observer.observe(root, { subtree: true, childList: true, attributes: true, attributeFilter: ["tabindex"] })
+      return () => observer.disconnect()
+    }, [])
+
+    const tabStop = highlight !== null && order.includes(highlight) ? highlight : (order[0] ?? null)
+
+    // The highlight's ring shows while the keys move it, also when the focus is in the peek; a press
+    // anywhere hands the list back to the pointer, and the hover tone alone marks the row.
+    const [keyed, setKeyed] = React.useState(false)
+    React.useEffect(() => {
+      if (!keyed) return
+      const onPointer = () => setKeyed(false)
+      document.addEventListener("pointerdown", onPointer, true)
+      return () => document.removeEventListener("pointerdown", onPointer, true)
+    }, [keyed])
+
+    // The count, said once per change in a polite region mounted with the list.
+    const count = selection?.count ?? 0
+    const [announcement, setAnnouncement] = React.useState("")
+    const lastCount = React.useRef(count)
+    React.useEffect(() => {
+      if (lastCount.current === count) return
+      const before = lastCount.current
+      lastCount.current = count
+      setAnnouncement(count > 0 ? words.count(count) : before > 0 ? words.cleared : "")
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [count])
+
+    const items = () => itemsIn(rootRef.current)
+    const inList = (target: EventTarget | null) => target instanceof Node && Boolean(rootRef.current?.contains(target))
+    const onPage = (target: EventTarget | null) => inList(target) || target === document.body || target === document.documentElement
+    const isRow = (value: string | null) => value !== null && items().some((item) => item.dataset.slot === "list-row" && item.dataset.value === value)
+
+    const focusValue = (value: string, moveFocus: boolean) => {
+      const item = items().find((node) => node.dataset.value === value) ?? null
+      const target = focusTarget(item, tabStopPart)
+      if (!target) return
+      if (moveFocus) {
+        target.focus({ preventScroll: true })
+        target.scrollIntoView?.({ block: "nearest" })
+      } else item?.scrollIntoView?.({ block: "nearest" })
+    }
+
+    const move = (delta: 1 | -1 | "first" | "last", event: KeyboardEvent, extend = false) => {
+      const values = items().map((item) => item.dataset.value ?? "")
+      if (!values.length) return false
+      const at = highlightRef.current === null ? -1 : values.indexOf(highlightRef.current)
+      const index =
+        delta === "first" ? 0 : delta === "last" ? values.length - 1 : at < 0 ? (delta > 0 ? 0 : values.length - 1) : Math.min(values.length - 1, Math.max(0, at + delta))
+      const from = highlightRef.current
+      const to = values[index]
+      if (extend && selection && from !== null && isRow(from) && isRow(to) && from !== to) selection.extend(from, to)
+      setHighlight(to)
+      setKeyed(true)
+      // The focus follows from the list or from nowhere; from the peek, only the highlight moves.
+      focusValue(to, onPage(event.target))
+      return true
+    }
+
+    const titleOf = (value: string | null) => {
+      if (value === null) return null
+      const item = items().find((node) => node.dataset.value === value)
+      return item?.querySelector<HTMLElement>('[data-slot="list-row-title"]') ?? null
+    }
+
+    const target = keys === "list" ? rootRef : "document"
+    const enabled = keys !== "none"
+    const arrowsHere = (event: KeyboardEvent) => (keys === "page" ? onPage(event.target) : inList(event.target))
+
+    useShortcut(["j", "ArrowDown"], (event) => (event.key === "ArrowDown" && !arrowsHere(event) ? false : move(1, event)), { target, enabled })
+    useShortcut(["k", "ArrowUp"], (event) => (event.key === "ArrowUp" && !arrowsHere(event) ? false : move(-1, event)), { target, enabled })
+    useShortcut(["shift+j", "shift+ArrowDown"], (event) => (event.key === "ArrowDown" && !arrowsHere(event) ? false : move(1, event, true)), { target, enabled })
+    useShortcut(["shift+k", "shift+ArrowUp"], (event) => (event.key === "ArrowUp" && !arrowsHere(event) ? false : move(-1, event, true)), { target, enabled })
+    useShortcut(["Home", "End"], (event) => (inList(event.target) ? move(event.key === "Home" ? "first" : "last", event) : false), { target, enabled })
+    // Enter on a title is the title's own click, on a check the check's (ListRowCheck); from nowhere it opens.
+    useShortcut(
+      "Enter",
+      (event) => {
+        if (event.target !== document.body) return false
+        const title = titleOf(highlightRef.current)
+        if (!title) return false
+        title.click()
+        return true
+      },
+      { target, enabled },
+    )
+    useShortcut(
+      "o",
+      () => {
+        const title = titleOf(highlightRef.current)
+        if (!title) return false
+        title.click()
+        return true
+      },
+      { target, enabled },
+    )
+    // X, Shift+X: tick the highlighted row, or the range to it.
+    useShortcut(
+      ["x", "shift+x"],
+      (event) => {
+        const value = highlightRef.current
+        if (!selection || !isRow(value)) return false
+        if (event.shiftKey) selection.range(value as string)
+        else selection.toggle(value as string)
+        return true
+      },
+      { target, enabled },
+    )
+    // Space on a title ticks where rows can be ticked; on the check it is the check's own.
+    useShortcut(
+      ["space", "shift+space"],
+      (event) => {
+        const from = event.target as HTMLElement
+        if (!selection || !inList(from) || !from.matches?.('[data-slot="list-row-title"]')) return false
+        const value = from.closest<HTMLElement>('[data-slot="list-row"]')?.dataset.value ?? null
+        if (value === null) return false
+        setHighlight(value)
+        if (event.shiftKey) selection.range(value)
+        else selection.toggle(value)
+        return true
+      },
+      { target, enabled, single: false },
+    )
+    useShortcut(
+      "mod+a",
+      (event) => {
+        if (!selection || !inList(event.target)) return false
+        selection.selectPage()
+        return true
+      },
+      { target, enabled },
+    )
+    // Escape: an open popup took it first (use-overlay's guard); then the page's step (its peek); then the ticks.
+    useShortcut(
+      "Escape",
+      (event) => {
+        if (keys === "list" && !inList(event.target)) return false
+        if (onEscape?.() === true) return true
+        if (selection && selection.count > 0) {
+          selection.clear()
+          return true
+        }
+        return false
+      },
+      { target, enabled },
+    )
+    // T folds the highlighted row's group, or the highlighted group; nothing to fold leaves the key alone.
+    useShortcut(
+      "t",
+      () => {
+        const value = highlightRef.current
+        const item = items().find((node) => node.dataset.value === value)
+        const group = item?.closest<HTMLElement>('[data-slot="list-row-group"]')
+        const toggle = group?.querySelector<HTMLElement>('[data-slot="list-row-group-toggle"]')
+        if (!toggle) return false
+        const groupValue = toggle.dataset.value ?? null
+        toggle.click()
+        if (groupValue !== null) {
+          setHighlight(groupValue)
+          window.requestAnimationFrame(() => toggle.focus({ preventScroll: true }))
+        }
+        return true
+      },
+      { target, enabled },
+    )
+
+    const context: ListRowsContextValue = {
+      highlight,
+      tabStop,
+      tabStopPart,
+      selection,
+      words,
+      setHighlight,
+      spaceTicks: Boolean(selection) && enabled,
+      titlePress: (value, event) => {
+        setHighlight(value)
+        if (!selection) return false
+        if (event.shiftKey) {
+          event.preventDefault()
+          selection.range(value)
+          return true
+        }
+        // A link keeps Ctrl or Cmd+click for a new tab, as a middle click does.
+        if ((event.ctrlKey || event.metaKey) && event.currentTarget.tagName !== "A") {
+          event.preventDefault()
+          selection.toggle(value)
+          return true
+        }
+        return false
+      },
+      checkPress: (value, event) => {
+        event.preventDefault()
+        event.stopPropagation()
+        setHighlight(value)
+        if (!selection) return
+        if (event.shiftKey) selection.range(value)
+        else selection.toggle(value)
+      },
+    }
+
+    return (
+      <ListRowsContext.Provider value={context}>
+        <div
+          ref={setRoot}
+          data-slot="list-rows"
+          data-ticking={count > 0 ? "" : undefined}
+          data-keyboard={keyed ? "" : undefined}
+          className={cn("ud-list-rows", className)}
+          onFocusCapture={() => {
+            focusInside.current = true
+          }}
+          onBlurCapture={(event) => {
+            const next = event.relatedTarget as Node | null
+            if (next && !rootRef.current?.contains(next)) focusInside.current = false
+          }}
+          {...props}
+        >
+          {grouped ? children : <ul aria-label={ariaLabel}>{children}</ul>}
+          {/* The count, said once per change; outside the rows, so it takes no room (D-51). */}
+          {selection ? (
+            <span role="status" className="sr-only">
+              {announcement}
+            </span>
+          ) : null}
+        </div>
+      </ListRowsContext.Provider>
+    )
+  },
+)
+ListRows.displayName = "ListRows"
+
+export interface ListRowGroupProps extends Omit<React.HTMLAttributes<HTMLElement>, "title"> {
+  /** The group's key in the J and K order; distinct from every row's value. */
+  value: string
+  /** The heading: "En production". */
+  label: React.ReactNode
+  /** The rows in it, shown after the label; nothing at 0. */
+  count?: number
+  open?: boolean
+  defaultOpen?: boolean
+  onOpenChange?: (open: boolean) => void
+  /** The heading's level. Defaults to 3. */
+  headingLevel?: 2 | 3 | 4
+}
+
+const ListRowGroup = React.forwardRef<HTMLElement, ListRowGroupProps>(
+  ({ value, label, count, open: openProp, defaultOpen = true, onOpenChange, headingLevel = 3, children, className, ...props }, ref) => {
+    const context = useListRows("ListRowGroup")
+    const [inner, setInner] = React.useState(defaultOpen)
+    const open = openProp ?? inner
+    const id = React.useId()
+    const Heading = `h${headingLevel}` as "h3"
+    const toggle = () => {
+      const next = !open
+      if (openProp === undefined) setInner(next)
+      onOpenChange?.(next)
+    }
+    return (
+      <section ref={ref} data-slot="list-row-group" data-value={value} className={cn("ud-list-group", className)} {...props}>
+        <Heading id={`${id}-heading`}>
+          <button
+            type="button"
+            data-slot="list-row-group-toggle"
+            data-value={value}
+            className="ud-list-group-toggle"
+            aria-expanded={open}
+            tabIndex={context.tabStop === value ? 0 : -1}
+            onClick={() => {
+              context.setHighlight(value)
+              toggle()
+            }}
+            onFocus={() => context.setHighlight(value)}
+          >
+            {label}
+            {count !== undefined ? <Counter count={count} /> : null}
+          </button>
+        </Heading>
+        {open ? <ul aria-labelledby={`${id}-heading`}>{children}</ul> : null}
+      </section>
+    )
+  },
+)
+ListRowGroup.displayName = "ListRowGroup"
+
+export interface ListRowMetaProps extends React.HTMLAttributes<HTMLSpanElement> {
+  /** Leaves as the list narrows: 1 first (under 56rem), then 2 (48rem), then 3 (40rem). */
+  drop?: 1 | 2 | 3
+}
+
+/** One read-only fact in a row's meta slot: a date, a code, a count. */
+const ListRowMeta = React.forwardRef<HTMLSpanElement, ListRowMetaProps>(({ drop, ...props }, ref) => (
+  <span ref={ref} data-slot="list-row-meta" data-drop={drop} {...props} />
+))
+ListRowMeta.displayName = "ListRowMeta"
+
+export interface ListRowCheckProps {
+  value: string
+  /** Its name: "Sélectionner 24 casquettes brodées". */
+  label: string
+  disabled?: boolean
+  tabIndex?: number
+}
+
+/**
+ * The selection's check, which ListRow adds when ListRows has a selection: a click toggles the row and
+ * sets the anchor, Shift+click ranges from the anchor, and neither opens the row nor moves the focus.
+ */
+const ListRowCheck = React.forwardRef<HTMLButtonElement, ListRowCheckProps>(({ value, label, disabled, tabIndex = -1 }, ref) => {
+  const context = useListRows("ListRowCheck")
+  return (
+    <Checkbox
+      ref={ref}
+      checked={context.selection?.isSelected(value) ?? false}
+      disabled={disabled}
+      tabIndex={tabIndex}
+      aria-label={label}
+      onMouseDown={(event) => {
+        if (event.shiftKey) event.preventDefault()
+      }}
+      onFocus={() => context.setHighlight(value)}
+      // Enter on the check opens its row (the task tool's check is the Tab stop, D-65 rule 9); Radix
+      // takes Enter on a checkbox first, so the document's keys never see it.
+      onKeyDown={(event) => {
+        if (event.key !== "Enter" || event.shiftKey || event.ctrlKey || event.altKey || event.metaKey) return
+        event.preventDefault()
+        event.currentTarget.closest('[data-slot="list-row"]')?.querySelector<HTMLElement>('[data-slot="list-row-title"]')?.click()
+      }}
+      onClick={(event) => context.checkPress(value, event)}
+      className="size-[var(--control-height)]"
+    />
+  )
+})
+ListRowCheck.displayName = "ListRowCheck"
+
+export interface ListRowProps extends Omit<React.LiHTMLAttributes<HTMLLIElement>, "title" | "value"> {
+  /** The row's key: its id in the selection and the highlight. */
+  value: string
+  /** The title, the row's name and its one press. */
+  title: React.ReactNode
+  /** The title's words for the check's name, when title is not a string. */
+  titleText?: string
+  /** Opens a page: the title is a link. */
+  href?: string
+  /** Opens in the page (a peek): the title is a button. */
+  onOpen?: () => void
+  /** A 16px icon before the title, inside it. */
+  leading?: React.ReactNode
+  /** Read-only facts (ListRowMeta), in the title's description for a screen reader. */
+  meta?: React.ReactNode
+  /** Controls that work in place, such as ghost Pickers: on top of the stretched title. */
+  controls?: React.ReactNode
+  /** The row's "•••" menu: shown on hover, on focus, while open, and always on touch. */
+  actions?: React.ReactNode
+  /**
+   * In place of the selection's check, such as the task tool's TaskCheck. A function receives the
+   * check's tabIndex (0 on the Tab stop with tabStop="check") and whether the row is highlighted.
+   */
+  check?: React.ReactNode | ((state: { tabIndex: number; highlighted: boolean }) => React.ReactNode)
+  /** Its peek is open: aria-current="true", and the hover tone stays. */
+  current?: boolean
+  disabled?: boolean
+}
+
+const ListRow = React.forwardRef<HTMLLIElement, ListRowProps>(
+  ({ value, title, titleText, href, onOpen, leading, meta, controls, actions, check, current = false, disabled = false, className, ...props }, ref) => {
+    const context = useListRows("ListRow")
+    const { selection, words } = context
+    const id = React.useId()
+    const ticked = selection?.isSelected(value) ?? false
+    const highlighted = context.highlight === value
+    const isTabStop = context.tabStop === value
+    const name = titleText ?? (typeof title === "string" ? title : value)
+    const describedBy = [meta ? `${id}-meta` : null, controls ? `${id}-controls` : null].filter(Boolean).join(" ") || undefined
+    const titleTab = isTabStop && (context.tabStopPart === "title" || (!selection && !check)) ? 0 : -1
+    const checkTab = isTabStop && context.tabStopPart === "check" ? 0 : -1
+    const spaceTook = React.useRef(false)
+
+    const titleProps = {
+      "data-slot": "list-row-title",
+      className: "ud-list-row-title",
+      tabIndex: titleTab,
+      "aria-current": current ? ("true" as const) : undefined,
+      "aria-describedby": describedBy,
+      onFocus: () => context.setHighlight(value),
+      // Shift+press ranges, so it must not select the text it crosses.
+      onMouseDown: (event: React.MouseEvent<HTMLElement>) => {
+        if (event.shiftKey && selection) event.preventDefault()
+      },
+      onKeyDown: (event: React.KeyboardEvent<HTMLElement>) => {
+        spaceTook.current = event.key === " " && context.spaceTicks
+      },
+      // Space ticked on the way down (ListRows' keys): its key up must not click the title open.
+      onKeyUp: (event: React.KeyboardEvent<HTMLElement>) => {
+        if (event.key === " " && spaceTook.current) event.preventDefault()
+        spaceTook.current = false
+      },
+    }
+    const inner = (
+      <>
+        {leading ? <span aria-hidden="true">{leading}</span> : null}
+        {title}
+      </>
+    )
+
+    return (
+      <li
+        ref={ref}
+        data-slot="list-row"
+        data-value={value}
+        data-highlighted={highlighted ? "" : undefined}
+        data-ticked={ticked ? "" : undefined}
+        data-disabled={disabled ? "" : undefined}
+        className={cn("ud-list-row", className)}
+        {...props}
+      >
+        {check !== undefined || selection ? (
+          <span data-slot="list-row-check" className="ud-list-row-check">
+            {check !== undefined ? (
+              typeof check === "function" ? check({ tabIndex: checkTab, highlighted }) : check
+            ) : (
+              <ListRowCheck value={value} label={words.select(name)} disabled={disabled} tabIndex={checkTab} />
+            )}
+          </span>
+        ) : null}
+        {href !== undefined ? (
+          <a
+            {...titleProps}
+            href={disabled ? undefined : href}
+            aria-disabled={disabled || undefined}
+            onClick={(event) => {
+              if (disabled) {
+                event.preventDefault()
+                return
+              }
+              context.titlePress(value, event)
+            }}
+          >
+            {inner}
+          </a>
+        ) : (
+          <button
+            {...titleProps}
+            type="button"
+            disabled={disabled}
+            onClick={(event) => {
+              if (context.titlePress(value, event)) return
+              onOpen?.()
+            }}
+          >
+            {inner}
+          </button>
+        )}
+        {meta ? (
+          <span id={`${id}-meta`} data-slot="list-row-meta-list" className="ud-list-row-meta">
+            {meta}
+          </span>
+        ) : null}
+        {controls ? (
+          <span id={`${id}-controls`} data-slot="list-row-controls" className="ud-list-row-controls">
+            {controls}
+          </span>
+        ) : null}
+        {actions ? (
+          <span data-slot="list-row-actions" className="ud-list-row-actions">
+            {actions}
+          </span>
+        ) : null}
+      </li>
+    )
+  },
+)
+ListRow.displayName = "ListRow"
+
+export { ListRows, ListRowGroup, ListRow, ListRowMeta, ListRowCheck }

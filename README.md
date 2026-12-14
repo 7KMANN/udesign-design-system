@@ -97,7 +97,8 @@ Wave 1 (v4.0.0) adds the twins of `Alert` and `Skeleton` (`ud-alert` with its se
 needs before their React twins, which come in wave 3: `ud-search` (a `role="search"` form around one
 `ud-input`), `ud-progress` (a `role="progressbar"` with its value in words), `ud-steps` (an ordered
 list, the current step `aria-current="step"`), `ud-pagination` (a `<nav>` of page links, the current
-one `aria-current="page"`) and `ud-disclosure` (a `<details>` and its `<summary>`). Each class's
+one `aria-current="page"`; with `ud-pagination-page`, one line under 768px, "Précédent", "Page 5 sur
+12", "Suivant", Δ-145) and `ud-disclosure` (a `<details>` and its `<summary>`). Each class's
 markup is in its comment in `css/components.css`, and `examples/static-catalog.html` uses them all
 but the skeleton, which a page with nothing loading has no use for (D-74, proposed).
 
@@ -208,6 +209,13 @@ Overlays on Base UI, installed by name (not in `core` in v4.1.0: each adds `@bas
 - `picker`: a value picked from a list with the search inside the popup (`trigger="chip"`, `"ghost"` or `"field"`, one or several choices, an optional create row). It applies at once: return a promise from `onValueChange` and a refusal puts the value back. It installs `combobox` too.
 - `drawer`: a bottom sheet for a phone task with a few fields: a swipe down closes it, it can rest at snap points, and a focused field stays above the keyboard. `<DrawerTrigger render={<Button variant="secondary" />}>`; `DrawerClose` is an outline Button. A Menu, a Picker, a Select or a Tooltip inside it works as it does elsewhere: it portals to `<body>` as the drawer's child, and the drawer has no transform to clip it.
 
+Lists, in v4.2.0 (unreleased):
+
+- `list-row` (in `core`): `ListRows`, `ListRow`, `ListRowGroup`, `ListRowMeta` and `ListRowCheck`, a list someone works through. The title is the one press, stretched over the row (a button with `onOpen`, or a link with `href`); the check, the `controls` (ghost Pickers) and the `actions` sit on top and work in place. The list is one Tab stop; J and K move a highlight apart from the ticks; X ticks, Shift ranges, Escape closes the page's peek (`onEscape`) then clears the ticks. Its look is `ud-list-row` in `dist/tokens.css`, the static twin, so the stylesheet of the same release must load (DESIGN.md "Lists and rows").
+- `use-selection` (in `core`): `useSelection({ ids, total })`, the ticks, the anchor, the range and "Select all 312"; a bulk action receives `selection.action`, `{ mode: "some", ids }` or `{ mode: "all", except }`. It installs `selection-core.ts`, which has no React.
+- `use-shortcut` (in `core`): `useShortcut("j", handler, { target, enabled })`, the one way a component binds a key, with the guards (never while typing, in a dialog or a menu, or with single keys off). It installs `undo-core.ts` for its field guard, so `undo-core.ts` is in `core` from v4.2.0.
+- `bulk-bar` (not in `core`: it adds `@base-ui/react` ~1.9.0 through its Menu and Pickers): the actions for the ticked rows, `placement="float"` at the foot of a list or `"bar"` in a table's view bar. Actions apply at once with `toast.undo`; give a delete `destructive: true` and confirm it with `ConfirmDialog`.
+
 The toasts and the undo model, installed by name (not in `core` in v4.1.0: it adds `sonner` ^2.0.8):
 
 - `toaster`: `<Toaster />`, mounted once in the app root, and `toast`. `toast.success("Lien copié")` stays 5s (`--toast-duration`); `toast.error(...)` stays until closed. `toast.undo("Commande archivée", restore)` is for a change that has already applied: it shows "Annuler" for 8s (`--undo-window`) and puts the change on the document's undo stack, so Ctrl or Cmd+Z undoes it after the toast closed, anywhere but in a text field. `{ hold: true, onCommit: send }` is a tick's hold (3s, `--task-undo-window`, the task scenario's bar): nothing is sent until the hold ends, and an undo inside it sends nothing. While a Dialog, a Sheet or a Drawer is open the toasts render inside it. sonner's own `toast()` calls keep working, in the same look. It installs `undo-core.ts`, the stack with no React, beside it.
@@ -307,10 +315,11 @@ Registry controls and patterns use the shared responsive variables:
 
 `--control-height` follows the pointer and the width (D-69, proposed): 44px in `presentation`; in
 `operations` 32px on a mouse from 768px (toolbars and compact controls included), 44px on touch and
-below 768px, and on the floor (`data-density="floor"`) 40px on a mouse, 44px below 768px and 52px on
-touch. Rows follow the Appearance density (D-70, proposed): `--row-height` is 44px by default, 36px
-compact on a mouse from 768px, 56px on the floor and 60px on the floor on touch; a column header is
-`--table-head-height`, 36px, and `--cell-padding-y` is what the row leaves around a control.
+below 768px. Rows follow the Appearance density (D-70, proposed): `--row-height` is 44px by default,
+36px compact on a mouse from 768px; a column header is `--table-head-height`, 36px, and
+`--cell-padding-y` is what the row leaves around a control. There is no floor density (Kaleb,
+2026-12-12: "Yep remove floor"; Δ-142, proposed): a shop screen is `operations` at its normal
+density, and on a phone or a tablet its controls and rows are already the 44px touch targets.
 
 Interactive targets must be at least `--touch-target-min`. On narrow screens, collections should switch from dense tables to cards or provide deliberate horizontal scrolling with useful sticky context. Dialogs must respect the mobile inline and block-size roles. Bottom actions must include the safe-area inset.
 
@@ -352,9 +361,10 @@ chooses in the product's settings page, never a switch on a table or a page (D-7
 | absent | nobody yet: the product's own density | 44px, or 36px where `data-density-default="compact"` | as default |
 | `default` | the person, in settings (Standard) | 44px | 32px on a mouse from 768px, 44px on touch and below 768px |
 | `compact` | the person, in settings | 36px on a mouse from 768px, 44px on touch and below 768px | as default |
-| `floor` | a floor product, pinned on `<html>` | 56px, 60px on touch | 40px on a mouse from 768px, 44px below 768px, 52px on touch |
 
-Presentation reads no density. A value the tokens do not name selects the default.
+Presentation reads no density. A value the tokens do not name selects the default: the `floor`
+value is gone (Δ-142, proposed), so a page that still sets `data-density="floor"` gets the normal
+44px rows and 32px or 44px controls, and the hook replaces it with the person's choice.
 
 Until the person chooses, a product may open compact (D-11 amended, Δ-106, proposed): put
 `data-density-default="compact"` on `<html>` for the whole app (the hook's `defaultDensity:
@@ -371,13 +381,20 @@ choice, Standard included, always wins. Compact is the one product default.
   `data-density-default` for a compact product on `<html>`; `system` follows `prefers-color-scheme` while the page is open. It
   stores the pair in `localStorage` under `storageKey` (`"ud-appearance"` by default, `null` for
   none). A product with accounts saves it per user in `onChange` and passes the saved value back
-  as `initial`, which wins over the local copy. It never overwrites a pinned `data-density="floor"`.
+  as `initial`, which wins over the local copy. Nothing on `<html>` is pinned: it writes over any
+  other `data-density`, the removed `floor` included (Δ-142).
+- **Single-key shortcuts (v4.2.0, unreleased):** `singleKeys` (`"on"` by default, or `"off"`) and
+  `setSingleKeys` are stored with the pair. Off writes `data-single-keys="off"` on `<html>`, and a
+  list's letter keys (J, K, X, S, A, T) stand down; Ctrl or Cmd keys, Escape, Enter, Space and the
+  arrows still work (WCAG 2.1.4, D-88 proposed). `appearanceScript` writes it before the first paint
+  too, and the settings section has the switch "Raccourcis d'une touche".
 - **Before the first paint:** put `appearanceScript(storageKey, { defaultTheme, defaultDensity })`
   in `<head>`, with the hook's own defaults, so the attributes are on `<html>` before anything draws. In Next.js, in the root layout:
   `<script dangerouslySetInnerHTML={{ __html: appearanceScript() }} />`, with
   `suppressHydrationWarning` on `<html>`.
 - **The settings section:** copy `examples/appearance-settings.tsx`, an "Apparence" section with
-  two `ChoiceGroup`s: "Thème" (Clair, Sombre, Système) and "Densité" (Standard, Compacte). A product
+  two `ChoiceGroup`s: "Thème" (Clair, Sombre, Système) and "Densité" (Standard, Compacte), and the
+  switch "Raccourcis d'une touche" (pass `shortcuts={false}` for a product with no single keys). A product
   with a screen that opens compact passes `compactScreens` (for example "le tableau de production"),
   and "Densité" then offers Automatique first, which keeps that screen compact. The showcase
   renders it at `examples.html?screen=appearance` (add `&design=presentation` for that profile).
@@ -483,12 +500,11 @@ viewport and view; the row above the preview sets what it is drawn with:
   written yet changes nothing and says so. A proposal that is built into the base, answered or
   archived carries a `status` in the index and is not listed; with no live proposal the menu is
   hidden and `[` and `]` do nothing. An address that names a retired proposal loads without it.
-- **Density:** beside the theme, Product default, Standard, Compact or Floor, written as
-  `data-density` on `<html>` as a product's Appearance setting does, and sent to every compare
-  frame. Product default is a person who has not chosen: no attribute, so the production table
-  opens compact on its own; Standard writes `default` and wins everywhere. Floor is there to
-  review the shop floor screens, which pin it themselves. The workbench's specimens offer Default,
-  Compact and Floor.
+- **Density:** beside the theme, Product default, Standard or Compact, written as `data-density`
+  on `<html>` as a product's Appearance setting does, and sent to every compare frame. Product
+  default is a person who has not chosen: no attribute, so the production table opens compact on
+  its own; Standard writes `default` and wins everywhere. The workbench's specimens offer Default
+  and Compact. An old `density=floor` address opens on Product default (Δ-142).
 - **View:** *Inline* narrows a box inside the window, so the window's media queries still apply.
   *Frame* shows the page in an iframe at the viewport's true width (1200, 768 or 375px), so a 375px
   check sees a phone's media queries. *Compare* shows the same page in 2 or 3 such frames side by
@@ -507,7 +523,7 @@ plus `frame=1` or `compare=1&frames=v3.10.0:none,current:none`), so a link reope
 opens one registry component's page in the preview, with a rail of components and pages. The Button
 page shows every variant, size and state at once, with the static `ud-btn` twin under each row and
 n/a with a reason where a state does not apply. Its address keys: `quadrants=1` (all four profile and
-theme pairs side by side), `surface=card|muted|sunken|panel`, `density=compact|floor` (the toolbar's
+theme pairs side by side), `surface=card|muted|sunken|panel`, `density=compact` (the toolbar's
 Density control, written on the specimen; default leaves it off),
 `measure=1` (each control's width and height) and `size=<size>`. Hover, pressed and focus visible are
 forced by `showcase/src/workbench/force-states.ts`, which copies those rules onto attributes, including

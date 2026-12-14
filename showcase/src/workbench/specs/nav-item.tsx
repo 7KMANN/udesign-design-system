@@ -31,7 +31,7 @@ export default {
   source: 'registry/new-york/ui/nav-item.tsx',
   rules: [
     'D-69 (proposed): the sidebar sits on the canvas; the current item is a tab of the work panel, --sidebar-accent and a 600 label',
-    'D-69 (proposed): --nav-item-height, 32px on a mouse from md, 44px on touch and below md, 40px on the floor',
+    'D-69 (proposed): --nav-item-height, 32px on a mouse from md, 44px on touch and below md',
     'Rule 5: in operations the accent never appears in navigation',
     'Ban 16: no control without a pressed state',
     'Ban 17: internal navigation goes through the framework\'s link (asChild)',

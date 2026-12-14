@@ -96,9 +96,9 @@ async function axeFindings(page: Page) {
 /**
  * D-70 (Kaleb: "Lists none, tables light"): a list row draws no line under it, neither a border nor a
  * drawn ::before or ::after line; a data table keeps its --row-divider (tests/e2e/workbench-table.spec.ts).
- * A list row is an item of a list, or one of the pages' own list rows: the queue's, the task tool's.
+ * A list row is an item of a list, a ud-list-row (the queue's, W3-07), or one of the task tool's rows.
  */
-const LIST_ROWS = "ul > li, ol > li, .oq-row, .tt-row, .tt-devrow"
+const LIST_ROWS = "ul > li, ol > li, .ud-list-row, .tt-row, .tt-devrow"
 
 const listRowLines = (page: Page) =>
   page.evaluate((selector) => {
@@ -123,7 +123,10 @@ const smallTargets = (page: Page) =>
         // A widget's own form value (Base UI's hidden input): out of the tab order and of the
         // accessibility tree, 1px and clipped. Not a control a person aims at.
         if (element.getAttribute("aria-hidden") === "true" && element.getAttribute("tabindex") === "-1") return false
-        const { offsetWidth, offsetHeight } = element as HTMLElement
+        // A ListRow's title is pressed through its ::after, which covers its row (D-86): the row is
+        // its target, as a pointer finds it.
+        const target = element.matches(".ud-list-row-title") ? (element.closest(".ud-list-row") ?? element) : element
+        const { offsetWidth, offsetHeight } = target as HTMLElement
         return offsetWidth < 44 || offsetHeight < 44
       })
       .map((element) => {

@@ -165,8 +165,8 @@ const MenuSubContent = React.forwardRef<HTMLDivElement, MenuContentProps>(
 )
 MenuSubContent.displayName = "MenuSubContent"
 
-// An item: --control-height high (32 on a mouse in operations, 44 on touch and below 768px, 40 on
-// the floor), a 16px icon column, 8px between its parts. Highlighted (pointer or arrows) on the hover
+// An item: --control-height high (32 on a mouse in operations, 44 on touch and below 768px), a
+// 16px icon column, 8px between its parts. Highlighted (pointer or arrows) on the hover
 // step, pressed on the pressed step; a keyboard focus also draws the inset ring. Disabled stays
 // focusable (Base UI writes aria-disabled), so a keyboard can reach it and read why in its second
 // line; it never highlights as a press.

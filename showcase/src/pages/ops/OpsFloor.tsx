@@ -1,9 +1,11 @@
-// Proposal page (ECH-527), "Shop floor, press screen": the operator screen at a heat
-// press, used on a tablet, touch first. Built only from registry components and
-// semantic tokens; every size it sets reads a token hook, so a proposal stylesheet
-// loaded after dist/tokens.css restyles it. The shell carries data-density="floor", as Shop
-// Floor pins it on <html>: 56px rows, 40px controls on a mouse, 52px on touch, a 16px body
-// (D-70). Nothing on screen is set below the body size.
+// Proposal page (ECH-527), "Shop Floor, phone press screen": the operator screen at a heat
+// press, Shop Floor's phone example. Built only from registry components and semantic tokens;
+// every size it sets reads a token hook, so a proposal stylesheet loaded after dist/tokens.css
+// restyles it. Kaleb, 2026-12-12: "operations keep regular density but its for mobile so take that
+// in context" (Δ-143): the operations profile at its normal density, phone first, so its controls
+// and rows are the 44px touch targets every operations screen has under 768px and on touch. The
+// floor density it carried is gone ("Yep remove floor", Δ-142). Shop Floor itself is rebuilt later
+// from a prompt; this page only shows what it needs.
 import * as React from 'react';
 import { Check, Menu } from 'lucide-react';
 
@@ -78,17 +80,14 @@ const Link = (props: React.AnchorHTMLAttributes<HTMLAnchorElement>) => <a {...pr
 
 const num = '[font-family:var(--font-numeric)] [font-variant-numeric:var(--font-numeric-variant)]';
 const code = '[font-family:var(--font-data)]';
-// A badge is 12px by default; the floor reads nothing under the body size.
-// The badge keeps its own line height: a font size after it in cn drops the badge's leading.
-const floorBadge = 'text-[length:var(--text-body)] leading-[var(--text-xs-leading,1rem)]';
 
-// Showcase glue. The preview box stands in for the tablet's screen: from md the shell
-// fills a fixed frame, as the task tool's does; below md the frame is the phone's
-// viewport and scrolls, so the action bar sticks to its bottom as it would on a phone.
+// Showcase glue. Below md the frame is the phone's viewport and scrolls, so the action bar
+// sticks to its bottom as it does on a phone; from md (a tablet held by a press) the shell
+// fills a fixed frame, as the task tool's does.
 // A device or compare frame (?embed=1) is a window of its own, so there the frame is the window.
 const frame = 'relative h-[100svh] overflow-y-auto md:overflow-hidden md:[.showcase-preview_&]:h-[46rem]';
-// Floor screens run on tablets: the sidebar waits for lg, and below it the nav opens from the menu.
-// AppShell sets the body size itself (W1-10); the floor density gives it 16px.
+// Phone first: the nav opens from the menu below lg, and the sidebar waits for a wide screen.
+// AppShell sets the body size itself (W1-10), the profile's 14px.
 const shellFit = 'min-h-full md:h-full md:max-lg:[grid-template-columns:minmax(0,1fr)] [font-family:var(--font-body)]';
 
 
@@ -266,7 +265,7 @@ function NextUp({ jobs, later }: { jobs: FloorJob[]; later: number }) {
               <span className={`[font-size:var(--text-h2)] font-semibold ${num}`}>{job.qty}</span> pcs
             </p>
             {/* The word carries the state; the tone reinforces it (ban 11). The tag, no dot (D-72). */}
-            <StatusBadge tone={job.ready ? 'info' : 'neutral'} className={`justify-self-start sm:col-start-2 sm:justify-self-end ${floorBadge}`}>
+            <StatusBadge tone={job.ready ? 'info' : 'neutral'} className="justify-self-start sm:col-start-2 sm:justify-self-end">
               {job.ready ? 'Ready' : 'Waiting on patches'}
             </StatusBadge>
           </li>
@@ -312,7 +311,7 @@ export function OpsFloor() {
   // A step applies at once, then the toast offers Undo for 8s and Ctrl+Z puts the step back after
   // (W2-24; D-77, Kaleb, Q3: "Apply now, 8s Annuler toast"). The toast says what happened, so the
   // success notice it replaces is gone (slice 3, Δ-128); a problem report keeps its notice. The toast
-  // comes from the pane, so it copies the floor's density and its buttons take the floor's targets.
+  // comes from the pane, so it copies the pane's region; on a phone its buttons are 44px targets.
   const stepDone = async () => {
     if (!job) return;
     const before = { queue, step };
@@ -363,7 +362,7 @@ export function OpsFloor() {
 
   return (
     <div className={frame}>
-      <AppShell data-density="floor" className={shellFit}>
+      <AppShell className={shellFit}>
         <AppShellSidebar className="md:max-lg:hidden">
           <div className="flex min-h-[var(--toolbar-height,var(--control-height))] items-center border-b border-[var(--sidebar-border)] px-[var(--toolbar-padding-x,1rem)]">
             <Lockup className="h-6" />
@@ -376,7 +375,7 @@ export function OpsFloor() {
             <SheetTrigger asChild>
               <IconButton variant="ghost" className="lg:hidden" icon={<Menu className="size-5" aria-hidden="true" />} label="Menu" />
             </SheetTrigger>
-            <SheetContent side="left" data-density="floor" className="w-[min(20rem,85vw)] bg-[var(--sidebar)] text-[var(--sidebar-foreground)]">
+            <SheetContent side="left" className="w-[min(20rem,85vw)] bg-[var(--sidebar)] text-[var(--sidebar-foreground)]">
               <SheetHeader>
                 <SheetTitle>
                   <Lockup className="h-6" />
@@ -429,7 +428,7 @@ export function OpsFloor() {
                     <DrawerTrigger render={<Button variant="secondary" className="[font-size:var(--text-h3)]" />}>
                       Report a problem
                     </DrawerTrigger>
-                    <DrawerContent data-density="floor" data-testid="problem-drawer" className="[font-size:var(--text-body)]">
+                    <DrawerContent data-testid="problem-drawer" className="[font-size:var(--text-body)]">
                       <DrawerHeader>
                         <DrawerTitle>Report a problem</DrawerTitle>
                         <DrawerDescription>A lead gets it at once, with job {job.code}.</DrawerDescription>

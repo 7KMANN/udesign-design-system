@@ -101,12 +101,12 @@ describe("useRegionAttributes: a portalled overlay keeps its region (W2-04, plan
       const probe = lastRead()
       render(
         <div data-scenario="task" data-density-default="compact">
-          <div data-density="floor">
+          <div data-density="default">
             <Probe onRead={probe.onRead} />
           </div>
         </div>,
       )
-      expect(probe.last().region).toEqual({ "data-scenario": "task", "data-density": "floor", "data-density-default": "compact" })
+      expect(probe.last().region).toEqual({ "data-scenario": "task", "data-density": "default", "data-density-default": "compact" })
       const bare = lastRead()
       render(<Probe onRead={bare.onRead} />)
       expect(bare.last().region).toEqual({})
@@ -156,7 +156,7 @@ describe("Dialog and Sheet host their popups and copy their region (W2-05)", () 
   it("a Dialog gives its content as the host and a toast slot, and registers as the top host", () => {
     const seen: ReturnType<typeof useTopOverlayHost>[] = []
     const { unmount } = render(
-      <div data-scenario="task" data-density="floor">
+      <div data-scenario="task" data-density="compact">
         <TopHost onRead={(host) => seen.push(host)} />
         <Dialog open>
           <DialogContent closeLabel="Fermer">
@@ -168,7 +168,7 @@ describe("Dialog and Sheet host their popups and copy their region (W2-05)", () 
     )
     const content = document.querySelector<HTMLElement>('[data-slot="dialog-content"]')!
     expect(content.getAttribute("data-scenario")).toBe("task")
-    expect(content.getAttribute("data-density")).toBe("floor")
+    expect(content.getAttribute("data-density")).toBe("compact")
     expect(content.querySelector('[data-slot="overlay-toast-slot"]')).not.toBeNull()
     expect(seen.at(-1)?.element).toBe(content)
     expect(seen.at(-1)?.toastSlot).toBe(content.querySelector('[data-slot="overlay-toast-slot"]'))

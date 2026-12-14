@@ -180,15 +180,16 @@ test.describe("workbench example pages", () => {
           }
         })
     const rows: number[] = []
-    for (const example of ["Compact", "Default", "Floor"]) {
+    for (const example of ["Compact", "Default"]) {
       const react = await measure(example, "react")
       rows.push(react.row)
       expect(react.selectedState, example).toBe("selected")
       expect(react.selected, `${example}: the selected row looks selected`).not.toBe(react.plain)
     }
-    // D-70 (Kaleb: "44 default 36 toggle"): compact is 36 on a mouse from md, the default 44, the
-    // floor 56. Comfortable is no longer a density (W1-06, Δ-64), and no longer an example (W1-18).
-    expect(rows).toEqual([36, 44, 56])
+    // D-70 (Kaleb: "44 default 36 toggle"): compact is 36 on a mouse from md, the default 44.
+    // Comfortable is no longer a density (W1-06, Δ-64), and no longer an example (W1-18); the floor's
+    // 56 is gone too (Kaleb, 2026-12-12: "Yep remove floor"; Δ-142).
+    expect(rows).toEqual([36, 44])
     // D-69: a 36px column header with the one line under it, on the page and in a card.
     for (const example of ["Default", "In a card"]) {
       const view = await measure(example, "react")
@@ -197,8 +198,8 @@ test.describe("workbench example pages", () => {
     }
     // The static twin follows the same density ladder.
     const staticRows: number[] = []
-    for (const example of ["Compact", "Default", "Floor"]) staticRows.push((await measure(example, "static")).row)
-    expect([...staticRows].sort((a, b) => a - b)).toEqual(staticRows)
+    for (const example of ["Compact", "Default"]) staticRows.push((await measure(example, "static")).row)
+    expect(staticRows).toEqual(rows)
   })
 
   // W0-22: a selected row is more than a colour shift. Its first cell draws a 2px bar at the row's

@@ -1,0 +1,281 @@
+import * as React from "react"
+import { act, fireEvent, render, screen, within } from "@testing-library/react"
+import userEvent from "@testing-library/user-event"
+import { afterEach, describe, expect, it, vi } from "vitest"
+
+import { ListRow, ListRowGroup, ListRowMeta, ListRows, type ListRowsProps } from "@/components/ui/list-row"
+import { useSelection, type UseSelectionResult } from "@/components/ui/use-selection"
+
+// ListRow (W3-05, D-86 proposed; Kaleb, Q2: "Title opens, controls work (Recommended)"). The title
+// is the one press; the controls on top work in place; the list is one Tab stop; J and K move a
+// highlight apart from the ticks. The geometry (the stretched press, the ring inside the row, 375)
+// is measured in the browser: tests/e2e/list-row.spec.ts.
+
+const JOBS = [
+  { id: "J-1", title: "24 casquettes brodées", due: "En retard, 12 déc." },
+  { id: "J-2", title: "48 t-shirts DTF", due: "Pour le 18 déc." },
+  { id: "J-3", title: "60 tuques", due: "Pour le 20 déc." },
+  { id: "J-4", title: "36 cotons ouatés", due: "Pour le 22 déc." },
+]
+
+let latest: UseSelectionResult | null = null
+
+function Queue({
+  jobs = JOBS,
+  onOpen = () => undefined,
+  onControl = () => undefined,
+  ticks = true,
+  ...props
+}: { jobs?: typeof JOBS; onOpen?: (id: string) => void; onControl?: () => void; ticks?: boolean } & Partial<ListRowsProps>) {
+  const selection = useSelection({ ids: jobs.map((job) => job.id) })
+  latest = selection
+  const [highlight, setHighlight] = React.useState<string | null>(null)
+  return (
+    <>
+      <ListRows aria-label="Travaux" selection={ticks ? selection : undefined} highlight={highlight} onHighlightChange={setHighlight} {...props}>
+        {jobs.map((job) => (
+          <ListRow
+            key={job.id}
+            value={job.id}
+            title={job.title}
+            onOpen={() => onOpen(job.id)}
+            meta={<ListRowMeta>{job.due}</ListRowMeta>}
+            controls={
+              <button type="button" onClick={onControl}>
+                Statut : En production
+              </button>
+            }
+          />
+        ))}
+      </ListRows>
+      <output data-testid="highlight">{highlight ?? ""}</output>
+      <button type="button">Après la liste</button>
+    </>
+  )
+}
+
+const titles = () => screen.getAllByRole("button").filter((node) => node.getAttribute("data-slot") === "list-row-title")
+const rowOf = (title: string) => screen.getByText(title).closest("li")!
+const key = (keyName: string, init: KeyboardEventInit = {}, target: Element = document.activeElement ?? document.body) =>
+  act(() => {
+    target.dispatchEvent(new KeyboardEvent("keydown", { key: keyName, bubbles: true, cancelable: true, ...init }))
+  })
+
+afterEach(() => {
+  latest = null
+  document.documentElement.removeAttribute("data-single-keys")
+  document.documentElement.lang = "fr-CA"
+})
+
+describe("ListRow (D-86)", () => {
+  it("is a list of real buttons: the title names the row, the meta and the controls describe it, the check names the row", () => {
+    render(<Queue />)
+    const list = screen.getByRole("list", { name: "Travaux" })
+    expect(within(list).getAllByRole("listitem")).toHaveLength(4)
+    const first = titles()[0]
+    expect(first).toHaveAccessibleName("24 casquettes brodées")
+    expect(first).toHaveAccessibleDescription("En retard, 12 déc. Statut : En production")
+    expect(screen.getByRole("checkbox", { name: "Sélectionner 24 casquettes brodées" })).toBeInTheDocument()
+    expect(rowOf("24 casquettes brodées")).toHaveClass("ud-list-row")
+    expect(first).toHaveClass("ud-list-row-title")
+  })
+
+  it("opens on a press on the title, and a press on a control never opens the row", async () => {
+    const onOpen = vi.fn()
+    const onControl = vi.fn()
+    render(<Queue onOpen={onOpen} onControl={onControl} />)
+    await userEvent.click(within(rowOf("48 t-shirts DTF")).getByText("Statut : En production"))
+    expect(onControl).toHaveBeenCalledTimes(1)
+    expect(onOpen).not.toHaveBeenCalled()
+    await userEvent.click(screen.getByRole("checkbox", { name: "Sélectionner 48 t-shirts DTF" }))
+    expect(onOpen).not.toHaveBeenCalled()
+    expect(latest!.isSelected("J-2")).toBe(true)
+    await userEvent.click(screen.getByText("48 t-shirts DTF"))
+    expect(onOpen).toHaveBeenCalledWith("J-2")
+    expect(screen.getByTestId("highlight")).toHaveTextContent("J-2")
+  })
+
+  it("is one Tab stop, the highlighted row's title; the check and the controls are out of the Tab order", async () => {
+    render(<Queue />)
+    const stops = () => titles().filter((node) => node.tabIndex === 0)
+    expect(stops()).toEqual([titles()[0]])
+    for (const control of screen.getAllByText("Statut : En production")) expect(control).toHaveAttribute("tabindex", "-1")
+    for (const check of screen.getAllByRole("checkbox")) expect(check).toHaveAttribute("tabindex", "-1")
+    await userEvent.tab()
+    expect(document.activeElement).toBe(titles()[0])
+    await userEvent.tab()
+    expect(document.activeElement).toHaveTextContent("Après la liste")
+  })
+
+  it("moves the highlight and the focus with J, K and the arrows; never ticks", () => {
+    render(<Queue />)
+    act(() => titles()[0].focus())
+    key("j")
+    expect(document.activeElement).toBe(titles()[1])
+    expect(screen.getByTestId("highlight")).toHaveTextContent("J-2")
+    expect(rowOf("48 t-shirts DTF")).toHaveAttribute("data-highlighted")
+    key("ArrowDown")
+    expect(document.activeElement).toBe(titles()[2])
+    key("k")
+    key("ArrowUp")
+    expect(document.activeElement).toBe(titles()[0])
+    key("End")
+    expect(document.activeElement).toBe(titles()[3])
+    key("Home")
+    expect(document.activeElement).toBe(titles()[0])
+    expect(latest!.count).toBe(0)
+    expect(titles().filter((node) => node.tabIndex === 0)).toEqual([titles()[0]])
+  })
+
+  it("ticks with X and Space, ranges with Shift+X and Shift+J, ticks the page with Ctrl+A", () => {
+    render(<Queue />)
+    act(() => titles()[0].focus())
+    key("x")
+    expect(latest!.selectedIds).toEqual(["J-1"])
+    key("j")
+    key("j")
+    key("x", { shiftKey: true })
+    expect(latest!.selectedIds).toEqual(["J-1", "J-2", "J-3"])
+    key(" ")
+    expect(latest!.selectedIds).toEqual(["J-1", "J-2"])
+    key("j", { shiftKey: true })
+    expect(latest!.isSelected("J-4")).toBe(false)
+    act(() => latest!.clear())
+    key("a", { ctrlKey: true })
+    expect(latest!.count).toBe(4)
+  })
+
+  it("ranges with Shift+click and toggles with Ctrl+click, without opening", () => {
+    const onOpen = vi.fn()
+    render(<Queue onOpen={onOpen} />)
+    fireEvent.click(screen.getByRole("checkbox", { name: "Sélectionner 24 casquettes brodées" }))
+    fireEvent.click(screen.getByText("60 tuques"), { shiftKey: true })
+    expect(latest!.selectedIds).toEqual(["J-1", "J-2", "J-3"])
+    fireEvent.click(screen.getByText("48 t-shirts DTF"), { ctrlKey: true })
+    expect(latest!.selectedIds).toEqual(["J-1", "J-3"])
+    expect(onOpen).not.toHaveBeenCalled()
+    // The Ctrl+click made J-2 the anchor, unticked: a Shift tick from it gives the range its state.
+    fireEvent.click(screen.getByRole("checkbox", { name: "Sélectionner 36 cotons ouatés" }), { shiftKey: true })
+    expect(latest!.selectedIds).toEqual(["J-1"])
+  })
+
+  it("Escape takes the page's step first (its peek), then clears the ticks, one per press", () => {
+    let peek = true
+    const onEscape = vi.fn(() => {
+      if (!peek) return false
+      peek = false
+      return true
+    })
+    render(<Queue onEscape={onEscape} />)
+    act(() => titles()[0].focus())
+    key("x")
+    key("Escape")
+    expect(onEscape).toHaveBeenCalledTimes(1)
+    expect(latest!.count).toBe(1)
+    key("Escape")
+    expect(latest!.count).toBe(0)
+  })
+
+  it("stands its letter keys down with single keys off; the arrows still move", () => {
+    render(<Queue />)
+    act(() => titles()[0].focus())
+    document.documentElement.setAttribute("data-single-keys", "off")
+    key("j")
+    key("x")
+    expect(document.activeElement).toBe(titles()[0])
+    expect(latest!.count).toBe(0)
+    key("ArrowDown")
+    expect(document.activeElement).toBe(titles()[1])
+  })
+
+  it("moves the highlight to the next row when the highlighted one leaves, else the previous", () => {
+    const { rerender } = render(<Queue />)
+    act(() => titles()[1].focus())
+    expect(screen.getByTestId("highlight")).toHaveTextContent("J-2")
+    rerender(<Queue jobs={JOBS.filter((job) => job.id !== "J-2")} />)
+    expect(screen.getByTestId("highlight")).toHaveTextContent("J-3")
+    // J-3 and every row after it leave: the previous row takes the highlight.
+    rerender(<Queue jobs={JOBS.filter((job) => job.id === "J-1")} />)
+    expect(screen.getByTestId("highlight")).toHaveTextContent("J-1")
+  })
+
+  it("says the count once per change in a polite region", () => {
+    render(<Queue />)
+    act(() => titles()[0].focus())
+    const status = within(screen.getByRole("list", { name: "Travaux" }).parentElement!).getByRole("status")
+    expect(status).toHaveTextContent("")
+    key("x")
+    expect(status).toHaveTextContent("1 sélectionnée")
+    key("j")
+    key("x")
+    expect(status).toHaveTextContent("2 sélectionnées")
+    key("Escape")
+    expect(status).toHaveTextContent("Sélection effacée")
+  })
+
+  it("makes the check the Tab stop with tabStop='check' (the task tool); Enter on it opens the row", () => {
+    const onOpen = vi.fn()
+    render(<Queue tabStop="check" onOpen={onOpen} />)
+    const checks = screen.getAllByRole("checkbox")
+    expect(checks.filter((node) => node.tabIndex === 0)).toEqual([checks[0]])
+    expect(titles().every((node) => node.tabIndex === -1)).toBe(true)
+    act(() => checks[0].focus())
+    key("ArrowDown")
+    expect(document.activeElement).toBe(checks[1])
+    key("Enter")
+    expect(onOpen).toHaveBeenCalledWith("J-2")
+  })
+
+  it("opens a link title as a link; Ctrl+click on it keeps the browser's new tab", () => {
+    function Links() {
+      const selection = useSelection({ ids: ["J-1"] })
+      latest = selection
+      return (
+        <ListRows aria-label="Commandes" selection={selection}>
+          <ListRow value="J-1" title="Commande 1042" href="#c1042" />
+        </ListRows>
+      )
+    }
+    render(<Links />)
+    const link = screen.getByRole("link", { name: "Commande 1042" })
+    expect(link).toHaveAttribute("href", "#c1042")
+    const event = new MouseEvent("click", { bubbles: true, cancelable: true, ctrlKey: true })
+    act(() => {
+      link.dispatchEvent(event)
+    })
+    expect(event.defaultPrevented).toBe(false)
+    expect(latest!.count).toBe(0)
+  })
+
+  it("groups: the heading folds its rows, sits in the J and K order, and T folds the highlighted row's group", () => {
+    function Grouped() {
+      const [open, setOpen] = React.useState({ a: true, b: true })
+      const shown = [...(open.a ? ["J-1", "J-2"] : []), ...(open.b ? ["J-3"] : [])]
+      const selection = useSelection({ ids: shown })
+      return (
+        <ListRows aria-label="Travaux" grouped selection={selection}>
+          <ListRowGroup value="g-a" label="En production" count={2} open={open.a} onOpenChange={(next) => setOpen((prev) => ({ ...prev, a: next }))}>
+            <ListRow value="J-1" title="24 casquettes brodées" onOpen={() => undefined} />
+            <ListRow value="J-2" title="48 t-shirts DTF" onOpen={() => undefined} />
+          </ListRowGroup>
+          <ListRowGroup value="g-b" label="Prêt" count={1} open={open.b} onOpenChange={(next) => setOpen((prev) => ({ ...prev, b: next }))}>
+            <ListRow value="J-3" title="60 tuques" onOpen={() => undefined} />
+          </ListRowGroup>
+        </ListRows>
+      )
+    }
+    render(<Grouped />)
+    const toggle = screen.getByRole("button", { name: /En production/ })
+    expect(toggle).toHaveAttribute("aria-expanded", "true")
+    expect(toggle).toHaveAttribute("tabindex", "0")
+    expect(screen.getByRole("list", { name: /En production/ })).toBeInTheDocument()
+    act(() => toggle.focus())
+    key("j")
+    expect(document.activeElement).toHaveTextContent("24 casquettes brodées")
+    key("t")
+    expect(toggle).toHaveAttribute("aria-expanded", "false")
+    expect(screen.queryByText("24 casquettes brodées")).toBeNull()
+    fireEvent.click(toggle)
+    expect(toggle).toHaveAttribute("aria-expanded", "true")
+  })
+})

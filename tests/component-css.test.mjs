@@ -69,6 +69,12 @@ const MIRROR = {
   "responsive-collection": "a show/hide wrapper with no surface of its own",
   spinner: ["ud-spinner", "ud-spinner-sm"],
   skeleton: ["ud-skeleton"],
+  // Wave 3 slice 1 (W3-03 to W3-06, D-86, D-87, D-88): ListRow renders these classes itself, so the
+  // React row and the static one read one stylesheet (plan 3.10).
+  "list-row": ["ud-list-rows", "ud-list-row", "ud-list-row-check", "ud-list-row-title", "ud-list-row-meta", "ud-list-row-controls", "ud-list-row-actions", "ud-list-group", "ud-list-group-toggle"],
+  "bulk-bar": "the selection needs script (the range, the count, Select all, the apply-at-once with undo); a static list ticks its rows with native checkboxes and offers its actions as buttons (plan 3.10)",
+  "use-selection": "a hook: a static list's ticks are native checkboxes, drawn by ud-list-row's :has(), with no range (plan 3.10)",
+  "use-shortcut": "a hook: a static page binds no single keys (no static selection script, plan 3.10)",
   core: "a bundle, not a component",
 }
 
@@ -81,7 +87,7 @@ const STATIC_PATTERNS = {
   search: ["ud-search"],
   progress: ["ud-progress", "ud-progress-indicator"],
   steps: ["ud-steps"],
-  pagination: ["ud-pagination", "ud-pagination-prev", "ud-pagination-next"],
+  pagination: ["ud-pagination", "ud-pagination-prev", "ud-pagination-next", "ud-pagination-page"],
   disclosure: ["ud-disclosure"],
   // Static batch 2 (W2-28): the product tile, whose React form is Pressable plus Card.
   "product-tile": ["ud-product-tile", "ud-product-tile-photo", "ud-product-tile-title", "ud-product-tile-meta"],
@@ -677,6 +683,27 @@ test("the static batch 1 patterns read the shared roles and sizes", () => {
       css.indexOf('.ud-pagination > a[aria-current="page"]') < css.indexOf(".ud-pagination > a[href]:active"),
     "the current page outranks hover and yields to press",
   )
+})
+
+// Δ-145 (Kaleb, 2026-12-12: "Previous, Page 5 of 12, Next (Recommended)"): under 768px a nav with
+// ud-pagination-page is one line, the ends and the page line, the numbers and gaps hidden; from 768px
+// the page line hides. A nav without it keeps its numbers, so an older page does not lose its place.
+test("ud-pagination: one line under 768px, the numbers from 768px", () => {
+  const plain = css.replace(/\/\*[\s\S]*?\*\//g, "")
+  assert.match(plain, /@media \(min-width: 768px\) \{\s*\.ud-pagination > \.ud-pagination-page \{ display: none; \}\s*\}/, "from 768px the page line hides")
+  const phone = plain.slice(plain.indexOf("@media (max-width: 767.98px) {\n  .ud-pagination:has(> .ud-pagination-page)"))
+  assert.ok(phone.length < plain.length, "the phone rule is there")
+  const rule = phone.slice(0, phone.indexOf("\n}\n"))
+  assert.match(rule, /\.ud-pagination:has\(> \.ud-pagination-page\) \{ flex-wrap: nowrap; justify-content: space-between; \}/, "one line, the ends at the edges")
+  assert.match(
+    rule,
+    /\.ud-pagination:has\(> \.ud-pagination-page\) > a:not\(\.ud-pagination-prev\):not\(\.ud-pagination-next\),\s*\.ud-pagination:has\(> \.ud-pagination-page\) > span:not\(\.ud-pagination-page\) \{ display: none; \}/,
+    "the numbers and the gaps hide, only where the page line is",
+  )
+  // The page line is text in ink, not the muted gap, and it never hides from a screen reader on a phone.
+  const page = rules.find((r) => r.selector === ".ud-pagination > .ud-pagination-page")?.body ?? assert.fail("ud-pagination-page rule missing")
+  assert.match(page, /color:\s*var\(--foreground\)/)
+  assert.doesNotMatch(css, /ud-pagination-page[^{]*\{[^}]*(visibility:\s*hidden|aria-hidden)/)
 })
 
 test("the static batch 1 icons are lucide's own paths", async () => {

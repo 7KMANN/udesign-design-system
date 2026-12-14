@@ -88,7 +88,7 @@ function Live() {
 const Behind = () => (
   <div className="wbx-stage-page">
     <h1 className="ud-h2">Brodeuse 2</h1>
-    <p className="text-[var(--muted-foreground)]">The floor screen under the drawer.</p>
+    <p className="text-[var(--muted-foreground)]">The press screen under the drawer.</p>
     <Button variant="outline">Signaler un problème</Button>
   </div>
 );

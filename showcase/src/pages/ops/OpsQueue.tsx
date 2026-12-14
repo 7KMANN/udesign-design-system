@@ -3,6 +3,9 @@
 // The row shows less (D-75, Kaleb 2026-12-12: "E. Show less (Recommended)"): title, due or Overdue,
 // the status as its one box, and the owner. Code, client, methods and quantity are in the peek and
 // the record; the method is a filter, not a label on every row.
+// The list is ListRows (W3-07, D-86 proposed; Kaleb, Q2: "Title opens, controls work (Recommended)"):
+// a press on a row opens its peek, the status and the owner are ghost Pickers that work in place, J
+// and K move a highlight apart from the ticks, and ticked rows bring the floating bulk bar.
 // Geometry reads the token hooks: --nav-item-height, --row-height, --cell-padding-x,
 // --peek-width, --content-max, --surface-padding, --toolbar-height, --shell-inset.
 // Sample data only: a fictional decoration shop, see queue-data.ts.
@@ -32,6 +35,7 @@ import {
 } from 'lucide-react';
 import { AppShell, AppShellPane, AppShellPanes, AppShellSidebar, AppShellToolbar } from '@/components/ui/app-shell';
 import { Avatar } from '@/components/ui/avatar';
+import { BulkBar } from '@/components/ui/bulk-bar';
 import { Button } from '@/components/ui/button';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { ContextMenu, ContextMenuContent, ContextMenuTrigger } from '@/components/ui/context-menu';
@@ -40,14 +44,16 @@ import { EmptyState } from '@/components/ui/empty-state';
 import { Field, FieldLabel } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 import { Kbd } from '@/components/ui/kbd';
+import { ListRow, ListRowMeta, ListRows } from '@/components/ui/list-row';
 import { Lockup } from '@/components/ui/lockup';
 import { MenuGroup, MenuItem, MenuLabel, MenuSeparator, MenuSub, MenuSubContent, MenuSubTrigger } from '@/components/ui/menu';
 import { NavGroup, NavItem } from '@/components/ui/nav-item';
 import { Picker, type PickerOption } from '@/components/ui/picker';
-import { Pressable } from '@/components/ui/pressable';
 import { Sheet, SheetClose, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { StatusBadge } from '@/components/ui/status-badge';
 import { toast } from '@/components/ui/toaster';
+import { useSelection } from '@/components/ui/use-selection';
+import { useShortcut } from '@/components/ui/use-shortcut';
 import {
   clearPendingView,
   getJobs,
@@ -307,39 +313,13 @@ function QueueFilters({ status, onStatus, method, onMethod, inSheet = false }: F
 // ---------------------------------------------------------------------------
 // The list.
 
-type RowProps = {
-  job: Job;
-  selected: boolean;
-  tabbable: boolean;
-  onOpen: () => void;
-  register: (node: HTMLButtonElement | null) => void;
-};
+// The list's id: the bulk bar sends the focus back to its Tab stop when an action ends the selection.
+const LIST_ID = 'queue-list';
+const jobsWord = (count: number) => (count === 1 ? '1 job' : `${count} jobs`);
 
-function JobRow({ job, selected, tabbable, onOpen, register }: RowProps) {
-  return (
-    // data-job names the row for the list's one ContextMenu (W2-24).
-    <li data-job={job.code}>
-      {/* A clickable row is a Pressable: a real button, one Tab stop for the whole list. */}
-      <Pressable
-        ref={register}
-        type="button"
-        tabIndex={tabbable ? 0 : -1}
-        aria-current={selected ? 'true' : undefined}
-        data-selected={selected ? '' : undefined}
-        onClick={onOpen}
-        className="oq-row"
-      >
-        {/* Four things (D-75): what picks the next job. The rest is in the peek. */}
-        <span className="oq-row-grid">
-          <span className="oq-row-title font-medium">{job.title}</span>
-          <span className={`oq-row-due ${SMALL} ${MUTED}`}><DueDate job={job} /></span>
-          <span className="oq-row-status"><JobStatus status={job.status} /></span>
-          <span className={`oq-row-assignee ${SMALL}`}><Person name={job.assignee} /></span>
-        </span>
-      </Pressable>
-    </li>
-  );
-}
+/** A row's title: the one press, and where the focus goes back to. */
+const titleOf = (code: string | null) =>
+  code ? document.querySelector<HTMLElement>(`#${LIST_ID} li[data-job="${CSS.escape(code)}"] [data-slot="list-row-title"]`) : null;
 
 // The keys as Kbd (W2-10). A keycap is hidden from assistive technology, so the words beside it name
 // the key once for a screen reader.
@@ -352,7 +332,7 @@ function ShortcutHint() {
   );
   return (
     <p className={`flex items-center gap-1 whitespace-nowrap ${SMALL} ${MUTED}`}>
-      {key('J', <Kbd>J</Kbd>)}{key(' or K', <Kbd>K</Kbd>)} or arrows to move, {key('Enter', <Kbd name="enter" lang="en" />)} to open, {key('Escape', <Kbd name="escape" lang="en" />)} to close
+      {key('J', <Kbd>J</Kbd>)}{key(' or K', <Kbd>K</Kbd>)} to move, {key('X', <Kbd>X</Kbd>)} to tick, {key('Enter', <Kbd name="enter" lang="en" />)} to open, {key('Escape', <Kbd name="escape" lang="en" />)} to close
     </p>
   );
 }
@@ -489,8 +469,6 @@ function useMediaQuery(query: string) {
 }
 
 export function OpsQueue() {
-  const rootRef = React.useRef<HTMLDivElement>(null);
-  const rows = React.useRef(new Map<string, HTMLButtonElement>());
   const timers = React.useRef<number[]>([]);
   // AppShell's own breakpoint: the peek is a pane where the sidebar shows, a sheet where it hides.
   const wide = useMediaQuery('(min-width: 768px)');
@@ -501,8 +479,9 @@ export function OpsQueue() {
   const [status, setStatus] = React.useState<StatusId[]>([]);
   // The method is a filter, not a label on every row (D-75).
   const [method, setMethod] = React.useState<Method[]>([]);
-  // A desktop opens on a selected job with its peek, so the screen shows its pattern. A phone
-  // opens on the list alone: there the peek covers it.
+  // A desktop opens on a highlighted job with its peek, so the screen shows its pattern. A phone
+  // opens on the list alone: there the peek covers it. The highlight is the open job while the peek
+  // shows; the ticks are apart (useSelection).
   const [selected, setSelected] = React.useState(() => (window.matchMedia('(min-width: 768px)').matches ? 'J-2418' : ''));
   const [peekOpen, setPeekOpen] = React.useState(() => window.matchMedia('(min-width: 768px)').matches);
   const [pending, setPending] = React.useState<string[]>([]);
@@ -520,22 +499,21 @@ export function OpsQueue() {
     .sort((a, b) => (view === 'done' ? b.due.localeCompare(a.due) : a.due.localeCompare(b.due)));
   const index = visible.findIndex((job) => job.code === selected);
   const selectedJob = jobs.find((job) => job.code === selected) ?? null;
-  // The row a Tab lands on: the selected one, or the first while the selection is filtered out.
-  const tabStop = index >= 0 ? selected : visible[0]?.code;
+  // The ticked rows (D-87): a filter or a view drops the ones that leave the list.
+  const selection = useSelection({ ids: visible.map((job) => job.code) });
 
   const focusRow = (code: string) => {
-    const node = rows.current.get(code);
+    const node = titleOf(code);
     if (!node) return;
     node.scrollIntoView({ block: 'nearest' });
     node.focus({ preventScroll: true });
   };
 
-  const step = (delta: 1 | -1, moveFocus: boolean) => {
+  // The peek's Previous and Next step the highlight without moving the focus.
+  const step = (delta: 1 | -1) => {
     if (!visible.length) return;
     const next = index < 0 ? 0 : Math.min(visible.length - 1, Math.max(0, index + delta));
-    const code = visible[next].code;
-    setSelected(code);
-    if (moveFocus) focusRow(code);
+    setSelected(visible[next].code);
   };
 
   const openJob = (code: string) => {
@@ -546,7 +524,8 @@ export function OpsQueue() {
   const closePeek = () => {
     setPeekOpen(false);
     // After the pane or sheet has gone, the focus goes back to the row it came from.
-    window.setTimeout(() => focusRow(selected), 0);
+    const code = selected;
+    window.setTimeout(() => focusRow(code), 0);
   };
 
   const navigate = (next: ViewId) => {
@@ -608,7 +587,7 @@ export function OpsQueue() {
 
   // Archive applies at once with its undo; delete confirms first and has none (D-81).
   const [menuRow, setMenuRow] = React.useState<string | null>(null);
-  const [deleting, setDeleting] = React.useState<string | null>(null);
+  const [deleting, setDeleting] = React.useState<string[] | null>(null);
   // Where the focus goes once the menu's row has left the list: the next row, else the one before.
   const focusAfter = React.useRef<string | null>(null);
   const neighbour = (code: string) => {
@@ -625,13 +604,17 @@ export function OpsQueue() {
       setJobs(getJobs());
     }, { description: removed.job.title });
   };
-  const remove = async (code: string) => {
+  const remove = async (codes: string[]) => {
     await new Promise((resolve) => window.setTimeout(resolve, FAKE_DELAY));
-    // The confirm closes onto the row after it (its finalFocus).
-    focusAfter.current = neighbour(code);
-    removeJob(code);
+    // The confirm closes onto the row after the last one (its finalFocus).
+    const gone = new Set(codes);
+    const after = visible.slice(visible.findIndex((job) => job.code === codes[codes.length - 1]) + 1).find((job) => !gone.has(job.code));
+    const before = [...visible].reverse().find((job) => !gone.has(job.code));
+    focusAfter.current = after?.code ?? before?.code ?? null;
+    codes.forEach((code) => removeJob(code));
     setJobs(getJobs());
-    toast(`Deleted ${code}`);
+    selection.clear();
+    toast(codes.length === 1 ? `Deleted ${codes[0]}` : `Deleted ${jobsWord(codes.length)}`);
   };
   const copyLink = (code: string) => {
     void navigator.clipboard?.writeText(`${window.location.origin}/jobs/${code}`).catch(() => undefined);
@@ -641,35 +624,73 @@ export function OpsQueue() {
     .sort((a, b) => a.localeCompare(b))
     .map((name) => ({ value: name, label: name }));
 
-  // J and K or the arrows move the selection, Enter opens it, Esc closes the peek. Never while
-  // typing, and never inside a dialog or a list box, which own their keys. An open Picker marks its
-  // Escape as handled (use-overlay's guard, in the capture phase), so the first Escape closes the
-  // Picker and the second the peek.
-  const onKey = React.useRef<(event: KeyboardEvent) => void>(() => {});
-  onKey.current = (event) => {
-    if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return;
-    const target = event.target as HTMLElement;
-    const root = rootRef.current;
-    if (!root || (target !== document.body && !root.contains(target))) return;
-    if (target.closest('input, textarea, select, [contenteditable="true"], [role="dialog"], [role="listbox"]')) return;
-    const inList = target === document.body || Boolean(target.closest('.oq-list'));
-    const key = event.key;
-    if (key === 'j' || key === 'k' || (inList && (key === 'ArrowDown' || key === 'ArrowUp'))) {
-      event.preventDefault();
-      step(key === 'j' || key === 'ArrowDown' ? 1 : -1, inList);
-    } else if (key === 'Enter' && target === document.body && selectedJob) {
-      event.preventDefault();
-      openJob(selectedJob.code);
-    } else if (key === 'Escape' && peekOpen) {
-      event.preventDefault();
-      closePeek();
-    }
+  // Bulk actions (D-87; Kaleb, Q3: "Apply now, 8s Annuler toast (Recommended)"): they apply at once
+  // to every ticked row and clear the ticks; Undo puts back each row's value and the ticks. A
+  // delete confirms first and has no undo (D-77).
+  const ticked = () => visible.filter((job) => selection.isSelected(job.code));
+  const applyBulk = (patch: Partial<Pick<Job, 'status' | 'assignee'>>) => {
+    const targets = ticked().filter((job) => (patch.status ? job.status !== patch.status : job.assignee !== patch.assignee));
+    const before = new Map(ticked().map((job) => [job.code, { status: job.status, assignee: job.assignee }]));
+    const ticks = selection.state;
+    if (!targets.length) return;
+    const text = patch.status ? `moved it to ${STATUS[patch.status].label}` : `gave it to ${patch.assignee}`;
+    const entries = new Map(targets.map((job) => [job.code, { who: ME, text, when: 'Just now' }]));
+    setJobs((list) =>
+      list.map((item) => {
+        const entry = entries.get(item.code);
+        if (!entry) return item;
+        const next: Job = { ...item, ...patch, activity: [entry, ...item.activity] };
+        saveJob(next);
+        return next;
+      }),
+    );
+    selection.clear();
+    toast.undo(patch.status ? `Moved ${jobsWord(targets.length)} to ${STATUS[patch.status].label}` : `Gave ${jobsWord(targets.length)} to ${patch.assignee}`, () => {
+      setJobs((list) =>
+        list.map((item) => {
+          const entry = entries.get(item.code);
+          const was = before.get(item.code);
+          if (!entry || !was) return item;
+          const next: Job = { ...item, ...was, activity: item.activity.filter((line) => line !== entry) };
+          saveJob(next);
+          return next;
+        }),
+      );
+      selection.set(ticks);
+    });
   };
-  React.useEffect(() => {
-    const listener = (event: KeyboardEvent) => onKey.current(event);
-    document.addEventListener('keydown', listener);
-    return () => document.removeEventListener('keydown', listener);
-  }, []);
+  const archiveBulk = () => {
+    const ticks = selection.state;
+    const removed = ticked()
+      .map((job) => removeJob(job.code))
+      .filter((entry): entry is NonNullable<typeof entry> => Boolean(entry));
+    if (!removed.length) return;
+    setJobs(getJobs());
+    selection.clear();
+    toast.undo(`Archived ${jobsWord(removed.length)}`, () => {
+      // Put back in the order they left, so each lands at its own index.
+      [...removed].reverse().forEach((entry) => restoreJob(entry.job, entry.index));
+      setJobs(getJobs());
+      selection.set(ticks);
+    });
+  };
+
+  // S and A: the status or the owner, for the ticked rows (the bulk bar's Pickers), else for the
+  // highlighted one (its row's Pickers). Single keys: they stand down while typing, in a dialog or a
+  // menu, and when the person turned them off (D-88).
+  const [bulkOpen, setBulkOpen] = React.useState<string | null>(null);
+  const [rowPicker, setRowPicker] = React.useState<{ code: string; which: 'status' | 'owner' } | null>(null);
+  const openPicker = (which: 'status' | 'owner') => {
+    if (selection.count > 0) {
+      setBulkOpen(which === 'status' ? 'move' : 'assign');
+      return true;
+    }
+    if (index < 0) return false;
+    setRowPicker({ code: selected, which });
+    return true;
+  };
+  useShortcut('s', () => openPicker('status'));
+  useShortcut('a', () => openPicker('owner'));
 
   const peek = selectedJob ? (
     <JobPeek
@@ -678,7 +699,7 @@ export function OpsQueue() {
       position={index + 1}
       count={visible.length}
       pending={pending.includes(selectedJob.code)}
-      onStep={(delta) => step(delta, false)}
+      onStep={step}
       onClose={closePeek}
       onAdvance={() => advance(selectedJob)}
       owners={owners}
@@ -694,7 +715,7 @@ export function OpsQueue() {
     <ContextMenuContent
       aria-label={`Actions for ${menuRow ?? ''}`}
       data-testid="queue-row-menu"
-      finalFocus={() => rows.current.get(focusAfter.current ?? menuRow ?? '') ?? true}
+      finalFocus={() => titleOf(focusAfter.current ?? menuRow) ?? true}
     >
       {menuJob ? (
         <>
@@ -736,7 +757,7 @@ export function OpsQueue() {
             icon={<Trash2 />}
             onClick={() => {
               focusAfter.current = menuJob.code;
-              setDeleting(menuJob.code);
+              setDeleting([menuJob.code]);
             }}
           >
             Delete
@@ -752,7 +773,7 @@ export function OpsQueue() {
   const listed = view !== 'clients' && view !== 'supplies';
 
   return (
-    <div ref={rootRef}>
+    <div>
       <AppShell className="oq-shell">
         <OpsSidebar {...nav} />
 
@@ -791,7 +812,8 @@ export function OpsQueue() {
 
         <AppShellPanes className={paneOpen ? 'md:grid-cols-[minmax(0,1fr)_var(--peek-width,20rem)]' : undefined}>
           <AppShellPane aria-label="Jobs" className="oq-list">
-            <div className="oq-content">
+            {/* A column as tall as the pane, so the floating bulk bar sits at its foot (D-87). */}
+            <div className={`oq-content flex min-h-full flex-col${selection.count ? ' max-md:pb-20' : ''}`}>
               {listed ? (
                 <>
                   <div className={`flex min-h-[var(--touch-target-min)] items-center gap-4 border-b border-[var(--border)] px-[var(--cell-padding-x,1rem)] ${SMALL} ${MUTED}`}>
@@ -825,21 +847,69 @@ export function OpsQueue() {
                         setMenuRow(code);
                       }}
                     >
-                    <ul aria-label={VIEW_TITLE[view]} className="m-0 list-none p-0">
+                    {/* The show-less row (D-75): title, due or Overdue, the status as its one box, the
+                        owner. A press on the row opens the peek; the two Pickers work in place. */}
+                    <ListRows
+                      id={LIST_ID}
+                      aria-label={VIEW_TITLE[view]}
+                      selection={selection}
+                      // The peek keeps a job a filter hides, and the list then has no highlight; a job that
+                      // left the list (archived, deleted) hands the highlight to its neighbour, and the peek
+                      // follows.
+                      highlight={index < 0 && selectedJob ? null : selected || null}
+                      onHighlightChange={(code) => setSelected(code ?? '')}
+                      onEscape={() => {
+                        if (!peekOpen) return false;
+                        closePeek();
+                        return true;
+                      }}
+                      lang="en"
+                    >
                       {visible.map((job) => (
-                        <JobRow
+                        <ListRow
                           key={job.code}
-                          job={job}
-                          selected={job.code === selected}
-                          tabbable={job.code === tabStop}
+                          // data-job names the row for the list's one ContextMenu (W2-24).
+                          data-job={job.code}
+                          value={job.code}
+                          title={job.title}
                           onOpen={() => openJob(job.code)}
-                          register={(node) => {
-                            if (node) rows.current.set(job.code, node);
-                            else rows.current.delete(job.code);
-                          }}
+                          current={peekOpen && job.code === selected}
+                          meta={
+                            <ListRowMeta className={`oq-due ${SMALL} ${MUTED}`}>
+                              <DueDate job={job} />
+                            </ListRowMeta>
+                          }
+                          controls={
+                            <>
+                              <Picker
+                                label="Status"
+                                trigger="ghost"
+                                items={STATUS_OPTIONS}
+                                value={job.status}
+                                open={rowPicker?.code === job.code && rowPicker.which === 'status'}
+                                onOpenChange={(open) => setRowPicker(open ? { code: job.code, which: 'status' } : null)}
+                                onValueChange={(next) => (next ? change(job, { status: next as StatusId }) : undefined)}
+                                renderValue={(chosen) => (chosen[0] ? <JobStatus status={chosen[0].value as StatusId} /> : null)}
+                                className="oq-status mx-0 w-auto py-0"
+                                data-testid="row-status"
+                              />
+                              <Picker
+                                label="Owner"
+                                trigger="ghost"
+                                items={owners}
+                                value={job.assignee}
+                                open={rowPicker?.code === job.code && rowPicker.which === 'owner'}
+                                onOpenChange={(open) => setRowPicker(open ? { code: job.code, which: 'owner' } : null)}
+                                onValueChange={(next) => (next ? change(job, { assignee: next }) : undefined)}
+                                renderValue={(chosen) => (chosen[0] ? <Person name={chosen[0].label} /> : null)}
+                                className={`oq-owner mx-0 w-auto py-0 ${SMALL}`}
+                                data-testid="row-owner"
+                              />
+                            </>
+                          }
                         />
                       ))}
-                    </ul>
+                    </ListRows>
                     </ContextMenuTrigger>
                     {rowMenu}
                     </ContextMenu>
@@ -852,6 +922,47 @@ export function OpsQueue() {
                       />
                     </div>
                   )}
+                  {/* After the list, so Tab reaches it; it never takes the focus when it shows. */}
+                  <BulkBar
+                    selection={selection}
+                    listId={LIST_ID}
+                    lang="en"
+                    words={{ group: (count) => `Actions for ${jobsWord(count)}`, count: (count) => `${count} selected` }}
+                    openAction={bulkOpen}
+                    onOpenActionChange={setBulkOpen}
+                    // Move and Assign in the bar; Archive goes with Delete in "•••", the two that take
+                    // rows away (Δ-150).
+                    visible={{ desk: 2, phone: 1 }}
+                    className="mt-auto mb-[var(--space-4)]"
+                    data-testid="queue-bulk-bar"
+                    actions={[
+                      {
+                        id: 'move',
+                        label: 'Move to',
+                        icon: <ArrowRightLeft />,
+                        options: STATUS_OPTIONS,
+                        onPick: (status) => applyBulk({ status: status as StatusId }),
+                      },
+                      {
+                        id: 'assign',
+                        label: 'Assign to',
+                        icon: <UserRound />,
+                        options: owners,
+                        onPick: (owner) => applyBulk({ assignee: owner }),
+                      },
+                      { id: 'archive', label: 'Archive', icon: <Archive />, onSelect: archiveBulk },
+                      {
+                        id: 'delete',
+                        label: 'Delete',
+                        icon: <Trash2 />,
+                        destructive: true,
+                        onSelect: () => {
+                          focusAfter.current = null;
+                          setDeleting(ticked().map((job) => job.code));
+                        },
+                      },
+                    ]}
+                  />
                 </>
               ) : (
                 <div className="p-[var(--surface-padding,1rem)]">
@@ -884,10 +995,10 @@ export function OpsQueue() {
       <ConfirmDialog
         open={deleting !== null}
         onOpenChange={(open) => (open ? undefined : setDeleting(null))}
-        title={`Delete ${deleting ?? ''}`}
-        description="The job, its lines and its files do not come back. Archive keeps it instead."
+        title={deleting && deleting.length > 1 ? `Delete ${jobsWord(deleting.length)}` : `Delete ${deleting?.[0] ?? ''}`}
+        description={deleting && deleting.length > 1 ? 'The jobs, their lines and their files do not come back. Archive keeps them instead.' : 'The job, its lines and its files do not come back. Archive keeps it instead.'}
         onConfirm={() => (deleting ? remove(deleting) : undefined)}
-        finalFocus={() => rows.current.get(focusAfter.current ?? '')}
+        finalFocus={() => titleOf(focusAfter.current) ?? undefined}
       />
 
       {/* Idle until a commit lands; outside every gap, so it takes no room. */}

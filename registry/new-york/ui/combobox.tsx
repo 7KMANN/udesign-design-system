@@ -45,7 +45,7 @@ const comboboxSurfaceClasses = cn(
 
 /**
  * An option, shared with the Picker: --control-height high (32 on a mouse in operations, 44 on touch
- * and below 768px, 40 on the floor), a 16px leading column for an icon, an avatar or a dot, the label,
+ * and below 768px), a 16px leading column for an icon, an avatar or a dot, the label,
  * and the check at the end. The active option (arrows or pointer) is on the hover step, a press on the
  * pressed step. The focus stays in the field, so the active option is a cursor, not a focus: in
  * forced colours, where the hover step's fill is dropped, it draws a Highlight outline instead.

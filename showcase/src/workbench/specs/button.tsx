@@ -37,7 +37,7 @@ export default {
     'Ban 16: no control without a pressed state',
     'Ban 20: 44px targets on touch',
     'Ban 26: uniform emphasis',
-    'D-69: one height, 32 on a mouse from md, 44 on touch, 40 on the floor',
+    'D-69: one height, 32 on a mouse from md, 44 on touch and below md',
     'D-39: a pending button keeps its name',
     'D-73: a pending button keeps focus and ignores clicks',
   ],

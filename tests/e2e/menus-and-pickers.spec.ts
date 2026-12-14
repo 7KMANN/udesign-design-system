@@ -264,14 +264,15 @@ test.describe("job queue (W2-17)", () => {
     // The page behind a modal Picker is hidden from assistive technology, so read the name itself.
     await expect(filter).toHaveAttribute("aria-label", "Status: 2 selected")
     // The closing press, over the list: the backdrop takes it, no row opens.
-    const row = page.locator(".oq-row").first()
+    const row = page.locator('#queue-list [data-slot="list-row"]').first()
     const box = (await row.boundingBox())!
     await page.mouse.click(box.x + 40, box.y + box.height / 2)
     await expect(popup).toHaveCount(0)
     await expect(peekTitle).toHaveText(before)
-    expect(await page.locator(".oq-row").count()).toBeLessThan(14)
-    // The keys in the hint are Kbd, with the words for a screen reader beside them.
-    await expect(page.locator('[data-slot="kbd"]')).toHaveCount(4)
+    expect(await page.locator('#queue-list [data-slot="list-row"]').count()).toBeLessThan(14)
+    // The keys in the hint are Kbd, with the words for a screen reader beside them: J, K, X (W3-07),
+    // Enter and Escape.
+    await expect(page.locator('[data-slot="kbd"]')).toHaveCount(5)
   })
 
   test("the peek's owner applies at once; Esc closes the Picker first, then the peek", async ({ page }) => {

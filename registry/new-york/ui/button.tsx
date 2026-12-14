@@ -19,7 +19,7 @@ export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElemen
   pending?: boolean
   /**
    * One height for every size (D-69): --control-height, 32px on a mouse from
-   * md in operations, 44px on touch and below md, 40px on the floor.
+   * md in operations, 44px on touch and below md.
    * compact narrows the inline padding only; icon is a square.
    */
   size?: "compact" | "default" | "icon"

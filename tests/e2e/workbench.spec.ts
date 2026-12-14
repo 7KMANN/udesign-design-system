@@ -148,12 +148,12 @@ test("?component=button opens the Button page, page= still opens a page, and the
   await expect.poll(() => page.evaluate(() => location.search)).toMatch(/&component=button$/)
 
   await page.getByTestId("wb-surface-card").click()
-  await page.getByTestId("wb-density-floor").click()
+  await page.getByTestId("wb-density-compact").click()
   await page.getByTestId("wb-measure-on").click()
   await page.getByTestId("wb-size-compact").click()
   await page.getByTestId("wb-quadrants-all").click()
   await expect.poll(() => page.evaluate(() => location.search)).toMatch(
-    /&component=button&quadrants=1&surface=card&density=floor&measure=1&size=compact$/,
+    /&component=button&quadrants=1&surface=card&density=compact&measure=1&size=compact$/,
   )
   const link = await page.evaluate(() => location.search)
   await expect(bench.locator("[data-quadrant]")).toHaveCount(4)
@@ -165,7 +165,7 @@ test("?component=button opens the Button page, page= still opens a page, and the
   const reopened = await openWorkbench(again, link.slice(1))
   await expect(reopened.locator("[data-quadrant]")).toHaveCount(4)
   await expect(again.getByTestId("wb-surface-card")).toHaveAttribute("aria-pressed", "true")
-  await expect(reopened.locator('[data-wb-specimen][data-density="floor"]')).toHaveCount(4)
+  await expect(reopened.locator('[data-wb-specimen][data-density="compact"]')).toHaveCount(4)
   await expect(reopened.locator('td[data-size="default"]')).toHaveCount(0)
 
   // A page from the rail leaves the workbench, and page= works as it always has.
@@ -201,14 +201,16 @@ test("the Button matrix has every variant, size and state, or n/a with a reason"
 })
 
 test("density, measure and the card surface reach the matrix", async ({ page }) => {
-  // Operations on a mouse: 32px controls, 40px at the floor density (D-69); presentation has no density.
+  // Operations on a mouse: 32px controls, compact included (D-69: compact moves rows, never a control;
+  // the floor's 40 is gone, Δ-142); presentation has no density.
   const height = (bench: Locator) => cell(bench, "react", "default", "default", "rest").locator("button").evaluate((el) => (el as HTMLElement).offsetHeight)
   let bench = await openWorkbench(page, "component=button&design=operations&size=default&measure=1")
   expect(await height(bench)).toBe(32)
   await expect(cell(bench, "react", "default", "default", "rest").locator("[data-wb-measure]")).toHaveText(/× 32$/)
-  await page.getByTestId("wb-density-floor").click()
-  await expect.poll(() => height(bench)).toBe(40)
-  await expect(cell(bench, "react", "default", "default", "rest").locator("[data-wb-measure]")).toHaveText(/× 40$/)
+  await page.getByTestId("wb-density-compact").click()
+  await expect(bench.locator('[data-wb-specimen][data-density="compact"]')).toHaveCount(1)
+  expect(await height(bench)).toBe(32)
+  await expect(cell(bench, "react", "default", "default", "rest").locator("[data-wb-measure]")).toHaveText(/× 32$/)
   await expect(page.getByTestId("density-inert")).toHaveCount(0)
 
   // The card surface is the registry Card, white on the stone canvas. Operations has one secondary
@@ -222,7 +224,7 @@ test("density, measure and the card surface reach the matrix", async ({ page }) 
   expect(await card.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe("rgb(255, 255, 255)")
   await expect.poll(fill).toBe("rgb(233, 227, 214)")
 
-  bench = await openWorkbench(page, "component=button&density=floor")
+  bench = await openWorkbench(page, "component=button&density=compact")
   await expect(page.getByTestId("density-inert")).toBeVisible()
 })
 
@@ -238,13 +240,16 @@ const tableHeights = (bench: Locator, example: string) =>
     return { head: head.offsetHeight, rows: rows.map((row) => row.offsetHeight), cellPadding }
   })
 
-test("on a mouse from md: controls 32, the floor 40; rows 44, compact 36, the floor 56; headers 36", async ({ page }) => {
+test("on a mouse from md: controls 32; rows 44, compact 36; headers 36; an old floor address is the default", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 })
   expect(await page.evaluate(() => matchMedia("(pointer: fine)").matches)).toBe(true)
   let bench = await openWorkbench(page, "component=button&design=operations&size=default")
   expect(await buttonHeight(bench)).toBe(32)
+  // The floor density is gone (Kaleb, 2026-12-12: "Yep remove floor"; Δ-142): density=floor in an
+  // address reads as the default, so the button keeps 32 and the specimen carries no density.
   bench = await openWorkbench(page, "component=button&design=operations&size=default&density=floor")
-  expect(await buttonHeight(bench)).toBe(40)
+  expect(await buttonHeight(bench)).toBe(32)
+  await expect(bench.locator("[data-wb-specimen][data-density]")).toHaveCount(0)
   bench = await openWorkbench(page, "component=button&design=presentation&size=default")
   expect(await buttonHeight(bench), "presentation keeps 44 on a mouse").toBe(44)
 
@@ -252,14 +257,15 @@ test("on a mouse from md: controls 32, the floor 40; rows 44, compact 36, the fl
   expect(await tableHeights(bench, "no density of its own")).toEqual({ head: 36, rows: [44, 44, 44], cellPadding: "6px" })
   expect(await tableHeights(bench, "default")).toEqual({ head: 36, rows: [44, 44, 44], cellPadding: "6px" })
   expect(await tableHeights(bench, "compact")).toEqual({ head: 36, rows: [36, 36, 36], cellPadding: "2px" })
-  expect(await tableHeights(bench, "floor")).toEqual({ head: 40, rows: [56, 56, 56], cellPadding: "8px" })
   // A value the tokens do not name selects nothing: comfortable is gone (wave 1 plan 3.2), and so is
-  // its example (W1-18). Set on a table, it leaves the default rows.
-  await bench
-    .getByRole("region", { name: "Orders, no density of its own, rest", exact: true })
-    .first()
-    .evaluate((region) => region.setAttribute("data-density", "comfortable"))
-  expect(await tableHeights(bench, "no density of its own")).toEqual({ head: 36, rows: [44, 44, 44], cellPadding: "6px" })
+  // its example (W1-18); so is the floor (Δ-142). Set on a table, either leaves the default rows.
+  for (const value of ["comfortable", "floor"]) {
+    await bench
+      .getByRole("region", { name: "Orders, no density of its own, rest", exact: true })
+      .first()
+      .evaluate((region, density) => region.setAttribute("data-density", density), value)
+    expect(await tableHeights(bench, "no density of its own"), value).toEqual({ head: 36, rows: [44, 44, 44], cellPadding: "6px" })
+  }
   // Density set on the whole specimen, as on <html>, reaches a table with none of its own.
   bench = await openWorkbench(page, "component=table&design=operations&density=compact")
   expect((await tableHeights(bench, "no density of its own")).rows).toEqual([36, 36, 36])
@@ -267,30 +273,28 @@ test("on a mouse from md: controls 32, the floor 40; rows 44, compact 36, the fl
   expect((await tableHeights(bench, "default")).rows).toEqual([44, 44, 44])
 })
 
-test("below 768px a mouse keeps 44: controls, rows, the compact density and the floor's controls", async ({ page }) => {
+test("below 768px a mouse keeps 44: controls, rows and the compact density", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 })
   let bench = await openWorkbench(page, "component=button&design=operations&size=default&viewport=mobile")
   expect(await buttonHeight(bench)).toBe(44)
-  bench = await openWorkbench(page, "component=button&design=operations&size=default&viewport=mobile&density=floor")
-  expect(await buttonHeight(bench), "the floor's 40 is a mouse's from md (ban 20)").toBe(44)
+  bench = await openWorkbench(page, "component=button&design=operations&size=default&viewport=mobile&density=compact")
+  expect(await buttonHeight(bench), "compact moves rows, never a control (ban 20)").toBe(44)
   bench = await openWorkbench(page, "component=table&design=operations&viewport=mobile")
   expect(await tableHeights(bench, "compact")).toEqual({ head: 44, rows: [44, 44, 44], cellPadding: "0px" })
-  expect(await tableHeights(bench, "floor")).toEqual({ head: 44, rows: [56, 56, 56], cellPadding: "6px" })
 })
 
 test.describe("on touch", () => {
   test.use({ hasTouch: true })
 
-  test("touch keeps 44 at every width, compact included; the floor is 52 with 60px rows", async ({ page }) => {
+  test("touch keeps 44 at every width, compact included", async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 900 })
     expect(await page.evaluate(() => matchMedia("(pointer: coarse)").matches), "touch emulation reports a coarse pointer").toBe(true)
     let bench = await openWorkbench(page, "component=button&design=operations&size=default")
     expect(await buttonHeight(bench)).toBe(44)
-    bench = await openWorkbench(page, "component=button&design=operations&size=default&density=floor")
-    expect(await buttonHeight(bench)).toBe(52)
+    bench = await openWorkbench(page, "component=button&design=operations&size=default&density=compact")
+    expect(await buttonHeight(bench)).toBe(44)
     bench = await openWorkbench(page, "component=table&design=operations")
     expect(await tableHeights(bench, "compact")).toEqual({ head: 44, rows: [44, 44, 44], cellPadding: "0px" })
-    expect(await tableHeights(bench, "floor")).toEqual({ head: 52, rows: [60, 60, 60], cellPadding: "4px" })
   })
 })
 

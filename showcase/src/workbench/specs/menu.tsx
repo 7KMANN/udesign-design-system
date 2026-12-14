@@ -145,7 +145,7 @@ export default examplePage({
     'A list of actions opened from a button: a record\'s "more" menu, a toolbar\'s overflow, a view\'s columns and sort. Modal: its backdrop takes the press that closes it. No inputs (a list that needs a search is a Picker) and no accent; a destructive item goes last, after a separator. Below 768px it opens as a sheet on the bottom edge.',
   source: 'registry/new-york/ui/menu.tsx',
   rules: [
-    'D-78 (proposed), DESIGN.md "Menus and pickers": items at --control-height (32 on a mouse, 44 on touch and below 768px, 40 on the floor), a 16px icon column, 8px gaps',
+    'D-78 (proposed), DESIGN.md "Menus and pickers": items at --control-height (32 on a mouse, 44 on touch and below 768px), a 16px icon column, 8px gaps',
     'D-78 (proposed): no accent and no input in a menu; a destructive item last, after a MenuSeparator, in --tone-danger-foreground',
     'D-76 (proposed), DESIGN.md "Overlays": inside an open Dialog or Sheet it portals into it, is positioned fixed, and the first Escape closes the menu only',
     'D-80 (proposed): below 768px the same popup is pinned to the bottom edge: full width, --radius-lg top corners, a backdrop, a grab handle, at most 70svh',
@@ -255,17 +255,6 @@ export default examplePage({
               </div>
             </SheetContent>
           </Sheet>
-        </FramedExample>
-      ),
-    },
-    {
-      name: 'Floor, 40px items',
-      render: () => (
-        <FramedExample component="menu" example="Floor, 40px items" title="Menu, open on the floor" width={1024} height="26rem">
-          <div className="wbx-stage-page" data-scenario="floor">
-            <OpenMenu />
-            <Note>On the floor (data-scenario="floor") the region's attributes travel with the portal, so the items are 40px.</Note>
-          </div>
         </FramedExample>
       ),
     },

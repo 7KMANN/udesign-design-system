@@ -21,8 +21,10 @@ the system is a base that grows by scenario, see "Scenarios and changing the sys
 (four layers, response-time budget) is owned by `udesign-docs`, linked below.
 
 **2. Press.** A CSS `:active` treatment using `--interactive-pressed` or `--motion-press-scale`,
-on an element a keyboard can reach, with a `:focus-visible` ring (never `:focus`). A clickable row,
-card, or list item is `Pressable`, never a `div` with `onClick`. A `TableRow` has no press state.
+on an element a keyboard can reach, with a `:focus-visible` ring (never `:focus`). A clickable card
+or list item is `Pressable`, never a `div` with `onClick`. A row that holds controls is a `ListRow`:
+its title is the one press, stretched over the row; its controls sit on top and work in place (D-86,
+proposed). A `TableRow` has no press state.
 To put a `Button` inside an overlay's trigger, pass it through `render` on a Base UI item (`Popover`,
 `Menu`, `ContextMenu`, `Drawer`) and `asChild` on a Radix one (`Dialog`, `Sheet`, `Select`,
 `Tooltip`, `Tabs`); the Button keeps its own press (D-76, proposed). `Picker` draws its own trigger

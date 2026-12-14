@@ -670,10 +670,10 @@ export function defineOverlayNesting(engine: BrowserName) {
           await page.goto(fixture("dialog", "popover", "&region=1"))
           await openAll(page, "dialog", false)
           await expect(host(page)).toHaveAttribute("data-scenario", "task")
-          await expect(host(page)).toHaveAttribute("data-density", "floor")
+          await expect(host(page)).toHaveAttribute("data-density", "compact")
           const positioner = page.locator('[data-slot="popover-positioner"]')
           await expect(positioner).toHaveAttribute("data-scenario", "task")
-          await expect(positioner).toHaveAttribute("data-density", "floor")
+          await expect(positioner).toHaveAttribute("data-density", "compact")
           // The popup portals into the dialog, the host the context gives it.
           expect(await positioner.evaluate((el) => Boolean(el.closest('[data-slot="dialog-content"]')))).toBe(true)
         })

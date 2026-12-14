@@ -31,7 +31,7 @@ describe("reference screens", () => {
     expect(document.documentElement).toHaveAttribute("data-theme", "dark")
     await userEvent.click(screen.getByRole("radio", { name: /Compacte/ }))
     expect(document.documentElement).toHaveAttribute("data-density", "compact")
-    expect(onSave).toHaveBeenLastCalledWith({ theme: "dark", density: "compact" })
+    expect(onSave).toHaveBeenLastCalledWith({ theme: "dark", density: "compact", singleKeys: "on" })
     document.documentElement.removeAttribute("data-theme")
     document.documentElement.removeAttribute("data-density")
     localStorage.clear()

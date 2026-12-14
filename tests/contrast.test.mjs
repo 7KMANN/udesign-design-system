@@ -384,6 +384,23 @@ for (const [themeName, tree] of profiles) {
     }
   });
 
+  // W3-05 (D-86, proposed): a list row's states. The ring is drawn inside the row, on its own fill:
+  // the hover step (a highlighted or open row), the canvas and panel hover, and the ticked fill; it
+  // holds 3:1 on each. A ticked row is the selected fill, its 2px start bar and the checked box: the
+  // bar holds 3:1 on the fill and on the surface beside it, so the mark is never the fill alone (ban
+  // 11). The title, the meta and the ghost Pickers' words hold 4.5:1 on every fill a row takes.
+  test(`${themeName} a list row's ring, ticked bar and words read on every fill it takes`, () => {
+    for (const fill of ['interactive.hover', 'interactive.pressed', 'role.canvas-hover', 'role.panel-hover', 'interactive.selected']) {
+      assertOrPending(themeName, tree, 'interactive.focus', fill, 3, []);
+      assertPair(tree, 'role.foreground', fill);
+      assertPair(tree, 'role.muted-foreground', fill);
+    }
+    assertPair(tree, 'interactive.selected-foreground', 'interactive.selected');
+    for (const surface of ['interactive.selected', 'role.background', 'role.card']) {
+      assertOrPending(themeName, tree, 'interactive.selected-border', surface, 3, []);
+    }
+  });
+
   test(`${themeName} accent and danger text meet 4.5:1 on every surface`, () => {
     for (const text of ['role.primary-text', 'tone.danger.foreground']) {
       for (const surface of ['role.background', 'role.card', 'role.popover', 'role.muted', 'surface.raised', 'interactive.hover']) {

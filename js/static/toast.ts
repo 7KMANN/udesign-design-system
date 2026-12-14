@@ -23,7 +23,7 @@
 // in it come back to the region when it closes. Words follow <html lang> (or the nearest lang above
 // options.from); every word is also an option. A toast also copies the region of options.from (the
 // nearest data-density, data-density-default and data-scenario, <html>'s left out), so a toast fired
-// on the floor has the floor's targets, as the React Toaster does.
+// in a compact region or the task scenario looks as that region does, as the React Toaster does.
 
 import {
   HOLD_FALLBACK_MS,

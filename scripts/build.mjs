@@ -667,8 +667,8 @@ function formatConditionBlocks(conditionsTree, operationsTree, roots) {
   const densityForms = (density) => roots.flatMap((root) => [`${root}[data-density="${density}"]`, `${root} [data-density="${density}"]`]);
   // A product's own default (D-11 amended, Δ-106): data-density-default on <html> for the whole
   // app, or on a named dense screen's root. Either yields to any data-density on <html>, which is
-  // the person's explicit Appearance choice (or a floor product's pin). Products only, so the
-  // documentation root (.design-operations) gets none.
+  // the person's explicit Appearance choice. Products only, so the documentation root
+  // (.design-operations) gets none.
   const productDefaultForms = (density) =>
     roots
       .filter((root) => root.startsWith(':root'))

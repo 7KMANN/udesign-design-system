@@ -14,9 +14,12 @@ async function openPage(page: Page, name: string, theme: string, width: "desktop
 
 const METHODS = ["Embroidery", "DTF", "Patch"]
 
-/** What each queue row draws: its boxes, its icon looks, its parts and its height. */
+/** The queue's rows: ListRows since wave 3 (W3-07, Δ-150), each an li[data-job]. */
+const QUEUE_ROW = '#queue-list [data-slot="list-row"]'
+
+/** What each queue row draws: its boxes, its icon looks, its parts in order and its height. */
 const queueRows = (page: Page) =>
-  page.locator(".oq-row").evaluateAll((rows) =>
+  page.locator(QUEUE_ROW).evaluateAll((rows) =>
     rows.map((row) => ({
       text: (row as HTMLElement).innerText.replace(/\s+/g, " ").trim(),
       height: (row as HTMLElement).offsetHeight,
@@ -26,7 +29,9 @@ const queueRows = (page: Page) =>
         word: badge.textContent?.trim(),
         mark: Boolean(badge.querySelector('[data-slot="badge-icon"]')),
       })),
-      parts: [...row.querySelector(".oq-row-grid")!.children].map((part) => part.className.split(" ")[0]),
+      parts: [...row.querySelectorAll(".ud-list-row-title, .oq-due, .oq-status, .oq-owner")].map((part) =>
+        ["ud-list-row-title", "oq-due", "oq-status", "oq-owner"].find((name) => part.classList.contains(name)),
+      ),
     })),
   )
 
@@ -37,7 +42,7 @@ for (const theme of ["light", "dark"] as const) {
     const rows = await queueRows(page)
     expect(rows.length).toBe(14)
     for (const row of rows) {
-      expect(row.parts, row.text).toEqual(["oq-row-title", "oq-row-due", "oq-row-status", "oq-row-assignee"])
+      expect(row.parts, row.text).toEqual(["ud-list-row-title", "oq-due", "oq-status", "oq-owner"])
       expect(row.boxes, `${row.text}: one box, the status`).toBe(1)
       for (const word of row.boxWords) expect(METHODS, `${row.text}: no method in a box`).not.toContain(word)
       // One line where the list is wide: the row is --row-height, 44 (calm by default, D-11 amended).
@@ -53,7 +58,9 @@ for (const theme of ["light", "dark"] as const) {
   })
 }
 
-test("job queue at 375: two lines, the title then status, due and owner, still one box", async ({ page }) => {
+// The ListRow puts the meta before the controls (W3-07, Δ-150), so at 375 the second line reads in
+// the desk's order, due, status and owner, where wave 1's row put the status first.
+test("job queue at 375: two lines, the title then due, status and owner, still one box", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 })
   await openPage(page, "ops-queue", "light", "mobile")
   const rows = await queueRows(page)
@@ -61,12 +68,13 @@ test("job queue at 375: two lines, the title then status, due and owner, still o
     expect(row.boxes, row.text).toBe(1)
     expect(row.height, row.text).toBeGreaterThanOrEqual(60)
   }
-  const first = page.locator(".oq-row").first()
+  const first = page.locator(QUEUE_ROW).first()
   const box = async (selector: string) => (await first.locator(selector).boundingBox())!
-  const [title, status, due, owner] = [await box(".oq-row-title"), await box(".oq-row-status"), await box(".oq-row-due"), await box(".oq-row-assignee")]
+  const [title, due, status, owner] = [await box(".ud-list-row-title"), await box(".oq-due"), await box(".oq-status"), await box(".oq-owner")]
+  expect(due.y).toBeGreaterThan(title.y + title.height - 1)
   expect(status.y).toBeGreaterThan(title.y + title.height - 1)
-  expect(due.x).toBeGreaterThan(status.x)
-  expect(owner.x).toBeGreaterThan(due.x)
+  expect(status.x).toBeGreaterThan(due.x)
+  expect(owner.x).toBeGreaterThan(status.x)
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
 })
 
@@ -85,12 +93,12 @@ test("job queue: the method filter keeps only jobs that use the method, and the 
   await popup.getByRole("option", { name: "Patch" }).click()
   await page.keyboard.press("Escape")
   await expect(popup).toHaveCount(0)
-  const rows = page.locator(".oq-row")
+  const rows = page.locator(QUEUE_ROW)
   await expect.poll(() => rows.count()).toBeLessThan(14)
   const count = await rows.count()
   expect(count).toBeGreaterThan(0)
   for (let index = 0; index < count; index++) {
-    await rows.nth(index).click()
+    await rows.nth(index).locator('[data-slot="list-row-title"]').click()
     const peek = page.getByRole("region", { name: "Job details" })
     await expect(peek.locator("dt", { hasText: /^Method$/ }).locator("xpath=following-sibling::dd[1]")).toContainText("Patch")
   }
@@ -118,7 +126,7 @@ test("job queue below lg: the filters move into a sheet, and the toolbar keeps o
   await expect(sheet).toBeVisible()
   await page.keyboard.press("Escape")
   await expect(toolbar.getByRole("button", { name: "Filters (1)" })).toBeVisible()
-  expect(await page.locator(".oq-row").count()).toBeLessThan(14)
+  expect(await page.locator(QUEUE_ROW).count()).toBeLessThan(14)
 })
 
 test("project record: payment and methods are plain facts, the status is the one box", async ({ page }) => {
@@ -142,7 +150,7 @@ test("production table: a missed date is the date and the Overdue icon look, nev
 // Δ-106: the production table opens compact until the person chooses; their choice wins; the job
 // queue, with no default of its own, opens calm; touch and below 768px keep 44.
 const tableRow = (page: Page) => page.locator('[data-slot="table"] tbody tr[data-job]').first().evaluate((row) => (row as HTMLElement).offsetHeight)
-const queueRow = (page: Page) => page.locator(".oq-row").first().evaluate((row) => (row as HTMLElement).offsetHeight)
+const queueRow = (page: Page) => page.locator(QUEUE_ROW).first().evaluate((row) => (row as HTMLElement).offsetHeight)
 
 test("density: the production table opens compact until the person chooses, and the choice wins (D-11 amended)", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 1000 })
@@ -150,7 +158,9 @@ test("density: the production table opens compact until the person chooses, and 
     ["", null, 36],
     ["&density=standard", "default", 44],
     ["&density=compact", "compact", 36],
-    ["&density=floor", "floor", 56],
+    // The floor density is gone (Kaleb, 2026-12-12: "Yep remove floor"; Δ-142): an old address
+    // opens on Product default, so the table keeps its own compact default.
+    ["&density=floor", null, 36],
   ] as const) {
     await openPage(page, "ops-table", "light", "desktop", extra)
     expect(await page.evaluate(() => document.documentElement.getAttribute("data-density")), extra || "nothing chosen").toBe(html)

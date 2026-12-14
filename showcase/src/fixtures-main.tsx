@@ -626,7 +626,7 @@ function OverlayNesting() {
     </main>
   );
   return nesting.get('region') === '1' ? (
-    <div data-scenario="task" data-density="floor" data-testid="region">
+    <div data-scenario="task" data-density="compact" data-testid="region">
       {page}
     </div>
   ) : (

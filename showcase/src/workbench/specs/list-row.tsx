@@ -1,0 +1,250 @@
+import { useState, type CSSProperties, type ReactNode } from 'react';
+import { ListRow, ListRowGroup, ListRowMeta, ListRows } from '@/components/ui/list-row';
+import { Picker, type PickerOption } from '@/components/ui/picker';
+import { StatusBadge } from '@/components/ui/status-badge';
+import { useSelection } from '@/components/ui/use-selection';
+import { examplePage, Note } from '../example-kit';
+import type { ComponentSpec, MatrixCell, MatrixState } from '../types';
+
+// Placeholder jobs, no real client. A row shows less (D-75, Kaleb: "E. Show less (Recommended)"):
+// the title, due or Overdue, the status as its one box, the owner. The code and the client are in
+// the peek, so the specimen has none.
+const JOBS = [
+  { id: 'J-2418', title: '24 casquettes brodées', due: '18 déc.', late: false, status: 'production', owner: 'Maya' },
+  { id: 'J-2419', title: '48 t-shirts, impression DTF', due: '12 déc.', late: true, status: 'waiting', owner: 'Léo' },
+  { id: 'J-2420', title: '60 tuques avec écusson', due: '20 déc.', late: false, status: 'ready', owner: 'Maya' },
+  { id: 'J-2421', title: '36 cotons ouatés, broderie', due: '22 déc.', late: false, status: 'production', owner: 'Théo' },
+] as const;
+
+const STATUS: Record<string, { label: string; tone: 'neutral' | 'progress' | 'success' }> = {
+  waiting: { label: 'En attente', tone: 'neutral' },
+  production: { label: 'En production', tone: 'progress' },
+  ready: { label: 'Prêt', tone: 'success' },
+};
+const STATUS_OPTIONS: PickerOption[] = Object.entries(STATUS).map(([value, { label }]) => ({ value, label }));
+const OWNERS: PickerOption[] = ['Léo', 'Maya', 'Théo'].map((name) => ({ value: name, label: name }));
+
+// The single-row examples fill their cell, narrower than a 40rem list, so they show the stacked form
+// and the title ends in an ellipsis where the cell is narrow; the whole lists below span the row and
+// show one line.
+const CELL: CSSProperties = { inlineSize: '100%', maxInlineSize: '17rem' };
+
+const Due = ({ job }: { job: (typeof JOBS)[number] }) =>
+  job.late ? (
+    // Overdue is the warning tone's fixed icon and the word (D-72 B), never a box (D-75).
+    <StatusBadge variant="icon" tone="warning">
+      <span>En retard, {job.due}</span>
+    </StatusBadge>
+  ) : (
+    <span>Pour le {job.due}</span>
+  );
+
+function Controls({ job, interactive }: { job: (typeof JOBS)[number]; interactive: boolean }) {
+  const [status, setStatus] = useState<string>(job.status);
+  const [owner, setOwner] = useState<string>(job.owner);
+  const classes = 'mx-0 w-auto py-0';
+  return (
+    <>
+      <Picker
+        label="Statut"
+        trigger="ghost"
+        items={STATUS_OPTIONS}
+        value={status}
+        disabled={!interactive}
+        onValueChange={(next) => (next ? setStatus(next) : undefined)}
+        renderValue={(chosen) => (chosen[0] ? <StatusBadge tone={STATUS[chosen[0].value].tone}>{chosen[0].label}</StatusBadge> : null)}
+        className={classes}
+      />
+      <Picker
+        label="Responsable"
+        trigger="ghost"
+        items={OWNERS}
+        value={owner}
+        disabled={!interactive}
+        onValueChange={(next) => (next ? setOwner(next) : undefined)}
+        className={classes}
+      />
+    </>
+  );
+}
+
+type Kind = 'Title only' | 'With its check' | 'Ticked' | 'Highlighted by J and K' | 'Open in the peek';
+
+/** One row in a list of one, in the cell's state. keys="none": the page's other lists keep J and K. */
+function OneRow({ kind, state, label }: { kind: Kind; state: MatrixState; label: string }) {
+  const job = JOBS[0];
+  const selection = useSelection({ ids: [job.id], defaultValue: kind === 'Ticked' ? { mode: 'some', ids: new Set([job.id]), anchor: job.id } : undefined });
+  const checked = kind !== 'Title only';
+  return (
+    <ListRows
+      aria-label={label}
+      keys="none"
+      selection={checked ? selection : undefined}
+      highlight={kind === 'Highlighted by J and K' ? job.id : null}
+      data-keyboard={kind === 'Highlighted by J and K' ? '' : undefined}
+      style={CELL}
+    >
+      <ListRow
+        value={job.id}
+        title={job.title}
+        onOpen={() => undefined}
+        current={kind === 'Open in the peek'}
+        disabled={state === 'disabled'}
+        meta={<ListRowMeta><Due job={job} /></ListRowMeta>}
+      />
+    </ListRows>
+  );
+}
+
+function StaticRow({ kind, state, label }: { kind: Kind; state: MatrixState; label: string }) {
+  const job = JOBS[0];
+  const id = `wb-lr-${kind.replace(/\W+/g, '-')}-${state}`;
+  const disabled = state === 'disabled';
+  return (
+    <div className="ud-list-rows" style={CELL}>
+      <ul aria-label={label}>
+        <li className="ud-list-row" data-disabled={disabled ? '' : undefined}>
+          {kind !== 'Title only' ? (
+            <span className="ud-list-row-check">
+              <input type="checkbox" className="ud-checkbox" aria-label={`Sélectionner ${job.title}`} defaultChecked={kind === 'Ticked'} disabled={disabled} />
+            </span>
+          ) : null}
+          <button type="button" className="ud-list-row-title" aria-describedby={id} aria-current={kind === 'Open in the peek' ? 'true' : undefined} disabled={disabled}>
+            {job.title}
+          </button>
+          <span className="ud-list-row-meta" id={id}>
+            <span>Pour le {job.due}</span>
+          </span>
+        </li>
+      </ul>
+    </div>
+  );
+}
+
+/** The whole list: four rows, one ticked, the second highlighted, pickers that work in place. */
+function WholeList({ label, width, inset = false }: { label: string; width?: string; inset?: boolean }) {
+  const selection = useSelection({ ids: JOBS.map((job) => job.id), defaultValue: { mode: 'some', ids: new Set(['J-2420']), anchor: 'J-2420' } });
+  const [highlight, setHighlight] = useState<string | null>('J-2419');
+  const [open, setOpen] = useState<string | null>(null);
+  const style: CSSProperties = { inlineSize: width ?? '100%', ...(inset ? ({ '--row-inset': '6px', '--row-radius': 'var(--radius)' } as CSSProperties) : null) };
+  return (
+    <ListRows aria-label={label} keys="list" selection={selection} highlight={highlight} onHighlightChange={setHighlight} style={style}>
+      {JOBS.map((job) => (
+        <ListRow
+          key={job.id}
+          value={job.id}
+          title={job.title}
+          onOpen={() => setOpen(job.id)}
+          current={open === job.id}
+          meta={<ListRowMeta><Due job={job} /></ListRowMeta>}
+          controls={<Controls job={job} interactive />}
+        />
+      ))}
+    </ListRows>
+  );
+}
+
+function Grouped({ label }: { label: string }) {
+  const groups = [
+    { value: 'g-production', label: 'En production', jobs: JOBS.filter((job) => job.status === 'production') },
+    { value: 'g-other', label: 'En attente et prêts', jobs: JOBS.filter((job) => job.status !== 'production') },
+  ];
+  const [folded, setFolded] = useState<Record<string, boolean>>({});
+  const shown = groups.flatMap((group) => (folded[group.value] ? [] : group.jobs.map((job) => job.id)));
+  const selection = useSelection({ ids: shown });
+  return (
+    <ListRows aria-label={label} keys="list" grouped selection={selection} style={{ inlineSize: '100%' }}>
+      {groups.map((group) => (
+        <ListRowGroup
+          key={group.value}
+          value={group.value}
+          label={group.label}
+          count={group.jobs.length}
+          open={!folded[group.value]}
+          onOpenChange={(open) => setFolded((prev) => ({ ...prev, [group.value]: !open }))}
+        >
+          {group.jobs.map((job) => (
+            <ListRow key={job.id} value={job.id} title={job.title} onOpen={() => undefined} meta={<ListRowMeta><Due job={job} /></ListRowMeta>} />
+          ))}
+        </ListRowGroup>
+      ))}
+    </ListRows>
+  );
+}
+
+const ROWS: Kind[] = ['Title only', 'With its check', 'Ticked', 'Highlighted by J and K', 'Open in the peek'];
+const LISTS = ['A list, one line from 40rem', 'Stacked under 40rem', 'Grouped, folds with its heading', 'Inset pill'] as const;
+
+const ONE_LIST = 'A whole list: its rows take hover, press and focus as the single rows above do. Try J, K, X, Shift+click and Escape inside it.';
+
+const named = (cell: MatrixCell, example: string) => `Travaux, ${example.toLowerCase()}, ${cell.state}`;
+
+const listFor = (example: string, label: string): ReactNode => {
+  if (example === 'Stacked under 40rem') return <WholeList label={label} width="22rem" />;
+  if (example === 'Grouped, folds with its heading') return <Grouped label={label} />;
+  if (example === 'Inset pill')
+    return (
+      <>
+        <WholeList label={label} inset />
+        <Note>--row-inset: 6px and --row-radius on the list: each row is a pill inside it.</Note>
+      </>
+    );
+  return (
+    <>
+      <WholeList label={label} />
+      <Note>The second row is highlighted (J and K), the third ticked. The status and the owner are ghost Pickers: they open in place and never open the row.</Note>
+    </>
+  );
+};
+
+export default examplePage({
+  name: 'list-row',
+  title: 'ListRow',
+  group: 'Content',
+  useWhen:
+    'One item of a list someone works through, such as a job queue. Its title is the one press, stretched over the row: a press anywhere on it opens the item. The check, the pickers and the actions sit on top and work in place. J and K move a highlight apart from the ticks; the list is one Tab stop. No line between rows (tables keep a light one). A clickable card is Pressable; a table of figures is DataTable.',
+  source: 'registry/new-york/ui/list-row.tsx',
+  rules: [
+    'D-86 (proposed): Kaleb, Q2: "Title opens, controls work (Recommended)"',
+    'D-87 (proposed): the selection, the range and the bulk bar',
+    'D-88 (proposed): the keyboard map; single keys stand down with data-single-keys="off"',
+    'D-75 (proposed): "E. Show less (Recommended)": title, due or Overdue, the status, the owner',
+    'D-70 (proposed): "Lists none, tables light (Recommended)"',
+    'Rule 2: a row that holds controls is a ListRow',
+    'Ban 11: a ticked row is a fill, a bar and the box, never a colour alone',
+    'Ban 16: no control without a pressed state',
+  ],
+  examples: [
+    ...ROWS.map((kind) => ({
+      name: kind,
+      render: (cell: MatrixCell) => <OneRow kind={kind} state={cell.state} label={named(cell, kind)} />,
+      static:
+        kind === 'Highlighted by J and K'
+          ? 'A static list has no J and K: the highlight needs ListRow.'
+          : (cell: MatrixCell) => <StaticRow kind={kind} state={cell.state} label={`${named(cell, kind)}, statique`} />,
+    })),
+    ...LISTS.map((example) => ({
+      name: example,
+      render: (cell: MatrixCell) => listFor(example, named(cell, example)),
+      // A whole static list needs the row's width, which a static row of this matrix does not take: it
+      // is in examples/static-catalog.html, with its groups. Each static row is above, state by state.
+      static:
+        example === 'Inset pill'
+          ? 'The static row reads the same two hooks: set --row-inset and --row-radius on the list.'
+          : example === 'Grouped, folds with its heading'
+            ? 'A static group is a <details class="ud-list-group"> with its summary: see "Commandes de l’équipe" in examples/static-catalog.html.'
+            : 'A whole static list is "Commandes de l’équipe" in examples/static-catalog.html; each static row is above.',
+    })),
+  ],
+  states: ['rest', 'hover', 'pressed', 'focus-visible', 'disabled'],
+  notApplicable: (example, state) => ((LISTS as readonly string[]).includes(example) && state !== 'rest' ? ONE_LIST : null),
+  notInMatrix: {
+    Pending: 'A row has no pending state: a change saves in its Picker, which shows its own (D-79).',
+    'Static keys': 'A static list has no J and K, no range and no bulk bar: those need ListRow (plan 3.10).',
+    Touch: 'On touch the check always shows; on a mouse it shows on hover, on the highlighted row and once a row is ticked.',
+  },
+  staticLabel: 'Static ud-list-row',
+  // Short, so the row heading does not run into its cells; the full family is in the stylesheet.
+  staticClasses: (example) => (example === 'Title only' ? 'ud-list-row' : (LISTS as readonly string[]).includes(example) ? null : 'ud-list-row, ud-checkbox'),
+  measure: '[data-slot="list-row"], .ud-list-row',
+}) satisfies ComponentSpec;

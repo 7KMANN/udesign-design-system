@@ -10,8 +10,13 @@ import * as React from "react"
  *   data-theme on <html> always holds the resolved light or dark.
  * - density: the person's choice. "auto" (until they choose) follows the product; "default" (44px
  *   rows) and "compact" (36px rows on a mouse from md) are written as data-density on <html> and win
- *   everywhere. Operations reads it; presentation ignores it. The floor is not a user choice: a floor
- *   product pins data-density="floor" on <html>, and this hook never overwrites it.
+ *   everywhere. Operations reads it; presentation ignores it. There is no floor density any more
+ *   (Kaleb, 2026-12-12: "Yep remove floor"; Δ-142): a data-density="floor" left on <html> selects no
+ *   tokens, and this hook replaces it with the person's choice, or removes it while that is "auto".
+ * - singleKeys: "on" (the default) or "off". Off writes data-single-keys="off" on <html>, and every
+ *   single-key shortcut (J, K, X, S, A...; use-shortcut.ts) stands down, so a person who speaks to the
+ *   computer or presses keys by accident is not surprised (WCAG 2.1.4; D-88, proposed). Space, Enter,
+ *   the arrows, Escape and Ctrl shortcuts keep working.
  * - defaultDensity: the product's own density while the person has not chosen. "compact" writes
  *   data-density-default="compact" on <html>. A product may also open one named dense screen compact
  *   (D-11 amended: "like the production table") by putting data-density-default="compact" on that
@@ -28,10 +33,14 @@ export type AppearanceTheme = "light" | "dark" | "system"
 export type AppearanceDensity = "auto" | "default" | "compact"
 /** A product's own density while the person has not chosen. */
 export type ProductDensity = "default" | "compact"
+/** Single-key shortcuts: on by default; off for a person they get in the way of (WCAG 2.1.4). */
+export type AppearanceSingleKeys = "on" | "off"
 
 export interface Appearance {
   theme: AppearanceTheme
   density: AppearanceDensity
+  /** Missing in a value saved before v4.2.0: read as "on". */
+  singleKeys?: AppearanceSingleKeys
 }
 
 export interface UseAppearanceOptions {
@@ -54,6 +63,9 @@ export interface UseAppearanceResult extends Appearance {
   setTheme: (theme: AppearanceTheme) => void
   /** "auto" gives the choice back to the product. */
   setDensity: (density: AppearanceDensity) => void
+  /** The single-key shortcuts' switch (D-88). */
+  singleKeys: AppearanceSingleKeys
+  setSingleKeys: (singleKeys: AppearanceSingleKeys) => void
 }
 
 export const APPEARANCE_STORAGE_KEY = "ud-appearance"
@@ -63,6 +75,7 @@ const DENSITIES: readonly AppearanceDensity[] = ["auto", "default", "compact"]
 
 const isTheme = (value: unknown): value is AppearanceTheme => THEMES.includes(value as AppearanceTheme)
 const isDensity = (value: unknown): value is AppearanceDensity => DENSITIES.includes(value as AppearanceDensity)
+const isSingleKeys = (value: unknown): value is AppearanceSingleKeys => value === "on" || value === "off"
 
 function readStored(storageKey: string | null): Partial<Appearance> {
   if (!storageKey || typeof window === "undefined") return {}
@@ -71,6 +84,7 @@ function readStored(storageKey: string | null): Partial<Appearance> {
     return {
       ...(isTheme(value?.theme) ? { theme: value.theme } : {}),
       ...(isDensity(value?.density) ? { density: value.density } : {}),
+      ...(isSingleKeys(value?.singleKeys) ? { singleKeys: value.singleKeys } : {}),
     }
   } catch {
     return {}
@@ -81,17 +95,19 @@ const systemDark = () => typeof window !== "undefined" && typeof window.matchMed
 
 /**
  * Writes the pair on <html>: data-theme, data-density for a chosen density (none for "auto"), and
- * data-density-default when the product's own density is compact. A pinned floor density stays.
+ * data-density-default when the product's own density is compact. Any other data-density, such as
+ * the removed "floor", is replaced (Δ-142). singleKeys "off" writes data-single-keys="off"; "on" removes it.
  */
-export function applyAppearance(theme: "light" | "dark", density: AppearanceDensity, root?: HTMLElement, defaultDensity: ProductDensity = "default") {
+export function applyAppearance(theme: "light" | "dark", density: AppearanceDensity, root?: HTMLElement, defaultDensity: ProductDensity = "default", singleKeys: AppearanceSingleKeys = "on") {
   const element = root ?? (typeof document === "undefined" ? null : document.documentElement)
   if (!element) return
   element.setAttribute("data-theme", theme)
   if (defaultDensity === "compact") element.setAttribute("data-density-default", "compact")
   else element.removeAttribute("data-density-default")
-  if (element.getAttribute("data-density") === "floor") return
   if (density === "auto") element.removeAttribute("data-density")
   else element.setAttribute("data-density", density)
+  if (singleKeys === "off") element.setAttribute("data-single-keys", "off")
+  else element.removeAttribute("data-single-keys")
 }
 
 const useIsomorphicLayoutEffect = typeof window === "undefined" ? React.useEffect : React.useLayoutEffect
@@ -103,11 +119,12 @@ export function useAppearance({
   initial,
   onChange,
 }: UseAppearanceOptions = {}): UseAppearanceResult {
-  const [appearance, setAppearance] = React.useState<Appearance>(() => {
+  const [appearance, setAppearance] = React.useState<Required<Appearance>>(() => {
     const stored = readStored(storageKey)
     return {
       theme: isTheme(initial?.theme) ? initial.theme : (stored.theme ?? defaultTheme),
       density: isDensity(initial?.density) ? initial.density : (stored.density ?? "auto"),
+      singleKeys: isSingleKeys(initial?.singleKeys) ? initial.singleKeys : (stored.singleKeys ?? "on"),
     }
   })
   const [prefersDark, setPrefersDark] = React.useState(systemDark)
@@ -130,7 +147,7 @@ export function useAppearance({
     const onStorage = (event: StorageEvent) => {
       if (event.key !== storageKey) return
       const stored = readStored(storageKey)
-      setAppearance((value) => ({ theme: stored.theme ?? value.theme, density: stored.density ?? value.density }))
+      setAppearance((value) => ({ theme: stored.theme ?? value.theme, density: stored.density ?? value.density, singleKeys: stored.singleKeys ?? value.singleKeys }))
     }
     window.addEventListener("storage", onStorage)
     return () => window.removeEventListener("storage", onStorage)
@@ -142,16 +159,16 @@ export function useAppearance({
   const resolvedDensity: ProductDensity = appearance.density === "auto" ? productDensity : appearance.density
 
   useIsomorphicLayoutEffect(() => {
-    applyAppearance(resolvedTheme, appearance.density, undefined, productDensity)
-  }, [resolvedTheme, appearance.density, productDensity])
+    applyAppearance(resolvedTheme, appearance.density, undefined, productDensity, appearance.singleKeys)
+  }, [resolvedTheme, appearance.density, productDensity, appearance.singleKeys])
 
-  const current = React.useRef(appearance)
+  const current = React.useRef<Required<Appearance>>(appearance)
   current.current = appearance
   const update = React.useCallback(
-    (change: Partial<Appearance>) => {
+    (change: Partial<Required<Appearance>>) => {
       const value = current.current
       const next = { ...value, ...change }
-      if (next.theme === value.theme && next.density === value.density) return
+      if (next.theme === value.theme && next.density === value.density && next.singleKeys === value.singleKeys) return
       current.current = next
       setAppearance(next)
       if (storageKey && typeof window !== "undefined") {
@@ -168,12 +185,13 @@ export function useAppearance({
 
   const setTheme = React.useCallback((theme: AppearanceTheme) => update({ theme }), [update])
   const setDensity = React.useCallback((density: AppearanceDensity) => update({ density }), [update])
+  const setSingleKeys = React.useCallback((singleKeys: AppearanceSingleKeys) => update({ singleKeys }), [update])
 
-  return { ...appearance, resolvedTheme, resolvedDensity, setTheme, setDensity }
+  return { ...appearance, resolvedTheme, resolvedDensity, setTheme, setDensity, setSingleKeys }
 }
 
 /**
- * A script for <head>, so data-theme, data-density and data-density-default are on <html> before
+ * A script for <head>, so data-theme, data-density, data-density-default and data-single-keys are on <html> before
  * the first paint and the page never flashes the other theme or density. Pass the same
  * defaultTheme and defaultDensity as the hook. Next.js: <script dangerouslySetInnerHTML={{ __html:
  * appearanceScript() }} /> in the root layout's <head>, with suppressHydrationWarning on <html>.
@@ -185,5 +203,5 @@ export function appearanceScript(
   const key = JSON.stringify(storageKey)
   const theme = JSON.stringify(isTheme(defaultTheme) ? defaultTheme : "system")
   const productDefault = defaultDensity === "compact" ? `d.setAttribute("data-density-default","compact");` : ""
-  return `(function(){var d=document.documentElement,s={};try{s=JSON.parse(localStorage.getItem(${key})||"null")||{}}catch(e){}var t=s.theme==="light"||s.theme==="dark"||s.theme==="system"?s.theme:${theme};if(t==="system")t=window.matchMedia&&window.matchMedia(${JSON.stringify(DARK_QUERY)}).matches?"dark":"light";d.setAttribute("data-theme",t);${productDefault}if(d.getAttribute("data-density")!=="floor"){if(s.density==="compact"||s.density==="default")d.setAttribute("data-density",s.density);else d.removeAttribute("data-density")}})()`
+  return `(function(){var d=document.documentElement,s={};try{s=JSON.parse(localStorage.getItem(${key})||"null")||{}}catch(e){}var t=s.theme==="light"||s.theme==="dark"||s.theme==="system"?s.theme:${theme};if(t==="system")t=window.matchMedia&&window.matchMedia(${JSON.stringify(DARK_QUERY)}).matches?"dark":"light";d.setAttribute("data-theme",t);${productDefault}if(s.density==="compact"||s.density==="default")d.setAttribute("data-density",s.density);else d.removeAttribute("data-density");if(s.singleKeys==="off")d.setAttribute("data-single-keys","off")})()`
 }

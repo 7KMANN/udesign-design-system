@@ -120,7 +120,7 @@ const REGION_ATTRIBUTES = ["data-scenario", "data-density", "data-density-defaul
 /**
  * The nearest data-scenario, data-density and data-density-default on an element or above it.
  * <html> is skipped: its values already reach every overlay. The Toaster reads it from a toast's
- * `from` element, so a toast fired from a floor or a compact region keeps that density.
+ * `from` element, so a toast fired from a compact region keeps that density.
  */
 function readRegionAttributes(element: Element | null | undefined): RegionAttributes {
   const attributes: RegionAttributes = {}

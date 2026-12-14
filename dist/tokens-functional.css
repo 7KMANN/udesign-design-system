@@ -234,15 +234,15 @@
   /* Token hooks (ECH-527) */
   --sidebar-width: 15rem;
   --sidebar-border-width: 0px; /* No sidebar edge: the sidebar sits on the canvas. */
-  --toolbar-height: 44px; /* 44px, hairline included, 56 on the floor (tokens/conditions.tokens.json). */
+  --toolbar-height: 44px; /* 44px, hairline included. */
   --toolbar-padding-x: 1rem; /* AppShellToolbar inline padding. */
   --shell-inset: 8px;
   --shell-radius: 10px;
   --shell-panel: var(--card);
-  --row-height: 44px; /* 44px rows by default, 36 compact on a mouse from md, 56 on the floor (D-70). */
-  --table-head-height: max(36px, var(--control-height)); /* The column header row: 36 on a mouse, 44 on touch, 40 on the floor, so a sort button always fits (wave 1 plan 2.10). */
+  --row-height: 44px; /* 44px rows by default, 36 compact on a mouse from md (D-70). */
+  --table-head-height: max(36px, var(--control-height)); /* The column header row: 36 on a mouse, 44 on touch and below 768px, so a sort button always fits (wave 1 plan 2.10). */
   --cell-padding-x: 0.75rem;
-  --cell-padding-y: max(0px, (var(--row-height) - var(--control-height)) / 2); /* Follows the row: a 32px control sits centred in a 44px row (6px), 2 compact, 8 on the floor, 0 on touch (wave 1 plan 2.10). Replaces D-28's --surface-padding. */
+  --cell-padding-y: max(0px, (var(--row-height) - var(--control-height)) / 2); /* Follows the row: a 32px control sits centred in a 44px row (6px), 2 compact, 0 on touch (wave 1 plan 2.10). Replaces D-28's --surface-padding. */
   --control-padding-x: 0.75rem;
   --control-padding-x-compact: 0.625rem;
   --field-padding-x: 0.75rem; /* Input, Textarea, SelectTrigger and NativeSelect inline padding. NativeSelect keeps its chevron room on the right. */
@@ -254,7 +254,7 @@
   --border-width: 1px; /* Surface hairlines only: Card, Alert, the Dialog and Sheet edges, the Table's row, header and footer lines, ud-card and the ud-table rows. A control's boundary (a field, a checkbox, a choice, a switch) keeps a literal 1px, so no token can remove it. */
   --focus-ring-width: 2px; /* Focus ring width: every focus ring in the registry and in the ud-* classes, the inset field rings included. */
   --focus-ring-offset: 1px;
-  --nav-item-height: var(--control-height); /* NavItem and ud-nav-item (D-69, W1-11): 32px on a mouse from md in operations, 44px on touch and below md, 40px on the floor. */
+  --nav-item-height: var(--control-height); /* NavItem and ud-nav-item (D-69, W1-11): 32px on a mouse from md in operations, 44px on touch and below md. */
   --content-max: 64rem;
   --peek-width: min(50%, max(22rem, 100% - 44rem)); /* Half the panel at most, below that it leaves the list 44rem, down to a 22rem floor. */
   --row-divider-width: 1px; /* Width of --row-divider under a data table's body rows (D-70, W1-05). */
@@ -435,20 +435,7 @@
 }
 :root[data-density="default"], :root [data-density="default"] {
   --row-height: 44px;
-  --control-height: 44px;
-  --control-height-compact: 36px;
-  --touch-target-min: 44px;
-  --toolbar-height: 44px;
-  --surface-padding: 16px;
-  --text-body: 0.875rem;
-  --text-body-leading: 1.25rem;
-  --text-sm: 0.8125rem;
-  --text-sm-leading: 1.125rem;
-  --text-h1: 1.25rem;
-  --text-h1-fluid: var(--text-h1);
-  --table-head-height: max(36px, var(--control-height));
   --cell-padding-y: max(0px, (var(--row-height) - var(--control-height)) / 2);
-  --nav-item-height: var(--control-height);
 }
 @media (min-width: 768px) and (pointer: fine) {
   :root[data-density="default"], :root [data-density="default"] {
@@ -460,41 +447,7 @@
 @media (min-width: 768px) and (pointer: fine) {
   :root[data-density="compact"], :root [data-density="compact"], :root[data-density-default="compact"]:not([data-density]), :root:not([data-density]) [data-density-default="compact"] {
     --row-height: 36px;
-    --table-head-height: max(36px, var(--control-height));
     --cell-padding-y: max(0px, (var(--row-height) - var(--control-height)) / 2);
-    --nav-item-height: var(--control-height);
-  }
-}
-:root[data-density="floor"], :root [data-density="floor"] {
-  --row-height: 56px;
-  --control-height: 44px;
-  --control-height-compact: 44px;
-  --touch-target-min: 44px;
-  --toolbar-height: 56px;
-  --surface-padding: 20px;
-  --text-body: 1rem;
-  --text-body-leading: 1.5rem;
-  --text-sm: 0.875rem;
-  --text-sm-leading: 1.25rem;
-  --text-h1: 1.5rem;
-  --text-h1-fluid: var(--text-h1);
-  --table-head-height: max(36px, var(--control-height));
-  --cell-padding-y: max(0px, (var(--row-height) - var(--control-height)) / 2);
-  --nav-item-height: var(--control-height);
-}
-@media (min-width: 768px) and (pointer: fine) {
-  :root[data-density="floor"], :root [data-density="floor"] {
-    --control-height: 40px;
-    --control-height-compact: 40px;
-    --touch-target-min: 40px;
-  }
-}
-@media (pointer: coarse) {
-  :root[data-density="floor"], :root [data-density="floor"] {
-    --row-height: 60px;
-    --control-height: 52px;
-    --control-height-compact: 48px;
-    --touch-target-min: 48px;
   }
 }
 
@@ -603,7 +556,7 @@
 
 /* Button. One ud-btn-primary per screen, none in a repeated block (AGENTS.md rule 5).
    One height, --control-height (D-69): 32px on a mouse from md in operations, 44px on touch and
-   below md, 40px on the floor. The label is the body size at weight 500, as Button's.
+   below md. The label is the body size at weight 500, as Button's.
    Variants: ud-btn-primary (the accent), -secondary, -outline, -ghost, -destructive (deletes or
    cannot be undone), -link (navigates, reads as text). ud-btn-icon: a square, with an aria-label.
    Pending (D-73), set by the page's script while its action runs: <button class="ud-btn
@@ -1418,7 +1371,7 @@ main:has(> :last-child > .ud-page-section-band:last-child) + .ud-contact-footer 
    aria-label="Principal"> holds ud-nav-item links, aria-current="page" on the page the person is
    on, and ud-nav-group disclosures: <details class="ud-nav-group" open><summary>Commandes</summary>
    then its ud-nav-item links</details>. An item is --nav-item-height high (32px on a mouse from
-   768px in operations, 44px on touch and below, 40px on the floor), its icon 16px. The current
+   768px in operations, 44px on touch and below), its icon 16px. The current
    item is a tab of the work panel (--sidebar-accent) with a 600 label. Navigation is chrome: never
    the accent (rule 5). Put a ud-counter last in an item for a count, and leave it out at 0. */
 .ud-nav { display: flex; flex-direction: column; gap: 1px; padding: var(--space-2); }
@@ -1658,13 +1611,19 @@ main:has(> :last-child > .ud-page-section-band:last-child) + .ud-contact-footer 
 /* Pagination: the pages of a long list or catalog, each a link to its own address. A <nav> named
    for what it pages; the current page aria-current="page", in ink on the selected role, never the
    accent fill; ud-pagination-prev and ud-pagination-next at the ends, aria-disabled="true" and no
-   href where there is no page to go to:
+   href where there is no page to go to; ud-pagination-page, the phone line's "Page 1 sur 2", just
+   before the last link:
    <nav class="ud-pagination" aria-label="Pages du catalogue">
    <a class="ud-pagination-prev" aria-disabled="true">Précédent</a>
    <a href="?page=1" aria-current="page">1</a><a href="?page=2">2</a>
+   <span class="ud-pagination-page">Page 1 sur 2</span>
    <a class="ud-pagination-next" href="?page=2">Suivant</a></nav>.
    Each link is --control-height high and at least as wide, a touch target on a phone; a gap in a
-   long run is <span aria-hidden="true">…</span>. */
+   long run is <span aria-hidden="true">…</span>. Under 768px a nav with the page line is one line
+   (Kaleb, 2026-12-12: "Previous, Page 5 of 12, Next (Recommended)"; Δ-145): Précédent, Page 5 sur
+   12, Suivant; the numbers and gaps hide. From 768px the page line hides and the numbers show. A
+   screen reader hears the page line on a phone and the current number's aria-current on a desk,
+   never both. A nav without the page line keeps its numbers at every width. */
 .ud-pagination { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1); }
 .ud-pagination > a,
 .ud-pagination > span {
@@ -1715,6 +1674,16 @@ main:has(> :last-child > .ud-page-section-band:last-child) + .ud-contact-footer 
 .ud-pagination-next::after {
   -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m9 18 6-6-6-6'/%3E%3C/svg%3E") center / contain no-repeat;
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m9 18 6-6-6-6'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+.ud-pagination > .ud-pagination-page { color: var(--foreground); white-space: nowrap; }
+@media (min-width: 768px) {
+  .ud-pagination > .ud-pagination-page { display: none; }
+}
+@media (max-width: 767.98px) {
+  .ud-pagination:has(> .ud-pagination-page) { flex-wrap: nowrap; justify-content: space-between; }
+  .ud-pagination:has(> .ud-pagination-page) > a:not(.ud-pagination-prev):not(.ud-pagination-next),
+  .ud-pagination:has(> .ud-pagination-page) > span:not(.ud-pagination-page) { display: none; }
+  .ud-pagination > .ud-pagination-page { flex: 1 1 auto; }
 }
 
 /* Disclosure: a heading that shows or hides the text under it, for detail most people skip, such as
@@ -2304,6 +2273,224 @@ html:has(.ud-dialog:modal, .ud-sheet:modal) { overflow: hidden; }
 }
 .ud-checkbox-field:has(> .ud-checkbox:disabled) { color: var(--interactive-disabled-foreground); cursor: not-allowed; }
 
+/* Wave 3 (v4.2.0, unreleased): lists and tables. Each class is the twin of a React item that renders
+   the same classes, so the two read one stylesheet (as ud-choice-group and ud-gallery do). */
+
+/* List row: one item of a list someone works through, the twin of ListRow (D-86, proposed; Kaleb,
+   Q2: "Title opens, controls work (Recommended)"). The title is the one press: a link (or a button
+   the page's script wires) whose ::after stretches over the whole row, so a press anywhere on the
+   row opens it, and the check, the controls and the actions sit on top and work in place.
+   <div class="ud-list-rows"><ul aria-label="Commandes">
+     <li class="ud-list-row">
+       <span class="ud-list-row-check"><input type="checkbox" class="ud-checkbox" aria-label="Sélectionner Commande 1042"></span>
+       <a class="ud-list-row-title" href="/commandes/1042" aria-describedby="c1042">Commande 1042</a>
+       <span class="ud-list-row-meta" id="c1042"><span>Livrée le 3 déc.</span><span class="ud-badge ud-badge-success">Livrée</span></span>
+       <span class="ud-list-row-controls">…</span>
+     </li>
+   </ul></div>
+   No line between rows (D-70: lists none); the row's height and padding separate them. A ticked
+   checkbox fills its row with the selected role and a bar at the start edge, with no script
+   (:has). A static page has no range, no bulk bar and no J and K: those need ListRow. Several
+   lists under headings: ud-list-group, a <details open> whose <summary class="ud-list-group-toggle">
+   folds it. One line from a 40rem list; narrower, the title takes the first line and the meta and
+   controls the second. A meta item with data-drop="1" leaves first as the list narrows (56rem),
+   then data-drop="2" (48rem), then data-drop="3" (40rem). --row-inset and --row-radius (0 by
+   default) give the row an inset pill. */
+.ud-list-rows { container: ud-list-rows / inline-size; }
+.ud-list-rows ul { margin: 0; padding: 0; list-style: none; }
+.ud-list-row {
+  position: relative;
+  box-sizing: border-box;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: var(--space-3);
+  row-gap: 2px;
+  min-height: calc(var(--row-height, var(--touch-target-min)) + var(--space-4));
+  margin-inline: var(--row-inset, 0);
+  padding-block: var(--space-2);
+  padding-inline: var(--list-row-padding-x, var(--space-4));
+  border-radius: var(--row-radius, 0);
+  color: var(--foreground);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: var(--motion-duration-instant) var(--motion-easing-standard);
+  transition-property: background-color;
+}
+/* Narrow: a break after the title line; the meta and the controls go under it, the controls at the end. */
+.ud-list-row::after { content: ""; order: 1; flex-basis: 100%; block-size: 0; }
+.ud-list-row-title {
+  flex: 1 1 0;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-weight: var(--fw-medium);
+  text-align: start;
+  text-decoration: none;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.ud-list-row-title svg { display: inline-block; inline-size: 1rem; block-size: 1rem; margin-inline-end: var(--space-2); vertical-align: -0.1875rem; color: var(--muted-foreground); }
+/* The stretched press: over the whole row, under the check, the controls and the actions. */
+.ud-list-row-title::after { content: ""; position: absolute; inset: 0; border-radius: var(--row-radius, 0); }
+/* The ring is drawn inside the row, on the stretched part, so no pane or list that clips cuts it off. */
+.ud-list-row-title:focus-visible { outline-style: none; }
+.ud-list-row-title:focus-visible::after { outline: var(--focus-ring-width, 2px) solid var(--interactive-focus); outline-offset: calc(var(--focus-ring-width, 2px) * -1); }
+/* The highlighted row (J and K) keeps its ring while the keys move it, also with the focus in the
+   peek: ListRows sets data-keyboard until the next press. */
+.ud-list-rows[data-keyboard] .ud-list-row[data-highlighted] > .ud-list-row-title::after { outline: var(--focus-ring-width, 2px) solid var(--interactive-focus); outline-offset: calc(var(--focus-ring-width, 2px) * -1); }
+.ud-list-row-title:disabled { cursor: not-allowed; color: var(--interactive-disabled-foreground); }
+.ud-list-row-check,
+.ud-list-row-controls,
+.ud-list-row-actions {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-2);
+}
+/* The check sits out of the flow, centred on the row's height at its start, in room the row keeps for it:
+   so it never makes the title's line taller, and the title and the meta start at one edge. */
+.ud-list-row-check {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: calc(var(--list-row-padding-x, var(--space-4)) - var(--space-2));
+  justify-content: center;
+  inline-size: var(--control-height);
+}
+.ud-list-row:has(> .ud-list-row-check) { padding-inline-start: calc(var(--list-row-padding-x, var(--space-4)) + var(--control-height) - var(--space-2) + var(--space-3)); }
+.ud-list-row-meta {
+  order: 2;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-3);
+  min-width: 0;
+  color: var(--muted-foreground);
+  font-size: var(--text-sm, 0.875rem);
+  line-height: var(--text-sm-leading, 1.25rem);
+}
+.ud-list-row-controls { order: 2; margin-inline-start: auto; }
+/* The check shows on a mouse when the row is pointed at, highlighted or focused, and once any row is
+   ticked; on touch and under 768px it always shows, as controls take the touch size there. It keeps
+   its room, so nothing moves when it appears. */
+@media (hover: hover) and (pointer: fine) and (min-width: 768px) {
+  .ud-list-row-check,
+  .ud-list-row-actions { opacity: 0; transition: opacity var(--motion-duration-fast) var(--motion-easing-standard); }
+  .ud-list-row:hover > .ud-list-row-check,
+  .ud-list-row:hover > .ud-list-row-actions { opacity: 1; }
+}
+.ud-list-row:focus-within > .ud-list-row-check,
+.ud-list-row[data-highlighted] > .ud-list-row-check,
+.ud-list-rows[data-ticking] .ud-list-row-check,
+.ud-list-rows:has(.ud-list-row-check :checked) .ud-list-row-check,
+.ud-list-row:focus-within > .ud-list-row-actions,
+.ud-list-row-actions:has([data-popup-open], [aria-expanded="true"]) { opacity: 1; }
+/* States: never the accent. Hover, the highlighted row (J and K) and the open one take the hover tone;
+   a press the pressed tone; a ticked row the selected fill with its bar, kept under the pointer. */
+@media (hover: hover) {
+  .ud-list-row:hover { background: var(--interactive-hover); }
+}
+.ud-list-row[data-highlighted],
+.ud-list-row:has(> .ud-list-row-title[aria-current]:not([aria-current="false"])),
+.ud-list-row:has(> .ud-list-row-title:focus-visible) { background: var(--interactive-hover); }
+.ud-list-row[data-ticked],
+.ud-list-row:has(> .ud-list-row-check :checked) { background: var(--interactive-selected); color: var(--interactive-selected-foreground); }
+.ud-list-row[data-ticked]::before,
+.ud-list-row:has(> .ud-list-row-check :checked)::before {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  inline-size: 2px;
+  border-start-start-radius: var(--row-radius, 0);
+  border-end-start-radius: var(--row-radius, 0);
+  background: var(--interactive-selected-border);
+  pointer-events: none;
+}
+.ud-list-row:has(> .ud-list-row-title:active) { background: var(--interactive-pressed); }
+/* Chromium matches the rule above but does not restyle the row on a real press (:has with :active), so
+   the press is also a layer of its own: the title's ::before, under the row's words, over its fill. */
+.ud-list-row { isolation: isolate; }
+.ud-list-row-title::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: var(--row-radius, 0);
+  pointer-events: none;
+  transition: background-color var(--motion-duration-instant) var(--motion-easing-standard);
+}
+.ud-list-row-title:active::before { background: var(--interactive-pressed); }
+.ud-list-row[data-disabled] { color: var(--interactive-disabled-foreground); cursor: not-allowed; }
+@media (hover: hover) {
+  .ud-list-row[data-disabled]:hover { background: transparent; }
+}
+/* Wide enough for one line: --row-height (44; 36 compact on a mouse), the title gives way first. */
+@container ud-list-rows (min-width: 40rem) {
+  .ud-list-row { flex-wrap: nowrap; min-height: var(--row-height, var(--touch-target-min)); padding-block: 0; }
+  .ud-list-row::after { display: none; }
+  .ud-list-row-title { flex: 1 1 15rem; }
+  .ud-list-row-meta { order: 0; flex-wrap: nowrap; white-space: nowrap; }
+  .ud-list-row-controls { order: 0; margin-inline-start: 0; }
+}
+@container ud-list-rows (max-width: 55.98rem) { .ud-list-row-meta > [data-drop="1"] { display: none; } }
+@container ud-list-rows (max-width: 47.98rem) { .ud-list-row-meta > [data-drop="2"] { display: none; } }
+@container ud-list-rows (max-width: 39.98rem) { .ud-list-row-meta > [data-drop="3"] { display: none; } }
+/* A group: its heading folds it (Enter, Space, a press; T on a highlighted row in ListRow) and sticks
+   to the top of the pane. The heading sits on the list's surface, --list-group-fill (the page by
+   default; the work panel's --card where the list sits in it). */
+.ud-list-group { margin: 0; }
+.ud-list-group > :first-child { position: sticky; top: 0; z-index: 2; margin: 0; background: var(--list-group-fill, var(--background)); }
+.ud-list-group-toggle {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  inline-size: 100%;
+  min-height: var(--row-height, var(--touch-target-min));
+  margin: 0;
+  padding: 0 var(--list-row-padding-x, var(--space-4));
+  border: 0;
+  background: transparent;
+  color: var(--muted-foreground);
+  font: inherit;
+  font-size: var(--text-sm, 0.875rem);
+  font-weight: var(--fw-medium);
+  line-height: var(--text-sm-leading, 1.25rem);
+  text-align: start;
+  list-style: none;
+  cursor: pointer;
+  transition: var(--motion-duration-instant) var(--motion-easing-standard);
+  transition-property: background-color;
+}
+.ud-list-group-toggle::-webkit-details-marker { display: none; }
+.ud-list-group-toggle::before {
+  content: "";
+  flex-shrink: 0;
+  inline-size: 1rem;
+  block-size: 1rem;
+  background: var(--muted-foreground);
+  transform: rotate(-90deg);
+  transition: transform var(--motion-duration-fast) var(--motion-easing-standard);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+.ud-list-group[open] > .ud-list-group-toggle::before,
+.ud-list-group-toggle[aria-expanded="true"]::before { transform: none; }
+@media (hover: hover) {
+  .ud-list-group-toggle:hover { background: var(--interactive-hover); }
+}
+.ud-list-group-toggle:active { background: var(--interactive-pressed); }
+.ud-list-group-toggle:focus-visible { outline: var(--focus-ring-width, 2px) solid var(--interactive-focus); outline-offset: calc(var(--focus-ring-width, 2px) * -1); }
+
 /* Forced colours (Windows high contrast): the browser paints every background Canvas and drops every
    shadow, so an overlay's edge is its border (a transparent --overlay-border shows here), and an icon
    drawn as a mask over a background would vanish, where the React twins' SVG icons keep theirs. Each
@@ -2325,9 +2512,16 @@ html:has(.ud-dialog:modal, .ud-sheet:modal) { overflow: hidden; }
   .ud-copy::before,
   .ud-copy[data-state="copied"]::before,
   .ud-checkbox:checked::after,
-  .ud-checkbox:indeterminate::after {
+  .ud-checkbox:indeterminate::after,
+  .ud-list-group-toggle::before {
     forced-color-adjust: none;
     background: CanvasText;
+  }
+  /* A ticked row's fill is gone here: its bar takes Highlight, beside the ticked box (W3-05). */
+  .ud-list-row[data-ticked]::before,
+  .ud-list-row:has(> .ud-list-row-check :checked)::before {
+    forced-color-adjust: none;
+    background: Highlight;
   }
   .ud-native-select:has(> select:disabled)::after,
   .ud-pagination-prev[aria-disabled="true"]::before,

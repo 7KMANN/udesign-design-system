@@ -2087,6 +2087,15 @@ colour per step (Recommended)" (Δ-61). After browsing the job queue he also ans
 (`_review/ech527/questions/labels/README.md`) with "E. Show less (Recommended)" (D-75). Applied to
 v4.0.0 in this round.
 
+**Kaleb's remaining answers, 2026-12-12, recorded 2026-12-13** (in the question dialog, as the workflow
+lead relayed them): on the floor density "Yep remove floor" (D-70 amended, Δ-142); on Shop Floor
+"operations keep regular density but its for mobile so take that in context" (Δ-143); on who owns
+GlobalVision's theme "New Appearance setting (Recommended)" (Δ-144); on phone pagination "Previous,
+Page 5 of 12, Next (Recommended)" (D-74 amended, Δ-145); on the metric trend "Arrow plus hidden word
+(Recommended)" (D-71 amended, Δ-146). Applied to v4.0.0 in this round, in "Derived from the remaining
+2026-12-12 answers" below. Each amendment is added under the entry it changes; the text it amends stays
+as it was proposed.
+
 **Status:** every entry in this round is `PROPOSED`, pending Kaleb's approval of the built pages in the
 browser, both themes and 375px. Nothing here is released.
 
@@ -2205,6 +2214,9 @@ browser, both themes and 375px. Nothing here is released.
   inside a region that set another density (the workbench's Density control inside a compact page);
   `--text-body-leading` 1.5rem on the floor, where the body is 16px (the plan gives the floor's body
   size but not its leading); `comfortable` is gone, and a value no group names selects nothing.
+  **Amended by Δ-142:** the floor groups (`density-floor`, `density-floor-fine`, `density-floor-coarse`)
+  and every floor value above are withdrawn; the compact and `default` blocks carry `--row-height` and
+  `--cell-padding-y` only, since no density moves a control.
 - **Δ-65 · The wave 1 roles and hooks, values only.** `PROPOSED` (wave 1 plan 3.1; W1-05). Roles:
   `--canvas-hover`, `--canvas-pressed`, `--panel-hover`, `--panel-pressed`, `--panel-card`,
   `--shell-edge`, `--row-divider`, `--header-divider`, `--card-border`, `--secondary-hover`,
@@ -2636,6 +2648,11 @@ md; 44 on touch and below 768; 40 on the floor); D-22 ("control height stays 44p
 (but its ban 33, amended by Δ-90), ban 24, Δ-22, Δ-23 and every motion role. Ban 12 is amended by D-72
 (Δ-105).
 
+**Amended by Δ-142 (Kaleb, 2026-12-12: "Yep remove floor"):** every floor value above is withdrawn:
+the controls' "40 on the floor" and "52 on floor touch", the toolbar's "56 on the floor", NavItem's "40
+on the floor" and the "40 on the floor" in the amendment of D-33 and ban 20. Controls are 32 on a mouse
+from md and 44 on touch and below 768px, the toolbar 44, with no density that moves them. `PROPOSED`.
+
 **D-11 · `PROPOSED` amended (Kaleb, 2026-12-12: "B. Amend (Recommended)").** D-11 is his dictated
 conviction: "UDesign values simplicity over minimalism", and "Density is not a fault in operations". A's
 calmer screen departed from its consequences 1 and 2, so the approval page asked whether it supersedes
@@ -2699,6 +2716,13 @@ product's default for a named dense screen, which yields to the person's choice.
 `<html>` only and stays the person's choice (or the floor's pin); the screen carries
 `data-density-default="compact"`, a different attribute, so the person's choice still wins everywhere.
 
+**Amended by Δ-142 (Kaleb, 2026-12-12: "Yep remove floor"):** the floor density is withdrawn. Density is
+`default` or `compact` and nothing else; no product pins a density on `<html>`, so `data-density` is the
+person's choice only. `use-appearance` keeps nothing pinned: a leftover `data-density="floor"` selects no
+tokens (the operations profile's own values apply) and the hook replaces it. The showcase's Density
+control and the workbench offer no Floor. The floor's job rows named under "Row lines" are Shop Floor's
+press screen at the normal density (Δ-143). `PROPOSED`.
+
 ### D-71 · Cards carry no border; tone lives in the content · `PROPOSED`
 
 **Kaleb, 2026-12-11 (Q4):** "No border ever, tone in content (Recommended)".
@@ -2724,6 +2748,10 @@ MetricCard drops its tone fill and border in both profiles.
   page style on a card: a warning carrying its tone in a badge and an icon, a MetricCard, and a card
   holding a table with its action; inside a card, the same content as sections under a rule, never a
   card in a card. Options b and c are gone from it; roadmap.md section 6 keeps them.
+
+**Amended by Δ-146 (Kaleb, 2026-12-12: "Arrow plus hidden word (Recommended)"):** the coloured arrow and
+the sign stay, and a word only a screen reader hears says the direction before the change: "hausse" or
+"baisse" ("stable" when flat, lead's reading), in English "up", "down" or "no change". `PROPOSED`.
 
 ### D-72 · Badges: the tag and the icon · `PROPOSED`
 
@@ -2811,6 +2839,11 @@ The icons are lucide's own paths as CSS masks, held equal to lucide-react by
 (Δ-89). Planner's reading: these are classes a generated page uses before React twins exist, so they
 follow the shipped roles and add none.
 
+**Amended by Δ-145 (Kaleb, 2026-12-12: "Previous, Page 5 of 12, Next (Recommended)"):** `ud-pagination`
+is one line on a phone, "Précédent", "Page 5 sur 12" (`ud-pagination-page`), "Suivant", and the numbers
+on a desk, with the page line as what a screen reader hears on a phone. Its React twin keeps the same
+markup in wave 3. `PROPOSED`.
+
 ### D-75 · Labels on a row: one box for the status, show less · `PROPOSED`
 
 **Kaleb, 2026-12-12, browsing the job queue:** "i think there is too many labels here the DTF and
@@ -2860,13 +2893,14 @@ as plain text, not a toned box.
 code, garment, placement and quantity as muted text beside one status tag: the floor has no peek and the
 operator preps from these rows. The task tool (D-65, `APPROVED`) marks an overdue date with a Clock icon
 in its own overdue colour, not the warning tone's TriangleAlert, and its owner mark is an initial with an
-accessible name; D-65 owns both, so a change is a question for Kaleb, not a fix here.
+accessible name; D-65 owns both, so a change is a question for Kaleb, not a fix here. (Since Δ-143 the
+floor's rows are Shop Floor's phone press screen at the normal density; the reading on them stands.)
 
 ### Derived from the 2026-12-12 answers
 
 - **Δ-106 · A product's default density, on `<html>` or on one dense screen.** `PROPOSED` (D-11 amended;
   lead's reading, a default stated as such; amends D-70). `data-density` on `<html>` is the person's
-  explicit choice or a floor product's pin, and it always wins. While `<html>` has none, the product's own
+  explicit choice or a floor product's pin (no pin since Δ-142), and it always wins. While `<html>` has none, the product's own
   density applies: `data-density-default="compact"` on `<html>` for the whole app, or on the root of a
   named dense screen. `tokens/conditions.tokens.json` marks the compact group `"product-default": true`
   and `scripts/build.mjs` adds two selectors to its block, in both stylesheets:
@@ -2890,6 +2924,75 @@ accessible name; D-65 owns both, so a change is a question for Kaleb, not a fix 
 
 The next derived ID is Δ-108.
 
+### Derived from the remaining 2026-12-12 answers
+
+Recorded 2026-12-13. Round 28 had already taken Δ-108 to Δ-141, so these continue at Δ-142.
+
+- **Δ-142 · The floor density is removed.** `PROPOSED` (Kaleb, 2026-12-12: "Yep remove floor"; amends
+  D-69, D-70, Δ-64, Δ-70 and Δ-106). `tokens/conditions.tokens.json` loses `density-floor`,
+  `density-floor-fine` and `density-floor-coarse`: the 56px rows (60 on touch), the 40px controls on a
+  mouse from md (52 on touch, 48 compact, 48px targets), the 56px toolbar, the 20px padding and the 16px
+  body. `dist/tokens.css` and `dist/tokens-functional.css` have no `[data-density="floor"]` block, and
+  the compact and `default` blocks now carry `--row-height` and `--cell-padding-y` only. The fallback: a
+  value no group names selects nothing, so a page that still sets `data-density="floor"` gets the
+  operations profile's own values (44px rows, 32px controls on a mouse from md, 44px on touch and below
+  768px). `use-appearance` (`applyAppearance`) and `appearanceScript()` no longer leave a floor in
+  place: they remove it while the person's density is `auto` and write the choice otherwise (lead's
+  reading: replace, since nothing may pin a density now). The showcase's Density control and the
+  workbench lose Floor, and `?density=floor` opens on Product default (lead's reading). The table, menu
+  and picker workbench pages lose their Floor examples; the overlay nesting fixture's region and the
+  toast and region tests use `compact` or `default` where they used the floor. Every registry, CSS and
+  token comment that gave a floor value is rewritten; DESIGN.md loses the floor column of its control
+  table, its rows, ban 20's 40px and ban 33's example. Breaking only against unreleased v4.0.0
+  (`CHANGELOG.md` "Unreleased: v4.0.0", Breaking).
+- **Δ-143 · Shop Floor: operations at the normal density, phone first.** `PROPOSED` (Kaleb, 2026-12-12:
+  "operations keep regular density but its for mobile so take that in context"; later, as the lead
+  relayed it, Shop Floor is rebuilt from a prompt once the reskin is far enough along, and this
+  repository documents only what it needs). The showcase's `ops-floor` page drops `data-density="floor"`
+  from its AppShell, its phone Sheet and its Drawer, and the badge override that held the floor's body
+  size; its label is "Shop Floor, phone press screen" and its address stays `?page=ops-floor` (lead's
+  reading: "floor" there names the product). `CHANGELOG.md` gives Shop Floor its own section: no
+  `data-density`, the local overrides for the floor's sizes dropped and not replaced, phone first. Lead's
+  reading: "for mobile" is the 44px touch targets operations already has on touch and below 768px, so no
+  new token or density.
+- **Δ-144 · GlobalVision: the Appearance setting owns theme and density; next-themes goes.** `PROPOSED`
+  (Kaleb, 2026-12-12: "New Appearance setting (Recommended)"). A consumer note only; nothing in
+  GlobalVision is edited from here. Read in its tree (read only): `components/theme-provider.tsx` wraps
+  next-themes, `app/[lang]/layout.tsx` renders `ThemeProvider attribute="data-theme"
+  defaultTheme="system" enableSystem disableTransitionOnChange`, and `components/mode-toggle.tsx` and
+  `components/ui/sonner.tsx` call its `useTheme`. `CHANGELOG.md` v4.0.0 For GlobalVision gives the
+  steps, after `globalvision-migration-plan.md` section 4: the provider swap (one client provider calls
+  `useAppearance()` once and shares it by context, since each call keeps its own state), the storage key
+  (next-themes' `"theme"` carried over once into `"ud-appearance"`, or a server value passed as
+  `initial`), and `appearanceScript("ud-appearance")` in `<head>` in place of next-themes' script,
+  `suppressHydrationWarning` kept. Lead's reading, a default stated as such: the carried-over density is
+  `"auto"`, not the plan's `"default"`, so a person who never chose a density keeps the production
+  table's compact default (Δ-106).
+- **Δ-145 · `ud-pagination` on a phone: one line.** `PROPOSED` (Kaleb, 2026-12-12: "Previous, Page 5 of 12,
+  Next (Recommended)"; amends D-74). A new `ud-pagination-page` span, "Page 5 sur 12", sits before the
+  last link. Under 768px a nav that holds it is one line (`flex-wrap: nowrap`, the ends at the edges),
+  and its numbered links and gaps are `display: none`; from 768px the page line is `display: none` and
+  the numbers show. Lead's readings, defaults stated as such: the page line is markup the page writes,
+  since CSS cannot count pages; the numbers hide only in a nav that has the line (`:has()`), so an older
+  nav keeps its numbers at every width; "a phone" is a width under 768px, not a pointer, so a tablet keeps
+  the numbers; the line carries no `aria-current`: on a phone its words are what a screen reader hears,
+  and the hidden current number is out of the tree, so the two are never heard together. Shown in
+  `examples/static-catalog.html` and on the Pagination workbench page (which adds a "No page line" row);
+  held by `tests/component-css.test.mjs` and `tests/e2e/static-catalog.spec.ts`. The React `Pagination`
+  is wave 3's, with the same markup.
+- **Δ-146 · MetricCard: a word only a screen reader hears.** `PROPOSED` (Kaleb, 2026-12-12: "Arrow plus
+  hidden word (Recommended)"; amends D-71 and Δ-77). Before the change, a `sr-only` span
+  (`data-slot="metric-card-trend"`) says "hausse", "baisse" or "stable", in English "up", "down" or "no
+  change"; the arrow stays `aria-hidden`, the colour and the sign do not move. Lead's readings: the flat
+  word, which his answer does not name; the word follows the arrow (`trend`), not the tone, so fewer
+  reprints is a positive change and still "baisse"; MetricCard had no words before, so it takes Alert's
+  and CopyButton's rule (the nearest `lang`, French first, a `lang` prop and a `words` override), which
+  makes it a client component (`"use client"`) that renders the French word until it has mounted. No
+  static twin of MetricCard exists (its workbench page says no `ud-*` class ships for it), so none is
+  changed. Held by `tests/components/cards-and-tables.test.tsx` and `tests/e2e/workbench-card.spec.ts`.
+
+The next derived ID is Δ-147.
+
 ## Round 28 - 2026-12-12 (wave 2, overlays)
 
 **Numbers:** round 27 took D-75 (labels), so every D of `wave-2-plan.md` moves up one: the plan's
@@ -2911,6 +3014,13 @@ took. Each is a default stated as such.
 
 **Status:** every entry in this round is `PROPOSED`, pending Kaleb's approval of the built pages in the
 browser, both themes and 375px. Nothing here is released. An entry whose slice has not run yet says so.
+
+**Amended from round 27 (Δ-142, recorded 2026-12-13; Kaleb: "Yep remove floor"):** the floor density is
+gone. Where an entry below names the floor (D-78's items and D-79's options "40 on the floor", D-81's
+floor sheet, Δ-109 and Δ-141's 48px step toast, Δ-128's floor step notice, a popup opened "from a
+floor"), read the normal operations values: 32 on a mouse from md, 44 on touch and below 768px. The
+press screen keeps its Drawer, its toast and its step flow at that density (Δ-143). The entries stay as
+recorded.
 
 ### D-76 · Base UI carries new overlays · `PROPOSED`
 
@@ -3611,4 +3721,250 @@ the lead, not built here.
     old dialog motion; the colour choice's script. The corner numbers are given for both profiles, and
     the AGENTS.md line on `render` names only the items whose trigger takes a Button.
 
-The next derived ID is Δ-142.
+The next derived ID is Δ-142. Round 27's remaining answers then took Δ-142 to Δ-146 (2026-12-13), so the next
+derived ID is Δ-147.
+
+## Round 29 - 2026-12-13 (wave 3, lists and tables)
+
+**Numbers:** round 28 ends at D-85, so the plan's D-86 to D-95 keep their numbers. Derived entries start
+at Δ-147, not the plan's Δ-140: round 27's remaining answers took Δ-142 to Δ-146 (2026-12-13). The plan's
+derived list (`wave-3-plan.md` 6.1) maps in order: its first entry is Δ-147, its last Δ-156; this slice's
+own defaults follow from Δ-157.
+
+**Evidence:** wave 3 of `docs/research/2026-12-components/roadmap.md` section 5 (ECH-527, v4.2.0), built
+on the branch `feat/v4-waves` on top of v4.1.0 (round 28), unreleased. The plan:
+`docs/research/2026-12-components/wave-3-plan.md`, five slices (W3-01 to W3-36), run one after another.
+
+**Kaleb's answers:** on rows that hold controls (roadmap Q2) "Title opens, controls work (Recommended)";
+on undo (Q3) "Apply now, 8s Annuler toast (Recommended)"; on labels "E. Show less (Recommended)"; on row
+lines "Lists none, tables light (Recommended)"; on phone pagination "Previous, Page 5 of 12, Next
+(Recommended)". "Lead's reading" marks where the workflow lead read an answer; "planner's reading" the
+plan's own; "slice's reading" a default a build slice took. Each is a default stated as such.
+
+**Status:** every entry in this round is `PROPOSED`, pending Kaleb's approval of the built pages in the
+browser, both themes and 375px. Nothing here is released. An entry whose slice has not run yet says so.
+
+### D-86 · ListRow: the title opens, controls work · `PROPOSED`
+
+**Kaleb, Q2:** "Title opens, controls work (Recommended)": clicking anywhere on the row opens it, but the
+checkbox and the pickers sit on top and work in place; J and K move a highlight, separate from the ticked
+rows; like Linear.
+
+**Rule (built by slice 1, W3-05):**
+
+- `ListRows`, `ListRow`, `ListRowGroup`, `ListRowMeta` and `ListRowCheck` in `list-row.tsx`, in `core`,
+  importing no Base UI (the "•••" and the context menu come in as nodes). A `<ul>` of `<li>`, never a grid
+  or a listbox: a listbox may not hold the check and the pickers, and a grid's cell navigation is wave 5's
+  edit grid (planner's reading).
+- The title is the one press: a `<button>` (`onOpen`, such as a peek) or an `<a href>` whose `::after`
+  covers the row. The check, the controls and the actions are `position: relative; z-index: 1` above it,
+  and their popups run `isolateEvent` (Δ-121). Not a `Pressable`: its press scale and outside ring are
+  wrong for a target stretched over a row (planner's reading).
+- One Tab stop, the highlighted row's title (roving tabindex); the check, the controls and the actions are
+  `tabindex="-1"`, reached by the keys (D-88), the row's context menu and the peek. `tabStop="check"` makes
+  the check the Tab stop: D-65 departure 9 (task rule 9) becomes this setting.
+- The title's `aria-describedby` names the meta and the controls; the check is "Sélectionner …" or
+  "Select …" after the nearest `lang`.
+- No line between rows (D-70); one line from a 40rem list at `--row-height`, stacked under it; a meta item
+  with `drop` (1, 2, 3) leaves at 56, 48 and 40rem; `--row-inset` and `--row-radius` (0) give an inset pill.
+- Its look is `ud-list-row` in `dist/tokens.css`, rendered by the React component too (D-83's pattern).
+- Amends AGENTS.md rule 2 and DESIGN.md's Pressable line: "A row that holds controls is a `ListRow`: its
+  title is the one press, stretched over the row; its controls sit on top and work in place." The
+  checker's `div-onclick` message names it; `PRESSED_CLASSES` lends a press to `ud-list-row-title` and
+  `ud-list-group-toggle`.
+- Not built in slice 1: virtual mode (`virtualizeAt`, W3-15, first on slice 2's cut line).
+
+### D-87 · One selection model and the bulk bar · `PROPOSED`
+
+**Kaleb, Q3:** "Apply now, 8s Annuler toast (Recommended)", for bulk actions too; deletes, invoices and
+money confirm first.
+
+**Rule (built by slice 1, W3-03 and W3-06):**
+
+- `selection-core.ts` (no React) and `useSelection` (`use-selection`, in `core`). State: `{ mode: "some",
+  ids }` or `{ mode: "all", except }`, plus the anchor. A plain or Ctrl tick toggles and sets the anchor;
+  Shift ranges from the anchor to the anchor's state, over the order shown; Shift+J or K extends; Ctrl or
+  Cmd+A ticks the page; "Select all 312" switches to `mode: "all"` when every loaded row is ticked and the
+  total is larger. A filter drops ticked rows that leave; an "all" clears on a filter (lead's reading: it
+  belonged to the old query); paging keeps every tick. A bulk action receives `{ mode: "some", ids }` or
+  `{ mode: "all", except }`, to which the product adds its query.
+- The count is said once per change in a polite region mounted with the list: "3 sélectionnées", "3
+  selected"; "Sélection effacée" when the last tick goes.
+- `BulkBar` (`bulk-bar`, not in `core`: its "•••" is a Menu and its choices are Pickers, so it adds
+  `@base-ui/react`): shown only while rows are ticked. `placement="float"`: bottom centre of the list's
+  pane, 16 above its foot and the safe area, as wide as its content up to the pane less 32, 44 high (48 on
+  touch), `--popover`, `--shadow-3`, `--radius-lg`, `--z-sticky`, sliding in on `fast` (none under
+  reduced motion). `placement="bar"`: inline in a table's view bar.
+- Content: the count, "Select all 312" when it applies, up to 3 ghost actions from 768px (1 below),
+  "•••" with the rest, destructive ones last after a separator, a ghost close ("Effacer la sélection",
+  as Escape). An action with options is a Picker in the bar and a submenu in "•••". Never the accent.
+- `role="group"` named "Actions pour 3 sélectionnées" ("Actions for 3 jobs" on the queue, its words); it
+  never takes the focus when it shows; when an action ends the selection with the focus in the bar, the
+  focus goes back to the list's Tab stop.
+- An action applies at once with `toast.undo` and clears the ticks (Δ-120); Undo puts back every row's
+  value and the ticks. A delete, an invoice or money goes through ConfirmDialog and never on the undo
+  stack (D-77).
+
+### D-88 · The keyboard map and the off switch for single keys · `PROPOSED`
+
+**Rule (built by slice 1, W3-04; planner's reading, WCAG 2.1.4):**
+
+- `useShortcut(key, handler, options)` (`use-shortcut`, in `core`) is the one way a component binds a
+  key. A handled key calls `preventDefault`, so a page's own shortcut on the same letter yields (the
+  showcase's T, P and C); a handler that returns false leaves it (T outside a group).
+- The map of plan 3.3: J or Down, K or Up; Home, End; Enter, O; X, Space (Space only where rows can be
+  ticked); Shift+X, Shift+Space, Shift+J or K; Ctrl or Cmd+A; Escape (the popup, then the page's peek,
+  then the ticks, one per press); T folds the group; S and A open the status or the owner Picker (the
+  queue binds them; P and L are reserved). Arrow keys move only with the focus in the list or nowhere.
+- A single key (a letter, with or without Shift) never fires while typing, with Ctrl, Alt or Meta held,
+  during IME composition, with the focus in a dialog, a menu or a listbox, or with
+  `<html data-single-keys="off">`. Space is not a single key, so it keeps working (planner's reading).
+- `use-appearance` gains `singleKeys` ("on" or "off"), stored and written like the theme and the
+  density, and by `appearanceScript` before the first paint; `examples/appearance-settings.tsx` gains the
+  switch "Raccourcis d'une touche" (where the switch lives is the planner's reading).
+- `undo-core.ts` gives `isEditableTarget`, so it joins `core` with `use-shortcut` (Δ-157).
+- Not built in slice 1: redo (Ctrl or Cmd+Shift+Z, Ctrl+Y), amending D-77 (W3-36, slice 5).
+
+### D-89 · DataTable on TanStack Table 9 and TanStack Virtual 3 · `PROPOSED`
+
+**Rule (the pin and the cost by slice 1, W3-01; the rest is slice 2's, not run yet):**
+
+- `@tanstack/react-table` `~9.3.1` and `@tanstack/react-virtual` `~3.14.34` (it brings
+  `@tanstack/virtual-core` 3.20.0), devDependencies beside Base UI (the repository has no `dependencies`
+  section; slice's reading). They belong to the items that use them and never to `core`:
+  `scripts/test-registry.mjs` asserts `core` is free of `@tanstack/*` beside `@base-ui/react` and sonner.
+- **Cost (W3-01), measured 2026-12-13 with D-76's method:** a Vite 8 library build (Rolldown),
+  production, ESM, React and React DOM external, gzip level 9, 1 KB = 1,024 bytes. Vite keeps whitespace
+  in an ES library build (it would drop the pure annotations), as it did for D-76's table, so the first
+  column reads high; the gzip column is the one to compare.
+
+| Set | Built | Gzip |
+|---|---|---|
+| a. TanStack Table 9: `useTable`, `FlexRender`, sorting, visibility, grouping and expanding, pagination, sizing, their row models, `sortFns`, `aggregationFns` | 76.2 KB | 18.5 KB |
+| b. TanStack Virtual 3: `useVirtualizer` | 51.0 KB | 13.0 KB |
+| a plus b | 127.4 KB | 31.1 KB |
+| ListRow with `useSelection` and `useShortcut` (and the registry Checkbox, Counter, `cn`) | 78.7 KB | 21.7 KB |
+| BulkBar (with Menu, Picker, Button, `cn`) | 338.7 KB | 92.9 KB |
+
+- The virtual limits, the 10,000-row numbers (W3-14), rows opening from the title cell and
+  `ResponsiveCollection mount="one"` are slice 2's.
+
+### D-90 · Filter bar, chips, and view state in the address · `PROPOSED`
+
+Slice 3 has not run yet (W3-16 onward). Amends Δ-107 when it does.
+
+### D-91 · Saved views and display options, stored by the product · `PROPOSED`
+
+Slice 4 has not run yet.
+
+### D-92 · Underline Tabs and link tabs · `PROPOSED`
+
+Slice 3 has not run yet. Tabs stays on Radix (D-76); the default stays `track` in v4.2.0 (planner's
+reading).
+
+### D-93 · Segmented ChoiceGroup and ToggleGroup · `PROPOSED`
+
+Slice 4 has not run yet. Amends D-49, as D-59 did.
+
+### D-94 · The command menu · `PROPOSED`
+
+**Planner's reading:** on Base UI Autocomplete, departing from roadmap 3.1's cmdk; Ctrl or Cmd+K is
+reserved. The menu itself is slice 5's, not run yet.
+
+**Cost (W3-01), measured 2026-12-13 with D-89's method:** Base UI Autocomplete over D-76's set B (the
+registry Dialog, Sheet, Select and Tooltip, Base UI Menu and Combobox, the registry Popover).
+
+| Set | Built | Gzip |
+|---|---|---|
+| B, as measured today | 470.4 KB | 127.2 KB |
+| c. B plus Base UI Autocomplete | 472.4 KB | 127.7 KB (+0.5) |
+| Base UI Autocomplete alone | 181.4 KB | 52.5 KB |
+
+Autocomplete shares Combobox's code, so over B it adds half a kilobyte gzipped. B reads 127.2 KB today
+against D-76's 125.7 KB: the registry Dialog, Sheet, Select, Tooltip and Popover grew in waves 1 and 2.
+
+### D-95 · EmptyState, Progress, Pagination, Search, Steps and Disclosure in React · `PROPOSED`
+
+Slices 2 and 5 have not run yet. Kaleb's phone pagination: "Previous, Page 5 of 12, Next (Recommended)"
+(the static form is Δ-145).
+
+### Derived (wave 3)
+
+**Δ-147 · ListRow's ring is drawn inside the row.** `PROPOSED` The ring is the title's `::after` outline
+at minus its width, so the queue pane that clipped the wave 1 Pressable's outside ring (the wave 1
+skeptic's finding) cannot cut it off. It uses `--interactive-focus` (the plan wrote `--ring`; the
+stylesheet test holds every outline to `--interactive-focus`, and in operations both are the deep accent;
+slice's reading). The highlighted row keeps the ring while the keys move it, also with the focus in the
+peek: `ListRows` sets `data-keyboard` until the next press anywhere, so a mouse press leaves the hover
+tone alone (slice's reading of plan 3.1's "the hover tone plus a 2px ring").
+
+**Δ-148 · The open row keeps the hover tone; the selected fill means ticked.** `PROPOSED` On the queue the
+open row was the selected fill with its bar; it is now the hover tone with `aria-current="true"`, and the
+fill, the bar and the box mean ticked. A visible change (plan section 9).
+
+**Δ-149 · The bulk bar's placements and the toast inset.** `PROPOSED` Float and bar as D-87 says. Below
+768px the floating bar is fixed to the screen's foot, 16 in from each side, and sets
+`--toaster-inset-bottom` on `<html>` to its height plus 16 while it shows, so the toasts sit above it.
+`--z-sticky` gets its reader (it left `WAVE1_PENDING_HOOKS`). The float is `sticky` in the pane, so a
+page puts it last in a column as tall as the pane (the queue does).
+
+**Δ-150 · Queue rows on ListRow, with the pickers in the row.** `PROPOSED` The show-less row (D-75):
+title, due or Overdue, the status as a ghost Picker showing its one box, the owner as a ghost Picker. A
+press on the row opens the peek; J and K move the highlight and the peek follows; X ticks; S and A open
+the status or owner Picker (the bulk bar's for ticked rows); Move, Assign, then "•••" with Archive and
+Delete in the floating bar. The queue's `.oq-row` rules go. Closes wave 2's "queue-row pickers wait for
+wave 3's ListRow".
+
+**Δ-151 · The production table on DataTable.** `PROPOSED` Slice 2, not run yet.
+
+**Δ-152 · The Method filter as a chip, filters in a Drawer under 768px.** `PROPOSED` Slice 3, not run
+yet.
+
+**Δ-153 · Static twins.** `PROPOSED` Slice 1: the `ud-list-row` family (`ud-list-rows`, `ud-list-row`,
+`ud-list-row-check`, `ud-list-row-title`, `ud-list-row-meta`, `ud-list-row-controls`,
+`ud-list-row-actions`, `ud-list-group` on `<details>`, `ud-list-group-toggle` on its `<summary>`), CSS
+only: a ticked native `ud-checkbox` fills its row by `:has`; and `PRESSED_CLASSES`. A section in
+`examples/static-catalog.html`. `ud-filter-chip`, `ud-link-tabs`, `ud-toggle-group` and the segmented
+`ud-choice-group` are slices 3 and 4's.
+
+**Δ-154 · Task rows on ListRow.** `PROPOSED` W3-35, not run yet: `tabStop="check"` and a `check` node
+(TaskCheck) are ready for it.
+
+**Δ-155 · Steps and Disclosure built or moved to wave 4.** `PROPOSED` Slice 5, not run yet.
+
+**Δ-156 · Tests and forced colours.** `PROPOSED` Slice 1: `tests/contrast.test.mjs` holds the ring (3:1)
+and the words (4.5:1) on every fill a row takes and the ticked bar (3:1) on the fill, the page and a card;
+in forced colours the group's chevron paints in `CanvasText` and the ticked bar in `Highlight`. The vitest
+files `selection-core`, `use-shortcut`, `list-row` and `bulk-bar`, and `tests/e2e/list-row.spec.ts`.
+
+**Δ-157 · `undo-core.ts` joins `core`.** `PROPOSED` (slice's reading) `use-shortcut`, in `core` because
+ListRow is, reads undo-core's `isEditableTarget`, so `core` installs `undo-core.ts` (no React, no sonner).
+The Toaster still installs it beside it and stays out of `core`. `scripts/test-registry.mjs` keeps the
+Toaster and the Drawer out of `core`.
+
+**Δ-158 · Packaging.** `PROPOSED` (slice's reading) `selection-core.ts` ships as a file of `use-selection`
+and `list-row`, not as an item of its own (the `copy-core.ts` pattern), so it needs no workbench page. The
+TanStack packages are devDependencies (D-89).
+
+**Δ-159 · The bulk bar fits its pane.** `PROPOSED` (slice's reading) D-87's "as wide as its content
+up to the pane less 32" left a narrow pane with actions past the bar's edge (the workbench's
+four-quadrant view, a desk with the peek open on a small screen). The bar measures itself after each
+render and moves its ghost actions into "•••" one at a time until it fits, then "Select all" (first in
+the menu); a new pane width, count width, "Select all" or set of actions measures again from the full
+number. The queue passes `visible={{ desk: 2, phone: 1 }}`, so Archive sits with Delete in "•••"
+(Δ-150).
+
+**Δ-160 · The queue row fits a 44rem list; the check shows under 768px.** `PROPOSED` (slice's reading)
+Operations leaves the list 44rem beside the peek (`--peek-width`). With the check's room and the two
+ghost Pickers' padding, the queue's fixed 8.5rem, 9.5rem and 6.5rem columns cut four titles of the sample
+data short of the plan's 240px floor, and in `presentation` the owner's name was cut off without an
+ellipsis ("Samue"). The queue's columns are now sized by the profile's small text (`--text-sm`) and the
+2rem avatar, the status and owner Pickers keep their hover box by reaching into the gap before the
+status and the row's end padding after the owner, and the rows start at `--cell-padding-x`, on the line
+above them (`--list-row-padding-x`, a hook `ud-list-row` already had). Page glue in `ops-queue.css`,
+nothing in the component. In `ud-list-row`, the check and the "•••" hide on a mouse only from 768px:
+under it they always show, as controls take the touch size there (Kaleb: "32 everywhere on a mouse
+(Recommended)", 44 on touch and under 768px), so a phone-width window with a mouse shows the checks it
+would show on a phone.
+
+The next derived ID is Δ-161.

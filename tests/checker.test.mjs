@@ -159,6 +159,10 @@ test('press-missing flags a primitive with no active: treatment, only in a primi
   // The gallery's buttons wear the static skin, whose press dist/tokens.css carries.
   const skinned = '<div className={cn("ud-gallery", className)}>\n<button type="button" className="ud-gallery-thumb" />';
   assert.deepEqual(hits('components/ui/gallery.tsx', skinned), []);
+  // W3-05: a list row's title and a group's fold button wear ud-list-row's skin, whose press it carries.
+  assert.deepEqual(hits('components/ui/list-row.tsx', '<button type="button" className="ud-list-row-title" />\n<button className="ud-list-group-toggle" />'), []);
+  // W3-08: the div-onclick message names the ListRow for a row that holds controls (D-86).
+  assert.match(check([{ file: 'a.tsx', text: '<div onClick={open}>Row</div>' }])[0].message, /ListRow: its title is the one press, stretched over the row; its controls sit on top and work in place/);
   // Review M3: a static class with no press of its own lends none.
   assert.deepEqual(hits('components/ui/x.tsx', '<p className="ud-label">Taille</p>\n<button className="px-2" />'), ['press-missing:2']);
   assert.deepEqual(hits('components/ui/x.tsx', '<a className="ud-btn ud-btn-ghost" />\n<button className="px-2" />'), []);

@@ -6,7 +6,7 @@ export interface TextareaProps extends React.TextareaHTMLAttributes<HTMLTextArea
 
 // One line of text sits as an Input's does (D-69, W1-22): the block padding is what the line
 // leaves of --control-height, so rows={1} is exactly --control-height tall (32px on a mouse from md
-// in operations, 44px on touch and below md, 40px on the floor), and each further row adds a line.
+// in operations, 44px on touch and below md), and each further row adds a line.
 const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(({ className, ...props }, ref) => (
   <textarea
     ref={ref}

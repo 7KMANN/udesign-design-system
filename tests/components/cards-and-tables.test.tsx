@@ -92,6 +92,53 @@ describe("MetricCard (W1-17, D-71)", () => {
     expect(change("none")).toBeNull()
     expect(screen.getByText("from last week")).toHaveAttribute("data-slot", "metric-card-detail")
   })
+
+  // Δ-146 (Kaleb, 2026-12-12: "Arrow plus hidden word (Recommended)"): the arrow is hidden from a
+  // screen reader, so a word only it hears says the direction, before the change; the meaning never
+  // rests on the colour. French first, English where the nearest lang starts with "en", as Alert does.
+  it("says the direction in a word only a screen reader hears: hausse, baisse, stable, or up, down, no change", () => {
+    const previous = document.documentElement.lang
+    try {
+      document.documentElement.lang = "fr-CA"
+      const { unmount } = render(
+        <>
+          <MetricCard data-testid="up" label="Commandes" value="42" tone="positive" change="+8" />
+          <MetricCard data-testid="down" label="À l'heure" value="91 %" tone="negative" change="−4 points" />
+          <MetricCard data-testid="flat" label="Soumissions" value="18" change="±0" />
+          <MetricCard data-testid="good-down" label="Reprises" value="3" tone="positive" trend="down" change="−2" />
+          <div lang="en">
+            <MetricCard data-testid="en" label="Orders" value="42" tone="positive" change="+8" />
+          </div>
+          <MetricCard data-testid="prop" lang="en" label="Late jobs" value="2" tone="positive" trend="down" change="−1" />
+          <MetricCard data-testid="words" words={{ up: "en hausse" }} label="Ventes" value="12" tone="positive" change="+3" />
+        </>,
+      )
+      const word = (id: string) => screen.getByTestId(id).querySelector('[data-slot="metric-card-trend"]') as HTMLElement
+      const change = (id: string) => screen.getByTestId(id).querySelector('[data-slot="metric-card-change"]') as HTMLElement
+      expect(word("up")).toHaveTextContent("hausse")
+      expect(word("up")).toHaveClass("sr-only")
+      expect(word("up")).not.toHaveAttribute("aria-hidden")
+      // Read in order: the word, then the change, so "hausse +8".
+      expect(change("up").textContent).toBe("hausse +8")
+      expect(change("up").querySelector("svg")).toHaveAttribute("aria-hidden", "true")
+      expect(word("down")).toHaveTextContent("baisse")
+      expect(word("flat")).toHaveTextContent("stable")
+      // The word follows the arrow, not the tone: fewer reprints is good, and still a baisse.
+      expect(word("good-down")).toHaveTextContent("baisse")
+      expect(word("en")).toHaveTextContent("up")
+      expect(change("en").textContent).toBe("up +8")
+      expect(word("prop")).toHaveTextContent("down")
+      expect(screen.getByTestId("prop")).not.toHaveAttribute("lang")
+      expect(word("words")).toHaveTextContent("en hausse")
+      unmount()
+
+      document.documentElement.lang = "en"
+      render(<MetricCard data-testid="page-en" label="Open quotes" value="18" tone="neutral" change="±0" />)
+      expect(word("page-en")).toHaveTextContent("no change")
+    } finally {
+      document.documentElement.lang = previous
+    }
+  })
 })
 
 describe("Table (W1-18, D-69, D-70)", () => {

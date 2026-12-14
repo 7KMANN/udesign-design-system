@@ -27,6 +27,8 @@ const HOOKS: Record<string, string> = {
   "use-appearance": "examples/appearance-settings.tsx, and the showcase toolbar's Density control (W1-14, W1-15)",
   "use-overlay":
     "the Dialog, Sheet and Popover pages (?component=popover shows it inside both hosts) and showcase/fixtures.html?fixture=overlay-nesting (W2-04, W2-09)",
+  "use-selection": "the ListRow and BulkBar pages (?component=list-row, ?component=bulk-bar) and the job queue (?page=ops-queue) (W3-03)",
+  "use-shortcut": "the ListRow page's keys (J, K, X, Escape) and the job queue (?page=ops-queue), with the Appearance switch in examples/appearance-settings.tsx (W3-04)",
 }
 
 /**
@@ -93,6 +95,7 @@ const PAGES_BY_BUILDER: Record<string, readonly string[]> = {
   "wave 2 slice 2 (W2-10 to W2-14)": ["kbd", "menu", "context-menu", "combobox", "picker"],
   "wave 2 slice 3 (W2-19, W2-20, W2-22)": ["toaster", "confirm-dialog", "drawer"],
   "wave 2 slice 4 (W2-29)": ["copy-button"],
+  "wave 3 slice 1 (W3-05, W3-06)": ["list-row", "bulk-bar"],
 }
 
 const components = registry.items

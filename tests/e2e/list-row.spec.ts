@@ -1,0 +1,368 @@
+import AxeBuilder from "@axe-core/playwright"
+import { expect, test, type Locator, type Page } from "@playwright/test"
+
+// Wave 3 slice 1 (W3-03 to W3-07): ListRow, the selection, the keys and the bulk bar, end to end on
+// the job queue and on their workbench pages. Kaleb, Q2: "Title opens, controls work (Recommended)"
+// (D-86): a press anywhere on a row opens it, the check and the pickers work in place, J and K move a
+// highlight apart from the ticks. Q3: "Apply now, 8s Annuler toast (Recommended)" (D-87): a bulk
+// action applies at once with its undo toast. The unit rules are in tests/components/list-row.test.tsx,
+// selection-core.test.ts, use-shortcut.test.tsx and bulk-bar.test.tsx.
+
+async function openQueue(page: Page, width: "desktop" | "mobile", theme: "light" | "dark" = "light") {
+  await page.setViewportSize(width === "desktop" ? { width: 1440, height: 1000 } : { width: 375, height: 812 })
+  await page.goto(`/?embed=1&page=ops-queue&design=operations&theme=${theme}&viewport=${width}&tokens=current`)
+  await expect(page.locator(".showcase-embed")).toBeVisible({ timeout: 30_000 })
+  await expect(page.locator(ROW).first()).toBeVisible({ timeout: 30_000 })
+  await page.evaluate(() => document.fonts.ready)
+  await page.mouse.move(0, 0)
+}
+
+async function openWorkbench(page: Page, query: string) {
+  await page.goto(`/?${query}`)
+  const bench = page.getByTestId("workbench")
+  await expect(bench).toBeVisible({ timeout: 30_000 })
+  let last = -1
+  await expect
+    .poll(
+      async () => {
+        const count = Number(await bench.getAttribute("data-forced-rules"))
+        const held = count > 0 && count === last
+        last = count
+        return held
+      },
+      { intervals: [300], timeout: 30_000 },
+    )
+    .toBe(true)
+  await page.evaluate(() => document.fonts.ready)
+  await page.mouse.move(0, 0)
+  return bench
+}
+
+/** The transitions run to their end. */
+const settle = (page: Page) =>
+  page.evaluate(() =>
+    Promise.all(
+      document
+        .getAnimations()
+        .filter((animation) => animation instanceof CSSTransition)
+        .map((animation) => animation.finished.catch(() => undefined)),
+    ),
+  )
+
+const ROW = '#queue-list [data-slot="list-row"]'
+const rowOf = (page: Page, code: string) => page.locator(`#queue-list li[data-job="${code}"]`)
+const titleOf = (page: Page, code: string) => rowOf(page, code).locator('[data-slot="list-row-title"]')
+const checkOf = (page: Page, code: string) => rowOf(page, code).getByRole("checkbox")
+const statusOf = (page: Page, code: string) => rowOf(page, code).getByTestId("row-status")
+const peek = (page: Page) => page.getByRole("region", { name: "Job details" })
+const bar = (page: Page) => page.getByTestId("queue-bulk-bar")
+const highlighted = (page: Page) => page.locator(`${ROW}[data-highlighted]`).getAttribute("data-job")
+const codes = (page: Page) => page.locator(ROW).evaluateAll((rows) => rows.map((row) => row.getAttribute("data-job")!))
+const ticked = (page: Page) =>
+  page.locator(ROW).evaluateAll((rows) => rows.filter((row) => row.querySelector('[role="checkbox"][data-state="checked"]')).map((row) => row.getAttribute("data-job")!))
+const toastNamed = (page: Page, title: string | RegExp) => page.locator('[data-slot="toast"]', { has: page.locator('[data-slot="toast-title"]', { hasText: title }) })
+const resolved = (locator: Locator, name: string) =>
+  locator.evaluate((element, variable) => {
+    const probe = document.createElement("i")
+    probe.style.color = `var(${variable})`
+    element.append(probe)
+    const value = getComputedStyle(probe).color
+    probe.remove()
+    return value
+  }, name)
+
+test.describe("ListRow on the job queue, desktop (W3-07)", () => {
+  test.beforeEach(async ({ page }) => {
+    await openQueue(page, "desktop")
+  })
+
+  test("a press anywhere on a row opens it; its pickers work in place and never open it", async ({ page }) => {
+    const [, , third, , fifth] = await codes(page)
+    const title = (await titleOf(page, third).innerText()).trim()
+    // A press on the due date, which sits under the stretched title: the title takes it, the row opens.
+    const due = (await rowOf(page, third).locator(".oq-due").boundingBox())!
+    expect(await page.evaluate(([x, y]) => document.elementFromPoint(x, y)?.getAttribute("data-slot"), [due.x + due.width / 2, due.y + due.height / 2] as const)).toBe("list-row-title")
+    await page.mouse.click(due.x + due.width / 2, due.y + due.height / 2)
+    await expect(peek(page).locator("h2")).toHaveText(title)
+    await expect(titleOf(page, third)).toHaveAttribute("aria-current", "true")
+    // The open row takes the hover tone, not the selected fill (Δ-148).
+    await page.mouse.move(0, 0)
+    expect(await rowOf(page, third).evaluate((row) => getComputedStyle(row).backgroundColor)).toBe(await resolved(rowOf(page, third), "--interactive-hover"))
+    // The fifth row's status Picker opens in place; picking applies with its toast; the peek stays.
+    await statusOf(page, fifth).click()
+    const popup = page.locator('[data-slot="picker-content"]')
+    await expect(popup).toBeVisible()
+    // The page behind a modal Picker is hidden from assistive technology, so read the pane itself.
+    await expect(page.locator('[aria-label="Job details"] h2')).toHaveText(title)
+    const choice = popup.getByRole("option", { selected: false }).first()
+    const label = (await choice.innerText()).trim()
+    await choice.click()
+    await expect(popup).toHaveCount(0)
+    await expect(peek(page).locator("h2")).toHaveText(title)
+    await expect(toastNamed(page, `Moved ${fifth} to ${label}`)).toBeVisible()
+    await expect(statusOf(page, fifth)).toContainText(label)
+  })
+
+  test("J and K move the highlight and the peek follows; X ticks, and the ticks stay apart from the highlight", async ({ page }) => {
+    const order = await codes(page)
+    const start = (await highlighted(page))!
+    const at = order.indexOf(start)
+    await page.keyboard.press("j")
+    await expect.poll(() => highlighted(page)).toBe(order[at + 1])
+    await expect(page.locator("#queue-list")).toHaveAttribute("data-keyboard", "")
+    await expect(peek(page).locator("h2")).toHaveText((await titleOf(page, order[at + 1]).innerText()).trim())
+    await page.keyboard.press("x")
+    await expect(checkOf(page, order[at + 1])).toBeChecked()
+    await expect(bar(page)).toBeVisible()
+    await expect(bar(page)).toHaveAccessibleName("Actions for 1 job")
+    await expect(bar(page)).toContainText("1 selected")
+    await page.keyboard.press("k")
+    await expect.poll(() => highlighted(page)).toBe(start)
+    expect(await ticked(page)).toEqual([order[at + 1]])
+    // A ticked row is the selected fill; the highlight is the hover tone with the ring.
+    expect(await rowOf(page, order[at + 1]).evaluate((row) => getComputedStyle(row).backgroundColor)).toBe(
+      await resolved(rowOf(page, order[at + 1]), "--interactive-selected"),
+    )
+  })
+
+  // With the peek open it follows the highlight, as with J and K; a Ctrl+click moves the highlight,
+  // so this starts with the peek closed and checks that no tick opens it.
+  test("Ctrl+click ticks one row, Shift+click ticks the range from it, and neither opens a row", async ({ page }) => {
+    const order = await codes(page)
+    await page.keyboard.press("Escape")
+    await expect(peek(page)).toHaveCount(0)
+    await titleOf(page, order[1]).click({ modifiers: ["ControlOrMeta"] })
+    expect(await ticked(page)).toEqual([order[1]])
+    await titleOf(page, order[4]).click({ modifiers: ["Shift"] })
+    expect(await ticked(page)).toEqual(order.slice(1, 5))
+    await expect(bar(page)).toContainText("4 selected")
+    await titleOf(page, order[2]).click({ modifiers: ["ControlOrMeta"] })
+    expect(await ticked(page)).toEqual([order[1], order[3], order[4]])
+    await expect(peek(page)).toHaveCount(0)
+    // A press on a check ticks in place too.
+    await checkOf(page, order[6]).click()
+    expect(await ticked(page)).toEqual([order[1], order[3], order[4], order[6]])
+    await expect(peek(page)).toHaveCount(0)
+  })
+
+  test("Escape closes a row's popup, then the peek, then the ticks, one per press", async ({ page }) => {
+    const order = await codes(page)
+    await titleOf(page, order[0]).click({ modifiers: ["ControlOrMeta"] })
+    await titleOf(page, order[1]).click({ modifiers: ["ControlOrMeta"] })
+    await statusOf(page, order[3]).click()
+    const popup = page.locator('[data-slot="picker-content"]')
+    await expect(popup).toBeVisible()
+    await page.keyboard.press("Escape")
+    await expect(popup).toHaveCount(0)
+    await expect(peek(page)).toBeVisible()
+    expect(await ticked(page)).toHaveLength(2)
+    await page.keyboard.press("Escape")
+    await expect(peek(page)).toHaveCount(0)
+    expect(await ticked(page)).toHaveLength(2)
+    await page.keyboard.press("Escape")
+    await expect.poll(() => ticked(page)).toEqual([])
+    await expect(bar(page)).toHaveCount(0)
+    await expect(page.locator('#queue-list [role="status"]')).toHaveText("Selection cleared")
+  })
+
+  test("a bulk Move applies at once; Undo puts back each row's status and the ticks; Ctrl+Z works after the toast closed", async ({ page }) => {
+    const order = await codes(page)
+    const pair = [order[0], order[1]]
+    const statuses = async () => Promise.all(pair.map(async (code) => (await statusOf(page, code).innerText()).trim()))
+    const was = await statuses()
+    expect(was).not.toContain("Ready for pickup")
+    for (const code of pair) await titleOf(page, code).click({ modifiers: ["ControlOrMeta"] })
+    const move = async () => {
+      await bar(page).getByTestId("bulk-move").click()
+      await page.locator('[data-slot="picker-content"]').getByRole("option", { name: "Ready for pickup" }).click()
+      await expect.poll(statuses).toEqual(["Ready for pickup", "Ready for pickup"])
+      // Applied: the ticks clear and the bar leaves; the focus goes back to the list.
+      await expect.poll(() => ticked(page)).toEqual([])
+      await expect(bar(page)).toHaveCount(0)
+    }
+    await move()
+    const shown = toastNamed(page, "Moved 2 jobs to Ready for pickup")
+    await shown.getByRole("button", { name: /Undo/ }).click()
+    await expect.poll(statuses).toEqual(was)
+    await expect.poll(() => ticked(page)).toEqual(pair)
+    await expect(bar(page)).toBeVisible()
+    const undone = toastNamed(page, "Undone")
+    await undone.locator('[data-slot="toast-close"]').click()
+    await expect(undone).toHaveCount(0)
+    // Again, and this time the toast closes before Ctrl+Z.
+    await move()
+    const again = toastNamed(page, "Moved 2 jobs to Ready for pickup")
+    await again.locator('[data-slot="toast-close"]').click()
+    await expect(again).toHaveCount(0)
+    await expect(page.locator('[role="menu"], [data-slot="picker-content"]')).toHaveCount(0)
+    await page.keyboard.press("Control+z")
+    await expect.poll(statuses).toEqual(was)
+    await expect(toastNamed(page, "Undone")).toBeVisible()
+  })
+
+  test("bulk Delete confirms first and clears the ticks; nothing to undo", async ({ page }) => {
+    const order = await codes(page)
+    for (const code of [order[2], order[3]]) await titleOf(page, code).click({ modifiers: ["ControlOrMeta"] })
+    await bar(page).getByTestId("bulk-more").click()
+    const menu = page.getByRole("menu", { name: "More actions" })
+    expect((await menu.getByRole("menuitem").allInnerTexts()).map((text) => text.trim())).toEqual(["Archive", "Delete"])
+    await menu.getByRole("menuitem", { name: "Delete" }).click()
+    const confirm = page.getByRole("alertdialog", { name: "Delete 2 jobs" })
+    await expect(confirm).toBeVisible()
+    await confirm.getByRole("button", { name: "Delete 2 jobs" }).click()
+    await expect(confirm).toHaveCount(0)
+    for (const code of [order[2], order[3]]) await expect(rowOf(page, code)).toHaveCount(0)
+    await expect(toastNamed(page, "Deleted 2 jobs")).toBeVisible()
+    await expect(toastNamed(page, "Deleted 2 jobs").getByRole("button", { name: /Undo/ })).toHaveCount(0)
+    expect(await ticked(page)).toEqual([])
+  })
+
+  test("the keyboard ring is drawn inside the row, on the focus colour, and leaves at the next press", async ({ page }) => {
+    await page.keyboard.press("j")
+    const code = (await highlighted(page))!
+    const ring = () =>
+      titleOf(page, code).evaluate((title) => {
+        const after = getComputedStyle(title, "::after")
+        return {
+          outline: after.outlineStyle,
+          width: after.outlineWidth,
+          offset: after.outlineOffset,
+          colour: after.outlineColor,
+          box: [after.position, after.top, after.right, after.bottom, after.left],
+          row: getComputedStyle(title.closest("li")!).position,
+        }
+      })
+    const drawn = await ring()
+    expect(drawn.outline).toBe("solid")
+    expect(drawn.width).toBe("2px")
+    // Inside: the outline sits at minus its width on a box that is the row's own (Δ-147), so the
+    // pane's clip never cuts it.
+    expect(drawn.offset).toBe("-2px")
+    expect(drawn.box).toEqual(["absolute", "0px", "0px", "0px", "0px"])
+    expect(drawn.row).toBe("relative")
+    expect(drawn.colour).toBe(await resolved(rowOf(page, code), "--interactive-focus"))
+    await page.getByRole("heading", { level: 1 }).click()
+    await expect(page.locator("#queue-list")).not.toHaveAttribute("data-keyboard", /.*/)
+    expect((await ring()).outline).toBe("none")
+  })
+
+  test("with single keys off, J and X do nothing, and the arrows and Space still work", async ({ page }) => {
+    const order = await codes(page)
+    const start = (await highlighted(page))!
+    await page.evaluate(() => document.documentElement.setAttribute("data-single-keys", "off"))
+    await page.keyboard.press("j")
+    await page.keyboard.press("x")
+    await page.waitForTimeout(200)
+    expect(await highlighted(page)).toBe(start)
+    expect(await ticked(page)).toEqual([])
+    await page.keyboard.press("ArrowDown")
+    const next = order[order.indexOf(start) + 1]
+    await expect.poll(() => highlighted(page)).toBe(next)
+    await titleOf(page, next).focus()
+    await page.keyboard.press(" ")
+    await expect.poll(() => ticked(page)).toEqual([next])
+  })
+
+  test("the list is one Tab stop, the highlighted row's title", async ({ page }) => {
+    const start = (await highlighted(page))!
+    const stops = await page.locator("#queue-list").evaluate((list) =>
+      [...list.querySelectorAll<HTMLElement>("a[href], button, input, [tabindex]")].filter((el) => el.tabIndex >= 0).map((el) => el.closest("li")?.getAttribute("data-job") + " " + el.dataset.slot),
+    )
+    expect(stops).toEqual([`${start} list-row-title`])
+  })
+
+  for (const theme of ["light", "dark"] as const) {
+    test(`axe finds nothing on the list and the bulk bar, ${theme}`, async ({ page }) => {
+      await openQueue(page, "desktop", theme)
+      const order = await codes(page)
+      for (const code of [order[0], order[2]]) await titleOf(page, code).click({ modifiers: ["ControlOrMeta"] })
+      await expect(bar(page)).toBeVisible()
+      await settle(page)
+      const results = await new AxeBuilder({ page }).include("#queue-list").include('[data-testid="queue-bulk-bar"]').analyze()
+      expect(results.violations.map((violation) => `${violation.id}: ${violation.nodes.map((node) => node.target.join(" ")).join(", ")}`)).toEqual([])
+    })
+  }
+})
+
+test.describe("ListRow on the job queue at 375 (W3-07)", () => {
+  test.use({ hasTouch: true, isMobile: true })
+
+  test("rows stack, the check shows on touch, and the bulk bar floats above the toasts", async ({ page }) => {
+    await openQueue(page, "mobile")
+    const order = await codes(page)
+    const first = rowOf(page, order[0])
+    const box = async (locator: Locator) => (await locator.boundingBox())!
+    const [title, due, status] = [await box(first.locator(".ud-list-row-title")), await box(first.locator(".oq-due")), await box(statusOf(page, order[0]))]
+    expect(due.y).toBeGreaterThan(title.y + title.height - 1)
+    expect(status.y).toBeGreaterThan(title.y + title.height - 1)
+    expect(await checkOf(page, order[0]).evaluate((check) => getComputedStyle(check.closest('[data-slot="list-row-check"]')!).opacity)).toBe("1")
+    await checkOf(page, order[0]).tap()
+    await expect(bar(page)).toBeVisible()
+    const shown = await box(bar(page))
+    expect(shown.y + shown.height).toBeLessThanOrEqual(812)
+    expect(shown.x).toBeGreaterThanOrEqual(15)
+    expect(shown.x + shown.width).toBeLessThanOrEqual(375 - 15)
+    // On a phone one action shows in the bar, the rest are in "•••".
+    await expect(bar(page).getByTestId("bulk-move")).toBeVisible()
+    await expect(bar(page).getByTestId("bulk-assign")).toHaveCount(0)
+    expect(await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue("--toaster-inset-bottom").trim())).not.toBe("")
+    // A row's own change while rows stay ticked: its toast sits above the bar.
+    await statusOf(page, order[1]).tap()
+    const option = page.locator('[data-slot="picker-content"]').getByRole("option", { selected: false }).first()
+    await option.tap()
+    const toast = page.locator('[data-slot="toast"]').first()
+    await expect(toast).toBeVisible()
+    await settle(page)
+    const placed = await box(toast)
+    const barNow = await box(bar(page))
+    expect(placed.y + placed.height).toBeLessThanOrEqual(barNow.y + 1)
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
+  })
+})
+
+test.describe("Workbench pages (W3-05, W3-06)", () => {
+  for (const name of ["list-row", "bulk-bar"]) {
+    test(`axe finds nothing in any quadrant of ${name}`, async ({ page }) => {
+      await page.setViewportSize({ width: 1440, height: 1000 })
+      await openWorkbench(page, `component=${name}&quadrants=1`)
+      await settle(page)
+      const found: string[] = []
+      for (const quadrant of ["presentation-light", "presentation-dark", "operations-light", "operations-dark"]) {
+        const result = await new AxeBuilder({ page }).include(`[data-quadrant="${quadrant}"]`).analyze()
+        for (const violation of result.violations) found.push(`${quadrant} ${violation.id} ${violation.nodes.map((node) => node.target.join(" ")).join(", ")}`)
+      }
+      expect(found).toEqual([])
+    })
+
+    test(`the ${name} matrix matches its baseline`, async ({ page }) => {
+      // As the other matrix baselines: 1280, four quadrants. ListRow's single rows are narrow there
+      // (their titles give way to the check's room first); the one-quadrant page shows them as they read.
+      await page.setViewportSize({ width: 1280, height: 900 })
+      const bench = await openWorkbench(page, `embed=1&component=${name}&quadrants=1&viewport=desktop`)
+      await settle(page)
+      await expect(bench.locator(".wb-quadrants")).toHaveScreenshot(`${name}-matrix.png`, {
+        animations: "disabled",
+        threshold: 0,
+        maxDiffPixels: 100,
+        timeout: 30_000,
+      })
+    })
+  }
+
+  test("a whole list on the workbench: J, X, Shift+J and Escape inside it", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 1000 })
+    await openWorkbench(page, "component=list-row")
+    const list = page.locator('[data-slot="list-rows"]').filter({ has: page.locator('[data-slot="list-row-controls"]') }).first()
+    const titles = list.locator('[data-slot="list-row-title"]')
+    await titles.nth(0).focus()
+    await page.keyboard.press("j")
+    await expect(titles.nth(1)).toBeFocused()
+    await page.keyboard.press("x")
+    await page.keyboard.press("Shift+j")
+    const checked = () => list.locator('[role="checkbox"][data-state="checked"]').count()
+    // The third row starts ticked; X ticks the second; Shift+J extends to the third.
+    await expect.poll(checked).toBe(2)
+    await page.keyboard.press("Escape")
+    await expect.poll(checked).toBe(0)
+  })
+})

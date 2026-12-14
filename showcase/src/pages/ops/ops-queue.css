@@ -26,89 +26,36 @@
   color: var(--sidebar-foreground);
 }
 
-/* The job list. A row shows four things (D-75: title, due or Overdue, status, owner). Where the
- * list is wide enough (40rem) they share one line and the row is `--row-height` (44; 36 compact; 56
- * floor). Narrower, the title takes the first line and the rest the second: at least `--row-height`
- * plus 16 (60; 52; 72), and the owner's 32px avatar makes it 70. A list draws no line between its
- * rows (D-70: lists none, tables light): the row's height and its padding separate them. */
-.oq-list {
-  container: oq-list / inline-size;
+/* The job list is the registry's ListRows (W3-07, D-86 proposed): its rows, their states, the
+ * stacked form under a 40rem list and the touch floor come from ud-list-row in dist/tokens.css. A row
+ * shows four things (D-75: title, due or Overdue, status, owner); where the list is wide enough for
+ * one line, the due date, the status and the owner each hold a column, so they line up down the list
+ * (Overdue under Overdue). The doubled selectors win over the Pickers' own width utilities. */
+/* The rows start on the line above them ("14 jobs, soonest due first"), at --cell-padding-x. */
+#queue-list {
+  --list-row-padding-x: var(--cell-padding-x, 1rem);
 }
-.oq-row.oq-row {
-  position: relative;
-  min-block-size: calc(var(--row-height, var(--touch-target-min)) + var(--space-4));
-}
-@media (max-width: 767.98px), (pointer: coarse) {
-  .oq-row.oq-row {
-    min-block-size: max(calc(var(--row-height, var(--touch-target-min)) + var(--space-4)), var(--touch-target-min));
+/* Operations leaves the list 44rem beside the peek (--peek-width), and the row there still shows
+ * every title of the sample data (the plan's 240px floor for a title, W3-07). So each column is as
+ * wide as its longest content in the profile's small text, never a fixed rem: the due date, the
+ * status box and the owner's name are small text, the avatar 2rem. The two ghost Pickers keep their
+ * hover box, which reaches into the gap before the status and into the row's end padding after the
+ * owner, so their words line up on the columns and the boxes never overlap. */
+@container ud-list-rows (min-width: 40rem) {
+  .oq-due.oq-due { inline-size: calc(var(--text-sm, 0.875rem) * 9.875); }
+  .oq-status.oq-status {
+    inline-size: calc(var(--text-sm, 0.875rem) * 9.625 + var(--space-4));
+    margin-inline-start: calc(var(--space-2) * -1);
+  }
+  .oq-owner.oq-owner {
+    inline-size: calc(2rem + var(--space-2) + var(--text-sm, 0.875rem) * 4.75 + var(--space-4));
+    margin-inline-end: calc(var(--space-2) * -1);
   }
 }
-/* Selected: a fill, a bar at the start edge and the text colour, never the fill alone. */
-.oq-row.oq-row[data-selected] {
-  background: var(--interactive-selected);
-  color: var(--interactive-selected-foreground);
-}
-.oq-row.oq-row[data-selected]:active {
-  background: var(--interactive-pressed);
-}
-.oq-row[data-selected]::before {
-  content: "";
-  position: absolute;
-  inset-block: 0;
-  inset-inline-start: 0;
-  inline-size: 2px;
-  background: var(--interactive-selected-border);
-}
-
-/* Narrow: the title, then the status, the due date and the owner at the end. A flex line, so on a
- * phone with a long status and an Overdue date the owner wraps under them instead of covering them. */
-.oq-row-grid {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  column-gap: var(--space-3);
-  row-gap: 2px;
-  min-block-size: inherit;
-  padding-block: var(--space-2);
-  padding-inline: var(--cell-padding-x, 1rem);
-}
-.oq-row-title {
-  flex: 1 0 100%;
-  min-inline-size: 0;
-}
-.oq-row-status { order: 1; }
-.oq-row-due { order: 2; min-inline-size: 0; }
-.oq-row-assignee { order: 3; margin-inline-start: auto; min-inline-size: 0; }
-
-/* Wide enough for one line: the title gives way first, the due date, status and owner each hold a
- * column so they line up down the list (Overdue under Overdue). */
-@container oq-list (min-width: 40rem) {
-  .oq-row.oq-row {
-    min-block-size: var(--row-height, var(--touch-target-min));
-  }
-  .oq-row-grid {
-    display: grid;
-    row-gap: 0;
-    padding-block: 0;
-    grid-template-columns: minmax(0, 1fr) 8.5rem 9.5rem 6.5rem;
-    grid-template-areas: "title due status assignee";
-  }
-  .oq-row-title {
-    grid-area: title;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-  .oq-row-due { grid-area: due; }
-  .oq-row-status { grid-area: status; justify-self: start; }
-  .oq-row-assignee { grid-area: assignee; margin-inline-start: 0; }
-}
-@media (max-width: 767.98px), (pointer: coarse) {
-  @container oq-list (min-width: 40rem) {
-    .oq-row.oq-row {
-      min-block-size: max(var(--row-height, var(--touch-target-min)), var(--touch-target-min));
-    }
-  }
+/* Stacked, on a phone: the owner is its name alone (the avatar is decorative), so the due date, the
+   status and the owner share the row's second line more often (W3-07). */
+@container ud-list-rows (max-width: 39.98rem) {
+  .oq-owner [data-slot="avatar"] { display: none; }
 }
 
 /* A page's content column inside its pane: centred, as wide as --content-max allows. */

@@ -173,15 +173,16 @@ test("a disabled current NavItem dims its label and keeps its tab fill, React an
   }
 })
 
-// The rows Kaleb pressed: the job queue's Pressable rows and its sidebar.
+// The rows Kaleb pressed: the job queue's rows and its sidebar. A queue row is a ListRow since wave 3
+// (W3-07, D-86): its title is the press, stretched over the row, and the row takes the pressed tone.
 test("the job queue's rows and sidebar items show the hand and press", async ({ page, context }) => {
   await page.setViewportSize({ width: 1440, height: 1000 })
   const diffPage = await context.newPage()
   for (const theme of ["light", "dark"]) {
     await page.goto(`/?page=ops-queue&design=operations&theme=${theme}`)
-    await expect(page.locator("[data-slot=pressable]").first()).toBeVisible({ timeout: 30_000 })
+    await expect(page.locator("#queue-list [data-slot=list-row-title]").first()).toBeVisible({ timeout: 30_000 })
     await page.evaluate(() => document.fonts.ready)
-    for (const selector of ["[data-slot=pressable]", "[data-slot=nav-item]:not([aria-current=page])", "[data-slot=nav-item][aria-current=page]"]) {
+    for (const selector of ["#queue-list [data-slot=list-row-title]", "[data-slot=nav-item]:not([aria-current=page])", "[data-slot=nav-item][aria-current=page]"]) {
       const result = await press(page, diffPage, page.locator(selector).first())
       expect(result.cursor, `${theme} ${selector}`).toBe("pointer")
       expect(result.pixels, `${theme} ${selector}: the press changes what is drawn`).toBeGreaterThan(0)

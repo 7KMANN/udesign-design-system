@@ -136,7 +136,8 @@ test("no card has a border or a tone fill in operations; presentation keeps its 
   expect(await read(ops, ".wbc-metric")).toEqual(plain)
   await expect(ops.locator('[data-wbc-q4="surface"] .wbc-tone [data-slot="badge"] svg')).toHaveCount(1)
   const change = ops.locator('[data-wbc-q4="surface"] [data-slot="metric-card-change"]')
-  await expect(change).toHaveText("+8")
+  // The arrow, and before the change the word only a screen reader hears (Δ-146).
+  await expect(change).toHaveText("up +8")
   await expect(change.locator("svg")).toHaveCount(1)
   expect(await fill(change)).toBe(TRANSPARENT)
 
@@ -407,17 +408,19 @@ test("the Card page's copy has no em dash", async ({ page }) => {
 })
 
 // W1-17 (D-71): a MetricCard is a plain Card in both profiles; its change carries the metric tone, a
-// sign and an arrow (ban 11): up, down, or a dash when flat.
+// sign and an arrow (ban 11): up, down, or a dash when flat. Δ-146 (Kaleb, 2026-12-12: "Arrow plus
+// hidden word (Recommended)"): a word only a screen reader hears says the direction first; the
+// showcase is in English, so "up", "down" or "no change".
 test("a MetricCard's change shows its tone, a sign and an arrow, and the card no tone fill", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 })
   const bench = await openWorkbench(page, `component=metric-card&quadrants=1&viewport=desktop`)
   await expect(page.getByRole("heading", { level: 1, name: "MetricCard" })).toBeVisible()
   const expected = {
-    Positive: { sign: "+", trend: "up", icon: "arrow-up" },
-    Negative: { sign: "\u2212", trend: "down", icon: "arrow-down" },
-    Neutral: { sign: "\u00b1", trend: "flat", icon: "minus" },
-    "Good news, going down": { sign: "\u2212", trend: "down", icon: "arrow-down" },
-    "A long label and figure": { sign: "+", trend: "up", icon: "arrow-up" },
+    Positive: { sign: "+", trend: "up", icon: "arrow-up", word: "up" },
+    Negative: { sign: "\u2212", trend: "down", icon: "arrow-down", word: "down" },
+    Neutral: { sign: "\u00b1", trend: "flat", icon: "minus", word: "no change" },
+    "Good news, going down": { sign: "\u2212", trend: "down", icon: "arrow-down", word: "down" },
+    "A long label and figure": { sign: "+", trend: "up", icon: "arrow-up", word: "up" },
   } as const
   for (const quadrant of QUADRANTS) {
     const scope = bench.locator(`[data-quadrant="${quadrant}"]`)
@@ -433,7 +436,10 @@ test("a MetricCard's change shows its tone, a sign and an arrow, and the card no
       expect(await card.evaluate((el) => [getComputedStyle(el).backgroundColor, getComputedStyle(el).borderTopColor]), `${where}: no tone fill or border`).toEqual(plain)
       const change = card.locator('[data-slot="metric-card-change"]')
       await expect(change, where).toHaveAttribute("data-trend", want.trend)
-      expect((await change.innerText()).trim().startsWith(want.sign), `${where}: the sign`).toBe(true)
+      const word = change.locator('[data-slot="metric-card-trend"]')
+      await expect(word, `${where}: the hidden word`).toHaveText(want.word)
+      expect(await word.evaluate((el) => { const box = el.getBoundingClientRect(); return box.width <= 1 && box.height <= 1 }), `${where}: the word is not drawn`).toBe(true)
+      expect((await change.innerText()).replace(/\s+/g, " ").trim().startsWith(`${want.word} ${want.sign}`), `${where}: the word, then the sign`).toBe(true)
       await expect(change.locator(`svg.lucide-${want.icon}`), `${where}: the arrow`).toHaveCount(1)
       tones.set(example, await change.evaluate((el) => getComputedStyle(el).color))
     }

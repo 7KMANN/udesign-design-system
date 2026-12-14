@@ -454,23 +454,17 @@ function ruleAfter(css, media, selectors) {
 test('the pointer and density blocks hold the values of wave 1 plan 3.2, in both stylesheets', () => {
   for (const [css, roots] of [[dualCss, OPS_ROOTS], [functionalCss, [':root']]]) {
     assert.deepEqual(ruleAfter(css, FINE, roots.join(', ')), { '--control-height': '32px', '--control-height-compact': '32px', '--touch-target-min': '32px' });
+    // Compact moves the row only; the cell padding follows it. The header and the controls read the
+    // pointer, which no density moves since the floor went (Δ-142).
     assert.deepEqual(ruleAfter(css, FINE, compactForms(roots)), {
       '--row-height': '36px',
-      '--table-head-height': 'max(36px, var(--control-height))',
       '--cell-padding-y': 'max(0px, (var(--row-height) - var(--control-height)) / 2)',
-      '--nav-item-height': 'var(--control-height)',
     });
-    const floor = ruleAfter(css, null, densityForms(roots, 'floor'));
-    assert.deepEqual(
-      ['--row-height', '--control-height', '--control-height-compact', '--touch-target-min', '--toolbar-height', '--surface-padding', '--text-body', '--text-sm', '--text-sm-leading', '--text-h1', '--text-h1-fluid', '--cell-padding-y'].map((name) => floor[name]),
-      ['56px', '44px', '44px', '44px', '56px', '20px', '1rem', '0.875rem', '1.25rem', '1.5rem', 'var(--text-h1)', 'max(0px, (var(--row-height) - var(--control-height)) / 2)'],
-    );
-    // The floor's 40px controls are a mouse's from md; below 768px a fine pointer keeps 44 (ban 20).
-    assert.deepEqual(ruleAfter(css, FINE, densityForms(roots, 'floor')), { '--control-height': '40px', '--control-height-compact': '40px', '--touch-target-min': '40px' });
-    assert.deepEqual(ruleAfter(css, '(pointer: coarse)', densityForms(roots, 'floor')), { '--row-height': '60px', '--control-height': '52px', '--control-height-compact': '48px', '--touch-target-min': '48px' });
     // "default" writes the profile's own values back, for a documentation surface inside another density.
-    const reset = ruleAfter(css, null, densityForms(roots, 'default'));
-    assert.deepEqual([reset['--row-height'], reset['--control-height'], reset['--toolbar-height'], reset['--surface-padding'], reset['--text-body']], ['44px', '44px', '44px', '16px', '0.875rem']);
+    assert.deepEqual(ruleAfter(css, null, densityForms(roots, 'default')), {
+      '--row-height': '44px',
+      '--cell-padding-y': 'max(0px, (var(--row-height) - var(--control-height)) / 2)',
+    });
     assert.equal(ruleAfter(css, FINE, densityForms(roots, 'default'))['--control-height'], '32px');
   }
 });
@@ -480,14 +474,18 @@ test('a product default yields to the person\'s choice, and only compact can be 
     const selectors = [...css.matchAll(/([^{}]+)\{[^{}]*\}/g)].map(([, selector]) => selector);
     const parts = selectors.flatMap((selector) => selector.split(',').map((part) => part.trim())).filter((part) => part.includes('data-density-default'));
     assert.deepEqual(parts, productDefaultForms(roots, 'compact'), 'compact is the one product default, on <html> or a screen root');
-    // Every form is off while <html> carries data-density, so the person's choice (or the floor) wins.
+    // Every form is off while <html> carries data-density, so the person's choice wins.
     for (const part of parts) assert.match(part, /:not\(\[data-density\]\)/);
   }
 });
 
-test('comfortable is gone, and presentation reads no condition', () => {
+test('comfortable and the floor are gone, and presentation reads no condition', () => {
   for (const css of [dualCss, functionalCss]) {
     assert.doesNotMatch(css, /data-density="comfortable"/);
+    // Kaleb, 2026-12-12: "Yep remove floor" (Δ-142). A page that still sets it selects nothing and
+    // keeps the profile's own values.
+    assert.doesNotMatch(css, /data-density="floor"/);
+    assert.doesNotMatch(css, /--row-height:\s*(56|60)px/);
     for (const [, selector, body] of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
       if (!/data-density/.test(selector)) continue;
       for (const part of selector.split(',')) {
@@ -516,18 +514,12 @@ test('rows, headers, cell padding and controls come out as the plan computes the
     'mouse, compact': [layer(FINE, OPS_ROOTS.join(', ')), layer(FINE, compactForms(OPS_ROOTS))],
     'touch, default': [],
     'touch, compact': [],
-    'mouse, floor': [layer(FINE, OPS_ROOTS.join(', ')), layer(null, densityForms(OPS_ROOTS, 'floor')), layer(FINE, densityForms(OPS_ROOTS, 'floor'))],
-    'mouse under 768px, floor': [layer(null, densityForms(OPS_ROOTS, 'floor'))],
-    'touch, floor': [layer(null, densityForms(OPS_ROOTS, 'floor')), layer('(pointer: coarse)', densityForms(OPS_ROOTS, 'floor'))],
   };
   const expected = {
     'mouse, default': ['44px', '36px', '6px', '32px'],
     'mouse, compact': ['36px', '36px', '2px', '32px'],
     'touch, default': ['44px', '44px', '0px', '44px'],
     'touch, compact': ['44px', '44px', '0px', '44px'],
-    'mouse, floor': ['56px', '40px', '8px', '40px'],
-    'mouse under 768px, floor': ['56px', '44px', '6px', '44px'],
-    'touch, floor': ['60px', '52px', '4px', '52px'],
   };
   for (const [label, layers] of Object.entries(conditions)) {
     const vars = Object.assign({}, ops, ...layers);

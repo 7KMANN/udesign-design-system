@@ -7,6 +7,9 @@
 // Until the person chooses, the product's own density applies (defaultDensity, and any screen that
 // opens compact with data-density-default="compact", like the production table). A product with
 // such a screen names it in compactScreens: the section then offers Automatique, which keeps it.
+// Single-key shortcuts (D-88, proposed): an operations product with J, K, X and the other single
+// keys offers the switch to turn them off (WCAG 2.1.4); it writes data-single-keys="off" on <html>,
+// which every useShortcut reads. A product with no single key passes shortcuts={false}.
 // Put appearanceScript() from the same module in the root layout's <head>, so the attributes are
 // on <html> before the first paint. Copy the parts you need.
 "use client"
@@ -14,6 +17,7 @@
 import * as React from "react"
 
 import { ChoiceGroup } from "@/components/ui/choice-group"
+import { Switch } from "@/components/ui/switch"
 import { useAppearance, type Appearance, type AppearanceDensity, type AppearanceTheme, type ProductDensity } from "@/components/ui/use-appearance"
 
 const THEMES = [
@@ -42,12 +46,15 @@ export interface AppearanceSettingsProps {
    * first, which keeps them.
    */
   compactScreens?: string
+  /** Shows the single-key shortcuts' switch. Defaults to density: an operations product has the keys. */
+  shortcuts?: boolean
 }
 
-export function AppearanceSettings({ saved, onSave, density: showDensity = true, defaultDensity = "default", compactScreens }: AppearanceSettingsProps) {
+export function AppearanceSettings({ saved, onSave, density: showDensity = true, defaultDensity = "default", compactScreens, shortcuts }: AppearanceSettingsProps) {
   // Applies on the spot and is kept in this browser; onSave keeps it for the person's account.
   // A choice that applies at once has no save button: this section spends no accent (rule 5).
-  const { theme, density, resolvedDensity, setTheme, setDensity } = useAppearance({ initial: saved, onChange: onSave, defaultDensity })
+  const { theme, density, resolvedDensity, singleKeys, setTheme, setDensity, setSingleKeys } = useAppearance({ initial: saved, onChange: onSave, defaultDensity })
+  const showShortcuts = shortcuts ?? showDensity
   const id = React.useId()
   // Automatique only when it differs from both fixed choices: a product with no screen of its own
   // density would show a third choice that changes nothing (show less).
@@ -93,6 +100,26 @@ export function AppearanceSettings({ saved, onSave, density: showDensity = true,
             value={densityValue}
             onValueChange={(value) => setDensity(value as AppearanceDensity)}
             note={`La hauteur des rangées dans les tableaux, sur un ordinateur.${automatic} Un écran tactile garde 44 px.`}
+          />
+        </div>
+      ) : null}
+
+      {showShortcuts ? (
+        // One switch, applied at once: the label names it, the help line says what it changes.
+        <div className="flex items-start justify-between gap-4">
+          <div className="grid gap-1">
+            <label htmlFor={`${id}-keys`} className="font-medium">
+              Raccourcis d’une touche
+            </label>
+            <p id={`${id}-keys-help`} className="text-[var(--muted-foreground)]">
+              J, K, X et les autres lettres agissent sans Ctrl. Désactivez-les si elles vous gênent.
+            </p>
+          </div>
+          <Switch
+            id={`${id}-keys`}
+            aria-describedby={`${id}-keys-help`}
+            checked={singleKeys === "on"}
+            onCheckedChange={(on) => setSingleKeys(on ? "on" : "off")}
           />
         </div>
       ) : null}

@@ -42,7 +42,7 @@ const RAIL_PAGES: WorkbenchPage[] = [
   { id: 'ops-queue', label: 'Job queue and peek' },
   { id: 'ops-record', label: 'Project record' },
   { id: 'ops-table', label: 'Table and density' },
-  { id: 'ops-floor', label: 'Shop floor, press screen' },
+  { id: 'ops-floor', label: 'Shop Floor, phone press screen' },
 ];
 // The Page select names a workbench component as component:<name>.
 const COMPONENT_OPTION = 'component:';
@@ -57,11 +57,12 @@ const THEMES: Theme[] = ['light', 'dark'];
  * "default" is the person who has not chosen: no data-density, so each screen takes its product's
  * own density and the production table opens compact. "standard" is the person's explicit 44px
  * choice, data-density="default", which wins on every screen. The workbench's specimen knows only
- * default, compact and floor: there "standard" is its default.
+ * default and compact: there "standard" is its default. The floor density is gone (Kaleb,
+ * 2026-12-12: "Yep remove floor"; Δ-142): an old density=floor address opens on Product default.
  */
 type RootDensity = Density | 'standard';
-const ROOT_DENSITIES: readonly RootDensity[] = ['default', 'standard', 'compact', 'floor'];
-const DENSITY_LABEL: Record<RootDensity, string> = { default: 'Product default', standard: 'Standard', compact: 'Compact', floor: 'Floor' };
+const ROOT_DENSITIES: readonly RootDensity[] = ['default', 'standard', 'compact'];
+const DENSITY_LABEL: Record<RootDensity, string> = { default: 'Product default', standard: 'Standard', compact: 'Compact' };
 const specimenDensity = (density: RootDensity): Density => (density === 'standard' ? 'default' : density);
 /** The single view: the resized box, or one iframe at the viewport's true width. */
 type SingleView = 'inline' | 'frame';
@@ -706,8 +707,7 @@ export default function App() {
 
           {/* The app-wide Appearance setting (D-70): written on <html> and sent to every compare frame.
               Product default is a person who has not chosen (the production table opens compact,
-              D-11 amended); Standard and Compact are a choice that wins everywhere. Floor is here to
-              review the shop floor screens, which pin it themselves. */}
+              D-11 amended); Standard and Compact are a choice that wins everywhere. */}
           <label className="showcase-field">
             <span>Density</span>
             <select
@@ -749,7 +749,7 @@ export default function App() {
                 <option value="ops-queue">Job queue and peek</option>
                 <option value="ops-record">Project record</option>
                 <option value="ops-table">Table and density</option>
-                <option value="ops-floor">Shop floor, press screen</option>
+                <option value="ops-floor">Shop Floor, phone press screen</option>
               </optgroup>
               <optgroup label="Component workbench">
                 {COMPONENTS.map((spec) => (
