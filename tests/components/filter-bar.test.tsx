@@ -1,0 +1,281 @@
+import * as React from "react"
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react"
+import userEvent from "@testing-library/user-event"
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
+import axe from "axe-core"
+
+import { AddFilter, FilterBar, FilterChip, FilterDrawer, filterBarWords, useFilterBar, useViewAddress, type FilterBarField } from "@/components/ui/filter-bar"
+import { createAddressState, memoryAddress, type FilterValue } from "@/components/ui/view-state"
+
+// The filter bar (W3-17, W3-18, D-90 proposed): a chip's parts and names; no bar while nothing is
+// set, "+ Filter" and F; choosing a field opens its values at once; change, remove, clear; the polite
+// count; the phone's "Filters (n)". The look, the 375 drawer and the address round trip in a real
+// browser are tests/e2e/filters-and-views.spec.ts.
+
+const FIELDS: FilterBarField[] = [
+  {
+    id: "status",
+    label: "Status",
+    kind: "enum",
+    plural: "statuses",
+    options: [
+      { value: "waiting", label: "Waiting" },
+      { value: "production", label: "In production" },
+      { value: "ready", label: "Ready" },
+    ],
+  },
+  {
+    id: "method",
+    label: "Method",
+    kind: "enum",
+    plural: "methods",
+    options: [
+      { value: "Embroidery", label: "Embroidery" },
+      { value: "DTF", label: "DTF" },
+    ],
+  },
+]
+
+let latest: FilterValue[] = []
+
+function Screen({ initial = [], count = 7, onChange }: { initial?: FilterValue[]; count?: number; onChange?: (next: FilterValue[]) => void }) {
+  const [filters, setFilters] = React.useState<FilterValue[]>(initial)
+  latest = filters
+  const bar = useFilterBar({
+    fields: FIELDS,
+    value: filters,
+    onValueChange: (next) => {
+      onChange?.(next)
+      setFilters(next)
+    },
+    lang: "en",
+    words: { result: (n) => `${n} jobs` },
+  })
+  return (
+    <>
+      <div role="toolbar" aria-label="Jobs">
+        <AddFilter bar={bar} />
+        <FilterDrawer bar={bar} />
+      </div>
+      <FilterBar bar={bar} count={count} />
+      <input aria-label="Notes" />
+    </>
+  )
+}
+
+function setNarrow(narrow: boolean) {
+  Object.defineProperty(window, "matchMedia", {
+    configurable: true,
+    value: (query: string) => ({ matches: narrow && /max-width/.test(query), media: query, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {} }),
+  })
+}
+
+beforeEach(() => {
+  document.documentElement.lang = "en"
+  setNarrow(false)
+})
+afterEach(() => {
+  latest = []
+  document.documentElement.lang = "fr-CA"
+})
+
+describe("FilterChip (W3-17)", () => {
+  it("is a named group of four parts: the field, the operator, the value and the remove", () => {
+    render(<FilterChip lang="en" field={FIELDS[0]} value={{ field: "status", op: "is", values: ["production"] }} />)
+    const chip = screen.getByRole("group", { name: "Status filter" })
+    expect(chip).toHaveClass("ud-filter-chip")
+    // Four parts in the flow; the overlays' hidden portal anchors and the Picker's hidden input take
+    // no room (so no extra 1px gap).
+    const shown = [...chip.children].filter((child) => !(child as HTMLElement).hidden && !(child instanceof HTMLInputElement))
+    const parts = ["ud-filter-chip-field", "ud-filter-chip-op", "ud-filter-chip-value", "ud-filter-chip-remove"]
+    expect(shown.map((child) => parts.find((part) => child.classList.contains(part)))).toEqual(parts)
+    expect(chip.lastElementChild).toHaveClass("ud-filter-chip-remove")
+    expect(chip.children[0]).toHaveClass("ud-filter-chip-field")
+    expect(chip.children[0]).toHaveTextContent("Status")
+    const op = within(chip).getByRole("button", { name: "Status filter operator: is" })
+    expect(op).toHaveClass("ud-filter-chip-op")
+    expect(op).toHaveTextContent(/^is$/)
+    const value = within(chip).getByRole("combobox", { name: /^Status/ })
+    expect(value).toHaveClass("ud-filter-chip-value")
+    expect(value).toHaveTextContent(/^In production$/)
+    const remove = within(chip).getByRole("button", { name: "Remove Status filter" })
+    expect(remove).toHaveClass("ud-filter-chip-remove")
+    // The x is drawn by the stylesheet: the button holds no icon of its own.
+    expect(remove.querySelector("svg")).toBeNull()
+    // Never the accent.
+    expect(chip.outerHTML).not.toMatch(/--primary\b/)
+  })
+
+  it("names several values by their count, and is not by its word", () => {
+    render(<FilterChip lang="en" field={FIELDS[0]} value={{ field: "status", op: "is-not", values: ["production", "ready"] }} />)
+    expect(screen.getByRole("combobox", { name: /^Status/ })).toHaveTextContent(/^2 statuses$/)
+    expect(screen.getByRole("button", { name: "Status filter operator: is not" })).toHaveTextContent(/^is not$/)
+  })
+
+  it("speaks French by default", () => {
+    document.documentElement.lang = "fr-CA"
+    render(<FilterChip field={{ ...FIELDS[0], label: "Statut", plural: "statuts" }} value={{ field: "status", op: "is", values: ["production", "ready"] }} />)
+    expect(screen.getByRole("group", { name: "Filtre Statut" })).toBeInTheDocument()
+    expect(screen.getByRole("button", { name: "Opérateur du filtre Statut: est" })).toBeInTheDocument()
+    expect(screen.getByRole("button", { name: "Retirer le filtre Statut" })).toBeInTheDocument()
+    expect(screen.getByRole("combobox", { name: /^Statut/ })).toHaveTextContent("2 statuts")
+    expect(filterBarWords(undefined, "fr").filters(3)).toBe("Filtres (3)")
+  })
+
+  it("changes its operator through its menu, and goes when removed", async () => {
+    const user = userEvent.setup()
+    const onValueChange = vi.fn()
+    const onRemove = vi.fn()
+    render(<FilterChip lang="en" field={FIELDS[0]} value={{ field: "status", op: "is", values: ["ready"] }} onValueChange={onValueChange} onRemove={onRemove} />)
+    await user.click(screen.getByRole("button", { name: "Status filter operator: is" }))
+    await user.click(await screen.findByRole("menuitemradio", { name: "is not" }))
+    expect(onValueChange).toHaveBeenCalledWith({ field: "status", op: "is-not", values: ["ready"] })
+    // The choice closes the menu: the next press reaches the chip, not a backdrop.
+    await waitFor(() => expect(screen.queryByRole("menu")).not.toBeInTheDocument())
+    await user.click(screen.getByRole("button", { name: "Remove Status filter" }))
+    expect(onRemove).toHaveBeenCalledTimes(1)
+  })
+
+  it("takes the disabled roles when held", () => {
+    render(<FilterChip lang="en" disabled field={FIELDS[0]} value={{ field: "status", op: "is", values: ["ready"] }} />)
+    expect(screen.getByRole("button", { name: "Remove Status filter" })).toBeDisabled()
+    expect(screen.getByRole("button", { name: /operator/ })).toBeDisabled()
+  })
+})
+
+describe("FilterBar and AddFilter (W3-18)", () => {
+  it("shows no bar while nothing is set, only + Filter in the toolbar", () => {
+    render(<Screen />)
+    expect(screen.queryByRole("group", { name: "Filters" })).toBeNull()
+    const add = screen.getByRole("button", { name: "Filter" })
+    expect(add).toHaveAttribute("aria-keyshortcuts", "F")
+    expect(add).toHaveClass("max-md:hidden")
+    expect(screen.getByRole("button", { name: "Filters" })).toHaveClass("md:hidden")
+  })
+
+  it("adds a filter: the field from the menu, then its values open at once; a chip left empty goes", async () => {
+    const user = userEvent.setup()
+    render(<Screen />)
+    await user.click(screen.getByRole("button", { name: "Filter" }))
+    const menu = await screen.findByRole("menu", { name: "Filter by" })
+    expect(within(menu).getAllByRole("menuitem").map((item) => item.textContent)).toEqual(["Status", "Method"])
+    await user.click(within(menu).getByRole("menuitem", { name: "Status" }))
+    // The values open without another press.
+    const option = await screen.findByRole("option", { name: "In production" })
+    await user.click(option)
+    await waitFor(() => expect(latest).toEqual([{ field: "status", op: "is", values: ["production"] }]))
+    await user.keyboard("{Escape}")
+    const bar = await screen.findByRole("group", { name: "Filters" })
+    expect(within(bar).getByRole("group", { name: "Status filter" })).toBeInTheDocument()
+    // The toolbar's + Filter went; the bar has its own, for the field not yet set.
+    expect(within(screen.getByRole("toolbar")).queryByRole("button", { name: "Filter" })).toBeNull()
+    await user.click(within(bar).getByRole("button", { name: "Filter" }))
+    const next = await screen.findByRole("menu", { name: "Filter by" })
+    expect(within(next).getAllByRole("menuitem").map((item) => item.textContent)).toEqual(["Method"])
+    await user.click(within(next).getByRole("menuitem", { name: "Method" }))
+    await screen.findByRole("option", { name: "DTF" })
+    // Closed with nothing chosen: the chip goes, nothing was written.
+    await user.keyboard("{Escape}")
+    await waitFor(() => expect(within(screen.getByRole("group", { name: "Filters" })).queryByRole("group", { name: "Method filter" })).toBeNull())
+    expect(latest).toEqual([{ field: "status", op: "is", values: ["production"] }])
+  })
+
+  it("changes values at once and says the count politely", async () => {
+    const user = userEvent.setup()
+    const { rerender } = render(<Screen initial={[{ field: "status", op: "is", values: ["ready"] }]} count={7} />)
+    const count = document.querySelector('[data-slot="filter-count"]') as HTMLElement
+    expect(count).toHaveAttribute("role", "status")
+    expect(count).toHaveTextContent("")
+    await user.click(screen.getByRole("combobox", { name: /^Status/ }))
+    await user.click(await screen.findByRole("option", { name: "Waiting" }))
+    await waitFor(() => expect(latest[0].values.sort()).toEqual(["ready", "waiting"]))
+    rerender(<Screen initial={[]} count={4} />)
+    await waitFor(() => expect(count).toHaveTextContent("jobs"))
+  })
+
+  it("removes a chip, and Clear takes every chip and the bar away and gives the focus to + Filter", async () => {
+    const user = userEvent.setup()
+    render(
+      <Screen
+        initial={[
+          { field: "status", op: "is", values: ["ready"] },
+          { field: "method", op: "is-not", values: ["DTF"] },
+        ]}
+      />,
+    )
+    await user.click(screen.getByRole("button", { name: "Remove Method filter" }))
+    expect(latest).toEqual([{ field: "status", op: "is", values: ["ready"] }])
+    await user.click(screen.getByRole("button", { name: "Clear" }))
+    expect(latest).toEqual([])
+    expect(screen.queryByRole("group", { name: "Filters" })).toBeNull()
+    await waitFor(() => expect(screen.getByRole("button", { name: "Filter" })).toHaveFocus())
+  })
+
+  it("removing the last chip gives the focus to + Filter", async () => {
+    const user = userEvent.setup()
+    render(<Screen initial={[{ field: "status", op: "is", values: ["ready"] }]} />)
+    await user.click(screen.getByRole("button", { name: "Remove Status filter" }))
+    await waitFor(() => expect(screen.getByRole("button", { name: "Filter" })).toHaveFocus())
+  })
+
+  it("opens + Filter on F, never while typing", async () => {
+    const user = userEvent.setup()
+    render(<Screen />)
+    await user.click(screen.getByRole("textbox", { name: "Notes" }))
+    await user.keyboard("f")
+    expect(screen.queryByRole("menu")).toBeNull()
+    act(() => (document.activeElement as HTMLElement).blur())
+    fireEvent.keyDown(document.body, { key: "f" })
+    expect(await screen.findByRole("menu", { name: "Filter by" })).toBeInTheDocument()
+  })
+
+  it("under 768px, F and Filters (n) open the drawer, with a row per filter, + Add filter, Clear and Done", async () => {
+    setNarrow(true)
+    const user = userEvent.setup()
+    render(<Screen initial={[{ field: "status", op: "is", values: ["ready"] }]} />)
+    const trigger = screen.getByRole("button", { name: "Filters (1)" })
+    fireEvent.keyDown(document.body, { key: "f" })
+    const drawer = await screen.findByRole("dialog", { name: "Filters" })
+    const row = within(drawer).getByRole("group", { name: "Status" })
+    expect(within(row).getByRole("combobox", { name: "Status filter operator" })).toHaveValue("is")
+    fireEvent.change(within(row).getByRole("combobox", { name: "Status filter operator" }), { target: { value: "is-not" } })
+    expect(latest).toEqual([{ field: "status", op: "is-not", values: ["ready"] }])
+    expect(within(drawer).getByRole("button", { name: "Add filter" })).toBeInTheDocument()
+    await user.click(within(drawer).getByRole("button", { name: "Clear" }))
+    expect(latest).toEqual([])
+    await user.click(within(drawer).getByRole("button", { name: "Done" }))
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull())
+    expect(trigger).toHaveTextContent("Filters")
+  })
+
+  it("has no axe violation with two chips set", async () => {
+    const { container } = render(
+      <Screen
+        initial={[
+          { field: "status", op: "is", values: ["ready", "waiting"] },
+          { field: "method", op: "is-not", values: ["DTF"] },
+        ]}
+      />,
+    )
+    const result = await axe.run(container, { rules: { "color-contrast": { enabled: false } } })
+    expect(result.violations.map((violation) => violation.id)).toEqual([])
+  })
+})
+
+describe("useViewAddress (W3-18)", () => {
+  it("reads the store and writes through it", () => {
+    const address = memoryAddress("status=ready")
+    const store = createAddressState(address, { fields: FIELDS })
+    let write: ((next: ReturnType<typeof store.read>) => void) | null = null
+    function Probe() {
+      const [view, writer] = useViewAddress(store)
+      write = writer
+      return <output>{view.filters.map((f) => f.values.join("+")).join("|")}</output>
+    }
+    render(<Probe />)
+    expect(screen.getByRole("status")).toHaveTextContent("ready")
+    act(() => write?.({ filters: [{ field: "method", op: "is", values: ["DTF"] }] }))
+    expect(screen.getByRole("status")).toHaveTextContent("DTF")
+    expect(address.entries).toEqual(["method=DTF"])
+  })
+})

@@ -332,8 +332,10 @@ export function OpsRecord() {
                   </p>
                 ) : null}
 
+                {/* The record's sections are underline tabs (W3-23, D-92 proposed): a page's sections, not
+                    a choice of a few. The bar spans the column; the current tab is ink at 600 on a 2px bar. */}
                 <Tabs defaultValue="overview" className="grid grid-cols-[minmax(0,1fr)] gap-4">
-                  <TabsList aria-label="Record sections" className="justify-self-start">
+                  <TabsList variant="underline" aria-label="Record sections">
                     <TabsTrigger value="overview">Overview</TabsTrigger>
                     <TabsTrigger value="files">Files</TabsTrigger>
                     <TabsTrigger value="history">History</TabsTrigger>

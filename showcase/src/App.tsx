@@ -229,7 +229,22 @@ function toQuery(view: ViewState): string {
   ].join('&');
 }
 
-const embedSrc = (view: ViewState) => `?embed=1&${toQuery(view)}`;
+/**
+ * The params the showcase writes itself. Any other param belongs to the page it shows (W3-20: a
+ * list's filters, search, sort and page in the address, view-state.ts), and the showcase keeps it,
+ * raw, until the page or the component changes.
+ */
+const SHOWCASE_PARAMS = new Set(['embed', 'page', 'design', 'theme', 'density', 'viewport', 'tokens', 'proposal', 'lang', 'frame', 'compare', 'frames', 'component', 'quadrants', 'surface', 'measure']);
+const isShowcaseParam = (key: string) => SHOWCASE_PARAMS.has(key) || COMPONENTS.some((spec) => spec.axes[1]?.name === key);
+/** The page's own params, as written in the address now: "status=hold,production&q=caps". */
+const pageParams = () =>
+  window.location.search
+    .replace(/^\?/, '')
+    .split('&')
+    .filter((pair) => pair && !isShowcaseParam(decodeURIComponent(pair.split('=')[0])))
+    .join('&');
+
+const embedSrc = (view: ViewState) => `?embed=1&${toQuery(view)}${pageParams() ? `&${pageParams()}` : ''}`;
 
 function stepProposal(current: string, step: number): string {
   // With no live proposal the brackets do nothing (W1-15).
@@ -495,9 +510,14 @@ export default function App() {
     return () => script.remove();
   }, [embed]);
 
-  // The address always names the view, so a link reopens it exactly.
+  // The address always names the view, so a link reopens it exactly. The page's own params stay
+  // while it is the one shown, and go when the page or the component changes.
+  const shownRef = useRef(`${activePage}:${workbench?.component ?? ''}`);
   useEffect(() => {
     const view = toQuery({ page: activePage, design, theme, density, viewport, tokens, proposal, workbench: workbench && { ...workbench, density: specimenDensity(density) } });
+    const shown = `${activePage}:${workbench?.component ?? ''}`;
+    const own = shown === shownRef.current ? pageParams() : '';
+    shownRef.current = shown;
     const extra = embed
       ? []
       : [
@@ -506,7 +526,7 @@ export default function App() {
             ? ['compare=1', `frames=${frames.map((frame) => `${frame.tokens}:${frame.proposal || 'none'}`).join(',')}`]
             : []),
         ];
-    const query = `?${[...(embed ? ['embed=1'] : []), view, ...extra].join('&')}`;
+    const query = `?${[...(embed ? ['embed=1'] : []), view, ...extra, ...(own ? [own] : [])].join('&')}`;
     if (window.location.search !== query) {
       window.history.replaceState(window.history.state, '', `${window.location.pathname}${query}${window.location.hash}`);
     }

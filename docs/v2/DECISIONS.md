@@ -3900,7 +3900,43 @@ money confirm first.
 
 ### D-90 · Filter bar, chips, and view state in the address · `PROPOSED`
 
-Slice 3 has not run yet (W3-16 onward). Amends Δ-107 when it does.
+**Kaleb, labels:** "E. Show less (Recommended)": a field people split by daily becomes a filter or a
+group, not a tag. Kaleb said AI-built screens tend to show too much; prefer showing less. On controls:
+"32 everywhere on a mouse (Recommended)" (44 on touch and under 768px).
+
+**Rule (built by slice 3, W3-16 to W3-18 and W3-20):**
+
+- No bar while nothing is set: "+ Filter" (ghost, a plus icon, the F key through `useShortcut`) sits in
+  the toolbar. Its Menu lists the fields not yet set; choosing one opens that field's value Picker at once
+  (the Menu's close does not take the focus back; the Picker opens when the Menu has finished closing).
+  A chip being added is shown but never written to the address until it holds a value; one whose Picker
+  closes empty goes, and the focus returns to "+ Filter" (slice's reading).
+- `FilterChip`: 32 high (44 on touch and under 768px), `--radius` outer corners, four parts a 1px gap
+  apart: the field (text), the operator (a Menu of "is" and "is not"), the value (a Picker, chip trigger,
+  several choices, no chevron: "In production", past one "2 statuses" from the field's `plural`) and the
+  remove (an IconButton, "Remove Status filter"). On `--secondary` with its hover and pressed steps; never
+  the accent. A chip emptied while its Picker is open stays until the Picker closes (slice's reading).
+- From 768px a set filter shows the view bar, 44 high: the chips, "+ Filter" (the fields left) and
+  "Clear" (ghost), which takes every chip and the bar away and gives the focus to "+ Filter"; removing the
+  last chip does the same. Every change applies at once. The rows left are said in a polite region once
+  per change of the filters, never on the first render (slice's reading).
+- Under 768px: Δ-152.
+- The address (`view-state.ts`, installed with `filter-bar`, no React): `status=hold,production`,
+  `status=!done`, `q`, `sort=due` or `sort=-due`, `group`, `cols`, `view` and the page number under a name
+  the page sets. Only the list's own params are read or written; every other param keeps its value and its
+  place; a param left empty or at its default is dropped. A filter, the search, the sort and a display
+  change replace the history entry; a view switch pushes one. `browserAddress()` reads `location`, writes
+  with `history.replaceState` or `pushState`, and listens to `popstate`; a product passes its router's
+  adapter (`README.md` has the Next.js App Router one). Packaging: Δ-168.
+- Words in French and English after `<html lang>`, each also a prop (`FILTER_BAR_WORDS`).
+
+**Amends Δ-107:** the queue's filters sheet and its toolbar pickers go. From 768px the chips sit in the
+view bar; under 768px they are rows in a bottom Drawer (Δ-152).
+
+**Tests:** `tests/components/view-state.test.ts` (each param, own params only, others kept, replace and
+push, Back and Forward), `tests/components/filter-bar.test.tsx` (the parts and their names, add, change,
+remove, clear, F, the count, the drawer, axe), `tests/e2e/filters-and-views.spec.ts` (the chips, the
+operator, the address round trip, reload, Back, the 375 Drawer, the FilterChip matrix baseline).
 
 ### D-91 · Saved views and display options, stored by the product · `PROPOSED`
 
@@ -3908,8 +3944,25 @@ Slice 4 has not run yet.
 
 ### D-92 · Underline Tabs and link tabs · `PROPOSED`
 
-Slice 3 has not run yet. Tabs stays on Radix (D-76); the default stays `track` in v4.2.0 (planner's
-reading).
+**Rule (built by slice 3, W3-21 to W3-23):** Tabs stays on Radix (D-76); the default stays `track` in
+v4.2.0, so no consumer's tabs change on re-add (planner's reading).
+
+- `TabsList variant="underline"`: a bar 44 high with a hairline at its foot; each tab 14/20 at 500 with
+  12 inline padding, its hover and pressed tones on a box `--control-height` high (32 on a mouse, 44 on
+  touch) with `--radius` corners. The current tab is the ink at 600 over a 2px
+  `--interactive-selected-border` bar; a hidden bold copy of its label (`data-text`, from string children
+  or `text`) holds its width, so nothing shifts. Left and Right move and activate (Radix's automatic mode).
+  Disabled tabs take the disabled roles. Past the width the bar scrolls sideways and keeps the current tab
+  in view (`keepInView`, sideways only). Never the accent.
+- `LinkTabs` and `LinkTab` (`link-tabs.tsx`, in `core`): the same look as a `<nav>` of links, the current
+  one `aria-current="page"`, each link a Tab stop; `asChild` takes a router's link; `disabled` sets
+  `aria-disabled` and its press does nothing.
+- Static `ud-link-tabs` and `ud-link-tabs-item`; the underline tabs render the same classes (Δ-171).
+- The record page's Overview, Files and History use `variant="underline"` (W3-23).
+
+**Tests:** `tests/components/search-and-tabs.test.tsx`; the tabs matrix gains an underline block
+(`tabs-matrix.png`); `tests/e2e/filters-and-views.spec.ts` measures that selecting a tab moves no width
+and that Left and Right move and activate.
 
 ### D-93 · Segmented ChoiceGroup and ToggleGroup · `PROPOSED`
 
@@ -3949,6 +4002,17 @@ where two or more pages are skipped (a gap never hides a single page). Links wit
 a link with no address or a button that keeps its focus. `tests/contrast.test.mjs` holds the current
 page's ink on the selected and pressed fills.
 
+**Search (slice 3, W3-19):** `Search` (`search.tsx`, in `core`) is the React twin of `ud-search`: a
+`role="search"` form (named by `landmark`, by default the label) around the registry Input of type
+search, the wrapper's magnifier, and `ud-search-clear`, an empty button whose x the stylesheet draws,
+shown while the field holds text and not held; it empties the field and keeps the focus in it. Escape in a
+field that holds text empties it and stops there; in an empty field it passes on, so the page's Escape
+still works. Every keystroke calls `onValueChange`; Enter calls `onSubmit` and never reloads. Words after
+`<html lang>`: "Effacer la recherche", "Clear search". The static clear is a `type="reset"` button after
+the field (it needs a placeholder, which `:placeholder-shown` reads), or a link to the address without
+`q`; with it the browser's own clear is hidden (slice's reading). Search leaves `STATIC_PATTERNS` and
+`STATIC_ONLY` for `MIRROR` and the builders' list; its workbench page gains React cells.
+
 ### Derived (wave 3)
 
 **Δ-147 · ListRow's ring is drawn inside the row.** `PROPOSED` The ring is the title's `::after` outline
@@ -3986,15 +4050,27 @@ statuses and stations already in the file; no new names), and `&rows=` loads up 
 768px the jobs are `ListRow`s (the client, the code, the status and the due date), 25 a page, with the
 one-line Pagination. A visible change: the ops-table baselines move (plan section 9).
 
-**Δ-152 · The Method filter as a chip, filters in a Drawer under 768px.** `PROPOSED` Slice 3, not run
-yet.
+**Δ-152 · The Method filter as a chip, filters in a Drawer under 768px.** `PROPOSED` Amends Δ-107 and
+Δ-120. On the queue, Status and Method are filter chips; the Method chip replaces the Method picker, and
+the toolbar pickers, the "Filters" sheet and the hand-made search field go (the search is `Search`). The
+production table gets the same Status and Method chips and `Search` (it had a search field and no
+filter); its empty state reads "No jobs match" and "Clear filters". Under 768px "Filters (n)" (ghost) in
+the toolbar opens a bottom Drawer: one row per filter (its label, the operator as a NativeSelect so no
+popup opens inside the sheet, a field Picker, remove), "+ Add filter", a slot for the display options
+(slice 4), "Clear" and "Done". Changes apply live, so "Done" only closes; F opens the drawer there
+(slice's reading). Both pages keep their filters and search in the address with the page number named
+`pg`, because the showcase routes its pages by `page`.
 
 **Δ-153 · Static twins.** `PROPOSED` Slice 1: the `ud-list-row` family (`ud-list-rows`, `ud-list-row`,
 `ud-list-row-check`, `ud-list-row-title`, `ud-list-row-meta`, `ud-list-row-controls`,
 `ud-list-row-actions`, `ud-list-group` on `<details>`, `ud-list-group-toggle` on its `<summary>`), CSS
 only: a ticked native `ud-checkbox` fills its row by `:has`; and `PRESSED_CLASSES`. A section in
 `examples/static-catalog.html`. `ud-filter-chip`, `ud-link-tabs`, `ud-toggle-group` and the segmented
-`ud-choice-group` are slices 3 and 4's.
+`ud-choice-group` are slices 3 and 4's. Slice 3: `ud-filter-chip` with `ud-filter-chip-field`,
+`ud-filter-chip-op`, `ud-filter-chip-value` and `ud-filter-chip-remove` (its parts are links or buttons
+the page wires), `ud-link-tabs` and `ud-link-tabs-item` (links with `aria-current="page"`), and
+`ud-search-clear`; each in `PRESSED_CLASSES` where it presses, and in the articles section of
+`examples/static-catalog.html` (the chip's value opens the existing filters sheet).
 
 **Δ-154 · Task rows on ListRow.** `PROPOSED` W3-35, not run yet: `tabStop="check"` and a `check` node
 (TaskCheck) are ready for it.
@@ -4037,7 +4113,8 @@ under it they always show, as controls take the touch size there (Kaleb: "32 eve
 would show on a phone.
 
 **Wave 3 slice 2's own entries (Δ-161 to Δ-167).** Slices 2, 3 and 4 were built at once in separate
-worktrees, each starting at Δ-161: the merge renumbers the later slices' entries and their references.
+worktrees, each starting at Δ-161. The merge kept slice 2's numbers and renumbered the others: slice 3's
+entries are Δ-168 to Δ-171, slice 4's is Δ-172, and their references moved with them.
 
 **Δ-161 · A group heading stays at `--row-height`.** `PROPOSED` (lead's reading) The brief asked for 44
 group rows; Δ-60 makes a group heading a body row at the row's height, so it is 36 in a compact table
@@ -4081,4 +4158,40 @@ item on the cut line: `list-row` is in `core`, and `core` must stay free of `@ta
 (`scripts/test-registry.mjs`), so it needs either its own small windowing or a `ListRows` slot that
 `data-table` fills; the plan should choose.
 
-The next derived ID is Δ-168.
+**Wave 3 slice 3's own entries (Δ-168 to Δ-171).**
+
+**Δ-168 · Packaging of the filter bar and its address model.** `PROPOSED` (slice's reading)
+`view-state.ts` ships as a `registry:lib` file of `filter-bar`, not an item of its own (the
+`selection-core.ts` pattern, Δ-158); slice 4's items can install it too. `FilterField` is generic over its
+option and icon types, so the file imports no React. The address keeps commas, colons and "!" readable
+(`status=hold,production`, `status=!done`); a value holding a comma, a percent sign or a leading "!"
+escapes it, and a hand-typed value that is not valid escaping is kept as written. A list owns `page`
+unless the page names another param, so an app that routes by `page` passes `params: { page: "pg" }`.
+`memoryAddress()` is the adapter for a workbench or a test. The FilterChip workbench page shows a part of
+the `filter-bar` item, so `tests/workbench/coverage.test.ts` gains a list of such part pages.
+
+**Δ-169 · The showcase keeps a page's own params in the address.** `PROPOSED` (slice's reading) The
+showcase rewrote `location.search` to its own params on every change, which dropped a list's filters on
+the first render and broke "reload keeps the state". It now keeps every param it does not own, as
+written, while the same page or workbench component is shown, drops them when that changes, and passes
+them into a framed page. Showcase code only (`showcase/src/App.tsx`).
+
+**Δ-170 · A filter chip's quiet parts and its ring.** `PROPOSED` (slice's reading) The operator and the
+remove's x rest in the quiet text colour on `--secondary` (4.5:1 or more in all four profiles and themes)
+and take the ink on the hover and pressed steps, where the quiet colour falls to 3.97:1 (operations
+light); the value's inner text takes the part's colour. The ring is drawn outside the part at
+`--focus-ring-offset`, over the 1px gap and the next part's edge and raised above it, never inside on the
+part's own fill, because the ring on `--secondary-pressed` is 2.61:1 in operations light; on the page
+and on a neighbour at rest it is 3:1 or more. A held chip's parts take the disabled roles. In forced colours each part keeps a `CanvasText` edge
+and the remove's x paints in `CanvasText`.
+
+**Δ-171 · Underline tabs wear the link tabs' classes.** `PROPOSED` (slice's reading) `TabsList
+variant="underline"` renders `ud-link-tabs` and `ud-link-tabs-item`, so the underline look has one
+stylesheet for the React tabs, `LinkTabs` and static pages. The current bar is a background on the item,
+so in forced colours the current tab or link is filled with `Highlight` (Δ-118) and a disabled current
+one is underlined. The tabs workbench matrix gains a `variant` block (track, underline); the existing
+track checks name `variant: "track"`. `tests/motion-adoption.test.mjs` exempts TabsTrigger and Search
+with their reasons (the track classes sit just above TabsTrigger; the underline item's and the clear
+button's press are in `css/components.css`).
+
+The next derived ID is Δ-172.

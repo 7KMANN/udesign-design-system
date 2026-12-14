@@ -22,6 +22,13 @@ Each entry is `PROPOSED` in `docs/v2/DECISIONS.md` round 29, pending Kaleb's app
 - `responsive-collection` (W3-11, D-89): `mount="one"` mounts only the layout that fits after hydration; the default stays `"both"`.
 - Workbench pages `?component=data-table` and React cells on `?component=pagination` (W3-09, W3-12); `?component=responsive-collection` shows `mount="one"`.
 - The production table (`?page=ops-table`) takes `&rows=10000`, a seeded run of 10,000 jobs for the virtual rows (W3-13, Δ-151).
+- `filter-bar` (W3-17, W3-18, D-90, not in `core`: it adds `@base-ui/react` through its Menu, Picker and Drawer): `FilterChip`, `AddFilter`, `FilterBar`, `FilterDrawer`, `useFilterBar` and `useViewAddress`. Chips exist only while set: "+ Filter" (ghost, F) in the toolbar, then a 44 view bar with the chips, "+ Filter" and "Clear"; choosing a field opens its values at once; every change applies at once and the count is said politely. A chip is 32 high (44 on touch), four parts a 1px gap apart on `--secondary` and its steps, never the accent (Δ-170). Under 768px "Filters (n)" opens a bottom Drawer (Δ-152). Its look is `ud-filter-chip` in `dist/tokens.css`.
+- `view-state.ts` (W3-16, D-90), installed with `filter-bar`, no React (Δ-168): `readViewState`, `writeViewState`, `createAddressState`, `browserAddress()` and `memoryAddress()`. A list's own params only (`status=hold,production`, `status=!done`, `q`, `sort=-due`, `group`, `cols`, `view`, the page number under a name the page sets); every other param kept; replace for a filter, the search, the sort or a display change, push for a view switch. README has a Next.js App Router adapter.
+- `search` (W3-19, D-95, in `core`): `Search`, the React twin of `ud-search`, with a clear button while it holds text ("Effacer la recherche") and Escape to empty it; Enter never reloads.
+- `TabsList variant="underline"` (W3-21, D-92): a 44 bar with a hairline at its foot, the current tab in ink at 600 over a 2px `--interactive-selected-border` bar, its width held so nothing shifts, sideways scroll that keeps it in view. The default stays `track`. It renders the `ud-link-tabs` classes (Δ-171).
+- `link-tabs` (W3-22, D-92, in `core`): `LinkTabs` and `LinkTab`, the underline look as a `<nav>` of links, the current one `aria-current="page"`, `asChild` for a router's link.
+- Static `ud-filter-chip` (`-field`, `-op`, `-value`, `-remove`), `ud-link-tabs` (`-item`) and `ud-search-clear` (W3-17, W3-19, W3-22, Δ-153). `udesign-check` lends a press to the chip's operator, value and remove, the link tab and the search's clear. `examples/static-catalog.html` shows them in its articles section.
+- Workbench pages `?component=filter-chip`, `?component=filter-bar` and `?component=link-tabs`; `?component=search` gains its React cells; `?component=tabs` gains an underline block (W3-17 to W3-22).
 
 ### Fixed
 
@@ -32,6 +39,9 @@ Each entry is `PROPOSED` in `docs/v2/DECISIONS.md` round 29, pending Kaleb's app
 - A sticky table header, and now a sticky column, take the fill of the surface under the table (the canvas, the work panel's card, a raised overlay, a card's own fill) instead of the card fill, so no white strip shows on the canvas (wave 1 issue 3, W3-09, Δ-162). `--table-fill` on an ancestor wins.
 - The production table (W3-13, Δ-151) is `DataTable`: the hand-made sticky classes, sort headers and group toggles go; the job code is a link to its record and the column that stays put; a row is no longer a press. Under 768px it is a list of `ListRow`s, 25 a page, with the phone pagination. It keeps its one-height view bar (Δ-101) and opens compact (Δ-106).
 - `ud-pagination` styles `<button>` controls as it styles links, for the React twin's in-place pages (W3-12, Δ-167).
+- The job queue and the production table (W3-20, Δ-152): Status and Method are filter chips and the search is `Search`, all kept in the address (the page number would be `pg`), so a link, a reload, Back and Forward keep them. The queue's toolbar pickers and its "Filters" sheet go; the Method chip replaces the Method picker (amends Δ-107, Δ-120). The table's empty state reads "No jobs match" with "Clear filters".
+- The record page's Overview, Files and History are underline tabs (W3-23, D-92).
+- The showcase keeps a page's own params in the address while that page is shown (Δ-169).
 
 ### For GlobalVision
 
@@ -39,21 +49,27 @@ Each entry is `PROPOSED` in `docs/v2/DECISIONS.md` round 29, pending Kaleb's app
 - Bind page keys with `useShortcut`, never a raw `keydown` listener: it stands down in fields, dialogs and menus and when the person turns single keys off (D-88). The Appearance provider (v4.0.0's note) stores `singleKeys` with the theme and the density; put the switch in the settings page.
 - Install `@tanstack/react-table` 9 and `@tanstack/react-virtual` 3 when DataTable lands (slice 2); the leads tables on v8.21 move in the same change or keep v8 under an npm alias (plan section 7).
 - A table of records is `DataTable` (D-89): the leads tables move off their own TanStack v8 setup to `dataTableColumns` and `meta`, with `rowHref` and `linkAs={Link}` on the name column, `rowActions` for the row menu, and `selection={useSelection({ ids })}`. Give the table's pane a height for a list past 1,000 rows. Paging is `Pagination` (in `core`), with `href` for an address per page.
+- Filters on a list page are `filter-bar` chips over the router's address: write an `AddressAdapter` over `useSearchParams` and `router.replace` (README's App Router adapter) and pass it to `createAddressState`; never keep filters in component state alone (D-90). Name the page number param if the route already uses `page`.
+- A record's sections are `TabsList variant="underline"`, or `LinkTabs` when each section has its own URL; a choice of a few views of the same data stays a segmented control (D-92).
+- A search field is `Search` (D-95).
 
 ### For Boutique
 
 - Nothing to change for slice 1: Boutique's lists are static. A list a person works through can use the `ud-list-row` family with native `ud-checkbox` ticks; there is no static range or bulk bar (Δ-153).
 - A paged catalogue or order list can take `Pagination` (`@udesign/pagination`, or the `ud-pagination` markup as before): one line under 768px, "Précédent", "Page 5 sur 12", "Suivant" (D-95). Boutique has no data table; nothing else to change.
+- Nothing to change for slice 3. A static list that filters by its address can use `ud-filter-chip` with links and `ud-link-tabs` for its sections (Δ-153).
 
 ### For UDesign Pages
 
 - Copy the `ud-list-row` rules with `dist/tokens.css` when a page lists orders or items a person ticks (Δ-153). The checker lends a press to `ud-list-row-title`.
 - A table with a leading column that stays put is `ud-table` with `ud-table-sticky-columns`, the column's cells `ud-table-sticky-start` (the last one also `ud-table-sticky-edge`); the sticky header and column read `--table-surface`, which the scroll region sets from where it sits (Δ-162). Pagination keeps its `ud-pagination` markup; React writes the same.
+- Copy the `ud-filter-chip`, `ud-link-tabs` and `ud-search-clear` rules with `dist/tokens.css` where a page filters or splits a catalog; wire each part as a link to the address it leads to, or a button that opens the filters (Δ-153).
 
 ### For Shop Floor
 
 - A phone list of jobs is `ListRows`: the check always shows on touch, rows stack under a 40rem list, and the floating bulk bar sits above the toasts at the screen's foot (D-86, D-87, Δ-149). Single keys matter little on a phone; a hardware keyboard on a press tablet gets J, K and X.
 - A long job list on a phone is `DataTable` with `mobile` (its rows as `ListRow`s, 25 a page, the one-line Pagination), or `ListRows` with `Pagination`; virtual rows are a desk mouse feature, and touch pages 100 at a time (D-89, Δ-163). Shop Floor keeps regular density (Δ-143).
+- A phone list's filters are "Filters (n)" and the bottom Drawer, its search `Search`; chips never crowd the toolbar under 768px (Δ-152).
 
 ## Unreleased: v4.1.0
 

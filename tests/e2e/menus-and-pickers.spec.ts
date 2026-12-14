@@ -14,8 +14,8 @@ async function openFixture(page: Page, widget: string, extra = "") {
   await page.evaluate(() => document.fonts.ready)
 }
 
-async function openPage(page: Page, name: string, theme: string, width: "desktop" | "mobile") {
-  await page.goto(`/?embed=1&page=${name}&design=operations&theme=${theme}&viewport=${width}&tokens=current`)
+async function openPage(page: Page, name: string, theme: string, width: "desktop" | "mobile", extra = "") {
+  await page.goto(`/?embed=1&page=${name}&design=operations&theme=${theme}&viewport=${width}&tokens=current${extra}`)
   await expect(page.locator(".showcase-embed")).toBeVisible({ timeout: 30_000 })
   await page.evaluate(() => document.fonts.ready)
   await page.mouse.move(0, 0)
@@ -251,10 +251,12 @@ test.describe("phones (W2-15)", () => {
 })
 
 test.describe("job queue (W2-17)", () => {
+  // Wave 3 (W3-20): the status filter is a chip's value Picker, added from "+ Filter".
   test("the status filter takes several choices, counts them, and a press on its options never opens a row", async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 900 })
-    await openPage(page, "ops-queue", "light", "desktop")
-    const filter = page.getByTestId("filter-status")
+    await openPage(page, "ops-queue", "light", "desktop", "&status=draft")
+    // By its slot, not its role: the page behind the open modal Picker is hidden from assistive technology.
+    const filter = page.locator('[data-slot="filter-chip"][data-field="status"] [data-slot="picker"]')
     const peekTitle = page.getByRole("region", { name: "Job details" }).locator("h2")
     const before = await peekTitle.innerText()
     await filter.click()
@@ -262,7 +264,7 @@ test.describe("job queue (W2-17)", () => {
     for (const name of ["In production", "Ready for pickup"]) await popup.getByRole("option", { name }).click()
     await expect(popup, "a multiple choice stays open").toBeVisible()
     // The page behind a modal Picker is hidden from assistive technology, so read the name itself.
-    await expect(filter).toHaveAttribute("aria-label", "Status: 2 selected")
+    await expect(filter).toHaveAttribute("aria-label", "Status: 3 statuses")
     // The closing press, over the list: the backdrop takes it, no row opens.
     const row = page.locator('#queue-list [data-slot="list-row"]').first()
     const box = (await row.boundingBox())!
@@ -299,9 +301,9 @@ test.describe("job queue (W2-17)", () => {
   for (const theme of ["light", "dark"] as const) {
     test(`${theme}: the open filter adds no axe violation`, async ({ page }) => {
       await page.setViewportSize({ width: 1280, height: 900 })
-      await openPage(page, "ops-queue", theme, "desktop")
+      await openPage(page, "ops-queue", theme, "desktop", "&status=draft")
       const before = await new AxeBuilder({ page }).analyze()
-      await page.getByTestId("filter-status").click()
+      await page.getByRole("group", { name: "Status filter" }).getByRole("combobox").click()
       await expect(page.locator('[data-slot="picker-content"]')).toBeVisible()
       const after = await new AxeBuilder({ page }).include('[data-slot="picker-content"]').analyze()
       const known = new Set(before.violations.map((violation) => violation.id))

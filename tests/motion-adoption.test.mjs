@@ -110,6 +110,8 @@ const PRESS_EXEMPT = {
   "list-row.tsx#2": "ListRowGroup's fold button wears the static skin, ud-list-group-toggle, whose press is .ud-list-group-toggle:active in css/components.css, held by tests/component-css.test.mjs: one press for the React and the static group (W3-05, D-86 proposed)",
   "list-row.tsx#5": "ListRow's title wears the static skin, ud-list-row-title, stretched over the row: its press is the row's, .ud-list-row:has(> .ud-list-row-title:active) on --interactive-pressed in css/components.css, held by tests/component-css.test.mjs (W3-05, D-86 proposed)",
   "pagination.tsx#1": "Pagination writes the static skin's markup inside ud-pagination: its press is .ud-pagination > a[href]:active and > button:not([aria-disabled]):active in css/components.css, held by tests/component-css.test.mjs: one press for the React and the static pagination (W3-12, D-95 proposed)",
+  "search.tsx#1": "Search's clear button wears the static skin, ud-search-clear, whose press is .ud-search-clear:active on the canvas pressed step in css/components.css, held by tests/component-css.test.mjs; the field is the registry Input (W3-19, D-95 proposed)",
+  "tabs.tsx#3": "TabsTrigger's track look is trackTrigger, declared just above it (so in the chunk before), which holds active:bg-[var(--interactive-pressed)] and the press scale; its underline look wears ud-link-tabs-item, whose press is .ud-link-tabs-item:active::before in css/components.css, held by tests/component-css.test.mjs (W3-21, D-92 proposed)",
   "tooltip.tsx#1": "TooltipTrigger passes through to the consumer's element (asChild, the registry Button or IconButton), whose press is its own; it adds only aria-keyshortcuts for the shortcut slot (W2-23, D-82 proposed)",
 }
 

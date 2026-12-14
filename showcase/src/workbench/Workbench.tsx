@@ -199,7 +199,9 @@ export function Workbench({ view, onChange, onOpenPage, pages, embed, design, th
                   No React item yet: the class ships in <code>dist/tokens.css</code>
                 </>
               ) : (
-                <code>npx shadcn@latest add @udesign/{spec.name}</code>
+                // A page for one part of an item (W3-17: FilterChip in filter-bar) installs the item its
+                // source file belongs to.
+                <code>npx shadcn@latest add @udesign/{spec.source.match(/^registry\/new-york\/ui\/([\w-]+)\.tsx?$/)?.[1] ?? spec.name}</code>
               )}
             </Fact>
             <Fact term="Source">

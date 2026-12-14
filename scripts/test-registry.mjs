@@ -66,6 +66,10 @@ const requiredItems = [
   // Wave 3 slice 2 (W3-09, W3-12): DataTable (not in core) and Pagination (in core).
   "pagination",
   "data-table",
+  // Wave 3 slice 3 (W3-17 to W3-22): Search and LinkTabs (in core), FilterBar (not in core).
+  "search",
+  "link-tabs",
+  "filter-bar",
   "core",
 ]
 
@@ -226,7 +230,7 @@ assert.match(files["choice-group-core.ts"], /--choice-columns-/, "the group writ
 assert.match(files["choice-group.tsx"], /choiceColumnVars\(choices\.length\)/, "the React group writes the core's columns")
 assert.match(files["choice-group.tsx"], /choiceKeyTarget\(event, at, open\.length\)/, "the React group takes the core's keys")
 assert.ok(registry.items.find((item) => item.name === "choice-group").files.some((file) => file.path.endsWith("/choice-group-core.ts")), "choice-group installs its core")
-for (const core of ["choice-group-core.ts", "copy-core.ts"]) {
+for (const core of ["choice-group-core.ts", "copy-core.ts", "view-state.ts"]) {
   assert.doesNotMatch(files[core], /from "react"|from "@\/components\/ui\//, `${core} is shared with the plain-JS build: no React, no other item`)
 }
 
@@ -655,6 +659,10 @@ const SLOTS = {
   "toaster.tsx": ["toast", "toast-icon", "toast-title", "toast-description", "toast-actions", "toast-action", "toast-close", "toast-countdown"],
   "tooltip.tsx": ["tooltip-trigger", "tooltip-content", "tooltip-shortcut"],
   "use-overlay.tsx": ["portal-anchor", "overlay-toast-slot"],
+  // Wave 3 slice 3 (W3-17 to W3-22).
+  "filter-bar.tsx": ["filter-chip", "filter-chip-field", "filter-chip-op", "filter-chip-remove", "add-filter", "filter-bar", "filter-clear", "filter-count", "filter-drawer-trigger", "filter-drawer", "filter-row"],
+  "search.tsx": ["search", "search-input", "search-clear"],
+  "link-tabs.tsx": ["link-tabs", "link-tab"],
 }
 // An item that renders another item is that part and keeps its slot (wave-0-plan.md section 4).
 // MetricCard keeps "card", so a rule for cards still reaches it, and names its tone.
@@ -727,8 +735,9 @@ for (const item of registry.items) {
 
 const core = registry.items.find((item) => item.name === "core")
 assert.equal(core.type, "registry:item")
-// W3-12 (D-95 proposed): Pagination joins core, 45 files.
-assert.equal(core.files.length, 45, "core must install the complete supported source set")
+// W3-12 (D-95 proposed): Pagination joins core; W3-19 and W3-22 (D-95, D-92 proposed): Search and
+// LinkTabs join it too, 47 files.
+assert.equal(core.files.length, 47, "core must install the complete supported source set")
 // W2-28, W2-29: ChoiceGroup's core and CopyButton with its core are in core (D-83).
 for (const name of ["choice-group-core.ts", "copy-button.tsx", "copy-core.ts"]) {
   assert.ok(core.files.some((file) => file.path.endsWith(`/${name}`)), `core installs ${name}`)
@@ -876,5 +885,23 @@ assert.ok(!core.files.some((file) => file.path.endsWith("/bulk-bar.tsx")), "the 
 assert.match(files["bulk-bar.tsx"], /role="group"/, "the bulk bar is a named group")
 assert.doesNotMatch(files["bulk-bar.tsx"], /variant="default"|bg-\[var\(--primary\)\]/, "the bulk bar never uses the accent")
 assert.match(files["bulk-bar.tsx"], /--toaster-inset-bottom/, "the floating bar keeps the toasts above it on a phone")
+
+// Wave 3 slice 3 (W3-16 to W3-22; D-90, D-92, D-95). Search and LinkTabs are in core and import no
+// Base UI; they render the static twins' classes. The filter bar adds Base UI (Menu, Picker, Drawer)
+// and stays out of core; view-state.ts, which installs beside it, is plain.
+for (const name of ["search.tsx", "link-tabs.tsx"]) {
+  assert.ok(core.files.some((file) => file.path.endsWith(`/${name}`)), `core installs ${name}`)
+}
+const filterBarItem = registry.items.find((item) => item.name === "filter-bar")
+assert.ok(filterBarItem.dependencies.includes("@base-ui/react@~1.9.0"), "the filter bar pins the Base UI minor the spike measured")
+assert.ok(filterBarItem.files.some((file) => file.path.endsWith("/view-state.ts") && file.type === "registry:lib"), "the filter bar installs view-state.ts as a lib")
+assert.ok(!core.files.some((file) => /\/(?:filter-bar\.tsx|view-state\.ts)$/.test(file.path)), "the filter bar and its address model are not in core")
+assert.match(files["search.tsx"], /className="ud-search-clear"/, "Search wears the static twin's clear button")
+assert.match(files["search.tsx"], /cn\("ud-search"/, "Search wears the static twin's wrapper")
+assert.match(files["link-tabs.tsx"], /cn\("ud-link-tabs-item"/, "LinkTabs wears the static twin's item")
+assert.match(files["tabs.tsx"], /"ud-link-tabs-item"/, "underline Tabs wear the link tabs' item")
+assert.match(files["filter-bar.tsx"], /cn\("ud-filter-chip"/, "FilterChip wears the static twin's class")
+assert.doesNotMatch(files["filter-bar.tsx"], /variant="default"|bg-\[var\(--primary\)\]/, "the filter bar never uses the accent")
+assert.match(files["view-state.ts"], /export function browserAddress/, "view-state gives the browser's address adapter")
 
 console.log(`registry contract passed for ${registry.items.length} items`)
