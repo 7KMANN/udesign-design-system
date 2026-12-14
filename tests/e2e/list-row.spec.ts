@@ -100,6 +100,8 @@ test.describe("ListRow on the job queue, desktop (W3-07)", () => {
     await expect(popup).toHaveCount(0)
     await expect(peek(page).locator("h2")).toHaveText(title)
     await expect(toastNamed(page, `Moved ${fifth} to ${label}`)).toBeVisible()
+    // The row shows no code (D-75): the toast names the job by its title too (Δ-180).
+    await expect(toastNamed(page, `Moved ${fifth} to ${label}`).locator('[data-slot="toast-description"]')).toHaveText((await titleOf(page, fifth).innerText()).trim())
     await expect(statusOf(page, fifth)).toContainText(label)
   })
 
@@ -125,8 +127,71 @@ test.describe("ListRow on the job queue, desktop (W3-07)", () => {
     )
   })
 
-  // With the peek open it follows the highlight, as with J and K; a Ctrl+click moves the highlight,
-  // so this starts with the peek closed and checks that no tick opens it.
+  // Δ-179 (the wave 3 skeptic's finding 1): with the peek open, a tick moves neither the highlight nor
+  // the peek that follows it.
+  test("with the peek open, a check press, a Shift+click and a Ctrl+click tick in place: the highlight and the peek stay", async ({ page }) => {
+    const order = await codes(page)
+    const open = (await highlighted(page))!
+    const name = (await titleOf(page, open).innerText()).trim()
+    await expect(titleOf(page, open)).toHaveAttribute("aria-current", "true")
+    const others = order.filter((code) => code !== open)
+    await checkOf(page, others[2]).click()
+    await titleOf(page, others[4]).click({ modifiers: ["Shift"] })
+    await titleOf(page, others[6]).click({ modifiers: ["ControlOrMeta"] })
+    expect((await ticked(page)).length).toBeGreaterThan(2)
+    expect(await highlighted(page)).toBe(open)
+    await expect(page.locator('#queue-list [data-slot="list-row-title"][aria-current="true"]')).toHaveCount(1)
+    await expect(titleOf(page, open)).toHaveAttribute("aria-current", "true")
+    await expect(peek(page).locator("h2")).toHaveText(name)
+  })
+
+  // Δ-179 (finding 2): the floating bar never hides the highlighted row as J walks the list.
+  test("at 1280 x 600 with a row ticked, J stops every row above the floating bulk bar, the last one included", async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 600 })
+    await page.keyboard.press("x")
+    await expect(bar(page)).toBeVisible()
+    await expect(page.locator("#queue-list")).toHaveAttribute("style", /--bulk-bar-room/)
+    const order = await codes(page)
+    const from = order.indexOf((await highlighted(page))!)
+    for (let i = from + 1; i < order.length; i++) {
+      await page.keyboard.press("j")
+      await expect.poll(() => highlighted(page)).toBe(order[i])
+      await expect
+        .poll(async () => {
+          const row = (await rowOf(page, order[i]).boundingBox())!
+          const top = (await bar(page).boundingBox())!.y
+          return Math.round(row.y + row.height - top)
+        }, { message: order[i] })
+        .toBeLessThanOrEqual(0)
+    }
+    // The bar gone, the room goes with it.
+    await page.keyboard.press("Escape")
+    await page.keyboard.press("Escape")
+    await expect(bar(page)).toHaveCount(0)
+    await expect(page.locator("#queue-list")).not.toHaveAttribute("style", /--bulk-bar-room/)
+  })
+
+  // Δ-179 (finding 10): the fill means ticked (Δ-148), also on the open, highlighted or focused row.
+  for (const theme of ["light", "dark"] as const) {
+    test(`${theme}: a ticked row keeps the selected fill while it is open, highlighted and focused`, async ({ page }) => {
+      await openQueue(page, "desktop", theme)
+      const open = (await highlighted(page))!
+      const row = rowOf(page, open)
+      await page.keyboard.press("x")
+      await page.mouse.move(0, 0)
+      await expect(titleOf(page, open)).toHaveAttribute("aria-current", "true")
+      const selected = await resolved(row, "--interactive-selected")
+      expect(selected).not.toBe(await resolved(row, "--interactive-hover"))
+      expect(await row.evaluate((element) => getComputedStyle(element).backgroundColor)).toBe(selected)
+      await page.keyboard.press("j")
+      await page.keyboard.press("k")
+      await expect(titleOf(page, open)).toBeFocused()
+      expect(await titleOf(page, open).evaluate((element) => element.matches(":focus-visible"))).toBe(true)
+      expect(await row.evaluate((element) => getComputedStyle(element).backgroundColor)).toBe(selected)
+    })
+  }
+
+  // With the peek closed, no tick opens it (with the peek open, Δ-179 above: it stays on its job).
   test("Ctrl+click ticks one row, Shift+click ticks the range from it, and neither opens a row", async ({ page }) => {
     const order = await codes(page)
     await page.keyboard.press("Escape")

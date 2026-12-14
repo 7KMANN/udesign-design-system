@@ -94,7 +94,8 @@ at the top of the component block in the file; `npx udesign-check` audits the re
 
 Wave 1 (v4.0.0) adds the twins of `Alert` and `Skeleton` (`ud-alert` with its seven tone classes,
 `ud-alert-title` and `ud-alert-description`; `ud-skeleton`) and five patterns a generated page
-needs before their React twins, which come in wave 3: `ud-search` (a `role="search"` form around one
+needs before their React twins (wave 3 brings `Search`, `Progress` and `Pagination`; `Steps` and
+`Disclosure` move to wave 4, Δ-155, proposed): `ud-search` (a `role="search"` form around one
 `ud-input`), `ud-progress` (a `role="progressbar"` with its value in words), `ud-steps` (an ordered
 list, the current step `aria-current="step"`), `ud-pagination` (a `<nav>` of page links, the current
 one `aria-current="page"`; with `ud-pagination-page`, one line under 768px, "Précédent", "Page 5 sur
@@ -311,6 +312,22 @@ function Orders() {
     </>
   )
 }
+```
+
+The command menu and feedback, in v4.2.0 (unreleased):
+
+- `command-menu` (not in `core`: it adds `@base-ui/react` ~1.9.0 through Autocomplete): `CommandMenuProvider`, mounted once at the root, opens on Ctrl or Cmd+K from any screen and any field. Screens add their commands with `useCommands(items, deps)` and what is in front of the person with `useCommandContext({ label: "J-2418", items })`; `useCommandMenu().open` opens it from a button (`onClick={menu.open}`; the focus goes back to that button on close). An item is `{ id, label, group, keywords, icon, href, run, children, shortcut, disabled }`: `href` goes through your `navigate`, `run` runs after the menu closes (so its toast lands on the page), `children` opens a sub-list. Recent (the last 5 run) is kept in `localStorage`, or pass a `recentStore`; `sources` search the server 150ms after the last key. It installs `command-core.ts`, the filter, the order and Recent with no React, beside it. One owner of Ctrl+K per app.
+- `progress` (in `core`): `<Progress value={18} max={24} label="Tailles reçues" valueText="18 tailles reçues sur 24" />`; without `value` it is indeterminate. It writes the `ud-progress` markup. It replaces `components/ui/progress.tsx`: a stock shadcn file's `value` keeps working (the Radix Progress import goes), and a customised file loses its extra props, such as an `indicatorClassName`, and its own height.
+- `empty-state` gains `cause`: `"no-results"` (with `onClear`, the secondary "Effacer les filtres"), `"nothing-yet"` (with your create `action`) and `"error"` (with `onRetry`, the secondary "Réessayer"). Each brings its icon and its title; at most one action shows. In operations it has no box. It writes the `ud-empty-state` markup, so the stylesheet of the same release must load.
+
+```tsx
+import { CommandMenuProvider, useCommandContext, useCommands } from "@/components/ui/command-menu"
+
+<CommandMenuProvider navigate={(href) => router.push(href)}>{children}</CommandMenuProvider>
+
+// In a screen: Go to and Create, and the actions for the highlighted or ticked rows.
+useCommands([{ id: "orders", label: "Commandes", group: "goto", href: "/orders" }])
+useCommandContext(selected.length ? { label: `${selected.length} commandes`, items: bulkActions } : null, [selected])
 ```
 
 The toasts and the undo model, installed by name (not in `core` in v4.1.0: it adds `sonner` ^2.0.8):

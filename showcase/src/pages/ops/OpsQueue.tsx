@@ -35,6 +35,7 @@ import { AppShell, AppShellPane, AppShellPanes, AppShellSidebar, AppShellToolbar
 import { Avatar } from '@/components/ui/avatar';
 import { BulkBar } from '@/components/ui/bulk-bar';
 import { Button } from '@/components/ui/button';
+import { useCommandContext, type CommandMenuItem } from '@/components/ui/command-menu';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { ContextMenu, ContextMenuContent, ContextMenuTrigger } from '@/components/ui/context-menu';
 import { DisplayOptions } from '@/components/ui/display-options';
@@ -551,6 +552,7 @@ export function OpsQueue() {
             return next;
           }),
         );
+        // The row no longer shows its code (D-75): the toast names the job by its title too, as Archive does.
         toast.undo(patch.status ? `Moved ${job.code} to ${STATUS[patch.status].label}` : `Gave ${job.code} to ${patch.assignee}`, () => {
           setJobs((list) =>
             list.map((item) => {
@@ -560,7 +562,7 @@ export function OpsQueue() {
               return next;
             }),
           );
-        });
+        }, { description: job.title });
         resolve();
       }, FAKE_DELAY);
       timers.current.push(timer);
@@ -655,6 +657,58 @@ export function OpsQueue() {
       selection.set(ticks);
     });
   };
+
+  // The command menu (W3-32, D-94 proposed): "Actions for 3 jobs" while rows are ticked, else
+  // "Actions for J-2418", the highlighted job. Each action is the row menu's or the bulk bar's, so it
+  // applies at once with its Undo toast; the menu runs it after it closes, so the toast lands here.
+  // Delete is not offered: it confirms first, from the row menu or the bulk bar (D-81).
+  const commandActions = React.useRef({ applyBulk, archive, archiveBulk, change, copyLink, openJob });
+  commandActions.current = { applyBulk, archive, archiveBulk, change, copyLink, openJob };
+  const ownersKey = owners.map((owner) => owner.value).join('|');
+  const commandContext = React.useMemo(() => {
+    const act = commandActions.current;
+    const statusList = (current: string | null, apply: (status: StatusId) => void) => (): CommandMenuItem[] =>
+      STATUS_ORDER.map((id) => ({
+        id: `status:${id}`,
+        label: STATUS[id].label,
+        group: 'context',
+        disabled: id === current ? 'Current status' : undefined,
+        run: () => apply(id),
+      }));
+    const ownerList = (current: string | null, apply: (owner: string) => void) => (): CommandMenuItem[] =>
+      ownersKey.split('|').map((name) => ({
+        id: `owner:${name}`,
+        label: name,
+        group: 'context',
+        disabled: name === current ? 'Already the owner' : undefined,
+        run: () => apply(name),
+      }));
+    if (selection.count > 0) {
+      return {
+        label: jobsWord(selection.count),
+        items: [
+          { id: 'jobs:status', label: 'Change status…', group: 'context', icon: <ArrowRightLeft aria-hidden="true" />, keywords: ['move', 'statut'], children: statusList(null, (status) => commandActions.current.applyBulk({ status })) },
+          { id: 'jobs:assign', label: 'Assign to…', group: 'context', icon: <UserRound aria-hidden="true" />, keywords: ['owner', 'assigner'], children: ownerList(null, (assignee) => commandActions.current.applyBulk({ assignee })) },
+          { id: 'jobs:archive', label: `Archive ${jobsWord(selection.count)}`, group: 'context', icon: <Archive aria-hidden="true" />, keywords: ['archiver'], run: () => commandActions.current.archiveBulk() },
+        ] satisfies CommandMenuItem[],
+      };
+    }
+    if (!selectedJob || !visible.some((job) => job.code === selectedJob.code)) return null;
+    const job = selectedJob;
+    return {
+      label: job.code,
+      items: [
+        { id: 'job:open', label: `Open ${job.code}`, group: 'context', description: job.title, icon: <ArrowUpRight aria-hidden="true" />, keywords: ['peek', 'ouvrir'], run: () => act.openJob(job.code) },
+        { id: 'job:status', label: 'Change status…', group: 'context', icon: <ArrowRightLeft aria-hidden="true" />, keywords: ['move', 'statut'], children: statusList(job.status, (status) => void commandActions.current.change(job, { status })) },
+        { id: 'job:assign', label: 'Assign to…', group: 'context', icon: <UserRound aria-hidden="true" />, keywords: ['owner', 'assigner'], children: ownerList(job.assignee, (assignee) => void commandActions.current.change(job, { assignee })) },
+        { id: 'job:link', label: 'Copy link', group: 'context', icon: <Link2 aria-hidden="true" />, keywords: ['copier', 'lien'], run: () => commandActions.current.copyLink(job.code) },
+        { id: 'job:archive', label: `Archive ${job.code}`, group: 'context', icon: <Archive aria-hidden="true" />, keywords: ['archiver'], run: () => commandActions.current.archive(job.code) },
+      ] satisfies CommandMenuItem[],
+    };
+    // The list's codes stand for "visible": a filter that hides the highlighted job drops its actions.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selection.count, selectedJob, ownersKey, visible.map((job) => job.code).join('|')]);
+  useCommandContext(commandContext, [commandContext]);
 
   // S and A: the status or the owner, for the ticked rows (the bulk bar's Pickers), else for the
   // highlighted one (its row's Pickers). Single keys: they stand down while typing, in a dialog or a
@@ -779,7 +833,8 @@ export function OpsQueue() {
         <AppShellPanes className={paneOpen ? 'md:grid-cols-[minmax(0,1fr)_var(--peek-width,20rem)]' : undefined}>
           <AppShellPane aria-label="Jobs" className="oq-list">
             {/* A column as tall as the pane, so the floating bulk bar sits at its foot (D-87). */}
-            <div className={`oq-content flex min-h-full flex-col${selection.count ? ' max-md:pb-20' : ''}`}>
+            {/* Under 768px the bar is fixed to the screen's foot; the list keeps room for it (--bulk-bar-room). */}
+            <div className="oq-content flex min-h-full flex-col">
               {listed ? (
                 <>
                   {/* The view bar (W3-29, D-91): the saved views as link tabs, then Display (Shift+V). On a
@@ -889,6 +944,8 @@ export function OpsQueue() {
                   ) : (
                     <div className="p-[var(--surface-padding,1rem)]">
                       <EmptyState
+                        cause="no-results"
+                        lang="en"
                         title="No jobs match"
                         description={needle ? `Nothing in ${VIEW_TITLE[view].toLowerCase()} matches "${query.trim()}".` : 'No job in this view matches these filters.'}
                         action={<Button variant="secondary" onClick={() => views.update((state) => ({ ...state, q: '', filters: [] }))}>Clear filters</Button>}
@@ -940,6 +997,8 @@ export function OpsQueue() {
               ) : (
                 <div className="p-[var(--surface-padding,1rem)]">
                   <EmptyState
+                    cause="nothing-yet"
+                    lang="en"
                     title={`${VIEW_TITLE[view]} is not in this preview`}
                     description="This preview holds the job queue and the project record."
                     action={<Button variant="secondary" onClick={() => navigate('queue')}>Back to the queue</Button>}

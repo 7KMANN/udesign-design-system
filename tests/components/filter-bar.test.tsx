@@ -140,6 +140,13 @@ describe("FilterChip (W3-17)", () => {
     render(<FilterChip lang="en" disabled field={FIELDS[0]} value={{ field: "status", op: "is", values: ["ready"] }} />)
     expect(screen.getByRole("button", { name: "Remove Status filter" })).toBeDisabled()
     expect(screen.getByRole("button", { name: /operator/ })).toBeDisabled()
+    // Δ-181: the group says it is held, so its greyed field text is not read as live text.
+    expect(screen.getByRole("group", { name: "Status filter" })).toHaveAttribute("aria-disabled", "true")
+  })
+
+  it("a live chip carries no aria-disabled", () => {
+    render(<FilterChip lang="en" field={FIELDS[0]} value={{ field: "status", op: "is", values: ["ready"] }} />)
+    expect(screen.getByRole("group", { name: "Status filter" })).not.toHaveAttribute("aria-disabled")
   })
 })
 

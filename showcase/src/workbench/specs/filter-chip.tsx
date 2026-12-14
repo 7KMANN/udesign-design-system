@@ -31,7 +31,7 @@ const staticChip = (cell: MatrixCell) => {
   const disabled = cell.state === 'disabled';
   const op = cell.values.value === 'is not' ? 'is not' : 'is';
   return (
-    <span className="ud-filter-chip" role="group" aria-label={`${cell.label} filter`}>
+    <span className="ud-filter-chip" role="group" aria-label={`${cell.label} filter`} aria-disabled={disabled || undefined}>
       <span className="ud-filter-chip-field">{cell.label}</span>
       <button type="button" className="ud-filter-chip-op" aria-label={`${cell.label} filter operator: ${op}`} disabled={disabled}>
         {op}

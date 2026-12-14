@@ -140,6 +140,7 @@ export function Dashboard() {
           />
         ) : (
           <EmptyState
+            cause="no-results"
             title="No matching orders"
             description="Clear the search or try a client name."
             action={<Button variant="secondary" onClick={() => setSearch('')}>Clear search</Button>}

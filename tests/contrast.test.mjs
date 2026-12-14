@@ -356,6 +356,17 @@ for (const [themeName, tree] of profiles) {
     }
   });
 
+  // Δ-180 (the wave 3 skeptic's finding 9): DataTable's loading bars are --secondary, one step off
+  // every surface a table sits on (--table-surface: the canvas, the work panel's card, a card, a raised
+  // surface). On the operations light canvas --muted is the canvas itself. No 3:1 pair is reachable
+  // with these tones, so this holds that each shows, as the ladders above do.
+  test(`${themeName} a table's loading bars show on every table surface`, () => {
+    for (const surface of ['role.background', 'role.card', 'role.panel-card', 'surface.raised']) {
+      const ratio = ratioOf(tree, 'role.secondary', surface);
+      assert(ratio >= 1.03, `role.secondary on ${surface} is ${ratio.toFixed(2)}:1, under 1.03:1`);
+    }
+  });
+
   // W1-07: text on every fill wave 1 adds. Quiet text sits on the ladders, a card in the panel,
   // secondary and selected; a secondary button's own steps carry only its label, so they are held to
   // --secondary-foreground (operations light --muted-foreground on #d6cdb9 is 3.97, and nothing
@@ -476,6 +487,25 @@ for (const [themeName, tree] of profiles) {
     for (const fill of ['role.card', 'role.background', 'interactive.hover', 'interactive.pressed']) {
       assertPair(tree, 'role.muted-foreground', fill);
     }
+  });
+
+  // W3-34 (D-95, proposed): the React Progress is ud-progress, so its fill reads 3:1 on its track and on
+  // each surface a bar sits on: the record's card, a card in the panel, the page. W3-33: an EmptyState's
+  // words read on the surface it sits on in operations (no sunken box there) and in the presentation
+  // box, and its icon is the neutral tag. W3-31: the command menu's highlighted row is the popup hover
+  // tone in DialogContent's scoped ladder, held by the popup test above; its chip is ink on --secondary.
+  test(`${themeName} a progress fill, an empty state's words and the command menu's chip read where they sit`, () => {
+    for (const surface of ['role.border', 'role.card', 'role.panel-card', 'role.background']) {
+      assertOrPending(themeName, tree, 'interactive.selected-border', surface, 3, []);
+    }
+    for (const surface of ['role.background', 'role.card', 'role.panel-card']) {
+      assertPair(tree, 'role.foreground', surface);
+      assertPair(tree, 'role.muted-foreground', surface);
+    }
+    assertPair(tree, 'surface.sunken-foreground', 'surface.sunken');
+    assertPair(tree, 'role.muted-foreground', 'surface.sunken');
+    assertPair(tree, 'tone.neutral.foreground', 'tone.neutral.surface');
+    assertPair(tree, 'role.secondary-foreground', 'role.secondary');
   });
 
   test(`${themeName} accent and danger text meet 4.5:1 on every surface`, () => {

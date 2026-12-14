@@ -53,6 +53,17 @@ describe("BulkBar (D-87)", () => {
     expect(screen.queryByRole("group")).toBeNull()
   })
 
+  // Δ-179 (the wave 3 skeptic's finding 2): the floating bar keeps its room on its list while it shows.
+  it("sets --bulk-bar-room on its list while it floats, and removes it when it goes", async () => {
+    render(<Screen actions={[plain("archive", "Archiver")]} />)
+    const list = document.getElementById("liste")!
+    expect(list.style.getPropertyValue("--bulk-bar-room")).toBe("")
+    await userEvent.click(screen.getByRole("checkbox", { name: "Sélectionner Travail J-1" }))
+    expect(list.style.getPropertyValue("--bulk-bar-room")).toMatch(/^calc\(\d+px \+ 2 \* var\(--space-4, 1rem\) \+ var\(--safe-area-bottom, 0px\)\)$/)
+    await userEvent.click(screen.getByRole("button", { name: "Effacer la sélection" }))
+    expect(list.style.getPropertyValue("--bulk-bar-room")).toBe("")
+  })
+
   it("draws a plain action's icon at 16px, as the Pickers beside it, and hides it from a screen reader", async () => {
     render(<Screen actions={[{ ...plain("archive", "Archiver"), icon: <svg data-testid="archive-icon" /> }]} />)
     await userEvent.click(screen.getByRole("checkbox", { name: "Sélectionner Travail J-1" }))

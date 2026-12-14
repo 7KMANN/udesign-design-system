@@ -1,6 +1,7 @@
 import * as React from 'react';
 import { ChevronsUp, Clock, MoreHorizontal } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { ListRow } from '@/components/ui/list-row';
 import { Menu as MenuRoot, MenuContent, MenuItem as MenuEntry, MenuRadioGroup, MenuRadioItem, MenuTrigger } from '@/components/ui/menu';
 import { TaskCheck } from '@/components/ui/task-check';
 import type { Item, Question } from './data';
@@ -88,30 +89,48 @@ export function TaskRow({
   else if (!settled && !showCategory && item.today && meta.length < 2) meta.push(<span key="d" className="tt-due">{t.today}</span>);
   if (!settled && item.priority === 'high' && meta.length < 2) meta.push(<PriorityMark key="p" />);
   const open = () => onOpen(item, checkRef.current);
+  const name = str(item.title, item.origin, lang);
 
+  // W3-35 (D-65 rule 9, D-86; Δ-154 proposed): the row is a ListRow in its list's ListRows
+  // tabStop="check". TaskCheck is the Tab stop (Space ticks it, the arrows and J or K move, Enter
+  // opens); the title is the row's one press, stretched over it, so a click anywhere but the check
+  // opens the item. The task tool keeps its own look (task-tool.css, ".ud-list-row.tt-row").
   return (
-    <li className="tt-rowwrap" data-row-id={item.id} data-phase={phase === 'leave' ? 'leave' : undefined} data-fresh={fresh || undefined}>
-      <div>
-        <div className="tt-row" data-cat={item.category} data-checked={checked} data-selected={selected || undefined}>
-          <TaskCheck
-            ref={checkRef}
-            checked={checked}
-            className="tt-check"
-            hue={item.category}
-            aria-label={str(item.title, item.origin, lang)}
-            onCheckedChange={(value) => (value ? store.complete(item) : store.reopen(item))}
-            onKeyDown={(event) => rowKeys(event, open)}
-          />
-          <button type="button" className="tt-title" tabIndex={-1} onClick={open}>
-            <Content className="tt-title-text" text={item.title} origin={item.origin} />
-          </button>
-          <span className="tt-meta">
-            <OwnerMark owner={item.owner} />
-            {meta}
-          </span>
-        </div>
-      </div>
-    </li>
+    <ListRow
+      value={item.id}
+      className="tt-row"
+      data-row-id={item.id}
+      data-phase={phase === 'leave' ? 'leave' : undefined}
+      data-fresh={fresh || undefined}
+      data-cat={item.category}
+      data-checked={checked}
+      data-selected={selected || undefined}
+      title={<Content className="tt-title-text" text={item.title} origin={item.origin} />}
+      titleText={name}
+      onOpen={open}
+      meta={
+        <span className="tt-meta">
+          <OwnerMark owner={item.owner} />
+          {meta}
+        </span>
+      }
+      check={({ tabIndex }) => (
+        <TaskCheck
+          ref={checkRef}
+          checked={checked}
+          className="tt-check"
+          hue={item.category}
+          aria-label={name}
+          tabIndex={tabIndex}
+          onCheckedChange={(value) => (value ? store.complete(item) : store.reopen(item))}
+          onKeyDown={(event) => {
+            if (event.key !== 'Enter') return;
+            event.preventDefault();
+            open();
+          }}
+        />
+      )}
+    />
   );
 }
 

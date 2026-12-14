@@ -651,6 +651,92 @@ export function defineOverlayNesting(engine: BrowserName) {
         }
       }
 
+      // W3-32 (D-94 proposed): the command menu is a modal of its own, a Radix Dialog around Base UI
+      // Autocomplete, so it portals to <body> beside the host rather than into it: the checks are its
+      // own. It opens over each host from a field by Ctrl+K and from its button; an action runs after it
+      // closes and the focus goes back; Tab stays in it; Escape closes it, then the host; its list
+      // scrolls and the page does not; axe adds nothing; no console error. Full screen at 375.
+      for (const hostName of HOSTS) {
+        const where = hostName === "none" ? "on a bare page" : `over a ${hostName}`
+        const menu = (page: Page) => page.locator("[data-command-menu]")
+        const field = (page: Page) => page.getByRole("combobox", { name: "Search commands" })
+        const openHost = async (page: Page, extra = "") => {
+          await page.goto(fixture(hostName, "command-menu", extra))
+          if (hostName !== "none") await press(page, "open-host", size.touch)
+        }
+
+        test(`command menu ${where}: Ctrl+K from a control, an action runs after it closes, focus goes back`, async ({ page }) => {
+          const errors = watchErrors(page)
+          await openHost(page)
+          await page.getByTestId("before").focus()
+          await page.keyboard.press("Control+k")
+          await expect(menu(page)).toBeVisible()
+          await expect(page.getByRole("dialog", { name: "Command menu" })).toBeVisible()
+          await expect(field(page)).toBeFocused()
+          await page.keyboard.type("copy")
+          await expect(page.getByRole("option", { name: "Copy link" })).toBeVisible()
+          await page.keyboard.press("Enter")
+          await expect(menu(page)).toHaveCount(0, { timeout: 1500 })
+          await expect(page.getByTestId("widget-ran")).toHaveText("1")
+          await expect.poll(() => page.evaluate(() => document.activeElement?.getAttribute("data-testid"))).toBe("before")
+          if (hostName !== "none") await expect(host(page)).toBeVisible()
+          expect(errors, "no console error").toEqual([])
+        })
+
+        test(`command menu ${where}: from its button, Tab stays in it, Escape closes it, then the host`, async ({ page }) => {
+          const errors = watchErrors(page)
+          await openHost(page)
+          await press(page, "widget-trigger", size.touch)
+          await expect(menu(page)).toBeVisible()
+          await expect(field(page)).toBeFocused()
+          for (let i = 0; i < 3; i += 1) {
+            await page.keyboard.press("Tab")
+            await expect.poll(() => focusInside(page, "[data-command-menu]"), { message: `Tab ${i + 1} stays in the menu`, timeout: 2000 }).toBe(true)
+          }
+          await page.keyboard.press("Escape")
+          await expect(menu(page)).toHaveCount(0, { timeout: 1500 })
+          await expect.poll(() => page.evaluate(() => document.activeElement?.getAttribute("data-testid"))).toBe("widget-trigger")
+          if (hostName !== "none") {
+            await expect(host(page)).toBeVisible()
+            await page.keyboard.press("Escape")
+            await expect(host(page)).toHaveCount(0, { timeout: 5000 })
+          }
+          if (size.touch) {
+            // Under 768px it fills the screen.
+            await openHost(page)
+            await press(page, "widget-trigger", true)
+            await menu(page).evaluate((el) => Promise.all(el.getAnimations().map((animation) => animation.finished.catch(() => undefined))))
+            const box = (await menu(page).boundingBox())!
+            expect(box.width).toBeGreaterThanOrEqual(size.viewport.width - 1)
+            expect(box.height).toBeGreaterThanOrEqual(size.viewport.height - 1)
+          }
+          expect(errors, "no console error").toEqual([])
+        })
+
+        test(`command menu ${where}: a long list scrolls and the page behind does not; axe adds nothing`, async ({ page }) => {
+          const errors = watchErrors(page)
+          await openHost(page, "&long=1")
+          const scope = hostName === "none" ? '[data-testid="page"]' : '[data-testid="host"]'
+          const before = await new AxeBuilder({ page }).include(scope).analyze()
+          await press(page, "widget-trigger", size.touch)
+          await expect(menu(page)).toBeVisible()
+          const list = page.locator('[data-slot="command-menu-list"]')
+          const room = await list.evaluate((el) => ({ scrollHeight: el.scrollHeight, clientHeight: el.clientHeight }))
+          expect(room.scrollHeight, "the long list is taller than its room").toBeGreaterThan(room.clientHeight)
+          if (!size.touch) {
+            const box = (await list.boundingBox())!
+            await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
+            await page.mouse.wheel(0, 240)
+            await expect.poll(() => list.evaluate((el) => el.scrollTop), { message: "the list scrolled" }).toBeGreaterThan(0)
+          }
+          expect(await page.evaluate(() => window.scrollY), "the page behind did not scroll").toBe(0)
+          const after = await new AxeBuilder({ page }).include("[data-command-menu]").analyze()
+          const known = new Set(before.violations.map((violation) => violation.id))
+          expect(after.violations.filter((violation) => !known.has(violation.id)).map((violation) => `${violation.id}: ${violation.help}`)).toEqual([])
+          expect(errors, "no console error").toEqual([])
+        })
+      }
+
       if (engine === "chromium" && !size.touch) {
         // Spike 3.5: in a short window the popover opened in a dialog shows whole, past the dialog's
         // edge, every part reachable, instead of being clipped by the dialog's box and scroll.

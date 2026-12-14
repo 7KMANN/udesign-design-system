@@ -16,8 +16,10 @@ import type { UseSelectionResult } from "@/components/ui/use-selection"
 // - placement="float" (lists): bottom centre of the list's pane, 16 above its foot and the safe area,
 //   as wide as its content up to the pane less 32; 44 high (48 on touch); --popover, --shadow-3,
 //   --radius-lg, --z-sticky; it slides in on fast, not under reduced motion. Below 768px it is fixed
-//   to the screen's foot and sets --toaster-inset-bottom on <html>, so the toasts sit above it.
-//   Render it last in the scrolling pane, after the list.
+//   to the screen's foot and sets --toaster-inset-bottom on <html>, so the toasts sit above it. While
+//   it shows it sets --bulk-bar-room on the list (listId): the rows' scroll margin, and under 768px the
+//   list's padding, so no row the keys reach stays under it. Render it last in the scrolling pane,
+//   after the list.
 // - placement="bar" (tables): inline, inside the table's view bar, which keeps one height (Δ-101).
 // - The count, "Select all 312" when every loaded row is ticked and the query finds more, up to 3
 //   ghost actions from 768px (1 below), "•••" with the rest, destructive ones last after a separator,
@@ -165,6 +167,25 @@ const BulkBar = React.forwardRef<HTMLDivElement, BulkBarProps>(
         style.removeProperty("--toaster-inset-bottom")
       }
     }, [shown, placement, phone])
+
+    // The room the floating bar takes over the list's foot: its height, the 16 above and below it and
+    // the safe area, as --bulk-bar-room on the list (listId), as --toaster-inset-bottom is set above.
+    // The list's rows keep it as their scroll margin, so J and K never bring a row under the bar; under
+    // 768px, where the bar is fixed and out of the flow, the list keeps it as its padding too.
+    React.useEffect(() => {
+      const list = listId ? document.getElementById(listId) : null
+      if (!shown || placement !== "float" || !list || !node.current) return
+      const element = node.current
+      const update = () =>
+        list.style.setProperty("--bulk-bar-room", `calc(${element.offsetHeight}px + 2 * var(--space-4, 1rem) + var(--safe-area-bottom, 0px))`)
+      update()
+      const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(update)
+      observer?.observe(element)
+      return () => {
+        observer?.disconnect()
+        list.style.removeProperty("--bulk-bar-room")
+      }
+    }, [shown, placement, listId])
 
     // Fewer actions in the bar when they do not fit its pane: the rest go to "•••", one at a time, and
     // "Select all" last of all (Δ-159). Measured after each render. The cut belongs to a key, so a new

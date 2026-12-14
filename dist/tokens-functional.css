@@ -1226,7 +1226,17 @@ textarea.ud-input:not([rows]) { min-height: 6rem; }
 .ud-description-list dt { font-weight: var(--fw-semibold); }
 .ud-description-list dd { min-width: 0; margin: 0; color: var(--muted-foreground); overflow-wrap: anywhere; }
 
-/* Empty state: a title (.ud-h3), a line of help (.ud-label), and at most one action. */
+/* Empty state (D-95, proposed): what a list or a search shows when it has nothing, by its cause, with
+   at most one way forward. The React EmptyState writes these classes:
+   <div class="ud-empty-state" data-cause="no-results"><div class="ud-empty-state-icon">(svg)</div>
+   <h3 class="ud-empty-state-title">Aucun résultat</h3>
+   <p class="ud-empty-state-description">Aucune commande ne correspond à « casquette ».</p>
+   <div class="ud-empty-state-action"><a class="ud-btn ud-btn-secondary" href="?">Effacer les
+   filtres</a></div></div>. The causes: no-results (its action clears the filters, secondary),
+   nothing-yet (its action creates the first one), error (its action tries again, secondary). The
+   older parts, a .ud-h3 title and a .ud-label line, keep working. In presentation it sits in a sunken
+   box with a dashed edge; in operations there is no box (Kaleb: "No border ever, tone in content
+   (Recommended)"): the words sit on the surface, the title in the body's strong style. */
 .ud-empty-state {
   display: flex;
   flex-direction: column;
@@ -1240,6 +1250,43 @@ textarea.ud-input:not([rows]) { min-height: 6rem; }
   background: var(--surface-sunken);
   color: var(--surface-sunken-foreground);
   text-align: center;
+}
+.ud-empty-state-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: var(--touch-target-min);
+  block-size: var(--touch-target-min);
+  margin-block-end: var(--space-1);
+  border-radius: var(--radius-pill);
+  background: var(--tone-neutral-surface);
+  color: var(--tone-neutral-foreground);
+}
+.ud-empty-state-icon > svg { inline-size: 1.25rem; block-size: 1.25rem; flex-shrink: 0; }
+.ud-empty-state-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1rem;
+  font-weight: var(--fw-semibold);
+  line-height: 1.5rem;
+}
+.ud-empty-state-description {
+  max-inline-size: 28rem;
+  margin: 0;
+  color: var(--muted-foreground);
+  font-size: var(--text-sm, 0.875rem);
+  line-height: var(--text-sm-leading, 1.25rem);
+}
+.ud-empty-state-action { margin-block-start: var(--space-2); }
+:is([data-design="operations"], .design-operations) .ud-empty-state {
+  border: 0;
+  background: none;
+  color: var(--foreground);
+}
+:is([data-design="operations"], .design-operations) .ud-empty-state-title {
+  font-family: var(--font-body);
+  font-size: var(--text-body, 1rem);
+  line-height: var(--text-body-leading, 1.5rem);
 }
 
 /* PageCanvas: the presentation shell. The page scrolls; each ud-page-section runs
@@ -1578,8 +1625,8 @@ main:has(> :last-child > .ud-page-section-band:last-child) + .ud-contact-footer 
    aria-valuemax="24" aria-valuenow="18" aria-valuetext="18 tailles reçues sur 24">
    <div class="ud-progress-indicator" style="inline-size: 75%"></div></div>.
    The track and its fill are the Slider's (--border, --interactive-selected-border), so the fill
-   reads 3:1 on the track and on the page. A wait of unknown length is a ud-spinner in the control
-   that waits, never a bar. */
+   reads 3:1 on the track and on the page. A wait of unknown length near its control is a ud-spinner;
+   an upload or import of unknown size may use ud-progress[data-indeterminate] (D-95). */
 .ud-progress {
   box-sizing: border-box;
   inline-size: 100%;
@@ -1595,6 +1642,28 @@ main:has(> :last-child > .ud-page-section-band:last-child) + .ud-contact-footer 
   border-radius: inherit;
   background: var(--interactive-selected-border);
   transition: inline-size var(--motion-duration-standard) var(--motion-easing-standard);
+}
+/* Indeterminate (W3-34, the React Progress without a value): the amount is not known yet, so a third
+   of a fill travels the track, one pass per two turns of a spinner (--motion-loop-spin), with
+   aria-busy and no aria-valuenow. Under reduced motion it rests as a full, faded fill.
+   <div class="ud-progress" role="progressbar" aria-label="Envoi de maquette.pdf" aria-busy="true"
+   data-indeterminate><div class="ud-progress-indicator"></div></div>. */
+/* Indeterminate: at rest (and under reduced motion) the fill is full and faded; with motion allowed a
+   third of it travels the track. The motion is opted into, as the rest of this file does. */
+.ud-progress[data-indeterminate] > .ud-progress-indicator {
+  inline-size: 100%;
+  opacity: 0.5;
+}
+@keyframes ud-progress-travel {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(300%); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ud-progress[data-indeterminate] > .ud-progress-indicator {
+    inline-size: 33%;
+    opacity: 1;
+    animation: ud-progress-travel calc(var(--motion-loop-spin) * 2) var(--motion-easing-standard) infinite;
+  }
 }
 
 /* Steps: where someone stands in a short sequence they go through once, such as an order from the
@@ -2506,6 +2575,14 @@ html:has(.ud-dialog:modal, .ud-sheet:modal) { overflow: hidden; }
    default) give the row an inset pill. */
 .ud-list-rows { container: ud-list-rows / inline-size; }
 .ud-list-rows ul { margin: 0; padding: 0; list-style: none; }
+/* Room for a floating bulk bar (BulkBar sets --bulk-bar-room on the list while it shows): a row the
+   keys or the focus bring into view stops above the bar. Under 768px the bar is fixed, out of the
+   flow, so the list keeps the room at its foot; from 768px the bar is sticky in the flow after the
+   list and is its own room. */
+.ud-list-rows :is(.ud-list-row, .ud-list-row-title, .ud-list-row-check *) { scroll-margin-block-end: var(--bulk-bar-room, 0px); }
+@media (max-width: 767.98px) {
+  .ud-list-rows { padding-block-end: var(--bulk-bar-room, 0px); }
+}
 .ud-list-row {
   position: relative;
   box-sizing: border-box;
@@ -2611,6 +2688,10 @@ html:has(.ud-dialog:modal, .ud-sheet:modal) { overflow: hidden; }
 .ud-list-row:has(> .ud-list-row-title:focus-visible) { background: var(--interactive-hover); }
 .ud-list-row[data-ticked],
 .ud-list-row:has(> .ud-list-row-check :checked) { background: var(--interactive-selected); color: var(--interactive-selected-foreground); }
+/* A ticked row keeps its fill when it is also highlighted, open or focused (Δ-148: the fill means
+   ticked). The open and focused rules above weigh 0,3,0 and 0,4,0; this one 0,5,0. */
+.ud-list-row[data-ticked]:is([data-highlighted], :has(> .ud-list-row-title[aria-current]:not([aria-current="false"])), :has(> .ud-list-row-title:focus-visible)),
+.ud-list-row:has(> .ud-list-row-check :checked):is([data-highlighted], :has(> .ud-list-row-title[aria-current]:not([aria-current="false"])), :has(> .ud-list-row-title:focus-visible)) { background: var(--interactive-selected); }
 .ud-list-row[data-ticked]::before,
 .ud-list-row:has(> .ud-list-row-check :checked)::before {
   content: "";
@@ -2784,8 +2865,11 @@ html:has(.ud-dialog:modal, .ud-sheet:modal) { overflow: hidden; }
 .ud-filter-chip-op:focus-visible,
 .ud-filter-chip-value:focus-visible,
 .ud-filter-chip-remove:focus-visible { position: relative; z-index: 1; outline: var(--focus-ring-width, 2px) solid var(--interactive-focus); outline-offset: var(--focus-ring-offset, 2px); }
-/* A held chip: its parts take the disabled roles, never a fade (DESIGN.md Interaction states). Written
-   after the hover and press rules, at their weight, so it shows neither. */
+/* A held chip: <span class="ud-filter-chip" role="group" aria-disabled="true">, its controls disabled
+   (a static page drops the links' href). Its parts take the disabled roles, never a fade (DESIGN.md
+   Interaction states); aria-disabled on the group covers the field's text, which sits outside any
+   disabled control. Written after the hover and press rules, at their weight, so it shows neither. */
+.ud-filter-chip[aria-disabled="true"] > *,
 .ud-filter-chip:has(:disabled) > *,
 .ud-filter-chip:has([data-disabled]) > * { background: var(--interactive-disabled); color: var(--interactive-disabled-foreground); }
 .ud-filter-chip-op:disabled,
@@ -2979,6 +3063,13 @@ html:has(.ud-dialog:modal, .ud-sheet:modal) { overflow: hidden; }
     border-color: Highlight;
     background: Highlight;
   }
+}
+
+/* Forced colours, wave 3 slice 5 (W3-34, W3-39): the track and the fill are backgrounds, which forced
+   colours remove, so the track keeps a CanvasText edge and the fill paints in Highlight. */
+@media (forced-colors: active) {
+  .ud-progress { border: 1px solid CanvasText; }
+  .ud-progress-indicator { forced-color-adjust: none; background: Highlight; }
 }
 
 /* Gallery: a product's photos to swipe, with thumbnails named by their view (DESIGN.md "Showing

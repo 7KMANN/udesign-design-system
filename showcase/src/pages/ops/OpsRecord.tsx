@@ -14,6 +14,7 @@ import { DescriptionDetails, DescriptionList, DescriptionTerm } from '@/componen
 import { EmptyState } from '@/components/ui/empty-state';
 import { Field, FieldLabel } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
+import { Progress } from '@/components/ui/progress';
 import { Menu, MenuContent, MenuItem, MenuSeparator, MenuSub, MenuSubContent, MenuSubTrigger, MenuTrigger } from '@/components/ui/menu';
 import { ResponsiveCollection } from '@/components/ui/responsive-collection';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -73,6 +74,37 @@ function FileList({ job }: { job: Job }) {
         </li>
       ))}
     </ul>
+  );
+}
+
+// W3-34 (D-95 proposed): an upload in progress in the Files tab. The bar says how far it has gone, in
+// words too (ban 11); the preview fakes the transfer, 3.4 MB in about 11 seconds, then the file joins the
+// list above it. Under reduced motion the bar still fills, it just does not ease.
+const UPLOAD = { name: 'Revised artwork v3.pdf', kind: 'Artwork', size: '3.4 MB', total: 3.4 };
+
+function Upload({ onDone }: { onDone: () => void }) {
+  const [sent, setSent] = React.useState(1.2);
+  const done = sent >= UPLOAD.total;
+  React.useEffect(() => {
+    if (done) {
+      const timer = window.setTimeout(onDone, 1200);
+      return () => window.clearTimeout(timer);
+    }
+    const timer = window.setTimeout(() => setSent((value) => Math.min(UPLOAD.total, Math.round((value + 0.1) * 10) / 10)), 500);
+    return () => window.clearTimeout(timer);
+  }, [sent, done, onDone]);
+  const words = done ? `${UPLOAD.name} uploaded` : `${sent.toFixed(1)} of ${UPLOAD.total} MB sent`;
+  return (
+    <div className="grid gap-2 border-t border-[var(--border)] px-[var(--surface-padding,1rem)] py-3" data-testid="record-upload">
+      <div className={`flex min-w-0 items-center gap-2 ${SMALL}`}>
+        <FileText className={`size-4 shrink-0 ${MUTED}`} aria-hidden="true" />
+        <span className="min-w-0 flex-1 truncate">{UPLOAD.name}</span>
+        <span className={`shrink-0 ${MUTED} ${NUM}`} aria-hidden="true">
+          {done ? 'Uploaded' : `${sent.toFixed(1)} of ${UPLOAD.total} MB`}
+        </span>
+      </div>
+      <Progress value={sent} max={UPLOAD.total} label={`Uploading ${UPLOAD.name}`} valueText={words} />
+    </div>
   );
 }
 
@@ -211,6 +243,9 @@ export function OpsRecord() {
   // W2-24: the record's "•••" menu. Archive applies with its undo; Delete confirms first (D-81).
   const [archived, setArchived] = React.useState(false);
   const [deleting, setDeleting] = React.useState(false);
+  // The Files tab's upload (W3-34): it runs once a visit, then its file joins the list.
+  const [uploaded, setUploaded] = React.useState(false);
+  const finishUpload = React.useCallback(() => setUploaded(true), []);
   const copyLink = () => {
     void navigator.clipboard?.writeText(`${window.location.origin}/jobs/${job.code}`).catch(() => undefined);
     toast.success('Link copied', { description: job.code });
@@ -393,7 +428,7 @@ export function OpsRecord() {
                           </TableRow>
                         </TableHeader>
                         <TableBody>
-                          {job.files.map((file) => (
+                          {[...job.files, ...(uploaded ? [UPLOAD] : [])].map((file) => (
                             <TableRow key={file.name}>
                               <TableCell>
                                 <span className="inline-flex items-center gap-2"><FileText className={`size-4 shrink-0 ${MUTED}`} aria-hidden="true" />{file.name}</span>
@@ -404,11 +439,12 @@ export function OpsRecord() {
                           ))}
                         </TableBody>
                       </Table>
+                      {uploaded ? null : <Upload onDone={finishUpload} />}
                     </Card>
                   </TabsContent>
 
                   <TabsContent value="history" className="mt-0">
-                    <EmptyState title="No earlier versions" description="Changes to the line items and prices will show here, with who made them." />
+                    <EmptyState cause="nothing-yet" lang="en" title="No earlier versions" description="Changes to the line items and prices will show here, with who made them." />
                   </TabsContent>
                 </Tabs>
               </div>

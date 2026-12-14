@@ -39,7 +39,6 @@ const HOOKS: Record<string, string> = {
  * When the React twin lands, its name leaves this list and joins PAGES_BY_BUILDER.
  */
 const STATIC_ONLY: Record<string, string> = {
-  progress: "ud-progress",
   steps: "ud-steps",
   disclosure: "ud-disclosure",
   // Static batch 2 (W2-28, D-83): its React form is Pressable plus Card, so no twin is planned.
@@ -107,6 +106,7 @@ const PAGES_BY_BUILDER: Record<string, readonly string[]> = {
   "wave 3 slice 2 (W3-09, W3-12)": ["data-table", "pagination"],
   "wave 3 slice 3 (W3-17 to W3-22)": ["filter-bar", "search", "link-tabs"],
   "wave 3 slice 4 (W3-24, W3-27, W3-28)": ["toggle-group", "saved-views", "display-options"],
+  "wave 3 slice 5 (W3-31, W3-34)": ["command-menu", "progress"],
 }
 
 const components = registry.items

@@ -219,6 +219,38 @@ test.describe("the job queue's filters at 375 (Δ-152)", () => {
   })
 })
 
+// Δ-180 (the wave 3 skeptic's finding 7): the phone list's page is pg in the address (W3-20).
+test.describe("the production table's phone page in the address (W3-20)", () => {
+  test.use({ hasTouch: true, isMobile: true })
+
+  test("Next writes pg=2; a reload and Back from a record keep page 2; another view starts at page 1", async ({ page }) => {
+    await openPage(page, "ops-table", "mobile")
+    const nav = page.getByRole("navigation", { name: "Pagination" })
+    const line = nav.locator(".ud-pagination-page")
+    await expect(line).toHaveText("Page 1 of 2", { timeout: 30_000 })
+    expect(search(page)).not.toContain("pg=")
+    await nav.getByRole("button", { name: "Next" }).tap()
+    await expect(line).toHaveText("Page 2 of 2")
+    await expect.poll(() => search(page)).toContain("pg=2")
+    await page.reload()
+    await expect(line).toHaveText("Page 2 of 2", { timeout: 30_000 })
+    // A record's own address carries no list page; Back comes to page 2.
+    await page.getByRole("list", { name: "Production jobs" }).locator('[data-slot="list-row-title"]').first().tap()
+    await expect.poll(() => search(page)).toContain("page=ops-record")
+    expect(search(page)).not.toContain("pg=")
+    await page.goBack()
+    await expect(line).toHaveText("Page 2 of 2", { timeout: 30_000 })
+    expect(search(page)).toContain("pg=2")
+    // Another view starts again at page 1, and coming back to All does not bring page 2 back.
+    await page.locator('[data-slot="view-tab"][data-view="overdue"]').tap()
+    await expect.poll(() => search(page)).toContain("view=overdue")
+    expect(search(page)).not.toContain("pg=")
+    await page.locator('[data-slot="view-tab"][data-view="all"]').tap()
+    await expect(line).toHaveText("Page 1 of 2")
+    expect(search(page)).not.toContain("pg=")
+  })
+})
+
 test.describe("underline tabs on the record (W3-21, W3-23)", () => {
   test("a 44 bar with a hairline; the current tab at 600 on a 2px bar; no width moves on select; Left and Right", async ({ page }) => {
     await openPage(page, "ops-record", "desktop")
@@ -281,6 +313,19 @@ test.describe("the workbench pages of slice 3", () => {
         expect(small, `${name} ${design}`).toBe(0)
         expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), `${name} ${design}`).toBe(true)
       }
+    }
+  })
+
+  // Δ-181 (finding 11): a held chip says so on its group, in React and in the static twin.
+  test("a disabled chip's group carries aria-disabled, in React and static", async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 })
+    const bench = await openWorkbench(page, "component=filter-chip&design=operations&theme=light")
+    for (const kind of ["react", "static"]) {
+      const held = bench.locator(`td[data-wb-cell][data-wb-kind="${kind}"][data-state="disabled"] .ud-filter-chip`)
+      expect(await held.count(), kind).toBeGreaterThan(0)
+      for (const value of await held.evaluateAll((chips) => chips.map((chip) => chip.getAttribute("aria-disabled")))) expect(value, kind).toBe("true")
+      const live = bench.locator(`td[data-wb-cell][data-wb-kind="${kind}"][data-state="rest"] .ud-filter-chip`)
+      for (const value of await live.evaluateAll((chips) => chips.map((chip) => chip.getAttribute("aria-disabled")))) expect(value, kind).toBeNull()
     }
   })
 

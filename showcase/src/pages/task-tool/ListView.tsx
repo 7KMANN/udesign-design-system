@@ -1,5 +1,6 @@
 import * as React from 'react';
 import { ChevronRight } from 'lucide-react';
+import { ListRows } from '@/components/ui/list-row';
 import type { Category, Item } from './data';
 import { useLang, useT } from './i18n';
 import { TaskRow } from './parts';
@@ -48,11 +49,13 @@ export function ListView({
       />
 
       {open.length > 0 ? (
-        <ul className="tt-rows" aria-label={name}>
-          {open.map((item) => (
-            <TaskRow key={item.id} item={item} store={store} phase={phases[item.id]} fresh={fresh[item.id]} onOpen={onOpen} />
-          ))}
-        </ul>
+        <ListRows grouped tabStop="check" keys="list" lang={lang} className="tt-lists">
+          <ul className="tt-rows" aria-label={name}>
+            {open.map((item) => (
+              <TaskRow key={item.id} item={item} store={store} phase={phases[item.id]} fresh={fresh[item.id]} onOpen={onOpen} />
+            ))}
+          </ul>
+        </ListRows>
       ) : (
         <AllClear category={category} title={t.listClear(name)} detail={t.listClearDetail} />
       )}
@@ -63,11 +66,13 @@ export function ListView({
             <ChevronRight aria-hidden="true" /> {t.done} <span className="tt-nav-count tt-count-inline">{done.length}</span>
           </button>
           {showDone ? (
-            <ul className="tt-rows" aria-label={t.done}>
-              {done.map((item) => (
-                <TaskRow key={item.id} item={item} store={store} fresh={fresh[item.id]} onOpen={onOpen} />
-              ))}
-            </ul>
+            <ListRows grouped tabStop="check" keys="list" lang={lang} className="tt-lists">
+              <ul className="tt-rows" aria-label={t.done}>
+                {done.map((item) => (
+                  <TaskRow key={item.id} item={item} store={store} fresh={fresh[item.id]} onOpen={onOpen} />
+                ))}
+              </ul>
+            </ListRows>
           ) : null}
         </section>
       ) : null}

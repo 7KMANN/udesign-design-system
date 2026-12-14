@@ -148,7 +148,9 @@ function FilterChip({ field, value, onValueChange, onRemove, open, onOpenChange,
   const words = filterBarWords(wordProps, language)
   const opWord = value.op === "is-not" ? words.isNot : words.is
   return (
-    <span role="group" aria-label={words.chip(field.label)} data-slot="filter-chip" data-field={field.id} className={cn("ud-filter-chip", className)}>
+    // A held chip says so on its group: its field text takes the disabled colours too, outside any
+    // disabled control, and aria-disabled tells a checker and a screen reader why.
+    <span role="group" aria-label={words.chip(field.label)} aria-disabled={disabled || undefined} data-slot="filter-chip" data-field={field.id} className={cn("ud-filter-chip", className)}>
       <span data-slot="filter-chip-field" className="ud-filter-chip-field">
         {field.icon ? <span aria-hidden="true" className="contents">{field.icon}</span> : null}
         {field.label}

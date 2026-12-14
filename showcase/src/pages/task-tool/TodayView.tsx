@@ -1,5 +1,7 @@
 import * as React from 'react';
 import { AlertCircle, CornerDownLeft, MessageCircleQuestion, Plus } from 'lucide-react';
+import { ChoiceGroup } from '@/components/ui/choice-group';
+import { ListRows } from '@/components/ui/list-row';
 import { type Category, type Item, type Owner, ownedBy, type Question, SHIPPED } from './data';
 import { todayLabel, useLang, useT } from './i18n';
 import { QuestionCard, TaskRow } from './parts';
@@ -71,16 +73,19 @@ export function AllClear({ title, detail, category, compact = false }: { title: 
   );
 }
 
+// W3-35 (D-93 proposed): whose tasks are one choice of a few views of the same list, so the scope is
+// the segmented ChoiceGroup (a radio group; the arrows move and choose), not three pressed buttons.
 export function ScopeSwitch({ scope, setScope }: { scope: Scope; setScope: (scope: Scope) => void }) {
   const t = useT();
   return (
-    <div className="tt-scope" role="group" aria-label={t.whose}>
-      {(['mine', 'jules', 'everyone'] as Scope[]).map((s) => (
-        <button key={s} type="button" aria-pressed={scope === s} onClick={() => setScope(s)}>
-          {t.scope[s]}
-        </button>
-      ))}
-    </div>
+    <ChoiceGroup
+      variant="segmented"
+      className="tt-scope"
+      aria-label={t.whose}
+      choices={(['mine', 'jules', 'everyone'] as Scope[]).map((s) => ({ value: s, label: t.scope[s] }))}
+      value={scope}
+      onValueChange={(value) => setScope(value as Scope)}
+    />
   );
 }
 
@@ -138,6 +143,8 @@ export function TodayView({
         }}
       />
 
+      {/* One ListRows for both lists (W3-35), so the arrows and J or K run from Earlier into Today. */}
+      <ListRows grouped tabStop="check" keys="list" lang={lang} className="tt-lists">
       {earlier.length > 0 ? (
         <section className="tt-group" aria-labelledby="tt-earlier-h">
           <h3 className="tt-group-head" id="tt-earlier-h" data-tone="overdue">
@@ -161,6 +168,7 @@ export function TodayView({
           </ul>
         </section>
       ) : null}
+      </ListRows>
 
       {settledEmpty ? (
         <AllClear

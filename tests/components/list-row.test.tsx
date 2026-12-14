@@ -226,6 +226,85 @@ describe("ListRow (D-86)", () => {
     expect(onOpen).toHaveBeenCalledWith("J-2")
   })
 
+  // Δ-179 (the wave 3 skeptic's finding 1): a tick never moves the highlight, nor the peek that follows it.
+  it("a press on a check, a Shift+click and a Ctrl+click tick without moving the highlight", async () => {
+    const user = userEvent.setup()
+    const onOpen = vi.fn()
+    render(<Queue onOpen={onOpen} />)
+    await user.click(screen.getByText("24 casquettes brodées"))
+    expect(onOpen).toHaveBeenCalledWith("J-1")
+    expect(screen.getByTestId("highlight")).toHaveTextContent("J-1")
+    await user.click(screen.getByRole("checkbox", { name: "Sélectionner 60 tuques" }))
+    expect(latest!.selectedIds).toEqual(["J-3"])
+    expect(screen.getByTestId("highlight")).toHaveTextContent("J-1")
+    await user.keyboard("{Shift>}")
+    await user.click(screen.getByText("36 cotons ouatés"))
+    await user.keyboard("{/Shift}")
+    expect(latest!.selectedIds).toEqual(["J-3", "J-4"])
+    await user.keyboard("{Control>}")
+    await user.click(screen.getByText("48 t-shirts DTF"))
+    await user.keyboard("{/Control}")
+    expect(latest!.selectedIds).toEqual(["J-2", "J-3", "J-4"])
+    expect(screen.getByTestId("highlight")).toHaveTextContent("J-1")
+    expect(rowOf("24 casquettes brodées")).toHaveAttribute("data-highlighted")
+    expect(onOpen).toHaveBeenCalledTimes(1)
+  })
+
+  it("tabStop='check': Tab onto the first check highlights its row, so the first J moves to the second", async () => {
+    render(<Queue tabStop="check" />)
+    await userEvent.tab()
+    const checks = screen.getAllByRole("checkbox")
+    expect(document.activeElement).toBe(checks[0])
+    expect(screen.getByTestId("highlight")).toHaveTextContent("J-1")
+    key("j")
+    expect(document.activeElement).toBe(checks[1])
+    expect(screen.getByTestId("highlight")).toHaveTextContent("J-2")
+  })
+
+  it("a custom check (the task tool's TaskCheck) takes the highlight from Tab but not from a press", async () => {
+    const user = userEvent.setup()
+    function Tasks() {
+      const [highlight, setHighlight] = React.useState<string | null>(null)
+      const [done, setDone] = React.useState<string[]>([])
+      return (
+        <>
+          <ListRows aria-label="Tâches" tabStop="check" keys="list" highlight={highlight} onHighlightChange={setHighlight}>
+            {JOBS.map((job) => (
+              <ListRow
+                key={job.id}
+                value={job.id}
+                title={job.title}
+                onOpen={() => undefined}
+                check={({ tabIndex }) => (
+                  <button
+                    type="button"
+                    role="checkbox"
+                    aria-checked={done.includes(job.id)}
+                    aria-label={`Terminer ${job.title}`}
+                    tabIndex={tabIndex}
+                    onClick={() => setDone((list) => (list.includes(job.id) ? list.filter((id) => id !== job.id) : [...list, job.id]))}
+                  />
+                )}
+              />
+            ))}
+          </ListRows>
+          <output data-testid="highlight">{highlight ?? ""}</output>
+        </>
+      )
+    }
+    render(<Tasks />)
+    await user.tab()
+    const checks = screen.getAllByRole("checkbox")
+    expect(document.activeElement).toBe(checks[0])
+    expect(screen.getByTestId("highlight")).toHaveTextContent("J-1")
+    key("j")
+    expect(document.activeElement).toBe(checks[1])
+    expect(screen.getByTestId("highlight")).toHaveTextContent("J-2")
+    await user.click(checks[3])
+    expect(checks[3]).toHaveAttribute("aria-checked", "true")
+    expect(screen.getByTestId("highlight")).toHaveTextContent("J-2")
+  })
+
   it("opens a link title as a link; Ctrl+click on it keeps the browser's new tab", () => {
     function Links() {
       const selection = useSelection({ ids: ["J-1"] })

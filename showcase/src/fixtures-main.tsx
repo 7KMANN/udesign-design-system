@@ -12,6 +12,7 @@ import { Gallery, type GalleryPhoto } from '@/components/ui/gallery';
 import { Input } from '@/components/ui/input';
 import { ContactFooter, PageCanvas, PageSection } from '@/components/ui/page-canvas';
 import { Popover, PopoverContent, PopoverDescription, PopoverTitle, PopoverTrigger } from '@/components/ui/popover';
+import { CommandMenuProvider, useCommandMenu, useCommands, type CommandMenuItem } from '@/components/ui/command-menu';
 import { Combobox, ComboboxContent, ComboboxEmpty, ComboboxInput, ComboboxItem, ComboboxList } from '@/components/ui/combobox';
 import { ContextMenu, ContextMenuContent, ContextMenuTrigger } from '@/components/ui/context-menu';
 import { Menu, MenuContent, MenuItem, MenuSeparator, MenuSub, MenuSubContent, MenuSubTrigger, MenuTrigger } from '@/components/ui/menu';
@@ -544,6 +545,40 @@ function ToastWidget() {
   );
 }
 
+// W3-32 (D-94 proposed): the command menu, a modal of its own (a Radix Dialog around Base UI
+// Autocomplete), opened inside each host by its button or Ctrl or Cmd+K. "Copy link" runs; long=1 adds
+// 40 rows, so its list scrolls.
+function CommandMenuItems({ long, onRun }: { long: boolean; onRun: () => void }) {
+  const items = React.useMemo<CommandMenuItem[]>(
+    () => [
+      { id: 'copy', label: 'Copy link', group: 'context', run: onRun },
+      { id: 'orders', label: 'Orders', group: 'goto', href: '#orders' },
+      { id: 'new', label: 'New order', group: 'create', run: onRun },
+      ...lines(long).map((label, index): CommandMenuItem => ({ id: `line-${index}`, label, group: 'history' })),
+    ],
+    [long, onRun],
+  );
+  useCommands(items, [items]);
+  const menu = useCommandMenu();
+  return (
+    <Button variant="outline" data-testid="widget-trigger" onClick={(event) => menu.open(event.currentTarget)}>
+      Commands
+    </Button>
+  );
+}
+function CommandMenuWidget({ long }: { long: boolean }) {
+  const [ran, setRan] = useState(0);
+  const run = React.useCallback(() => setRan((n) => n + 1), []);
+  return (
+    <div className="grid justify-items-start gap-2">
+      <CommandMenuProvider lang="en" navigate={() => undefined} groups={[{ id: 'history', label: 'History', order: 10 }]}>
+        <CommandMenuItems long={long} onRun={run} />
+      </CommandMenuProvider>
+      <Ran ran={ran} />
+    </div>
+  );
+}
+
 const WIDGETS: Record<string, (props: { long: boolean }) => React.ReactNode> = {
   popover: (props) => <PopoverWidget {...props} />,
   menu: (props) => <MenuWidget {...props} />,
@@ -554,6 +589,7 @@ const WIDGETS: Record<string, (props: { long: boolean }) => React.ReactNode> = {
   select: (props) => <SelectWidget {...props} />,
   tooltip: () => <TooltipWidget />,
   toast: () => <ToastWidget />,
+  'command-menu': (props) => <CommandMenuWidget {...props} />,
 };
 
 function OverlayNesting() {

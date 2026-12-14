@@ -118,6 +118,42 @@ test.describe("DataTable on the production table at 1440", () => {
     })
   }
 
+  // Δ-180 (the wave 3 skeptic's finding 13): the order in words that fit the column.
+  test("the sort line says soonest first for the due date, A to Z for a name, highest first for a figure", async ({ page }) => {
+    await openTable(page)
+    const line = page.getByText(/^(Grouped by status, sorted|Sorted) by /)
+    await expect(line).toHaveText("Grouped by status, sorted by due date, soonest first")
+    await page.getByRole("button", { name: "Due" }).click()
+    await expect(line).toHaveText(/due date, latest first$/)
+    await page.getByRole("button", { name: "Client" }).click()
+    await expect(line).toHaveText(/client, A to Z$/)
+    await page.getByRole("button", { name: "Qty" }).click()
+    await expect(line).toHaveText(/, highest first$/)
+  })
+
+  // Δ-180 (finding 4): the selection bar's close is not a second "Clear" beside the filter bar's.
+  test("with a filter set and a row ticked, one button is named Clear; the selection's is Clear selection", async ({ page }) => {
+    await openTable(page, { extra: "&status=waiting" })
+    await page.locator(`${ROW} button[role=checkbox]`).first().click()
+    await expect(page.getByRole("button", { name: "Clear", exact: true })).toHaveCount(1)
+    await page.getByRole("button", { name: "Clear selection" }).click()
+    await expect(page.locator(`${ROW} button[role=checkbox][aria-checked="true"]`)).toHaveCount(0)
+  })
+
+  // Δ-180 (finding 12): on touch a row is 44, its 44 controls overlapping the 1px line; 36 on a mouse.
+  for (const touch of [true, false]) {
+    test(`at 1024 ${touch ? "on touch every row is 44" : "on a mouse every row is 36"}`, async ({ browser }) => {
+      const context = await browser.newContext({ viewport: { width: 1024, height: 800 }, hasTouch: touch })
+      const page = await context.newPage()
+      await page.goto(`/?embed=1&page=ops-table&design=operations&theme=light&viewport=desktop&tokens=current`)
+      await expect(page.locator(ROW).first()).toBeVisible({ timeout: 30_000 })
+      expect(await page.evaluate(() => matchMedia("(pointer: coarse)").matches)).toBe(touch)
+      const heights = await page.locator(ROW).evaluateAll((rows) => [...new Set(rows.map((row) => (row as HTMLElement).getBoundingClientRect().height))])
+      expect(heights).toEqual([touch ? 44 : 36])
+      await context.close()
+    })
+  }
+
   test("has no axe violations, grouped and ticked", async ({ page }) => {
     await openTable(page)
     await page.locator(`${ROW} button[role=checkbox]`).first().click()
@@ -207,7 +243,63 @@ test.describe("10,000 virtual rows (W3-10, W3-14)", () => {
   })
 })
 
+// Δ-180 (finding 8): the trimmed widths fit the grouped 10,000-row table in the 1440 pane.
+test("with 10,000 rows the grouped table fits the pane at 1440", async ({ page }) => {
+  await openTable(page, { extra: "&rows=10000" })
+  await expect(page.locator('tr[data-row="group"]').first()).toBeVisible()
+  const fit = await region(page).evaluate((scroller) => ({ wide: scroller.scrollWidth, pane: scroller.clientWidth }))
+  expect(fit.wide).toBeLessThanOrEqual(fit.pane)
+  const station = (await page.getByRole("columnheader", { name: /Station/ }).boundingBox())!
+  expect(station.x + station.width).toBeLessThanOrEqual((await region(page).boundingBox())!.x + fit.pane + 1)
+})
+
 test.describe("the production table at 375 (W3-13)", () => {
+  test.use({ hasTouch: true, isMobile: true })
+
+  // Δ-180 (finding 6): the phone list keeps the desk's group order, Waiting first, not Done.
+  test("the first row's status is the first group's, as on the desk", async ({ page }) => {
+    await openTable(page)
+    const firstGroup = (await page.locator('tr[data-row="group"]').first().getByRole("button").innerText()).replace(/\d.*$/s, "").trim()
+    await openTable(page, { width: "mobile" })
+    const first = page.getByRole("list", { name: "Production jobs" }).locator('[data-slot="list-row"]').first()
+    await expect(first).toContainText(firstGroup)
+    expect(firstGroup).toBe("Waiting")
+  })
+
+  // Δ-180 (findings 3 and 5): one action shows in the bar, Assign is in "•••", nothing pans; the
+  // Display sheet holds no visible properties, which a phone row does not show.
+  test("one row ticked: Move, \"•••\" with Assign first, and Clear fit 375; the Display sheet has no properties", async ({ page }) => {
+    await openTable(page, { width: "mobile" })
+    const list = page.getByRole("list", { name: "Production jobs" })
+    await list.locator('[data-slot="list-row"]').first().getByRole("checkbox").tap()
+    const clear = page.getByRole("button", { name: "Clear selection" })
+    await expect(clear).toBeVisible()
+    const box = (await clear.boundingBox())!
+    expect(box.x + box.width).toBeLessThanOrEqual(375)
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375)
+    // No scroller pans sideways, the view tabs' own scrolling strip apart.
+    const panning = await page.evaluate(() =>
+      [...document.querySelectorAll<HTMLElement>(".showcase-embed *")]
+        .filter((element) => /auto|scroll/.test(getComputedStyle(element).overflowX) && element.scrollWidth > element.clientWidth + 1 && !element.closest("nav"))
+        .map((element) => `${element.getAttribute("data-slot") ?? element.className}: ${element.scrollWidth}`),
+    )
+    expect(panning).toEqual([])
+    await expect(page.getByRole("button", { name: /^Assign 1 job to/ })).toBeHidden()
+    await page.getByRole("button", { name: "More actions for 1 job" }).tap()
+    const assign = page.getByRole("menuitem", { name: "Assign 1 job to" })
+    await expect(page.getByRole("menuitem").first()).toHaveText("Assign 1 job to")
+    await assign.tap()
+    await expect(page.getByRole("menu", { name: "Stations" })).toBeVisible()
+    await page.keyboard.press("Escape")
+    await page.keyboard.press("Escape")
+    await clear.tap()
+    await page.getByRole("button", { name: "Display" }).tap()
+    const sheet = page.getByRole("dialog", { name: "Display" })
+    await expect(sheet.getByRole("combobox", { name: "Group by" })).toBeVisible()
+    await expect(sheet.getByText("Visible properties")).toHaveCount(0)
+  })
+
+
   for (const theme of ["light", "dark"] as const) {
     test(`${theme}: stacked ListRows, 25 a page, the one-line Pagination`, async ({ page }) => {
       await openTable(page, { width: "mobile", theme })
@@ -232,6 +324,42 @@ test.describe("the production table at 375 (W3-13)", () => {
 })
 
 test.describe("the workbench pages (W3-09, W3-12)", () => {
+  // Δ-180 (the wave 3 skeptic's finding 9): the loading bars are --secondary, off the table's surface in
+  // every quadrant (operations light: --muted is the canvas); none in the check and "•••" cells.
+  test("the loading rows' bars differ from the table's surface in each quadrant; the check and actions cells stay empty", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 1000 })
+    await page.goto("/?component=data-table&quadrants=1")
+    const bench = page.getByTestId("workbench")
+    await expect(bench.locator('[data-quadrant] [data-slot="skeleton"]').first()).toBeVisible({ timeout: 30_000 })
+    const found = await bench.locator("[data-quadrant]").evaluateAll((quadrants) =>
+      quadrants.flatMap((quadrant) =>
+        [...quadrant.querySelectorAll('[data-slot="data-table"]')]
+          .filter((table) => table.querySelector('[data-slot="skeleton"]'))
+          .map((table) => {
+            const region = table.querySelector('[data-slot="table-container"]')!
+            const probe = document.createElement("i")
+            probe.style.background = "var(--table-surface)"
+            region.append(probe)
+            const surface = getComputedStyle(probe).backgroundColor
+            probe.remove()
+            const bar = table.querySelector('[data-slot="skeleton"]')!
+            const cells = [...bar.closest("tr")!.children]
+            return {
+              quadrant: quadrant.getAttribute("data-quadrant"),
+              surface,
+              bar: getComputedStyle(bar).backgroundColor,
+              ends: [cells[0], cells[cells.length - 1]].map((cell) => cell.querySelector('[data-slot="skeleton"]') !== null),
+            }
+          }),
+      ),
+    )
+    expect(found.map((item) => item.quadrant).sort()).toEqual(["operations-dark", "operations-light", "presentation-dark", "presentation-light"])
+    for (const item of found) {
+      expect(item.bar, item.quadrant!).not.toBe(item.surface)
+      expect(item.ends, item.quadrant!).toEqual([false, false])
+    }
+  })
+
   for (const name of ["data-table", "pagination"] as const) {
     test(`${name}: every example renders, without axe violations`, async ({ page }) => {
       await page.setViewportSize({ width: 1440, height: 1000 })

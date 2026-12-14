@@ -414,7 +414,7 @@ export function OpsFloor() {
                   {next.length ? <NextUp jobs={next} later={later} /> : null}
                 </>
               ) : (
-                <EmptyState title="The queue is clear" description={`No more jobs on ${STATION} today.`} />
+                <EmptyState cause="nothing-yet" lang="en" title="The queue is clear" description={`No more jobs on ${STATION} today.`} />
               )}
             </div>
 

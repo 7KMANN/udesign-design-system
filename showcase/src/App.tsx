@@ -11,6 +11,7 @@ import { OpsFloor } from './pages/ops/OpsFloor';
 import { OpsQueue } from './pages/ops/OpsQueue';
 import { OpsRecord } from './pages/ops/OpsRecord';
 import { OpsTable } from './pages/ops/OpsTable';
+import { OpsCommands } from './pages/ops/commands';
 import { COMPONENTS } from './workbench';
 import { Workbench, type WorkbenchPage } from './workbench/Workbench';
 import { DENSITIES, defaultWorkbench, readWorkbench, validWorkbench, workbenchQuery, type Density, type WorkbenchView } from './workbench/params';
@@ -30,6 +31,8 @@ type Page =
 const PAGES: Page[] = ['system', 'login', 'dashboard', 'analytics', 'task', 'print', 'ops-queue', 'ops-record', 'ops-table', 'ops-floor'];
 // Real operations screens (ECH-527): they live in the operations profile.
 const OPERATIONS_PAGES: Page[] = ['task', 'ops-queue', 'ops-record', 'ops-table', 'ops-floor'];
+// W3-32 (D-94, proposed): Ctrl or Cmd+K opens the command menu on these screens.
+const COMMAND_PAGES: Page[] = ['ops-queue', 'ops-record', 'ops-table', 'ops-floor'];
 // The pages as the workbench rail lists them. Every page is built from registry parts (W2-35,
 // Δ-117): the showcase's own imitation Card, Badge and Button are gone.
 const RAIL_PAGES: WorkbenchPage[] = [
@@ -659,7 +662,15 @@ export default function App() {
       tokens={tokens}
     />
   ) : (
-    <>
+    <OpsCommands
+      enabled={COMMAND_PAGES.includes(activePage)}
+      pages={RAIL_PAGES}
+      current={activePage}
+      onNavigate={(next) => {
+        const page = oneOf(next, PAGES);
+        if (page) openPage(page);
+      }}
+    >
       {activePage === 'system' && <KitchenSink />}
       {activePage === 'login' && <Login />}
       {activePage === 'dashboard' && <Dashboard />}
@@ -670,7 +681,7 @@ export default function App() {
       {activePage === 'ops-record' && <OpsRecord />}
       {activePage === 'ops-table' && <OpsTable />}
       {activePage === 'ops-floor' && <OpsFloor />}
-    </>
+    </OpsCommands>
   );
 
   if (embed) {

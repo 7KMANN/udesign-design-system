@@ -269,8 +269,10 @@
       "name": "empty-state",
       "type": "registry:component",
       "title": "Empty State",
-      "description": "Actionable empty collection state with optional icon and call to action.",
-      "registryDependencies": ["utils"],
+      "description": "What a list or a search shows when it has nothing, by its cause (no results, nothing yet, an error), with at most one way forward.",
+      "docs": "<EmptyState cause=\"no-results\" onClear={clear} />, <EmptyState cause=\"nothing-yet\" title=\"Aucune commande\" action={<Button>Nouvelle commande</Button>} />, <EmptyState cause=\"error\" onRetry={load} />. Each cause brings its icon and its words (\"Aucun résultat\" and the secondary \"Effacer les filtres\"; \"Rien pour l’instant\"; \"Chargement impossible\" and the secondary \"Réessayer\"), after <html lang>; every word is a prop. At most one action: action wins over onClear and onRetry, and only the first of several shows; only nothing-yet's create action may be the screen's one accent. In operations no dashed outline and no sunken fill, the title in the body's strong style. It renders ud-empty-state and its parts, the static twin. DataTable passes its empty cause through. See DESIGN.md \"Feedback primitives\".",
+      "dependencies": ["lucide-react@~1.91.0"],
+      "registryDependencies": ["utils", "@udesign/button"],
       "files": [{ "path": "registry/new-york/ui/empty-state.tsx", "type": "registry:component", "target": "components/ui/empty-state.tsx" }]
     },
     {
@@ -620,6 +622,28 @@
       "files": [{ "path": "registry/new-york/ui/display-options.tsx", "type": "registry:ui", "target": "components/ui/display-options.tsx" }]
     },
     {
+      "name": "progress",
+      "type": "registry:ui",
+      "title": "Progress",
+      "description": "How far an amount of work has gone, as a bar, with the value in words for a screen reader; indeterminate while the amount is not known. The React twin of ud-progress.",
+      "docs": "<Progress value={18} max={24} label=\"Tailles reçues\" valueText=\"18 tailles reçues sur 24\" />, or aria-labelledby for visible words. role=\"progressbar\" with aria-valuemin 0, aria-valuemax and aria-valuenow (the value clamped into 0 to max; max is 100 by default); valueText is aria-valuetext, so the number is said in words. Without a value it is indeterminate: aria-busy, no aria-valuenow, a third of a fill travelling the track on --motion-loop-spin, resting full and faded under reduced motion. The track and fill are the Slider's roles, 3:1. A wait inside a control is a Spinner in that control, never a bar. It renders ud-progress, the static twin. In core; no Base UI. A stock shadcn progress.tsx is replaced: value keeps working. See DESIGN.md \"Feedback primitives\".",
+      "registryDependencies": ["utils"],
+      "files": [{ "path": "registry/new-york/ui/progress.tsx", "type": "registry:ui", "target": "components/ui/progress.tsx" }]
+    },
+    {
+      "name": "command-menu",
+      "type": "registry:ui",
+      "title": "CommandMenu",
+      "description": "Everything the app can do, one Ctrl or Cmd+K away from any screen and any field: go to a screen, create a record, act on the highlighted or ticked records.",
+      "docs": "<CommandMenuProvider navigate={(href) => router.push(href)}> once at the root; screens call useCommands(items, deps) and useCommandContext({ label: \"J-2418\", items }); useCommandMenu().open() opens it from a button. Groups in order: Recent (the last 5 run, empty query only; localStorage[\"ud-command-recent\"] or your RecentStore), Actions for the context (a chip in the field that Backspace drops), Go to, Create, then your groups by order; at most 50 rows. The filter ignores accents and case (Intl.Collator, base); a word start ranks above a substring, the label above the keywords. sources run 150ms after the last key with an AbortController, with a Searching row and a \"Search failed. Retry\" row. Up and Down wrap, Enter runs and closes (an href navigates) or opens a sub-list (children), Escape leaves a sub-list then closes, the focus goes back to the opener or to the new page's heading. Base UI Autocomplete (inline, the first row highlighted) inside the registry Dialog, named \"Command menu\" (\"Menu des commandes\"); the field is the combobox with aria-activedescendant. Top third, min(720px, 100vw - 32px), the list at most min(480px, 70svh), rows 40 (44 on touch and under 768px), the highlighted row in the popup hover tone, never the accent; full screen under 768px. command-core.ts (installed beside it, no React) holds the filter, the order, Recent and the source runner. One owner of Ctrl+K per app. Not in core: it adds @base-ui/react. See DESIGN.md \"Command menu\".",
+      "dependencies": ["@base-ui/react@~1.9.0", "lucide-react@~1.91.0"],
+      "registryDependencies": ["utils", "@udesign/dialog", "@udesign/kbd"],
+      "files": [
+        { "path": "registry/new-york/ui/command-menu.tsx", "type": "registry:ui", "target": "components/ui/command-menu.tsx" },
+        { "path": "registry/new-york/ui/command-core.ts", "type": "registry:lib", "target": "components/ui/command-core.ts" }
+      ]
+    },
+    {
       "name": "core",
       "type": "registry:item",
       "title": "UDesign Core",
@@ -684,7 +708,8 @@
         { "path": "registry/new-york/ui/undo-core.ts", "type": "registry:component", "target": "components/ui/undo-core.ts" },
         { "path": "registry/new-york/ui/pagination.tsx", "type": "registry:ui", "target": "components/ui/pagination.tsx" },
         { "path": "registry/new-york/ui/search.tsx", "type": "registry:ui", "target": "components/ui/search.tsx" },
-        { "path": "registry/new-york/ui/link-tabs.tsx", "type": "registry:ui", "target": "components/ui/link-tabs.tsx" }
+        { "path": "registry/new-york/ui/link-tabs.tsx", "type": "registry:ui", "target": "components/ui/link-tabs.tsx" },
+        { "path": "registry/new-york/ui/progress.tsx", "type": "registry:ui", "target": "components/ui/progress.tsx" }
       ]
     }
   ]

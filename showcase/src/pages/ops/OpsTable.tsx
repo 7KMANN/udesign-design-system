@@ -60,16 +60,54 @@ function rowsParam(): number {
   return Number.isFinite(asked) && asked > 0 ? Math.min(Math.floor(asked), 100_000) : JOBS.length;
 }
 
+/** The phone list's page: pg in the address, since the showcase's own page param routes its pages (Δ-152). */
+function readPhonePage(): number {
+  const asked = Number.parseInt(new URLSearchParams(window.location.search).get('pg') ?? '', 10);
+  return Number.isFinite(asked) && asked > 1 ? asked : 1;
+}
+
+// The view a page number belongs to, kept in the history entry beside it: a filter, the search or
+// another view starts the list again at page 1, while a reload, Back and Forward keep the entry's page.
+const PAGE_OF = 'udOpsTablePageOf';
+const entryState = (): Record<string, unknown> => {
+  const state: unknown = window.history.state;
+  return typeof state === 'object' && state !== null ? (state as Record<string, unknown>) : {};
+};
+
+/** Writes pg (none for page 1), keeping every other param as it is, on the current history entry. */
+function writePhonePage(next: number, of: string) {
+  const pairs = window.location.search.replace(/^\?/, '').split('&').filter((pair) => pair && pair.split('=')[0] !== 'pg');
+  if (next > 1) pairs.push(`pg=${next}`);
+  const query = pairs.length ? `?${pairs.join('&')}` : '';
+  window.history.replaceState({ ...entryState(), [PAGE_OF]: of }, '', `${window.location.pathname}${query}${window.location.hash}`);
+}
+
+function useMediaQuery(query: string) {
+  const [matches, setMatches] = React.useState(() => window.matchMedia(query).matches);
+  React.useEffect(() => {
+    const media = window.matchMedia(query);
+    const onChange = () => setMatches(media.matches);
+    onChange();
+    media.addEventListener('change', onChange);
+    return () => media.removeEventListener('change', onChange);
+  }, [query]);
+  return matches;
+}
+
 /** The record page of a job: the showcase's ops-record page, keeping the other params (the title link). */
 function recordHref(jobCode: string): string {
   const params = new URLSearchParams(window.location.search);
   params.set('page', 'ops-record');
   params.delete('rows');
+  params.delete('pg');
   params.set('job', jobCode);
   return `?${params.toString()}`;
 }
 
 const SORT_NAMES: Record<string, string> = { code: 'code', client: 'client', qty: 'quantity', total: 'total', due: 'due date' };
+/** The order in words: a date soonest or latest first, a name A to Z, a figure lowest or highest first. */
+const sortOrderWords = (id: string, desc: boolean) =>
+  id === 'due' ? (desc ? 'latest first' : 'soonest first') : id === 'code' || id === 'client' ? (desc ? 'Z to A' : 'A to Z') : desc ? 'highest first' : 'lowest first';
 const statusOf = (key: StatusKey) => STATUSES.find((s) => s.key === key) ?? STATUSES[0];
 const PENDING_MS = 600;
 const wait = (ms: number) => new Promise((resolve) => window.setTimeout(resolve, ms));
@@ -87,7 +125,7 @@ const cellPicker = [
 // The filters (W3-20, D-90 proposed): Status and Method as chips that exist only while set, "+ Filter"
 // in the toolbar (the F key), "Filters (n)" and a bottom drawer under 768px. They and the search live
 // in the address, written by the saved views (useViewState, W3-29); the showcase's own page param
-// routes its pages, so a page number would be pg.
+// routes its pages, so the phone list's page number is pg.
 const FILTER_FIELDS: FilterBarField[] = [
   { id: 'status', label: 'Status', kind: 'enum', options: STATUS_OPTIONS, plural: 'statuses' },
   { id: 'method', label: 'Method', kind: 'enum', options: METHODS.map((m) => ({ value: m, label: m })), plural: 'methods' },
@@ -202,6 +240,8 @@ export function OpsTable() {
   // The view's columns as DataTable's columnVisibility: each column it leaves out is hidden.
   const columnVisibility = React.useMemo(() => tableColumnVisibility(columnsKey === undefined ? undefined : columnsKey.split(',').filter(Boolean)), [columnsKey]);
   const [folded, setFolded] = React.useState<string[]>([]);
+  // Under 768px the selection bar shows one action, as the bulk bar does (D-87).
+  const phone = useMediaQuery('(max-width: 767.98px)');
   const [section, setSection] = React.useState('Production');
   const [navOpen, setNavOpen] = React.useState(false);
   const tableRef = React.useRef<HTMLDivElement>(null);
@@ -210,6 +250,25 @@ export function OpsTable() {
   const needle = query.trim().toLowerCase();
   // The filters apply first, then the search (W3-20): both read the address through the view.
   const filtersKey = JSON.stringify(views.state.filters);
+
+  // The phone list's page lives in the address as pg (DESIGN.md "Filters and views", W3-20), read on
+  // every render, so Back and Forward (which render the views again) show their entry's page.
+  const [, rerender] = React.useReducer((n: number) => n + 1, 0);
+  const phonePage = readPhonePage();
+  const pageOf = `${views.view.id}|${filtersKey}|${needle}`;
+  const setPhonePage = (next: number) => {
+    writePhonePage(next, pageOf);
+    rerender();
+  };
+  React.useEffect(() => {
+    // Once the saved views have loaded, so a view named in the address is the one the page belongs to.
+    if (!views.ready) return;
+    const of = entryState()[PAGE_OF];
+    if (of === pageOf) return;
+    // A link or a first visit adopts its page; a filter, the search or a view switch starts at page 1.
+    writePhonePage(of === undefined ? readPhonePage() : 1, pageOf);
+    rerender();
+  }, [pageOf, views.ready]);
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const filters = React.useMemo(() => views.state.filters, [filtersKey]);
   const visible = React.useMemo(
@@ -304,32 +363,34 @@ export function OpsTable() {
   };
   const deleteTitle = deleting ? (deleting.length === 1 ? `Delete ${deleting[0]}` : `Delete ${jobsWord(deleting.length)}`) : 'Delete';
 
-  // The cells' Pickers call the latest apply; the columns stay one stable list (TanStack, D-89).
+  // The cells' Pickers call the latest apply; the columns stay one stable list (TanStack, D-89). The
+  // widths are virtual mode's (table-layout: fixed, at least their sum): the grouped view, 1,154 with
+  // the check and the "•••", fits the 1440 pane (the 30 rows size their own columns).
   const applyRef = React.useRef(apply);
   applyRef.current = apply;
   const columns = React.useMemo(
     () =>
       col.columns([
-        col.accessor('code', { header: 'Code', meta: { sticky: 'start', width: 112, cellClassName: `whitespace-nowrap ${code}` } }),
-        col.accessor('client', { header: 'Client', meta: { width: 168, cellClassName: 'whitespace-nowrap font-medium' } }),
-        col.accessor('garment', { header: 'Garment', enableSorting: false, meta: { width: 184, cellClassName: 'whitespace-nowrap' } }),
-        col.accessor('method', { header: 'Method', enableSorting: false, meta: { width: 120, groupOrder: METHODS, cellClassName: 'whitespace-nowrap' } }),
-        col.accessor('qty', { header: 'Qty', meta: { numeric: true, width: 80 }, cell: (cell) => formatCount(cell.getValue()) }),
-        col.accessor('unit', { header: 'Unit price', enableSorting: false, meta: { numeric: true, width: 112 }, cell: (cell) => formatMoney(cell.getValue()) }),
+        col.accessor('code', { header: 'Code', meta: { sticky: 'start', width: 96, cellClassName: `whitespace-nowrap ${code}` } }),
+        col.accessor('client', { header: 'Client', meta: { width: 140, cellClassName: 'whitespace-nowrap font-medium' } }),
+        col.accessor('garment', { header: 'Garment', enableSorting: false, meta: { width: 160, cellClassName: 'whitespace-nowrap' } }),
+        col.accessor('method', { header: 'Method', enableSorting: false, meta: { width: 104, groupOrder: METHODS, cellClassName: 'whitespace-nowrap' } }),
+        col.accessor('qty', { header: 'Qty', meta: { numeric: true, width: 64 }, cell: (cell) => formatCount(cell.getValue()) }),
+        col.accessor('unit', { header: 'Unit price', enableSorting: false, meta: { numeric: true, width: 96 }, cell: (cell) => formatMoney(cell.getValue()) }),
         col.accessor((job) => totalOf(job), {
           id: 'total',
           header: 'Total',
           // The group's sum sits in the Total column, so it reads down with the rows.
-          meta: { numeric: true, width: 120, aggregate: 'sum', label: 'Total', formatAggregate: formatMoney, cellClassName: 'font-medium' },
+          meta: { numeric: true, width: 104, aggregate: 'sum', label: 'Total', formatAggregate: formatMoney, cellClassName: 'font-medium' },
           cell: (cell) => formatMoney(cell.getValue()),
         }),
-        col.accessor('due', { header: 'Due', meta: { width: 168 }, cell: (cell) => <Due job={cell.row.original} /> }),
+        col.accessor('due', { header: 'Due', meta: { width: 150 }, cell: (cell) => <Due job={cell.row.original} /> }),
         // The station and the status change in place: a press on the chip opens its Picker, never the
         // row (Q2). No block padding: the chip is a control's height.
         col.accessor('station', {
           header: 'Station',
           enableSorting: false,
-          meta: { width: 160, cellClassName: 'py-0' },
+          meta: { width: 136, cellClassName: 'py-0' },
           cell: (cell) => {
             const job = cell.row.original;
             return (
@@ -349,7 +410,7 @@ export function OpsTable() {
         col.accessor('status', {
           header: 'Status',
           enableSorting: false,
-          meta: { width: 152, cellClassName: 'py-0', groupOrder: STATUSES.map((s) => s.key), groupLabel: (key) => <StatusChip status={key as StatusKey} /> },
+          meta: { width: 140, cellClassName: 'py-0', groupOrder: STATUSES.map((s) => s.key), groupLabel: (key) => <StatusChip status={key as StatusKey} /> },
           cell: (cell) => {
             const job = cell.row.original;
             return (
@@ -436,11 +497,13 @@ export function OpsTable() {
     );
   };
 
+  // The phone sheet has no visible properties: a phone row always shows the client, the status and the
+  // due date, so a column toggle there would change nothing but the view's saved state.
   const display = (inline: boolean) => (
-    <DisplayOptions inline={inline} views={views} groupBy={TABLE_GROUPS} sortBy={TABLE_SORTS} columns={[...TABLE_COLUMNS]} lang="en" className={inline ? undefined : 'max-md:hidden'} />
+    <DisplayOptions inline={inline} views={views} groupBy={TABLE_GROUPS} sortBy={TABLE_SORTS} columns={inline ? undefined : [...TABLE_COLUMNS]} lang="en" className={inline ? undefined : 'max-md:hidden'} />
   );
   const sortKey = sorting[0]?.id ?? 'due';
-  const sortedLowFirst = !sorting[0]?.desc;
+  const sortedDesc = Boolean(sorting[0]?.desc);
 
   // Below 768px: each job as a ListRow (W3-13), the title then the status as the one box and the due
   // date; the code, the client's figures and the station go to the record (Kaleb: "E. Show less").
@@ -567,15 +630,31 @@ export function OpsTable() {
                     mixed={bulkStation.mixed}
                     onValueChange={(next) => (next ? applyBulk({ station: next }) : undefined)}
                     renderValue={() => 'Assign'}
-                    className="shrink-0"
+                    className="shrink-0 max-md:hidden"
                     data-testid="bulk-assign"
                   />
-                  {/* Archive and Delete, the rarer two, behind one more button, so the bar holds at 375. */}
+                  {/* Archive and Delete, the rarer two, behind one more button, so the bar holds at 375.
+                      Under 768px the bar shows one action (D-87): Assign moves in here, first. */}
                   <Menu>
                     <MenuTrigger render={<Button variant="ghost" size="icon" aria-label={`More actions for ${jobsWord(count)}`} data-testid="bulk-more" />}>
                       <Ellipsis className="size-4" aria-hidden="true" />
                     </MenuTrigger>
                     <MenuContent aria-label={`More actions for ${jobsWord(count)}`}>
+                      {phone ? (
+                        <>
+                          <MenuSub>
+                            <MenuSubTrigger icon={<UserRound />}>Assign {jobsWord(count)} to</MenuSubTrigger>
+                            <MenuSubContent aria-label="Stations">
+                              {STATIONS.map((station) => (
+                                <MenuItem key={station} disabled={bulkStation.value === station} onClick={() => void applyBulk({ station })}>
+                                  {station}
+                                </MenuItem>
+                              ))}
+                            </MenuSubContent>
+                          </MenuSub>
+                          <MenuSeparator />
+                        </>
+                      ) : null}
                       <MenuItem icon={<Archive />} onClick={() => archive(new Set(selected))}>
                         Archive {jobsWord(count)}
                       </MenuItem>
@@ -592,7 +671,8 @@ export function OpsTable() {
                       </MenuItem>
                     </MenuContent>
                   </Menu>
-                  <Button variant="ghost" size="compact" onClick={() => selection.clear()}>
+                  {/* Named as the queue's bulk bar names its close: the filter bar has a "Clear" of its own. */}
+                  <Button variant="ghost" size="compact" aria-label="Clear selection" onClick={() => selection.clear()}>
                     Clear
                   </Button>
                 </>
@@ -611,7 +691,7 @@ export function OpsTable() {
               <div className="ml-auto flex min-w-0 items-center gap-4">
                 {count ? null : (
                   <p className="min-w-0 truncate text-[var(--muted-foreground)] max-lg:hidden">
-                    {grouped ? `Grouped by ${groupBy}, sorted` : 'Sorted'} by {SORT_NAMES[sortKey] ?? sortKey}, {sortedLowFirst ? 'lowest first' : 'highest first'}
+                    {grouped ? `Grouped by ${groupBy}, sorted` : 'Sorted'} by {SORT_NAMES[sortKey] ?? sortKey}, {sortOrderWords(sortKey, sortedDesc)}
                   </p>
                 )}
               </div>
@@ -647,6 +727,8 @@ export function OpsTable() {
                 onClear: () => views.update((state) => ({ ...state, q: '', filters: [] })),
               }}
               mobile={phoneRow}
+              mobilePage={phonePage}
+              onMobilePageChange={setPhonePage}
               words={{ selectAll: 'Select all shown jobs', clear: 'Clear filters', rowNoun: (n) => (n === 1 ? 'job' : 'jobs') }}
               lang="en"
             />

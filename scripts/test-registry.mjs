@@ -75,6 +75,9 @@ const requiredItems = [
   "use-view-state",
   "saved-views",
   "display-options",
+  // Wave 3 slice 5 (W3-30 to W3-34, D-94 and D-95 proposed): Progress (in core), CommandMenu (not in core).
+  "progress",
+  "command-menu",
   "core",
 ]
 
@@ -671,6 +674,9 @@ const SLOTS = {
   // Wave 3 slice 4 (W3-24, W3-27, W3-28).
   "toggle-group.tsx": ["toggle-group", "toggle-group-item"],
   "saved-views.tsx": ["view-tabs", "view-tabs-nav", "view-tab", "view-tab-dirty", "view-tabs-save", "view-tabs-more", "view-tabs-new"],
+  // Wave 3 slice 5 (W3-31, W3-34).
+  "progress.tsx": ["progress", "progress-indicator"],
+  "command-menu.tsx": ["command-menu", "command-menu-field", "command-menu-chip", "command-menu-input", "command-menu-close", "command-menu-body", "command-menu-list", "command-menu-group", "command-menu-group-label", "command-menu-item", "command-menu-searching"],
   "display-options.tsx": ["display-options", "display-options-trigger", "display-options-section", "display-options-group", "display-options-sort", "display-options-desc", "display-options-switch", "display-options-columns", "display-options-reset", "display-options-default"],
 }
 // An item that renders another item is that part and keeps its slot (wave-0-plan.md section 4).
@@ -681,7 +687,8 @@ const WEARS = { CopyButton: ["button", "<Button"], IconButton: ["button", "<Butt
 const NO_ELEMENT = ["Dialog", "DialogPortal", "Sheet", "SheetPortal", "Select", "Popover", "Menu", "MenuSub", "ContextMenu", "Combobox"]
 // Roots that render no element but set a default on the part they wrap (W2-22, W2-23): the
 // Drawer's swipe direction, the Tooltip's delay read from --motion-delay-tooltip and its shortcut.
-const NO_ELEMENT_WRAPPERS = { Drawer: "DrawerPrimitive.Root", Tooltip: "TooltipPrimitive.Root", TooltipProvider: "TooltipPrimitive.Provider" }
+// The command menu's provider (W3-31) holds the store and renders the dialog beside its children.
+const NO_ELEMENT_WRAPPERS = { Drawer: "DrawerPrimitive.Root", Tooltip: "TooltipPrimitive.Root", TooltipProvider: "TooltipPrimitive.Provider", CommandMenuProvider: "CommandStoreContext.Provider" }
 // The Toaster (W2-19) renders sonner's region through a portal into a container of its own, which
 // moves into an open host's toast slot.
 const PORTALLED = ["Toaster"]
@@ -693,7 +700,7 @@ const SHARED_CLASSES = ["menuSurfaceClasses", "menuItemClasses", "comboboxItemCl
 // The menus' shared right-click handler on an open popup (Δ-141): Menu's and ContextMenu's.
 const SHARED_HANDLERS = ["contextMenuOnPopup"]
 // The toast calls and the undo stack (W2-19), and the tooltip's helpers (W2-23).
-const NOT_COMPONENTS = ["CHOICE_RANGES", "choiceColumns", "toneClasses", "toneIcons", "buttonSizes", "buttonVariants", "toast", "undoStack", "ariaKeyshortcuts", "tooltipDelay", "LIST_ROW_WORDS", "BULK_BAR_WORDS", ...OVERLAY_HELPERS, ...SHARED_CLASSES, ...SHARED_HANDLERS]
+const NOT_COMPONENTS = ["CHOICE_RANGES", "choiceColumns", "toneClasses", "toneIcons", "buttonSizes", "buttonVariants", "toast", "undoStack", "ariaKeyshortcuts", "tooltipDelay", "LIST_ROW_WORDS", "BULK_BAR_WORDS", "EMPTY_STATE_WORDS", ...OVERLAY_HELPERS, ...SHARED_CLASSES, ...SHARED_HANDLERS]
 const kebab = (name) => name.replace(/([a-z0-9])([A-Z])/g, "$1-$2").toLowerCase()
 const uiDir = path.join(root, "registry/new-york/ui")
 const tsxFiles = fs.readdirSync(uiDir).filter((file) => file.endsWith(".tsx")).sort()
@@ -746,7 +753,7 @@ const core = registry.items.find((item) => item.name === "core")
 assert.equal(core.type, "registry:item")
 // W3-12 (D-95 proposed): Pagination joins core; W3-19 and W3-22 (D-95, D-92 proposed): Search and
 // LinkTabs join it too, 47 files.
-assert.equal(core.files.length, 47, "core must install the complete supported source set")
+assert.equal(core.files.length, 48, "core must install the complete supported source set")
 // W2-28, W2-29: ChoiceGroup's core and CopyButton with its core are in core (D-83).
 for (const name of ["choice-group-core.ts", "copy-button.tsx", "copy-core.ts"]) {
   assert.ok(core.files.some((file) => file.path.endsWith(`/${name}`)), `core installs ${name}`)
@@ -912,5 +919,20 @@ assert.match(files["tabs.tsx"], /"ud-link-tabs-item"/, "underline Tabs wear the 
 assert.match(files["filter-bar.tsx"], /cn\("ud-filter-chip"/, "FilterChip wears the static twin's class")
 assert.doesNotMatch(files["filter-bar.tsx"], /variant="default"|bg-\[var\(--primary\)\]/, "the filter bar never uses the accent")
 assert.match(files["view-state.ts"], /export function browserAddress/, "view-state gives the browser's address adapter")
+
+// Wave 3 slice 5 (W3-30 to W3-34; D-94, D-95). Progress is in core and imports no Base UI; it and
+// EmptyState render their static twins' classes. The command menu adds Base UI (Autocomplete) and
+// stays out of core; command-core.ts, which installs beside it, has no React.
+assert.ok(core.files.some((file) => file.path.endsWith("/progress.tsx")), "core installs progress.tsx")
+assert.doesNotMatch(files["progress.tsx"], /@base-ui|@radix-ui/, "Progress imports no Base UI and no Radix")
+assert.match(files["progress.tsx"], /cn\("ud-progress"/, "Progress wears the static twin's track")
+assert.match(files["progress.tsx"], /role="progressbar"/, "Progress is a progressbar")
+assert.match(files["empty-state.tsx"], /cn\("ud-empty-state"/, "EmptyState wears the static twin's class")
+const commandItem = registry.items.find((item) => item.name === "command-menu")
+assert.ok(commandItem.dependencies.includes("@base-ui/react@~1.9.0"), "the command menu pins the Base UI minor the spike measured")
+assert.ok(commandItem.files.some((file) => file.path.endsWith("/command-core.ts") && file.type === "registry:lib"), "the command menu installs command-core.ts as a lib")
+assert.ok(!core.files.some((file) => /\/(?:command-menu\.tsx|command-core\.ts)$/.test(file.path)), "the command menu and its model are not in core")
+assert.doesNotMatch(files["command-core.ts"], /from "react"|@base-ui/, "command-core.ts imports no React and no Base UI")
+assert.doesNotMatch(files["command-menu.tsx"], /variant="default"|bg-\[var\(--primary\)\]/, "the command menu never uses the accent")
 
 console.log(`registry contract passed for ${registry.items.length} items`)

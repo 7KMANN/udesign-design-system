@@ -78,7 +78,8 @@
             </div>
             <!-- ud-filter-chip (W3-17, D-90 proposed): a set filter, shown only while it is set. Its parts are links
                  or buttons the page wires: the operator links to the other operator, the value opens the filters, the
-                 remove links to the address without the filter. On --secondary and its steps, never the accent. -->
+                 remove links to the address without the filter. On --secondary and its steps, never the accent.
+                 A held chip carries aria-disabled="true" on its group and disabled on its buttons (Δ-181). -->
             <div style="display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin-top: var(--space-3);">
                 <span class="ud-filter-chip" role="group" aria-label="Filtre Décoration">
                     <span class="ud-filter-chip-field">Décoration</span>
@@ -206,6 +207,12 @@
             <div class="ud-progress" role="progressbar" aria-labelledby="recues" aria-valuemin="0" aria-valuemax="24" aria-valuenow="18" aria-valuetext="18 tailles reçues sur 24" style="max-width: 24rem; margin-top: var(--space-2);">
                 <div class="ud-progress-indicator" style="inline-size: 75%;"></div>
             </div>
+            <!-- ud-progress without a value (W3-34, D-95): the amount is not known yet, so a short fill travels
+                 the track, with aria-busy and no aria-valuenow; under reduced motion it rests full and faded. -->
+            <p id="envoi" class="ud-label" style="margin-top: var(--space-4);">Envoi de logo-equipe.pdf</p>
+            <div class="ud-progress" role="progressbar" aria-labelledby="envoi" aria-busy="true" data-indeterminate style="max-width: 24rem; margin-top: var(--space-2);">
+                <div class="ud-progress-indicator"></div>
+            </div>
             <!-- ud-alert: a notice in the page, in one tone. Not a live region: it is shown with the page.
                  The tone fills it and draws its edge; an alert is not a card. -->
             <div class="ud-alert ud-alert-info" style="max-width: 36rem; margin-top: var(--space-6);">
@@ -295,6 +302,15 @@
                         </li>
                     </ul>
                 </details>
+            </div>
+            <!-- ud-empty-state by cause (W3-33, D-95): what a list shows when its filters leave nothing, with
+                 its one way forward, a secondary link to the address without the filters. The icon is
+                 lucide's search-x, inline (ISC licence). -->
+            <div class="ud-empty-state" data-cause="no-results" style="margin-top: var(--space-6);">
+                <div class="ud-empty-state-icon"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m13.5 8.5-5 5"/><path d="m8.5 8.5 5 5"/><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></div>
+                <h3 class="ud-empty-state-title">Aucun résultat</h3>
+                <p class="ud-empty-state-description">Aucune commande livrée ne correspond à « casquette ».</p>
+                <div class="ud-empty-state-action"><a class="ud-btn ud-btn-secondary" href="#commandes">Effacer les filtres</a></div>
             </div>
         </section>
 

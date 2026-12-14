@@ -3744,7 +3744,7 @@ plan's own; "slice's reading" a default a build slice took. Each is a default st
 **Status:** every entry in this round is `PROPOSED`, pending Kaleb's approval of the built pages in the
 browser, both themes and 375px. Nothing here is released. An entry whose slice has not run yet says so.
 
-### D-86 · ListRow: the title opens, controls work · `PROPOSED`
+### D-86 · ListRow: the title opens, controls work · `PROPOSED` · amends D-65 departures 9 and 10 (`APPROVED`)
 
 **Kaleb, Q2:** "Title opens, controls work (Recommended)": clicking anywhere on the row opens it, but the
 checkbox and the pickers sit on top and work in place; J and K move a highlight, separate from the ticked
@@ -3823,11 +3823,11 @@ money confirm first.
   density, and by `appearanceScript` before the first paint; `examples/appearance-settings.tsx` gains the
   switch "Raccourcis d'une touche" (where the switch lives is the planner's reading).
 - `undo-core.ts` gives `isEditableTarget`, so it joins `core` with `use-shortcut` (Δ-157).
-- Not built in slice 1: redo (Ctrl or Cmd+Shift+Z, Ctrl+Y), amending D-77 (W3-36, slice 5).
+- Not built: redo (Ctrl or Cmd+Shift+Z, Ctrl+Y), amending D-77 (W3-36, cut; next slice).
 
 ### D-89 · DataTable on TanStack Table 9 and TanStack Virtual 3 · `PROPOSED`
 
-**Rule (the pin and the cost by slice 1, W3-01; the rest is slice 2's, not run yet):**
+**Rule (the pin and the cost by slice 1, W3-01; the rest by slice 2, measured below):**
 
 - `@tanstack/react-table` `~9.3.1` and `@tanstack/react-virtual` `~3.14.34` (it brings
   `@tanstack/virtual-core` 3.20.0), devDependencies beside Base UI (the repository has no `dependencies`
@@ -3860,7 +3860,7 @@ money confirm first.
 - **Rows open from the title cell** (`rowTitle`): a link with `rowHref` (through `linkAs`) or a button
   with `onOpen`, with its own press and ring, a `--touch-target-min` box (its cell drops its vertical
   padding), so a tablet finger gets 44 (`tests/e2e/pages.spec.ts` at 1024 on touch). A table row has no press (rule 2); the check, the cell
-  Pickers and the "•••" work in place. Lead's reading of Kaleb's Q2 ("Title opens, controls work
+  Pickers and the "•••" work in place. Planner's reading of Kaleb's Q2 ("Title opens, controls work
   (Recommended)") for tables: a list stretches its title over the row; a table cannot, since the sticky
   cells before the title sit on top of a stretched `::after`, and its cells hold figures people select.
 - **Virtual rows (W3-10):** past `virtualizeAt` (1,000 leaf rows) on `(min-width: 768px) and (pointer:
@@ -4040,7 +4040,45 @@ Amends D-49, as D-59 did. **Rule (built by slice 4, W3-24, W3-25; plan 3.8 is th
 ### D-94 · The command menu · `PROPOSED`
 
 **Planner's reading:** on Base UI Autocomplete, departing from roadmap 3.1's cmdk; Ctrl or Cmd+K is
-reserved. The menu itself is slice 5's, not run yet.
+reserved. Built by slice 5 (W3-30 to W3-32); cmdk was not needed: Autocomplete passed every check the
+plan named as the fallback's trigger (the active option by `aria-activedescendant` inside the Radix
+Dialog, the groups, the focus trap, WebKit), so nothing was installed.
+
+**What it is (slice 5).** `command-menu` (not in `core`; it adds `@base-ui/react` ~1.9.0) installs
+`command-core.ts` (`registry:lib`, no React) beside it.
+- `CommandMenuProvider`, once at the root, owns Ctrl or Cmd+K (a capture listener on the window, so it
+  works from a field; a repeat or an IME composition is ignored). `useCommands(items, deps)` registers a
+  screen's items while it is mounted; `useCommandContext({ label, items })` names what is in front of
+  the person (the newest wins); `useCommandMenu().open(opener)` opens it from a button. The hooks talk
+  to a store through a context that never changes, so registering never renders a screen again; without
+  a provider they do nothing.
+- Groups in order: Recent (the last 5 ids run, on an empty query only, and only ids still registered;
+  `localStorage["ud-command-recent"]` or a `RecentStore`), Actions for the context (a chip in the field,
+  Backspace on an empty field drops it), Go to, Create, then the product's groups by `order`; empty
+  groups hide; at most 50 rows.
+- The filter is `command-core.ts`'s own over `Intl.Collator` (sensitivity `base`), passed to
+  Autocomplete as `filteredItems`: a word start ranks above a match inside a word, the label above the
+  keywords, every typed word must match (slice's reading of the plan's `useFilter`: the order needs a
+  rank `useFilter` does not give). Sources run 150ms after the last key with an `AbortController`,
+  with "Recherche…" and "La recherche a échoué. Réessayer" rows.
+- Keys as the plan says; an item with `children` opens a sub-list (its chip "Revenir de …"), and
+  Recent records the sub-list's parent. The dialog is named "Menu des commandes" ("Command menu"), the
+  field "Chercher une commande", and the count is said politely 300ms after the last key.
+- Look as the plan says. Rows 40, 44 on touch and under 768px; the field 48 (56 under 768px); under
+  768px it fills the screen and shows a ghost × named "Fermer" or "Close" after the nearest `lang`. No
+  accent anywhere.
+
+**Cost (W3-31), measured 2026-12-14 with the same method:** the built menu over set B.
+
+| Set | Built | Gzip |
+|---|---|---|
+| B, as measured today | 470.4 KB | 127.2 KB |
+| B plus CommandMenu (`command-menu.tsx`, `command-core.ts`, Kbd, its icons) | 492.8 KB | 133.7 KB (+6.5) |
+| CommandMenu alone, with the registry Dialog and Kbd | 226.9 KB | 63.2 KB |
+| `command-core.ts` alone | 6.0 KB | 2.5 KB |
+
+Autocomplete itself is +0.5 KB over B (W3-01, below); the rest of the +6.5 is the menu's own code, the
+model and its icons.
 
 **Cost (W3-01), measured 2026-12-13 with D-89's method:** Base UI Autocomplete over D-76's set B (the
 registry Dialog, Sheet, Select and Tooltip, Base UI Menu and Combobox, the registry Popover).
@@ -4056,8 +4094,31 @@ against D-76's 125.7 KB: the registry Dialog, Sheet, Select, Tooltip and Popover
 
 ### D-95 · EmptyState, Progress, Pagination, Search, Steps and Disclosure in React · `PROPOSED`
 
-Slice 5 has not run yet for EmptyState's cause, Progress, Search, Steps and Disclosure. Kaleb's phone
-pagination: "Previous, Page 5 of 12, Next (Recommended)" (the static form is Δ-145).
+Kaleb's phone pagination: "Previous, Page 5 of 12, Next (Recommended)" (the static form is Δ-145). Steps
+and Disclosure in React were cut at slice 5's cut line and move to wave 4 (Δ-155).
+
+**EmptyState (slice 5, W3-33):** `cause`: `no-results` ("Aucun résultat" / "No results", and with
+`onClear` the secondary "Effacer les filtres" / "Clear filters"), `nothing-yet` ("Rien pour l'instant" /
+"Nothing yet"; the page's create `action`, the one place it may be the screen's accent) and `error`
+("Chargement impossible" / "Could not load", and with `onRetry` the secondary "Réessayer" / "Retry"). An
+icon per cause on the neutral tag (SearchX, Inbox, CircleAlert); `icon={null}` shows none. At most one
+action: `action` wins over `onClear` and `onRetry`, and only the first of several shows. Words after
+`<html lang>` (`lang` overrides), each a prop. It now renders the static twin's classes
+(`ud-empty-state`, `-icon`, `-title`, `-description`, `-action`), so React and a static page are one
+stylesheet. In operations no dashed outline and no sunken fill, and the title in the body's strong style,
+not the display font (Kaleb, cards: "No border ever, tone in content (Recommended)"; lead's reading that
+an empty state is a card for this rule); presentation keeps its sunken box. `DataTable` passes its
+`empty` cause, words and handlers through instead of building its own. The ops pages' empty states name
+their cause.
+
+**Progress (slice 5, W3-34):** `progress.tsx`, in `core`, no Base UI and no Radix: `role="progressbar"`,
+`aria-valuemin` 0, `aria-valuemax` (`max`, 100 by default), `aria-valuenow` (the value clamped into 0 to
+max), `aria-valuetext` (`valueText`), named by `label` or `aria-labelledby`. Without a value it is
+indeterminate: `aria-busy`, no `aria-valuenow`, `data-indeterminate`, and a third of a fill that travels
+the track once per two turns of a spinner (`--motion-loop-spin`); under reduced motion it rests full at
+half opacity. It renders `ud-progress`, which gains the indeterminate rule. The record page's Files tab
+shows an upload in progress, in words too. `tests/contrast.test.mjs` holds the fill on its track, the
+record's card, a card in the panel and the page.
 
 **Pagination (slice 2, W3-12):** `pagination` is in `core` and imports nothing but `cn`. It writes the
 `ud-pagination` markup (`nav.ud-pagination`, `ud-pagination-prev`, the numbers, `<span
@@ -4116,8 +4177,8 @@ and status Pickers stay in their cells; the "•••" and the right click hold
 pane keeps `data-density-default="compact"` (Δ-106) and its own one-height view bar (Δ-101), now driven by
 `useSelection`. `table-data.ts` gains `makeJobs(n, seed)` (mulberry32, the clients, garments, methods,
 statuses and stations already in the file; no new names), and `&rows=` loads up to 100,000 jobs. Under
-768px the jobs are `ListRow`s (the client, the code, the status and the due date), 25 a page, with the
-one-line Pagination. A visible change: the ops-table baselines move (plan section 9).
+768px the jobs are `ListRow`s (the client, the status and the due date; the code is the check's hidden
+name), 25 a page, with the one-line Pagination. A visible change: the ops-table baselines move (plan section 9).
 
 **Δ-152 · The Method filter as a chip, filters in a Drawer under 768px.** `PROPOSED` Amends Δ-107 and
 Δ-120. On the queue, Status and Method are filter chips; the Method chip replaces the Method picker, and
@@ -4141,15 +4202,48 @@ the page wires), `ud-link-tabs` and `ud-link-tabs-item` (links with `aria-curren
 `ud-search-clear`; each in `PRESSED_CLASSES` where it presses, and in the articles section of
 `examples/static-catalog.html` (the chip's value opens the existing filters sheet).
 
-**Δ-154 · Task rows on ListRow.** `PROPOSED` W3-35, not run yet: `tabStop="check"` and a `check` node
-(TaskCheck) are ready for it.
+**Δ-154 · Task rows on ListRow.** `PROPOSED` · amends D-65 departures 9 and 10 (`APPROVED`). Before,
+only the title opened a task (departure 9: a mouse-only title button) and the whole row was the tick's
+hit area (departure 10); now the tick's hit area is the row's height around the box (`--task-hit`) and
+the rest of the row opens the item. Slice 5 (W3-35): the task page's rows are `ListRow`s with
+the TaskCheck as their `check`, in `ListRows tabStop="check" keys="list" grouped`: one ListRows holds
+Today's "From earlier" and "Today" lists, so the arrows and J or K run from one into the other as the old
+`rowKeys` did; a category list and its Done list each have their own. The TaskCheck is the one Tab stop
+(roving: the highlighted row's), Space ticks it, Enter on it opens the item, and the title, out of the
+Tab order, is the row's press stretched over it, so a click anywhere but the tick opens the item
+(Kaleb, Q2: "Title opens, controls work (Recommended)"). The task tool keeps its own look:
+`task-tool.css` sets the ListRow back to the row's grid on `.ud-list-row.tt-row`, the tick always shown.
+The leave and arrive motion collapses the row's own grid track (0px to `--task-row-height`) instead of a
+wrapper's `grid-template-rows`, because a ListRow is the `<li>` itself (slice's reading). The open
+item's row keeps its selected fill and bar, without `aria-current` (unchanged). The scope (Mine, Jules,
+Everyone) is a segmented `ChoiceGroup` (D-93); its three entries leave the 375 small-target list in
+`tests/e2e/pages.spec.ts`. At 44 on touch it is wider than the old buttons, so when the heading and the
+scope do not fit on one line ("Aujourd'hui" and "Tout le monde" under about 340px) the scope wraps under
+the heading instead of cutting it off. The project table's own rows (`ProjectsView`) keep `rowKeys`: a table is not
+a list (slice's reading). The 8 task baselines move.
 
-**Δ-155 · Steps and Disclosure built or moved to wave 4.** `PROPOSED` Slice 5, not run yet.
+**Δ-155 · Steps and Disclosure move to wave 4.** `PROPOSED` Slice 5 cut them at its cut line, with the
+redo keys (W3-36) and the static admin page (W3-38). `ud-steps` and `ud-disclosure` stay static-only
+patterns in v4.2.0 (`STATIC_PATTERNS`, `STATIC_ONLY`); DESIGN.md "Registry components" says so.
 
 **Δ-156 · Tests and forced colours.** `PROPOSED` Slice 1: `tests/contrast.test.mjs` holds the ring (3:1)
 and the words (4.5:1) on every fill a row takes and the ticked bar (3:1) on the fill, the page and a card;
 in forced colours the group's chevron paints in `CanvasText` and the ticked bar in `Highlight`. The vitest
 files `selection-core`, `use-shortcut`, `list-row` and `bulk-bar`, and `tests/e2e/list-row.spec.ts`.
+Slice 5: `tests/contrast.test.mjs` holds the progress fill (3:1) on its track and three surfaces, an empty
+state's words on the surfaces it sits on, its icon on the neutral tag, and the command menu's chip; in
+forced colours the progress track keeps a `CanvasText` edge and its fill paints in `Highlight`, and the
+command menu's highlighted row takes a solid `Highlight` outline (both checked in
+`tests/e2e/command-menu.spec.ts`). The vitest files `command-core`,
+`command-menu` and `wave3-slice5`, `tests/e2e/command-menu.spec.ts`, and the command menu over a
+Dialog, a Sheet, a Drawer and a bare page in Chromium, Firefox and WebKit at 1280 and at 375 with touch
+(`tests/e2e/overlay-nesting.ts`). Slice 5 also ran `list-row`, `data-table` and `filters-and-views` in Firefox and WebKit
+(`--browser`, screenshots ignored), 2026-12-14: Firefox 45 of 46 pass (the 375 queue test sets `isMobile`,
+which Firefox does not support, so it cannot run there); WebKit 43 of 46. WebKit's three: the
+10,000-row table jumps back to the top when scrolled past about half its height (Chromium reaches row
+10001; this may be Playwright's Windows WebKit, not Safari, and is not fixed); its first render is
+1,011ms over 30 rows against a 1,000ms gate; and at 375 a status chosen in a row by touch showed no toast.
+They are open for the next slice.
 
 **Δ-157 · `undo-core.ts` joins `core`.** `PROPOSED` (slice's reading) `use-shortcut`, in `core` because
 ListRow is, reads undo-core's `isEditableTarget`, so `core` installs `undo-core.ts` (no React, no sonner).
@@ -4227,6 +4321,11 @@ item on the cut line: `list-row` is in `core`, and `core` must stay free of `@ta
 (`scripts/test-registry.mjs`), so it needs either its own small windowing or a `ListRows` slot that
 `data-table` fills; the plan should choose.
 
+**Left for the next slice (slice 5's cut line, 2026-12-14):** W3-36, the redo keys (Ctrl or Cmd+Shift+Z and
+Ctrl+Y, amending D-77 in D-88); W3-37, `Steps` and `Disclosure` in React (moved to wave 4, Δ-155); W3-38,
+`showcase/static-admin.html` and the Python `list_row()`, `link_tabs()` and `pagination()`. Slice 5
+reached its 90 minutes after W3-35 and spent the rest on W3-39, the hardening and the records.
+
 **Wave 3 slice 3's own entries (Δ-168 to Δ-171).**
 
 **Δ-168 · Packaging of the filter bar and its address model.** `PROPOSED` (slice's reading)
@@ -4303,4 +4402,81 @@ showcase kept a list of view params (`PAGE_STATE_PARAMS`); the merge changed bot
 - Order from the top of the list: the view tabs with Display, then the filter chips (only while a filter
   is set), then the count and bulk bar of one height (Δ-101), then the rows.
 
-The next derived ID is Δ-174.
+**Wave 3 slice 5's own entries (Δ-174 to Δ-178).**
+
+**Δ-174 · The command menu gives the focus back by hand.** `PROPOSED` (slice's reading) Opened by a key
+or from code, the Radix Dialog has no trigger to return to, so the store records what held the focus as
+it opened (or the button passed to `open(opener)`, or the `currentTarget` of the click event when a page
+writes `onClick={menu.open}`, because Safari gives a pressed button no focus) and
+puts it back on close; after a Go to, the new page's first `h1` (or `main h2`) takes the focus, with
+`tabindex="-1"` added. An item's `run` waits until the menu has closed and the focus is back, so its
+toast renders in the page, not in the closing dialog's toast slot (D-77). The open menu carries
+`data-open`, as a Base UI popup does, so one attribute marks every open popup.
+
+**Δ-175 · The command menu's listbox is its scroll container.** `PROPOSED` (slice's reading) Axe flags a
+scrolling region no key can reach; the options are reached from the field (`aria-activedescendant`),
+which axe accepts only when the region that scrolls is the combobox's own popup. So the list scrolls, not
+the body around it.
+
+**Δ-176 · In the showcase, Ctrl+K opens it on the ops screens only.** `PROPOSED` (planner's reading,
+plan section 4: "every ops page") One provider wraps every showcase page, so it stays mounted through a
+Go to and the focus lands on the new page's heading; its shortcut is on for the job queue, the record,
+the production table and Shop Floor. Go to lists each showcase page by the workbench rail's name, with
+codes and French words as keywords ("tableau", "dossier"); Create holds "New job", an info toast in this
+preview. No visible button opens it on these screens.
+
+**Δ-177 · The job queue's commands.** `PROPOSED` (slice's reading) "Actions for 3 jobs" while rows are
+ticked (Change status…, Assign to…, Archive), else "Actions for J-2418" for the highlighted job that the
+filters still show (Open, Change status…, Assign to…, Copy link, Archive). Each is the row menu's or the
+bulk bar's own action, so it applies at once with its Undo toast (Kaleb, Q3: "Apply now, 8s Annuler
+toast (Recommended)"). Delete is not offered: it confirms first, from the row menu or the bulk bar (D-81).
+The current status and the current owner show in their sub-lists, disabled, with the reason.
+
+**Δ-178 · EmptyState and Progress render their static twins' classes.** `PROPOSED` (slice's reading)
+Both React twins now write the `ud-*` classes, so a static page and React are one stylesheet, as Search
+and Pagination are (Δ-153). EmptyState's spacing follows `ud-empty-state`: 8 between its parts, the
+action 16 below the text, so its title sits 4 further from its description than the old Tailwind
+EmptyState drew it. `progress` joins `core` (48 files) and leaves `STATIC_PATTERNS` and `STATIC_ONLY` for
+`MIRROR` and the builders' list.
+
+**Δ-179 · Lists after the wave 3 skeptic: a tick keeps the highlight, the bulk bar keeps its room, a
+ticked row keeps its fill.** `PROPOSED` (fix's reading, from the skeptic's confirmed list) D-87 said "a
+tick never moves the highlight", but a press on the check moved it, and the open peek followed it. Now
+only a plain press on the title sets the highlight; a press on the check, a Shift or Ctrl tick and hover
+never do. A check focused by the keyboard (Tab onto the task tool's check, `tabStop="check"`) sets it,
+read on the check's slot so a custom check (`TaskCheck`) does too. While `BulkBar` floats it sets
+`--bulk-bar-room` (its height, 16 above and below it, the safe area) on the list named by `listId`, as
+it sets `--toaster-inset-bottom`; `ud-list-rows` gives its rows that as their scroll margin, and J and
+K scroll the row, not its title, into view, so no row the keys reach stays under the bar. Under 768px,
+where the bar is fixed and out of the flow, the list keeps the room as its padding too; from 768px the
+sticky bar is its own room in the flow, so the list adds none (a padding there would leave a blank band
+under the last row; fix's reading of the skeptic's "padding-block-end"). A ticked row that is also
+highlighted, open or keyboard-focused keeps the selected fill (Δ-148: the fill means ticked); before,
+the open and focused rules outweighed it and showed the hover tone.
+
+**Δ-180 · The production table after the wave 3 skeptic.** `PROPOSED` (fix's reading) DataTable's phone
+list follows the desk's order: grouped, the groups in `meta.groupOrder`, each in the sort (it listed Done
+jobs first). `mobilePage` and `onMobilePageChange` control its page; the production table keeps it as
+`pg` in the address, with the view it belongs to in the history entry, so a reload, Back and Forward keep
+the page and a filter, the search or another view starts again at page 1. On touch a row is 44, not 45:
+the check, the title and the "•••", each as tall as the row, overlap its 1px line. The loading rows draw
+their bars on `--secondary`, one step off the canvas, the work panel's card and a card (on the
+operations light canvas `--muted` is the canvas), and none in the check and "•••" cells; no 3:1 pair is
+reachable with these tones, so the test holds only that they differ. Virtual mode's column widths are
+trimmed (code 96, client 140, garment 160, method 104, qty 64, unit 96, total 104, due 150, station 136,
+status 140), so the grouped table, 1,154 wide, fits the 1440 pane. Under 768px the selection bar shows
+one action, Move: Assign moves into "•••", first, as "Assign 3 jobs to" with the stations, so the bar no
+longer pans the page at 375. Its close is named "Clear selection", as the queue's is, apart from the
+filter bar's "Clear". The phone's Display sheet has no visible properties, which a phone row does not
+show. The sort line says "soonest first" or "latest first" for the due date, "A to Z" or "Z to A" for
+the code and the client, "lowest first" or "highest first" for figures. On the job queue a row's status
+or owner toast names the job's title under its code, as Archive does.
+
+**Δ-181 · A held filter chip says so; the command menu's chip remove is 44 on touch.** `PROPOSED` (fix's
+reading) A disabled `FilterChip` carries `aria-disabled="true"` on its group, and the static chip takes
+the same attribute (`ud-filter-chip[aria-disabled="true"]` greys its parts), so the field's text, which
+sits outside any disabled control, is not read as live text (axe held it to 4.5:1 and found 3.17:1). The
+command menu's context-chip remove stays 28 in the chip and gets a 44 hit area on touch and under 768px,
+where a tap is its only use (ban 20, D-33).
+
+The next derived ID is Δ-182.

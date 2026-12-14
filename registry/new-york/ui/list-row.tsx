@@ -21,8 +21,9 @@ import { useShortcut } from "@/components/ui/use-shortcut"
 //   actions are tabindex -1, reached by the keys (X or Space, S, A), the row's context menu (Shift+F10)
 //   and the peek. tabStop="check" makes the check the Tab stop instead (the task tool, D-65 rule 9).
 // - J and K (or the arrows) move the highlight, which is apart from the ticks: J and K never tick, a
-//   tick never moves the highlight. A click sets the highlight; hover never does. When the highlighted
-//   row leaves, the highlight moves to the next row, else the previous.
+//   tick never moves the highlight. A click on the title sets it; a press on the check, hover and a
+//   Shift or Ctrl tick never do. When the highlighted row leaves, the highlight moves to the next row,
+//   else the previous.
 // - The ring is drawn inside the row, on the title's ::after, so no pane or list that clips cuts it.
 // - Its look is ud-list-row in dist/tokens.css, shared with static pages (D-83's pattern), so the
 //   component needs the stylesheet of its release.
@@ -238,10 +239,10 @@ const ListRows = React.forwardRef<HTMLDivElement, ListRowsProps>(
       const item = items().find((node) => node.dataset.value === value) ?? null
       const target = focusTarget(item, tabStopPart)
       if (!target) return
-      if (moveFocus) {
-        target.focus({ preventScroll: true })
-        target.scrollIntoView?.({ block: "nearest" })
-      } else item?.scrollIntoView?.({ block: "nearest" })
+      // The row scrolls into view, not its title, so its whole height clears a floating bulk bar
+      // (its scroll margin, --bulk-bar-room).
+      if (moveFocus) target.focus({ preventScroll: true })
+      item?.scrollIntoView?.({ block: "nearest" })
     }
 
     const move = (delta: 1 | -1 | "first" | "last", event: KeyboardEvent, extend = false) => {
@@ -375,26 +376,26 @@ const ListRows = React.forwardRef<HTMLDivElement, ListRowsProps>(
       words,
       setHighlight,
       spaceTicks: Boolean(selection) && enabled,
+      // A tick never moves the highlight (nor the peek that follows it): Shift and Ctrl or Cmd+click
+      // tick and return first; only the plain press that opens the row sets the highlight.
       titlePress: (value, event) => {
-        setHighlight(value)
-        if (!selection) return false
-        if (event.shiftKey) {
+        if (selection && event.shiftKey) {
           event.preventDefault()
           selection.range(value)
           return true
         }
         // A link keeps Ctrl or Cmd+click for a new tab, as a middle click does.
-        if ((event.ctrlKey || event.metaKey) && event.currentTarget.tagName !== "A") {
+        if (selection && (event.ctrlKey || event.metaKey) && event.currentTarget.tagName !== "A") {
           event.preventDefault()
           selection.toggle(value)
           return true
         }
+        setHighlight(value)
         return false
       },
       checkPress: (value, event) => {
         event.preventDefault()
         event.stopPropagation()
-        setHighlight(value)
         if (!selection) return
         if (event.shiftKey) selection.range(value)
         else selection.toggle(value)
@@ -520,7 +521,6 @@ const ListRowCheck = React.forwardRef<HTMLButtonElement, ListRowCheckProps>(({ v
       onMouseDown={(event) => {
         if (event.shiftKey) event.preventDefault()
       }}
-      onFocus={() => context.setHighlight(value)}
       // Enter on the check opens its row (the task tool's check is the Tab stop, D-65 rule 9); Radix
       // takes Enter on a checkbox first, so the document's keys never see it.
       onKeyDown={(event) => {
@@ -577,6 +577,10 @@ const ListRow = React.forwardRef<HTMLLIElement, ListRowProps>(
     const titleTab = isTabStop && (context.tabStopPart === "title" || (!selection && !check)) ? 0 : -1
     const checkTab = isTabStop && context.tabStopPart === "check" ? 0 : -1
     const spaceTook = React.useRef(false)
+    // A check focused by a press is a tick, which never moves the highlight; focused by the keyboard
+    // (Tab onto the task tool's check), it is the keyboard's place. On the slot, so a custom check
+    // (TaskCheck) gets it too.
+    const pointer = React.useRef(false)
 
     const titleProps = {
       "data-slot": "list-row-title",
@@ -585,9 +589,10 @@ const ListRow = React.forwardRef<HTMLLIElement, ListRowProps>(
       "aria-current": current ? ("true" as const) : undefined,
       "aria-describedby": describedBy,
       onFocus: () => context.setHighlight(value),
-      // Shift+press ranges, so it must not select the text it crosses.
+      // Shift+press ranges, so it must not select the text it crosses; neither it nor a Ctrl or Cmd+press
+      // on a button title (a tick) takes the focus, whose arrival would set the highlight.
       onMouseDown: (event: React.MouseEvent<HTMLElement>) => {
-        if (event.shiftKey && selection) event.preventDefault()
+        if (selection && (event.shiftKey || ((event.ctrlKey || event.metaKey) && event.currentTarget.tagName !== "A"))) event.preventDefault()
       },
       onKeyDown: (event: React.KeyboardEvent<HTMLElement>) => {
         spaceTook.current = event.key === " " && context.spaceTicks
@@ -617,7 +622,17 @@ const ListRow = React.forwardRef<HTMLLIElement, ListRowProps>(
         {...props}
       >
         {check !== undefined || selection ? (
-          <span data-slot="list-row-check" className="ud-list-row-check">
+          <span
+            data-slot="list-row-check"
+            className="ud-list-row-check"
+            onPointerDownCapture={() => {
+              pointer.current = true
+            }}
+            onFocus={() => {
+              if (!pointer.current) context.setHighlight(value)
+              pointer.current = false
+            }}
+          >
             {check !== undefined ? (
               typeof check === "function" ? check({ tabIndex: checkTab, highlighted }) : check
             ) : (

@@ -206,11 +206,20 @@ describe("DataTable", () => {
   })
 
   it("draws skeleton rows while loading and says so once", () => {
-    const { container } = render(<Jobs loading loadingRows={4} />)
+    const { container } = render(<Jobs loading loadingRows={4} rowActions={(row) => <MenuItem>Archiver {row.code}</MenuItem>} />)
     expect(container.querySelector("table")).toHaveAttribute("aria-busy", "true")
     expect(screen.getByRole("status")).toHaveTextContent("Chargement")
     expect(container.querySelectorAll('tbody tr[data-row="skeleton"]')).toHaveLength(4)
     expect(bodyRows(container)).toHaveLength(0)
+    // Δ-180: the bars are --secondary, off every table surface; the check and "•••" cells stay empty.
+    for (const row of container.querySelectorAll('tbody tr[data-row="skeleton"]')) {
+      const cells = [...row.children]
+      expect(cells[0].querySelector('[data-slot="skeleton"]')).toBeNull()
+      expect(cells[cells.length - 1].querySelector('[data-slot="skeleton"]')).toBeNull()
+      const bars = row.querySelectorAll('[data-slot="skeleton"]')
+      expect(bars).toHaveLength(cells.length - 2)
+      for (const bar of bars) expect(bar.className).toContain("bg-[var(--secondary)]")
+    }
   })
 
   it.each<[DataTableEmpty, string, string]>([
@@ -312,6 +321,31 @@ describe("DataTable", () => {
     Element.prototype.scrollIntoView ??= () => undefined
     await user.click(within(nav).getByRole("button", { name: "Suivant" }))
     expect(within(screen.getByRole("list", { name: "Travaux" })).getAllByRole("listitem")).toHaveLength(5)
+  })
+
+  // Δ-180 (the wave 3 skeptic's findings 6 and 7): the phone list keeps the desk's group order, then
+  // the sort, and a page can hold its page number (the production table keeps it as pg).
+  it("under 768px, grouped: the phone list follows the groups' order, then the sort; mobilePage controls its page", async () => {
+    vi.stubGlobal("matchMedia", (query: string) => ({ matches: false, media: query, addEventListener() {}, removeEventListener() {} }))
+    Element.prototype.scrollIntoView ??= () => undefined
+    const user = userEvent.setup()
+    const onMobilePageChange = vi.fn()
+    const rows = jobs(30)
+    const { rerender } = render(
+      <Jobs rows={rows} grouping="status" mobilePage={1} onMobilePageChange={onMobilePageChange} mobile={(row) => <ListRow value={row.code} title={`${row.code} ${row.status}`} onOpen={() => undefined} />} />,
+    )
+    const titles = () => within(screen.getByRole("list", { name: "Travaux" })).getAllByRole("listitem").map((item) => item.textContent ?? "")
+    const order = STATUS_ORDER.flatMap((status) => rows.filter((row) => row.status === status).map((row) => `${row.code} ${row.status}`))
+    expect(titles()).toEqual(order.slice(0, 25))
+    await user.click(within(screen.getByRole("navigation", { name: "Pagination" })).getByRole("button", { name: "Suivant" }))
+    expect(onMobilePageChange).toHaveBeenCalledWith(2)
+    // Controlled: the page stays until the owner moves it.
+    expect(titles()).toEqual(order.slice(0, 25))
+    rerender(
+      <Jobs rows={rows} grouping="status" mobilePage={2} onMobilePageChange={onMobilePageChange} mobile={(row) => <ListRow value={row.code} title={`${row.code} ${row.status}`} onOpen={() => undefined} />} />,
+    )
+    expect(titles()).toEqual(order.slice(25))
+    expect(screen.getByRole("navigation", { name: "Pagination" }).querySelector(".ud-pagination-page")).toHaveTextContent("Page 2 sur 2")
   })
 
   it("renders without axe violations: ticks, a grouped table, the actions and the pages", async () => {

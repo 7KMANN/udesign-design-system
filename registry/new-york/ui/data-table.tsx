@@ -18,7 +18,7 @@ import {
   type ColumnVisibilityState as VisibilityState,
 } from "@tanstack/react-table"
 import { defaultRangeExtractor, useVirtualizer, type Range } from "@tanstack/react-virtual"
-import { ChevronDown, CircleAlert, Ellipsis, Inbox, SearchX } from "lucide-react"
+import { ChevronDown, Ellipsis } from "lucide-react"
 
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
@@ -57,8 +57,9 @@ import type { UseSelectionResult } from "@/components/ui/use-selection"
 // - Past virtualizeAt rows (1,000), on a fine pointer from 768px, only the rows in view render,
 //   between two spacer rows, with aria-rowcount and aria-rowindex (DESIGN.md "Data tables" lists
 //   the limits). On a coarse pointer the table pages 100 at a time instead.
-// - mobile renders each row as a ListRow under 768px, 25 a page with the phone Pagination; only
-//   the layout that fits mounts (ResponsiveCollection mount="one").
+// - mobile renders each row as a ListRow under 768px, 25 a page with the phone Pagination, in the
+//   desk's order (the groups' order, then the sort); mobilePage and onMobilePageChange keep its page
+//   in the page's address. Only the layout that fits mounts (ResponsiveCollection mount="one").
 
 export interface DataTableColumnMeta {
   /** The column's name where its header is not text: display options, the aggregate's hidden word. */
@@ -206,11 +207,16 @@ const checkColumn = "calc(max(0px, calc(var(--cell-padding-x, 1rem) - (var(--con
 const checkCell =
   "w-[calc(max(0px,calc(var(--cell-padding-x,1rem)_-_(var(--control-height)_-_1.25rem)_/_2))_+_var(--control-height))] py-0 pr-0 pl-[max(0px,calc(var(--cell-padding-x,1rem)_-_(var(--control-height)_-_1.25rem)_/_2))]"
 
+// A control as tall as the row (44 on touch and under 768px) overlaps the row's 1px line by that
+// width, so the row stays 44 and not 45: the check, the title and the "•••". Only there: on a mouse
+// the row is taller than its controls, and they stay centred in it.
+const rowLine = "pointer-coarse:mb-[calc(var(--row-divider-width,1px)*-1)] max-md:mb-[calc(var(--row-divider-width,1px)*-1)]"
+
 // The title cell's open target: a link or a button in the text, never a stretched row (rule 2: the
 // row has no press). Its press and ring are its own. It is a --touch-target-min box (44 on touch and
 // under 768px, 32 on a mouse from 768px), so its cell drops its vertical padding.
 const titleClass =
-  "inline-flex min-h-[var(--touch-target-min)] min-w-[var(--touch-target-min)] items-center rounded-[var(--radius-sm)] text-left font-medium text-[var(--foreground)] underline-offset-2 transition-[transform,scale,background-color] duration-[var(--motion-duration-instant)] ease-[var(--motion-easing-standard)] hover:underline active:scale-[var(--motion-press-scale)] active:bg-[var(--interactive-pressed)] focus-visible:outline focus-visible:outline-[length:var(--focus-ring-width,2px)] focus-visible:outline-offset-[length:var(--focus-ring-offset,2px)] focus-visible:outline-[color:var(--interactive-focus)]"
+  "pointer-coarse:mb-[calc(var(--row-divider-width,1px)*-1)] max-md:mb-[calc(var(--row-divider-width,1px)*-1)] inline-flex min-h-[var(--touch-target-min)] min-w-[var(--touch-target-min)] items-center rounded-[var(--radius-sm)] text-left font-medium text-[var(--foreground)] underline-offset-2 transition-[transform,scale,background-color] duration-[var(--motion-duration-instant)] ease-[var(--motion-easing-standard)] hover:underline active:scale-[var(--motion-press-scale)] active:bg-[var(--interactive-pressed)] focus-visible:outline focus-visible:outline-[length:var(--focus-ring-width,2px)] focus-visible:outline-offset-[length:var(--focus-ring-offset,2px)] focus-visible:outline-[color:var(--interactive-focus)]"
 
 // The trailing "•••": shown on the row's hover, on focus, while its menu is open and on touch, so a
 // long table does not repeat it on every row at rest.
@@ -267,6 +273,9 @@ export interface DataTableProps<TData extends RowData> extends Omit<React.HTMLAt
   mobile?: (row: TData) => React.ReactNode
   /** Rows a page in the phone list. */
   mobilePageSize?: number
+  /** The phone list's page, controlled: keep it in the address (a page param) so a reload and Back keep it. */
+  mobilePage?: number
+  onMobilePageChange?: (page: number) => void
   /** The view bar above the rows, one height in both states (Δ-101): the count, or BulkBar placement="bar". */
   bar?: React.ReactNode
   words?: Partial<DataTableWords>
@@ -308,7 +317,7 @@ function RowMenu({ label, children }: { label: string; children: () => React.Rea
         if (!open) setShown(false)
       }}
     >
-      <MenuTrigger render={<Button variant="ghost" size="icon" aria-label={label} className={moreClass} />}>
+      <MenuTrigger render={<Button variant="ghost" size="icon" aria-label={label} className={cn(rowLine, moreClass)} />}>
         <Ellipsis className="size-4" aria-hidden="true" />
       </MenuTrigger>
       <MenuContent aria-label={label}>{shown ? children() : null}</MenuContent>
@@ -351,6 +360,8 @@ function DataTableInner<TData extends RowData>(
     stickyHeader = true,
     mobile,
     mobilePageSize = 25,
+    mobilePage,
+    onMobilePageChange,
     bar,
     words: wordProps,
     lang,
@@ -563,7 +574,7 @@ function DataTableInner<TData extends RowData>(
           {withCheck ? (
             <TableCell className={checkCell} sticky={anySticky ? "start" : undefined} stickyOffset={0} data-slot="data-table-check">
               <Checkbox
-                className="size-[var(--control-height)]"
+                className={cn(rowLine, "size-[var(--control-height)]")}
                 checked={selected}
                 aria-label={words.select(label)}
                 onMouseDown={(event) => {
@@ -729,24 +740,18 @@ function DataTableInner<TData extends RowData>(
     </colgroup>
   )
 
-  let emptyState: React.ReactNode = null
-  if (showEmpty) {
-    const icon = empty.cause === "no-results" ? <SearchX className="size-5" aria-hidden="true" /> : empty.cause === "error" ? <CircleAlert className="size-5" aria-hidden="true" /> : <Inbox className="size-5" aria-hidden="true" />
-    const action =
-      empty.cause === "no-results" && empty.onClear ? (
-        <Button variant="outline" onClick={empty.onClear}>
-          {words.clear}
-        </Button>
-      ) : empty.cause === "error" && empty.onRetry ? (
-        <Button variant="outline" onClick={empty.onRetry}>
-          {words.retry}
-        </Button>
-      ) : (
-        empty.action
-      )
-    // Slice 5 gives EmptyState its cause prop; until then the cause is written here.
-    emptyState = <EmptyState data-cause={empty.cause} icon={icon} title={empty.title ?? words.empty[empty.cause]} description={empty.description} action={action} />
-  }
+  // The cause goes through to EmptyState (D-95): its icon, its words and its one secondary action.
+  const emptyState: React.ReactNode = showEmpty ? (
+    <EmptyState
+      cause={empty.cause}
+      title={empty.title ?? words.empty[empty.cause]}
+      description={empty.description}
+      action={empty.action}
+      onClear={empty.onClear}
+      onRetry={empty.onRetry}
+      words={{ clear: words.clear, retry: words.retry }}
+    />
+  ) : null
 
   let bodies: React.ReactNode
   if (loading) {
@@ -754,11 +759,16 @@ function DataTableInner<TData extends RowData>(
       <TableBody aria-hidden="true">
         {Array.from({ length: loadingRows }, (_, index) => (
           <TableRow key={index} data-row="skeleton">
-            {Array.from({ length: columnCount }, (_, cell) => (
-              <TableCell key={cell}>
-                <Skeleton className="h-4 w-[70%]" />
+            {/* The check and the "•••" draw no placeholder: they are controls, not content. The bar is
+                --secondary, one step off the canvas, the work panel's card and a card (on the
+                operations canvas --muted is the canvas itself). */}
+            {withCheck ? <TableCell className={checkCell} /> : null}
+            {leafColumns.map((column) => (
+              <TableCell key={column.id}>
+                <Skeleton className="h-4 w-[70%] bg-[var(--secondary)]" />
               </TableCell>
             ))}
+            {withActions ? <TableCell /> : null}
           </TableRow>
         ))}
       </TableBody>
@@ -932,12 +942,16 @@ function DataTableInner<TData extends RowData>(
           }
           mobile={
             <PhoneList
-              items={rows.map((row) => row.original)}
+              // The view's order: grouped, the groups in meta.groupOrder, each in the sort, as the desk
+              // shows them (a sort never moves a group); the phone list draws no headings.
+              items={groups.flatMap((group) => group.rows.map((row) => row.original))}
               getRowId={getRowId}
               render={mobile}
               selection={selection}
               label={scrollLabel}
               pageSize={mobilePageSize}
+              page={mobilePage}
+              onPageChange={onMobilePageChange}
               lang={language}
               empty={showEmpty ? <div className="p-[var(--surface-padding,1rem)]">{emptyState}</div> : null}
             />
@@ -961,6 +975,8 @@ function PhoneList<TData extends RowData>({
   selection,
   label,
   pageSize,
+  page: pageProp,
+  onPageChange,
   lang,
   empty,
 }: {
@@ -970,10 +986,17 @@ function PhoneList<TData extends RowData>({
   selection?: UseSelectionResult
   label: string
   pageSize: number
+  page?: number
+  onPageChange?: (page: number) => void
   lang: "fr" | "en"
   empty: React.ReactNode
 }) {
-  const [page, setPage] = React.useState(1)
+  const [inner, setInner] = React.useState(1)
+  const page = pageProp ?? inner
+  const setPage = (next: number) => {
+    if (pageProp === undefined) setInner(next)
+    onPageChange?.(next)
+  }
   const pageCount = Math.max(1, Math.ceil(items.length / pageSize))
   const current = Math.min(page, pageCount)
   const shown = items.slice((current - 1) * pageSize, current * pageSize)

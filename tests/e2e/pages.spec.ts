@@ -42,9 +42,6 @@ const KNOWN_AXE: Partial<Record<PageName, string[]>> = {
  */
 const KNOWN_SMALL_TARGETS: Partial<Record<PageName, string[]>> = {
   task: [
-    'button "Mine"',
-    'button "Jules"',
-    'button "Everyone"',
     'button "2 questions waiting on you"',
     'button "Dev: 6 in flight, 2 shipped today"',
     'button "Draft it now Recommended"',

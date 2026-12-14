@@ -25,7 +25,7 @@ const MIRROR = {
   table: ["ud-table", "ud-table-scroll", "ud-table-numeric", "ud-table-sticky", "ud-table-group", "ud-table-sort", "ud-table-sticky-columns", "ud-table-sticky-start", "ud-table-sticky-edge"],
   input: ["ud-input"],
   textarea: ["ud-input"],
-  "empty-state": ["ud-empty-state"],
+  "empty-state": ["ud-empty-state", "ud-empty-state-icon", "ud-empty-state-title", "ud-empty-state-description", "ud-empty-state-action"],
   pressable: ["ud-pressable"],
   "lockup": ["ud-lockup"],
   "page-canvas": ["ud-page-canvas", "ud-page-section", "ud-page-section-band", "ud-page-section-compact-top", "ud-page-section-compact-bottom", "ud-page-header", "ud-contact-footer"],
@@ -91,6 +91,10 @@ const MIRROR = {
   "saved-views": "a saved view is kept, changed and saved by script; a static page links its views as ud-link-tabs, one link a view (plan 3.10)",
   "display-options": "the display is part of a saved view, which needs script; a static page offers its sort and group as links or a ud-native-select in a form (plan 3.10)",
   "use-view-state": "a hook: a static page has no working state, its address is the view (plan 3.10)",
+  // Wave 3 slice 5 (W3-31, W3-34, D-94, D-95): Progress renders ud-progress itself; the command menu has
+  // no static twin.
+  progress: ["ud-progress", "ud-progress-indicator"],
+  "command-menu": "filtering as one types, the keys, the sub-lists and the focus need script, and D-83 adds no module for it; a static page links its screens in its navigation",
   core: "a bundle, not a component",
 }
 
@@ -100,7 +104,6 @@ const MIRROR = {
 // name its React twin will take. Fail-closed like MIRROR: a class here ships, and a shipped class is
 // declared here or there.
 const STATIC_PATTERNS = {
-  progress: ["ud-progress", "ud-progress-indicator"],
   steps: ["ud-steps"],
   disclosure: ["ud-disclosure"],
   // Static batch 2 (W2-28): the product tile, whose React form is Pressable plus Card.
