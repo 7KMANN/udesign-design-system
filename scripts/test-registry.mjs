@@ -63,6 +63,9 @@ const requiredItems = [
   "use-shortcut",
   "list-row",
   "bulk-bar",
+  // Wave 3 slice 2 (W3-09, W3-12): DataTable (not in core) and Pagination (in core).
+  "pagination",
+  "data-table",
   "core",
 ]
 
@@ -608,6 +611,7 @@ const SLOTS = {
   "card.tsx": ["card", "card-header", "card-title", "card-description", "card-action", "card-content", "card-footer"],
   "checkbox.tsx": ["checkbox", "checkbox-box", "checkbox-indicator"],
   "counter.tsx": ["counter"],
+  "data-table.tsx": ["data-table", "data-table-title", "data-table-check", "data-table-actions", "data-table-group-toggle", "data-table-footer", "data-table-phone"],
   "combobox.tsx": ["combobox-input-group", "combobox-input", "combobox-trigger", "combobox-positioner", "combobox-content", "combobox-list", "combobox-item", "combobox-item-indicator", "combobox-empty", "combobox-group", "combobox-group-label"],
   "confirm-dialog.tsx": ["confirm-dialog", "confirm-dialog-error", "confirm-dialog-cancel", "confirm-dialog-confirm"],
   "copy-button.tsx": ["copy-button-status"],
@@ -630,6 +634,7 @@ const SLOTS = {
   "native-select.tsx": ["native-select", "native-select-control", "native-select-icon"],
   "nav-item.tsx": ["nav-item", "nav-item-label", "nav-group", "nav-group-heading"],
   "page-canvas.tsx": ["page-canvas", "page-section", "page-header", "contact-footer"],
+  "pagination.tsx": ["pagination"],
   "picker.tsx": ["picker", "picker-backdrop", "picker-positioner", "picker-content", "picker-handle", "picker-search", "picker-input", "picker-loading", "picker-empty", "picker-list", "picker-create", "picker-group", "picker-group-label", "picker-option", "picker-mark", "picker-reverted", "picker-chevron"],
   "popover.tsx": ["popover-trigger", "popover-positioner", "popover-content", "popover-title", "popover-description"],
   "pressable.tsx": ["pressable"],
@@ -722,7 +727,8 @@ for (const item of registry.items) {
 
 const core = registry.items.find((item) => item.name === "core")
 assert.equal(core.type, "registry:item")
-assert.equal(core.files.length, 44, "core must install the complete supported source set")
+// W3-12 (D-95 proposed): Pagination joins core, 45 files.
+assert.equal(core.files.length, 45, "core must install the complete supported source set")
 // W2-28, W2-29: ChoiceGroup's core and CopyButton with its core are in core (D-83).
 for (const name of ["choice-group-core.ts", "copy-button.tsx", "copy-core.ts"]) {
   assert.ok(core.files.some((file) => file.path.endsWith(`/${name}`)), `core installs ${name}`)

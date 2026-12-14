@@ -401,6 +401,25 @@ for (const [themeName, tree] of profiles) {
     }
   });
 
+  // W3-09, W3-12 (D-89, D-95, proposed): a data table and its pages. The current page is ink on the
+  // selected fill with the selected border round it, at rest and under the pointer's press. The
+  // sticky header and columns take the surface under the table (the canvas, the panel's card, a
+  // raised overlay): the header's muted words and the ink cells read on each. A group heading is
+  // muted words and ink sums on --muted, its fold button's ring 3:1 on it.
+  test(`${themeName} a data table's sticky parts, group headings and current page read`, () => {
+    assertPair(tree, 'role.foreground', 'interactive.selected');
+    assertOrPending(themeName, tree, 'interactive.selected-border', 'interactive.selected', 3, []);
+    assertPair(tree, 'role.foreground', 'interactive.pressed');
+    for (const surface of ['role.background', 'role.card', 'role.panel-card', 'surface.raised']) {
+      assertPair(tree, 'role.muted-foreground', surface);
+      assertPair(tree, 'role.foreground', surface);
+      assertOrPending(themeName, tree, 'interactive.focus', surface, 3, []);
+    }
+    assertPair(tree, 'role.muted-foreground', 'role.muted');
+    assertPair(tree, 'role.foreground', 'role.muted');
+    assertOrPending(themeName, tree, 'interactive.focus', 'role.muted', 3, []);
+  });
+
   test(`${themeName} accent and danger text meet 4.5:1 on every surface`, () => {
     for (const text of ['role.primary-text', 'tone.danger.foreground']) {
       for (const surface of ['role.background', 'role.card', 'role.popover', 'role.muted', 'surface.raised', 'interactive.hover']) {

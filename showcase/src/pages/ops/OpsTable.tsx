@@ -9,28 +9,26 @@
 // on <html> (D-11 amended, Δ-106: "a product may ship compact as the default for its dense screens,
 // like the production table").
 import * as React from 'react';
-import { Archive, ArrowRightLeft, ChevronDown, Ellipsis, Link2, Menu as MenuIcon, SlidersHorizontal, Trash2, UserRound } from 'lucide-react';
+import { Archive, ArrowRightLeft, Ellipsis, Link2, Menu as MenuIcon, SlidersHorizontal, Trash2, UserRound } from 'lucide-react';
 
 import { AppShell, AppShellPane, AppShellPanes, AppShellSidebar, AppShellToolbar } from '@/components/ui/app-shell';
 import { Button } from '@/components/ui/button';
-import { Card } from '@/components/ui/card';
-import { Checkbox } from '@/components/ui/checkbox';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
-import { ContextMenu, ContextMenuContent, ContextMenuTrigger } from '@/components/ui/context-menu';
-import { EmptyState } from '@/components/ui/empty-state';
+import type { ContextMenuContentProps } from '@/components/ui/context-menu';
+import { DataTable, dataTableColumns, type SortingState } from '@/components/ui/data-table';
 import { Field, FieldLabel } from '@/components/ui/field';
 import { IconButton } from '@/components/ui/icon-button';
 import { Input } from '@/components/ui/input';
+import { ListRow, ListRowMeta } from '@/components/ui/list-row';
 import { Lockup } from '@/components/ui/lockup';
 import { Menu, MenuContent, MenuGroup, MenuItem, MenuLabel, MenuSeparator, MenuSub, MenuSubContent, MenuSubTrigger, MenuTrigger } from '@/components/ui/menu';
 import { NavItem } from '@/components/ui/nav-item';
 import { NativeSelect } from '@/components/ui/native-select';
 import { Picker, type PickerOption } from '@/components/ui/picker';
-import { ResponsiveCollection } from '@/components/ui/responsive-collection';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { StatusBadge } from '@/components/ui/status-badge';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { toast } from '@/components/ui/toaster';
+import { useSelection } from '@/components/ui/use-selection';
 import {
   formatCount,
   formatDue,
@@ -38,6 +36,7 @@ import {
   isLate,
   JOBS,
   type Job,
+  makeJobs,
   METHODS,
   STATIONS,
   STATUSES,
@@ -46,12 +45,28 @@ import {
 } from './table-data';
 
 type GroupBy = 'status' | 'method' | 'none';
-type SortKey = 'code' | 'client' | 'qty' | 'total' | 'due';
-type Sort = { key: SortKey; dir: 'asc' | 'desc' };
 type Change = { status: StatusKey } | { station: string };
-type Group = { key: string; label: string; status?: (typeof STATUSES)[number]; jobs: Job[] };
 
-const SORT_NAMES: Record<SortKey, string> = { code: 'code', client: 'client', qty: 'quantity', total: 'total', due: 'due date' };
+// The production table's columns (W3-13): DataTable's typed helper, the meta its sticky code column,
+// its figures and the group sums read (D-89).
+const col = dataTableColumns<Job>();
+
+/** &rows=N loads N seeded jobs (makeJobs), for the virtual rows; 30 by default, at most 100,000. */
+function rowsParam(): number {
+  const asked = Number(new URLSearchParams(window.location.search).get('rows'));
+  return Number.isFinite(asked) && asked > 0 ? Math.min(Math.floor(asked), 100_000) : JOBS.length;
+}
+
+/** The record page of a job: the showcase's ops-record page, keeping the other params (the title link). */
+function recordHref(jobCode: string): string {
+  const params = new URLSearchParams(window.location.search);
+  params.set('page', 'ops-record');
+  params.delete('rows');
+  params.set('job', jobCode);
+  return `?${params.toString()}`;
+}
+
+const SORT_NAMES: Record<string, string> = { code: 'code', client: 'client', qty: 'quantity', total: 'total', due: 'due date' };
 const statusOf = (key: StatusKey) => STATUSES.find((s) => s.key === key) ?? STATUSES[0];
 const PENDING_MS = 600;
 const wait = (ms: number) => new Promise((resolve) => window.setTimeout(resolve, ms));
@@ -81,34 +96,6 @@ const code = '[font-family:var(--font-data)]';
 const frame = 'relative h-[100svh] overflow-y-auto md:overflow-hidden md:[.showcase-preview_&]:h-[46rem]';
 // AppShell sets the body size itself (W1-10).
 const shellFit = 'min-h-full md:h-full [font-family:var(--font-body)]';
-
-
-// The table: Table draws the row lines (--row-divider, D-70) and the sticky header
-// (stickyHeader, its divider an inset shadow). Separate borders here only so the two
-// columns that stay put below keep their cells' lines as the rest scrolls under them.
-// The checkbox column sizes its target from the row, on a fine pointer only.
-// Where the table is wider than its pane (md to xl), the checkbox and the code stay
-// put while the rest scrolls under them: rows are opaque and those two cells take the
-// row's own background, so hover and selection still read across them. That sticky
-// first column is the page's own; the registry's comes in wave 3. The page's opaque fill skips a
-// selected row, so TableRow's selected fill shows (Δ-95).
-const tableClass = [
-  'border-separate border-spacing-0',
-  '[--check-size:var(--touch-target-min)] md:[@media(pointer:fine)]:[--check-size:min(var(--touch-target-min),var(--row-height,var(--touch-target-min)))]',
-  '[--check-col:calc(max(0px,var(--cell-padding-x,1rem)_-_(var(--check-size)_-_1.25rem)_/_2)_+_var(--check-size))]',
-  '[&_tr[data-job]:not([data-state=selected])]:bg-[var(--card)] [&_tr[data-job]>td:nth-child(-n+2)]:sticky [&_tr[data-job]>td:nth-child(-n+2)]:z-[1] [&_tr[data-job]>td:nth-child(-n+2)]:[background-color:inherit]',
-  '[&_tr[data-job]>td:first-child]:left-0 [&_tr[data-job]>td:nth-child(2)]:left-[var(--check-col)]',
-  '[&_thead_th:nth-child(-n+2)]:z-[2] [&_thead_th:first-child]:left-0 [&_thead_th:nth-child(2)]:left-[var(--check-col)]',
-  // Once the rest has scrolled under them, a line marks the edge of the columns that stay.
-  '[&_tr[data-job]>td:nth-child(2)]:[border-right:var(--border-width,1px)_solid_transparent] [&_thead_th:nth-child(2)]:[border-right:var(--border-width,1px)_solid_transparent]',
-  '[&[data-scrolled]_tr[data-job]>td:nth-child(2)]:[border-right-color:var(--border)] [&[data-scrolled]_thead_th:nth-child(2)]:[border-right-color:var(--border)]',
-].join(' ');
-// The checkbox's visible box (1.25rem) lines up with the cell padding of the other columns.
-const checkCell =
-  'w-px py-0 [padding-left:max(0px,calc(var(--cell-padding-x,1rem)_-_(var(--check-size)_-_1.25rem)_/_2))] [padding-right:0]';
-const checkSize = 'size-[var(--check-size)]';
-// The region the table scrolls in, from md: the pane holds still, the rows move.
-const regionFit = 'md:h-full md:[&>div:last-child]:h-full md:[&_[role=region]]:h-full md:[&_[role=region]]:overflow-auto';
 
 
 const SECTIONS = [
@@ -211,41 +198,9 @@ function ViewControls({
   );
 }
 
-// A header that sorts: TableHead's own ghost button, its arrow and aria-sort on the th (W1-18).
-function SortHead({ label, sortKey, sort, onSort, numeric = false }: { label: string; sortKey: SortKey; sort: Sort; onSort: (k: SortKey) => void; numeric?: boolean }) {
-  const order = sort.key !== sortKey ? 'none' : sort.dir === 'asc' ? 'ascending' : 'descending';
-  return (
-    <TableHead numeric={numeric} sort={order} onSort={() => onSort(sortKey)} className="whitespace-nowrap">
-      {label}
-    </TableHead>
-  );
-}
-
-function GroupToggle({ group, open, controls, onToggle }: { group: Group; open: boolean; controls: string; onToggle: () => void }) {
-  return (
-    <Button
-      variant="ghost"
-      size="compact"
-      aria-expanded={open}
-      aria-controls={controls}
-      onClick={onToggle}
-      className="-mx-2 px-[var(--space-2)] font-semibold"
-    >
-      <ChevronDown
-        aria-hidden="true"
-        className={`size-4 transition-transform duration-[var(--motion-duration-fast)] ease-[var(--motion-easing-standard)] ${open ? '' : '-rotate-90'}`}
-      />
-      {group.status ? <StatusChip status={group.status.key} /> : <span>{group.label}</span>}
-      <span className={`font-normal text-[var(--muted-foreground)] ${num}`}>
-        {group.jobs.length}
-        <span className="sr-only"> {group.jobs.length === 1 ? 'job' : 'jobs'}</span>
-      </span>
-    </Button>
-  );
-}
-
 export function OpsTable() {
-  const [jobs, setJobs] = React.useState<Job[]>(JOBS);
+  // &rows=10000 loads a long seeded run for the virtual rows (W3-13, D-89); the default is the 30 jobs.
+  const [jobs, setJobs] = React.useState<Job[]>(() => makeJobs(rowsParam()));
   // The jobs as they are now, for a change that waits before it lands (its undo restores what was).
   const jobsRef = React.useRef(jobs);
   jobsRef.current = jobs;
@@ -255,71 +210,28 @@ export function OpsTable() {
   const returnTo = React.useRef<string | null>(null);
   const [query, setQuery] = React.useState('');
   const [groupBy, setGroupBy] = React.useState<GroupBy>('status');
-  const [sort, setSort] = React.useState<Sort>({ key: 'due', dir: 'asc' });
-  const [selected, setSelected] = React.useState<Set<string>>(() => new Set());
-  const [collapsed, setCollapsed] = React.useState<Set<string>>(() => new Set());
+  const [sorting, setSorting] = React.useState<SortingState>([{ id: 'due', desc: false }]);
+  const [folded, setFolded] = React.useState<string[]>([]);
   const [section, setSection] = React.useState('Production');
   const [navOpen, setNavOpen] = React.useState(false);
-  // The row a context menu was opened on: the ticked rows when it is one of them, else that row (W2-18).
-  const [menuRow, setMenuRow] = React.useState<string | null>(null);
-  const tableRef = React.useRef<HTMLTableElement>(null);
-  const [scrolledX, setScrolledX] = React.useState(false);
+  const tableRef = React.useRef<HTMLDivElement>(null);
   const barRef = React.useRef<HTMLDivElement>(null);
-  const idBase = React.useId();
 
   const needle = query.trim().toLowerCase();
-  const visible = needle
-    ? jobs.filter((j) => [j.code, j.client, j.garment, j.method, statusOf(j.status).label].some((v) => v.toLowerCase().includes(needle)))
-    : jobs;
-
-  const sorted = [...visible].sort((a, b) => {
-    const av = sort.key === 'total' ? totalOf(a) : a[sort.key];
-    const bv = sort.key === 'total' ? totalOf(b) : b[sort.key];
-    const order = typeof av === 'number' && typeof bv === 'number' ? av - bv : String(av).localeCompare(String(bv), 'fr-CA');
-    return (sort.dir === 'asc' ? order : -order) || a.code.localeCompare(b.code);
-  });
-
-  const groups: Group[] =
-    groupBy === 'status'
-      ? STATUSES.map((s) => ({ key: s.key, label: s.label, status: s, jobs: sorted.filter((j) => j.status === s.key) })).filter((g) => g.jobs.length)
-      : groupBy === 'method'
-        ? METHODS.map((m) => ({ key: m, label: m, jobs: sorted.filter((j) => j.method === m) })).filter((g) => g.jobs.length)
-        : [{ key: 'all', label: 'All jobs', jobs: sorted }];
+  const visible = React.useMemo(
+    () => (needle ? jobs.filter((j) => [j.code, j.client, j.garment, j.method, statusOf(j.status).label].some((v) => v.toLowerCase().includes(needle))) : jobs),
+    [jobs, needle],
+  );
+  const ids = React.useMemo(() => visible.map((j) => j.code), [visible]);
+  // The ticks (W3-02): one model for lists and tables; a filter drops the ticked rows it hides.
+  const selection = useSelection({ ids });
+  const selected = React.useMemo(() => new Set(selection.selectedIds), [selection.selectedIds]);
   const grouped = groupBy !== 'none';
-  const hasRows = visible.length > 0;
-
-  // The table scrolls in the region the registry Table wraps it in; watch it to mark the sticky edge.
-  React.useEffect(() => {
-    const region = tableRef.current?.parentElement;
-    if (!region) return;
-    const onScroll = () => setScrolledX(region.scrollLeft > 0);
-    region.addEventListener('scroll', onScroll, { passive: true });
-    return () => region.removeEventListener('scroll', onScroll);
-  }, [hasRows]);
 
   const pieces = visible.reduce((sum, j) => sum + j.qty, 0);
   const value = visible.reduce((sum, j) => sum + totalOf(j), 0);
-  const allShown = visible.length > 0 && visible.every((j) => selected.has(j.code));
-  const count = selected.size;
+  const count = selection.count;
   const jobsWord = (n: number) => `${formatCount(n)} ${n === 1 ? 'job' : 'jobs'}`;
-
-  const toggle = (jobCode: string, on: boolean) =>
-    setSelected((prev) => {
-      const next = new Set(prev);
-      if (on) next.add(jobCode);
-      else next.delete(jobCode);
-      return next;
-    });
-  const toggleAll = (on: boolean) => setSelected(on ? new Set(visible.map((j) => j.code)) : new Set());
-  const toggleGroup = (key: string) =>
-    setCollapsed((prev) => {
-      const next = new Set(prev);
-      if (next.has(key)) next.delete(key);
-      else next.add(key);
-      return next;
-    });
-  const onSort = (key: SortKey) =>
-    setSort((prev) => (prev.key === key ? { key, dir: prev.dir === 'asc' ? 'desc' : 'asc' } : { key, dir: key === 'qty' || key === 'total' ? 'desc' : 'asc' }));
 
   // Every change applies at once (D-79, Q3 "Apply now"): the Picker shows the new value while this
   // saves, and puts the old one back if it rejects. Then the toast offers Undo for 8s, and Ctrl+Z
@@ -332,7 +244,6 @@ export function OpsTable() {
     const n = codes.size;
     const what = n === 1 ? [...codes][0] : jobsWord(n);
     const said = 'status' in change ? `Moved ${what} to ${statusOf(change.status).label}` : `Assigned ${what} to ${change.station}`;
-    // The toast says it, so the bar no longer does (slice 3).
     toast.undo(said, () => {
       setJobs((prev) => prev.map((j) => (before.has(j.code) ? { ...j, ...before.get(j.code) } : j)));
     });
@@ -343,7 +254,6 @@ export function OpsTable() {
     const removed = list.map((job, index) => ({ job, index })).filter(({ job }) => codes.has(job.code));
     if (!removed.length) return;
     setJobs((prev) => prev.filter((j) => !codes.has(j.code)));
-    setSelected((prev) => new Set([...prev].filter((c) => !codes.has(c))));
     const what = removed.length === 1 ? removed[0].job.code : jobsWord(removed.length);
     toast.undo(`Archived ${what}`, () => {
       setJobs((prev) => {
@@ -359,7 +269,6 @@ export function OpsTable() {
     await wait(PENDING_MS);
     const gone = new Set(codes);
     setJobs((prev) => prev.filter((j) => !gone.has(j.code)));
-    setSelected((prev) => new Set([...prev].filter((c) => !gone.has(c))));
     const what = codes.length === 1 ? codes[0] : jobsWord(codes.length);
     toast(`Deleted ${what}`);
     window.setTimeout(() => barRef.current?.focus(), 0);
@@ -368,7 +277,7 @@ export function OpsTable() {
   // toast says what changed.
   const applyBulk = async (change: Change) => {
     await apply(new Set(selected), change);
-    setSelected(new Set());
+    selection.clear();
     window.setTimeout(() => barRef.current?.focus(), 0);
   };
   const ticked = jobs.filter((j) => selected.has(j.code));
@@ -381,243 +290,170 @@ export function OpsTable() {
   };
   const bulkStatus = shared(ticked.map((j) => j.status));
   const bulkStation = shared(ticked.map((j) => j.station));
-  const menuCodes: ReadonlySet<string> = menuRow && selected.has(menuRow) ? selected : new Set(menuRow ? [menuRow] : []);
-  const menuJob = menuRow ? jobs.find((j) => j.code === menuRow) : undefined;
-  const menuName = menuCodes.size > 1 ? jobsWord(menuCodes.size) : (menuJob?.code ?? '');
   // On a ticked row the menu is the bulk bar's twin: it acts on every ticked row, then clears them.
-  const menuApply = (change: Change) => void (menuRow && selected.has(menuRow) ? applyBulk(change) : apply(new Set(menuCodes), change));
+  const codesFor = (job: Job): ReadonlySet<string> => (selected.has(job.code) ? selected : new Set([job.code]));
+  const nameFor = (job: Job) => {
+    const codes = codesFor(job);
+    return codes.size > 1 ? jobsWord(codes.size) : job.code;
+  };
   const deleteTitle = deleting ? (deleting.length === 1 ? `Delete ${deleting[0]}` : `Delete ${jobsWord(deleting.length)}`) : 'Delete';
 
-  const viewControls = (inSheet: boolean) => (
-    <ViewControls groupBy={groupBy} onGroupBy={setGroupBy} inSheet={inSheet} />
+  // The cells' Pickers call the latest apply; the columns stay one stable list (TanStack, D-89).
+  const applyRef = React.useRef(apply);
+  applyRef.current = apply;
+  const columns = React.useMemo(
+    () =>
+      col.columns([
+        col.accessor('code', { header: 'Code', meta: { sticky: 'start', width: 112, cellClassName: `whitespace-nowrap ${code}` } }),
+        col.accessor('client', { header: 'Client', meta: { width: 168, cellClassName: 'whitespace-nowrap font-medium' } }),
+        col.accessor('garment', { header: 'Garment', enableSorting: false, meta: { width: 184, cellClassName: 'whitespace-nowrap' } }),
+        col.accessor('method', { header: 'Method', enableSorting: false, meta: { width: 120, groupOrder: METHODS, cellClassName: 'whitespace-nowrap' } }),
+        col.accessor('qty', { header: 'Qty', meta: { numeric: true, width: 80 }, cell: (cell) => formatCount(cell.getValue()) }),
+        col.accessor('unit', { header: 'Unit price', enableSorting: false, meta: { numeric: true, width: 112 }, cell: (cell) => formatMoney(cell.getValue()) }),
+        col.accessor((job) => totalOf(job), {
+          id: 'total',
+          header: 'Total',
+          // The group's sum sits in the Total column, so it reads down with the rows.
+          meta: { numeric: true, width: 120, aggregate: 'sum', label: 'Total', formatAggregate: formatMoney, cellClassName: 'font-medium' },
+          cell: (cell) => formatMoney(cell.getValue()),
+        }),
+        col.accessor('due', { header: 'Due', meta: { width: 168 }, cell: (cell) => <Due job={cell.row.original} /> }),
+        // The station and the status change in place: a press on the chip opens its Picker, never the
+        // row (Q2). No block padding: the chip is a control's height.
+        col.accessor('station', {
+          header: 'Station',
+          enableSorting: false,
+          meta: { width: 160, cellClassName: 'py-0' },
+          cell: (cell) => {
+            const job = cell.row.original;
+            return (
+              <Picker
+                label={`Station of ${job.code}`}
+                trigger="chip"
+                items={STATION_OPTIONS}
+                value={job.station ?? null}
+                onValueChange={(next) => (next ? applyRef.current(new Set([job.code]), { station: next }) : undefined)}
+                words={{ placeholder: 'None' }}
+                className={cellPicker}
+                data-testid={`station-${job.code}`}
+              />
+            );
+          },
+        }),
+        col.accessor('status', {
+          header: 'Status',
+          enableSorting: false,
+          meta: { width: 152, cellClassName: 'py-0', groupOrder: STATUSES.map((s) => s.key), groupLabel: (key) => <StatusChip status={key as StatusKey} /> },
+          cell: (cell) => {
+            const job = cell.row.original;
+            return (
+              <Picker
+                label={`Status of ${job.code}`}
+                trigger="chip"
+                items={STATUS_OPTIONS}
+                value={job.status}
+                onValueChange={(next) => (next ? applyRef.current(new Set([job.code]), { status: next as StatusKey }) : undefined)}
+                renderValue={(chosen) => (chosen[0] ? <StatusChip status={chosen[0].value as StatusKey} /> : null)}
+                className={cellPicker}
+                data-testid={`status-${job.code}`}
+              />
+            );
+          },
+        }),
+      ]),
+    [],
   );
 
-  // One context menu for the table (W2-18): right click, Shift+F10, the menu key or a long press on a
-  // row opens it at the row, and it acts on the ticked rows when the row is one of them.
-  const rowMenu = (
-    <ContextMenuContent
-      aria-label={`Actions for ${menuName}`}
-      data-testid="row-menu"
-      // Closing puts the focus on the row's checkbox, its one control (AGENTS.md rule 2).
-      finalFocus={() => tableRef.current?.querySelector<HTMLElement>(`button[aria-label="Select ${menuRow ?? ''}"]`) ?? true}
-    >
-      <MenuGroup>
-        <MenuLabel>{menuName}</MenuLabel>
-        <MenuSub>
-          <MenuSubTrigger icon={<ArrowRightLeft />}>{menuCodes.size > 1 ? `Move ${jobsWord(menuCodes.size)} to` : 'Move to'}</MenuSubTrigger>
-          <MenuSubContent aria-label="Statuses">
-            {STATUSES.map((s) => (
-              <MenuItem key={s.key} onClick={() => menuApply({ status: s.key })}>
-                {s.label}
-              </MenuItem>
-            ))}
-          </MenuSubContent>
-        </MenuSub>
-        <MenuSub>
-          <MenuSubTrigger icon={<UserRound />}>{menuCodes.size > 1 ? `Assign ${jobsWord(menuCodes.size)} to` : 'Assign to'}</MenuSubTrigger>
-          <MenuSubContent aria-label="Stations">
-            {STATIONS.map((station) => (
-              <MenuItem key={station} onClick={() => menuApply({ station })}>
-                {station}
-              </MenuItem>
-            ))}
-          </MenuSubContent>
-        </MenuSub>
-      </MenuGroup>
-      {menuCodes.size === 1 ? (
+  // The row's menu (W2-18): the trailing "•••" and the context menu (right click, Shift+F10, the menu
+  // key or a long press) hold the same items, and act on the ticked rows when the row is one of them.
+  const rowActions = (job: Job) => {
+    const codes = codesFor(job);
+    const many = codes.size > 1;
+    const onTicked = selected.has(job.code);
+    const menuApply = (change: Change) => void (onTicked ? applyBulk(change) : apply(new Set(codes), change));
+    return (
+      <>
+        <MenuGroup>
+          <MenuLabel>{nameFor(job)}</MenuLabel>
+          <MenuSub>
+            <MenuSubTrigger icon={<ArrowRightLeft />}>{many ? `Move ${jobsWord(codes.size)} to` : 'Move to'}</MenuSubTrigger>
+            <MenuSubContent aria-label="Statuses">
+              {STATUSES.map((s) => (
+                <MenuItem key={s.key} onClick={() => menuApply({ status: s.key })}>
+                  {s.label}
+                </MenuItem>
+              ))}
+            </MenuSubContent>
+          </MenuSub>
+          <MenuSub>
+            <MenuSubTrigger icon={<UserRound />}>{many ? `Assign ${jobsWord(codes.size)} to` : 'Assign to'}</MenuSubTrigger>
+            <MenuSubContent aria-label="Stations">
+              {STATIONS.map((station) => (
+                <MenuItem key={station} onClick={() => menuApply({ station })}>
+                  {station}
+                </MenuItem>
+              ))}
+            </MenuSubContent>
+          </MenuSub>
+        </MenuGroup>
+        {codes.size === 1 ? (
+          <>
+            <MenuSeparator />
+            <MenuItem
+              icon={<Link2 />}
+              onClick={() => {
+                void navigator.clipboard?.writeText(`${window.location.origin}/jobs/${job.code}`).catch(() => undefined);
+                toast.success('Link copied', { description: job.code });
+              }}
+            >
+              Copy link
+            </MenuItem>
+          </>
+        ) : null}
+        {/* W2-24: Archive applies with its undo; Delete, last after a separator, confirms first. */}
+        <MenuSeparator />
+        <MenuItem icon={<Archive />} onClick={() => archive(new Set(codes))}>
+          {many ? `Archive ${jobsWord(codes.size)}` : 'Archive'}
+        </MenuItem>
+        <MenuSeparator />
+        <MenuItem
+          variant="destructive"
+          icon={<Trash2 />}
+          onClick={() => {
+            returnTo.current = job.code;
+            setDeleting([...codes]);
+          }}
+        >
+          {many ? `Delete ${jobsWord(codes.size)}` : 'Delete'}
+        </MenuItem>
+      </>
+    );
+  };
+
+  const viewControls = (inSheet: boolean) => <ViewControls groupBy={groupBy} onGroupBy={setGroupBy} inSheet={inSheet} />;
+  const sortKey = sorting[0]?.id ?? 'due';
+  const sortedLowFirst = !sorting[0]?.desc;
+
+  // Below 768px: each job as a ListRow (W3-13), the title then the status as the one box and the due
+  // date; the code, the client's figures and the station go to the record (Kaleb: "E. Show less").
+  const phoneRow = (job: Job) => (
+    <ListRow
+      value={job.code}
+      data-job={job.code}
+      title={job.client}
+      titleText={job.code}
+      href={recordHref(job.code)}
+      meta={
         <>
-          <MenuSeparator />
-          <MenuItem
-            icon={<Link2 />}
-            onClick={() => {
-              void navigator.clipboard?.writeText(`${window.location.origin}/jobs/${menuJob?.code ?? ''}`).catch(() => undefined);
-              toast.success('Link copied', { description: menuJob?.code });
-            }}
-          >
-            Copy link
-          </MenuItem>
+          <ListRowMeta>
+            <StatusChip status={job.status} />
+          </ListRowMeta>
+          <ListRowMeta>
+            <Due job={job} />
+          </ListRowMeta>
         </>
-      ) : null}
-      {/* W2-24: Archive applies with its undo; Delete, last after a separator, confirms first. */}
-      <MenuSeparator />
-      <MenuItem icon={<Archive />} onClick={() => archive(new Set(menuCodes))}>
-        {menuCodes.size > 1 ? `Archive ${jobsWord(menuCodes.size)}` : 'Archive'}
-      </MenuItem>
-      <MenuSeparator />
-      <MenuItem
-        variant="destructive"
-        icon={<Trash2 />}
-        onClick={() => {
-          returnTo.current = menuRow;
-          setDeleting([...menuCodes]);
-        }}
-      >
-        {menuCodes.size > 1 ? `Delete ${jobsWord(menuCodes.size)}` : 'Delete'}
-      </MenuItem>
-    </ContextMenuContent>
-  );
-
-  const table = (
-    <Table ref={tableRef} scrollLabel="Production jobs" stickyHeader className={tableClass} data-scrolled={scrolledX || undefined}>
-      <TableHeader>
-        <TableRow>
-          <TableHead className={checkCell}>
-            <Checkbox className={checkSize} checked={allShown} onCheckedChange={(on) => toggleAll(on === true)} aria-label="Select all shown jobs" />
-          </TableHead>
-          <SortHead label="Code" sortKey="code" sort={sort} onSort={onSort} />
-          <SortHead label="Client" sortKey="client" sort={sort} onSort={onSort} />
-          <TableHead>Garment</TableHead>
-          {groupBy === 'method' ? null : <TableHead>Method</TableHead>}
-          <SortHead label="Qty" sortKey="qty" sort={sort} onSort={onSort} numeric />
-          <TableHead numeric className="whitespace-nowrap">Unit price</TableHead>
-          <SortHead label="Total" sortKey="total" sort={sort} onSort={onSort} numeric />
-          <SortHead label="Due" sortKey="due" sort={sort} onSort={onSort} />
-          <TableHead>Station</TableHead>
-          {/* The field the rows are grouped by is in each group's header, so its column steps aside. */}
-          {groupBy === 'status' ? null : <TableHead>Status</TableHead>}
-        </TableRow>
-      </TableHeader>
-      {groups.map((group) => {
-        const open = !collapsed.has(group.key);
-        const bodyId = `${idBase}-t-${group.key}`;
-        return (
-          <TableBody key={group.key} id={bodyId}>
-            {grouped ? (
-              // A group heading is a body row at the row's height, never hovered (W1-18). Its toggle
-              // sits on the muted fill, so it reads the canvas ladder, as a tab in TabsList does (Δ-96).
-              <TableRow data-row="group" className="[--interactive-hover:var(--canvas-hover)] [--interactive-pressed:var(--canvas-pressed)]">
-                <TableHead scope="rowgroup" colSpan={groupBy === 'method' ? 6 : 7} className="bg-[var(--muted)] py-0">
-                  {/* The label stays in view when the table scrolls sideways. */}
-                  <span className="sticky left-[var(--cell-padding-x,1rem)] inline-flex">
-                    <GroupToggle group={group} open={open} controls={bodyId} onToggle={() => toggleGroup(group.key)} />
-                  </span>
-                </TableHead>
-                {/* The group's sum sits in the Total column, so it reads down with the rows. */}
-                <TableCell numeric className="whitespace-nowrap bg-[var(--muted)] font-semibold">
-                  <span className="sr-only">Total </span>
-                  {formatMoney(group.jobs.reduce((sum, j) => sum + totalOf(j), 0))}
-                </TableCell>
-                <TableCell colSpan={groupBy === 'method' ? 3 : 2} className="bg-[var(--muted)]" />
-              </TableRow>
-            ) : null}
-            {open
-              ? group.jobs.map((job) => {
-                  const isSelected = selected.has(job.code);
-                  return (
-                    // A row has no press state; its one control is the checkbox (AGENTS.md rule 2).
-                    <TableRow key={job.code} data-job="" data-state={isSelected ? 'selected' : undefined}>
-                      <TableCell className={checkCell}>
-                        <Checkbox className={checkSize} checked={isSelected} onCheckedChange={(on) => toggle(job.code, on === true)} aria-label={`Select ${job.code}`} />
-                      </TableCell>
-                      <TableCell className={`whitespace-nowrap ${code}`}>{job.code}</TableCell>
-                      <TableCell className="whitespace-nowrap font-medium">{job.client}</TableCell>
-                      <TableCell className="whitespace-nowrap">{job.garment}</TableCell>
-                      {groupBy === 'method' ? null : <TableCell className="whitespace-nowrap">{job.method}</TableCell>}
-                      <TableCell numeric>{formatCount(job.qty)}</TableCell>
-                      <TableCell numeric>{formatMoney(job.unit)}</TableCell>
-                      <TableCell numeric className="font-medium">{formatMoney(totalOf(job))}</TableCell>
-                      <TableCell>
-                        <Due job={job} />
-                      </TableCell>
-                      {/* The station and the status change in place: a press on the chip opens its Picker,
-                          never the row (Q2). No block padding: the chip is a control's height. */}
-                      <TableCell className="py-0">
-                        <Picker
-                          label={`Station of ${job.code}`}
-                          trigger="chip"
-                          items={STATION_OPTIONS}
-                          value={job.station ?? null}
-                          onValueChange={(next) => (next ? apply(new Set([job.code]), { station: next }) : undefined)}
-                          words={{ placeholder: 'None' }}
-                          className={cellPicker}
-                          data-testid={`station-${job.code}`}
-                        />
-                      </TableCell>
-                      {groupBy === 'status' ? null : (
-                        <TableCell className="py-0">
-                          <Picker
-                            label={`Status of ${job.code}`}
-                            trigger="chip"
-                            items={STATUS_OPTIONS}
-                            value={job.status}
-                            onValueChange={(next) => (next ? apply(new Set([job.code]), { status: next as StatusKey }) : undefined)}
-                            renderValue={(chosen) => (chosen[0] ? <StatusChip status={chosen[0].value as StatusKey} /> : null)}
-                            className={cellPicker}
-                            data-testid={`status-${job.code}`}
-                          />
-                        </TableCell>
-                      )}
-                    </TableRow>
-                  );
-                })
-              : null}
-          </TableBody>
-        );
-      })}
-    </Table>
-  );
-
-  // Below md: the same jobs as cards, grouped the same way.
-  const cards = (
-    <div className="grid gap-6 p-[var(--surface-padding,1rem)]">
-      {groups.map((group) => {
-        const open = !collapsed.has(group.key);
-        const listId = `${idBase}-c-${group.key}`;
-        return (
-          <section key={group.key} aria-label={group.label} className="grid gap-2">
-            {grouped ? (
-              <div className="flex min-h-[var(--touch-target-min)] items-center justify-between gap-2 px-2">
-                <GroupToggle group={group} open={open} controls={listId} onToggle={() => toggleGroup(group.key)} />
-                <span className={`font-semibold ${num}`}>
-                  <span className="sr-only">Total </span>
-                  {formatMoney(group.jobs.reduce((sum, j) => sum + totalOf(j), 0))}
-                </span>
-              </div>
-            ) : null}
-            <ul id={listId} className="grid gap-2">
-              {open
-                ? group.jobs.map((job) => {
-                    const isSelected = selected.has(job.code);
-                    return (
-                      <li key={job.code}>
-                        <Card
-                          className={`grid gap-2 p-[var(--surface-padding,1rem)] ${isSelected ? 'bg-[var(--interactive-selected)] border-[var(--interactive-selected-border)]' : ''}`}
-                        >
-                          <div className="flex items-start gap-2">
-                            {/* The 44px target overhangs the padding so the visible box sits on the card's text edge. */}
-                            <Checkbox className="-my-3 -ml-3" checked={isSelected} onCheckedChange={(on) => toggle(job.code, on === true)} aria-label={`Select ${job.code}`} />
-                            <div className="grid min-w-0 flex-1 gap-1">
-                              <div className="flex items-start justify-between gap-2">
-                                <span className={`text-[var(--muted-foreground)] ${code}`}>{job.code}</span>
-                                {groupBy === 'status' ? null : <StatusChip status={job.status} />}
-                              </div>
-                              <p className="font-semibold">{job.client}</p>
-                              <p className="text-[var(--muted-foreground)]">
-                                {job.garment}
-                                {groupBy === 'method' ? null : <>, {job.method}</>}
-                                {job.station ? <>, {job.station}</> : null}
-                              </p>
-                            </div>
-                          </div>
-                          <div className="flex items-baseline justify-between gap-2 border-t border-[var(--border)] pt-2">
-                            <span className="text-[var(--muted-foreground)]">
-                              <span className={num}>
-                                {formatCount(job.qty)} × {formatMoney(job.unit)}
-                              </span>
-                              , due <Due job={job} />
-                            </span>
-                            <span className={`font-semibold ${num}`}>{formatMoney(totalOf(job))}</span>
-                          </div>
-                        </Card>
-                      </li>
-                    );
-                  })
-                : null}
-            </ul>
-          </section>
-        );
-      })}
-    </div>
+      }
+    />
   );
 
   return (
@@ -680,8 +516,9 @@ export function OpsTable() {
         </AppShellToolbar>
 
         <AppShellPanes>
-          {/* A named dense screen: compact by default, the person's Appearance choice wins (Δ-106). */}
-          <AppShellPane aria-label="Jobs" data-density-default="compact" className="md:flex md:flex-col md:bg-[var(--card)] md:overflow-hidden">
+          {/* A named dense screen: compact by default, the person's Appearance choice wins (Δ-106).
+              The pane paints the card from md, so the table's sticky parts take it (--table-fill). */}
+          <AppShellPane aria-label="Jobs" data-density-default="compact" className="md:flex md:flex-col md:bg-[var(--card)] md:[--table-fill:var(--card)] md:overflow-hidden">
             {/* The view bar keeps one height in both states, so selecting rows never moves the table:
                 its min-height is border-box, so it counts the buttons, the padding and its line (Δ-101). */}
             <div
@@ -740,7 +577,7 @@ export function OpsTable() {
                       </MenuItem>
                     </MenuContent>
                   </Menu>
-                  <Button variant="ghost" size="compact" onClick={() => setSelected(new Set())}>
+                  <Button variant="ghost" size="compact" onClick={() => selection.clear()}>
                     Clear
                   </Button>
                 </>
@@ -759,68 +596,39 @@ export function OpsTable() {
               <div className="ml-auto flex min-w-0 items-center gap-4">
                 {count ? null : (
                   <p className="min-w-0 truncate text-[var(--muted-foreground)] max-lg:hidden">
-                    {grouped ? `Grouped by ${groupBy}, sorted` : 'Sorted'} by {SORT_NAMES[sort.key]}, {sort.dir === 'asc' ? 'lowest first' : 'highest first'}
+                    {grouped ? `Grouped by ${groupBy}, sorted` : 'Sorted'} by {SORT_NAMES[sortKey] ?? sortKey}, {sortedLowFirst ? 'lowest first' : 'highest first'}
                   </p>
                 )}
               </div>
             </div>
 
             {/* The table's rows follow the person's density on <html> (D-70), else this pane's default. */}
-            <div className="md:min-h-0 md:flex-1">
-              {visible.length ? (
-                <ResponsiveCollection
-                  className={regionFit}
-                  desktop={
-                    <ContextMenu>
-                      {/* display: contents, so the table keeps its region; the events still bubble here. */}
-                      <ContextMenuTrigger
-                        className="contents"
-                        onContextMenu={(event) => {
-                          const row = (event.target as HTMLElement).closest('tr[data-job]');
-                          const jobCode = row?.querySelector('td:nth-child(2)')?.textContent ?? null;
-                          if (!jobCode) {
-                            // A heading or a group row: no menu of ours, the browser's own stays.
-                            (event as unknown as { preventBaseUIHandler?: () => void }).preventBaseUIHandler?.();
-                            return;
-                          }
-                          setMenuRow(jobCode);
-                        }}
-                        // A long press opens on Base UI's own timer and sends no contextmenu (iOS
-                        // sends none at all), so the row is read on the touch too, never left at
-                        // the last right-clicked row.
-                        onTouchStart={(event) => {
-                          const row = (event.target as HTMLElement).closest('tr[data-job]');
-                          const jobCode = row?.querySelector('td:nth-child(2)')?.textContent ?? null;
-                          if (!jobCode) {
-                            setMenuRow(null);
-                            (event as unknown as { preventBaseUIHandler?: () => void }).preventBaseUIHandler?.();
-                            return;
-                          }
-                          setMenuRow(jobCode);
-                        }}
-                      >
-                        {table}
-                      </ContextMenuTrigger>
-                      {rowMenu}
-                    </ContextMenu>
-                  }
-                  mobile={cards}
-                />
-              ) : (
-                <div className="p-[var(--surface-padding,1rem)]">
-                  <EmptyState
-                    title="No jobs match your search"
-                    description={`Nothing in production matches "${query.trim()}".`}
-                    action={
-                      // Outline, not secondary: a secondary fill disappears on the sunken empty state.
-                      <Button variant="outline" onClick={() => setQuery('')}>
-                        Clear search
-                      </Button>
-                    }
-                  />
-                </div>
-              )}
-            </div>
+            <DataTable
+              ref={tableRef}
+              className="md:min-h-0 md:flex-1"
+              data={visible}
+              columns={columns}
+              getRowId={(job) => job.code}
+              rowLabel={(job) => job.code}
+              scrollLabel="Production jobs"
+              sorting={sorting}
+              onSortingChange={setSorting}
+              grouping={grouped ? groupBy : null}
+              folded={folded}
+              onFoldedChange={setFolded}
+              selection={selection}
+              rowTitle="code"
+              rowHref={(job) => recordHref(job.code)}
+              linkAs={Link}
+              rowActions={rowActions}
+              rowActionsLabel={(job) => `Actions for ${nameFor(job)}`}
+              contextMenuProps={{ 'data-testid': 'row-menu' } as Partial<ContextMenuContentProps>}
+              rowProps={() => ({ 'data-job': '' })}
+              empty={{ cause: 'no-results', title: 'No jobs match your search', description: `Nothing in production matches "${query.trim()}".`, onClear: () => setQuery('') }}
+              mobile={phoneRow}
+              words={{ selectAll: 'Select all shown jobs', clear: 'Clear search', rowNoun: (n) => (n === 1 ? 'job' : 'jobs') }}
+              lang="en"
+            />
           </AppShellPane>
         </AppShellPanes>
       </AppShell>

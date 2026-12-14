@@ -21,7 +21,8 @@ const MIRROR = {
   button: ["ud-btn", "ud-btn-primary", "ud-btn-secondary", "ud-btn-outline", "ud-btn-ghost", "ud-btn-destructive", "ud-btn-link"],
   card: ["ud-card", "ud-card-header"],
   badge: ["ud-badge", "ud-badge-neutral", "ud-badge-info", "ud-badge-success", "ud-badge-warning", "ud-badge-danger", "ud-badge-progress", "ud-badge-brand", "ud-badge-solid", "ud-badge-icon", "ud-badge-wrap"],
-  table: ["ud-table", "ud-table-scroll", "ud-table-numeric", "ud-table-sticky", "ud-table-group", "ud-table-sort"],
+  // W3-09: the sticky leading column and its edge, the twins of TableHead and TableCell sticky="start".
+  table: ["ud-table", "ud-table-scroll", "ud-table-numeric", "ud-table-sticky", "ud-table-group", "ud-table-sort", "ud-table-sticky-columns", "ud-table-sticky-start", "ud-table-sticky-edge"],
   input: ["ud-input"],
   textarea: ["ud-input"],
   "empty-state": ["ud-empty-state"],
@@ -72,6 +73,10 @@ const MIRROR = {
   // Wave 3 slice 1 (W3-03 to W3-06, D-86, D-87, D-88): ListRow renders these classes itself, so the
   // React row and the static one read one stylesheet (plan 3.10).
   "list-row": ["ud-list-rows", "ud-list-row", "ud-list-row-check", "ud-list-row-title", "ud-list-row-meta", "ud-list-row-controls", "ud-list-row-actions", "ud-list-group", "ud-list-group-toggle"],
+  // Wave 3 slice 2 (W3-09, W3-12): DataTable draws with Table, so its static form is ud-table; Pagination
+  // writes ud-pagination's own markup, one stylesheet for both (D-95 proposed).
+  "data-table": "a static table is ud-table (the row lines, the sticky header, ud-table-sticky-start); sorting, grouping, the selection and virtual rows need script (plan 3.10)",
+  pagination: ["ud-pagination", "ud-pagination-prev", "ud-pagination-next", "ud-pagination-page"],
   "bulk-bar": "the selection needs script (the range, the count, Select all, the apply-at-once with undo); a static list ticks its rows with native checkboxes and offers its actions as buttons (plan 3.10)",
   "use-selection": "a hook: a static list's ticks are native checkboxes, drawn by ud-list-row's :has(), with no range (plan 3.10)",
   "use-shortcut": "a hook: a static page binds no single keys (no static selection script, plan 3.10)",
@@ -87,7 +92,6 @@ const STATIC_PATTERNS = {
   search: ["ud-search"],
   progress: ["ud-progress", "ud-progress-indicator"],
   steps: ["ud-steps"],
-  pagination: ["ud-pagination", "ud-pagination-prev", "ud-pagination-next", "ud-pagination-page"],
   disclosure: ["ud-disclosure"],
   // Static batch 2 (W2-28): the product tile, whose React form is Pressable plus Card.
   "product-tile": ["ud-product-tile", "ud-product-tile-photo", "ud-product-tile-title", "ud-product-tile-meta"],
@@ -449,7 +453,7 @@ test("ud-table draws the row and header lines, sticks, groups and sorts as Table
   assert.match(body(".ud-table tbody:last-of-type > tr:last-child > *"), /border-bottom:\s*0/)
   assert.match(body(".ud-table thead th"), /box-shadow:\s*inset 0 calc\(var\(--border-width, 1px\) \* -1\) 0 var\(--header-divider\)/)
   const sticky = body(".ud-table-sticky thead th")
-  for (const declaration of ["position: sticky", "top: 0", "background: var(--card-fill, var(--card))"]) assert.ok(sticky.includes(declaration), `ud-table-sticky: ${declaration}`)
+  for (const declaration of ["position: sticky", "top: 0", "background: var(--table-surface, var(--card-fill, var(--card)))"]) assert.ok(sticky.includes(declaration), `ud-table-sticky: ${declaration}`)
   const group = body(".ud-table .ud-table-group > th")
   for (const declaration of ["height: var(--row-height, var(--touch-target-min))", "font-size: var(--text-xs, 0.75rem)", "line-height: var(--text-xs-leading, 1rem)", "font-weight: var(--fw-semibold)", "color: var(--muted-foreground)"]) {
     assert.ok(group.includes(declaration), `ud-table-group: ${declaration}`)
@@ -662,11 +666,12 @@ test("the static batch 1 patterns read the shared roles and sizes", () => {
   assert.match(body('.ud-steps > li[aria-current="step"]'), /font-weight:\s*var\(--fw-semibold\)/)
   assert.match(body('.ud-steps > li[aria-current="step"]::before'), /background:\s*var\(--foreground\);\s*color:\s*var\(--background\)/, "the current step is in ink")
   assert.match(body(".ud-steps > li::before"), /border-radius:\s*var\(--badge-radius, 4px\)/, "a step's mark is the tag shape, not a pill (ban 12)")
-  const current = body('.ud-pagination > a[aria-current="page"]')
+  // W3-12: the React Pagination writes buttons when the page changes in place; they read the same rules.
+  const current = body('.ud-pagination > a[aria-current="page"],\n.ud-pagination > button[aria-current="page"]')
   assert.match(current, /background:\s*var\(--interactive-selected\)/)
   assert.match(current, /inset 0 0 0 1px var\(--interactive-selected-border\)/)
   assert.doesNotMatch(css, /\.ud-pagination[^{]*\{[^}]*--primary/, "the current page is never the accent fill (spec 22)")
-  for (const selector of [".ud-pagination > a,\n.ud-pagination > span"]) {
+  for (const selector of [".ud-pagination > a,\n.ud-pagination > button,\n.ud-pagination > span"]) {
     const box = body(selector)
     assert.match(box, /height:\s*var\(--control-height\)/)
     assert.match(box, /min-height:\s*var\(--touch-target-min\)/)
@@ -697,7 +702,7 @@ test("ud-pagination: one line under 768px, the numbers from 768px", () => {
   assert.match(rule, /\.ud-pagination:has\(> \.ud-pagination-page\) \{ flex-wrap: nowrap; justify-content: space-between; \}/, "one line, the ends at the edges")
   assert.match(
     rule,
-    /\.ud-pagination:has\(> \.ud-pagination-page\) > a:not\(\.ud-pagination-prev\):not\(\.ud-pagination-next\),\s*\.ud-pagination:has\(> \.ud-pagination-page\) > span:not\(\.ud-pagination-page\) \{ display: none; \}/,
+    /\.ud-pagination:has\(> \.ud-pagination-page\) > a:not\(\.ud-pagination-prev\):not\(\.ud-pagination-next\),\s*\.ud-pagination:has\(> \.ud-pagination-page\) > button:not\(\.ud-pagination-prev\):not\(\.ud-pagination-next\),\s*\.ud-pagination:has\(> \.ud-pagination-page\) > span:not\(\.ud-pagination-page\) \{ display: none; \}/,
     "the numbers and the gaps hide, only where the page line is",
   )
   // The page line is text in ink, not the muted gap, and it never hides from a screen reader on a phone.

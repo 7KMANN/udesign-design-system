@@ -10,10 +10,11 @@ const ORDERS = [
   { id: 'UD-1042', item: 'T-shirt coton épais, broderie poitrine', pieces: 48 },
 ];
 
-const collection = (
+const collection = (mount: 'both' | 'one' = 'both', label = 'Orders, table') => (
   <ResponsiveCollection
+    mount={mount}
     desktop={
-      <Table scrollLabel="Orders, table">
+      <Table scrollLabel={label}>
         <TableHeader>
           <TableRow>
             <TableHead>Order</TableHead>
@@ -57,19 +58,20 @@ export default examplePage({
   title: 'ResponsiveCollection',
   group: 'Content',
   useWhen:
-    'One collection, two renderings: a table from md, cards below it. Use it for a dense table a phone cannot hold. It answers the window (a media query), not its container, so the phone frame below is the honest view of a phone.',
+    'One collection, two renderings: a table from md, cards or ListRows below it. Use it for a dense table a phone cannot hold. It answers the window (a media query), not its container, so the phone frame below is the honest view of a phone. mount="one" builds only the layout that fits.',
   source: 'registry/new-york/ui/responsive-collection.tsx',
   rules: [
     'DESIGN.md "Layout and responsive behavior": "Dense tables switch to a card collection or use deliberate horizontal scrolling with useful sticky context."',
     'DESIGN.md: "Validate at 375px, not only at a desktop browser narrowed by eye."',
     'Rule 5: a control repeated per card is secondary',
+    'W3-11 (D-89, proposed): mount="one" mounts only the layout that fits after hydration; the server renders both, so nothing mismatches. The default stays "both".',
   ],
   examples: [
     {
       name: 'At this window',
       render: () => (
         <div className="grid gap-2">
-          {collection}
+          {collection()}
           <Note>From 768px wide the table shows, below it the cards. This row answers the browser window.</Note>
         </div>
       ),
@@ -78,8 +80,17 @@ export default examplePage({
       name: 'Phone, 375px',
       render: () => (
         <FramedExample component="responsive-collection" example="Phone, 375px" title="ResponsiveCollection at 375px" width={375} height="18rem">
-          <div className="p-4">{collection}</div>
+          <div className="p-4">{collection()}</div>
         </FramedExample>
+      ),
+    },
+    {
+      name: 'Mount one',
+      render: () => (
+        <div className="grid gap-2">
+          {collection('one', 'Orders, table, mounted alone')}
+          <Note>mount="one": only the layout that fits is in the page (the other is not hidden, it is not built), so a long table is never built twice. DataTable passes it.</Note>
+        </div>
       ),
     },
   ],

@@ -40,7 +40,6 @@ const STATIC_ONLY: Record<string, string> = {
   search: "ud-search",
   progress: "ud-progress",
   steps: "ud-steps",
-  pagination: "ud-pagination",
   disclosure: "ud-disclosure",
   // Static batch 2 (W2-28, D-83): its React form is Pressable plus Card, so no twin is planned.
   "product-tile": "ud-product-tile",
@@ -96,6 +95,7 @@ const PAGES_BY_BUILDER: Record<string, readonly string[]> = {
   "wave 2 slice 3 (W2-19, W2-20, W2-22)": ["toaster", "confirm-dialog", "drawer"],
   "wave 2 slice 4 (W2-29)": ["copy-button"],
   "wave 3 slice 1 (W3-05, W3-06)": ["list-row", "bulk-bar"],
+  "wave 3 slice 2 (W3-09, W3-12)": ["data-table", "pagination"],
 }
 
 const components = registry.items
