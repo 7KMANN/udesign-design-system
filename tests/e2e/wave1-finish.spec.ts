@@ -154,56 +154,8 @@ for (const density of ["standard", "compact"] as const) {
   })
 }
 
-// Δ-98: in forced colours the browser paints every background Canvas, so an icon drawn as a mask
-// over a background vanished from the static twins. Each paints in CanvasText now, GrayText when
-// its control is unavailable, and a done step's number stays hidden behind its check.
-test("forced colours: every static mask icon paints in the system's text colour", async ({ page }) => {
-  test.setTimeout(300_000)
-  await page.setViewportSize({ width: 1280, height: 900 })
-  await page.emulateMedia({ forcedColors: "active" })
-  const masks = [
-    ["badge", ".ud-badge-icon:not([aria-busy=true])", "::before"],
-    ["table", ".ud-table-sort", "::after"],
-    ["native-select", ".ud-native-select:not(:has(> select:disabled))", "::after"],
-    ["search", ".ud-search", "::before"],
-    ["steps", '.ud-steps > li:has(~ li[aria-current="step"])', "::after"],
-    ["pagination", '.ud-pagination-prev:not([aria-disabled="true"])', "::before"],
-    ["pagination", '.ud-pagination-next:not([aria-disabled="true"])', "::after"],
-    ["disclosure", ".ud-disclosure > summary", "::after"],
-  ] as const
-  const unavailable = [
-    ["native-select", ".ud-native-select:has(> select:disabled)", "::after"],
-    ["pagination", '.ud-pagination-prev[aria-disabled="true"]', "::before"],
-    ["pagination", '.ud-pagination-next[aria-disabled="true"]', "::after"],
-  ] as const
-  const system = await page.evaluate(() => {
-    const probe = document.createElement("i")
-    document.body.appendChild(probe)
-    const read = (value: string) => {
-      probe.style.color = value
-      return getComputedStyle(probe).color
-    }
-    const colours = { text: read("CanvasText"), gray: read("GrayText"), canvas: read("Canvas") }
-    probe.remove()
-    return colours
-  })
-  let open = ""
-  const paints = async (name: string, selector: string, pseudo: string) => {
-    if (open !== name) {
-      await openWorkbench(page, `component=${name}&design=operations&theme=light`)
-      open = name
-    }
-    return page.evaluate(([selector, pseudo]) => [...new Set([...document.querySelectorAll(selector)].map((node) => getComputedStyle(node, pseudo).backgroundColor))], [selector, pseudo] as const)
-  }
-  for (const [name, selector, pseudo] of masks) expect(await paints(name, selector, pseudo), `${selector}${pseudo}`).toEqual([system.text])
-  for (const [name, selector, pseudo] of unavailable) expect(await paints(name, selector, pseudo), `${selector}${pseudo}`).toEqual([system.gray])
-  await openWorkbench(page, "component=steps&design=operations&theme=light")
-  const done = await page.evaluate(() =>
-    [...document.querySelectorAll('.ud-steps > li:has(~ li[aria-current="step"])')].map((node) => getComputedStyle(node, "::before").color),
-  )
-  expect(done.length).toBeGreaterThan(0)
-  for (const colour of done) expect(colour, "a done step's number stays hidden").toBe("rgba(0, 0, 0, 0)")
-})
+// Δ-98, forced colours: every static mask icon paints in the system's text colour, in
+// tests/e2e/forced-colours.ts (Chromium and Firefox).
 
 // Δ-99: the task panel's rule for a ticked step's text also reached TaskCheck's box (a span inside
 // the li), so its check took the muted text colour on the hue fill, about 1.2:1.

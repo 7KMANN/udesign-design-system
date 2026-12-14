@@ -1,5 +1,6 @@
 import AxeBuilder from "@axe-core/playwright"
 import { expect, test, type Page } from "@playwright/test"
+import { NO_TOUCH_HOLD } from "./touch-reach"
 
 // Wave 2 slice 3 (W2-24): the ops pages' actions, end to end. A change applies at once and the toast
 // offers Undo for 8s; Ctrl+Z still puts it back after the toast closed (D-77 proposed; Kaleb, Q3:
@@ -253,7 +254,7 @@ test.describe("Row menus on touch (W2-24)", () => {
   test.use({ hasTouch: true, isMobile: true })
 
   test("a long press on a queue row at 375 opens that row's menu with its 6 items", async ({ page, browserName }) => {
-    test.skip(browserName !== "chromium", "the touch hold goes through the Chromium DevTools protocol")
+    test.skip(browserName !== "chromium", NO_TOUCH_HOLD)
     await openPage(page, "ops-queue", "mobile")
     const row = page.locator("li[data-job]").nth(1)
     const code = (await row.getAttribute("data-job"))!
@@ -273,7 +274,7 @@ test.describe("Row menus on touch (W2-24)", () => {
   })
 
   test("a long press on a table row acts on that row, not the last right-clicked one", async ({ page, browserName }) => {
-    test.skip(browserName !== "chromium", "the touch hold goes through the Chromium DevTools protocol")
+    test.skip(browserName !== "chromium", NO_TOUCH_HOLD)
     await page.setViewportSize({ width: 1024, height: 900 })
     await page.goto("/?embed=1&page=ops-table&design=operations&theme=light&viewport=desktop&tokens=current")
     await expect(page.locator(".showcase-embed")).toBeVisible({ timeout: 30_000 })

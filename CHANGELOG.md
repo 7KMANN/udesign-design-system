@@ -113,7 +113,7 @@ Shop Floor is a page without a build: Kaleb's main account rebuilds it from a pr
 
 Wave 2, "Overlays" (ECH-527, `docs/research/2026-12-components/roadmap.md` section 5), built on the branch `feat/v4-waves` on top of v4.0.0 below, unreleased. The plan is `docs/research/2026-12-components/wave-2-plan.md`, five slices run one after another: slice 1 (W2-01 to W2-09) installs Base UI and builds the overlay foundation, the overlay tokens, the Popover and the records; slice 2 (W2-10 to W2-18) Kbd, the menus, the pickers, the phone form and the ops lists; slice 3 (W2-19 to W2-24) the Toaster with undo, ConfirmDialog, the Drawer, dialog motion and the tooltip; slice 4 (W2-25 to W2-32) static batch 2; slice 5 (W2-33 to W2-38) Alert actions, the items wave 1 moved here, hardening and the approval page.
 
-Each entry is `PROPOSED` in `docs/v2/DECISIONS.md` round 28, pending Kaleb's approval of the built pages. Round 27 took D-75, so the plan's D-75 to D-84 are D-76 to D-85 here; derived entries start at Δ-108. Kaleb's words: on the library, "Look first, then Base UI (Recommended)" (D-76); on undo, "Apply now, 8s Annuler toast (Recommended)" (D-77).
+Each entry is `PROPOSED` in `docs/v2/DECISIONS.md` round 28, pending Kaleb's approval of the built pages. Round 27 took D-75, so the plan's D-75 to D-84 are D-76 to D-85 here; derived entries start at Δ-108. The fixes of wave 2's open issues (`fix/w2-open-issues`, merged into v4.2.0) are Δ-182 to Δ-191, in the block after round 29. Kaleb's words: on the library, "Look first, then Base UI (Recommended)" (D-76); on undo, "Apply now, 8s Annuler toast (Recommended)" (D-77).
 
 Cut from wave 2: `showcase/static-product.html` (W2-34, Δ-116), the brief's first cut line in slice 5; the static catalog keeps showing every batch 2 part. Built after a cut: IconButton's default tooltip (W2-23's cut line, D-82) in slice 5, and the job queue's row ContextMenu that slice 2 cut in slice 3 (W2-24).
 
@@ -178,6 +178,15 @@ Cut from wave 2: `showcase/static-product.html` (W2-34, Δ-116), the brief's fir
 - **IconButton's name is said once** (Δ-141; D-82): its tooltip repeats the label, so the button no longer points at it with `aria-describedby`; a caller's own still wins.
 - **The undo-done toast speaks one language** (Δ-141; D-77): "Annulé" and its tone word follow the undo toast's language and region, not the page's ("Succès : Annulé", never "Success : Annulé"), React and static; the tone word is followed by a no-break space and a colon in French, a colon alone in English.
 - **A right click on an open menu stays in it** (Δ-141; D-78): Menu, its submenus and ContextMenu prevent the browser's own menu on their popup and keep the event there, so a second right click over the open menu no longer draws the browser's menu on top.
+- **A tap picks a Combobox or Picker option in WebKit** (Δ-182; wave 2 open issue 1): Base UI prevented the option's press, and WebKit then sent no click for a tap. On touch the option lets the press through; the focus stays in the field as before, and a mouse and the keys are unchanged. Measured in Playwright's WebKit at 375px; a real iPhone is unconfirmed.
+- **A tap on the Picker's backdrop closes it in Firefox** (Δ-183; wave 2 open issue 2): the press no longer moves the focus out of the popup before the popup closes, so Base UI no longer reads it as a press inside the picker. Measured in Playwright's Firefox; Chromium and WebKit closed it already.
+- **The forced colours, copy and checkbox checks run in Firefox too, and the copy and checkbox in WebKit** (Δ-184; wave 2 open issue 3): repository tests only, nothing installed changes.
+- **Browser tests that failed at random under load** (Δ-185; wave 2 open issue 4): the Toaster's pause tests, the Tooltip's delay tests, axe on an opening popup, a closing popup or host, a dialog read as it leaves, the waits for an entrance to end, a late right click in Firefox and WebKit, a Firefox tap read as a long press, the frames' axe test and a navigation Windows refused a socket now wait for the state they check. Two stay open: they come from a page that stops drawing on a loaded machine. Repository tooling, nothing installed changes.
+- **The static parts come minified too** (Δ-187; wave 2 open issue 6): `dist/ud-static.min.js`, 9.4 KB gzip against the readable file's 16.2 KB, with its source map. The same code and the same `window.udStatic` as `dist/ud-static.js`, which stays as it was.
+- **The task tool's Today header no longer overlaps in French on a phone** (Δ-188; wave 2 open issue 7): the Moi / Jules / Tout le monde switch wraps under "Aujourd'hui" where both do not fit; the title keeps its size. On a phone, and in the 375 device frame, the tool fills the screen, so its bottom bar sits at the foot and the toasts above it, never over it.
+- **The hold toast's corner follows the --task-radius token** (Δ-189; wave 2 open issue 8): it took the 6px fallback unless the page put `data-scenario="task"` on `body` or `html`. Nothing changes on screen while the token is 6px.
+- **A static large check tile** (Δ-190; wave 2 open issue 10): `ud-checkbox-tile`, a label around a `ud-checkbox` and its words, the whole tile the press target, for checklists on a touch screen. Ticked changes its boundary and fill and the box shows its check. Shown in `examples/static-catalog.html`.
+- **The sticky table header stacks at --z-sticky** (Δ-191; wave 2 open issue 12), inside a scroll region that isolates its stacking: over the rows and a sticky column, under the page's bars, the toasts and the popups. Nothing changes on screen.
 
 ### For GlobalVision
 
@@ -193,7 +202,7 @@ Cut from wave 2: `showcase/static-product.html` (W2-34, Δ-116), the brief's fir
 - A menu or a picker inside a clickable row or a table row needs no `stopPropagation` of its own (Δ-121).
 - Add `toaster` by name and mount `<Toaster />` once; re-add `dialog`, `sheet` and `tooltip`; `confirm-dialog` comes with `core` (D-77, D-81, D-82). Replace the `<Toaster />` from `components/ui/sonner.tsx` at `app/[lang]/layout.tsx:127` with the registry one; never mount both, or every sonner `toast()` shows twice.
 - Re-adding `core` overwrites `components/ui/confirm-dialog.tsx` (GV-13, 21 importers): migrate them in the same change (`variant` to `tone`, `onCloseAutoFocus` to `finalFocus`, `title` a string, set `confirmLabel`). Move the 6 stock `alert-dialog`s to `ConfirmDialog` before opening a menu, a picker or a toast from one: they centre with a translate, which clips a fixed popup, and sit above `--z-toast` outside any toast slot (D-81).
-- Do not move a combobox or picker used on phones (`suggest-combobox.tsx`, the address and search inputs) until the WebKit tap issue (`base-ui-spike.md` section 13) is cleared on a real iPhone (D-76). A change that applies at once calls `toast.undo(title, onUndo)`; a delete, an invoice or money uses `ConfirmDialog`. A screen that draws its own undo toast or listens for Ctrl+Z itself (the showcase's task tool did) moves to the Toaster's; task ticks use `hold: true` (D-65 departure 8).
+- A tap picks a Combobox or Picker option in Playwright's WebKit now (Δ-182); a real iPhone has not confirmed it, so check one before a phone combobox (`suggest-combobox.tsx`, the address and search inputs) moves. A change that applies at once calls `toast.undo(title, onUndo)`; a delete, an invoice or money uses `ConfirmDialog`. A screen that draws its own undo toast or listens for Ctrl+Z itself (the showcase's task tool did) moves to the Toaster's; task ticks use `hold: true` (D-65 departure 8).
 - A dialog that relied on the 512px default is 480 now; pass `size="lg"` (640) where it needs more (Δ-125).
 - A `SheetContent` with no `SheetDescription` should pass `aria-describedby={undefined}` (Δ-113).
 - A phone task with a few fields can take `drawer` in place of a bottom `Sheet` (D-80).
@@ -203,6 +212,7 @@ Cut from wave 2: `showcase/static-product.html` (W2-34, Δ-116), the brief's fir
 - A toast fired from a region that sets its own density passes `from` (the element the change came from), so its buttons keep that region's targets (Δ-141).
 - A context menu whose page reads the row from the event reads it on `touchstart` too (Δ-141).
 - Re-add `button`, `tabs` and `nav-item` for their forced-colours marks (Δ-118). A selected or current state the app draws itself should also fill with `Highlight` in `@media (forced-colors: active)`.
+- A table with a sticky header now isolates its stacking (Δ-191). A sticky cell of your own inside it that must cover the header stacks above `--z-sticky` (`calc(var(--z-sticky, 10) + 1)`), as the registry's sticky column header cells do.
 
 ### For Boutique
 
@@ -227,6 +237,9 @@ Cut from wave 2: `showcase/static-product.html` (W2-34, Δ-116), the brief's fir
 - `.ud-btn[aria-pressed="true"]`, `.ud-nav-item[aria-current="page"]` and `ud-pagination`'s current page fill with `Highlight` in forced colours (Δ-118; W2-36).
 - `showcase/static-product.html`, a product page made only of `dist/` files, is cut from wave 2 (Δ-116); `examples/static-catalog.html` remains the reference for the batch 2 markup.
 - The Shop Floor's own classes move to the twins (D-83, D-84, Δ-114): `.toast` to `ud-toast` (its 3s hold is `udStatic.toast.undo`'s `hold`), `.cg` to `ud-choice-group`, `.confirm` to the `ud-dialog` confirm, and the `.tick` buttons to `ud-checkbox` on a native checkbox.
+- A page may link `ud-static.min.js` (copy `ud-static.min.js.map` with it) instead of `ud-static.js`: the same parts, a third of the size (Δ-187).
+- On Safari before 17.5 a static dialog opens at once, without its entrance; before Safari 17 the toasts show as a list in their region. Both are tested (Δ-186).
+- `ud-checkbox-tile` is the static large check tile (Δ-190): a `<label>` around a native checkbox wearing `ud-checkbox`, no script needed. Shop Floor's owner decides whether its `.vcheck` moves to it.
 
 ## Unreleased: v4.0.0
 

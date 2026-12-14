@@ -332,12 +332,16 @@ test.describe("workbench example pages", () => {
     ).toContainEqual(expect.stringMatching(/^button-name .*data-seeded/))
   })
 
+  // One test per page and view (wave 2 open issue 4): the picker's 27 frames in both views took 1.7 to
+  // 3.5 minutes of the 4-minute limit at 4 workers, and passed it under the full suite's load. Each
+  // view on its own does half the work under the same limit; the checks are the same.
   for (const name of FRAME_PAGES) {
-    test(`every example frame of ${name} passes axe, operations light and presentation dark`, async ({ page }) => {
-      test.setTimeout(240_000)
-      await page.setViewportSize({ width: 1280, height: 900 })
-      const found: string[] = []
-      for (const view of ["design=operations&theme=light", "design=presentation&theme=dark"]) {
+    for (const [design, theme] of [["operations", "light"], ["presentation", "dark"]] as const) {
+      test(`every example frame of ${name} passes axe, ${design} ${theme}`, async ({ page }) => {
+        test.setTimeout(240_000)
+        await page.setViewportSize({ width: 1280, height: 900 })
+        const found: string[] = []
+        const view = `design=${design}&theme=${theme}`
         await openWorkbench(page, `component=${name}&${view}`)
         const keys = await readyFrames(page)
         expect(keys.length, `${name} has frames`).toBeGreaterThan(0)
@@ -347,8 +351,8 @@ test.describe("workbench example pages", () => {
             for (const node of violation.nodes) found.push(`${view} ${key} ${violation.id} ${node.target.join(" >> ")}`)
           }
         }
-      }
-      expect(found).toEqual([])
-    })
+        expect(found).toEqual([])
+      })
+    }
   }
 })

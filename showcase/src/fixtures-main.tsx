@@ -279,6 +279,12 @@ declare global {
   interface Window {
     /** The open dialog's box, and the box of a copy laid out with today's centring classes. */
     udMeasureDialog?: () => { now: BoxReading; today: BoxReading } | null;
+    /**
+     * Why the overlay-nesting context menu last closed (Base UI's reason), written as it closes,
+     * before any frame: the nesting checks read it to see whether a right click's release closed
+     * the menu (tests/e2e/overlay-nesting.ts, openContextMenu).
+     */
+    udContextMenuClose?: string;
   }
 }
 interface BoxReading {
@@ -392,7 +398,11 @@ function ContextMenuWidget({ long }: { long: boolean }) {
   return (
     <div className="grid w-full justify-items-stretch gap-2">
       <ul className="m-0 grid list-none gap-1 p-0">
-        <ContextMenu>
+        <ContextMenu
+          onOpenChange={(open, details) => {
+            if (!open) window.udContextMenuClose = details.reason;
+          }}
+        >
           <ContextMenuTrigger render={<li />}>
             <Pressable data-testid="widget-trigger" className="flex w-full items-center rounded-[var(--radius)] px-3 py-2 text-left" onClick={() => setOpened((n) => n + 1)}>
               Caps, navy (UD-1042)

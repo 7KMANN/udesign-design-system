@@ -1,5 +1,6 @@
 import AxeBuilder from "@axe-core/playwright"
 import { expect, test, type Locator, type Page } from "@playwright/test"
+import { NO_TOUCH_DRAG } from "./touch-reach"
 
 // Wave 2 slice 3 (W2-19 to W2-23): the Toaster and its undo, ConfirmDialog, Dialog and Sheet motion,
 // sizes and corners, the Drawer and the Tooltip, in the browser (D-77, D-80, D-81, D-82 proposed). The
@@ -26,8 +27,44 @@ async function msUntilGone(locator: Locator, timeout = 15_000): Promise<number> 
   return Date.now() - started
 }
 
-/** Waits for every animation on the element to end. */
-const settle = (locator: Locator) => locator.evaluate((el) => Promise.all(el.getAnimations().map((a) => a.finished.catch(() => undefined))))
+/**
+ * Opens the fixture on Playwright's clock, paused once the page has loaded (wave 2 open issue 4). The
+ * two "every timer waits" tests give each toast 1s and then put the pointer or the focus on the toasts.
+ * Under the full suite's load the second click alone took 0.9s, so the first toast's second had run
+ * out before the pointer or the focus arrived, and the toast was gone: the test never gave the pause a
+ * chance. On the paused clock the toasts mount (sonner adds them on a timer, so the test moves the
+ * clock 20ms) and their timers start, but none moves until clock.resume(), which the tests call once
+ * the pointer or the focus is on the toasts. From there the time is real again and the checks are the
+ * ones they were.
+ */
+async function openOnPausedClock(page: Page) {
+  await page.clock.install({ time: new Date("2026-12-13T08:00:00") })
+  await openFixture(page, "toasts")
+  await page.clock.pauseAt(new Date("2026-12-13T08:10:00"))
+}
+
+/**
+ * Waits for the element, then for every animation on it to end. Polled, never awaited (wave 2 open
+ * issue 4): a page that stops drawing on a loaded machine never finishes an animation, and an awaited
+ * `finished` then holds the test to its 300s, where a poll fails at the expect's own timeout, saying
+ * what it waited for (overlay-nesting.ts, animationsRunning). A spinner's animation, which never ends,
+ * and a paused one are left out.
+ */
+async function settle(locator: Locator) {
+  await expect(locator, "it is there").toBeAttached()
+  await expect
+    .poll(
+      () =>
+        locator.evaluateAll(
+          (elements) =>
+            elements
+              .flatMap((element) => element.getAnimations())
+              .filter((animation) => animation.playState === "running" && animation.effect?.getComputedTiming().endTime !== Infinity).length,
+        ),
+      { message: "its animations run to their end" },
+    )
+    .toBe(0)
+}
 
 test.describe("Toaster (W2-19)", () => {
   test.beforeEach(async ({ page }) => {
@@ -75,13 +112,17 @@ test.describe("Toaster (W2-19)", () => {
   })
 
   test("every timer waits while the pointer is on the toasts", async ({ page }) => {
+    await openOnPausedClock(page)
     await setToken(page, "--toast-duration", "1s")
     await setToken(page, "--undo-window", "1s")
     await page.getByTestId("success").click()
     await page.getByTestId("undo").click()
+    await page.clock.runFor(20)
     const success = toastNamed(page, "Lien copié")
     const undo = toastNamed(page, "Commande archivée")
+    await expect(success).toBeVisible()
     await undo.hover()
+    await page.clock.resume()
     await page.waitForTimeout(2200)
     await expect(success).toHaveCount(1)
     await expect(undo).toBeVisible()
@@ -91,13 +132,17 @@ test.describe("Toaster (W2-19)", () => {
   })
 
   test("every timer waits while the focus is in the toasts, which sonner alone does not do", async ({ page }) => {
+    await openOnPausedClock(page)
     await setToken(page, "--toast-duration", "1s")
     await setToken(page, "--undo-window", "1s")
     await page.getByTestId("undo").click()
     await page.getByTestId("success").click()
+    await page.clock.runFor(20)
     const undo = toastNamed(page, "Commande archivée")
     const success = toastNamed(page, "Lien copié")
+    await expect(success).toBeVisible()
     await undo.getByRole("button", { name: "Fermer" }).focus()
+    await page.clock.resume()
     await page.waitForTimeout(2200)
     await expect(undo).toBeVisible()
     await expect(success).toHaveCount(1)
@@ -324,10 +369,13 @@ test.describe("Dialog and Sheet: motion, sizes, corners (W2-21)", () => {
     })
     expect(open).toEqual({ transform: "none", translate: "none", scale: "none", opacity: "1", running: 0 })
     await page.keyboard.press("Escape")
-    // Read while it leaves; on a loaded machine it may already be gone (detached, or unmounted).
-    const leaving = await dialog
-      .evaluate((el) => (el.isConnected ? { name: getComputedStyle(el).animationName, duration: getComputedStyle(el).animationDuration } : null))
-      .catch(() => null)
+    // Read while it leaves; on a loaded machine it may already be gone. Read by the page, which answers
+    // at once either way: a locator's evaluate waits, with no timeout, for an element that has gone,
+    // and held the test to its 300s once the 150ms exit had ended before the read (wave 2 open issue 4).
+    const leaving = await page.evaluate(() => {
+      const el = document.querySelector('[data-testid="dialog-md"]')
+      return el ? { name: getComputedStyle(el).animationName, duration: getComputedStyle(el).animationDuration } : null
+    })
     if (leaving) expect(leaving).toEqual({ name: "ud-dialog-out", duration: seconds(tokens.fast) })
     await expect(dialog).toHaveCount(0)
   })
@@ -413,7 +461,7 @@ test.describe("Drawer (W2-22)", () => {
     test.use({ viewport: { width: 375, height: 812 }, hasTouch: true, isMobile: true })
 
     test("rounded top, no transform at rest, the focus inside; a swipe down closes it", async ({ page, browserName }) => {
-      test.skip(browserName !== "chromium", "the touch drag goes through Chromium's protocol, as base-ui-spike.md section 14 step 6")
+      test.skip(browserName !== "chromium", NO_TOUCH_DRAG)
       await openFixture(page, "dialogs")
       await page.getByTestId("open-drawer").tap()
       const drawer = page.getByTestId("drawer")
@@ -434,7 +482,7 @@ test.describe("Drawer (W2-22)", () => {
     })
 
     test("snap points: it opens at half the screen, and a drag up takes it to the whole", async ({ page, browserName }) => {
-      test.skip(browserName !== "chromium", "the touch drag goes through Chromium's protocol")
+      test.skip(browserName !== "chromium", NO_TOUCH_DRAG)
       await openFixture(page, "dialogs")
       await page.getByTestId("open-drawer-snap").tap()
       const drawer = page.getByTestId("drawer-snap")
@@ -465,18 +513,38 @@ test.describe("Drawer (W2-22)", () => {
   })
 })
 
+/**
+ * Measures the hover delay in the page (wave 2 open issue 4): from the pointer's first move on the
+ * trigger (Radix opens on pointermove) to the tooltip's mount. The tests read it after a fixed wait
+ * behind hover(): under load the 200ms wait took 470ms, past the 400ms delay, and the test read a
+ * tooltip that had opened on time as one that opened too soon. The page's own clock has no such gap.
+ */
+async function watchTooltipDelay(page: Page) {
+  await page.evaluate(() => {
+    const timing = { moved: 0, shown: 0 }
+    ;(window as unknown as { udTooltipTiming: typeof timing }).udTooltipTiming = timing
+    document.querySelector('[data-testid="tooltip-trigger"]')!.addEventListener("pointermove", () => (timing.moved ||= performance.now()))
+    new MutationObserver(() => {
+      if (!timing.shown && document.querySelector('[data-testid="tooltip"]')) timing.shown = performance.now()
+    }).observe(document.body, { childList: true, subtree: true })
+  })
+  return () => page.evaluate(() => {
+    const timing = (window as unknown as { udTooltipTiming: { moved: number; shown: number } }).udTooltipTiming
+    return timing.moved > 0 && timing.shown > 0 ? timing.shown - timing.moved : null
+  })
+}
+
 test.describe("Tooltip (W2-23)", () => {
   test("hover opens it after --motion-delay-tooltip; keyboard focus at once; Escape closes it", async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 800 })
     await openFixture(page, "dialogs")
     const tooltip = page.getByTestId("tooltip")
     const trigger = page.getByTestId("tooltip-trigger")
-    const started = Date.now()
-    await trigger.hover()
-    await page.waitForTimeout(200)
     await expect(tooltip).toHaveCount(0)
+    const delay = await watchTooltipDelay(page)
+    await trigger.hover()
     await expect(tooltip).toBeVisible()
-    expect(Date.now() - started, "opened after the 400ms delay").toBeGreaterThanOrEqual(380)
+    expect(await delay(), "opened after the 400ms delay, from the pointer's first move on the trigger").toBeGreaterThanOrEqual(380)
     // Radix keeps a grace area between the trigger and the tooltip and closes on the next move
     // outside it: a real pointer moves in steps.
     await page.mouse.move(600, 600, { steps: 6 })
@@ -498,12 +566,11 @@ test.describe("Tooltip (W2-23)", () => {
     })
     await page.setViewportSize({ width: 1280, height: 800 })
     await openFixture(page, "dialogs")
-    const started = Date.now()
-    await page.getByTestId("tooltip-trigger").hover()
-    await page.waitForTimeout(800)
     await expect(page.getByTestId("tooltip")).toHaveCount(0)
+    const delay = await watchTooltipDelay(page)
+    await page.getByTestId("tooltip-trigger").hover()
     await expect(page.getByTestId("tooltip")).toBeVisible({ timeout: 3000 })
-    expect(Date.now() - started).toBeGreaterThanOrEqual(1150)
+    expect(await delay(), "opened after the token's 1200ms").toBeGreaterThanOrEqual(1150)
   })
 
   test("the shortcut shows as keycaps hidden from assistive technology, and the trigger names it", async ({ page }) => {

@@ -189,6 +189,18 @@
                     <div class="ud-choice-group" id="delai-choix" data-slot="choice-group" data-variant="rows" data-name="delai" style="--choice-intrinsic: 8.5rem"><div class="ud-choice-group-items" role="radiogroup" data-slot="choice-group-items" data-variant="rows" aria-labelledby="delai" aria-describedby="delai-choix-note"><button class="ud-choice" type="button" role="radio" data-slot="choice-group-item" value="standard" aria-checked="true" tabindex="0" aria-label="Standard, 2 à 3 semaines"><span class="ud-choice-mark"></span><span class="ud-choice-label">Standard</span><span class="ud-choice-detail">2 à 3 semaines</span></button><button class="ud-choice" type="button" role="radio" data-slot="choice-group-item" value="rapide" aria-checked="false" tabindex="-1" aria-label="Rapide, Sur devis"><span class="ud-choice-mark"></span><span class="ud-choice-label">Rapide</span><span class="ud-choice-detail">Sur devis</span></button></div><p class="ud-choice-group-note" id="delai-choix-note">Le délai compte à partir du paiement.</p><input type="hidden" name="delai" value="standard"></div>
                 </div>
             </div>
+            <!-- ud-checkbox-tile: a large check, the whole tile the press target, for a list someone confirms item by
+                 item, on a phone as at a counter. Its checkbox is native, wearing ud-checkbox (ban 9, D-84); ticked
+                 changes the tile's boundary and fill, never the accent. The page's own grid places the tiles. -->
+            <div style="display: grid; gap: var(--space-2); max-width: 52rem; margin-top: var(--space-8);">
+                <h3 id="avant" class="ud-h3">Avant de demander la soumission</h3>
+                <p class="ud-label" id="avant-note">Cochez ce qui est prêt. Il ne manque rien quand les trois le sont.</p>
+                <div role="group" aria-labelledby="avant" aria-describedby="avant-note" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr)); gap: var(--space-3); margin-top: var(--space-2);">
+                    <label class="ud-checkbox-tile"><input class="ud-checkbox" type="checkbox" name="pret" value="logo" checked><span class="ud-checkbox-tile-label">Logo envoyé</span><span class="ud-checkbox-tile-detail">Le fichier à mettre sur les vêtements</span></label>
+                    <label class="ud-checkbox-tile"><input class="ud-checkbox" type="checkbox" name="pret" value="tailles"><span class="ud-checkbox-tile-label">Tailles inscrites</span><span class="ud-checkbox-tile-detail">Une par joueur, dans le tableau des quantités</span></label>
+                    <label class="ud-checkbox-tile"><input class="ud-checkbox" type="checkbox" name="pret" value="couleurs"><span class="ud-checkbox-tile-label">Couleurs choisies</span><span class="ud-checkbox-tile-detail">Une couleur de vêtement par article</span></label>
+                </div>
+            </div>
             <!-- ud-toast: the change applies at once and a toast offers Annuler for 8 seconds; Ctrl or Cmd+Z still
                  undoes it after the toast closed (D-77). The script at the end of the page calls udStatic.toast.undo. -->
             <div style="display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); margin-top: var(--space-8);">

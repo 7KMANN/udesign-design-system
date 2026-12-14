@@ -14,14 +14,41 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..")
 const built = fs.readFileSync(path.join(root, "dist/ud-static.js"), "utf8")
 const cases = JSON.parse(fs.readFileSync(path.join(root, "py/tests/cases.json"), "utf8")).cases
 
-test("dist/ud-static.js is the build of its sources", () => {
+// Wave 2 open issue 6: dist/ud-static.min.js, the same code minified, with its source map, built by
+// the same script beside the readable file, which stays as it was.
+const minified = fs.readFileSync(path.join(root, "dist/ud-static.min.js"), "utf8")
+const minifiedMap = fs.readFileSync(path.join(root, "dist/ud-static.min.js.map"), "utf8")
+
+test("dist/ud-static.js, dist/ud-static.min.js and its map are the build of their sources", () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "ud-static-"))
   try {
     execFileSync(process.execPath, ["scripts/build-static.mjs", dir], { cwd: root, stdio: "pipe" })
     assert.equal(fs.readFileSync(path.join(dir, "ud-static.js"), "utf8"), built, "dist/ud-static.js is stale; run npm run build")
+    assert.equal(fs.readFileSync(path.join(dir, "ud-static.min.js"), "utf8"), minified, "dist/ud-static.min.js is stale; run npm run build")
+    assert.equal(fs.readFileSync(path.join(dir, "ud-static.min.js.map"), "utf8"), minifiedMap, "dist/ud-static.min.js.map is stale, or depends on where it is built")
   } finally {
     fs.rmSync(dir, { recursive: true, force: true })
   }
+})
+
+test("the minified copy: one banner line, a third of the size, es2019, and a source map that names and holds the sources", () => {
+  const lines = minified.split("\n").filter(Boolean)
+  assert.match(lines[0], /^\/\* UDesign static parts, minified: .*ud-static\.js.* Do not edit\. \*\/$/, "the banner says what it is and where its documentation is")
+  assert.equal(lines.at(-1), "//# sourceMappingURL=ud-static.min.js.map")
+  assert.ok(lines.length <= 3, "minified: the banner, the code, the map's address")
+  assert.ok(minified.length < built.length / 2, `minified: ${minified.length} bytes against ${built.length}`)
+  assert.doesNotMatch(minified, /\?\?|\?\./, "lowered to es2019: no ?? and no ?.")
+  assert.doesNotMatch(minified, /from\s*["']react|require\(["']react|React\.createElement|jsx-runtime/, "no React")
+  assert.doesNotMatch(minified, /new Swiper|fetch\(|XMLHttpRequest/, "no Swiper and no network")
+  const map = JSON.parse(minifiedMap)
+  assert.equal(map.version, 3)
+  assert.equal(map.file, "ud-static.min.js")
+  assert.ok(map.sources.includes("js/static/index.ts"), "sources named from the repository root")
+  assert.ok(map.sources.includes("registry/new-york/ui/undo-core.ts"), "the shared cores are in it")
+  assert.ok(map.sources.every((source) => !source.startsWith("..") && !path.isAbsolute(source)), "no path outside the repository, none of this machine's")
+  assert.equal(map.sourcesContent.length, map.sources.length, "each source's text, so a copied map still shows the code")
+  map.sources.forEach((source, i) => assert.equal(map.sourcesContent[i].replace(/\r\n/g, "\n"), fs.readFileSync(path.join(root, source), "utf8").replace(/\r\n/g, "\n"), source))
+  assert.match(map.mappings, /^;/, "the banner line maps to nothing, so the code's lines map where they are")
 })
 
 test("one readable file: the banner, no React, no Swiper, no network, and the gallery stays its own file", () => {
@@ -49,7 +76,7 @@ test("the package's build line builds it, and the build copies the Python helper
 // A page with the script. jsdom has no showModal and no popover: the dialog gets a small stand-in
 // (the browser's own is checked in tests/e2e/static-catalog.spec.ts), and the toasts take the list
 // fallback a browser without popover takes.
-function page(body, { lang = "fr-CA", platform, clipboard } = {}) {
+function page(body, { lang = "fr-CA", platform, clipboard, script = built } = {}) {
   const dom = new JSDOM(`<!doctype html><html lang="${lang}"><body>${body}</body></html>`, { runScripts: "outside-only", url: "https://example.test/", pretendToBeVisual: true })
   const { window } = dom
   const proto = window.HTMLDialogElement.prototype
@@ -65,7 +92,7 @@ function page(body, { lang = "fr-CA", platform, clipboard } = {}) {
   if (!("returnValue" in proto)) Object.defineProperty(proto, "returnValue", { value: "", writable: true })
   if (platform) Object.defineProperty(window.navigator, "platform", { value: platform })
   if (clipboard !== undefined) Object.defineProperty(window.navigator, "clipboard", { value: clipboard })
-  window.eval(built)
+  window.eval(script)
   // jsdom fires DOMContentLoaded after this returns, and the script mounts then; the tests run at
   // once, so they mount now (a part mounts once, so the later mount changes nothing).
   window.udStatic.mount(window.document)
@@ -92,6 +119,34 @@ test("exposes udStatic with mount, open, close, toast, undo and markup for every
   for (const name of ["mount", "open", "close", "toast", "undo"]) assert.equal(typeof api[name], "function", name)
   assert.deepEqual(Object.keys(api.markup).sort(), ["checkbox", "choiceGroup", "confirm", "copyButton", "dialog", "kbd", "productTile", "sheet", "swatchPicker", "toastRegion"])
   for (const name of ["message", "success", "info", "warning", "error", "undo", "dismiss"]) assert.equal(typeof api.toast[name], "function", `toast.${name}`)
+})
+
+/** An API's shape: each key with its type, functions' own keys too (toast.success), down to the leaves. */
+function shape(value, depth = 0) {
+  if (value === null || (typeof value !== "object" && typeof value !== "function") || depth > 3) return typeof value
+  const keys = Object.keys(value).sort()
+  return { type: typeof value, keys: Object.fromEntries(keys.map((key) => [key, shape(value[key], depth + 1)])) }
+}
+
+test("ud-static.min.js exposes the same udStatic as ud-static.js: the same API, the same markup, the same behaviour", async () => {
+  const readable = page("")
+  const small = page("", { script: minified })
+  assert.deepEqual(shape(small.udStatic), shape(readable.udStatic), "the same keys, each the same kind")
+  for (const name of ["mount", "open", "close", "toast", "undo"]) assert.equal(typeof small.udStatic[name], "function", name)
+  // Every part's markup, byte for byte, for each shared case (py/tests/cases.json).
+  cases.forEach((item, i) => assert.equal(small.udStatic.markup[item.js](item.options), readable.udStatic.markup[item.js](item.options), `case ${i}: markup.${item.js}`))
+  // It mounts and runs the parts as the readable file does.
+  const body = `<input class="ud-checkbox" type="checkbox" data-indeterminate="true" aria-label="Tout">${window_region()}`
+  for (const window of [page(body), page(body, { script: minified })]) {
+    assert.equal(window.document.querySelector(".ud-checkbox").indeterminate, true)
+    const undone = []
+    window.udStatic.toast.undo("Commande archivée", () => undone.push("archive"))
+    const action = window.document.querySelector(".ud-toast .ud-toast-action")
+    assert.equal(action.firstChild.textContent, "Annuler")
+    action.click()
+    await tick(window, 5)
+    assert.deepEqual(undone, ["archive"])
+  }
 })
 
 test("the Python helpers write the same bytes as udStatic.markup for every shared case", (t) => {

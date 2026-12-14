@@ -11,7 +11,8 @@ export interface TableProps extends React.HTMLAttributes<HTMLTableElement> {
    * The header cells stick to the top of the table's scroll region while the rows scroll under
    * them. The region scrolls on its own only when it has a height: give it one from the pane that
    * holds still (a parent's `[&_[role=region]]:h-full`). The header's line is drawn inside its
-   * cells, so it sticks with them.
+   * cells, so it sticks with them. The header cells stack at --z-sticky, over the rows and any
+   * sticky cell (a sticky column's header cell stacks one above it).
    */
   stickyHeader?: boolean
   /**
@@ -47,6 +48,9 @@ const surface = [
 // scrolls sideways. Body rows then rest on the surface, so the sticky cells inherit an opaque fill
 // that still follows the row's hover and selection, and the borders are separate so each sticky cell
 // keeps its own row line. DataTable sets it from its columns' meta.
+// The region isolates its stacking (as ud-table-scroll does, wave 2 open issue 12): the header's
+// --z-sticky orders it over the rows and the sticky cells inside the table, and the whole table stays
+// under the page's own sticky bars, the toasts and every popup, whatever their order in the page.
 const Table = React.forwardRef<HTMLTableElement, TableProps>(
   ({ className, scrollLabel = "Scrollable table", stickyHeader = false, stickyColumns = false, regionProps, ...props }, ref) => (
     <div
@@ -56,7 +60,7 @@ const Table = React.forwardRef<HTMLTableElement, TableProps>(
       tabIndex={0}
       {...regionProps}
       className={cn(
-        "relative w-full overflow-x-auto focus-visible:outline focus-visible:outline-[length:var(--focus-ring-width,2px)] focus-visible:outline-offset-[calc(var(--focus-ring-width,2px)*-1)] focus-visible:outline-[color:var(--interactive-focus)]",
+        "relative isolate w-full overflow-x-auto focus-visible:outline focus-visible:outline-[length:var(--focus-ring-width,2px)] focus-visible:outline-offset-[calc(var(--focus-ring-width,2px)*-1)] focus-visible:outline-[color:var(--interactive-focus)]",
         surface,
         stickyHeader && "scroll-pt-[var(--table-head-height,var(--row-height,var(--touch-target-min)))]",
         regionProps?.className,
@@ -69,7 +73,7 @@ const Table = React.forwardRef<HTMLTableElement, TableProps>(
         data-sticky-columns={stickyColumns || undefined}
         className={cn(
           "w-full caption-bottom text-[length:var(--text-sm,0.875rem)] leading-[var(--text-sm-leading,1.25rem)]",
-          stickyHeader && "[&>thead>tr>th]:sticky [&>thead>tr>th]:top-0 [&>thead>tr>th]:z-[3] [&>thead>tr>th]:bg-[var(--table-surface,var(--card-fill,var(--card)))]",
+          stickyHeader && "[&>thead>tr>th]:sticky [&>thead>tr>th]:top-0 [&>thead>tr>th]:z-[var(--z-sticky,10)] [&>thead>tr>th]:bg-[var(--table-surface,var(--card-fill,var(--card)))]",
           stickyColumns && "border-separate border-spacing-0 [&>tbody>tr:not([data-state=selected])]:bg-[var(--table-surface,var(--card))]",
           className,
         )}
@@ -167,7 +171,7 @@ const TableHead = React.forwardRef<HTMLTableCellElement, TableHeadProps>(
     const sorted = sort === "ascending" || sort === "descending"
     const Icon = sortIcons[sort ?? "none"]
     return (
-      <th ref={ref} data-slot="table-head" aria-sort={sorted ? sort : undefined} {...stickyProps({ sticky, stickyOffset, stickyEdge }, style)} className={cn("h-[var(--table-head-height,var(--row-height,var(--touch-target-min)))] px-[var(--cell-padding-x,1rem)] text-left align-middle font-medium text-[var(--muted-foreground)]", isNumeric && "text-right", sticky === "start" && cn(stickyCell, "[thead_&[data-sticky]]:z-[4] [thead_&[data-sticky]]:bg-[var(--table-surface,var(--card-fill,var(--card)))]"), className)} {...props}>
+      <th ref={ref} data-slot="table-head" aria-sort={sorted ? sort : undefined} {...stickyProps({ sticky, stickyOffset, stickyEdge }, style)} className={cn("h-[var(--table-head-height,var(--row-height,var(--touch-target-min)))] px-[var(--cell-padding-x,1rem)] text-left align-middle font-medium text-[var(--muted-foreground)]", isNumeric && "text-right", sticky === "start" && cn(stickyCell, "[thead_&[data-sticky]]:z-[calc(var(--z-sticky,10)+1)] [thead_&[data-sticky]]:bg-[var(--table-surface,var(--card-fill,var(--card)))]"), className)} {...props}>
         {onSort ? (
           <Button type="button" variant="ghost" size="compact" data-sorted={sorted || undefined} onClick={onSort} className={cn("-mx-2 gap-1 px-2 text-[length:inherit] leading-[inherit] text-[var(--muted-foreground)] data-[sorted]:text-[var(--foreground)]", isNumeric && "flex-row-reverse")}>
             {children}

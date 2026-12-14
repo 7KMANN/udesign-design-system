@@ -52,7 +52,8 @@ const MIRROR = {
   "choice-group": ["ud-choice-group", "ud-choice-group-items", "ud-choice", "ud-choice-label", "ud-choice-swatch", "ud-choice-mark", "ud-choice-detail", "ud-choice-group-note"],
   gallery: ["ud-gallery", "ud-gallery-main", "ud-gallery-thumbs", "ud-gallery-thumb", "ud-gallery-whole", "ud-gallery-view", "ud-gallery-view-close"],
   "description-list": ["ud-description-list"],
-  checkbox: ["ud-checkbox", "ud-checkbox-field"],
+  // ud-checkbox-tile: the large check tile (wave 2 open issue 10), a label around ud-checkbox.
+  checkbox: ["ud-checkbox", "ud-checkbox-field", "ud-checkbox-tile", "ud-checkbox-tile-label", "ud-checkbox-tile-detail"],
   "task-check": "Radix behaviour, and a native checkbox is ban 9; scenario-only (D-65), no static use",
   switch: "Radix behaviour; no generator wrote one",
   slider: "Radix behaviour, and a native range is ban 9",
@@ -777,6 +778,55 @@ test("a sticky ud-table's region keeps the header's height clear, as Table stick
   assert.match(scroll, /scroll-padding-top:\s*var\(--table-head-height, var\(--row-height, var\(--touch-target-min\)\)\)/)
   const react = fs.readFileSync(path.join(root, "registry/new-york/ui/table.tsx"), "utf8")
   assert.ok(react.includes('stickyHeader && "scroll-pt-[var(--table-head-height,var(--row-height,var(--touch-target-min)))]"'), "Table stickyHeader sets the same scroll padding")
+})
+
+// Wave 2 open issue 12: --z-sticky had no reader. The sticky header stacks at it, over the rows and a
+// sticky cell, and the scroll region isolates its stacking, so the header cannot rise over the page's
+// own sticky bars, a toast or a popup, whatever their order in the page.
+test("the sticky ud-table header stacks at --z-sticky inside an isolated region, as Table stickyHeader does", () => {
+  const body = (selector) => rules.find((r) => r.selector === selector)?.body ?? assert.fail(`${selector} rule missing`)
+  assert.match(body(".ud-table-sticky thead th"), /z-index:\s*var\(--z-sticky, 10\)/)
+  assert.match(body(".ud-table-scroll"), /isolation:\s*isolate/)
+  const react = fs.readFileSync(path.join(root, "registry/new-york/ui/table.tsx"), "utf8")
+  assert.ok(react.includes("[&>thead>tr>th]:z-[var(--z-sticky,10)]"), "Table stickyHeader stacks its header cells at --z-sticky")
+  assert.match(react, /data-slot="table-container"[\s\S]*?"relative isolate /, "Table's scroll region isolates its stacking")
+  // A sticky column's header cell (W3-09) stacks one above the header, so the header scrolled sideways
+  // passes under it; the body's sticky cells stay under the header.
+  assert.match(body(".ud-table thead .ud-table-sticky-start"), /z-index:\s*calc\(var\(--z-sticky, 10\) \+ 1\)/)
+  assert.match(body(".ud-table .ud-table-sticky-start"), /z-index:\s*1;/)
+  assert.ok(react.includes("[thead_&[data-sticky]]:z-[calc(var(--z-sticky,10)+1)]"), "TableHead sticky=\"start\" stacks one above --z-sticky")
+  const tokens = JSON.parse(fs.readFileSync(path.join(root, "tokens/udesign.tokens.json"), "utf8"))
+  const z = (name) => JSON.stringify(tokens).match(new RegExp(`"z-${name}":\\{[^}]*"\\$value":(\\d+)`))?.[1]
+  assert.ok(Number(z("sticky")) < Number(z("toast")) && Number(z("toast")) < Number(z("modal")), "under the toasts and the modals")
+})
+
+// Wave 2 open issue 10: the large check tile. A label around a native ud-checkbox, the whole tile the
+// press target, a touch target plus room around it; ticked draws the selected boundary and fill,
+// never the accent; the focus ring is the tile's.
+test("ud-checkbox-tile is a large press target around ud-checkbox, ticked on the selected roles, never the accent", () => {
+  const body = (selector) => rules.find((r) => r.selector === selector)?.body ?? assert.fail(`${selector} rule missing`)
+  const tile = body(".ud-checkbox-tile")
+  assert.match(tile, /min-height:\s*calc\(var\(--touch-target-min\) \+ 2 \* var\(--space-3\)\)/)
+  assert.match(tile, /border:\s*1px solid var\(--border-strong\)/, "the control boundary, as ud-choice and ud-checkbox")
+  assert.match(tile, /border-radius:\s*var\(--radius\)/, "a control's corner")
+  assert.match(tile, /cursor:\s*pointer/)
+  const ticked = body(".ud-checkbox-tile:has(> .ud-checkbox:checked)")
+  assert.match(ticked, /border-color:\s*var\(--interactive-selected-border\)/)
+  assert.match(ticked, /background:\s*var\(--interactive-selected\)/)
+  assert.match(ticked, /inset 0 0 0 1px var\(--interactive-selected-border\)/)
+  assert.doesNotMatch(css, /\.ud-checkbox-tile[^{]*\{[^}]*var\(--primary\)/, "the tile is never the accent fill; only its box is")
+  assert.match(body(".ud-checkbox-tile:has(> .ud-checkbox:focus-visible)"), /outline:\s*var\(--focus-ring-width, 2px\) solid var\(--interactive-focus\)/)
+  // The box's own ring is taken away, never made transparent: forced colours paint a transparent
+  // outline, and the box drew a second ring inside the tile's there (Chromium and Firefox, measured).
+  const boxRing = body(".ud-checkbox-tile > .ud-checkbox:focus-visible")
+  assert.match(boxRing, /outline-style:\s*none/)
+  assert.doesNotMatch(boxRing, /transparent/)
+  assert.ok(hasState("ud-checkbox-tile", ":active") && hasState("ud-checkbox-tile", ":hover"), "the tile hovers and presses")
+  // A ticked tile presses too, as a chosen ud-choice does: the ticked rule outranks the plain :active,
+  // so the press over it has a rule of its own (the tile's :active first, so the Δ-93 cursor check reads the
+  // tile as the pressed element), and a disabled tile (:enabled) never presses.
+  assert.match(body(".ud-checkbox-tile:active:has(> .ud-checkbox:checked:enabled)"), /background:\s*var\(--interactive-pressed\)/)
+  assert.match(body(".ud-checkbox-tile:has(> .ud-checkbox:disabled)"), /cursor:\s*not-allowed/)
 })
 
 // Δ-98: forced colours paint every background Canvas, so an icon drawn as a mask over a background

@@ -753,7 +753,7 @@ One line for each registry item with no entry above, saying what it is for. The 
 - `input`: a one-line text field.
 - `textarea`: a text field of several lines, which the person can resize.
 - `field`: a label, help text and error text around one control, tied to it for assistive technology.
-- `checkbox`: a box that is checked, unchecked or partly checked, with a 44px touch target. Static twin `ud-checkbox`, a native checkbox drawn the same way (see "Static pages"). `PROPOSED D-84`
+- `checkbox`: a box that is checked, unchecked or partly checked, with a 44px touch target. Static twin `ud-checkbox`, a native checkbox drawn the same way (see "Static pages"). `PROPOSED D-84` Its large tile, `ud-checkbox-tile`, a label around a `ud-checkbox` and its words, is one press target at least a touch target plus 12px above and below, for a list someone confirms item by item on a touch screen; ticked takes the selected boundary and fill, never the accent. `PROPOSED Δ-190`
 - `switch`: a setting that is on or off.
 - `slider`: a value picked along a range, with a 44px touch target.
 - `tooltip`: a short label shown on hover after 400ms and at once on keyboard focus, never on touch; an optional shortcut shows as keycaps (see "Overlays"). `PROPOSED D-82`

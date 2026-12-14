@@ -420,7 +420,7 @@
       "type": "registry:ui",
       "title": "Combobox",
       "description": "Base UI combobox for a form: the registry Input with role combobox, and a list of options under it that narrows as you type.",
-      "docs": "ComboboxInput renders the registry Input; label it with a Field or aria-label. Non-modal and anchored under the field, on a phone too. A value picked in a row, a cell or a peek is a Picker, which puts the search inside the popup. Open issue (base-ui-spike.md section 13): in Playwright's WebKit at 375px with touch a tap on an option does not select it; a real iPhone decides. Not in core in v4.1.0: it adds @base-ui/react. See DESIGN.md \"Overlays\".",
+      "docs": "ComboboxInput renders the registry Input; label it with a Field or aria-label. Non-modal and anchored under the field, on a phone too. A value picked in a row, a cell or a peek is a Picker, which puts the search inside the popup. A tap on an option selects it in Chromium, Firefox and Playwright's WebKit at 375px with touch (tapSelects, wave 2 open issue 1); a real iPhone is unconfirmed. Not in core in v4.1.0: it adds @base-ui/react. See DESIGN.md \"Overlays\".",
       "dependencies": ["@base-ui/react@~1.9.0", "lucide-react@~1.91.0"],
       "registryDependencies": ["utils", "@udesign/use-overlay", "@udesign/input"],
       "files": [{ "path": "registry/new-york/ui/combobox.tsx", "type": "registry:ui", "target": "components/ui/combobox.tsx" }]

@@ -4480,3 +4480,121 @@ command menu's context-chip remove stays 28 in the chip and gets a 44 hit area o
 where a tap is its only use (ban 20, D-33).
 
 The next derived ID is Δ-182.
+
+## Wave 2 open issues (fix/w2-open-issues)
+
+**Numbers:** wave 3's round ends at Δ-181, so these take Δ-182 to Δ-191, in the order of the open issues'
+numbers. The notes wrote them as letters (Δ-A to Δ-D, Δ-F4, Δ-S6 to Δ-S12); the mapping is at the top of
+`docs/research/2026-12-components/wave-2-open-issues.md`. No D number.
+
+**Evidence:** that notes doc, with each issue's cause, fix, files, tests and runs. The open issues are
+`wave-2-approval.md` section 4's; 1 to 8, 10 and 12 were fixed on `fix/w2-open-issues` (one commit,
+`e894203`, from wave 2's `4a8cd33`) and merged into v4.2.0 (ECH-527). Issue 9 (the tablet queue rows) is
+wave 3's ListRow and issue 11 (archived proposals) stays as it is.
+
+**Status:** every entry is `PROPOSED`. They fix v4.1.0 parts, so their CHANGELOG lines are under
+"Unreleased: v4.1.0".
+
+**Δ-182 · A tap selects a Combobox or Picker option in WebKit (wave 2 open issue 1).** `PROPOSED` (no
+visible change; amends D-79's Combobox and Picker, closes base-ui-spike.md section 13's tap question as
+far as Playwright's WebKit shows). Base UI prevents the `pointerdown` on every option to keep the focus in
+the field, and after a prevented `pointerdown` Playwright's WebKit sends no `mousedown`, `mouseup` or
+`click` for a tap, so the option was never picked (measured event by event). `tapSelects` (combobox.tsx),
+on each option's `onPointerDownCapture`, lets a touch `pointerdown` through: it swallows the one
+`preventDefault` call Base UI's handler makes next, which still records the press. Base UI's
+`onMouseDown` keeps the focus in the field, and its `mouseup` path does not pick twice. A mouse, a pen and
+the keys are unchanged. The suite's three `test.fixme` are real tests now, in Chromium, Firefox and
+WebKit. A real iPhone is unconfirmed.
+
+**Δ-183 · A tap on the Picker's backdrop closes it in every engine (wave 2 open issue 2).** `PROPOSED` (no
+visible change; D-85's backdrop). Base UI closes a combobox on a touch only at the `click`. The tap's
+`mousedown` moved the focus out of the popup, which Base UI counts as a press inside its tree until a
+microtask clears it; Playwright's Firefox runs no microtask between the tap's `mousedown` and its `click`
+(measured), so it ignored the click. The backdrop prevents its `mousedown`: the focus stays in the popup
+until it closes, then returns to the trigger. The Menu closes on the touch itself and needs nothing.
+
+**Δ-184 · The touch, clipboard, checkbox and forced colours checks run in every engine that can (wave 2
+open issue 3).** `PROPOSED` (tests only). Firefox now runs forced colours, the copy, the `ud-checkbox`
+drawing and, at 375, the popup scroll by the wheel; WebKit runs the copy (the text read off `writeText`,
+since it refuses to read the clipboard back; the words come back once the pointer leaves, and once the
+focus leaves, each driven on its own, since WebKit does not focus a button on a click) and the checkbox.
+Named skips say why the rest cannot: Playwright drives a touch drag or a held touch only through
+Chromium's DevTools protocol; WebKit matches `forced-colors` under emulation but never repaints. A real
+phone still settles the touch drag and the long press outside Chromium.
+
+**Δ-185 · The browser tests wait for the state they check (wave 2 open issue 4).** `PROPOSED`, test-only
+(amends Δ-132). The Toaster's two "every timer waits" tests run on Playwright's clock, paused while the
+test clicks and moves the pointer or the focus, so a slow click cannot use up a toast's 1s before the
+pause is tried. The Tooltip's two delay tests measure the delay in the page, from the pointer's first move
+to the tooltip's mount, instead of a fixed wait after the hover. The overlay-nesting checks scan a popup
+with axe once it is at rest (an entrance read at part opacity failed contrast), wait for a closing overlay
+to close, finish its exit and unmount, each step on its own, instead of a fixed 1.5s, decide a late
+right-click release (Firefox and WebKit) by the reason the fixture records as Base UI closes the menu
+(only its `cancel-open` is reopened by the keys; any other reason fails), and tap again, up to three
+taps, when Firefox read the driver's tap as a long press (the page was slow to handle its touchstart, so
+no click followed; recorded, annotated). A wait for animations to end polls them, never awaits their
+`finished` (a page that stops drawing held such a wait to the test's 300s), and the dialog's "while it
+leaves" read asks the page, which answers at once when the dialog has already gone, where a locator
+waited for it with no timeout. The frames' axe test runs one test per page and view. A navigation refused
+a socket by Windows (`net::ERR_NO_BUFFER_SPACE`) goes once more (`tests/e2e/navigate.ts`). Not fixed, from
+a page that stops drawing on a loaded machine: the matrices' screenshot waits and press "table,
+presentation-dark".
+
+**Δ-186 · Old Safari opens the static dialog without motion, and the toasts fall back to a list (wave 2
+open issue 5).** `PROPOSED` (no change; D-83). Before Safari 17.5 there is no `@starting-style`: a
+`ud-dialog` or `ud-sheet` opens drawn whole in its first frame, with no entrance, which is never broken,
+so no fallback is added. Measured in the three engines with the blocks deleted. Without the Popover API
+(before Safari 17, Firefox 125) the toasts stay in the fixed region as a list, on top, three at once,
+Annuler working: measured in the three engines with `showPopover` removed, where jsdom measured it
+before.
+
+**Δ-187 · `dist/ud-static.min.js`, the static parts minified (wave 2 open issue 6).** `PROPOSED` (amends
+D-83). `npm run build` writes `dist/ud-static.js`, readable, whose opening comment documents the parts,
+unchanged, and `dist/ud-static.min.js` from the same sources, minified (27 KB, 9.4 KB gzip, against 60 KB
+and 16.2 KB), with its source map `dist/ud-static.min.js.map`, whose sources are named from the
+repository root and carried in it. Both give the same `window.udStatic` (`tests/static-build.test.mjs`
+compares the API, the markup and the behaviour). A page links one, never both.
+
+**Δ-188 · The task tool on a phone: the Today switch wraps under a long title, and the tool is the screen
+(wave 2 open issue 7).** `PROPOSED` (amends D-65's showcase; page CSS only). Today's header is a wrapping
+row: the title keeps `--text-h1` and grows, the Moi / Jules / Tout le monde switch keeps its width and
+wraps under the title where both do not fit (French "Aujourd'hui" at presentation's 40px at every phone
+width, at operations' 20px at 320), instead of drawing over it. On a phone, and in a device frame at a
+phone's width, the tool fills the screen (`100dvh`, no frame edge), so its bottom bar sits at the screen's
+foot and the toasts above it. Measured: no line of text over another in any view, both profiles, French
+and English, at 320, 375 and 430, in Chromium, Firefox and WebKit. On the merge: wave 3 had made the same
+header a wrapping row (its switch the segmented ChoiceGroup, W3-35); the header keeps this entry's rules
+(the title grows, the switch keeps its width, the date line 4px under) with wave 3's 12px between the
+title and the switch.
+
+**Δ-189 · The hold toast's corner reads the --task-radius token wherever it is rendered (wave 2 open
+issue 8).** `PROPOSED` (amends D-65 departure 1 and Δ-141's toast corner; nothing visible changes while
+the token is 6px). sonner's `<li>` draws the toast's box in its own portal, outside the scenario region,
+so its `var(--task-radius, 6px)` took the fallback unless a product put `data-scenario="task"` on `body`
+or `html`. The registry Toast copies its region onto that `<li>` before the first paint (a hold's `task`,
+or the region its `from` element gave it), so the corner reads the token; the fallback stays for older
+tokens.
+
+**Δ-190 · `ud-checkbox-tile`, the static large check tile (wave 2 open issue 10).** `PROPOSED` (amends
+D-84; the static twin of Shop Floor's large check, whose own CSS is left alone). A
+`<label class="ud-checkbox-tile">` around a native `ud-checkbox`, `ud-checkbox-tile-label` and an
+optional `ud-checkbox-tile-detail`: one press target at least a touch target plus 12px above and below, a
+control's boundary and corner on `--card`, the canvas ladder's hover and the subtle press on the whole
+tile, ticked or not (held, a ticked tile takes the pressed fill, as a chosen choice does); ticked takes a
+chosen choice's selected boundary, fill and inset ring while the box shows its check, never the accent
+fill; the focus ring goes round the tile alone, the box drawing none, in forced colours too. For a list
+someone confirms item by item on a touch screen. Shown in the static catalog.
+
+**Δ-191 · The sticky table header reads --z-sticky, inside an isolated region (wave 2 open issue 12).**
+`PROPOSED` (amends Δ-108's stacking, plan 3.8's sticky header and, on the merge, Δ-162's z-index 3;
+nothing visible changes). `--z-sticky` had no table reader. The sticky header cells of Table
+`stickyHeader` and `ud-table-sticky` stack at `--z-sticky`, and the table's scroll region isolates its
+stacking, so the header is over the rows and any sticky cell inside the table, and the table stays under
+the page's own sticky bars, the toasts and the popups. A sticky column's header cell stacks one above
+`--z-sticky`. On the merge into v4.2.0, W3-09's sticky columns take it: the header cells at `--z-sticky`
+(were 3), a `sticky="start"` header cell (TableHead, `ud-table-sticky-start` in `thead`) at `--z-sticky`
+plus one (was 4); the body's sticky cells stay at 1 and DataTable's sticky group rows at 2 and 3, all
+under the header. The region keeps W3-09's `--table-surface` and adds `isolate`. The production table's
+own sticky columns went with wave 3 (W3-13), so its `calc(var(--z-sticky,10) + 1)` is now the registry's.
+
+The next derived ID is Δ-192.

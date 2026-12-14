@@ -479,10 +479,14 @@ span.ud-skeleton { display: inline-block; vertical-align: middle; }
    ud-table-sticky on the <table>: the header cells stick while the rows scroll under them, inside
    a ud-table-scroll that has a height of its own. They take the fill under the table (wave 1 issue
    3, W3-09): the canvas by default, the work panel's --card in the operations app shell, the raised surface
-   in a dialog or a sheet, the card's own fill in a card; --table-fill on an ancestor wins.
+   in a dialog or a sheet, the card's own fill in a card; --table-fill on an ancestor wins. They stack
+   at --z-sticky, over the rows and any sticky cell under them; the scroll region isolates its
+   stacking, so that order holds inside the table and the whole table stays under the page's own
+   sticky bars, the toasts and every popup (wave 2 open issue 12).
    ud-table-sticky-start on a th and the tds of a leading column (W3-09): it stays at the start while
    the rest scrolls sideways, at style="--sticky-offset: 2.75rem" from the start (0 by default), on
-   its row's fill; the table needs ud-table-sticky-columns, which rests the rows on that fill.
+   its row's fill; the table needs ud-table-sticky-columns, which rests the rows on that fill. Its
+   header cell stacks one above --z-sticky, so the header scrolled sideways passes under it.
    ud-table-sticky-edge on the last such column draws a line at its end once the region has scrolled
    sideways (data-scrolled on the ud-table-scroll, set by the page's own script on scroll).
    ud-table-group on a body <tr>: a group heading, <th scope="rowgroup" colspan="N">, at the row's
@@ -490,7 +494,7 @@ span.ud-skeleton { display: inline-block; vertical-align: middle; }
    ud-table-sort: <th aria-sort="ascending"><button class="ud-table-sort" type="button">Échéance
    </button></th>. The button draws the order's arrow (lucide arrow-up, arrow-down, chevrons-up-down,
    ISC licence, Lucide Icons and Contributors). Only the sorted column carries aria-sort. */
-.ud-table-scroll { width: 100%; overflow-x: auto; --table-surface: var(--table-fill, var(--background)); }
+.ud-table-scroll { width: 100%; overflow-x: auto; isolation: isolate; --table-surface: var(--table-fill, var(--background)); }
 :is([data-design="operations"], .design-operations) :is(.ud-app-shell-panes, [data-slot="app-shell-panes"]) .ud-table-scroll { --table-surface: var(--table-fill, var(--card)); }
 :is(.ud-dialog, .ud-sheet, [data-slot="dialog-content"], [data-slot="sheet-content"], [data-slot="drawer-content"]) .ud-table-scroll { --table-surface: var(--table-fill, var(--surface-raised)); }
 :is(.ud-card, [data-slot="card"]):is(.ud-card, [data-slot="card"]) .ud-table-scroll.ud-table-scroll { --table-surface: var(--table-fill, var(--card-fill, var(--card))); }
@@ -521,11 +525,11 @@ span.ud-skeleton { display: inline-block; vertical-align: middle; }
 .ud-table tfoot { border-top: var(--border-width, 1px) solid var(--border); background: var(--muted); font-weight: var(--fw-medium); }
 .ud-table caption { margin-top: var(--space-4); font-size: var(--text-sm, 0.875rem); color: var(--muted-foreground); }
 .ud-table .ud-table-numeric { text-align: right; font-family: var(--font-numeric); font-variant-numeric: var(--font-numeric-variant); }
-.ud-table-sticky thead th { position: sticky; top: 0; z-index: 3; background: var(--table-surface, var(--card-fill, var(--card))); }
+.ud-table-sticky thead th { position: sticky; top: 0; z-index: var(--z-sticky, 10); background: var(--table-surface, var(--card-fill, var(--card))); }
 .ud-table.ud-table-sticky-columns { border-collapse: separate; border-spacing: 0; }
 .ud-table-sticky-columns tbody > tr:not([data-state="selected"]) { background: var(--table-surface, var(--card)); }
 .ud-table .ud-table-sticky-start { position: sticky; inset-inline-start: var(--sticky-offset, 0px); z-index: 1; background-color: inherit; }
-.ud-table thead .ud-table-sticky-start { z-index: 4; background: var(--table-surface, var(--card-fill, var(--card))); }
+.ud-table thead .ud-table-sticky-start { z-index: calc(var(--z-sticky, 10) + 1); background: var(--table-surface, var(--card-fill, var(--card))); }
 .ud-table .ud-table-sticky-edge::after { content: ""; position: absolute; inset-block: 0; inset-inline-end: 0; inline-size: var(--border-width, 1px); pointer-events: none; }
 [data-scrolled] .ud-table .ud-table-sticky-edge::after { background: var(--border); }
 /* The header's height stays clear at the top of the region, so a control the keyboard reaches going
@@ -2019,6 +2023,71 @@ html:has(.ud-dialog:modal, .ud-sheet:modal) { overflow: hidden; }
   cursor: pointer;
 }
 .ud-checkbox-field:has(> .ud-checkbox:disabled) { color: var(--interactive-disabled-foreground); cursor: not-allowed; }
+
+/* Checkbox tile: a large check, the whole tile the press target, for a list someone confirms item
+   by item on a touch screen (a checklist before a step, the Shop Floor's large check; wave 2 open
+   issue 10). A <label> around a native ud-checkbox and its words, at least a touch target plus
+   12px above and below:
+   <label class="ud-checkbox-tile"><input class="ud-checkbox" type="checkbox" name="..." value="...">
+   <span class="ud-checkbox-tile-label">Quantités comptées</span>
+   <span class="ud-checkbox-tile-detail">24 t-shirts, 4 tailles</span></label>; the detail is optional.
+   Ticked changes the boundary and the fill, as a chosen ud-choice, and the box shows its check: never
+   the colour alone, never the accent fill. The focus ring is the tile's. Tiles sit in the page's own
+   grid, one under the other on a phone. */
+.ud-checkbox-tile {
+  position: relative;
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-content: center;
+  align-items: center;
+  column-gap: var(--space-1);
+  min-height: calc(var(--touch-target-min) + 2 * var(--space-3));
+  padding: var(--space-2) var(--space-3) var(--space-2) var(--space-1);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  background: var(--card);
+  color: var(--card-foreground);
+  cursor: pointer;
+  transition: var(--motion-duration-instant) var(--motion-easing-standard);
+  transition-property: transform, background-color, border-color;
+}
+.ud-checkbox-tile > .ud-checkbox { grid-row: 1 / span 2; }
+.ud-checkbox-tile-label {
+  grid-column: 2;
+  min-width: 0;
+  font-weight: var(--fw-semibold);
+  line-height: var(--text-body-leading, 1.5rem);
+  overflow-wrap: anywhere;
+}
+.ud-checkbox-tile-detail {
+  grid-column: 2;
+  min-width: 0;
+  font-size: var(--text-sm, 0.875rem);
+  line-height: var(--text-sm-leading, 1.25rem);
+  overflow-wrap: anywhere;
+}
+@media (hover: hover) {
+  .ud-checkbox-tile:hover { background: var(--interactive-hover); }
+  .ud-checkbox-tile:hover > .ud-checkbox:not(:disabled)::before { border-color: var(--checkbox-hover-edge); background: var(--checkbox-hover); }
+}
+.ud-checkbox-tile:active { transform: scale(var(--motion-press-scale-subtle)); background: var(--interactive-pressed); }
+.ud-checkbox-tile:active > .ud-checkbox:not(:disabled)::before { border-color: var(--checkbox-press-edge); background: var(--checkbox-press); }
+.ud-checkbox-tile:has(> .ud-checkbox:checked) {
+  border-color: var(--interactive-selected-border);
+  background: var(--interactive-selected);
+  color: var(--interactive-selected-foreground);
+  box-shadow: inset 0 0 0 1px var(--interactive-selected-border);
+}
+/* Pressed while ticked: the press step over the selected fill, as a chosen ud-choice; a disabled one
+   keeps its disabled fill. The ticked rule outranks the plain :active above, so this one names the
+   tile's own :active first, then the ticked box. */
+.ud-checkbox-tile:active:has(> .ud-checkbox:checked:enabled) { background: var(--interactive-pressed); }
+/* The ring goes round the tile, the press target, not round the box inside it. The box's own ring is
+   taken away (outline-style), not made transparent: forced colours paint a transparent outline. */
+.ud-checkbox-tile:has(> .ud-checkbox:focus-visible) { outline: var(--focus-ring-width, 2px) solid var(--interactive-focus); outline-offset: var(--focus-ring-offset, 2px); }
+.ud-checkbox-tile > .ud-checkbox:focus-visible { outline-style: none; }
+.ud-checkbox-tile:has(> .ud-checkbox:disabled) { background: var(--interactive-disabled); color: var(--interactive-disabled-foreground); cursor: not-allowed; transform: none; }
 
 /* Wave 3 (v4.2.0, unreleased): lists and tables. Each class is the twin of a React item that renders
    the same classes, so the two read one stylesheet (as ud-choice-group and ud-gallery do). */

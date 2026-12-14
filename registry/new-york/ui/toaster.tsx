@@ -59,8 +59,9 @@ const TONE_WORDS: Record<ToastLanguage, Record<Exclude<ToastTone, "plain">, stri
 // The toast's own box is sonner's <li>: these classes reach it through toastOptions.className, so a
 // toast fired with sonner's toast() looks the same. sonner's stylesheet loads after ours, so the
 // motion and the focus shadow it sets are overridden with !. A tick's hold is the task tool's, so
-// its box takes the scenario's corner (D-65 departure 1); the <li> sits outside the scenario's
-// region, so the corner's fallback is the scenario's 6px.
+// its box takes the scenario's corner (D-65 departure 1): the <li> sits outside the scenario's
+// region, so Toast copies its data-scenario onto the <li>, where --task-radius then reads the token
+// wherever the toast is drawn. The 6px fallback is for a page on tokens older than the scenario.
 const toastBoxClasses = cn(
   "w-[var(--width)] overflow-hidden rounded-[var(--radius-lg)] has-[[data-scenario=task]]:rounded-[var(--task-radius,6px)] border border-[var(--overlay-border,var(--border))] bg-[var(--popover)] text-[var(--popover-foreground)] [box-shadow:var(--shadow-3)] focus-visible:![box-shadow:var(--shadow-3)]",
   "[--interactive-hover:var(--panel-hover)] [--interactive-pressed:var(--panel-pressed)]",
@@ -120,16 +121,35 @@ const Toast = React.forwardRef<HTMLDivElement, ToastProps>(
   ({ action, assertive, className, closeLabel, description, "data-scenario": scenario, hold, lang, onClose, paused, shortcut, title, tone = "plain", ...props }, ref) => {
     const language = lang ?? toastLanguage()
     const Icon = tone === "plain" ? null : toneIcons[tone]
+    const region = hold ? "task" : scenario
+    const own = React.useRef<HTMLDivElement | null>(null)
+    const setRef = React.useCallback(
+      (node: HTMLDivElement | null) => {
+        own.current = node
+        if (typeof ref === "function") ref(node)
+        else if (ref) ref.current = node
+      },
+      [ref],
+    )
+    // sonner's <li> draws the box (surface, corner, shadow) and takes no attribute of ours, so the
+    // scenario is copied onto it before paint: a scenario's tokens compile only under its attribute,
+    // and the box's corner must read them, not a fallback (wave 2 open issue 8).
+    React.useLayoutEffect(() => {
+      const box = own.current?.closest("[data-sonner-toast]")
+      if (!box) return
+      if (region) box.setAttribute("data-scenario", region)
+      else box.removeAttribute("data-scenario")
+    }, [region])
     return (
       <div
-        ref={ref}
+        ref={setRef}
         data-slot="toast"
         data-tone={tone}
         // A toast in another language than the page says so, for the screen reader's voice.
         lang={lang}
         // The hold is the task scenario's (D-65): its tokens, its countdown bar. Otherwise the region
         // the toast came from (show's and undo's `from`), as a portalled popup copies it (Δ-109).
-        data-scenario={hold ? "task" : scenario}
+        data-scenario={region}
         data-paused={paused || undefined}
         role={assertive ? "alert" : undefined}
         // The text keeps at least 8rem: where the actions leave it less (presentation's larger type),
