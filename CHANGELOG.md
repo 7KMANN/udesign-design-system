@@ -31,10 +31,11 @@ Each entry is `PROPOSED` in `docs/v2/DECISIONS.md` round 29, pending Kaleb's app
 - Workbench pages `?component=filter-chip`, `?component=filter-bar` and `?component=link-tabs`; `?component=search` gains its React cells; `?component=tabs` gains an underline block (W3-17 to W3-22).
 - `toggle-group` (W3-24, D-93, not in `core`: it adds `@base-ui/react`): `ToggleGroup` and `ToggleGroupItem`, several choices each on or off on its own, `aria-pressed` buttons with one Tab stop and the arrows; on is the selected fill and edge plus a check. Static twin `ud-toggle-group`: native checkboxes in `<label class="ud-toggle">`, no script. `udesign-check` lends `ud-toggle` its press.
 - `ChoiceGroup variant="segmented"` (W3-25, D-93 amends D-49): two to five views or modes on a track, the chosen one a knob with the selected edge and a 600 label, no slide; the same keys and core. Static twin `ud-choice-group data-variant="segmented"`, written by `udStatic.markup.choiceGroup` and the Python `choice_group`.
-- `use-view-state` (W3-26, D-91, a hook, not in `core`: it reads the Toaster): `useViewState({ store, builtIn, fields, defaults })`, the working state in the address, the active view, `dirty`, `update`, `select`, `save`, `saveAsNew`, `saveDisplay`, `resetDisplay`, `discard`, `rename`, `duplicate`, `remove`, `setDefault`. It installs `saved-views-core.ts` (no React): `ViewState`, `SavedView`, `ViewStore`, `normaliseView`, `isSameView`, `createLocalViewStore`, the address helpers and `memoryAddress` for tests.
+- `use-view-state` (W3-26, D-91, a hook, not in `core`: it reads the Toaster): `useViewState({ store, builtIn, fields, defaults })`, the working state in the address, the active view, `dirty`, `update`, `select`, `save`, `saveAsNew`, `saveDisplay`, `resetDisplay`, `discard`, `rename`, `duplicate`, `remove`, `setDefault`. It installs `saved-views-core.ts` (no React): `ViewState`, `SavedView`, `ViewStore`, `normaliseView`, `isSameView`, `createLocalViewStore`, the address helpers and `memoryAddress` for tests; and `view-state.ts`, whose filter model, adapters and param formats it builds on (Δ-173).
 - `saved-views` (W3-27, D-91, not in `core`: its Menu and Popover add Base UI): `ViewTabs`, a list's views as link tabs in a `nav` named "Views", the unsaved dot with its hidden words, "Save view", the view menu (Delete confirms first) and "+" to name a new view. Views past the width scroll sideways; the "More (n)" menu is left for later.
 - `display-options` (W3-28, D-91, not in `core`): `DisplayOptions`, a ghost "Display" button (Shift+V) and its 320 popover: Group by, Sort by and Descending, the page's switches, the visible properties as a ToggleGroup, Reset and Set as default; `inline` for the Filters sheet under 768px. No density.
 - Workbench pages `?component=toggle-group`, `?component=saved-views` and `?component=display-options`; the ChoiceGroup page gains the segmented rows (W3-24, W3-25, W3-27, W3-28).
+- `memoryAddress()` in `view-state.ts` keeps a history: a push drops the entries after the current one and `back()` steps back and tells the subscribers, for the saved views' tests and workbench pages (Δ-173).
 
 ### Fixed
 
@@ -49,6 +50,7 @@ Each entry is `PROPOSED` in `docs/v2/DECISIONS.md` round 29, pending Kaleb's app
 - The record page's Overview, Files and History are underline tabs (W3-23, D-92).
 - The showcase keeps a page's own params in the address while that page is shown (Δ-169).
 - The job queue and the production table keep their views (W3-29, Δ-172): the queue's views All jobs, Mine, Overdue and a saved Embroidery view, its Display with group, sort and "Show completed jobs"; the table's views All jobs, Overdue and DTF, its Display with group, sort and the visible columns, and its sortable headers write the view. The table's "View" sheet and its Group by select went. The showcase keeps a page's view params in its address, so a reload and Back keep the view (Δ-172).
+- The job queue and the production table write one address (Δ-173): the saved views own it, the filter chips show and write the view's Status and Method filters (a view's own owner or due filter stays behind its tab), and the search is part of the view, so a search marks it unsaved. Under 768px the queue's Display is a section of the filter bar's Filters drawer; the table keeps its Display sheet. The empty state's "Clear filters" clears the search and every filter. The production table's view tabs and Display sit above the chips and the one-height count bar (Δ-101), and Display's visible columns hide DataTable's columns.
 
 ### For GlobalVision
 
@@ -62,6 +64,7 @@ Each entry is `PROPOSED` in `docs/v2/DECISIONS.md` round 29, pending Kaleb's app
 - A list or a table with saved views takes `useViewState` with a `ViewStore` on the product's own storage (a NocoDB table or the user's settings, not localStorage), `ViewTabs` in the view bar and `DisplayOptions` beside it (D-91). The working state is in the address: read it on the server for the first render if the page renders there. A built-in view is the product's code; a person's views are rows.
 - Hidden columns: pass the view's `columns` to the table (`tableColumnVisibility` in the showcase's `table-views.ts` shows the shape for TanStack's `columnVisibility`). Density stays the Appearance setting, never a display option (D-70).
 - A toolbar choice of a few views or modes is `ChoiceGroup variant="segmented"`; several on or off at once is `ToggleGroup` (D-93).
+- A list with saved views and filters has one owner of its address, `useViewState`: give the filter bar `views.state.filters` for its fields and write its changes back through `views.update`, never a second `createAddressState` over the same params; the search writes `q` the same way (Δ-173).
 
 ### For Boutique
 
@@ -82,7 +85,7 @@ Each entry is `PROPOSED` in `docs/v2/DECISIONS.md` round 29, pending Kaleb's app
 - A phone list of jobs is `ListRows`: the check always shows on touch, rows stack under a 40rem list, and the floating bulk bar sits above the toasts at the screen's foot (D-86, D-87, Δ-149). Single keys matter little on a phone; a hardware keyboard on a press tablet gets J, K and X.
 - A long job list on a phone is `DataTable` with `mobile` (its rows as `ListRow`s, 25 a page, the one-line Pagination), or `ListRows` with `Pagination`; virtual rows are a desk mouse feature, and touch pages 100 at a time (D-89, Δ-163). Shop Floor keeps regular density (Δ-143).
 - A phone list's filters are "Filters (n)" and the bottom Drawer, its search `Search`; chips never crowd the toolbar under 768px (Δ-152).
-- Saved views suit a phone list (Mine, Overdue): `ViewTabs` scroll sideways at 375, and Display is a section of the Filters sheet, not a popover (D-91, Δ-172). The segments and toggles are 44 on touch (D-93).
+- Saved views suit a phone list (Mine, Overdue): `ViewTabs` scroll sideways at 375, and Display is a section of the Filters drawer, not a popover (D-91, Δ-172, Δ-173). The segments and toggles are 44 on touch (D-93).
 
 ## Unreleased: v4.1.0
 

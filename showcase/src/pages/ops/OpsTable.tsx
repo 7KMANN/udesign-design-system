@@ -538,6 +538,7 @@ export function OpsTable() {
             <div
               ref={barRef}
               tabIndex={-1}
+              data-testid="table-view-bar"
               className="flex min-h-[calc(var(--touch-target-min)+var(--space-2)+var(--border-width,1px))] shrink-0 items-center gap-2 border-b-[length:var(--border-width,1px)] border-[var(--border)] bg-[var(--card)] px-[var(--cell-padding-x,1rem)] py-1 focus-visible:[outline:2px_solid_transparent] max-md:sticky max-md:top-0 max-md:z-[2]"
             >
               {count ? (

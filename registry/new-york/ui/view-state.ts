@@ -262,21 +262,33 @@ export function browserAddress(win: Window = window): AddressAdapter {
   }
 }
 
-/** An address in memory, for a workbench, a test, or a list that keeps no address. */
-export function memoryAddress(initial = ""): AddressAdapter & { entries: string[] } {
+/**
+ * An address in memory, for a workbench, a test, or a list that keeps no address. entries is the
+ * history; a push drops the entries after the current one, as the browser's does, and back() steps
+ * back and tells the subscribers, as popstate does (saved views, W3-26).
+ */
+export function memoryAddress(initial = ""): AddressAdapter & { entries: string[]; back(): void } {
   const entries = [initial.replace(/^\?/, "")]
+  let at = 0
   const listeners = new Set<() => void>()
   return {
     entries,
-    read: () => new URLSearchParams(entries[entries.length - 1]),
+    read: () => new URLSearchParams(entries[at]),
     write: (params, mode) => {
       const query = toQueryString(params).replace(/^\?/, "")
-      if (mode === "push") entries.push(query)
-      else entries[entries.length - 1] = query
+      if (mode === "push") {
+        entries.splice(at + 1, entries.length, query)
+        at += 1
+      } else entries[at] = query
     },
     subscribe: (onChange) => {
       listeners.add(onChange)
       return () => listeners.delete(onChange)
+    },
+    back: () => {
+      if (at === 0) return
+      at -= 1
+      listeners.forEach((listener) => listener())
     },
   }
 }

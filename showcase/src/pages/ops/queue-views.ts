@@ -2,7 +2,7 @@
 // Three built-in views (All jobs, Mine, Overdue) and one seeded personal view, kept in this browser's
 // localStorage by createLocalViewStore; the working state lives in the address (useViewState).
 
-import { createLocalViewStore, type FilterValue, type SavedView, type ViewState } from '@/components/ui/saved-views-core';
+import { createLocalViewStore, type FilterValue, type SavedView } from '@/components/ui/saved-views-core';
 import { isOverdue, type Job, ME, methods, STATUS, STATUS_ORDER, type StatusId } from './queue-data';
 
 /** The filter fields and their params. Due is an enum of presets (plan 3.6): "overdue". */
@@ -35,15 +35,6 @@ export const QUEUE_SORTS = [
 ];
 
 export const QUEUE_SWITCHES = [{ value: 'completed', label: 'Show completed jobs' }];
-
-/** The values a field's "is" filter holds. */
-export const filterValues = (state: ViewState, field: string): string[] => state.filters.find((filter) => filter.field === field && filter.op === 'is')?.values ?? [];
-
-/** The state with a field's "is" filter set to these values, or dropped when there are none. */
-export const withFilter = (state: ViewState, field: string, values: string[]): ViewState => ({
-  ...state,
-  filters: [...state.filters.filter((filter) => filter.field !== field), ...(values.length ? [{ field, op: 'is' as const, values }] : [])],
-});
 
 const valuesOf = (job: Job, field: string): string[] => {
   if (field === 'status') return [job.status];

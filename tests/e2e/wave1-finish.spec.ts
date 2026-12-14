@@ -59,7 +59,7 @@ for (const theme of ["light", "dark"] as const) {
   test(`production table, operations ${theme}: a selected row takes the selected fill, and selecting moves nothing`, async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 900 })
     await openPage(page, "ops-table", "operations", theme, "desktop")
-    const bar = page.locator('[aria-label="Jobs"] > div').first()
+    const bar = page.getByTestId("table-view-bar")
     const head = page.locator("thead").first()
     const before = { bar: (await bar.boundingBox())!.height, head: (await head.boundingBox())!.y }
     await page.locator("tr[data-job] button[role=checkbox]").first().click()
@@ -82,7 +82,7 @@ for (const theme of ["light", "dark"] as const) {
 test("production table at 375: the view bar keeps its height when rows are selected", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 })
   await openPage(page, "ops-table", "operations", "light", "mobile")
-  const bar = page.locator('[aria-label="Jobs"] > div').first()
+  const bar = page.getByTestId("table-view-bar")
   const rest = (await bar.boundingBox())!.height
   await page.locator("button[role=checkbox]:visible").first().click()
   await expect(page.getByText("selected", { exact: false }).first()).toBeVisible()

@@ -271,9 +271,9 @@ Tables, in v4.2.0 (unreleased):
 Views and toggles, in v4.2.0 (unreleased):
 
 - `toggle-group` (not in `core`: it adds `@base-ui/react`): `ToggleGroup` and `ToggleGroupItem`, several choices each on or off (`value` is a list). Static twin: `ud-toggle-group`, native checkboxes in `<label class="ud-toggle">`, no script. One choice of a few in a toolbar is `<ChoiceGroup variant="segmented">` (static `ud-choice-group data-variant="segmented"`).
-- `use-view-state` (not in `core`: it reads the Toaster): `useViewState({ store, builtIn, fields, defaults })`, a list's saved views with the working state in the address. It installs `saved-views-core.ts`, which has no React: the types, `createLocalViewStore` and the address helpers.
+- `use-view-state` (not in `core`: it reads the Toaster): `useViewState({ store, builtIn, fields, defaults })`, a list's saved views with the working state in the address. It installs `saved-views-core.ts`, which has no React (the saved view types, `createLocalViewStore` and the snapshot rule), and `view-state.ts`, the filter bar's filter model and address, which it builds on.
 - `saved-views` (not in `core`): `ViewTabs`, the views as link tabs with the unsaved dot, "Save view", the view menu and "+".
-- `display-options` (not in `core`): `DisplayOptions`, the "Display" button (Shift+V) with group, sort, the page's switches and the visible properties; `inline` for the Filters sheet under 768px.
+- `display-options` (not in `core`): `DisplayOptions`, the "Display" button (Shift+V) with group, sort, the page's switches and the visible properties; `inline` for the Filters drawer (`FilterDrawer`'s children) or a sheet under 768px.
 
 The views are stored by the product, behind `ViewStore`. `createLocalViewStore` keeps them in the browser, for a product with no server; a product with one implements the four calls:
 

@@ -118,7 +118,7 @@ describe("the address", () => {
     address.subscribe(() => (heard += 1))
     address.write(new URLSearchParams("view=mine"), "push")
     address.write(new URLSearchParams("view=mine&q=x"), "replace")
-    expect(address.entries()).toEqual(["view=all", "view=mine&q=x"])
+    expect(address.entries).toEqual(["view=all", "view=mine&q=x"])
     address.back()
     expect(address.read().get("view")).toBe("all")
     expect(heard).toBe(1)

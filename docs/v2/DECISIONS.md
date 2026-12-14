@@ -3979,8 +3979,9 @@ operator, the address round trip, reload, Back, the 375 Drawer, the FilterChip m
   (slice's reading); "Reset" (ghost, back to the view's display) and "Set as default" (secondary), both
   disabled until the display differs from the view's. Layout as a segmented ChoiceGroup only where a
   page offers both. No density: Q7 made density the app-wide Appearance setting (D-70). Under 768px
-  `inline` renders the same rows as a section of the Filters sheet, with no button and no Shift+V.
-- The job queue and the production table use them (Δ-172).
+  `inline` renders the same rows as a section of the Filters drawer (`FilterDrawer`'s slot, D-90) or of a
+  Display sheet, with no button and no Shift+V (Δ-173).
+- The job queue and the production table use them (Δ-172, Δ-173).
 
 ### D-92 · Underline Tabs and link tabs · `PROPOSED`
 
@@ -4270,12 +4271,36 @@ seeded personal one, Embroidery; its Status and Method filters write the view's 
 Group by (status, owner), Sort by (due date, job code, client) with Descending, and "Show completed
 jobs", which brings the picked-up jobs back into the queue. The production table (`?page=ops-table`)
 has two built-in views, All jobs (grouped by status) and Overdue (the word the dates use, D-75), and a seeded DTF view; its view bar
-holds the tabs and Display with Group by (status, method), Sort by, and the visible columns, which hide
-the hand-made table's columns (the checkbox and the code always show); its sortable headers write the
-view's sort. ViewControls and its NativeSelect went; under 768px Display is a sheet. The page glue is
-`queue-views.ts` and `table-views.ts`; `tableColumnVisibility(columns)` turns a view's columns into
-TanStack's `columnVisibility` for slice 2's DataTable. The search box is not part of a view on these
-pages yet: slice 3's Search writes `q`. The showcase keeps the view params in its address while the
-page stays (`PAGE_STATE_PARAMS` in `App.tsx`), so a reload and Back keep the view.
+holds the tabs and Display with Group by (status, method), Sort by, and the visible columns, which
+DataTable hides through `columnVisibility` (the checkbox and the code always show); its sortable headers
+write the view's sort. ViewControls and its NativeSelect went; under 768px Display is a sheet. The page
+glue is `queue-views.ts` and `table-views.ts`; `tableColumnVisibility(columns)` turns a view's columns
+into TanStack's `columnVisibility`. As built in the slice, the search stayed out of the views and the
+showcase kept a list of view params (`PAGE_STATE_PARAMS`); the merge changed both (Δ-173).
 
-The next derived ID is Δ-173.
+**The merge's own entry (Δ-173).**
+
+**Δ-173 · The saved views own the address on the job queue and the production table.** `PROPOSED`
+(merge's reading) Slices 3 and 4 each wrote the same params (`status`, `method`, `q`, `sort`, `group`,
+`cols`, `view`) from two models. Joined, one owner writes them:
+- `useViewState` owns the address on both pages. The filter bar's chips show the view's Status and
+  Method filters and write them back through `views.update`; a view's other filters (Mine's owner,
+  Overdue's due date) are the view's own and stay behind its tab, so "Clear" in the bar and a sidebar
+  section clear only the chips. The empty state's "Clear filters" clears the search and every filter, on
+  both pages (slice 4's queue rule, slice 3's wording).
+- The search joins the view: `Search` writes `q` through `views.update`, so it is kept in the address
+  (slice 3) and a search marks the view unsaved, as DESIGN.md "Saved views and display" says a view holds
+  the search (this replaces slice 4's default that `q` stays local).
+- `saved-views-core.ts` takes the filter model, the address adapters and the param formats from
+  `view-state.ts` (one escaping for a chip and a view), keeping the snapshot rule, `opts`, the dirty checks
+  and the store; `use-view-state` installs `view-state.ts` beside it. `memoryAddress` gains `back()`, and
+  its `entries` is the history list for both.
+- The showcase keeps a page's params by Δ-169's rule (every param it does not own); slice 4's
+  `PAGE_STATE_PARAMS` list went.
+- On the queue under 768px, Display is a section of the filter bar's bottom Drawer (its slot), which
+  replaced the Filters sheet; the production table keeps its own Display sheet beside the view tabs, as
+  slice 4 asked.
+- Order from the top of the list: the view tabs with Display, then the filter chips (only while a filter
+  is set), then the count and bulk bar of one height (Δ-101), then the rows.
+
+The next derived ID is Δ-174.

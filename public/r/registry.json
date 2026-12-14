@@ -595,7 +595,8 @@
       "registryDependencies": ["@udesign/toaster"],
       "files": [
         { "path": "registry/new-york/ui/use-view-state.ts", "type": "registry:hook", "target": "components/ui/use-view-state.ts" },
-        { "path": "registry/new-york/ui/saved-views-core.ts", "type": "registry:lib", "target": "components/ui/saved-views-core.ts" }
+        { "path": "registry/new-york/ui/saved-views-core.ts", "type": "registry:lib", "target": "components/ui/saved-views-core.ts" },
+        { "path": "registry/new-york/ui/view-state.ts", "type": "registry:lib", "target": "components/ui/view-state.ts" }
       ]
     },
     {

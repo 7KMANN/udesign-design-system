@@ -12,23 +12,26 @@
 // own is left alone. A snapshot that writes nothing else (every filter cleared) writes `q=`, so a
 // reload does not read it as the clean view.
 //
-// Wave 3 built this beside slice 3's view-state.ts (the filter model and the address, W3-16) in
-// parallel: FilterValue, AddressAdapter and browserAddress below have the plan's shape (section 3.6)
-// and take slice 3's in their place once both are in one tree.
+// The filter model, the address adapters and the param formats are view-state.ts's (W3-16, D-90), the
+// filter bar's: one model, so a chip and a view write `status=hold,production` alike. This file adds the
+// saved views on top: the snapshot rule, the switches (`opts`), the dirty checks and the store.
 
-export type FilterOp = "is" | "is-not"
+import {
+  type AddressAdapter,
+  browserAddress,
+  type FilterOp,
+  type FilterValue,
+  formatFilterParam,
+  formatSort,
+  memoryAddress,
+  parseFilterParam,
+  parseSort,
+  toQueryString,
+  type ViewSort,
+} from "@/components/ui/view-state"
 
-/** One filter: a field, is or is not, and its values (plan 3.6). */
-export interface FilterValue {
-  field: string
-  op: FilterOp
-  values: string[]
-}
-
-export interface ViewSort {
-  id: string
-  desc: boolean
-}
+export type { AddressAdapter, FilterOp, FilterValue, ViewSort }
+export { browserAddress, memoryAddress }
 
 /** What a view holds: its filters, search, sort, group, visible columns and the page's switches. */
 export interface ViewState {
@@ -66,13 +69,6 @@ export interface ViewStore {
   /** The person's default view, null for the first built-in one. */
   getDefault?(): Promise<string | null>
   setDefault?(id: string): Promise<void>
-}
-
-/** Reads and writes the address (plan 3.6). Filter, search, sort and display changes replace; a view switch pushes. */
-export interface AddressAdapter {
-  read(): URLSearchParams
-  write(params: URLSearchParams, mode: "replace" | "push"): void
-  subscribe(onChange: () => void): () => void
 }
 
 // ---------------------------------------------------------------------------------------------------
@@ -171,17 +167,14 @@ export function readViewParams(params: URLSearchParams, names: ViewParamNames): 
   if (!stateParams(names).some((name) => params.has(name))) return { view, state: null }
   const filters: FilterValue[] = []
   for (const [field, param] of Object.entries(names.filters)) {
-    const raw = params.get(param)
-    if (raw === null) continue
-    const not = raw.startsWith("!")
-    const values = list(not ? raw.slice(1) : raw)
-    if (values.length) filters.push({ field, op: not ? "is-not" : "is", values })
+    const filter = parseFilterParam(field, params.get(param))
+    if (filter) filters.push(filter)
   }
   const state: ViewState = { filters }
   const q = params.get(names.q)
   if (q) state.q = q
-  const sort = params.get(names.sort)
-  if (sort) state.sort = sort.startsWith("-") ? { id: sort.slice(1), desc: true } : { id: sort, desc: false }
+  const sort = parseSort(params.get(names.sort))
+  if (sort) state.sort = sort
   const group = params.get(names.group)
   if (group) state.group = group
   const columns = params.get(names.columns)
@@ -208,10 +201,10 @@ export function writeViewParams(params: URLSearchParams, names: ViewParamNames, 
   }
   for (const filter of own.filters) {
     const param = names.filters[filter.field]
-    if (param) set(param, `${filter.op === "is-not" ? "!" : ""}${filter.values.join(",")}`)
+    if (param) set(param, formatFilterParam(filter))
   }
   if (own.q) set(names.q, own.q)
-  if (own.sort) set(names.sort, `${own.sort.desc ? "-" : ""}${own.sort.id}`)
+  if (own.sort) set(names.sort, formatSort(own.sort))
   if (own.group) set(names.group, own.group)
   if (own.columns) set(names.columns, own.columns.join(","))
   if (own.options) set(names.options, Object.keys(own.options).join(","))
@@ -220,55 +213,8 @@ export function writeViewParams(params: URLSearchParams, names: ViewParamNames, 
   return next
 }
 
-/** A query string that keeps the separators readable: `?status=hold,production&sort=-due`. */
-export function formatQuery(params: URLSearchParams): string {
-  const parts = [...params].map(([key, value]) => `${encodeURIComponent(key)}=${encodeURIComponent(value).replace(/%2C/gi, ",")}`)
-  return parts.length ? `?${parts.join("&")}` : ""
-}
-
-/** The browser's address: location, history and popstate. */
-export function browserAddress(win: Window = window): AddressAdapter {
-  return {
-    read: () => new URLSearchParams(win.location.search),
-    write: (params, mode) => {
-      const url = `${win.location.pathname}${formatQuery(params)}${win.location.hash}`
-      if (url === `${win.location.pathname}${win.location.search}${win.location.hash}`) return
-      if (mode === "push") win.history.pushState(win.history.state, "", url)
-      else win.history.replaceState(win.history.state, "", url)
-    },
-    subscribe: (onChange) => {
-      win.addEventListener("popstate", onChange)
-      return () => win.removeEventListener("popstate", onChange)
-    },
-  }
-}
-
-/** An address in memory, for a workbench example or a test: push and Back work as the browser's. */
-export function memoryAddress(initial = ""): AddressAdapter & { back(): void; entries(): string[] } {
-  const stack = [initial.replace(/^\?/, "")]
-  let at = 0
-  const listeners = new Set<() => void>()
-  return {
-    read: () => new URLSearchParams(stack[at]),
-    write: (params, mode) => {
-      const next = formatQuery(params).replace(/^\?/, "")
-      if (mode === "push") {
-        stack.splice(at + 1, stack.length, next)
-        at += 1
-      } else stack[at] = next
-    },
-    subscribe: (onChange) => {
-      listeners.add(onChange)
-      return () => listeners.delete(onChange)
-    },
-    back: () => {
-      if (at === 0) return
-      at -= 1
-      for (const listener of listeners) listener()
-    },
-    entries: () => [...stack],
-  }
-}
+/** A query string that keeps the separators readable: `?status=hold,production&sort=-due` (view-state's toQueryString). */
+export const formatQuery = toQueryString
 
 // ---------------------------------------------------------------------------------------------------
 // A store in localStorage

@@ -24,11 +24,17 @@ const ROW = '[data-slot="table"] tbody tr[data-job]'
 const rowCount = (page: Page) => page.locator(ROW).count()
 const cellTexts = (page: Page, column: number) => page.locator(ROW).evaluateAll((rows, index) => rows.map((row) => (row.children[index] as HTMLElement).innerText.trim()), column)
 
-/** Group by none, from the toolbar's select (1440 shows it). */
+/** Group by none, from Display (W3-29 moved Group by there from the toolbar at the merge). */
 async function ungroup(page: Page) {
-  await page.getByRole("combobox", { name: "Group by" }).selectOption("none")
+  await page.getByRole("button", { name: "Display" }).click()
+  await page.getByRole("dialog", { name: "Display" }).getByRole("combobox", { name: "Group by" }).selectOption("")
+  await page.keyboard.press("Escape")
+  await expect(page.getByRole("dialog", { name: "Display" })).toHaveCount(0)
   await expect(page.locator('tr[data-row="group"]')).toHaveCount(0)
 }
+
+// The pane, not the search landmark that W3-20 also names "Jobs".
+const PANE = '[data-slot="app-shell-pane"][aria-label="Jobs"]'
 
 test.describe("DataTable on the production table at 1440", () => {
   test("sorts one column at a time, a figure column highest first", async ({ page }) => {
@@ -86,7 +92,7 @@ test.describe("DataTable on the production table at 1440", () => {
       await expect(page.locator(ROW).first()).toBeVisible({ timeout: 30_000 })
       const scroller = region(page)
       const head = page.locator('[data-slot="table"] thead th').nth(2)
-      const pane = await page.locator('[aria-label="Jobs"]').evaluate((el) => getComputedStyle(el).backgroundColor)
+      const pane = await page.locator(PANE).evaluate((el) => getComputedStyle(el).backgroundColor)
       // Down: the header stays at the region's top, on the pane's own fill (wave 1 issue 3).
       const top = (await scroller.boundingBox())!.y
       await scroller.evaluate((el) => (el.scrollTop = 400))
@@ -115,7 +121,7 @@ test.describe("DataTable on the production table at 1440", () => {
   test("has no axe violations, grouped and ticked", async ({ page }) => {
     await openTable(page)
     await page.locator(`${ROW} button[role=checkbox]`).first().click()
-    const results = await new AxeBuilder({ page }).include('[aria-label="Jobs"]').analyze()
+    const results = await new AxeBuilder({ page }).include(PANE).analyze()
     expect(results.violations.map((violation) => `${violation.id}: ${violation.nodes.map((node) => node.target.join(" ")).join(", ")}`)).toEqual([])
   })
 })
@@ -219,7 +225,7 @@ test.describe("the production table at 375 (W3-13)", () => {
       await nav.getByRole("button", { name: "Next" }).click()
       await expect(nav.locator(".ud-pagination-page")).toHaveText("Page 2 of 2")
       await expect(list.locator('[data-slot="list-row"]')).toHaveCount(5)
-      const results = await new AxeBuilder({ page }).include('[aria-label="Jobs"]').analyze()
+      const results = await new AxeBuilder({ page }).include(PANE).analyze()
       expect(results.violations.map((violation) => `${violation.id}: ${violation.nodes.map((node) => node.target.join(" ")).join(", ")}`)).toEqual([])
     })
   }
