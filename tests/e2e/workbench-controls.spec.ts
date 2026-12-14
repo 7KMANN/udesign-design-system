@@ -71,13 +71,14 @@ const PAGES: PageSpec[] = [
     title: "ChoiceGroup",
     axes: [
       { axis: "choice", values: ["chosen", "not chosen", "unavailable"] },
-      { axis: "variant", values: ["button", "swatch", "rows"] },
+      // segmented: wave 3 slice 4 (W3-25, D-93 proposed).
+      { axis: "variant", values: ["button", "swatch", "rows", "segmented"] },
     ],
     states: FIELD_STATES,
     control: '[role="radio"]',
     accessibleName: /^Medium/,
     // The static rows (W2-28): ud-choice-group as udStatic.markup.choiceGroup writes it.
-    staticCells: 45,
+    staticCells: 60,
     staticGaps: 0,
   },
   { name: "pressable", title: "Pressable", axes: [], states: FIELD_STATES, control: "button", accessibleName: "Order UD-1042", staticCells: 5, staticGaps: 0 },

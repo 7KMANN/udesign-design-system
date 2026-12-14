@@ -1,5 +1,5 @@
 // ChoiceGroup for static pages (wave 2, W2-28, D-49, D-59): sizes and options as buttons in explicit
-// columns, colour swatches, or rows with a detail. The columns, the width the group asks for and the
+// columns, colour swatches, or rows with a detail; a segmented track of a few views (W3-25, D-93). The columns, the width the group asks for and the
 // keys are registry/new-york/ui/choice-group-core.ts, the React ChoiceGroup's own; the look is
 // ud-choice-group in dist/tokens.css, and the column rules in the same file read the data-slot and
 // --choice-columns-N the markup writes. py/udstatic/choice_group.py writes the same bytes.
@@ -67,7 +67,8 @@ function choiceMarkup(choice: StaticChoice, options: Required<Pick<ChoiceGroupOp
   const detailed = variant === "rows" && choice.detail !== undefined && choice.detail !== null && String(choice.detail).trim() !== ""
   // The whole name in one string: the label, the detail, the words for a choice that cannot be had.
   const name = [choice.label, detailed ? choice.detail : null, unavailable ? unavailableWord : null].filter((part) => part !== null).join(", ")
-  const needsName = variant !== "button" || unavailable
+  // A button or a segment shows its words; a swatch or a row carries more than its label shows.
+  const needsName = (variant !== "button" && variant !== "segmented") || unavailable
   const open = `<button class="ud-choice" type="button" role="radio" data-slot="choice-group-item"${attr("value", choice.value)}${attr("aria-checked", choice.value === chosen ? "true" : "false")}${attr("tabindex", choice.value === stop ? "0" : "-1")}${attr("data-unavailable", unavailable ? "true" : null)}${attr("disabled", unavailable || Boolean(options.disabled))}${attr("aria-label", needsName ? name : null)}>`
   let inner: string
   if (variant === "swatch") {
@@ -75,6 +76,9 @@ function choiceMarkup(choice: StaticChoice, options: Required<Pick<ChoiceGroupOp
     inner = `<span class="ud-choice-swatch"${attr("style", `--swatch: ${(choice.swatch ?? "transparent").replace(/[;{}]/g, "")}`)}></span>`
   } else if (variant === "rows") {
     inner = `<span class="ud-choice-mark"></span><span class="ud-choice-label">${esc(choice.label)}</span>${detailed ? `<span class="ud-choice-detail">${esc(choice.detail)}</span>` : ""}`
+  } else if (variant === "segmented") {
+    // data-text: a hidden 600 copy reserves the chosen label's width (W3-25), as the React segment does.
+    inner = `<span class="ud-choice-label"${attr("data-text", choice.label)}>${esc(choice.label)}</span>`
   } else {
     inner = `<span class="ud-choice-label">${esc(choice.label)}</span>`
   }

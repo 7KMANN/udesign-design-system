@@ -29,6 +29,12 @@ Each entry is `PROPOSED` in `docs/v2/DECISIONS.md` round 29, pending Kaleb's app
 - `link-tabs` (W3-22, D-92, in `core`): `LinkTabs` and `LinkTab`, the underline look as a `<nav>` of links, the current one `aria-current="page"`, `asChild` for a router's link.
 - Static `ud-filter-chip` (`-field`, `-op`, `-value`, `-remove`), `ud-link-tabs` (`-item`) and `ud-search-clear` (W3-17, W3-19, W3-22, Δ-153). `udesign-check` lends a press to the chip's operator, value and remove, the link tab and the search's clear. `examples/static-catalog.html` shows them in its articles section.
 - Workbench pages `?component=filter-chip`, `?component=filter-bar` and `?component=link-tabs`; `?component=search` gains its React cells; `?component=tabs` gains an underline block (W3-17 to W3-22).
+- `toggle-group` (W3-24, D-93, not in `core`: it adds `@base-ui/react`): `ToggleGroup` and `ToggleGroupItem`, several choices each on or off on its own, `aria-pressed` buttons with one Tab stop and the arrows; on is the selected fill and edge plus a check. Static twin `ud-toggle-group`: native checkboxes in `<label class="ud-toggle">`, no script. `udesign-check` lends `ud-toggle` its press.
+- `ChoiceGroup variant="segmented"` (W3-25, D-93 amends D-49): two to five views or modes on a track, the chosen one a knob with the selected edge and a 600 label, no slide; the same keys and core. Static twin `ud-choice-group data-variant="segmented"`, written by `udStatic.markup.choiceGroup` and the Python `choice_group`.
+- `use-view-state` (W3-26, D-91, a hook, not in `core`: it reads the Toaster): `useViewState({ store, builtIn, fields, defaults })`, the working state in the address, the active view, `dirty`, `update`, `select`, `save`, `saveAsNew`, `saveDisplay`, `resetDisplay`, `discard`, `rename`, `duplicate`, `remove`, `setDefault`. It installs `saved-views-core.ts` (no React): `ViewState`, `SavedView`, `ViewStore`, `normaliseView`, `isSameView`, `createLocalViewStore`, the address helpers and `memoryAddress` for tests.
+- `saved-views` (W3-27, D-91, not in `core`: its Menu and Popover add Base UI): `ViewTabs`, a list's views as link tabs in a `nav` named "Views", the unsaved dot with its hidden words, "Save view", the view menu (Delete confirms first) and "+" to name a new view. Views past the width scroll sideways; the "More (n)" menu is left for later.
+- `display-options` (W3-28, D-91, not in `core`): `DisplayOptions`, a ghost "Display" button (Shift+V) and its 320 popover: Group by, Sort by and Descending, the page's switches, the visible properties as a ToggleGroup, Reset and Set as default; `inline` for the Filters sheet under 768px. No density.
+- Workbench pages `?component=toggle-group`, `?component=saved-views` and `?component=display-options`; the ChoiceGroup page gains the segmented rows (W3-24, W3-25, W3-27, W3-28).
 
 ### Fixed
 
@@ -42,6 +48,7 @@ Each entry is `PROPOSED` in `docs/v2/DECISIONS.md` round 29, pending Kaleb's app
 - The job queue and the production table (W3-20, Δ-152): Status and Method are filter chips and the search is `Search`, all kept in the address (the page number would be `pg`), so a link, a reload, Back and Forward keep them. The queue's toolbar pickers and its "Filters" sheet go; the Method chip replaces the Method picker (amends Δ-107, Δ-120). The table's empty state reads "No jobs match" with "Clear filters".
 - The record page's Overview, Files and History are underline tabs (W3-23, D-92).
 - The showcase keeps a page's own params in the address while that page is shown (Δ-169).
+- The job queue and the production table keep their views (W3-29, Δ-172): the queue's views All jobs, Mine, Overdue and a saved Embroidery view, its Display with group, sort and "Show completed jobs"; the table's views All jobs, Overdue and DTF, its Display with group, sort and the visible columns, and its sortable headers write the view. The table's "View" sheet and its Group by select went. The showcase keeps a page's view params in its address, so a reload and Back keep the view (Δ-172).
 
 ### For GlobalVision
 
@@ -52,24 +59,30 @@ Each entry is `PROPOSED` in `docs/v2/DECISIONS.md` round 29, pending Kaleb's app
 - Filters on a list page are `filter-bar` chips over the router's address: write an `AddressAdapter` over `useSearchParams` and `router.replace` (README's App Router adapter) and pass it to `createAddressState`; never keep filters in component state alone (D-90). Name the page number param if the route already uses `page`.
 - A record's sections are `TabsList variant="underline"`, or `LinkTabs` when each section has its own URL; a choice of a few views of the same data stays a segmented control (D-92).
 - A search field is `Search` (D-95).
+- A list or a table with saved views takes `useViewState` with a `ViewStore` on the product's own storage (a NocoDB table or the user's settings, not localStorage), `ViewTabs` in the view bar and `DisplayOptions` beside it (D-91). The working state is in the address: read it on the server for the first render if the page renders there. A built-in view is the product's code; a person's views are rows.
+- Hidden columns: pass the view's `columns` to the table (`tableColumnVisibility` in the showcase's `table-views.ts` shows the shape for TanStack's `columnVisibility`). Density stays the Appearance setting, never a display option (D-70).
+- A toolbar choice of a few views or modes is `ChoiceGroup variant="segmented"`; several on or off at once is `ToggleGroup` (D-93).
 
 ### For Boutique
 
 - Nothing to change for slice 1: Boutique's lists are static. A list a person works through can use the `ud-list-row` family with native `ud-checkbox` ticks; there is no static range or bulk bar (Δ-153).
 - A paged catalogue or order list can take `Pagination` (`@udesign/pagination`, or the `ud-pagination` markup as before): one line under 768px, "Précédent", "Page 5 sur 12", "Suivant" (D-95). Boutique has no data table; nothing else to change.
 - Nothing to change for slice 3. A static list that filters by its address can use `ud-filter-chip` with links and `ud-link-tabs` for its sections (Δ-153).
+- A group-ordering page that offers "list or grid" or a scope can use `ud-choice-group data-variant="segmented"` with `dist/ud-static.js`; a set of options each on or off is `ud-toggle-group` on native checkboxes, no script (D-93).
 
 ### For UDesign Pages
 
 - Copy the `ud-list-row` rules with `dist/tokens.css` when a page lists orders or items a person ticks (Δ-153). The checker lends a press to `ud-list-row-title`.
 - A table with a leading column that stays put is `ud-table` with `ud-table-sticky-columns`, the column's cells `ud-table-sticky-start` (the last one also `ud-table-sticky-edge`); the sticky header and column read `--table-surface`, which the scroll region sets from where it sits (Δ-162). Pagination keeps its `ud-pagination` markup; React writes the same.
 - Copy the `ud-filter-chip`, `ud-link-tabs` and `ud-search-clear` rules with `dist/tokens.css` where a page filters or splits a catalog; wire each part as a link to the address it leads to, or a button that opens the filters (Δ-153).
+- Copy the `ud-toggle` and segmented `ud-choice-group` rules with `dist/tokens.css` when a page shows a choice of views or properties; the Python `choice_group(..., variant="segmented")` writes the segmented markup (D-93). Saved views need script: a static page links its views as plain links (D-91).
 
 ### For Shop Floor
 
 - A phone list of jobs is `ListRows`: the check always shows on touch, rows stack under a 40rem list, and the floating bulk bar sits above the toasts at the screen's foot (D-86, D-87, Δ-149). Single keys matter little on a phone; a hardware keyboard on a press tablet gets J, K and X.
 - A long job list on a phone is `DataTable` with `mobile` (its rows as `ListRow`s, 25 a page, the one-line Pagination), or `ListRows` with `Pagination`; virtual rows are a desk mouse feature, and touch pages 100 at a time (D-89, Δ-163). Shop Floor keeps regular density (Δ-143).
 - A phone list's filters are "Filters (n)" and the bottom Drawer, its search `Search`; chips never crowd the toolbar under 768px (Δ-152).
+- Saved views suit a phone list (Mine, Overdue): `ViewTabs` scroll sideways at 375, and Display is a section of the Filters sheet, not a popover (D-91, Δ-172). The segments and toggles are 44 on touch (D-93).
 
 ## Unreleased: v4.1.0
 

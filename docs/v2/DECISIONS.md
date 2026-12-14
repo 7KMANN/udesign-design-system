@@ -3940,7 +3940,47 @@ operator, the address round trip, reload, Back, the 375 Drawer, the FilterChip m
 
 ### D-91 · Saved views and display options, stored by the product · `PROPOSED`
 
-Slice 4 has not run yet.
+**Rule (built by slice 4, W3-26 to W3-29; plan 3.7 is the planner's reading, the points marked
+"slice's reading" are slice 4's):**
+
+- A view holds filters, search, sort, group, visible columns and the page's switches (`ViewState`).
+  Storage is the product's, behind `ViewStore` (`list`, `save`, `remove`, optional `canSaveShared`,
+  `getDefault`, `setDefault`). `createLocalViewStore(key, { seed })` keeps them in localStorage, for the
+  showcase and a product with no server; a storage that throws (private mode, quota) rejects the save.
+- `useViewState` (`use-view-state`, a hook, not in `core`: it reads the Toaster): the working state
+  lives in the address. A view whose state is its saved one writes `view=` alone; a changed one writes
+  the whole snapshot beside it (`status=hold,production`, `owner=!Théo`, `q`, `sort=-due`, `group`,
+  `cols`, `opts`), and an empty snapshot writes `q=`, so a reload never reads the clean view (slice's
+  reading). A filter, search or display change replaces the history entry; a view switch pushes one,
+  so Back returns to the last view. Only its own params are written; the page's others stay in order.
+- `dirty` compares after normalising: values and filters sorted, empty filters, a blank search and
+  switches that are off dropped, the page's default sort dropped. Unsaved changes of a view are kept in
+  memory for the page's life, so switching away and back finds them (planner's reading).
+- Built-in views are only saved as new: "Save view" on one asks for a name. "Set as default" in Display
+  saves only the display part (group, sort, columns, switches); on a built-in view it is kept as the
+  person's display for that view, a store entry under the built-in id, never its filters (slice's
+  reading). A save that fails shows an error toast (`toast.error`, it stays until closed) and the view
+  stays dirty.
+- `ViewTabs` (`saved-views`, not in `core`: it adds Base UI through its Menu and Popover): the views as
+  link tabs in a `nav` named "Views" ("Vues"), each `<a href="?view=id">` with `aria-current="page"` on
+  the active one, so a middle click opens a view in a new tab; the underline look of D-92, drawn by the
+  component itself while `link-tabs` is slice 3's (slice's reading; after the merge it may use
+  LinkTabs). A changed view shows a 6px dot after its name in the quiet ink, and the hidden words
+  "unsaved changes" ("modifications non enregistrées"): never a colour alone (ban 11). One ghost "Save
+  view" while changed. A ghost "•••" (icon button "View options") acts on the active view: Save for
+  everyone (only with `canSaveShared`), Save as new view, Discard changes, Rename, Duplicate, Set as
+  default (a check and "Default view" once it is), then Delete, destructive, through ConfirmDialog.
+  "+" is an IconButton "New view" opening a Popover with a name field. Views past the width scroll
+  sideways and the active one stays in view: the "More (n)" menu is the plan's cut line, not built.
+- `DisplayOptions` (`display-options`, not in `core`): a ghost "Display" button (sliders icon,
+  `aria-keyshortcuts="Shift+V"`, Shift+V through `useShortcut`) opens a 320 Popover: Group by and Sort
+  by as NativeSelect rows (no popup inside the popup), the label above each, with a "Descending"
+  toggle; the page's switches; the visible properties as a ToggleGroup, every one on written as no list
+  (slice's reading); "Reset" (ghost, back to the view's display) and "Set as default" (secondary), both
+  disabled until the display differs from the view's. Layout as a segmented ChoiceGroup only where a
+  page offers both. No density: Q7 made density the app-wide Appearance setting (D-70). Under 768px
+  `inline` renders the same rows as a section of the Filters sheet, with no button and no Shift+V.
+- The job queue and the production table use them (Δ-172).
 
 ### D-92 · Underline Tabs and link tabs · `PROPOSED`
 
@@ -3966,7 +4006,35 @@ and that Left and Right move and activate.
 
 ### D-93 · Segmented ChoiceGroup and ToggleGroup · `PROPOSED`
 
-Slice 4 has not run yet. Amends D-49, as D-59 did.
+Amends D-49, as D-59 did. **Rule (built by slice 4, W3-24, W3-25; plan 3.8 is the planner's reading):**
+
+- `ChoiceGroup variant="segmented"`: two to five views or modes in a toolbar (a list's scope, list or
+  table). The same radio group as the other variants: one Tab stop, the arrows move and choose, Home and
+  End, the same core (`choice-group-core.ts`) and static script. A track on `--muted` (the field fill,
+  `--panel-card-field`, in a card in the panel, wave 1 issue 1), `--radius` corners, a 1px `--border`;
+  it takes the width of its segments, not of its parent, and scrolls sideways when the parent is
+  narrower (slice's reading). Segments are the control's height (32 on a mouse, 44 on touch and under
+  768px, Kaleb: "32 everywhere on a mouse (Recommended)"), so the track is 2px taller, 12 inline, labels
+  at 500. Hover and pressed take the secondary ladder (`--secondary-hover`, `--secondary-pressed`). The
+  chosen segment is a knob inset 4 from the track's outer edge, `--card` fill (`--panel-card` in the
+  panel), `--interactive-selected-border` edge and a 600 label whose width is reserved by a hidden bold
+  copy (`data-text`), so choosing never moves the segments. No slide (planner's reading: the static twin
+  cannot slide without measuring, and the twins match).
+- The React variant renders the static twin's classes, `ud-choice-group[data-variant="segmented"]`, as
+  ListRow does, so the two read one rule set (slice's reading). A segment's name is its label: like
+  `button`, it carries no `aria-label` unless it is unavailable.
+- `ToggleGroup` (`toggle-group`, Base UI ToggleGroup and Toggle, D-76; not in `core`): several choices,
+  each on or off on its own (the properties a list shows). A named `role="group"` of `aria-pressed`
+  buttons, one Tab stop, the arrows move (Home and End), Space and Enter press. Off: the control's height
+  (32 or 44), 12 inline, a 1px `--border-strong` edge, `--radius` corners. On: the selected fill and
+  edge (`--interactive-selected`, `--interactive-selected-border`, `--interactive-selected-foreground`)
+  plus a check before the label, so it never rests on the fill alone (ban 11); the start padding drops
+  to 8 to make room, so an on toggle is wider than an off one (slice's reading, as a filter chip shows
+  its check). It renders `ud-toggle-group` and `ud-toggle` itself.
+- Static `ud-toggle-group`: each toggle a `<label class="ud-toggle">` around a native checkbox
+  (`ud-toggle-input`, visually hidden, kept for the keyboard and a screen reader) and the same check
+  (`ud-toggle-check`), so it needs no script (planner's reading). `udesign-check` lends `ud-toggle` its
+  press.
 
 ### D-94 · The command menu · `PROPOSED`
 
@@ -4194,4 +4262,20 @@ track checks name `variant: "track"`. `tests/motion-adoption.test.mjs` exempts T
 with their reasons (the track classes sit just above TabsTrigger; the underline item's and the clear
 button's press are in `css/components.css`).
 
-The next derived ID is Δ-172.
+**Wave 3 slice 4's own entry (Δ-172).**
+
+**Δ-172 · Saved views on the job queue and the production table.** `PROPOSED` (slice 4, W3-29;
+slice's reading; built as Δ-161 beside slices 2 and 3 and renumbered at the merge) The queue (`?page=ops-queue`) has three built-in views, All jobs, Mine and Overdue, and a
+seeded personal one, Embroidery; its Status and Method filters write the view's state; Display holds
+Group by (status, owner), Sort by (due date, job code, client) with Descending, and "Show completed
+jobs", which brings the picked-up jobs back into the queue. The production table (`?page=ops-table`)
+has two built-in views, All jobs (grouped by status) and Overdue (the word the dates use, D-75), and a seeded DTF view; its view bar
+holds the tabs and Display with Group by (status, method), Sort by, and the visible columns, which hide
+the hand-made table's columns (the checkbox and the code always show); its sortable headers write the
+view's sort. ViewControls and its NativeSelect went; under 768px Display is a sheet. The page glue is
+`queue-views.ts` and `table-views.ts`; `tableColumnVisibility(columns)` turns a view's columns into
+TanStack's `columnVisibility` for slice 2's DataTable. The search box is not part of a view on these
+pages yet: slice 3's Search writes `q`. The showcase keeps the view params in its address while the
+page stays (`PAGE_STATE_PARAMS` in `App.tsx`), so a reload and Back keep the view.
+
+The next derived ID is Δ-173.

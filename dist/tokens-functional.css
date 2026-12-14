@@ -2196,6 +2196,150 @@ html:has(.ud-dialog:modal, .ud-sheet:modal) { overflow: hidden; }
   line-height: 1.625;
 }
 
+/* Segmented (wave 3, W3-25, D-93 proposed, amends D-49): one choice of two to five short views or
+   modes, side by side in a track, as the scope of a list ("Mine", "Jules", "Everyone"). Not for a
+   garment's sizes, which stay buttons in columns. The React ChoiceGroup variant="segmented" renders
+   these classes itself, so the two twins read one rule set. The track is the surface's field fill
+   (--muted; in a card in the panel, where --muted equals the card, the field fill), 1px border,
+   the control's corners; each segment is the control's height (32 on a mouse from md in operations,
+   44 on touch and under 768px), so the track is 2px taller, 12 inline. Hover and pressed take the secondary ladder, because the
+   muted fill has no hover step in dark. The chosen segment is a knob inset 4 from the track's edge:
+   the card fill, the selected edge and a 600 label, so it never rests on the fill alone (ban 11).
+   Each label reserves its 600 width (a hidden bold copy from data-text), so nothing shifts. No
+   slide: the knob moves at once (planner's reading). The same one Tab stop and arrow keys as every
+   ChoiceGroup (choice-group-core.ts, dist/ud-static.js). */
+/* As wide as its segments, also as a grid or flex item, which would stretch it. */
+.ud-choice-group[data-variant="segmented"] { display: inline-grid; width: auto; max-width: 100%; justify-self: start; align-self: start; }
+.ud-choice-group[data-variant="segmented"] > .ud-choice-group-items {
+  box-sizing: border-box;
+  justify-self: start;
+  display: inline-flex;
+  max-width: 100%;
+  overflow-x: auto;
+  gap: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--segment-track, var(--muted));
+  scrollbar-width: none;
+}
+:where([data-slot="app-shell-panes"], .ud-app-shell-panes) :where([data-slot="card"], .ud-card) .ud-choice-group[data-variant="segmented"] {
+  --segment-track: var(--panel-card-field);
+  --segment-knob: var(--panel-card);
+}
+.ud-choice-group[data-variant="segmented"] .ud-choice {
+  --choice-press: var(--motion-press-scale);
+  isolation: isolate;
+  flex: 0 0 auto;
+  height: var(--control-height);
+  min-height: var(--touch-target-min);
+  padding: 0 var(--space-3);
+  border: 0;
+  background: transparent;
+  color: var(--foreground);
+  font-weight: var(--fw-medium);
+  box-shadow: none;
+  white-space: nowrap;
+  cursor: pointer;
+}
+/* The knob and the hover and pressed steps are drawn inset, 3px inside the segment and so 4 from the
+   track's outer edge, under the label. */
+.ud-choice-group[data-variant="segmented"] .ud-choice::before {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  z-index: -1;
+  border: 1px solid transparent;
+  border-radius: calc(var(--radius) - 3px);
+  background: transparent;
+  transition: var(--motion-duration-instant) var(--motion-easing-standard);
+  transition-property: background-color, border-color;
+}
+@media (hover: hover) {
+  .ud-choice-group[data-variant="segmented"] .ud-choice:hover { background: transparent; }
+  .ud-choice-group[data-variant="segmented"] .ud-choice:hover::before { background: var(--secondary-hover); }
+}
+.ud-choice-group[data-variant="segmented"] .ud-choice:active { background: transparent; }
+.ud-choice-group[data-variant="segmented"] .ud-choice:active::before { background: var(--secondary-pressed); }
+.ud-choice-group[data-variant="segmented"] .ud-choice[aria-checked="true"] {
+  border: 0;
+  background: transparent;
+  color: var(--foreground);
+  font-weight: var(--fw-semibold);
+  box-shadow: none;
+}
+.ud-choice-group[data-variant="segmented"] .ud-choice[aria-checked="true"]::before {
+  border-color: var(--interactive-selected-border);
+  background: var(--segment-knob, var(--card));
+}
+@media (hover: hover) {
+  .ud-choice-group[data-variant="segmented"] .ud-choice[aria-checked="true"]:hover::before { background: var(--segment-knob, var(--card)); }
+}
+.ud-choice-group[data-variant="segmented"] .ud-choice:focus-visible { outline-offset: calc(var(--focus-ring-width, 2px) * -1); }
+.ud-choice-group[data-variant="segmented"] .ud-choice:disabled { background: transparent; color: var(--interactive-disabled-foreground); cursor: not-allowed; }
+.ud-choice-group[data-variant="segmented"] .ud-choice:disabled::before { background: transparent; }
+.ud-choice-group[data-variant="segmented"] .ud-choice:disabled[aria-checked="true"]::before { border-color: var(--border); background: var(--segment-knob, var(--card)); }
+.ud-choice-group[data-variant="segmented"] .ud-choice-label { display: inline-flex; flex-direction: column; align-items: center; }
+.ud-choice-group[data-variant="segmented"] .ud-choice-label::after {
+  content: attr(data-text);
+  height: 0;
+  overflow: hidden;
+  font-weight: var(--fw-semibold);
+  visibility: hidden;
+  pointer-events: none;
+}
+
+/* Toggle group (wave 3, W3-24, D-93 proposed): several choices, each on or off on its own, as the
+   properties a list shows. The React ToggleGroup (Base UI) renders these classes on aria-pressed
+   buttons; a static page writes each toggle as a <label class="ud-toggle"> around a native checkbox
+   (ud-toggle-input, kept for the keyboard and a screen reader, drawn by the label) and the same
+   check, so it needs no script (planner's reading). The control's height and corners, 12 inline,
+   the strong border at rest; on: the selected fill and edge plus a check before the label, so it
+   never rests on the fill alone (ban 11), as a filter chip shows its check. One choice of a few is
+   a ChoiceGroup, not this. */
+.ud-toggle-group { display: flex; flex-wrap: wrap; gap: var(--space-2); min-width: 0; }
+.ud-toggle {
+  position: relative;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  height: var(--control-height);
+  min-height: var(--touch-target-min);
+  margin: 0;
+  padding: 0 var(--space-3);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--foreground);
+  font: inherit;
+  font-size: var(--text-sm, 0.875rem);
+  font-weight: var(--fw-medium);
+  line-height: 1.25;
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+  transition: var(--motion-duration-instant) var(--motion-easing-standard);
+  transition-property: transform, background-color, border-color;
+}
+@media (hover: hover) {
+  .ud-toggle:hover { background: var(--interactive-hover); }
+}
+.ud-toggle:active { transform: scale(var(--motion-press-scale)); background: var(--interactive-pressed); }
+.ud-toggle:focus-visible, .ud-toggle:has(> .ud-toggle-input:focus-visible) { outline: var(--focus-ring-width, 2px) solid var(--interactive-focus); outline-offset: var(--focus-ring-offset, 2px); }
+.ud-toggle[aria-pressed="true"], .ud-toggle:has(> .ud-toggle-input:checked) {
+  padding-inline-start: var(--space-2);
+  border-color: var(--interactive-selected-border);
+  background: var(--interactive-selected);
+  color: var(--interactive-selected-foreground);
+  cursor: pointer;
+}
+.ud-toggle[aria-pressed="true"]:active, .ud-toggle:has(> .ud-toggle-input:checked):active { background: var(--interactive-pressed); }
+.ud-toggle-input { position: absolute; width: 1px; height: 1px; margin: 0; padding: 0; opacity: 0; pointer-events: none; }
+.ud-toggle-check { display: none; flex-shrink: 0; width: 1rem; height: 1rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.ud-toggle[aria-pressed="true"] > .ud-toggle-check, .ud-toggle:has(> .ud-toggle-input:checked) > .ud-toggle-check { display: block; }
+.ud-toggle:disabled, .ud-toggle:has(> .ud-toggle-input:disabled) { cursor: not-allowed; transform: none; border-color: var(--border); background: transparent; color: var(--interactive-disabled-foreground); }
+.ud-toggle:disabled[aria-pressed="true"], .ud-toggle:has(> .ud-toggle-input:disabled:checked) { background: var(--interactive-disabled); }
+
 /* Product tile: one product in a grid of products, its photo, its name and one meta line, the whole
    tile one press (roadmap spec 23). ud-pressable ud-card carry the press and the surface; the photo
    box keeps its ratio (--tile-ratio, square by default) and holds a cut-out whole (contain), or fills
@@ -2818,6 +2962,25 @@ html:has(.ud-dialog:modal, .ud-sheet:modal) { overflow: hidden; }
   .ud-link-tabs-item[aria-disabled="true"][aria-current="page"] { text-decoration: underline; }
 }
 
+/* Forced colours, wave 3 slice 4 (W3-24, W3-25): the fills are gone, so a pressed toggle and a chosen
+   segment take Highlight, as a pressed ud-btn does (Δ-118); the toggle's check and the segment's
+   weight stay as the second cue. */
+@media (forced-colors: active) {
+  .ud-toggle[aria-pressed="true"]:not(:disabled),
+  .ud-toggle:has(> .ud-toggle-input:checked:not(:disabled)) {
+    forced-color-adjust: none;
+    border-color: Highlight;
+    background: Highlight;
+    color: HighlightText;
+  }
+  .ud-choice-group[data-variant="segmented"] .ud-choice[aria-checked="true"]:not(:disabled) { forced-color-adjust: none; color: HighlightText; }
+  .ud-choice-group[data-variant="segmented"] .ud-choice[aria-checked="true"]:not(:disabled)::before {
+    forced-color-adjust: none;
+    border-color: Highlight;
+    background: Highlight;
+  }
+}
+
 /* Gallery: a product's photos to swipe, with thumbnails named by their view (DESIGN.md "Showing
    photos"). The one skin for the React Gallery (registry gallery) and the plain-JS
    dist/ud-gallery.js, over Swiper 14.3.0, whose own stylesheet the page loads before or after
@@ -3037,6 +3200,8 @@ html:has(.ud-dialog:modal, .ud-sheet:modal) { overflow: hidden; }
    it sizes as any block does. In a parent sized by its content it takes its longest row, up to what
    the parent can give, and a row then wraps its label and moves a long detail under it. */
 [data-slot="choice-group"][data-variant="rows"] { container-type: normal; }
+/* Segmented (W3-25, D-93 proposed) sits in a toolbar at its content's width, so it is no size container either. */
+[data-slot="choice-group"][data-variant="segmented"] { container-type: normal; }
 [data-slot="choice-group-items"][data-variant="button"] { grid-template-columns: repeat(var(--choice-columns-1, 1), minmax(0, 1fr)); }
 @container (min-width: 8.5rem) { [data-slot="choice-group-items"][data-variant="button"] { grid-template-columns: repeat(var(--choice-columns-2, 1), minmax(0, 1fr)); } }
 @container (min-width: 9.25rem) { [data-slot="choice-group-items"][data-variant="button"] { grid-template-columns: repeat(var(--choice-columns-3, 1), minmax(0, 1fr)); } }

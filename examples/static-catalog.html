@@ -251,6 +251,20 @@
 
         <section class="ud-page-section" aria-labelledby="commandes">
             <h2 id="commandes" class="ud-h2">Commandes de l’équipe</h2>
+            <!-- ud-choice-group data-variant="segmented" (W3-25, D-93 proposed, amends D-49): one of a few views or modes
+                 in a toolbar, the same radio group and keys as the other variants, on a track; the chosen knob does
+                 not slide. ud-toggle-group (W3-24, D-93 proposed): several choices each on or off, here the
+                 properties the list shows, as native checkboxes inside their labels, with no script. -->
+            <div style="display: flex; flex-wrap: wrap; gap: var(--space-6); align-items: flex-start; margin-top: var(--space-6);">
+                <div style="display: grid; gap: var(--space-2);">
+                    <h3 id="portee" class="ud-h3">Portée</h3>
+                    <div class="ud-choice-group" id="portee-choix" data-slot="choice-group" data-variant="segmented" data-name="portee" style="--choice-intrinsic: 9.25rem"><div class="ud-choice-group-items" role="radiogroup" data-slot="choice-group-items" data-variant="segmented" aria-labelledby="portee"><button class="ud-choice" type="button" role="radio" data-slot="choice-group-item" value="miennes" aria-checked="true" tabindex="0"><span class="ud-choice-label" data-text="Les miennes">Les miennes</span></button><button class="ud-choice" type="button" role="radio" data-slot="choice-group-item" value="equipe" aria-checked="false" tabindex="-1"><span class="ud-choice-label" data-text="L’équipe">L’équipe</span></button><button class="ud-choice" type="button" role="radio" data-slot="choice-group-item" value="toutes" aria-checked="false" tabindex="-1"><span class="ud-choice-label" data-text="Toutes">Toutes</span></button></div><input type="hidden" name="portee" value="miennes"></div>
+                </div>
+                <div style="display: grid; gap: var(--space-2);">
+                    <h3 id="afficher" class="ud-h3">Propriétés affichées</h3>
+                    <div class="ud-toggle-group" role="group" aria-labelledby="afficher"><label class="ud-toggle"><input class="ud-toggle-input" type="checkbox" name="afficher" value="numero" checked><svg class="ud-toggle-check" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 6 9 17l-5-5"/></svg>Numéro</label><label class="ud-toggle"><input class="ud-toggle-input" type="checkbox" name="afficher" value="client" checked><svg class="ud-toggle-check" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 6 9 17l-5-5"/></svg>Client</label><label class="ud-toggle"><input class="ud-toggle-input" type="checkbox" name="afficher" value="echeance"><svg class="ud-toggle-check" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 6 9 17l-5-5"/></svg>Échéance</label></div>
+                </div>
+            </div>
             <!-- ud-list-row (W3-05, D-86 proposed): a list someone works through. The title is the one press, a link
                  stretched over the row; the check sits on top and works in place, and a ticked one fills its row
                  (:has, no script). No line between rows. A group is a <details> whose summary folds it. A static

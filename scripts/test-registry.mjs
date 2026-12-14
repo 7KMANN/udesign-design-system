@@ -70,6 +70,11 @@ const requiredItems = [
   "search",
   "link-tabs",
   "filter-bar",
+  // Wave 3 slice 4 (W3-24 to W3-28, D-91 and D-93 proposed).
+  "toggle-group",
+  "use-view-state",
+  "saved-views",
+  "display-options",
   "core",
 ]
 
@@ -663,6 +668,10 @@ const SLOTS = {
   "filter-bar.tsx": ["filter-chip", "filter-chip-field", "filter-chip-op", "filter-chip-remove", "add-filter", "filter-bar", "filter-clear", "filter-count", "filter-drawer-trigger", "filter-drawer", "filter-row"],
   "search.tsx": ["search", "search-input", "search-clear"],
   "link-tabs.tsx": ["link-tabs", "link-tab"],
+  // Wave 3 slice 4 (W3-24, W3-27, W3-28).
+  "toggle-group.tsx": ["toggle-group", "toggle-group-item"],
+  "saved-views.tsx": ["view-tabs", "view-tabs-nav", "view-tab", "view-tab-dirty", "view-tabs-save", "view-tabs-more", "view-tabs-new"],
+  "display-options.tsx": ["display-options", "display-options-trigger", "display-options-section", "display-options-group", "display-options-sort", "display-options-desc", "display-options-switch", "display-options-columns", "display-options-reset", "display-options-default"],
 }
 // An item that renders another item is that part and keeps its slot (wave-0-plan.md section 4).
 // MetricCard keeps "card", so a rule for cards still reaches it, and names its tone.

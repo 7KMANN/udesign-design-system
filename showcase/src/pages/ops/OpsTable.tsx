@@ -16,21 +16,21 @@ import { Button } from '@/components/ui/button';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import type { ContextMenuContentProps } from '@/components/ui/context-menu';
 import { DataTable, dataTableColumns, type SortingState } from '@/components/ui/data-table';
-import { Field, FieldLabel } from '@/components/ui/field';
+import { DisplayOptions } from '@/components/ui/display-options';
 import { IconButton } from '@/components/ui/icon-button';
-import { AddFilter, FilterBar, type FilterBarField, FilterDrawer, useFilterBar, useViewAddress } from '@/components/ui/filter-bar';
+import { AddFilter, FilterBar, type FilterBarField, FilterDrawer, useFilterBar } from '@/components/ui/filter-bar';
 import { ListRow, ListRowMeta } from '@/components/ui/list-row';
 import { Lockup } from '@/components/ui/lockup';
 import { Menu, MenuContent, MenuGroup, MenuItem, MenuLabel, MenuSeparator, MenuSub, MenuSubContent, MenuSubTrigger, MenuTrigger } from '@/components/ui/menu';
 import { NavItem } from '@/components/ui/nav-item';
-import { NativeSelect } from '@/components/ui/native-select';
 import { Picker, type PickerOption } from '@/components/ui/picker';
+import { ViewTabs } from '@/components/ui/saved-views';
 import { Search } from '@/components/ui/search';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { StatusBadge } from '@/components/ui/status-badge';
 import { toast } from '@/components/ui/toaster';
 import { useSelection } from '@/components/ui/use-selection';
-import { browserAddress, createAddressState, matchesFilters, type ViewStateConfig } from '@/components/ui/view-state';
+import { useViewState } from '@/components/ui/use-view-state';
 import {
   formatCount,
   formatDue,
@@ -45,6 +45,7 @@ import {
   type StatusKey,
   totalOf,
 } from './table-data';
+import { matchesTableFilters, TABLE_BUILT_IN, TABLE_COLUMNS, TABLE_FIELDS, TABLE_GROUPS, TABLE_SORT, TABLE_SORTS, tableColumnVisibility, tableViewStore } from './table-views';
 
 type GroupBy = 'status' | 'method' | 'none';
 type Change = { status: StatusKey } | { station: string };
@@ -85,13 +86,14 @@ const cellPicker = [
 
 // The filters (W3-20, D-90 proposed): Status and Method as chips that exist only while set, "+ Filter"
 // in the toolbar (the F key), "Filters (n)" and a bottom drawer under 768px. They and the search live
-// in the address; the showcase's own page param routes its pages, so a page number would be pg.
+// in the address, written by the saved views (useViewState, W3-29); the showcase's own page param
+// routes its pages, so a page number would be pg.
 const FILTER_FIELDS: FilterBarField[] = [
   { id: 'status', label: 'Status', kind: 'enum', options: STATUS_OPTIONS, plural: 'statuses' },
   { id: 'method', label: 'Method', kind: 'enum', options: METHODS.map((m) => ({ value: m, label: m })), plural: 'methods' },
 ];
-const ADDRESS: ViewStateConfig = { fields: FILTER_FIELDS, params: { page: 'pg' } };
-const valuesOf = (job: Job, field: string): readonly string[] => (field === 'status' ? [job.status] : field === 'method' ? [job.method] : []);
+/** The filters the bar shows as chips; the saved views own the rest (table-views.ts: Overdue's due date). */
+const isChipField = (field: string) => FILTER_FIELDS.some((chip) => chip.id === field);
 
 // Internal navigation goes through the app's link primitive (ban 17): replace this
 // stub with next/link or react-router's Link.
@@ -175,41 +177,6 @@ function Due({ job }: { job: Job }) {
   );
 }
 
-// Group by: in the toolbar from xl, in the view sheet below it. One component, two places.
-function ViewControls({
-  groupBy,
-  onGroupBy,
-  inSheet = false,
-}: {
-  groupBy: GroupBy;
-  onGroupBy: (g: GroupBy) => void;
-  inSheet?: boolean;
-}) {
-  const groupId = React.useId();
-  const select = (
-    <NativeSelect
-      id={groupId}
-      aria-label={inSheet ? undefined : 'Group by'}
-      value={groupBy}
-      onChange={(event) => onGroupBy(event.target.value as GroupBy)}
-      className={inSheet ? undefined : 'w-44'}
-    >
-      <option value="status">Group by status</option>
-      <option value="method">Group by method</option>
-      <option value="none">No grouping</option>
-    </NativeSelect>
-  );
-  if (!inSheet) return select;
-  return (
-    <div className="grid gap-6">
-      <Field>
-        <FieldLabel htmlFor={groupId}>Group rows</FieldLabel>
-        {select}
-      </Field>
-    </div>
-  );
-}
-
 export function OpsTable() {
   // &rows=10000 loads a long seeded run for the virtual rows (W3-13, D-89); the default is the 30 jobs.
   const [jobs, setJobs] = React.useState<Job[]>(() => makeJobs(rowsParam()));
@@ -220,12 +187,20 @@ export function OpsTable() {
   const [deleting, setDeleting] = React.useState<string[] | null>(null);
   // Where the confirm closes onto: the row's checkbox it came from, or the bar.
   const returnTo = React.useRef<string | null>(null);
-  const addressState = React.useMemo(() => createAddressState(browserAddress(), ADDRESS), []);
-  const [address, writeAddress] = useViewAddress(addressState);
-  const query = address.q ?? '';
-  const setQuery = (q: string) => writeAddress({ ...address, q });
-  const [groupBy, setGroupBy] = React.useState<GroupBy>('status');
-  const [sorting, setSorting] = React.useState<SortingState>([{ id: 'due', desc: false }]);
+  // Saved views (W3-29, D-91): the filters, the search, the group, the sort and the visible columns
+  // live in the address, the views in this browser's storage. Display writes them (ViewControls went).
+  const views = useViewState({ store: tableViewStore, builtIn: TABLE_BUILT_IN, fields: TABLE_FIELDS, defaults: { sort: TABLE_SORT }, lang: 'en' });
+  const query = views.state.q ?? '';
+  const setQuery = (q: string) => views.update({ q });
+  const groupBy: GroupBy = views.state.group === 'status' || views.state.group === 'method' ? views.state.group : 'none';
+  // DataTable sorts by the view's sort, and a header writes it back. Each is kept by its value, so the
+  // table's rows are not built again on every render (W3-14).
+  const viewSort = views.state.sort ?? TABLE_SORT;
+  const sorting = React.useMemo<SortingState>(() => [{ id: viewSort.id, desc: viewSort.desc }], [viewSort.id, viewSort.desc]);
+  const setSorting = (next: SortingState) => views.update({ sort: next[0] ? { id: next[0].id, desc: next[0].desc } : undefined });
+  const columnsKey = views.state.columns?.join(',');
+  // The view's columns as DataTable's columnVisibility: each column it leaves out is hidden.
+  const columnVisibility = React.useMemo(() => tableColumnVisibility(columnsKey === undefined ? undefined : columnsKey.split(',').filter(Boolean)), [columnsKey]);
   const [folded, setFolded] = React.useState<string[]>([]);
   const [section, setSection] = React.useState('Production');
   const [navOpen, setNavOpen] = React.useState(false);
@@ -233,12 +208,14 @@ export function OpsTable() {
   const barRef = React.useRef<HTMLDivElement>(null);
 
   const needle = query.trim().toLowerCase();
-  // The filters apply first, then the search (W3-20): both read the address.
-  const filters = address.filters;
+  // The filters apply first, then the search (W3-20): both read the address through the view.
+  const filtersKey = JSON.stringify(views.state.filters);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const filters = React.useMemo(() => views.state.filters, [filtersKey]);
   const visible = React.useMemo(
     () =>
       jobs
-        .filter((j) => matchesFilters(j, filters, valuesOf))
+        .filter((j) => matchesTableFilters(j, filters))
         .filter((j) => !needle || [j.code, j.client, j.garment, j.method, statusOf(j.status).label].some((v) => v.toLowerCase().includes(needle))),
     [jobs, filters, needle],
   );
@@ -251,8 +228,8 @@ export function OpsTable() {
   const jobsWordFor = (n: number) => `${formatCount(n)} ${n === 1 ? 'job' : 'jobs'}`;
   const bar = useFilterBar({
     fields: FILTER_FIELDS,
-    value: address.filters,
-    onValueChange: (filters) => writeAddress({ ...address, filters }),
+    value: filters.filter((filter) => isChipField(filter.field)),
+    onValueChange: (next) => views.update((state) => ({ ...state, filters: [...state.filters.filter((filter) => !isChipField(filter.field)), ...next] })),
     lang: 'en',
     words: { result: jobsWordFor },
   });
@@ -459,7 +436,9 @@ export function OpsTable() {
     );
   };
 
-  const viewControls = (inSheet: boolean) => <ViewControls groupBy={groupBy} onGroupBy={setGroupBy} inSheet={inSheet} />;
+  const display = (inline: boolean) => (
+    <DisplayOptions inline={inline} views={views} groupBy={TABLE_GROUPS} sortBy={TABLE_SORTS} columns={[...TABLE_COLUMNS]} lang="en" className={inline ? undefined : 'max-md:hidden'} />
+  );
   const sortKey = sorting[0]?.id ?? 'due';
   const sortedLowFirst = !sorting[0]?.desc;
 
@@ -525,29 +504,34 @@ export function OpsTable() {
           />
           <AddFilter bar={bar} />
           <FilterDrawer bar={bar} />
-          <div className="hidden items-center gap-2 xl:flex">{viewControls(false)}</div>
-          <Sheet>
-            <SheetTrigger asChild>
-              {/* A toolbar is a group of peers: ghost. */}
-              <Button variant="ghost" className="xl:hidden">
-                <SlidersHorizontal className="size-4" aria-hidden="true" />
-                View
-              </Button>
-            </SheetTrigger>
-            <SheetContent side="right" className="w-full sm:max-w-sm">
-              <SheetHeader>
-                <SheetTitle>View options</SheetTitle>
-                <SheetDescription>Changes apply at once.</SheetDescription>
-              </SheetHeader>
-              {viewControls(true)}
-            </SheetContent>
-          </Sheet>
         </AppShellToolbar>
 
         <AppShellPanes>
           {/* A named dense screen: compact by default, the person's Appearance choice wins (Δ-106).
               The pane paints the card from md, so the table's sticky parts take it (--table-fill). */}
           <AppShellPane aria-label="Jobs" data-density-default="compact" className="md:flex md:flex-col md:bg-[var(--card)] md:[--table-fill:var(--card)] md:overflow-hidden">
+            {/* The view bar (W3-29, D-91): the saved views as link tabs, then Display (Shift+V). Under
+                768px Display is a sheet with the same section. The filter chips follow it (W3-20). */}
+            <div className="flex min-h-11 shrink-0 items-center gap-2 border-b border-[var(--border)] bg-[var(--card)] px-[var(--cell-padding-x,1rem)]">
+              <ViewTabs views={views} lang="en" className="min-w-0 flex-1" />
+              {display(false)}
+              <Sheet>
+                <SheetTrigger asChild>
+                  {/* A toolbar is a group of peers: ghost. */}
+                  <Button variant="ghost" className="shrink-0 md:hidden" data-testid="display-sheet">
+                    <SlidersHorizontal className="size-4" aria-hidden="true" />
+                    Display
+                  </Button>
+                </SheetTrigger>
+                <SheetContent side="right" className="w-full sm:max-w-sm">
+                  <SheetHeader>
+                    <SheetTitle>Display</SheetTitle>
+                    <SheetDescription>Changes apply at once.</SheetDescription>
+                  </SheetHeader>
+                  <div className="[&_[data-slot=display-options-section]>h3]:hidden">{display(true)}</div>
+                </SheetContent>
+              </Sheet>
+            </div>
             <FilterBar bar={bar} count={visible.length} className="shrink-0 border-b border-[var(--border)] bg-[var(--card)]" data-testid="table-filter-bar" />
             {/* The view bar keeps one height in both states, so selecting rows never moves the table:
                 its min-height is border-box, so it counts the buttons, the padding and its line (Δ-101). */}
@@ -638,6 +622,7 @@ export function OpsTable() {
               className="md:min-h-0 md:flex-1"
               data={visible}
               columns={columns}
+              columnVisibility={columnVisibility}
               getRowId={(job) => job.code}
               rowLabel={(job) => job.code}
               scrollLabel="Production jobs"
@@ -657,8 +642,8 @@ export function OpsTable() {
               empty={{
                 cause: 'no-results',
                 title: 'No jobs match',
-                description: needle ? `Nothing in production matches "${query.trim()}".` : 'No job in production matches these filters.',
-                onClear: () => writeAddress({ ...address, q: '', filters: [] }),
+                description: needle ? `Nothing in production matches "${query.trim()}".` : 'No job in production matches this view and its filters.',
+                onClear: () => views.update((state) => ({ ...state, q: '', filters: [] })),
               }}
               mobile={phoneRow}
               words={{ selectAll: 'Select all shown jobs', clear: 'Clear filters', rowNoun: (n) => (n === 1 ? 'job' : 'jobs') }}

@@ -3,8 +3,11 @@
 // W2-28, D-83 proposed). No React and no DOM writes here: the columns, the width it asks for, the
 // keys it handles and the words, so the two twins cannot drift.
 
-/** The variants: labelled buttons in explicit columns, round swatches, or one row per choice. */
-export type ChoiceVariant = "button" | "swatch" | "rows"
+/**
+ * The variants: labelled buttons in explicit columns, round swatches, one row per choice, or a
+ * segmented track of two to five short views (W3-25, D-93 proposed), which keeps the same keys.
+ */
+export type ChoiceVariant = "button" | "swatch" | "rows" | "segmented"
 
 // Explicit columns (DESIGN.md "Choosing one of a few"). A cell gets 4rem in one row, the cells
 // sit 0.5rem apart, and a cell never falls under the 2.75rem touch target. Each range below

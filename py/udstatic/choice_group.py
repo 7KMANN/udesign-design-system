@@ -68,7 +68,8 @@ def _choice(choice: dict, variant: str, chosen: Optional[str], stop: Optional[st
     if unavailable:
         parts.append(word)
     name = ', '.join(str(part) for part in parts)
-    needs_name = variant != 'button' or unavailable
+    # A button or a segment shows its words; a swatch or a row carries more than its label shows.
+    needs_name = variant not in ('button', 'segmented') or unavailable
     opened = '<button class="ud-choice" type="button" role="radio" data-slot="choice-group-item"%s%s%s%s%s%s>' % (
         attr('value', choice['value']),
         attr('aria-checked', 'true' if choice['value'] == chosen else 'false'),
@@ -85,6 +86,9 @@ def _choice(choice: dict, variant: str, chosen: Optional[str], stop: Optional[st
             esc(choice['label']),
             '<span class="ud-choice-detail">%s</span>' % esc(choice['detail']) if detailed else '',
         )
+    elif variant == 'segmented':
+        # data-text: a hidden 600 copy reserves the chosen label's width (W3-25), as the React segment does.
+        inner = '<span class="ud-choice-label"%s>%s</span>' % (attr('data-text', choice['label']), esc(choice['label']))
     else:
         inner = '<span class="ud-choice-label">%s</span>' % esc(choice['label'])
     return opened + inner + '</button>'
