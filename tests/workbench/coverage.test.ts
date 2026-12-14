@@ -37,13 +37,20 @@ const HOOKS: Record<string, string> = {
  * When the React twin lands, its name leaves this list and joins PAGES_BY_BUILDER.
  */
 const STATIC_ONLY: Record<string, string> = {
-  search: "ud-search",
   progress: "ud-progress",
   steps: "ud-steps",
   pagination: "ud-pagination",
   disclosure: "ud-disclosure",
   // Static batch 2 (W2-28, D-83): its React form is Pressable plus Card, so no twin is planned.
   "product-tile": "ud-product-tile",
+}
+
+/**
+ * Pages that show one part of a registry item on its own (W3-17): the item's page shows the whole,
+ * this one the part's states. Keyed by page name, the value the item it belongs to.
+ */
+const PARTS: Record<string, string> = {
+  "filter-chip": "filter-bar",
 }
 
 /**
@@ -96,6 +103,7 @@ const PAGES_BY_BUILDER: Record<string, readonly string[]> = {
   "wave 2 slice 3 (W2-19, W2-20, W2-22)": ["toaster", "confirm-dialog", "drawer"],
   "wave 2 slice 4 (W2-29)": ["copy-button"],
   "wave 3 slice 1 (W3-05, W3-06)": ["list-row", "bulk-bar"],
+  "wave 3 slice 3 (W3-17 to W3-22)": ["filter-bar", "search", "link-tabs"],
 }
 
 const components = registry.items
@@ -134,8 +142,16 @@ describe("workbench coverage", () => {
   })
 
   it("has no page for a component the registry does not ship, but the static-only patterns", () => {
-    const orphans = specFiles.filter((name) => !components.includes(name) && !(name in STATIC_ONLY))
+    const orphans = specFiles.filter((name) => !components.includes(name) && !(name in STATIC_ONLY) && !(name in PARTS))
     expect(orphans, "a spec whose registry item was removed or renamed").toEqual([])
+  })
+
+  it.each(Object.entries(PARTS))("gives the part %s a page of its own, beside its item %s", (name, item) => {
+    expect(components).toContain(item)
+    expect(specFiles).toContain(name)
+    const source = readFileSync(path.join(SPECS, `${name}.tsx`), "utf8")
+    expect(source).toMatch(new RegExp(`\\bname:\\s*["'\`]${name}["'\`]`))
+    expect(source).toContain(`registry/new-york/ui/${item}.tsx`)
   })
 
   it.each(Object.entries(STATIC_ONLY))("gives the static pattern %s a page that shows %s and no React twin yet", (name, cls) => {

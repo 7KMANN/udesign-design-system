@@ -975,7 +975,14 @@ main:has(> :last-child > .ud-page-section-band:last-child) + .ud-contact-footer 
    so the field keeps its own states:
    <form class="ud-search" role="search" action="" method="get">
    <input class="ud-input" type="search" name="q" aria-label="Chercher un article"></form>.
-   Without a script, Enter sends the form; a page with one filters as the person types. */
+   Without a script, Enter sends the form; a page with one filters as the person types.
+   The clear button (W3-19, the React Search's twin): <button class="ud-search-clear" type="reset"
+   aria-label="Effacer la recherche"></button> after the field, empty (the x is a mask). It shows
+   while the field holds text, read from :placeholder-shown, so the field carries a placeholder. A
+   reset needs no script where the field starts empty (a page that filters as one types listens for
+   the form's reset); a results page whose field starts filled makes it a link that drops the param,
+   <a class="ud-search-clear" href="?" aria-label="Effacer la recherche"></a>. With it the browser's
+   own clear mark hides, and Escape still empties the field. */
 .ud-search { position: relative; display: block; min-width: 0; margin: 0; }
 .ud-search::before {
   content: "";
@@ -991,6 +998,33 @@ main:has(> :last-child > .ud-page-section-band:last-child) + .ud-contact-footer 
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m21 21-4.34-4.34'/%3E%3Ccircle cx='11' cy='11' r='8'/%3E%3C/svg%3E") center / contain no-repeat;
 }
 .ud-search > .ud-input { padding-left: calc(var(--field-padding-x, 0.75rem) + 1.5rem); }
+.ud-search:has(> .ud-search-clear) > .ud-input { padding-right: var(--control-height); }
+.ud-search:has(> .ud-search-clear) > .ud-input::-webkit-search-cancel-button { -webkit-appearance: none; appearance: none; }
+/* A square at the field's height, inside its border, on the canvas ladder the field sits on. */
+.ud-search-clear {
+  position: absolute;
+  inset-block: 1px;
+  inset-inline-end: 1px;
+  box-sizing: border-box;
+  display: inline-grid;
+  place-items: center;
+  inline-size: calc(var(--control-height) - 2px);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: calc(var(--radius) - 1px);
+  background: none;
+  color: var(--muted-foreground);
+  cursor: pointer;
+  transition: var(--motion-duration-instant) var(--motion-easing-standard);
+  transition-property: background-color, color;
+}
+.ud-search > .ud-input:placeholder-shown ~ .ud-search-clear { display: none; }
+@media (hover: hover) {
+  .ud-search-clear:hover { background: var(--canvas-hover, var(--interactive-hover)); color: var(--foreground); }
+}
+.ud-search-clear:active { background: var(--canvas-pressed, var(--interactive-pressed)); color: var(--foreground); }
+.ud-search-clear:focus-visible { outline: var(--focus-ring-width, 2px) solid var(--interactive-focus); outline-offset: calc(var(--focus-ring-width, 2px) * -1); }
 
 /* Progress: how far a known amount of work has gone, as a bar, with the value in words beside it
    and for a screen reader:
@@ -1354,7 +1388,9 @@ html:has(.ud-dialog:modal, .ud-sheet:modal) { overflow: hidden; }
 }
 .ud-dialog-close::before,
 .ud-toast-close::before,
-.ud-alert-dismiss::before {
+.ud-alert-dismiss::before,
+.ud-search-clear::before,
+.ud-filter-chip-remove::before {
   content: "";
   flex-shrink: 0;
   inline-size: 1rem;
@@ -1961,6 +1997,193 @@ html:has(.ud-dialog:modal, .ud-sheet:modal) { overflow: hidden; }
 .ud-list-group-toggle:active { background: var(--interactive-pressed); }
 .ud-list-group-toggle:focus-visible { outline: var(--focus-ring-width, 2px) solid var(--interactive-focus); outline-offset: calc(var(--focus-ring-width, 2px) * -1); }
 
+/* Filter chip: one set filter of a list, the twin of FilterChip (W3-17, D-90 proposed). Four
+   segments side by side, a 1px gap between them that shows the surface: the field (text), the
+   operator, the value and the remove. The page wires them: links that drop or change a param on a
+   static page (UDesign Pages' facets), buttons its script opens.
+   <span class="ud-filter-chip" role="group" aria-label="Filtre Statut">
+     <span class="ud-filter-chip-field">Statut</span>
+     <a class="ud-filter-chip-op" href="?statut=!pret">est</a>
+     <a class="ud-filter-chip-value" href="#statuts">En production</a>
+     <a class="ud-filter-chip-remove" href="?" aria-label="Retirer le filtre Statut"></a>
+   </span>
+   --control-height high (32 on a mouse in operations, 44 on touch and under 768px), --radius outer
+   corners, each segment on --secondary with 8px inline padding. The operator, the value and the
+   remove hover to --secondary-hover and press to --secondary-pressed (the muted fill has no hover
+   step in dark, roadmap 2.2); an open one (aria-expanded, or the React popup's data-popup-open)
+   keeps the pressed step. Never the accent. The operator and the remove's x rest in the quiet text
+   colour and take the ink on a step: quiet text holds 4.5:1 on --secondary, not on its steps. */
+.ud-filter-chip {
+  display: inline-flex;
+  align-items: stretch;
+  gap: 1px;
+  min-width: 0;
+  max-inline-size: 100%;
+  height: var(--control-height);
+  min-height: var(--touch-target-min);
+  font-size: var(--text-sm, 0.875rem);
+  font-weight: var(--fw-medium);
+  line-height: var(--text-sm-leading, 1.25rem);
+  white-space: nowrap;
+  vertical-align: middle;
+}
+.ud-filter-chip-field,
+.ud-filter-chip-op,
+.ud-filter-chip-value,
+.ud-filter-chip-remove {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  height: auto;
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
+  padding: 0 var(--space-2);
+  border: 0;
+  border-radius: 0;
+  background: var(--secondary);
+  color: var(--secondary-foreground);
+  font: inherit;
+  text-decoration: none;
+  scale: none;
+  transform: none;
+}
+.ud-filter-chip > :first-child { border-start-start-radius: var(--radius); border-end-start-radius: var(--radius); }
+.ud-filter-chip > :last-child { border-start-end-radius: var(--radius); border-end-end-radius: var(--radius); }
+.ud-filter-chip-field svg { flex: none; inline-size: 1rem; block-size: 1rem; color: var(--muted-foreground); }
+.ud-filter-chip-op,
+.ud-filter-chip-value,
+.ud-filter-chip-remove {
+  min-inline-size: var(--touch-target-min);
+  cursor: pointer;
+  transition: var(--motion-duration-instant) var(--motion-easing-standard);
+  transition-property: background-color, color;
+}
+.ud-filter-chip-op,
+.ud-filter-chip-remove { color: var(--muted-foreground); }
+.ud-filter-chip-value { justify-content: flex-start; max-inline-size: 16rem; overflow: hidden; text-overflow: ellipsis; }
+/* The value's parts take its colour: muted text on a hover or pressed step falls under 4.5:1. */
+.ud-filter-chip-value * { color: inherit; }
+.ud-filter-chip-remove { padding: 0; }
+@media (hover: hover) {
+  .ud-filter-chip-op:hover,
+  .ud-filter-chip-value:hover,
+  .ud-filter-chip-remove:hover { background: var(--secondary-hover); color: var(--secondary-foreground); }
+}
+.ud-filter-chip-op:active,
+.ud-filter-chip-value:active,
+.ud-filter-chip-remove:active,
+.ud-filter-chip-op[aria-expanded="true"],
+.ud-filter-chip-op[data-popup-open],
+.ud-filter-chip-value[aria-expanded="true"],
+.ud-filter-chip-value[data-popup-open] { background: var(--secondary-pressed); color: var(--secondary-foreground); }
+.ud-filter-chip-op:focus-visible,
+.ud-filter-chip-value:focus-visible,
+.ud-filter-chip-remove:focus-visible { position: relative; z-index: 1; outline: var(--focus-ring-width, 2px) solid var(--interactive-focus); outline-offset: var(--focus-ring-offset, 2px); }
+/* A held chip: its parts take the disabled roles, never a fade (DESIGN.md Interaction states). Written
+   after the hover and press rules, at their weight, so it shows neither. */
+.ud-filter-chip:has(:disabled) > *,
+.ud-filter-chip:has([data-disabled]) > * { background: var(--interactive-disabled); color: var(--interactive-disabled-foreground); }
+.ud-filter-chip-op:disabled,
+.ud-filter-chip-value:disabled,
+.ud-filter-chip-value[data-disabled],
+.ud-filter-chip-remove:disabled { cursor: not-allowed; }
+
+/* Link tabs: sections of a page or a record as links, the twin of LinkTabs (W3-22, D-92 proposed);
+   TabsList variant="underline" renders the same classes on its tabs. Each link is a Tab stop; the
+   current one carries aria-current="page" (a tab, aria-selected="true"):
+   <nav class="ud-link-tabs" aria-label="Sections">
+     <a class="ud-link-tabs-item" href="?onglet=apercu" aria-current="page" data-text="Aperçu">Aperçu</a>
+     <a class="ud-link-tabs-item" href="?onglet=fichiers" data-text="Fichiers">Fichiers</a>
+   </nav>
+   A bar 44 high with a hairline at its foot; each item 14/20 at weight 500 with 12 inline padding,
+   its hover and pressed tones on a box --control-height high (32 on a mouse, 44 on touch) with
+   --radius corners. The current item is the ink at 600 over a 2px --interactive-selected-border
+   bar on the hairline; data-text holds its label, so a hidden bold copy keeps its width and nothing
+   moves when it becomes current. Never the accent. Too many to fit: the bar scrolls sideways. */
+.ud-link-tabs {
+  display: flex;
+  align-items: stretch;
+  gap: var(--space-1);
+  min-width: 0;
+  min-height: max(2.75rem, var(--control-height));
+  margin: 0;
+  padding: 0;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  box-shadow: inset 0 calc(var(--border-width, 1px) * -1) 0 var(--border);
+}
+.ud-link-tabs::-webkit-scrollbar { display: none; }
+.ud-link-tabs-item {
+  position: relative;
+  isolation: isolate;
+  box-sizing: border-box;
+  display: inline-grid;
+  flex: none;
+  align-content: center;
+  justify-items: center;
+  margin: 0;
+  padding: 0 var(--space-3);
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: var(--muted-foreground);
+  font: inherit;
+  font-size: var(--text-sm, 0.875rem);
+  font-weight: var(--fw-medium);
+  line-height: var(--text-sm-leading, 1.25rem);
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: color var(--motion-duration-instant) var(--motion-easing-standard);
+}
+/* The tone box, centred in the bar, clear of the current bar at its foot. */
+.ud-link-tabs-item::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset-inline: 0;
+  inset-block: max(2px, calc((100% - var(--control-height)) / 2));
+  border-radius: var(--radius);
+  transition: background-color var(--motion-duration-instant) var(--motion-easing-standard);
+}
+/* The width the label takes at 600, held by a hidden copy that adds no height. */
+.ud-link-tabs-item[data-text]::after {
+  content: attr(data-text);
+  block-size: 0;
+  overflow: hidden;
+  font-weight: var(--fw-semibold);
+  visibility: hidden;
+  pointer-events: none;
+  user-select: none;
+}
+.ud-link-tabs-item[aria-current="page"],
+.ud-link-tabs-item[aria-selected="true"] {
+  background: linear-gradient(var(--interactive-selected-border), var(--interactive-selected-border)) bottom / 100% 2px no-repeat;
+  color: var(--foreground);
+  font-weight: var(--fw-semibold);
+}
+@media (hover: hover) {
+  .ud-link-tabs-item:hover { color: var(--foreground); }
+  .ud-link-tabs-item:hover::before { background: var(--interactive-hover); }
+}
+.ud-link-tabs-item:active { color: var(--foreground); }
+.ud-link-tabs-item:active::before { background: var(--interactive-pressed); }
+.ud-link-tabs-item:focus-visible { outline-style: none; }
+.ud-link-tabs-item:focus-visible::before { outline: var(--focus-ring-width, 2px) solid var(--interactive-focus); outline-offset: calc(var(--focus-ring-width, 2px) * -1); }
+/* Unavailable: the disabled text and, when current, a disabled bar; no hover or press tone. Written
+   after the hover and press rules, at their weight, so it shows neither. */
+.ud-link-tabs-item:disabled,
+.ud-link-tabs-item[aria-disabled="true"] { color: var(--interactive-disabled-foreground); cursor: not-allowed; }
+.ud-link-tabs-item:disabled::before,
+.ud-link-tabs-item[aria-disabled="true"]::before { background: none; }
+.ud-link-tabs-item:disabled[aria-selected="true"],
+.ud-link-tabs-item[aria-disabled="true"][aria-current="page"] { background-image: linear-gradient(var(--interactive-disabled-foreground), var(--interactive-disabled-foreground)); }
+
 /* Forced colours (Windows high contrast): the browser paints every background Canvas and drops every
    shadow, so an overlay's edge is its border (a transparent --overlay-border shows here), and an icon
    drawn as a mask over a background would vanish, where the React twins' SVG icons keep theirs. Each
@@ -1983,7 +2206,9 @@ html:has(.ud-dialog:modal, .ud-sheet:modal) { overflow: hidden; }
   .ud-copy[data-state="copied"]::before,
   .ud-checkbox:checked::after,
   .ud-checkbox:indeterminate::after,
-  .ud-list-group-toggle::before {
+  .ud-list-group-toggle::before,
+  .ud-search-clear::before,
+  .ud-filter-chip-remove::before {
     forced-color-adjust: none;
     background: CanvasText;
   }
@@ -2012,7 +2237,9 @@ html:has(.ud-dialog:modal, .ud-sheet:modal) { overflow: hidden; }
      them. A ud-btn keeps its transparent border as its edge; an unavailable one reads GrayText. */
   .ud-btn[aria-pressed="true"]:not(:disabled),
   .ud-nav-item[aria-current="page"],
-  .ud-pagination > a[aria-current="page"] {
+  .ud-pagination > a[aria-current="page"],
+  .ud-link-tabs-item[aria-current="page"]:not([aria-disabled="true"]),
+  .ud-link-tabs-item[aria-selected="true"]:not(:disabled) {
     forced-color-adjust: none;
     border-color: Highlight !important;
     background: Highlight !important;
@@ -2023,6 +2250,13 @@ html:has(.ud-dialog:modal, .ud-sheet:modal) { overflow: hidden; }
     border-color: GrayText;
     color: GrayText;
   }
+  /* A filter chip's tone is gone here: each part keeps an edge, so the chip and its parts still
+     read (W3-17). A disabled current link tab is underlined, as a disabled selected tab is. */
+  .ud-filter-chip > * { border: 1px solid CanvasText; }
+  .ud-filter-chip > :disabled,
+  .ud-filter-chip > [data-disabled] { border-color: GrayText; color: GrayText; cursor: not-allowed; }
+  .ud-link-tabs-item:disabled[aria-selected="true"],
+  .ud-link-tabs-item[aria-disabled="true"][aria-current="page"] { text-decoration: underline; }
 }
 
 /* Gallery: a product's photos to swipe, with thumbnails named by their view (DESIGN.md "Showing

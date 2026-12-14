@@ -401,6 +401,32 @@ for (const [themeName, tree] of profiles) {
     }
   });
 
+  // W3-17 and W3-21 (D-90, D-92, proposed): a filter chip's parts sit on --secondary and take its
+  // hover and pressed steps. The ring is drawn just outside the part (the pressed step holds 2.61:1
+  // with the ring in operations light, so it never carries it), over the 1px gap and the next part's
+  // edge, or the surface at the chip's ends: it holds 3:1 on --secondary and each surface. The quiet text (the
+  // operator and the remove's x at rest) holds 4.5:1 on --secondary only: on a step the part takes the
+  // ink. An underline tab's quiet label reads on the page, a card and a card in the panel, its 2px
+  // current bar holds 3:1 on each, and the ink and the ring read on the tones its box takes. The
+  // search's clear button rests in the quiet colour on the field and takes the ink on its steps.
+  test(`${themeName} a filter chip's words and ring, and an underline tab's label and bar, read where they sit`, () => {
+    for (const fill of ['role.secondary', 'role.secondary-hover', 'role.secondary-pressed']) {
+      assertPair(tree, 'role.secondary-foreground', fill);
+    }
+    assertPair(tree, 'role.muted-foreground', 'role.secondary');
+    assertOrPending(themeName, tree, 'interactive.focus', 'role.secondary', 3, []);
+    for (const surface of ['role.background', 'role.card', 'role.panel-card']) {
+      assertOrPending(themeName, tree, 'interactive.focus', surface, 3, []);
+      assertPair(tree, 'role.muted-foreground', surface);
+      assertPair(tree, 'role.foreground', surface);
+      assertOrPending(themeName, tree, 'interactive.selected-border', surface, 3, []);
+    }
+    for (const fill of ['interactive.hover', 'interactive.pressed', 'role.canvas-hover', 'role.canvas-pressed']) {
+      assertPair(tree, 'role.foreground', fill);
+      assertOrPending(themeName, tree, 'interactive.focus', fill, 3, []);
+    }
+  });
+
   test(`${themeName} accent and danger text meet 4.5:1 on every surface`, () => {
     for (const text of ['role.primary-text', 'tone.danger.foreground']) {
       for (const surface of ['role.background', 'role.card', 'role.popover', 'role.muted', 'surface.raised', 'interactive.hover']) {

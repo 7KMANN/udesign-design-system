@@ -95,12 +95,12 @@ for (const { design, theme } of QUADRANTS) {
   test(`${design} ${theme}: the work panel's selects and the group toggle show their hover`, async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 900 })
     await openPage(page, "ops-queue", design, theme, "desktop")
-    // Wave 2 (W2-17): the status filter is a chip Picker with no rest fill, so its hover is the
-    // interactive step over the toolbar's own fill.
-    const filter = page.getByTestId("filter-status")
+    // Wave 3 (W3-20): the toolbar's filter control is "+ Filter", a ghost button with no rest fill, so
+    // its hover is the interactive step over the toolbar's own fill.
     const toolbar = page.locator('[data-slot="app-shell-toolbar"]')
+    const filter = toolbar.getByRole("button", { name: "Filter", exact: true })
     const filterHover = await hoverFill(page, filter)
-    expect(filterHover, "Filter by status hovers").not.toBe(await fill(filter))
+    expect(filterHover, "+ Filter hovers").not.toBe(await fill(filter))
     expect(filterHover, "off the toolbar's fill").not.toBe(await fill(toolbar))
     expect(filterHover, "on the interactive ladder").toBe(await resolved(filter, "--interactive-hover"))
     await openPage(page, "ops-table", design, theme, "desktop")

@@ -26,8 +26,6 @@ import {
   Menu,
   Package,
   Receipt,
-  Search,
-  SlidersHorizontal,
   Trash2,
   UserRound,
   Users,
@@ -41,19 +39,20 @@ import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { ContextMenu, ContextMenuContent, ContextMenuTrigger } from '@/components/ui/context-menu';
 import { DescriptionDetails, DescriptionList, DescriptionTerm } from '@/components/ui/description-list';
 import { EmptyState } from '@/components/ui/empty-state';
-import { Field, FieldLabel } from '@/components/ui/field';
-import { Input } from '@/components/ui/input';
+import { AddFilter, FilterBar, type FilterBarField, FilterDrawer, useFilterBar, useViewAddress } from '@/components/ui/filter-bar';
 import { Kbd } from '@/components/ui/kbd';
 import { ListRow, ListRowMeta, ListRows } from '@/components/ui/list-row';
 import { Lockup } from '@/components/ui/lockup';
 import { MenuGroup, MenuItem, MenuLabel, MenuSeparator, MenuSub, MenuSubContent, MenuSubTrigger } from '@/components/ui/menu';
 import { NavGroup, NavItem } from '@/components/ui/nav-item';
 import { Picker, type PickerOption } from '@/components/ui/picker';
-import { Sheet, SheetClose, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
+import { Search } from '@/components/ui/search';
+import { Sheet, SheetClose, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { StatusBadge } from '@/components/ui/status-badge';
 import { toast } from '@/components/ui/toaster';
 import { useSelection } from '@/components/ui/use-selection';
 import { useShortcut } from '@/components/ui/use-shortcut';
+import { browserAddress, createAddressState, matchesFilters, type ViewStateConfig } from '@/components/ui/view-state';
 import {
   clearPendingView,
   getJobs,
@@ -248,67 +247,21 @@ export function Person({ name }: { name: string }) {
 
 // ---------------------------------------------------------------------------
 // The filters: status, and the method (D-75: a field people split by every day is a filter, not a
-// label on every row). In the toolbar from lg, in a sheet below it (ban 30: the toolbar holds one
-// row; what does not fit moves into a menu). One component, two places, as the production table's
-// view options. Multiple-choice Pickers (W2-17, D-79): chips with their count in the toolbar, fields
-// in the sheet. Nothing chosen shows every job.
+// label on every row). Chips that exist only while set (W3-20, D-90 proposed): "+ Filter" in the
+// toolbar, then a view bar with the chips; under 768px "Filters (n)" opens a bottom drawer. The Method
+// chip replaces the Method picker of Δ-120 and the filters sheet of Δ-107. The state lives in the
+// address (status=hold,production, method=!DTF, q=caps), so a link, a reload, Back and Forward keep
+// it; the showcase's own page param routes its pages, so a page number would be pg.
 
 export const STATUS_OPTIONS: PickerOption[] = STATUS_ORDER.map((id) => ({ value: id, label: STATUS[id].label }));
 const METHOD_OPTIONS: PickerOption[] = METHODS.map((id) => ({ value: id, label: id }));
 
-type FilterProps = {
-  status: StatusId[];
-  onStatus: (status: StatusId[]) => void;
-  method: Method[];
-  onMethod: (method: Method[]) => void;
-  inSheet?: boolean;
-};
-
-function QueueFilters({ status, onStatus, method, onMethod, inSheet = false }: FilterProps) {
-  const statusId = React.useId();
-  const methodId = React.useId();
-  const statusPicker = (
-    <Picker
-      multiple
-      id={statusId}
-      label="Status"
-      trigger={inSheet ? 'field' : 'chip'}
-      items={STATUS_OPTIONS}
-      value={status}
-      onValueChange={(next) => onStatus(next as StatusId[])}
-      words={{ placeholder: 'All statuses' }}
-      className={inSheet ? undefined : 'shrink-0'}
-      data-testid={inSheet ? 'filter-status-sheet' : 'filter-status'}
-    />
-  );
-  const methodPicker = (
-    <Picker
-      multiple
-      id={methodId}
-      label="Method"
-      trigger={inSheet ? 'field' : 'chip'}
-      items={METHOD_OPTIONS}
-      value={method}
-      onValueChange={(next) => onMethod(next as Method[])}
-      words={{ placeholder: 'All methods' }}
-      className={inSheet ? undefined : 'shrink-0'}
-      data-testid={inSheet ? 'filter-method-sheet' : 'filter-method'}
-    />
-  );
-  if (!inSheet) return <>{statusPicker}{methodPicker}</>;
-  return (
-    <div className="grid gap-6">
-      <Field>
-        <FieldLabel htmlFor={statusId}>Status</FieldLabel>
-        {statusPicker}
-      </Field>
-      <Field>
-        <FieldLabel htmlFor={methodId}>Method</FieldLabel>
-        {methodPicker}
-      </Field>
-    </div>
-  );
-}
+const FILTER_FIELDS: FilterBarField[] = [
+  { id: 'status', label: 'Status', kind: 'enum', options: STATUS_OPTIONS, plural: 'statuses' },
+  { id: 'method', label: 'Method', kind: 'enum', options: METHOD_OPTIONS, plural: 'methods' },
+];
+const ADDRESS: ViewStateConfig = { fields: FILTER_FIELDS, params: { page: 'pg' } };
+const valuesOf = (job: Job, field: string): readonly string[] => (field === 'status' ? [job.status] : field === 'method' ? methods(job) : []);
 
 // ---------------------------------------------------------------------------
 // The list.
@@ -475,10 +428,18 @@ export function OpsQueue() {
 
   const [jobs, setJobs] = React.useState<Job[]>(getJobs);
   const [view, setView] = React.useState<ViewId>(() => getPendingView() ?? 'queue');
-  const [query, setQuery] = React.useState('');
-  const [status, setStatus] = React.useState<StatusId[]>([]);
-  // The method is a filter, not a label on every row (D-75).
-  const [method, setMethod] = React.useState<Method[]>([]);
+  // The filters and the search, in the address (W3-20): replace for each change, Back leaves them.
+  const addressState = React.useMemo(() => createAddressState(browserAddress(), ADDRESS), []);
+  const [address, writeAddress] = useViewAddress(addressState);
+  const query = address.q ?? '';
+  const setQuery = (q: string) => writeAddress({ ...address, q });
+  const bar = useFilterBar({
+    fields: FILTER_FIELDS,
+    value: address.filters,
+    onValueChange: (filters) => writeAddress({ ...address, filters }),
+    lang: 'en',
+    words: { result: (count) => jobsWord(count) },
+  });
   // A desktop opens on a highlighted job with its peek, so the screen shows its pattern. A phone
   // opens on the list alone: there the peek covers it. The highlight is the open job while the peek
   // shows; the ticks are apart (useSelection).
@@ -493,8 +454,7 @@ export function OpsQueue() {
   const needle = query.trim().toLowerCase();
   const visible = jobs
     .filter(inView[view])
-    .filter((job) => !status.length || status.includes(job.status))
-    .filter((job) => !method.length || methods(job).some((m) => method.includes(m)))
+    .filter((job) => matchesFilters(job, address.filters, valuesOf))
     .filter((job) => !needle || `${job.code} ${job.title} ${job.client}`.toLowerCase().includes(needle))
     .sort((a, b) => (view === 'done' ? b.due.localeCompare(a.due) : a.due.localeCompare(b.due)));
   const index = visible.findIndex((job) => job.code === selected);
@@ -530,8 +490,7 @@ export function OpsQueue() {
 
   const navigate = (next: ViewId) => {
     setView(next);
-    setStatus([]);
-    setMethod([]);
+    if (address.filters.length) writeAddress({ ...address, filters: [] });
   };
 
   const advance = (job: Job) => {
@@ -767,8 +726,6 @@ export function OpsQueue() {
     </ContextMenuContent>
   );
   const paneOpen = wide && peekOpen && peek !== null;
-  const filters: FilterProps = { status, onStatus: setStatus, method, onMethod: setMethod };
-  const filtersOn = (status.length ? 1 : 0) + (method.length ? 1 : 0);
   const nav: NavProps = { current: view, jobs, onNavigate: navigate };
   const listed = view !== 'clients' && view !== 'supplies';
 
@@ -783,29 +740,11 @@ export function OpsQueue() {
           <h1 className="ud-h1 m-0 mr-auto min-w-0 truncate">{VIEW_TITLE[view]}</h1>
           {listed ? (
             <div className="flex items-center gap-2 max-md:basis-full">
-              <div className="relative min-w-0 max-md:flex-1 md:w-56">
-                <Search className={`pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 ${MUTED}`} aria-hidden="true" />
-                <Input type="search" aria-label="Search jobs" placeholder="Search jobs" value={query} onChange={(event) => setQuery(event.target.value)} className="pl-9" />
-              </div>
-              <div className="hidden items-center gap-2 lg:flex">
-                <QueueFilters {...filters} />
-              </div>
-              <Sheet>
-                <SheetTrigger asChild>
-                  {/* A toolbar is a group of peers: ghost. The count says how many filters are on. */}
-                  <Button variant="ghost" className="shrink-0 lg:hidden">
-                    <SlidersHorizontal className="size-4" aria-hidden="true" />
-                    Filters{filtersOn ? <> <span className={NUM}>({filtersOn})</span></> : null}
-                  </Button>
-                </SheetTrigger>
-                <SheetContent side="right" className="w-full sm:max-w-sm">
-                  <SheetHeader>
-                    <SheetTitle>Filters</SheetTitle>
-                    <SheetDescription>Changes apply at once.</SheetDescription>
-                  </SheetHeader>
-                  <QueueFilters {...filters} inSheet />
-                </SheetContent>
-              </Sheet>
+              <Search label="Search jobs" landmark="Jobs" value={query} onValueChange={setQuery} formClassName="min-w-0 max-md:flex-1 md:w-56" />
+              {/* A toolbar is a group of peers: ghost. "+ Filter" from 768px until a filter is set; the
+                  phone's "Filters (n)" opens the drawer. */}
+              <AddFilter bar={bar} className="shrink-0" />
+              <FilterDrawer bar={bar} className="shrink-0" />
             </div>
           ) : null}
         </AppShellToolbar>
@@ -816,6 +755,7 @@ export function OpsQueue() {
             <div className={`oq-content flex min-h-full flex-col${selection.count ? ' max-md:pb-20' : ''}`}>
               {listed ? (
                 <>
+                  <FilterBar bar={bar} count={visible.length} className="border-b border-[var(--border)]" data-testid="queue-filter-bar" />
                   <div className={`flex min-h-[var(--touch-target-min)] items-center gap-4 border-b border-[var(--border)] px-[var(--cell-padding-x,1rem)] ${SMALL} ${MUTED}`}>
                     <p className="m-0 mr-auto"><span className={NUM}>{visible.length}</span> {visible.length === 1 ? 'job' : 'jobs'}, {view === 'done' ? 'latest first' : 'soonest due first'}</p>
                     <span className="max-lg:hidden"><ShortcutHint /></span>
@@ -918,7 +858,7 @@ export function OpsQueue() {
                       <EmptyState
                         title="No jobs match"
                         description={needle ? `Nothing in ${VIEW_TITLE[view].toLowerCase()} matches "${query.trim()}".` : 'No job in this view matches these filters.'}
-                        action={<Button variant="secondary" onClick={() => { setQuery(''); setStatus([]); setMethod([]); }}>Clear filters</Button>}
+                        action={<Button variant="secondary" onClick={() => writeAddress({ ...address, q: '', filters: [] })}>Clear filters</Button>}
                       />
                     </div>
                   )}

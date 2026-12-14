@@ -1,16 +1,18 @@
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import type { ComponentSpec } from '../types';
 
-// Rows: the real selection. Each cell is a TabsList holding one TabsTrigger, so the forced state
-// lands on that trigger alone; the list's muted fill around it is what the trigger sits on.
+// Rows: the real selection. Blocks: the look (W3-21, D-92 proposed): the filled track, and the
+// underline bar for a page's sections. Each cell is a TabsList holding one TabsTrigger, so the forced
+// state lands on that trigger alone; the list's muted fill, or the bar's hairline, is what it sits on.
 const SELECTED = ['active', 'inactive'] as const;
+const VARIANTS = ['track', 'underline'] as const;
 
 export default {
   name: 'tabs',
   title: 'Tabs',
   group: 'Navigation',
   useWhen:
-    'Views of one thing, side by side, one shown at a time. One look ships: a filled segmented list on --muted, the active tab on the selected roles with a border.',
+    'Views of one thing, side by side, one shown at a time. Two looks: track (the default), a filled segmented list on --muted, the active tab on the selected roles with a border; underline, the sections of a page or a record, the current tab in ink at 600 over a 2px --interactive-selected-border bar, its width held so nothing moves. Sections that are pages of their own are LinkTabs.',
   source: 'registry/new-york/ui/tabs.tsx',
   rules: [
     'Rule 2: a pressed state',
@@ -19,17 +21,22 @@ export default {
     'Ban 20: 44px targets on touch',
     'DESIGN.md Interaction states: selected is more than a colour shift',
     'DESIGN.md Interaction states: opacity alone is not a disabled treatment',
+    'DESIGN.md Tabs and link tabs: the underline look never uses the accent',
   ],
-  axes: [{ name: 'selected', label: 'Selected', values: SELECTED }],
+  axes: [
+    { name: 'selected', label: 'Selected', values: SELECTED },
+    { name: 'variant', label: 'Variant', values: VARIANTS },
+  ],
   states: ['rest', 'hover', 'pressed', 'focus-visible', 'disabled'],
   notInMatrix: {
     Pending: 'Tabs have no pending state.',
-    'Static row': 'No static tabs ship: they need script for roving focus; no generator wrote one (tests/component-css.test.mjs).',
+    'Static row': 'No static tabs ship: they need script for roving focus (tests/component-css.test.mjs). The underline look ships as ud-link-tabs, links rather than tabs: see the LinkTabs page.',
+    'A long bar': 'Past its width the underline bar scrolls sideways and keeps the current tab in view; one trigger per cell cannot show it (tests/components/link-tabs.test.tsx, tests/e2e/filters-and-views.spec.ts).',
   },
   label: 'Notes',
   render: (cell) => (
     <Tabs value={cell.values.selected === 'active' ? 'notes' : 'files'}>
-      <TabsList aria-label="Project views">
+      <TabsList aria-label="Project views" variant={cell.values.variant === 'underline' ? 'underline' : 'track'}>
         <TabsTrigger value="notes" disabled={cell.state === 'disabled'}>
           {cell.label}
         </TabsTrigger>

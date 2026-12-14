@@ -55,7 +55,17 @@ const PAGES: PageSpec[] = [
   { name: "checkbox", title: "Checkbox", axes: [{ axis: "checked", values: ["unchecked", "checked", "indeterminate"] }], states: FIELD_STATES, control: ':is([role="checkbox"], input[type="checkbox"])', accessibleName: "Ship together", staticCells: 15, staticGaps: 0 },
   { name: "switch", title: "Switch", axes: [{ axis: "checked", values: ["off", "on"] }], states: FIELD_STATES, control: '[role="switch"]', accessibleName: "Email me when it ships" },
   { name: "slider", title: "Slider", axes: [{ axis: "value", values: ["start", "middle", "end"] }], states: FIELD_STATES, control: '[role="slider"]', accessibleName: "Thread tension" },
-  { name: "tabs", title: "Tabs", axes: [{ axis: "selected", values: ["active", "inactive"] }], states: FIELD_STATES, control: '[role="tab"]', accessibleName: "Notes" },
+  {
+    name: "tabs",
+    title: "Tabs",
+    axes: [
+      { axis: "selected", values: ["active", "inactive"] },
+      { axis: "variant", values: ["track", "underline"] },
+    ],
+    states: FIELD_STATES,
+    control: '[role="tab"]',
+    accessibleName: "Notes",
+  },
   {
     name: "choice-group",
     title: "ChoiceGroup",
@@ -257,8 +267,10 @@ test("the real states: checked, mixed, invalid, selected, chosen, held, busy", a
   await expect(cellOf(bench, "react", { value: "middle" }, "disabled").getByRole("slider")).toHaveAttribute("data-disabled", "")
 
   bench = await openWorkbench(page, "component=tabs")
-  await expect(cellOf(bench, "react", { selected: "active" }, "rest").getByRole("tab")).toHaveAttribute("aria-selected", "true")
-  await expect(cellOf(bench, "react", { selected: "inactive" }, "rest").getByRole("tab")).toHaveAttribute("aria-selected", "false")
+  for (const variant of ["track", "underline"]) {
+    await expect(cellOf(bench, "react", { selected: "active", variant }, "rest").getByRole("tab")).toHaveAttribute("aria-selected", "true")
+    await expect(cellOf(bench, "react", { selected: "inactive", variant }, "rest").getByRole("tab")).toHaveAttribute("aria-selected", "false")
+  }
 
   // A held group keeps its choice (DESIGN.md "Choosing one of a few"); an unavailable choice says so.
   bench = await openWorkbench(page, "component=choice-group")
@@ -327,7 +339,7 @@ const roleAt = (where: Locator, property: string, role: string) =>
 test("a selected tab and a chosen choice show their press, with reduced motion", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" })
   for (const [component, values, control] of [
-    ["tabs", { selected: "active" }, '[role="tab"]'],
+    ["tabs", { selected: "active", variant: "track" }, '[role="tab"]'],
     ["choice-group", { choice: "chosen", variant: "button" }, '[role="radio"]'],
     ["choice-group", { choice: "chosen", variant: "rows" }, '[role="radio"]'],
   ] as const) {
@@ -383,7 +395,7 @@ test("a disabled tab uses the disabled roles, not opacity", async ({ page }) => 
   for (const quadrant of QUADRANTS) {
     const scope = bench.locator(`[data-quadrant="${quadrant}"]`)
     for (const selected of ["active", "inactive"]) {
-      const tab = await cellOf(scope, "react", { selected }, "disabled")
+      const tab = await cellOf(scope, "react", { selected, variant: "track" }, "disabled")
         .locator('[role="tab"]')
         .evaluate((el) => ({ opacity: getComputedStyle(el).opacity, color: getComputedStyle(el).color, fill: getComputedStyle(el).backgroundColor }))
       expect(tab.opacity, `${quadrant} ${selected}`).toBe("1")
@@ -478,7 +490,7 @@ test("Checkbox, Switch and Tabs show hover in the forced-state matrix, in every 
     ["switch", { checked: "off" }, '[role="switch"]', "::after", "--canvas-hover", "hover"],
     ["switch", { checked: "on" }, '[role="switch"]', "::after", "--primary-hover", "hover"],
     ["switch", { checked: "on" }, '[role="switch"]', "::after", "--primary-pressed", "pressed"],
-    ["tabs", { selected: "inactive" }, '[role="tab"]', undefined, "--interactive-hover", "hover"],
+    ["tabs", { selected: "inactive", variant: "track" }, '[role="tab"]', undefined, "--interactive-hover", "hover"],
   ]
   for (const [component, values, part, pseudo, role, state] of parts) {
     const bench = await openWorkbench(page, `component=${component}&quadrants=1`)
@@ -499,7 +511,7 @@ test("Checkbox, Switch and Tabs show hover in the forced-state matrix, in every 
   // A tab's list scopes the canvas ladder, so in operations its hover is the canvas step.
   const bench = await openWorkbench(page, "component=tabs&quadrants=1&surface=panel")
   for (const quadrant of ["operations-light", "operations-dark"]) {
-    const list = cellOf(bench.locator(`[data-quadrant="${quadrant}"]`), "react", { selected: "inactive" }, "hover").locator('[role="tablist"]')
+    const list = cellOf(bench.locator(`[data-quadrant="${quadrant}"]`), "react", { selected: "inactive", variant: "track" }, "hover").locator('[role="tablist"]')
     expect(await roleAt(list, "background-color", "--interactive-hover"), quadrant).toBe(await roleAt(list, "background-color", "--canvas-hover"))
   }
 })
@@ -516,9 +528,9 @@ for (const { name, query, values, state, real, target, painted } of [
   { name: "Slider pressed, the thumb's dot", query: "slider", values: { value: "middle" }, state: "pressed", real: ["active"], target: '[role="slider"]', painted: '[role="slider"] > span' },
   { name: "Select trigger hover", query: "select", values: { field: "chosen" }, state: "hover", real: ["hover"], target: '[role="combobox"]', painted: '[role="combobox"]' },
   { name: "ChoiceGroup row focus visible", query: "choice-group", values: { choice: "chosen", variant: "rows" }, state: "focus-visible", real: ["focus", "focus-visible"], target: '[role="radio"]', painted: '[role="radio"]' },
-  { name: "Tabs inactive pressed", query: "tabs", values: { selected: "inactive" }, state: "pressed", real: ["active"], target: '[role="tab"]', painted: '[role="tab"]' },
+  { name: "Tabs inactive pressed", query: "tabs", values: { selected: "inactive", variant: "track" }, state: "pressed", real: ["active"], target: '[role="tab"]', painted: '[role="tab"]' },
   // [&[data-state=active]:active] and [&[aria-checked=true]:active] (W0-19): the selected press.
-  { name: "Tabs active pressed", query: "tabs", values: { selected: "active" }, state: "pressed", real: ["active"], target: '[role="tab"]', painted: '[role="tab"]' },
+  { name: "Tabs active pressed", query: "tabs", values: { selected: "active", variant: "track" }, state: "pressed", real: ["active"], target: '[role="tab"]', painted: '[role="tab"]' },
   { name: "ChoiceGroup chosen button pressed", query: "choice-group", values: { choice: "chosen", variant: "button" }, state: "pressed", real: ["active"], target: '[role="radio"]', painted: '[role="radio"]' },
 ]) {
   test(`a forced cell shows the real state: ${name}`, async ({ page }) => {

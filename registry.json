@@ -165,7 +165,8 @@
       "name": "tabs",
       "type": "registry:ui",
       "title": "Tabs",
-      "description": "Accessible Radix tabs with semantic selected states and touch targets.",
+      "description": "Accessible Radix tabs with semantic selected states and touch targets: the filled track, or the underline look for a page's sections.",
+      "docs": "<Tabs defaultValue=\"overview\"><TabsList variant=\"underline\" aria-label=\"Sections\"><TabsTrigger value=\"overview\">Aperçu</TabsTrigger>…</TabsList><TabsContent value=\"overview\">…</TabsContent></Tabs>. variant=\"track\" (the default in v4.2.0): a filled segmented list on --muted. variant=\"underline\" (D-92, proposed): tabs that switch the sections of a page or a record, the ud-link-tabs classes of dist/tokens.css; a 44 bar with a hairline at its foot, items 32 on a mouse (44 on touch), the current tab in ink at 600 over a 2px --interactive-selected-border bar, its width held by a hidden bold copy of its label (string children, or text), so nothing moves when it becomes current; the bar scrolls sideways and keeps the current tab in view. Left and Right move and activate. Never the accent. Sections that are pages of their own are LinkTabs. See DESIGN.md \"Tabs and link tabs\".",
       "dependencies": ["@radix-ui/react-tabs"],
       "registryDependencies": ["utils"],
       "files": [{ "path": "registry/new-york/ui/tabs.tsx", "type": "registry:ui", "target": "components/ui/tabs.tsx" }]
@@ -521,6 +522,38 @@
       "files": [{ "path": "registry/new-york/ui/bulk-bar.tsx", "type": "registry:ui", "target": "components/ui/bulk-bar.tsx" }]
     },
     {
+      "name": "search",
+      "type": "registry:ui",
+      "title": "Search",
+      "description": "One field that finds within a list or a catalog: the magnifier, a clear button, Escape empties it; the React twin of ud-search.",
+      "docs": "<Search label=\"Chercher un travail\" value={q} onValueChange={setQ} />. A role=\"search\" form (landmark names it, by default the label) around an Input of type=\"search\"; it renders the static twin's classes (ud-search, ud-input, ud-search-clear), so both read dist/tokens.css. The clear button shows while the field holds text and keeps the focus in it; Escape empties a field that holds text and stops there, and an empty field lets the page have Escape. Every keystroke applies (onValueChange); Enter calls onSubmit and never reloads. Words follow <html lang> (\"Effacer la recherche\", \"Clear search\"). In core. See DESIGN.md \"Filters and views\".",
+      "registryDependencies": ["utils", "@udesign/input"],
+      "files": [{ "path": "registry/new-york/ui/search.tsx", "type": "registry:ui", "target": "components/ui/search.tsx" }]
+    },
+    {
+      "name": "link-tabs",
+      "type": "registry:ui",
+      "title": "LinkTabs",
+      "description": "The sections of a page, or a list's saved views, as links in the underline look, the current one aria-current=\"page\"; the twin of ud-link-tabs.",
+      "docs": "<LinkTabs aria-label=\"Sections\"><LinkTab href=\"?tab=overview\" current>Aperçu</LinkTab><LinkTab asChild><Link href=\"?tab=files\">Fichiers</Link></LinkTab></LinkTabs>. A <nav> of links, each a Tab stop that opens as a link opens (a middle click opens a new tab). The look of TabsList variant=\"underline\": a 44 bar with a hairline at its foot, the current link in ink at 600 over a 2px --interactive-selected-border bar, its width held by a hidden bold copy of its label; past the width it scrolls sideways and keeps the current link in view. Never the accent. It renders ud-link-tabs, the static twin. In core. See DESIGN.md \"Tabs and link tabs\".",
+      "dependencies": ["@radix-ui/react-slot"],
+      "registryDependencies": ["utils"],
+      "files": [{ "path": "registry/new-york/ui/link-tabs.tsx", "type": "registry:ui", "target": "components/ui/link-tabs.tsx" }]
+    },
+    {
+      "name": "filter-bar",
+      "type": "registry:ui",
+      "title": "FilterBar",
+      "description": "A list's filters as chips that exist only while set, \"+ Filter\" to add one, a bottom drawer under 768px, and the state in the address.",
+      "docs": "const store = useMemo(() => createAddressState(browserAddress(), { fields }), []); const [view, write] = useViewAddress(store); const bar = useFilterBar({ fields, value: view.filters, onValueChange: (filters) => write({ ...view, filters }) }); then <AddFilter bar={bar} /> and <FilterDrawer bar={bar} /> in the toolbar and <FilterBar bar={bar} count={rows.length} /> above the list. FilterChip: 32 high (44 on touch), --radius outer corners, segments a 1px gap apart: the field, the operator (a Menu: is, is not), the value (a Picker, several choices: \"In production\" or \"2 statuses\"), the remove (\"Remove Status filter\"); on --secondary and its steps, never the accent; its look is ud-filter-chip. No bar while no filter is set: \"+ Filter\" (ghost, F) sits in the toolbar; choosing a field opens its value Picker at once. Changes apply at once; the result count is said politely. Under 768px \"Filters (n)\" opens a Drawer: one row per filter, \"+ Add filter\", a slot for the display options, Clear and Done. view-state.ts (installed beside it, no React) reads and writes the list's own params (status=hold,production, status=!done, q, sort=-due, group, cols, view, page with a configurable name), keeps every other param, replaces the history entry for a filter and pushes one for a view; browserAddress() or the product's own AddressAdapter (README has one for the Next.js App Router). Words follow <html lang>. Not in core: it adds @base-ui/react (Menu, Picker, Drawer). See DESIGN.md \"Filters and views\".",
+      "dependencies": ["@base-ui/react@~1.9.0", "lucide-react@~1.91.0"],
+      "registryDependencies": ["utils", "@udesign/button", "@udesign/drawer", "@udesign/icon-button", "@udesign/menu", "@udesign/native-select", "@udesign/picker", "@udesign/use-shortcut"],
+      "files": [
+        { "path": "registry/new-york/ui/filter-bar.tsx", "type": "registry:ui", "target": "components/ui/filter-bar.tsx" },
+        { "path": "registry/new-york/ui/view-state.ts", "type": "registry:lib", "target": "components/ui/view-state.ts" }
+      ]
+    },
+    {
       "name": "core",
       "type": "registry:item",
       "title": "UDesign Core",
@@ -582,7 +615,9 @@
         { "path": "registry/new-york/ui/use-selection.ts", "type": "registry:hook", "target": "components/ui/use-selection.ts" },
         { "path": "registry/new-york/ui/selection-core.ts", "type": "registry:lib", "target": "components/ui/selection-core.ts" },
         { "path": "registry/new-york/ui/use-shortcut.ts", "type": "registry:hook", "target": "components/ui/use-shortcut.ts" },
-        { "path": "registry/new-york/ui/undo-core.ts", "type": "registry:component", "target": "components/ui/undo-core.ts" }
+        { "path": "registry/new-york/ui/undo-core.ts", "type": "registry:component", "target": "components/ui/undo-core.ts" },
+        { "path": "registry/new-york/ui/search.tsx", "type": "registry:ui", "target": "components/ui/search.tsx" },
+        { "path": "registry/new-york/ui/link-tabs.tsx", "type": "registry:ui", "target": "components/ui/link-tabs.tsx" }
       ]
     }
   ]

@@ -67,12 +67,35 @@
             <div style="display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); margin-top: var(--space-6);">
                 <form class="ud-search" role="search" action="" method="get" style="flex: 1 1 16rem; max-width: 24rem;">
                     <input class="ud-input" type="search" name="q" aria-label="Chercher un article" placeholder="Chercher un article">
+                    <!-- ud-search-clear (W3-19): empties the field, shown only while it holds text (the field needs a
+                         placeholder). A reset button here; a page that searches by its address links to it without q. -->
+                    <button class="ud-search-clear" type="reset" aria-label="Effacer la recherche"></button>
                 </form>
                 <!-- ud-sheet: a native <dialog> on the screen's edge (data-side right, left or bottom), opened by any
                      button with data-ud-open="its id". Escape, the backdrop and data-ud-close close it, and the focus
                      goes back to the button. Its checkboxes are native, wearing ud-checkbox (ban 9, D-84). -->
                 <button class="ud-btn ud-btn-outline" type="button" data-ud-open="filtres">Filtrer</button>
             </div>
+            <!-- ud-filter-chip (W3-17, D-90 proposed): a set filter, shown only while it is set. Its parts are links
+                 or buttons the page wires: the operator links to the other operator, the value opens the filters, the
+                 remove links to the address without the filter. On --secondary and its steps, never the accent. -->
+            <div style="display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin-top: var(--space-3);">
+                <span class="ud-filter-chip" role="group" aria-label="Filtre Décoration">
+                    <span class="ud-filter-chip-field">Décoration</span>
+                    <a class="ud-filter-chip-op" href="?decoration=!broderie" aria-label="Opérateur du filtre Décoration : est, passer à n’est pas">est</a>
+                    <button class="ud-filter-chip-value" type="button" data-ud-open="filtres" aria-label="Décoration : Broderie, changer">Broderie</button>
+                    <a class="ud-filter-chip-remove" href="?" aria-label="Retirer le filtre Décoration"></a>
+                </span>
+            </div>
+            <!-- ud-link-tabs (W3-22, D-92 proposed): the catalog's sections as links, the current one aria-current="page",
+                 data-text holding each label so the current one's weight moves nothing. Too many to fit: the bar scrolls
+                 sideways. -->
+            <nav class="ud-link-tabs" aria-label="Sections du catalogue" style="margin-top: var(--space-6);">
+                <a class="ud-link-tabs-item" href="?section=tous" aria-current="page" data-text="Tous les articles">Tous les articles</a>
+                <a class="ud-link-tabs-item" href="?section=hauts" data-text="Hauts">Hauts</a>
+                <a class="ud-link-tabs-item" href="?section=casquettes" data-text="Casquettes">Casquettes</a>
+                <a class="ud-link-tabs-item" href="?section=accessoires" data-text="Accessoires">Accessoires</a>
+            </nav>
             <dialog class="ud-sheet" id="filtres" data-side="right" aria-labelledby="filtres-title" aria-describedby="filtres-description">
                 <div class="ud-dialog-header"><h2 class="ud-dialog-title" id="filtres-title">Filtrer les articles</h2><p class="ud-dialog-description" id="filtres-description">Montrer seulement les articles décorés de ces façons.</p></div>
                 <form id="filtres-form" action="" method="get" style="display: grid; gap: var(--space-1);">

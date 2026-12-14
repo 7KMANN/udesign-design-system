@@ -16,6 +16,13 @@ Each entry is `PROPOSED` in `docs/v2/DECISIONS.md` round 29, pending Kaleb's app
 - Static `ud-list-row` family (W3-05, Δ-153): `ud-list-rows`, `ud-list-row`, `ud-list-row-check`, `ud-list-row-title`, `ud-list-row-meta` (with `data-drop`), `ud-list-row-controls`, `ud-list-row-actions`, `ud-list-group` on `<details>` and `ud-list-group-toggle` on its `<summary>`. CSS only: a ticked native `ud-checkbox` fills its row by `:has`. `udesign-check` lends a press to `ud-list-row-title` and `ud-list-group-toggle`. `examples/static-catalog.html` gains "Commandes de l'équipe".
 - Workbench pages `?component=list-row` and `?component=bulk-bar` (W3-05, W3-06).
 - `@tanstack/react-table` `~9.3.1` and `@tanstack/react-virtual` `~3.14.34` installed as devDependencies (W3-01, D-89), for DataTable (slice 2); never in `core`. Their cost, and Base UI Autocomplete's (D-94), are in round 29.
+- `filter-bar` (W3-17, W3-18, D-90, not in `core`: it adds `@base-ui/react` through its Menu, Picker and Drawer): `FilterChip`, `AddFilter`, `FilterBar`, `FilterDrawer`, `useFilterBar` and `useViewAddress`. Chips exist only while set: "+ Filter" (ghost, F) in the toolbar, then a 44 view bar with the chips, "+ Filter" and "Clear"; choosing a field opens its values at once; every change applies at once and the count is said politely. A chip is 32 high (44 on touch), four parts a 1px gap apart on `--secondary` and its steps, never the accent (Δ-163). Under 768px "Filters (n)" opens a bottom Drawer (Δ-152). Its look is `ud-filter-chip` in `dist/tokens.css`.
+- `view-state.ts` (W3-16, D-90), installed with `filter-bar`, no React (Δ-161): `readViewState`, `writeViewState`, `createAddressState`, `browserAddress()` and `memoryAddress()`. A list's own params only (`status=hold,production`, `status=!done`, `q`, `sort=-due`, `group`, `cols`, `view`, the page number under a name the page sets); every other param kept; replace for a filter, the search, the sort or a display change, push for a view switch. README has a Next.js App Router adapter.
+- `search` (W3-19, D-95, in `core`): `Search`, the React twin of `ud-search`, with a clear button while it holds text ("Effacer la recherche") and Escape to empty it; Enter never reloads.
+- `TabsList variant="underline"` (W3-21, D-92): a 44 bar with a hairline at its foot, the current tab in ink at 600 over a 2px `--interactive-selected-border` bar, its width held so nothing shifts, sideways scroll that keeps it in view. The default stays `track`. It renders the `ud-link-tabs` classes (Δ-164).
+- `link-tabs` (W3-22, D-92, in `core`): `LinkTabs` and `LinkTab`, the underline look as a `<nav>` of links, the current one `aria-current="page"`, `asChild` for a router's link.
+- Static `ud-filter-chip` (`-field`, `-op`, `-value`, `-remove`), `ud-link-tabs` (`-item`) and `ud-search-clear` (W3-17, W3-19, W3-22, Δ-153). `udesign-check` lends a press to the chip's operator, value and remove, the link tab and the search's clear. `examples/static-catalog.html` shows them in its articles section.
+- Workbench pages `?component=filter-chip`, `?component=filter-bar` and `?component=link-tabs`; `?component=search` gains its React cells; `?component=tabs` gains an underline block (W3-17 to W3-22).
 
 ### Fixed
 
@@ -23,24 +30,33 @@ Each entry is `PROPOSED` in `docs/v2/DECISIONS.md` round 29, pending Kaleb's app
 - The job queue (W3-07, Δ-148, Δ-150): rows are `ListRow`s; the status and the owner are ghost Pickers that work in the row; a press on the row opens the peek; ticked rows bring the floating bulk bar (Move, Assign, then Archive and Delete), whose actions apply at once with their undo toast and clear the ticks; Delete confirms first. The open row takes the hover tone, and the selected fill now means ticked. The hint line names X.
 - The queue's row fits the 44rem list beside the peek: its columns are sized by the profile's small text, so every title shows at 1440 in `operations` and the owner's name is no longer cut off in `presentation`; the rows start on the line above them (Δ-160). `ud-list-row` shows the check and the "•••" under 768px with a mouse too, as on touch (Δ-160).
 - AGENTS.md rule 2, DESIGN.md's Pressable line, the checker's `div-onclick` message and `docs/checker-rules.md` name ListRow for a row that holds controls (W3-08, D-86).
+- The job queue and the production table (W3-20, Δ-152): Status and Method are filter chips and the search is `Search`, all kept in the address (the page number would be `pg`), so a link, a reload, Back and Forward keep them. The queue's toolbar pickers and its "Filters" sheet go; the Method chip replaces the Method picker (amends Δ-107, Δ-120). The table's empty state reads "No jobs match" with "Clear filters".
+- The record page's Overview, Files and History are underline tabs (W3-23, D-92).
+- The showcase keeps a page's own params in the address while that page is shown (Δ-162).
 
 ### For GlobalVision
 
 - A list of records with controls on each row (a leads list, ECHELON's items) is `ListRows` of `ListRow`, not a `Pressable` around a row or a `div` with `onClick` (D-86). Pass `selection={useSelection({ ids })}` for ticks and a `BulkBar` after the list; a bulk action receives `selection.action` and adds the page's query for an "all" (D-87).
 - Bind page keys with `useShortcut`, never a raw `keydown` listener: it stands down in fields, dialogs and menus and when the person turns single keys off (D-88). The Appearance provider (v4.0.0's note) stores `singleKeys` with the theme and the density; put the switch in the settings page.
 - Install `@tanstack/react-table` 9 and `@tanstack/react-virtual` 3 when DataTable lands (slice 2); the leads tables on v8.21 move in the same change or keep v8 under an npm alias (plan section 7).
+- Filters on a list page are `filter-bar` chips over the router's address: write an `AddressAdapter` over `useSearchParams` and `router.replace` (README's App Router adapter) and pass it to `createAddressState`; never keep filters in component state alone (D-90). Name the page number param if the route already uses `page`.
+- A record's sections are `TabsList variant="underline"`, or `LinkTabs` when each section has its own URL; a choice of a few views of the same data stays a segmented control (D-92).
+- A search field is `Search` (D-95).
 
 ### For Boutique
 
 - Nothing to change for slice 1: Boutique's lists are static. A list a person works through can use the `ud-list-row` family with native `ud-checkbox` ticks; there is no static range or bulk bar (Δ-153).
+- Nothing to change for slice 3. A static list that filters by its address can use `ud-filter-chip` with links and `ud-link-tabs` for its sections (Δ-153).
 
 ### For UDesign Pages
 
 - Copy the `ud-list-row` rules with `dist/tokens.css` when a page lists orders or items a person ticks (Δ-153). The checker lends a press to `ud-list-row-title`.
+- Copy the `ud-filter-chip`, `ud-link-tabs` and `ud-search-clear` rules with `dist/tokens.css` where a page filters or splits a catalog; wire each part as a link to the address it leads to, or a button that opens the filters (Δ-153).
 
 ### For Shop Floor
 
 - A phone list of jobs is `ListRows`: the check always shows on touch, rows stack under a 40rem list, and the floating bulk bar sits above the toasts at the screen's foot (D-86, D-87, Δ-149). Single keys matter little on a phone; a hardware keyboard on a press tablet gets J, K and X.
+- A phone list's filters are "Filters (n)" and the bottom Drawer, its search `Search`; chips never crowd the toolbar under 768px (Δ-152).
 
 ## Unreleased: v4.1.0
 

@@ -78,21 +78,21 @@ test("job queue at 375: two lines, the title then due, status and owner, still o
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
 })
 
-// Wave 2 (W2-17) made both filters multiple-choice Pickers: a chip in the toolbar, its options in the popup.
+// Wave 3 (W3-20, Δ-152) made the method a filter chip: "+ Filter", then Method, then its values; the
+// Method picker and the filters sheet of wave 2 (W2-17) are gone.
 test("job queue: the method filter keeps only jobs that use the method, and the peek still names it", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 })
   await openPage(page, "ops-queue", "light", "desktop")
-  const method = page.getByTestId("filter-method")
-  await expect(method).toHaveAccessibleName("Method: All methods")
-  // Beside the status filter, in the toolbar's one row.
-  const status = page.getByTestId("filter-status")
-  expect(Math.round((await method.boundingBox())!.y)).toBe(Math.round((await status.boundingBox())!.y))
-  await method.click()
+  const toolbar = page.locator('[data-slot="app-shell-toolbar"]')
+  await toolbar.getByRole("button", { name: "Filter", exact: true }).click()
+  await page.getByRole("menu", { name: "Filter by" }).getByRole("menuitem", { name: "Method" }).click()
   const popup = page.locator('[data-slot="picker-content"]')
-  expect(await popup.getByRole("option").allTextContents()).toEqual(METHODS)
+  await expect(popup.getByRole("option")).toHaveText(METHODS)
   await popup.getByRole("option", { name: "Patch" }).click()
   await page.keyboard.press("Escape")
   await expect(popup).toHaveCount(0)
+  const chip = page.getByRole("group", { name: "Method filter" })
+  await expect(chip.getByRole("combobox")).toHaveAttribute("aria-label", "Method: Patch")
   const rows = page.locator(QUEUE_ROW)
   await expect.poll(() => rows.count()).toBeLessThan(14)
   const count = await rows.count()
@@ -102,30 +102,26 @@ test("job queue: the method filter keeps only jobs that use the method, and the 
     const peek = page.getByRole("region", { name: "Job details" })
     await expect(peek.locator("dt", { hasText: /^Method$/ }).locator("xpath=following-sibling::dd[1]")).toContainText("Patch")
   }
-  await method.click()
-  await page.locator('[data-slot="picker-content"]').getByRole("option", { name: "Patch" }).click()
-  await page.keyboard.press("Escape")
+  await chip.getByRole("button", { name: "Remove Method filter" }).click()
   await expect(rows).toHaveCount(14)
 })
 
-test("job queue below lg: the filters move into a sheet, and the toolbar keeps one row with its title", async ({ page }) => {
+test("job queue at 768: the toolbar keeps one row with its title, and a filter is a chip in the view bar", async ({ page }) => {
   await page.setViewportSize({ width: 768, height: 900 })
   await openPage(page, "ops-queue", "light", "tablet")
   const toolbar = page.locator('[data-slot="app-shell-toolbar"]')
   expect(await toolbar.evaluate((element) => (element as HTMLElement).offsetHeight)).toBe(44)
   const title = toolbar.locator("h1")
   expect(await title.evaluate((h1) => h1.scrollWidth <= h1.clientWidth && h1.clientWidth > 0)).toBe(true)
-  await expect(page.getByTestId("filter-method")).toBeHidden()
-  await toolbar.getByRole("button", { name: /^Filters/ }).click()
-  const sheet = page.getByRole("dialog", { name: "Filters" })
-  await sheet.getByTestId("filter-method-sheet").click()
+  // From 768px "+ Filter" is in the toolbar and "Filters (n)" is the phone's (Δ-152).
+  await expect(toolbar.getByRole("button", { name: /^Filters/ })).toBeHidden()
+  await toolbar.getByRole("button", { name: "Filter", exact: true }).click()
+  await page.getByRole("menu", { name: "Filter by" }).getByRole("menuitem", { name: "Method" }).click()
   await page.locator('[data-slot="picker-content"]').getByRole("option", { name: "DTF" }).click()
-  // The first Escape closes the Picker, the second the sheet.
   await page.keyboard.press("Escape")
   await expect(page.locator('[data-slot="picker-content"]')).toHaveCount(0)
-  await expect(sheet).toBeVisible()
-  await page.keyboard.press("Escape")
-  await expect(toolbar.getByRole("button", { name: "Filters (1)" })).toBeVisible()
+  await expect(page.getByRole("group", { name: "Filters" }).getByRole("group", { name: "Method filter" })).toBeVisible()
+  expect(await toolbar.evaluate((element) => (element as HTMLElement).offsetHeight)).toBe(44)
   expect(await page.locator(QUEUE_ROW).count()).toBeLessThan(14)
 })
 
@@ -164,14 +160,15 @@ test("density: the production table opens compact until the person chooses, and 
   ] as const) {
     await openPage(page, "ops-table", "light", "desktop", extra)
     expect(await page.evaluate(() => document.documentElement.getAttribute("data-density")), extra || "nothing chosen").toBe(html)
-    await expect(page.locator('[aria-label="Jobs"]')).toHaveAttribute("data-density-default", "compact")
+    // The pane, by its slot: since W3-20 the toolbar's search landmark is named "Jobs" too.
+    await expect(page.locator('[data-slot="app-shell-pane"][aria-label="Jobs"]')).toHaveAttribute("data-density-default", "compact")
     expect(await tableRow(page), extra || "nothing chosen").toBe(table)
   }
   await openPage(page, "ops-queue", "light", "desktop")
   expect(await queueRow(page), "the queue opens calm").toBe(44)
   await page.setViewportSize({ width: 375, height: 812 })
   await openPage(page, "ops-table", "light", "mobile")
-  expect(await page.evaluate(() => getComputedStyle(document.querySelector('[aria-label="Jobs"]')!).getPropertyValue("--row-height").trim())).toBe("44px")
+  expect(await page.evaluate(() => getComputedStyle(document.querySelector('[data-slot="app-shell-pane"][aria-label="Jobs"]')!).getPropertyValue("--row-height").trim())).toBe("44px")
 })
 
 test("the Appearance example offers Automatique, which keeps the production table compact, and Standard wins", async ({ page }) => {

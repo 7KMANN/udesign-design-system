@@ -20,17 +20,19 @@ import { ContextMenu, ContextMenuContent, ContextMenuTrigger } from '@/component
 import { EmptyState } from '@/components/ui/empty-state';
 import { Field, FieldLabel } from '@/components/ui/field';
 import { IconButton } from '@/components/ui/icon-button';
-import { Input } from '@/components/ui/input';
+import { AddFilter, FilterBar, type FilterBarField, FilterDrawer, useFilterBar, useViewAddress } from '@/components/ui/filter-bar';
 import { Lockup } from '@/components/ui/lockup';
 import { Menu, MenuContent, MenuGroup, MenuItem, MenuLabel, MenuSeparator, MenuSub, MenuSubContent, MenuSubTrigger, MenuTrigger } from '@/components/ui/menu';
 import { NavItem } from '@/components/ui/nav-item';
 import { NativeSelect } from '@/components/ui/native-select';
 import { Picker, type PickerOption } from '@/components/ui/picker';
 import { ResponsiveCollection } from '@/components/ui/responsive-collection';
+import { Search } from '@/components/ui/search';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { StatusBadge } from '@/components/ui/status-badge';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { toast } from '@/components/ui/toaster';
+import { browserAddress, createAddressState, matchesFilters, type ViewStateConfig } from '@/components/ui/view-state';
 import {
   formatCount,
   formatDue,
@@ -65,6 +67,16 @@ const cellPicker = [
   '[&_[data-slot=picker-chevron]]:opacity-0 [tr:hover_&_[data-slot=picker-chevron]]:opacity-100 focus-visible:[&_[data-slot=picker-chevron]]:opacity-100',
   'data-[popup-open]:[&_[data-slot=picker-chevron]]:opacity-100 [@media(pointer:coarse)]:[&_[data-slot=picker-chevron]]:opacity-100',
 ].join(' ');
+
+// The filters (W3-20, D-90 proposed): Status and Method as chips that exist only while set, "+ Filter"
+// in the toolbar (the F key), "Filters (n)" and a bottom drawer under 768px. They and the search live
+// in the address; the showcase's own page param routes its pages, so a page number would be pg.
+const FILTER_FIELDS: FilterBarField[] = [
+  { id: 'status', label: 'Status', kind: 'enum', options: STATUS_OPTIONS, plural: 'statuses' },
+  { id: 'method', label: 'Method', kind: 'enum', options: METHODS.map((m) => ({ value: m, label: m })), plural: 'methods' },
+];
+const ADDRESS: ViewStateConfig = { fields: FILTER_FIELDS, params: { page: 'pg' } };
+const valuesOf = (job: Job, field: string): readonly string[] => (field === 'status' ? [job.status] : field === 'method' ? [job.method] : []);
 
 // Internal navigation goes through the app's link primitive (ban 17): replace this
 // stub with next/link or react-router's Link.
@@ -253,7 +265,10 @@ export function OpsTable() {
   const [deleting, setDeleting] = React.useState<string[] | null>(null);
   // Where the confirm closes onto: the row's checkbox it came from, or the bar.
   const returnTo = React.useRef<string | null>(null);
-  const [query, setQuery] = React.useState('');
+  const addressState = React.useMemo(() => createAddressState(browserAddress(), ADDRESS), []);
+  const [address, writeAddress] = useViewAddress(addressState);
+  const query = address.q ?? '';
+  const setQuery = (q: string) => writeAddress({ ...address, q });
   const [groupBy, setGroupBy] = React.useState<GroupBy>('status');
   const [sort, setSort] = React.useState<Sort>({ key: 'due', dir: 'asc' });
   const [selected, setSelected] = React.useState<Set<string>>(() => new Set());
@@ -268,9 +283,9 @@ export function OpsTable() {
   const idBase = React.useId();
 
   const needle = query.trim().toLowerCase();
-  const visible = needle
-    ? jobs.filter((j) => [j.code, j.client, j.garment, j.method, statusOf(j.status).label].some((v) => v.toLowerCase().includes(needle)))
-    : jobs;
+  const visible = jobs
+    .filter((j) => matchesFilters(j, address.filters, valuesOf))
+    .filter((j) => !needle || [j.code, j.client, j.garment, j.method, statusOf(j.status).label].some((v) => v.toLowerCase().includes(needle)));
 
   const sorted = [...visible].sort((a, b) => {
     const av = sort.key === 'total' ? totalOf(a) : a[sort.key];
@@ -296,6 +311,15 @@ export function OpsTable() {
     region.addEventListener('scroll', onScroll, { passive: true });
     return () => region.removeEventListener('scroll', onScroll);
   }, [hasRows]);
+
+  const jobsWordFor = (n: number) => `${formatCount(n)} ${n === 1 ? 'job' : 'jobs'}`;
+  const bar = useFilterBar({
+    fields: FILTER_FIELDS,
+    value: address.filters,
+    onValueChange: (filters) => writeAddress({ ...address, filters }),
+    lang: 'en',
+    words: { result: jobsWordFor },
+  });
 
   const pieces = visible.reduce((sum, j) => sum + j.qty, 0);
   const value = visible.reduce((sum, j) => sum + totalOf(j), 0);
@@ -651,15 +675,15 @@ export function OpsTable() {
             </SheetContent>
           </Sheet>
           <h1 className="ud-h1 mr-auto">Production</h1>
-          <Input
-            type="search"
-            aria-label="Search jobs"
-            placeholder="Search jobs"
+          <Search
+            label="Search jobs"
+            landmark="Jobs"
             value={query}
-            onChange={(event) => setQuery(event.target.value)}
-            // The browser's own clear mark is drawn in its colours, not ours; Escape still clears the field.
-            className="max-md:order-last md:w-56 [&::-webkit-search-cancel-button]:appearance-none"
+            onValueChange={setQuery}
+            formClassName="max-md:order-last max-md:basis-full md:w-56"
           />
+          <AddFilter bar={bar} />
+          <FilterDrawer bar={bar} />
           <div className="hidden items-center gap-2 xl:flex">{viewControls(false)}</div>
           <Sheet>
             <SheetTrigger asChild>
@@ -682,6 +706,7 @@ export function OpsTable() {
         <AppShellPanes>
           {/* A named dense screen: compact by default, the person's Appearance choice wins (Δ-106). */}
           <AppShellPane aria-label="Jobs" data-density-default="compact" className="md:flex md:flex-col md:bg-[var(--card)] md:overflow-hidden">
+            <FilterBar bar={bar} count={visible.length} className="shrink-0 border-b border-[var(--border)] bg-[var(--card)]" data-testid="table-filter-bar" />
             {/* The view bar keeps one height in both states, so selecting rows never moves the table:
                 its min-height is border-box, so it counts the buttons, the padding and its line (Δ-101). */}
             <div
@@ -809,12 +834,12 @@ export function OpsTable() {
               ) : (
                 <div className="p-[var(--surface-padding,1rem)]">
                   <EmptyState
-                    title="No jobs match your search"
-                    description={`Nothing in production matches "${query.trim()}".`}
+                    title="No jobs match"
+                    description={needle ? `Nothing in production matches "${query.trim()}".` : 'No job in production matches these filters.'}
                     action={
                       // Outline, not secondary: a secondary fill disappears on the sunken empty state.
-                      <Button variant="outline" onClick={() => setQuery('')}>
-                        Clear search
+                      <Button variant="outline" onClick={() => writeAddress({ ...address, q: '', filters: [] })}>
+                        Clear filters
                       </Button>
                     }
                   />

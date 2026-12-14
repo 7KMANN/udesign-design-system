@@ -59,7 +59,7 @@ const MIRROR = {
   dialog: ["ud-dialog", "ud-dialog-header", "ud-dialog-title", "ud-dialog-description", "ud-dialog-footer", "ud-dialog-close"],
   sheet: ["ud-sheet", "ud-dialog-header", "ud-dialog-title", "ud-dialog-description", "ud-dialog-footer", "ud-dialog-close"],
   tooltip: "needs script for positioning; no generator wrote one",
-  tabs: "needs script for roving focus; no generator wrote one",
+  tabs: "needs script for roving focus; the underline look ships as ud-link-tabs, LinkTabs' twin, links rather than tabs",
   "icon-button": ["ud-btn-icon"],
   "progress-ring": "motion primitive, renders computed values; no static use",
   "rolling-consistency-chip": "motion primitive over Badge; no static use",
@@ -75,6 +75,10 @@ const MIRROR = {
   "bulk-bar": "the selection needs script (the range, the count, Select all, the apply-at-once with undo); a static list ticks its rows with native checkboxes and offers its actions as buttons (plan 3.10)",
   "use-selection": "a hook: a static list's ticks are native checkboxes, drawn by ud-list-row's :has(), with no range (plan 3.10)",
   "use-shortcut": "a hook: a static page binds no single keys (no static selection script, plan 3.10)",
+  // Wave 3 slice 3 (W3-17 to W3-22, D-90, D-92, D-95): each renders its static twin's classes.
+  search: ["ud-search", "ud-search-clear"],
+  "link-tabs": ["ud-link-tabs", "ud-link-tabs-item"],
+  "filter-bar": ["ud-filter-chip", "ud-filter-chip-field", "ud-filter-chip-op", "ud-filter-chip-value", "ud-filter-chip-remove"],
   core: "a bundle, not a component",
 }
 
@@ -84,7 +88,6 @@ const MIRROR = {
 // name its React twin will take. Fail-closed like MIRROR: a class here ships, and a shipped class is
 // declared here or there.
 const STATIC_PATTERNS = {
-  search: ["ud-search"],
   progress: ["ud-progress", "ud-progress-indicator"],
   steps: ["ud-steps"],
   pagination: ["ud-pagination", "ud-pagination-prev", "ud-pagination-next", "ud-pagination-page"],
