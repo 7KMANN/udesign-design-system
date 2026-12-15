@@ -106,6 +106,7 @@ export default examplePage({
     'D-76 (proposed): on Base UI; it moves by top, never a transform at rest, so a popup opened inside it is not clipped',
     'Rule 5: a modal gets its own one accent',
     'Rule 4: it comes in on standard and leaves on fast; a dragging finger moves it with no delay',
+    'Δ-199 (proposed, W4-09): size="full" takes the whole screen less the top safe area, the peek\'s phone form',
   ],
   examples: [
     { name: 'Live', render: () => <Live /> },
@@ -147,6 +148,23 @@ export default examplePage({
                 <DrawerDescription>Drag it up for the whole list.</DrawerDescription>
               </DrawerHeader>
               <Note>Seize étapes, de la réception à l'emballage.</Note>
+            </DrawerContent>
+          </Drawer>
+        </FramedExample>
+      ),
+    },
+    {
+      name: 'Full height, phone',
+      render: () => (
+        <FramedExample component="drawer" example="Full height, phone" title="Drawer at full height, open at 375px" width={375} height="36rem">
+          <Behind />
+          <Drawer open onOpenChange={keep}>
+            <DrawerContent size="full" initialFocus={false}>
+              <DrawerHeader>
+                <DrawerTitle>UD-1050, 48 hoodies brodés</DrawerTitle>
+                <DrawerDescription>size="full": the screen less its top safe area, as the peek on a phone.</DrawerDescription>
+              </DrawerHeader>
+              <Note>Le client, la méthode, la quantité et l'échéance, comme dans l'aperçu.</Note>
             </DrawerContent>
           </Drawer>
         </FramedExample>

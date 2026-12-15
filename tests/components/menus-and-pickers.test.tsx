@@ -3,7 +3,8 @@ import { act, fireEvent, render, screen } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { afterEach, describe, expect, it, vi } from "vitest"
 
-import { isContextMenuKey } from "@/components/ui/context-menu"
+import { ContextMenu, ContextMenuContent, ContextMenuTrigger, isContextMenuKey } from "@/components/ui/context-menu"
+import { ListRow, ListRows } from "@/components/ui/list-row"
 import { Kbd, KbdGroup, kbdLabel, kbdLanguage, kbdPlatform } from "@/components/ui/kbd"
 import { Menu, MenuContent, MenuItem, MenuTrigger } from "@/components/ui/menu"
 import { Picker, pickerMatches, pickerOrder, pickerWords } from "@/components/ui/picker"
@@ -60,6 +61,70 @@ describe("ContextMenu keys (W2-12)", () => {
     expect(isContextMenuKey({ key: "F10", shiftKey: true })).toBe(true)
     expect(isContextMenuKey({ key: "F10", shiftKey: false })).toBe(false)
     expect(isContextMenuKey({ key: "Enter", shiftKey: true })).toBe(false)
+  })
+})
+
+// Wave 4 slice 2 (W4-16, Δ-201 proposed): opened by Shift+F10 or the menu key, the menu highlights
+// its first item, as a keyboard menu does; the row it acts on keeps its hover tone (data-menu-open)
+// until it closes. A right click highlights nothing. The browser half: tests/e2e/peek.spec.ts.
+describe("ContextMenu opened by the keys (W4-16)", () => {
+  const frames = () =>
+    act(async () => {
+      for (let i = 0; i < 4; i += 1) await new Promise((resolve) => window.requestAnimationFrame(() => resolve(undefined)))
+    })
+
+  function Rows() {
+    return (
+      <ContextMenu>
+        <ContextMenuTrigger>
+          <ListRows aria-label="Travaux">
+            <ListRow value="J-1" title="24 casquettes" />
+            <ListRow value="J-2" title="48 t-shirts" />
+          </ListRows>
+        </ContextMenuTrigger>
+        <ContextMenuContent aria-label="Actions">
+          <MenuItem>Ouvrir</MenuItem>
+          <MenuItem>Archiver</MenuItem>
+        </ContextMenuContent>
+      </ContextMenu>
+    )
+  }
+
+  it("Shift+F10 on a row opens the menu on its first item and marks the row while it is open", async () => {
+    render(<Rows />)
+    const title = screen.getByText("48 t-shirts", { selector: '[data-slot="list-row-title"]' })
+    const row = title.closest("li")!
+    act(() => title.focus())
+    fireEvent.keyDown(title, { key: "F10", shiftKey: true })
+    const menu = await screen.findByRole("menu", { name: "Actions" })
+    await frames()
+    expect(screen.getByRole("menuitem", { name: "Ouvrir" })).toHaveFocus()
+    expect(row).toHaveAttribute("data-menu-open")
+    expect(screen.getByText("24 casquettes", { selector: '[data-slot="list-row-title"]' }).closest("li")).not.toHaveAttribute("data-menu-open")
+    fireEvent.keyDown(menu, { key: "Escape" })
+    await frames()
+    expect(screen.queryByRole("menu")).toBeNull()
+    expect(row).not.toHaveAttribute("data-menu-open")
+  })
+
+  it("the menu key does the same; a right click marks the row and highlights nothing", async () => {
+    render(<Rows />)
+    const title = screen.getByText("24 casquettes", { selector: '[data-slot="list-row-title"]' })
+    act(() => title.focus())
+    fireEvent.keyDown(title, { key: "ContextMenu" })
+    await screen.findByRole("menu", { name: "Actions" })
+    await frames()
+    expect(screen.getByRole("menuitem", { name: "Ouvrir" })).toHaveFocus()
+    fireEvent.keyDown(screen.getByRole("menu"), { key: "Escape" })
+    await frames()
+    const other = screen.getByText("48 t-shirts", { selector: '[data-slot="list-row-title"]' })
+    const click = new MouseEvent("contextmenu", { bubbles: true, cancelable: true, clientX: 20, clientY: 20 })
+    Object.defineProperty(click, "pointerType", { value: "mouse" })
+    act(() => void other.dispatchEvent(click))
+    await screen.findByRole("menu", { name: "Actions" })
+    await frames()
+    expect(other.closest("li")).toHaveAttribute("data-menu-open")
+    expect(screen.getByRole("menuitem", { name: "Ouvrir" })).not.toHaveFocus()
   })
 })
 

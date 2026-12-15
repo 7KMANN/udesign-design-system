@@ -27,6 +27,13 @@ import { useShortcut } from "@/components/ui/use-shortcut"
 // - The ring is drawn inside the row, on the title's ::after, so no pane or list that clips cuts it.
 // - Its look is ud-list-row in dist/tokens.css, shared with static pages (D-83's pattern), so the
 //   component needs the stylesheet of its release.
+// - The check takes no room at rest (wave 4, the brief's W4-17; Kaleb: "the checkboxes  deefault dont
+//   appear"). On a mouse from 768px it shows on the row pointed at or focused by the keys, and on every
+//   row once one is ticked. On touch, and under 768px, a long press (500ms, cancelled by a move over
+//   8px) ticks the row and enters selection mode: every row shows its check and a tap toggles instead
+//   of opening, until the ticks clear (the bulk bar's Clear selection, Escape, or Back). A row with a
+//   leading icon or avatar swaps it with the check, so its title never moves; a row with none opens the
+//   check's room at its start, its height unchanged.
 //
 //   const selection = useSelection({ ids })
 //   <ListRows aria-label="Travaux" selection={selection} highlight={h} onHighlightChange={setH}>
@@ -48,7 +55,17 @@ export const LIST_ROW_WORDS: Record<"fr" | "en", ListRowWords> = {
 
 const useIsomorphicLayoutEffect = typeof window === "undefined" ? React.useEffect : React.useLayoutEffect
 
-const FOCUSABLE = 'button, a[href], input, select, textarea, [tabindex]:not([tabindex="-1"]), [role="button"], [role="checkbox"], [role="combobox"]'
+/** A long press ticks its row: 500ms, the ContextMenu's long press (D-78), cancelled past 8px of movement. */
+export const LONG_PRESS_MS = 500
+export const LONG_PRESS_SLOP = 8
+
+/** A press that is a long press here: touch and pen at any width, a mouse only under 768px (where no hover shows the check). */
+function longPressPointer(pointerType: string): boolean {
+  if (pointerType !== "mouse") return true
+  return typeof window !== "undefined" && typeof window.matchMedia === "function" && window.matchMedia("(max-width: 767.98px)").matches
+}
+
+const FOCUSABLE ='button, a[href], input, select, textarea, [tabindex]:not([tabindex="-1"]), [role="button"], [role="checkbox"], [role="combobox"]'
 const ITEM = '[data-slot="list-row"], [data-slot="list-row-group-toggle"]'
 
 interface ListRowsContextValue {
@@ -63,6 +80,11 @@ interface ListRowsContextValue {
   /** A press on a title: Shift ranges, Ctrl or Cmd toggles a button title. True when it took the press. */
   titlePress: (value: string, event: React.MouseEvent<HTMLElement>) => boolean
   checkPress: (value: string, event: React.MouseEvent<HTMLElement>) => void
+  /** Selection mode (a long press on touch): every check shows and a tap toggles instead of opening. */
+  selecting: boolean
+  /** A long press ticks its row and enters selection mode. */
+  longPress: boolean
+  longPressTick: (value: string) => void
 }
 
 const ListRowsContext = React.createContext<ListRowsContextValue | null>(null)
@@ -110,6 +132,18 @@ export interface ListRowsProps extends Omit<React.HTMLAttributes<HTMLDivElement>
   words?: Partial<ListRowWords>
   /** The words' language; by default the list's nearest lang, else <html lang>. */
   lang?: "fr" | "en"
+  /**
+   * Selection mode: every row shows its check and a tap on a row toggles it instead of opening it.
+   * A long press enters it; it ends when the ticks clear (Clear selection, Escape) or on Back.
+   * Controlled with onSelectingChange, such as a "Sélectionner" button in a phone toolbar.
+   */
+  selecting?: boolean
+  defaultSelecting?: boolean
+  onSelectingChange?: (selecting: boolean) => void
+  /** A long press on a row ticks it and enters selection mode (touch, and a mouse under 768px). On by default with a selection. */
+  longPress?: boolean
+  /** Back leaves the selection mode a long press entered, through a history entry of its own (Android's Back). On by default. */
+  selectionBack?: boolean
 }
 
 const ListRows = React.forwardRef<HTMLDivElement, ListRowsProps>(
@@ -128,6 +162,11 @@ const ListRows = React.forwardRef<HTMLDivElement, ListRowsProps>(
       selection,
       tabStop: tabStopPart = "title",
       words: wordProps,
+      selecting: selectingProp,
+      defaultSelecting = false,
+      onSelectingChange,
+      longPress: longPressProp = true,
+      selectionBack = true,
       ...props
     },
     ref,
@@ -229,6 +268,63 @@ const ListRows = React.forwardRef<HTMLDivElement, ListRowsProps>(
       setAnnouncement(count > 0 ? words.count(count) : before > 0 ? words.cleared : "")
       // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [count])
+
+    // Selection mode (the brief's W4-17): a long press enters it; the ticks clearing ends it.
+    const [innerSelecting, setInnerSelecting] = React.useState(defaultSelecting)
+    const selecting = Boolean(selection) && (selectingProp ?? innerSelecting)
+    const selectingRef = React.useRef(selecting)
+    selectingRef.current = selecting
+    const setSelecting = React.useCallback(
+      (next: boolean) => {
+        if (next === selectingRef.current) return
+        selectingRef.current = next
+        if (selectingProp === undefined) setInnerSelecting(next)
+        onSelectingChange?.(next)
+      },
+      [selectingProp, onSelectingChange],
+    )
+    const lastTicked = React.useRef(count)
+    React.useEffect(() => {
+      const before = lastTicked.current
+      lastTicked.current = count
+      if (before > 0 && count === 0) setSelecting(false)
+    }, [count, setSelecting])
+    // Back leaves the mode a long press entered: the mode holds a history entry of its own, the same
+    // address with a mark in its state (the router's own state kept). Leaving it another way takes the
+    // entry back off.
+    const historyMark = React.useRef<string | null>(null)
+    const clearRef = React.useRef<() => void>(() => undefined)
+    clearRef.current = () => selection?.clear()
+    React.useEffect(() => {
+      if (!selecting || !historyMark.current || typeof window === "undefined") return
+      const mark = historyMark.current
+      const onPop = () => {
+        const state = window.history.state as Record<string, unknown> | null
+        if (state?.udListSelecting === mark) return
+        historyMark.current = null
+        setSelecting(false)
+        clearRef.current()
+      }
+      window.addEventListener("popstate", onPop)
+      return () => window.removeEventListener("popstate", onPop)
+    }, [selecting, setSelecting])
+    React.useEffect(() => {
+      if (selecting || !historyMark.current || typeof window === "undefined") return
+      const mark = historyMark.current
+      historyMark.current = null
+      if ((window.history.state as Record<string, unknown> | null)?.udListSelecting === mark) window.history.back()
+    }, [selecting])
+    const longPress = Boolean(selection) && longPressProp
+    const longPressTick = (value: string) => {
+      if (!selection) return
+      if (!selection.isSelected(value)) selection.setSelected(value, true)
+      if (!selectingRef.current && selectionBack && typeof window !== "undefined" && !historyMark.current) {
+        const mark = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`
+        historyMark.current = mark
+        window.history.pushState({ ...((window.history.state as Record<string, unknown> | null) ?? {}), udListSelecting: mark }, "")
+      }
+      setSelecting(true)
+    }
 
     const items = () => itemsIn(rootRef.current)
     const inList = (target: EventTarget | null) => target instanceof Node && Boolean(rootRef.current?.contains(target))
@@ -342,6 +438,11 @@ const ListRows = React.forwardRef<HTMLDivElement, ListRowsProps>(
         if (onEscape?.() === true) return true
         if (selection && selection.count > 0) {
           selection.clear()
+          setSelecting(false)
+          return true
+        }
+        if (selectingRef.current) {
+          setSelecting(false)
           return true
         }
         return false
@@ -400,6 +501,9 @@ const ListRows = React.forwardRef<HTMLDivElement, ListRowsProps>(
         if (event.shiftKey) selection.range(value)
         else selection.toggle(value)
       },
+      selecting,
+      longPress,
+      longPressTick,
     }
 
     return (
@@ -408,6 +512,9 @@ const ListRows = React.forwardRef<HTMLDivElement, ListRowsProps>(
           ref={setRoot}
           data-slot="list-rows"
           data-ticking={count > 0 ? "" : undefined}
+          data-selecting={selecting ? "" : undefined}
+          // A ContextMenu around the list leaves a touch's long press to the selection (context-menu.tsx).
+          data-long-press={longPress ? "select" : undefined}
           data-keyboard={keyed ? "" : undefined}
           className={cn("ud-list-rows", className)}
           onFocusCapture={() => {
@@ -544,9 +651,15 @@ export interface ListRowProps extends Omit<React.LiHTMLAttributes<HTMLLIElement>
   titleText?: string
   /** Opens a page: the title is a link. */
   href?: string
-  /** Opens in the page (a peek): the title is a button. */
-  onOpen?: () => void
-  /** A 16px icon before the title, inside it. */
+  /**
+   * Opens in the page (a peek): the title is a button. It receives the click, whose detail is 0 when
+   * a key opened it (Enter, O), so a peek can keep the focus on the row (usePeek's openFromRow).
+   */
+  onOpen?: (event: React.MouseEvent<HTMLButtonElement>) => void
+  /**
+   * A 16px icon or a 24px avatar before the title, inside it. With a selection, the check takes its
+   * place when it shows, so the title never moves (the brief's W4-17).
+   */
   leading?: React.ReactNode
   /** Read-only facts (ListRowMeta), in the title's description for a screen reader. */
   meta?: React.ReactNode
@@ -582,6 +695,53 @@ const ListRow = React.forwardRef<HTMLLIElement, ListRowProps>(
     // (TaskCheck) gets it too.
     const pointer = React.useRef(false)
 
+    // The long press (the brief's W4-17): held 500ms without moving 8px, it ticks the row and enters
+    // selection mode. The row shows the pressed tone while held; a move, a scroll (pointercancel) or a
+    // lift before the time is an ordinary tap. The click that may follow a long press, and the
+    // browser's own menu, are swallowed.
+    const [pressing, setPressing] = React.useState(false)
+    const press = React.useRef<{ id: number; x: number; y: number; timer: ReturnType<typeof setTimeout> } | null>(null)
+    const swallowClick = React.useRef(false)
+    const endPress = () => {
+      if (press.current) clearTimeout(press.current.timer)
+      press.current = null
+      setPressing(false)
+    }
+    React.useEffect(() => () => {
+      if (press.current) clearTimeout(press.current.timer)
+    }, [])
+    const firePress = () => {
+      endPress()
+      swallowClick.current = true
+      context.longPressTick(value)
+    }
+    const longPressProps = context.longPress && !disabled
+      ? {
+          onPointerDown: (event: React.PointerEvent<HTMLElement>) => {
+            swallowClick.current = false
+            if (event.button !== 0 || !event.isPrimary || !longPressPointer(event.pointerType)) return
+            endPress()
+            press.current = { id: event.pointerId, x: event.clientX, y: event.clientY, timer: setTimeout(firePress, LONG_PRESS_MS) }
+            setPressing(true)
+          },
+          onPointerMove: (event: React.PointerEvent<HTMLElement>) => {
+            const held = press.current
+            if (!held || held.id !== event.pointerId) return
+            if (Math.hypot(event.clientX - held.x, event.clientY - held.y) > LONG_PRESS_SLOP) endPress()
+          },
+          onPointerUp: endPress,
+          onPointerCancel: endPress,
+          onPointerLeave: endPress,
+          // Android sends its menu at about the same time: it ticks now, and the browser's menu stays shut.
+          onContextMenu: (event: React.MouseEvent<HTMLElement>) => {
+            if (!press.current && !swallowClick.current) return
+            event.preventDefault()
+            event.stopPropagation()
+            if (press.current) firePress()
+          },
+        }
+      : null
+
     const titleProps = {
       "data-slot": "list-row-title",
       className: "ud-list-row-title",
@@ -602,10 +762,32 @@ const ListRow = React.forwardRef<HTMLLIElement, ListRowProps>(
         if (event.key === " " && spaceTook.current) event.preventDefault()
         spaceTook.current = false
       },
+      ...longPressProps,
+    }
+    /**
+     * A press after a long press does nothing; in selection mode a tap (not a key: its click has detail
+     * 0) toggles the row instead of opening it. True when the press was taken.
+     */
+    const pressTaken = (event: React.MouseEvent<HTMLElement>) => {
+      if (swallowClick.current) {
+        swallowClick.current = false
+        event.preventDefault()
+        return true
+      }
+      if (context.selecting && selection && event.detail > 0 && !event.shiftKey && !event.ctrlKey && !event.metaKey) {
+        event.preventDefault()
+        selection.toggle(value)
+        return true
+      }
+      return false
     }
     const inner = (
       <>
-        {leading ? <span aria-hidden="true">{leading}</span> : null}
+        {leading ? (
+          <span aria-hidden="true" className="ud-list-row-lead">
+            {leading}
+          </span>
+        ) : null}
         {title}
       </>
     )
@@ -618,12 +800,17 @@ const ListRow = React.forwardRef<HTMLLIElement, ListRowProps>(
         data-highlighted={highlighted ? "" : undefined}
         data-ticked={ticked ? "" : undefined}
         data-disabled={disabled ? "" : undefined}
+        data-lead={leading ? "" : undefined}
+        data-pressing={pressing ? "" : undefined}
         className={cn("ud-list-row", className)}
         {...props}
       >
         {check !== undefined || selection ? (
           <span
             data-slot="list-row-check"
+            // A custom check (the task tool's TaskCheck) is the row's own control and always shows; the
+            // selection's check shows only when it is wanted (the brief's W4-17).
+            data-check={check !== undefined ? "custom" : undefined}
             className="ud-list-row-check"
             onPointerDownCapture={() => {
               pointer.current = true
@@ -650,6 +837,7 @@ const ListRow = React.forwardRef<HTMLLIElement, ListRowProps>(
                 event.preventDefault()
                 return
               }
+              if (pressTaken(event)) return
               context.titlePress(value, event)
             }}
           >
@@ -661,8 +849,9 @@ const ListRow = React.forwardRef<HTMLLIElement, ListRowProps>(
             type="button"
             disabled={disabled}
             onClick={(event) => {
+              if (pressTaken(event)) return
               if (context.titlePress(value, event)) return
-              onOpen?.()
+              onOpen?.(event)
             }}
           >
             {inner}

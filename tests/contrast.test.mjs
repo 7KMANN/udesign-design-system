@@ -578,3 +578,16 @@ test('operations dark: an overlay keeps a visible edge on the dimmed page, the p
     assert(ratio > contrast(ring, surface), `the edge shows more than the ring alone on ${name}`);
   }
 });
+
+// Wave 4 slice 2 (W4-13, D-98; W4-11, D-96): the peek's 12px muted labels (the dense DescriptionList,
+// the section headings, the position) and its 14px values, on every surface a peek or a record sits
+// on: the card, the work panel's card, and the floating peek's raised surface, in both themes and both
+// profiles. 12px is small text, so 4.5:1.
+for (const [themeName, tree] of profiles) {
+  test(`${themeName} the peek's muted labels and values meet 4.5:1 on card, panel card and raised`, () => {
+    for (const surface of ['role.card', 'role.panel-card', 'surface.raised']) {
+      assertPair(tree, 'role.muted-foreground', surface);
+      assertPair(tree, 'role.foreground', surface);
+    }
+  });
+}

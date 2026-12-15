@@ -75,7 +75,9 @@ test("job queue at 375: two lines, the title then due, status and owner, still o
   const box = async (selector: string) => (await first.locator(selector).boundingBox())!
   const [title, due, status, owner] = [await box(".ud-list-row-title"), await box(".oq-due"), await box(".oq-status"), await box(".oq-owner")]
   expect(due.y).toBeGreaterThan(title.y + title.height - 1)
-  expect(status.y).toBeGreaterThan(title.y + title.height - 1)
+  // The status's 44px target reaches 6px into the row's padding (wave 4, the brief's W4-17: "using too
+  // much vertical"); its line is still the second.
+  expect(status.y + status.height / 2).toBeGreaterThan(title.y + title.height)
   expect(status.x).toBeGreaterThan(due.x)
   expect(owner.x).toBeGreaterThan(status.x)
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
@@ -102,7 +104,7 @@ test("job queue: the method filter keeps only jobs that use the method, and the 
   expect(count).toBeGreaterThan(0)
   for (let index = 0; index < count; index++) {
     await rows.nth(index).locator('[data-slot="list-row-title"]').click()
-    const peek = page.getByRole("region", { name: "Job details" })
+    const peek = page.locator('[data-slot="peek"]')
     await expect(peek.locator("dt", { hasText: /^Method$/ }).locator("xpath=following-sibling::dd[1]")).toContainText("Patch")
   }
   await chip.getByRole("button", { name: "Remove Method filter" }).click()

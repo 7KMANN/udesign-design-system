@@ -298,7 +298,7 @@ test.describe("workbench example pages", () => {
   // FramedExample. A frame is the showcase drawing one example (embed=1), part of a page and not a page
   // of its own, so the rules about a whole page (one main, one h1, every part in a landmark) are off.
   // First a violation seeded into a frame must be caught, so a pass below means the frames were read.
-  const FRAME_PAGES = ["dialog", "sheet", "tooltip", "popover", "menu", "context-menu", "combobox", "picker", "drawer", "toaster", "confirm-dialog", "app-shell", "page-canvas", "responsive-collection"]
+  const FRAME_PAGES = ["dialog", "sheet", "tooltip", "popover", "menu", "context-menu", "combobox", "picker", "drawer", "toaster", "confirm-dialog", "app-shell", "page-canvas", "responsive-collection", "peek"]
   const FRAME_RULES_OFF = ["landmark-one-main", "page-has-heading-one", "region"]
 
   /** Every frame of the page, scrolled into view until it says it is ready. */

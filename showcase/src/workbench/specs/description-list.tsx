@@ -16,6 +16,7 @@ export default examplePage({
     'D-57, DESIGN.md "Listing specifications": "A long value wraps inside its column. A line without a label is a list, not a description."',
     'D-57: --space-3 between rows, --space-4 between the columns, within 72 characters',
     'D-50: spacing from the roles only (ban 33)',
+    'D-98 (proposed, W4-13): variant="dense" for operations, a peek\'s facts: 12px muted labels beside 14px values, 8px between items, stacked under a 20rem container',
   ],
   examples: [
     {
@@ -79,8 +80,62 @@ export default examplePage({
         </dl>
       ),
     },
+    {
+      name: 'Dense, a peek\'s facts',
+      render: () => (
+        <div style={{ inlineSize: '100%', maxInlineSize: '24rem' }}>
+          <DescriptionList variant="dense">
+            <DescriptionTerm>Client</DescriptionTerm>
+            <DescriptionDetails>Atelier exemple, Élise</DescriptionDetails>
+            <DescriptionTerm>Méthode</DescriptionTerm>
+            <DescriptionDetails>Broderie, DTF</DescriptionDetails>
+            <DescriptionTerm>Quantité</DescriptionTerm>
+            <DescriptionDetails>48 pièces</DescriptionDetails>
+            <DescriptionTerm>Paiement</DescriptionTerm>
+            <DescriptionDetails>Dépôt de 50 % reçu</DescriptionDetails>
+          </DescriptionList>
+        </div>
+      ),
+      static: () => (
+        <div style={{ inlineSize: '100%', maxInlineSize: '24rem' }}>
+          <dl className="ud-description-list ud-description-list-dense">
+            <dt>Client</dt>
+            <dd>Atelier exemple, Élise</dd>
+            <dt>Méthode</dt>
+            <dd>Broderie, DTF</dd>
+            <dt>Quantité</dt>
+            <dd>48 pièces</dd>
+            <dt>Paiement</dt>
+            <dd>Dépôt de 50 % reçu</dd>
+          </dl>
+        </div>
+      ),
+    },
+    {
+      name: 'Dense, under 20rem',
+      render: () => (
+        <div style={{ inlineSize: '15rem' }}>
+          <DescriptionList variant="dense">
+            <DescriptionTerm>Client</DescriptionTerm>
+            <DescriptionDetails>Atelier exemple, Élise</DescriptionDetails>
+            <DescriptionTerm>Quantité</DescriptionTerm>
+            <DescriptionDetails>48 pièces</DescriptionDetails>
+          </DescriptionList>
+        </div>
+      ),
+      static: () => (
+        <div style={{ inlineSize: '15rem' }}>
+          <dl className="ud-description-list ud-description-list-dense">
+            <dt>Client</dt>
+            <dd>Atelier exemple, Élise</dd>
+            <dt>Quantité</dt>
+            <dd>48 pièces</dd>
+          </dl>
+        </div>
+      ),
+    },
   ],
   staticLabel: 'Static ud-description-list',
-  staticClasses: () => 'ud-description-list',
+  staticClasses: (example) => (example.startsWith('Dense') ? 'ud-description-list ud-description-list-dense' : 'ud-description-list'),
   measure: 'dl',
 }) satisfies ComponentSpec;

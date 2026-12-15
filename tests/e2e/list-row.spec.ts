@@ -6,7 +6,8 @@ import { expect, test, type Locator, type Page } from "@playwright/test"
 // (D-86): a press anywhere on a row opens it, the check and the pickers work in place, J and K move a
 // highlight apart from the ticks. Q3: "Apply now, 8s Annuler toast (Recommended)" (D-87): a bulk
 // action applies at once with its undo toast. The unit rules are in tests/components/list-row.test.tsx,
-// selection-core.test.ts, use-shortcut.test.tsx and bulk-bar.test.tsx.
+// selection-core.test.ts, use-shortcut.test.tsx and bulk-bar.test.tsx. Wave 4 (the brief's W4-17,
+// Δ-S2a): the check is hidden at rest; a long press ticks on touch (tests/e2e/peek.spec.ts too).
 
 async function openQueue(page: Page, width: "desktop" | "mobile", theme: "light" | "dark" = "light") {
   await page.setViewportSize(width === "desktop" ? { width: 1440, height: 1000 } : { width: 375, height: 812 })
@@ -38,6 +39,17 @@ async function openWorkbench(page: Page, query: string) {
   return bench
 }
 
+/** A touch held 650ms in place (W4-17): Chromium's own touch events, so the pointer is "touch". */
+async function longPress(page: Page, locator: Locator) {
+  const box = (await locator.boundingBox())!
+  const point = { x: box.x + Math.min(box.width / 2, 40), y: box.y + box.height / 2 }
+  const cdp = await page.context().newCDPSession(page)
+  await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [point] })
+  await page.waitForTimeout(650)
+  await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] })
+  await cdp.detach()
+}
+
 /** The transitions run to their end. */
 const settle = (page: Page) =>
   page.evaluate(() =>
@@ -54,7 +66,8 @@ const rowOf = (page: Page, code: string) => page.locator(`#queue-list li[data-jo
 const titleOf = (page: Page, code: string) => rowOf(page, code).locator('[data-slot="list-row-title"]')
 const checkOf = (page: Page, code: string) => rowOf(page, code).getByRole("checkbox")
 const statusOf = (page: Page, code: string) => rowOf(page, code).getByTestId("row-status")
-const peek = (page: Page) => page.getByRole("region", { name: "Job details" })
+// The registry Peek (W4-15): an aside named by its title, never a dialog.
+const peek = (page: Page) => page.locator('[data-slot="peek"]')
 const bar = (page: Page) => page.getByTestId("queue-bulk-bar")
 const highlighted = (page: Page) => page.locator(`${ROW}[data-highlighted]`).getAttribute("data-job")
 const codes = (page: Page) => page.locator(ROW).evaluateAll((rows) => rows.map((row) => row.getAttribute("data-job")!))
@@ -93,7 +106,7 @@ test.describe("ListRow on the job queue, desktop (W3-07)", () => {
     const popup = page.locator('[data-slot="picker-content"]')
     await expect(popup).toBeVisible()
     // The page behind a modal Picker is hidden from assistive technology, so read the pane itself.
-    await expect(page.locator('[aria-label="Job details"] h2')).toHaveText(title)
+    await expect(page.locator('[data-slot="peek"] h2')).toHaveText(title)
     const choice = popup.getByRole("option", { selected: false }).first()
     const label = (await choice.innerText()).trim()
     await choice.click()
@@ -135,6 +148,8 @@ test.describe("ListRow on the job queue, desktop (W3-07)", () => {
     const name = (await titleOf(page, open).innerText()).trim()
     await expect(titleOf(page, open)).toHaveAttribute("aria-current", "true")
     const others = order.filter((code) => code !== open)
+    // No check shows at rest (the brief's W4-17): the mouse points at the row first, as a person does.
+    await rowOf(page, others[2]).hover()
     await checkOf(page, others[2]).click()
     await titleOf(page, others[4]).click({ modifiers: ["Shift"] })
     await titleOf(page, others[6]).click({ modifiers: ["ControlOrMeta"] })
@@ -352,17 +367,24 @@ test.describe("ListRow on the job queue, desktop (W3-07)", () => {
 test.describe("ListRow on the job queue at 375 (W3-07)", () => {
   test.use({ hasTouch: true, isMobile: true })
 
-  test("rows stack, the check shows on touch, and the bulk bar floats above the toasts", async ({ page }) => {
+  test("rows stack, the check waits for a long press, and the bulk bar floats above the toasts", async ({ page }) => {
     await openQueue(page, "mobile")
     const order = await codes(page)
     const first = rowOf(page, order[0])
     const box = async (locator: Locator) => (await locator.boundingBox())!
     const [title, due, status] = [await box(first.locator(".ud-list-row-title")), await box(first.locator(".oq-due")), await box(statusOf(page, order[0]))]
     expect(due.y).toBeGreaterThan(title.y + title.height - 1)
-    expect(status.y).toBeGreaterThan(title.y + title.height - 1)
-    expect(await checkOf(page, order[0]).evaluate((check) => getComputedStyle(check.closest('[data-slot="list-row-check"]')!).opacity)).toBe("1")
-    await checkOf(page, order[0]).tap()
+    // The status's 44px target reaches into the row's padding (W4-17: "using too much vertical"); its
+    // line is the second.
+    expect(status.y + status.height / 2).toBeGreaterThan(title.y + title.height)
+    // Kaleb (the brief's W4-17): "the checkboxes  deefault dont appear". At rest no check and no room.
+    const checkOpacity = () => checkOf(page, order[0]).evaluate((check) => getComputedStyle(check.closest('[data-slot="list-row-check"]')!).opacity)
+    expect(await checkOpacity()).toBe("0")
+    expect(Math.round(title.x - (await box(first)).x)).toBeLessThanOrEqual(16)
+    await longPress(page, first.locator(".ud-list-row-title"))
     await expect(bar(page)).toBeVisible()
+    await expect.poll(checkOpacity).toBe("1")
+    expect(await ticked(page)).toEqual([order[0]])
     const shown = await box(bar(page))
     expect(shown.y + shown.height).toBeLessThanOrEqual(812)
     expect(shown.x).toBeGreaterThanOrEqual(15)
@@ -393,8 +415,23 @@ test.describe("Workbench pages (W3-05, W3-06)", () => {
       await settle(page)
       const found: string[] = []
       for (const quadrant of ["presentation-light", "presentation-dark", "operations-light", "operations-dark"]) {
-        const result = await new AxeBuilder({ page }).include(`[data-quadrant="${quadrant}"]`).analyze()
+        const result = await new AxeBuilder({ page }).include(`[data-quadrant="${quadrant}"]`).exclude("iframe").analyze()
         for (const violation of result.violations) found.push(`${quadrant} ${violation.id} ${violation.nodes.map((node) => node.target.join(" ")).join(", ")}`)
+      }
+      // The phone's frames (wave 4, the brief's W4-17), one at a time, as workbench-coverage.spec.ts
+      // reads them: a frame is part of a page, so the whole-page rules are off.
+      const frames = page.locator("iframe[data-wbx-frame]")
+      for (let i = 0; i < (await frames.count()); i++) {
+        const frame = frames.nth(i)
+        await frame.scrollIntoViewIfNeeded()
+        await expect(frame).toHaveAttribute("data-ready", "", { timeout: 30_000 })
+        // Each quadrant holds the same frames: name this one alone, so axe reads one document.
+        await frame.evaluate((element, index) => element.setAttribute("data-axe-frame", String(index)), i)
+        const result = await new AxeBuilder({ page })
+          .include(`iframe[data-axe-frame="${i}"]`)
+          .disableRules(["landmark-one-main", "page-has-heading-one", "region"])
+          .analyze()
+        for (const violation of result.violations) found.push(`frame ${i} ${violation.id} ${violation.nodes.map((node) => node.target.join(" ")).join(", ")}`)
       }
       expect(found).toEqual([])
     })

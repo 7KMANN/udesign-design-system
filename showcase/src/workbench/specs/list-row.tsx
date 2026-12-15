@@ -1,9 +1,10 @@
 import { useState, type CSSProperties, type ReactNode } from 'react';
+import { Avatar } from '@/components/ui/avatar';
 import { ListRow, ListRowGroup, ListRowMeta, ListRows } from '@/components/ui/list-row';
 import { Picker, type PickerOption } from '@/components/ui/picker';
 import { StatusBadge } from '@/components/ui/status-badge';
 import { useSelection } from '@/components/ui/use-selection';
-import { examplePage, Note } from '../example-kit';
+import { examplePage, FramedExample, Note } from '../example-kit';
 import type { ComponentSpec, MatrixCell, MatrixState } from '../types';
 
 // Placeholder jobs, no real client. A row shows less (D-75, Kaleb: "E. Show less (Recommended)"):
@@ -68,7 +69,9 @@ function Controls({ job, interactive }: { job: (typeof JOBS)[number]; interactiv
   );
 }
 
-type Kind = 'Title only' | 'With its check' | 'Ticked' | 'Highlighted by J and K' | 'Open in the peek';
+// Wave 4 (the brief's W4-17, Δ-S2a): "With its check" shows none at rest; hover (a mouse from 768px)
+// shows it. "With a 24px avatar" swaps its lead for the check in the same box.
+type Kind = 'Title only' | 'With its check' | 'With a 24px avatar' | 'Ticked' | 'Highlighted by J and K' | 'Open in the peek';
 
 /** One row in a list of one, in the cell's state. keys="none": the page's other lists keep J and K. */
 function OneRow({ kind, state, label }: { kind: Kind; state: MatrixState; label: string }) {
@@ -90,6 +93,7 @@ function OneRow({ kind, state, label }: { kind: Kind; state: MatrixState; label:
         onOpen={() => undefined}
         current={kind === 'Open in the peek'}
         disabled={state === 'disabled'}
+        leading={kind === 'With a 24px avatar' ? <Avatar name={job.owner} size="sm" /> : undefined}
         meta={<ListRowMeta><Due job={job} /></ListRowMeta>}
       />
     </ListRows>
@@ -103,13 +107,18 @@ function StaticRow({ kind, state, label }: { kind: Kind; state: MatrixState; lab
   return (
     <div className="ud-list-rows" style={CELL}>
       <ul aria-label={label}>
-        <li className="ud-list-row" data-disabled={disabled ? '' : undefined}>
+        <li className="ud-list-row" data-disabled={disabled ? '' : undefined} data-lead={kind === 'With a 24px avatar' ? '' : undefined}>
           {kind !== 'Title only' ? (
             <span className="ud-list-row-check">
               <input type="checkbox" className="ud-checkbox" aria-label={`Sélectionner ${job.title}`} defaultChecked={kind === 'Ticked'} disabled={disabled} />
             </span>
           ) : null}
           <button type="button" className="ud-list-row-title" aria-describedby={id} aria-current={kind === 'Open in the peek' ? 'true' : undefined} disabled={disabled}>
+            {kind === 'With a 24px avatar' ? (
+              <span className="ud-list-row-lead" aria-hidden="true">
+                <span className="ud-avatar ud-avatar-sm">{job.owner[0]}</span>
+              </span>
+            ) : null}
             {job.title}
           </button>
           <span className="ud-list-row-meta" id={id}>
@@ -172,7 +181,32 @@ function Grouped({ label }: { label: string }) {
   );
 }
 
-const ROWS: Kind[] = ['Title only', 'With its check', 'Ticked', 'Highlighted by J and K', 'Open in the peek'];
+/**
+ * A phone's list (the brief's W4-17, Δ-S2a), in a frame at 375 with touch's sizes: at rest no check; in
+ * selection mode (a long press entered it) every check shows, one row ticked, the rows as tall as at rest.
+ */
+function PhoneList({ selecting }: { selecting: boolean }) {
+  const selection = useSelection({ ids: JOBS.map((job) => job.id), defaultValue: selecting ? { mode: 'some', ids: new Set(['J-2419']), anchor: 'J-2419' } : undefined });
+  return (
+    <div className="p-0">
+      <ListRows aria-label={selecting ? 'Travaux, mode sélection' : 'Travaux, au repos'} keys="none" selection={selection} defaultSelecting={selecting} selectionBack={false}>
+        {JOBS.map((job) => (
+          <ListRow
+            key={job.id}
+            value={job.id}
+            title={job.title}
+            onOpen={() => undefined}
+            meta={<ListRowMeta><Due job={job} /></ListRowMeta>}
+            controls={<Controls job={job} interactive />}
+          />
+        ))}
+      </ListRows>
+    </div>
+  );
+}
+
+const ROWS: Kind[] = ['Title only', 'With its check', 'With a 24px avatar', 'Ticked', 'Highlighted by J and K', 'Open in the peek'];
+const FRAMES = ['At 375, at rest', 'At 375, selection mode'] as const;
 const LISTS = ['A list, one line from 40rem', 'Stacked under 40rem', 'Grouped, folds with its heading', 'Inset pill'] as const;
 
 const ONE_LIST = 'A whole list: its rows take hover, press and focus as the single rows above do. Try J, K, X, Shift+click and Escape inside it.';
@@ -213,6 +247,7 @@ export default examplePage({
     'Rule 2: a row that holds controls is a ListRow',
     'Ban 11: a ticked row is a fill, a bar and the box, never a colour alone',
     'Ban 16: no control without a pressed state',
+    'Δ-S2a (proposed, the brief\'s W4-17): no check at rest; hover on a mouse, a long press on touch; same row height',
   ],
   examples: [
     ...ROWS.map((kind) => ({
@@ -235,16 +270,41 @@ export default examplePage({
             ? 'A static group is a <details class="ud-list-group"> with its summary: see "Commandes de l’équipe" in examples/static-catalog.html.'
             : 'A whole static list is "Commandes de l’équipe" in examples/static-catalog.html; each static row is above.',
     })),
+    ...FRAMES.map((example) => ({
+      name: example,
+      render: () => (
+        <FramedExample component="list-row" example={example} title={`ListRow, ${example.toLowerCase()}`} width={375} height="21rem">
+          <PhoneList selecting={example === 'At 375, selection mode'} />
+        </FramedExample>
+      ),
+      static:
+        example === 'At 375, at rest'
+          ? 'A static list on touch always shows its checks: it has no long press (a known limit, DESIGN.md "Lists and rows").'
+          : 'Selection mode needs ListRows: a static list has no long press.',
+    })),
   ],
   states: ['rest', 'hover', 'pressed', 'focus-visible', 'disabled'],
-  notApplicable: (example, state) => ((LISTS as readonly string[]).includes(example) && state !== 'rest' ? ONE_LIST : null),
+  notApplicable: (example, state) =>
+    (LISTS as readonly string[]).includes(example) && state !== 'rest'
+      ? ONE_LIST
+      : (FRAMES as readonly string[]).includes(example) && state !== 'rest'
+        ? 'A phone has no hover, and its press is the long press: tests/e2e/peek.spec.ts holds a row 650ms at 375 and finds it ticked.'
+        : null,
   notInMatrix: {
     Pending: 'A row has no pending state: a change saves in its Picker, which shows its own (D-79).',
     'Static keys': 'A static list has no J and K, no range and no bulk bar: those need ListRow (plan 3.10).',
-    Touch: 'On touch the check always shows; on a mouse it shows on hover, on the highlighted row and once a row is ticked.',
+    Touch:
+      'No check shows at rest (the brief\'s W4-17, Kaleb: "the checkboxes  deefault dont appear"). On a mouse from 768px it shows on hover, on the highlighted row and once a row is ticked. On touch and under 768px a long press (500ms, a move over 8px cancels it) ticks the row and enters selection mode, where every check shows and a tap toggles; Clear, Escape and Back end it. The two frames at 375 show rest and selection mode.',
   },
   staticLabel: 'Static ud-list-row',
   // Short, so the row heading does not run into its cells; the full family is in the stylesheet.
-  staticClasses: (example) => (example === 'Title only' ? 'ud-list-row' : (LISTS as readonly string[]).includes(example) ? null : 'ud-list-row, ud-checkbox'),
+  staticClasses: (example) =>
+    example === 'Title only'
+      ? 'ud-list-row'
+      : example === 'With a 24px avatar'
+        ? 'ud-list-row, ud-list-row-lead, ud-avatar-sm'
+        : [...LISTS, ...FRAMES].includes(example as never)
+          ? null
+          : 'ud-list-row, ud-checkbox',
   measure: '[data-slot="list-row"], .ud-list-row',
 }) satisfies ComponentSpec;

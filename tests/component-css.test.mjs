@@ -31,7 +31,8 @@ const MIRROR = {
   "lockup": ["ud-lockup"],
   "page-canvas": ["ud-page-canvas", "ud-page-section", "ud-page-section-band", "ud-page-section-compact-top", "ud-page-section-compact-bottom", "ud-page-header", "ud-contact-footer"],
   "app-shell": ["ud-app-shell", "ud-app-shell-sidebar", "ud-app-shell-toolbar", "ud-app-shell-panes", "ud-app-shell-pane", "ud-app-shell-menu"],
-  avatar: ["ud-avatar", "ud-avatar-lg"],
+  // W4-14 (D-104): ud-avatar-sm is Avatar size="sm"'s twin.
+  avatar: ["ud-avatar", "ud-avatar-lg", "ud-avatar-sm"],
   "nav-item": ["ud-nav", "ud-nav-item", "ud-nav-group"],
   counter: ["ud-counter"],
   "use-appearance": "a hook: a static page writes data-theme and data-density on <html> itself",
@@ -52,7 +53,8 @@ const MIRROR = {
   "native-select": ["ud-native-select"],
   "choice-group": ["ud-choice-group", "ud-choice-group-items", "ud-choice", "ud-choice-label", "ud-choice-swatch", "ud-choice-mark", "ud-choice-detail", "ud-choice-group-note"],
   gallery: ["ud-gallery", "ud-gallery-main", "ud-gallery-thumbs", "ud-gallery-thumb", "ud-gallery-whole", "ud-gallery-view", "ud-gallery-view-close"],
-  "description-list": ["ud-description-list"],
+  // W4-13 (D-98): ud-description-list-dense is variant="dense"'s twin.
+  "description-list": ["ud-description-list", "ud-description-list-dense"],
   // ud-checkbox-tile: the large check tile (wave 2 open issue 10), a label around ud-checkbox.
   checkbox: ["ud-checkbox", "ud-checkbox-field", "ud-checkbox-tile", "ud-checkbox-tile-label", "ud-checkbox-tile-detail"],
   "task-check": "Radix behaviour, and a native checkbox is ban 9; scenario-only (D-65), no static use",
@@ -74,7 +76,7 @@ const MIRROR = {
   skeleton: ["ud-skeleton"],
   // Wave 3 slice 1 (W3-03 to W3-06, D-86, D-87, D-88): ListRow renders these classes itself, so the
   // React row and the static one read one stylesheet (plan 3.10).
-  "list-row": ["ud-list-rows", "ud-list-row", "ud-list-row-check", "ud-list-row-title", "ud-list-row-meta", "ud-list-row-controls", "ud-list-row-actions", "ud-list-group", "ud-list-group-toggle"],
+  "list-row": ["ud-list-rows", "ud-list-row", "ud-list-row-check", "ud-list-row-title", "ud-list-row-meta", "ud-list-row-controls", "ud-list-row-actions", "ud-list-group", "ud-list-group-toggle", "ud-list-row-lead"],
   // Wave 3 slice 2 (W3-09, W3-12): DataTable draws with Table, so its static form is ud-table; Pagination
   // writes ud-pagination's own markup, one stylesheet for both (D-95 proposed).
   "data-table": "a static table is ud-table (the row lines, the sticky header, ud-table-sticky-start); sorting, grouping, the selection and virtual rows need script (plan 3.10)",
@@ -102,6 +104,8 @@ const MIRROR = {
   "due-date": ["ud-badge", "ud-badge-warning", "ud-badge-icon"],
   "relative-time": "the generator writes the words once, in a <time datetime title> with the whole date; nothing moves on a static page, so there is no class and no script",
   // Wave 4 slice 2 (W4-09 to W4-16): its entries here.
+  // The Peek's twin is the list-and-detail layout (W4-12, Δ-202): the open item from the server or :target.
+  peek: ["ud-list-detail", "ud-list-detail-list", "ud-list-detail-panel"],
   // Wave 4 slice 3 (W4-17 to W4-21): its entries here.
   // Wave 4 slice 4 (W4-22 to W4-27): its entries here.
   // Wave 4 slice 5 (W4-28 to W4-33): its entries here.

@@ -359,6 +359,56 @@
             </div>
         </section>
         <!-- Wave 4 slice 2 (W4-12 to W4-14): ud-list-detail, ud-description-list-dense, ud-avatar-sm here. -->
+        <section class="ud-page-section" aria-labelledby="suivi">
+            <h2 id="suivi" class="ud-h2">Suivi des commandes</h2>
+            <!-- ud-list-detail (W4-12, Δ-202 proposed): the peek's static twin. From 1024px the list and the open
+                 order sit side by side, the order in a sticky aside behind a 1px seam; under 1024 it stacks under the
+                 list. The server writes the open order (?item=) or, on a plain file like this one, :target picks it:
+                 each order is an <article id>, the targeted one shows, else the first. The open row's title carries
+                 aria-current="true". The facts are ud-description-list-dense (W4-13, D-98), the people
+                 ud-avatar-sm (W4-14, D-104). The checks hide until a row is pointed at or one is checked (the
+                 brief's W4-17); on touch a static list shows them, a known limit. Placeholder orders. -->
+            <div class="ud-list-detail" style="margin-top: var(--space-6);">
+                <div class="ud-list-rows ud-list-detail-list">
+                    <ul aria-label="Commandes suivies">
+                        <li class="ud-list-row" data-lead>
+                            <span class="ud-list-row-check"><input class="ud-checkbox" type="checkbox" aria-label="Sélectionner Commande 1050"></span>
+                            <a class="ud-list-row-title" href="#suivi-1050" aria-current="true" aria-describedby="suivi-1050-faits"><span class="ud-list-row-lead" aria-hidden="true"><span class="ud-avatar ud-avatar-sm">M</span></span>Commande 1050, 40 polos brodés</a>
+                            <span class="ud-list-row-meta" id="suivi-1050-faits"><time class="ud-badge ud-badge-warning ud-badge-icon" datetime="2026-12-10" title="jeudi 10 décembre 2026">En retard</time><span class="ud-badge ud-badge-progress">En production</span></span>
+                        </li>
+                        <li class="ud-list-row" data-lead>
+                            <span class="ud-list-row-check"><input class="ud-checkbox" type="checkbox" aria-label="Sélectionner Commande 1053"></span>
+                            <a class="ud-list-row-title" href="#suivi-1053" aria-describedby="suivi-1053-faits"><span class="ud-list-row-lead" aria-hidden="true"><span class="ud-avatar ud-avatar-sm">É</span></span>Commande 1053, 18 casquettes</a>
+                            <span class="ud-list-row-meta" id="suivi-1053-faits"><time datetime="2026-12-21" title="lundi 21 décembre 2026">lun. 21 déc.</time><span class="ud-badge ud-badge-neutral">En attente</span></span>
+                        </li>
+                    </ul>
+                </div>
+                <aside class="ud-list-detail-panel" aria-label="Aperçu de la commande">
+                    <article id="suivi-1050" tabindex="-1" aria-labelledby="suivi-1050-titre">
+                        <p class="ud-label" style="margin: 0; font-family: var(--font-mono);">C-1050</p>
+                        <h3 id="suivi-1050-titre" class="ud-h3" style="margin: 0;">40 polos brodés</h3>
+                        <dl class="ud-description-list ud-description-list-dense">
+                            <dt>Client</dt><dd>Club exemple</dd>
+                            <dt>Méthode</dt><dd>Broderie, cœur gauche</dd>
+                            <dt>Quantité</dt><dd>40 pièces</dd>
+                            <dt>Échéance</dt><dd><time datetime="2026-12-10" title="jeudi 10 décembre 2026">En retard · jeu. 10 déc.</time></dd>
+                            <dt>Responsable</dt><dd style="display: flex; align-items: center; gap: var(--space-2);"><span class="ud-avatar ud-avatar-sm" aria-hidden="true">M</span>Maya</dd>
+                        </dl>
+                    </article>
+                    <article id="suivi-1053" tabindex="-1" aria-labelledby="suivi-1053-titre">
+                        <p class="ud-label" style="margin: 0; font-family: var(--font-mono);">C-1053</p>
+                        <h3 id="suivi-1053-titre" class="ud-h3" style="margin: 0;">18 casquettes</h3>
+                        <dl class="ud-description-list ud-description-list-dense">
+                            <dt>Client</dt><dd>Entreprise exemple</dd>
+                            <dt>Méthode</dt><dd>Broderie, devant</dd>
+                            <dt>Quantité</dt><dd>18 pièces</dd>
+                            <dt>Échéance</dt><dd><time datetime="2026-12-21" title="lundi 21 décembre 2026">lun. 21 déc.</time></dd>
+                            <dt>Responsable</dt><dd style="display: flex; align-items: center; gap: var(--space-2);"><span class="ud-avatar ud-avatar-sm" aria-hidden="true">É</span>Élise</dd>
+                        </dl>
+                    </article>
+                </aside>
+            </div>
+        </section>
         <!-- Wave 4 slice 3 (W4-19, W4-21): ud-breadcrumbs here. -->
         <!-- Wave 4 slice 4 (W4-24 to W4-26): ud-record, ud-timeline, steps and disclosure here. -->
         <!-- Wave 4 slice 5 (W4-28 to W4-33): its static parts here. -->

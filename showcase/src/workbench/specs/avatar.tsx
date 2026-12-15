@@ -16,6 +16,7 @@ export default examplePage({
     'D-64, DESIGN.md "Components": "the name is always written next to it and the avatar never stands alone"',
     'D-64: "With no letter to show (an empty or whitespace-only name) it renders nothing"',
     'D-64: two sizes, md (2rem) and lg (2.5rem)',
+    'D-104 (proposed, W4-14): sm, 1.5rem with 11px initials, for a row\'s owner or lead',
     'Ban 11: no meaning by colour alone',
     'Ban 12: rounded-full only for genuine pills (badges, avatars, dots)',
   ],
@@ -51,6 +52,23 @@ export default examplePage({
             K
           </span>
           {name('Kim Exemple')}
+        </div>
+      ),
+    },
+    {
+      name: 'Small, in a row',
+      render: () => (
+        <div className="flex items-center gap-2">
+          <Avatar name="Théo Exemple" size="sm" />
+          {name('Théo Exemple')}
+        </div>
+      ),
+      static: () => (
+        <div className="flex items-center gap-2">
+          <span className="ud-avatar ud-avatar-sm" aria-hidden="true">
+            T
+          </span>
+          {name('Théo Exemple')}
         </div>
       ),
     },
@@ -111,6 +129,6 @@ export default examplePage({
     },
   ],
   staticLabel: 'Static ud-avatar',
-  staticClasses: (example) => (example === 'Large' ? 'ud-avatar ud-avatar-lg' : 'ud-avatar'),
+  staticClasses: (example) => (example === 'Large' ? 'ud-avatar ud-avatar-lg' : example === 'Small, in a row' ? 'ud-avatar ud-avatar-sm' : 'ud-avatar'),
   measure: '[aria-hidden="true"]',
 }) satisfies ComponentSpec;

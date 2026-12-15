@@ -82,6 +82,7 @@ const requiredItems = [
   "due-date",
   "relative-time",
   // Wave 4 slice 2 (W4-09 to W4-16): its items here.
+  "peek",
   // Wave 4 slice 3 (W4-17 to W4-21): its items here.
   // Wave 4 slice 4 (W4-22 to W4-27): its items here.
   // Wave 4 slice 5 (W4-28 to W4-33): its items here.
@@ -343,7 +344,6 @@ for (const hook of HOOKS) {
 // part lands, its hook leaves this list.
 const SCREEN_HOOKS = {
   "content-max": "the record page, wave 4",
-  "peek-width": "Peek, wave 4",
   "record-side-width": "the record page, wave 4 slice 4",
 }
 // Wave 1 (W1-05): hooks published before their readers, each named with the item that adds one.
@@ -693,6 +693,7 @@ const SLOTS = {
   "due-date.tsx": ["due-date"],
   "relative-time.tsx": ["relative-time"],
   // Wave 4 slice 2 (W4-09 to W4-16): its files here.
+  "peek.tsx": ["peek-status", "peek-probe", "peek", "peek-resize", "peek-header", "peek-position", "peek-previous", "peek-next", "peek-open-page", "peek-copy-link", "peek-close", "peek-scroll", "peek-title", "peek-title-block", "peek-code", "peek-body", "peek-section"],
   // Wave 4 slice 3 (W4-17 to W4-21): its files here.
   // Wave 4 slice 4 (W4-22 to W4-27): its files here.
   // Wave 4 slice 5 (W4-28 to W4-33): its files here.
@@ -992,5 +993,29 @@ assert.match(files["relative-time.tsx"], /\[font-variant-numeric:tabular-nums\]/
 assert.match(files["button.tsx"], /data-wrap=/, "Button names its wrap for the stylesheet and a test")
 assert.ok(files["button.tsx"].includes("[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4"), "a Button sizes its icons as GlobalVision's does")
 assert.match(files["card.tsx"], /const CardDescription = React\.forwardRef<HTMLDivElement/, "CardDescription is a block, as GlobalVision's")
+
+// Wave 4 slice 2 (W4-09 to W4-16, the brief's W4-17; D-96, D-98, D-104; Δ-196 to Δ-202, Δ-S2a). The
+// Peek is not in core (its phone form is the Base UI Drawer); peek-core.ts is plain and installs as a
+// lib. Docked and floating it is an aside, never a dialog, so J and K reach the list from inside it.
+const peekItem = registry.items.find((item) => item.name === "peek")
+assert.ok(peekItem.dependencies.includes("@base-ui/react@~1.9.0"), "the Peek pins the Base UI minor the spike measured")
+assert.ok(peekItem.files.some((file) => file.path.endsWith("/peek-core.ts") && file.type === "registry:lib"), "the Peek installs peek-core.ts as a lib")
+assert.ok(!core.files.some((file) => /\/(?:peek\.tsx|peek-core\.ts)$/.test(file.path)), "the Peek and its core are not in core")
+assert.match(files["peek.tsx"], /^"use client"\r?\n/, "peek.tsx must preserve its App Router client boundary")
+assert.doesNotMatch(files["peek-core.ts"], /from "react"|@base-ui/, "peek-core.ts imports no React and no Base UI")
+assert.match(files["peek.tsx"], /<aside\b[\s\S]*?aria-labelledby=\{titleId\}[\s\S]*?data-slot="peek"/, "a docked or floating peek is an aside named by its title")
+assert.doesNotMatch(files["peek.tsx"], /role="dialog"/, "a docked or floating peek is never a dialog")
+assert.match(files["peek.tsx"], /role="separator"[\s\S]*?aria-orientation="vertical"[\s\S]*?aria-valuemin=\{PEEK_WIDTH_MIN\}[\s\S]*?aria-valuemax=\{PEEK_WIDTH_MAX\}/, "the resize handle is a vertical separator with its range")
+assert.match(files["peek.tsx"], /<DrawerContent size="full"/, "on a phone the peek is the full-height Drawer (W4-09)")
+assert.match(files["drawer.tsx"], /data-size=\{size\}/, "the Drawer names its size")
+assert.match(files["description-list.tsx"], /data-variant=\{variant === "dense" \? "dense" : undefined\}/, "the dense list names its variant (D-98)")
+assert.match(files["avatar.tsx"], /sm: "size-6 /, "the row avatar is 24px (D-104)")
+// The brief's W4-17: the check takes no room at rest; a long press ticks and enters selection mode;
+// a ContextMenu around the list leaves a touch's long press to it (W4-16 marks the row its menu acts on).
+assert.match(files["list-row.tsx"], /data-selecting=/, "ListRows names its selection mode")
+assert.match(files["list-row.tsx"], /data-long-press=\{longPress \? "select" : undefined\}/, "ListRows marks a list whose long press ticks")
+assert.match(files["list-row.tsx"], /LONG_PRESS_MS = 500/, "a long press is 500ms, as the ContextMenu's")
+assert.match(files["context-menu.tsx"], /\[data-long-press="select"\]/, "the ContextMenu leaves a list's long press to its selection")
+assert.match(files["context-menu.tsx"], /data-menu-open/, "the ContextMenu marks the row it acts on")
 
 console.log(`registry contract passed for ${registry.items.length} items`)

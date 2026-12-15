@@ -258,7 +258,7 @@
   --focus-ring-offset: 2px; /* Focus ring offset of every ring drawn outside its control, registry and ud-* classes. A ring drawn inside (fields, TaskCheck, the table's scroll region) reads only the width. */
   --nav-item-height: var(--control-height); /* NavItem and ud-nav-item (D-69, W1-11): 32px on a mouse from md in operations, 44px on touch and below md. */
   --content-max: none; /* Maximum inline size of a page's content column inside a pane. Read by screens, no registry part yet. */
-  --peek-width: 20rem; /* Width of a side peek or detail pane from md. Read by screens, no registry part yet. */
+  --peek-width: 20rem; /* Width of a side peek or detail pane from md. Read by the registry Peek (W4-11) and the static ud-list-detail (W4-12). */
   --row-divider-width: 1px; /* Width of --row-divider under a data table's body rows (D-70, W1-05). */
   --badge-radius: 4px; /* The badge tag's corners in both profiles: a square tag, not a pill (D-72, W1-05). */
   --badge-height: 24px; /* A one-line badge tag (D-72, W1-05): 24px in presentation, 20px in operations. */
@@ -3012,16 +3012,67 @@ html:has(.ud-dialog:modal, .ud-sheet:modal) { overflow: hidden; }
   align-items: center;
   gap: var(--space-2);
 }
-/* The check sits out of the flow, centred on the row's height at its start, in room the row keeps for it:
-   so it never makes the title's line taller, and the title and the meta start at one edge. */
+/* The check sits out of the flow, centred on the row's height at its start, its box where a leading
+   icon would be: so it never makes the title's line taller, and the title and the meta start at one
+   edge. Wave 4 (the brief's W4-17; Kaleb: "the checkboxes  deefault dont appear. they use
+   horizontal space"): at rest it takes no room and draws nothing; it stays in the accessibility tree, so a screen
+   reader still ticks it. It shows on a mouse from 768px on the row pointed at or focused by the keys,
+   and on every row once one is ticked or the list is in selection mode (a long press on touch). A row
+   with a leading icon or avatar (data-lead) swaps it with the check, so its title never moves; a row
+   with none opens the check's room at its start, --list-row-check-room, its height unchanged. The
+   room opens at once, not by an animation of the layout; the box fades in on fast. */
 .ud-list-row-check {
   position: absolute;
   inset-block: 0;
-  inset-inline-start: calc(var(--list-row-padding-x, var(--space-4)) - var(--space-2));
+  inset-inline-start: calc(var(--list-row-padding-x, var(--space-4)) + 0.5rem - var(--control-height) / 2);
   justify-content: center;
   inline-size: var(--control-height);
 }
-.ud-list-row:has(> .ud-list-row-check) { padding-inline-start: calc(var(--list-row-padding-x, var(--space-4)) + var(--control-height) - var(--space-2) + var(--space-3)); }
+/* The room a row with no lead opens: the 20px box centred 8px in, and 12px to the title. */
+.ud-list-rows { --list-row-check-room: calc(1.125rem + var(--space-3)); }
+.ud-list-row-check:not([data-check="custom"]) { opacity: 0; pointer-events: none; transition: opacity var(--motion-duration-fast) var(--motion-easing-standard); }
+.ud-list-row-lead { display: inline-flex; vertical-align: -0.1875rem; margin-inline-end: var(--space-2); }
+.ud-list-row-lead > [data-slot="avatar"] { vertical-align: middle; }
+/* A 24px avatar in the lead: the check centres on it, 4px further in than on a 16px icon. */
+.ud-list-row:has(> .ud-list-row-title .ud-list-row-lead > :is(.ud-avatar-sm, [data-slot="avatar"])) > .ud-list-row-check { inset-inline-start: calc(var(--list-row-padding-x, var(--space-4)) + 0.75rem - var(--control-height) / 2); }
+/* Stacked, a row with a lead sets its meta under the title's text, not under the lead, so the check
+   that takes the lead's place covers nothing; on one line the meta keeps its own place. */
+.ud-list-row[data-lead] > .ud-list-row-meta { padding-inline-start: calc(var(--list-row-lead-size, 1rem) + var(--space-2)); }
+.ud-list-row[data-lead]:has(> .ud-list-row-title .ud-list-row-lead > :is(.ud-avatar-sm, [data-slot="avatar"])) { --list-row-lead-size: 1.5rem; }
+@container ud-list-rows (min-width: 40rem) {
+  .ud-list-row[data-lead] > .ud-list-row-meta { padding-inline-start: 0; }
+}
+/* A custom check (the task tool's tick, data-check="custom") is the row's own control: always shown, its room always kept. */
+.ud-list-row:has(> .ud-list-row-check:where([data-check="custom"])) { padding-inline-start: calc(var(--list-row-padding-x, var(--space-4)) + var(--list-row-check-room)); }
+/* Shown: once a row is ticked or the list is in selection mode, on every row; the row the keys highlight. */
+:is(.ud-list-rows[data-ticking], .ud-list-rows[data-selecting], .ud-list-rows:has(.ud-list-row-check :checked)) .ud-list-row > .ud-list-row-check,
+.ud-list-rows[data-keyboard] .ud-list-row[data-highlighted] > .ud-list-row-check { opacity: 1; pointer-events: auto; }
+:is(.ud-list-rows[data-ticking], .ud-list-rows[data-selecting], .ud-list-rows:has(.ud-list-row-check :checked)) .ud-list-row[data-lead] .ud-list-row-lead,
+.ud-list-rows[data-keyboard] .ud-list-row[data-lead][data-highlighted] .ud-list-row-lead { visibility: hidden; }
+:is(.ud-list-rows[data-ticking], .ud-list-rows[data-selecting], .ud-list-rows[data-keyboard], .ud-list-rows:has(.ud-list-row-check :checked)) .ud-list-row:not([data-lead]):has(> .ud-list-row-check:where(:not([data-check="custom"]))) {
+  padding-inline-start: calc(var(--list-row-padding-x, var(--space-4)) + var(--list-row-check-room));
+}
+/* On a mouse from 768px: the row pointed at or focused by the keys shows its check. The room opens on
+   the whole list while the pointer or the keys are in it, so moving from row to row moves no title. */
+@media (hover: hover) and (pointer: fine) and (min-width: 768px) {
+  .ud-list-row:is(:hover, :has(:focus-visible)) > .ud-list-row-check { opacity: 1; pointer-events: auto; }
+  .ud-list-row[data-lead]:is(:hover, :has(:focus-visible)) .ud-list-row-lead { visibility: hidden; }
+  .ud-list-rows:is(:hover, :has(:focus-visible)) .ud-list-row:not([data-lead]):has(> .ud-list-row-check:where(:not([data-check="custom"]))) {
+    padding-inline-start: calc(var(--list-row-padding-x, var(--space-4)) + var(--list-row-check-room));
+  }
+}
+/* A static page has no long press: on touch and under 768px its checks always show, with their room (a
+   known limit, DESIGN.md "Lists and rows"). ListRows (data-slot) keeps them for selection mode. */
+@media (hover: none), (pointer: coarse), (max-width: 767.98px) {
+  .ud-list-rows:not([data-slot]) .ud-list-row > .ud-list-row-check { opacity: 1; pointer-events: auto; }
+  .ud-list-rows:not([data-slot]) .ud-list-row[data-lead] .ud-list-row-lead { visibility: hidden; }
+  .ud-list-rows:not([data-slot]) .ud-list-row:not([data-lead]):has(> .ud-list-row-check) { padding-inline-start: calc(var(--list-row-padding-x, var(--space-4)) + var(--list-row-check-room)); }
+}
+/* A long press holds the pressed tone; on touch it selects no text and opens no callout. */
+.ud-list-row[data-pressing] { background: var(--interactive-pressed); }
+@media (pointer: coarse) {
+  .ud-list-rows[data-long-press] .ud-list-row-title { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+}
 .ud-list-row-meta {
   order: 2;
   display: flex;
@@ -3034,19 +3085,16 @@ html:has(.ud-dialog:modal, .ud-sheet:modal) { overflow: hidden; }
   line-height: var(--text-sm-leading, 1.25rem);
 }
 .ud-list-row-controls { order: 2; margin-inline-start: auto; }
-/* The check shows on a mouse when the row is pointed at, highlighted or focused, and once any row is
-   ticked; on touch and under 768px it always shows, as controls take the touch size there. It keeps
-   its room, so nothing moves when it appears. */
+/* Narrow, the controls' line is the meta's line and 12px, not the controls' full height: a 44px
+   touch target reaches 6px into the space above and below it, so a stacked row is 12px shorter and
+   its press stays 44 (wave 4, the brief's W4-17: "using too much vertical"). */
+.ud-list-row-controls { margin-block: min(0px, (var(--text-sm-leading, 1.25rem) + var(--space-3) - var(--control-height)) / 2); }
+/* The "•••" shows on a mouse when the row is pointed at, focused or its menu is open; on touch and
+   under 768px it always shows, as controls take the touch size there. */
 @media (hover: hover) and (pointer: fine) and (min-width: 768px) {
-  .ud-list-row-check,
   .ud-list-row-actions { opacity: 0; transition: opacity var(--motion-duration-fast) var(--motion-easing-standard); }
-  .ud-list-row:hover > .ud-list-row-check,
   .ud-list-row:hover > .ud-list-row-actions { opacity: 1; }
 }
-.ud-list-row:focus-within > .ud-list-row-check,
-.ud-list-row[data-highlighted] > .ud-list-row-check,
-.ud-list-rows[data-ticking] .ud-list-row-check,
-.ud-list-rows:has(.ud-list-row-check :checked) .ud-list-row-check,
 .ud-list-row:focus-within > .ud-list-row-actions,
 .ud-list-row-actions:has([data-popup-open], [aria-expanded="true"]) { opacity: 1; }
 /* States: never the accent. Hover, the highlighted row (J and K) and the open one take the hover tone;
@@ -3057,6 +3105,10 @@ html:has(.ud-dialog:modal, .ud-sheet:modal) { overflow: hidden; }
 .ud-list-row[data-highlighted],
 .ud-list-row:has(> .ud-list-row-title[aria-current]:not([aria-current="false"])),
 .ud-list-row:has(> .ud-list-row-title:focus-visible) { background: var(--interactive-hover); }
+/* Its menu is open (the row's ContextMenu sets data-menu-open, or its "•••"): the row keeps the hover
+   tone it was pointed at with, so the menu says which row it acts on (wave 4, W4-16). */
+.ud-list-row[data-menu-open],
+.ud-list-row:has(> .ud-list-row-actions :is([data-popup-open], [aria-expanded="true"])) { background: var(--interactive-hover); }
 .ud-list-row[data-ticked],
 .ud-list-row:has(> .ud-list-row-check :checked) { background: var(--interactive-selected); color: var(--interactive-selected-foreground); }
 /* A ticked row keeps its fill when it is also highlighted, open or focused (Δ-148: the fill means
@@ -3099,7 +3151,7 @@ html:has(.ud-dialog:modal, .ud-sheet:modal) { overflow: hidden; }
   .ud-list-row::after { display: none; }
   .ud-list-row-title { flex: 1 1 15rem; }
   .ud-list-row-meta { order: 0; flex-wrap: nowrap; white-space: nowrap; }
-  .ud-list-row-controls { order: 0; margin-inline-start: 0; }
+  .ud-list-row-controls { order: 0; margin-inline-start: 0; margin-block: 0; }
 }
 @container ud-list-rows (max-width: 55.98rem) { .ud-list-row-meta > [data-drop="1"] { display: none; } }
 @container ud-list-rows (max-width: 47.98rem) { .ud-list-row-meta > [data-drop="2"] { display: none; } }
@@ -3449,6 +3501,56 @@ html:has(.ud-dialog:modal, .ud-sheet:modal) { overflow: hidden; }
    take no class of their own (D-99): the overdue mark is ud-badge ud-badge-warning ud-badge-icon. */
 
 /* Wave 4 slice 2 (W4-09 to W4-16): the peek, ud-list-detail, ud-description-list-dense, ud-avatar-sm. */
+
+/* Avatar sm (W4-14; D-104 proposed, amends D-64): 24px with 11/12 type, a person in a list row.
+   <span class="ud-avatar ud-avatar-sm" aria-hidden="true">J</span>. */
+.ud-avatar-sm { inline-size: 1.5rem; block-size: 1.5rem; font-size: 0.6875rem; }
+
+/* The dense description list (W4-13; D-98 proposed, amends D-57): a record's facts in operations,
+   such as the peek's code, client, methods and quantity.
+   <dl class="ud-description-list ud-description-list-dense">: labels 12/16 in the quiet colour,
+   values 14/20 in ink, 8px between rows and 12px between the columns, no 72-character cap. The list
+   is its own container: under 20rem each label sits over its value. */
+.ud-description-list-dense {
+  container-type: inline-size;
+  align-items: baseline;
+  gap: var(--space-2) var(--space-3);
+  max-width: none;
+}
+.ud-description-list-dense dt { font-size: var(--text-xs, 0.75rem); font-weight: var(--fw-medium); line-height: var(--text-xs-leading, 1rem); color: var(--muted-foreground); }
+.ud-description-list-dense dd { font-size: 0.875rem; line-height: 1.25rem; color: var(--foreground); }
+@container (width < 20rem) {
+  .ud-description-list-dense dt, .ud-description-list-dense dd { grid-column: 1 / -1; }
+  .ud-description-list-dense dd { margin-block-start: calc(-1 * var(--space-1)); }
+}
+
+/* List and detail (W4-12; Δ-202 proposed, the plan's Δ-189): the peek's static twin. From 1024px
+   the list and the open item sit side by side: the item in a sticky aside, --peek-width wide (360px at
+   least, as the Peek), behind a 1px seam; under 1024 the item stacks under the list. The open item comes from the server
+   (?item=), or on a plain file from :target: each item is an <article id>, the targeted one shows,
+   else the first. The open row's title carries aria-current="true".
+   <div class="ud-list-detail">
+     <ul class="ud-list-rows ud-list-detail-list">... <a class="ud-list-row-title" href="#j-2418" aria-current="true">
+     <aside class="ud-list-detail-panel" aria-label="Aperçu"><article id="j-2418">...</article></aside>
+   </div> */
+.ud-list-detail { display: grid; gap: var(--space-4); min-width: 0; }
+.ud-list-detail-list { min-width: 0; }
+.ud-list-detail-panel { min-width: 0; }
+.ud-list-detail-panel > article { display: none; }
+.ud-list-detail-panel > article:target,
+.ud-list-detail-panel:not(:has(> article:target)) > article:first-of-type { display: grid; gap: var(--space-4); }
+@media (min-width: 1024px) {
+  .ud-list-detail { grid-template-columns: minmax(0, 1fr) max(360px, var(--peek-width, 20rem)); gap: 0; align-items: start; }
+  .ud-list-detail-panel {
+    position: sticky;
+    top: 0;
+    max-block-size: 100svh;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: var(--surface-padding, var(--space-4));
+    border-inline-start: var(--border-width, 1px) solid var(--border);
+  }
+}
 
 /* Wave 4 slice 3 (W4-17 to W4-21): the date picker, the time field, ud-breadcrumbs. */
 

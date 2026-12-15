@@ -15,11 +15,8 @@
   }
 }
 
-/* Navigation is the registry's NavItem and NavGroup (W1-11): nothing to glue here. */
-.oq-peek-sheet.oq-peek-sheet {
-  inline-size: 100%;
-  max-inline-size: none;
-}
+/* Navigation is the registry's NavItem and NavGroup (W1-11): nothing to glue here. The peek is the
+ * registry's Peek (W4-15): its column, its floating form and its phone drawer are its own. */
 .oq-nav-sheet.oq-nav-sheet {
   inline-size: min(20rem, 85vw);
   background: var(--sidebar);
@@ -38,7 +35,7 @@
 /* Operations leaves the list 44rem beside the peek (--peek-width), and the row there still shows
  * every title of the sample data (the plan's 240px floor for a title, W3-07). So each column is as
  * wide as its longest content in the profile's small text, never a fixed rem: the due date, the
- * status box and the owner's name are small text, the avatar 2rem. The two ghost Pickers keep their
+ * status box and the owner's name are small text, the avatar a row's 24px (W4-14, D-104). The two ghost Pickers keep their
  * hover box, which reaches into the gap before the status and into the row's end padding after the
  * owner, so their words line up on the columns and the boxes never overlap. */
 @container ud-list-rows (min-width: 40rem) {
@@ -48,7 +45,7 @@
     margin-inline-start: calc(var(--space-2) * -1);
   }
   .oq-owner.oq-owner {
-    inline-size: calc(2rem + var(--space-2) + var(--text-sm, 0.875rem) * 4.75 + var(--space-4));
+    inline-size: calc(1.5rem + var(--space-2) + var(--text-sm, 0.875rem) * 4.75 + var(--space-4));
     margin-inline-end: calc(var(--space-2) * -1);
   }
 }
