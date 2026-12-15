@@ -51,6 +51,8 @@ const STATIC_ONLY: Record<string, string> = {
  */
 const PARTS: Record<string, string> = {
   "filter-chip": "filter-bar",
+  // Wave 4 slice 3 (W4-20, D-102): AppShellHeader, a part of app-shell.tsx with its own states.
+  "app-shell-header": "app-shell",
 }
 
 /**
@@ -110,6 +112,7 @@ const PAGES_BY_BUILDER: Record<string, readonly string[]> = {
   "wave 4 slice 1 (W4-06)": ["due-date", "relative-time"],
   // Wave 4 slice 2 (W4-09 to W4-16): its pages here.
   // Wave 4 slice 3 (W4-17 to W4-21): its pages here.
+  "wave 4 slice 3 (W4-17 to W4-20)": ["date-picker", "time-field", "breadcrumbs"],
   // Wave 4 slice 4 (W4-22 to W4-27): its pages here.
   // Wave 4 slice 5 (W4-28 to W4-33): its pages here.
 }

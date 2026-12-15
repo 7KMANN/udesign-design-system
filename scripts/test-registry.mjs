@@ -83,6 +83,10 @@ const requiredItems = [
   "relative-time",
   // Wave 4 slice 2 (W4-09 to W4-16): its items here.
   // Wave 4 slice 3 (W4-17 to W4-21): its items here.
+  // W4-17, W4-18 (D-100 proposed): DatePicker and TimeField, not in core; W4-19 (D-102): Breadcrumbs, in core.
+  "date-picker",
+  "time-field",
+  "breadcrumbs",
   // Wave 4 slice 4 (W4-22 to W4-27): its items here.
   // Wave 4 slice 5 (W4-28 to W4-33): its items here.
   "core",
@@ -626,7 +630,8 @@ assert.doesNotMatch(files["table.tsx"], /(?:^|\s|")hover:bg-/, "a header or foot
 // all fail.
 const SLOTS = {
   "alert.tsx": ["alert", "alert-icon", "alert-title", "alert-description", "alert-actions", "alert-dismiss"],
-  "app-shell.tsx": ["app-shell", "app-shell-sidebar", "app-shell-toolbar", "app-shell-panes", "app-shell-pane"],
+  // W4-20 (D-102): AppShellHeader and its parts.
+  "app-shell.tsx": ["app-shell", "app-shell-sidebar", "app-shell-toolbar", "app-shell-panes", "app-shell-pane", "app-shell-header", "app-shell-header-breadcrumbs", "app-shell-header-actions", "app-shell-header-accent", "app-shell-header-heading", "app-shell-header-status", "app-shell-header-title", "app-shell-header-badge", "app-shell-header-description", "app-shell-header-tabs"],
   "avatar.tsx": ["avatar"],
   "badge.tsx": ["badge", "badge-icon"],
   "bulk-bar.tsx": ["bulk-bar", "bulk-bar-count", "bulk-bar-select-all", "bulk-bar-clear"],
@@ -694,6 +699,9 @@ const SLOTS = {
   "relative-time.tsx": ["relative-time"],
   // Wave 4 slice 2 (W4-09 to W4-16): its files here.
   // Wave 4 slice 3 (W4-17 to W4-21): its files here.
+  "date-picker.tsx": ["date-picker", "date-picker-backdrop", "date-picker-positioner", "date-picker-content", "date-picker-handle", "date-picker-field", "date-picker-input", "date-picker-parsed", "date-picker-presets", "date-picker-calendar", "date-picker-reverted", "date-picker-icon"],
+  "time-field.tsx": ["time-field", "time-field-group", "time-field-input", "time-field-icon", "time-field-error", "time-field-positioner", "time-field-content", "time-field-list", "time-field-option", "time-field-mark"],
+  "breadcrumbs.tsx": ["breadcrumbs", "breadcrumbs-menu"],
   // Wave 4 slice 4 (W4-22 to W4-27): its files here.
   // Wave 4 slice 5 (W4-28 to W4-33): its files here.
 }
@@ -787,6 +795,7 @@ const CORE_FILES = [
   "due-date.tsx", "relative-time.tsx", "date-core.ts",
   // Wave 4 slice 2 (W4-09 to W4-16): its core files here.
   // Wave 4 slice 3 (W4-17 to W4-21): its core files here (breadcrumbs).
+  "breadcrumbs.tsx",
   // Wave 4 slice 4 (W4-22 to W4-27): its core files here (record-layout, property-list, steps, disclosure).
   // Wave 4 slice 5 (W4-28 to W4-33): its core files here.
 ]
@@ -992,5 +1001,49 @@ assert.match(files["relative-time.tsx"], /\[font-variant-numeric:tabular-nums\]/
 assert.match(files["button.tsx"], /data-wrap=/, "Button names its wrap for the stylesheet and a test")
 assert.ok(files["button.tsx"].includes("[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4"), "a Button sizes its icons as GlobalVision's does")
 assert.match(files["card.tsx"], /const CardDescription = React\.forwardRef<HTMLDivElement/, "CardDescription is a block, as GlobalVision's")
+
+// Wave 4 slice 3 (W4-17 to W4-20; D-100, D-102; Δ-203 to Δ-205). The DatePicker installs
+// react-day-picker and the date-fns it brings by name, never in core; it wears the Picker's trigger
+// looks and follows the Picker's overlay rule. The TimeField is on Base UI's Combobox. Breadcrumbs is
+// in core and writes the static twin's markup; AppShellHeader shares the toolbar's panel top.
+const datePickerItem = registry.items.find((item) => item.name === "date-picker")
+for (const dependency of ["@base-ui/react@~1.9.0", "react-day-picker@^10.0.3", "date-fns@^4.1.0", "@date-fns/tz@^1.5.0"]) {
+  assert.ok(datePickerItem.dependencies.includes(dependency), `the DatePicker installs ${dependency}`)
+}
+assert.ok(datePickerItem.files.some((file) => file.path.endsWith("/date-core.ts") && file.type === "registry:lib"), "the DatePicker installs date-core.ts as a lib")
+for (const name of ["date-picker", "time-field"]) {
+  const item = registry.items.find((entry) => entry.name === name)
+  assert.ok(item.dependencies.includes("@base-ui/react@~1.9.0"), `${name} pins the Base UI minor the spike measured`)
+  assert.ok(!core.files.some((file) => file.path.endsWith(`/${name}.tsx`)), `${name} is not in core`)
+  const source = files[`${name}.tsx`]
+  assert.match(source, /^"use client"\r?\n/, `${name}.tsx keeps its client boundary`)
+  assert.match(source, /Portal container=\{host\}>/, `${name} portals into its host`)
+  assert.match(source, /positionMethod(?: = |=)"fixed"/, `${name} positions fixed`)
+  assert.match(source, /useEscapeGuard/, `${name} guards the first Escape`)
+  assert.doesNotMatch(source, /\basChild\s*[=?:,}]/, `${name} composes with render, not asChild`)
+  assert.match(source, /isolateEvent\(/, `${name} keeps its popup's events from the row around it`)
+}
+assert.match(files["date-picker.tsx"], /pickerTriggerBase, pickerTriggerLooks\[trigger\]/, "the DatePicker wears the Picker's trigger looks")
+assert.match(files["picker.tsx"], /export const pickerTriggerBase =/, "the Picker exports its trigger base")
+assert.match(files["picker.tsx"], /export const pickerTriggerLooks = \{/, "the Picker exports its trigger looks")
+assert.match(files["date-picker.tsx"], /overlayPhoneSheet\.positioner/, "the DatePicker opens on the bottom edge below 768px, as the Picker")
+assert.match(files["date-picker.tsx"], /Backdrop\s+data-slot=/, "the DatePicker is modal: a backdrop takes the closing press (D-85)")
+assert.match(files["date-picker.tsx"], /weekStartsOn=\{1\}/, "weeks start on Monday")
+assert.doesNotMatch(files["date-picker.tsx"], /--primary\b|variant="default"/, "the chosen day is the selected role, never the accent")
+assert.match(files["date-picker.tsx"], /group-data-\[selected\]:bg-\[var\(--interactive-selected\)\]/, "the chosen day takes the selected role")
+assert.doesNotMatch(files["date-picker.tsx"], /from "react-day-picker\/locale"/, "the DatePicker imports one locale at a time, never the barrel of every locale")
+assert.match(files["time-field.tsx"], /from "@base-ui\/react\/combobox"/, "the TimeField is on Base UI's Combobox (Δ-204)")
+assert.match(files["time-field.tsx"], /aria-\[invalid=true\]:border-\[var\(--tone-danger-foreground\)\]/, "the TimeField marks an invalid time as every field does")
+assert.ok(core.files.some((file) => file.path.endsWith("/breadcrumbs.tsx")), "Breadcrumbs is in core")
+assert.doesNotMatch(files["breadcrumbs.tsx"], /@base-ui|@radix-ui/, "Breadcrumbs imports no Base UI and no Radix")
+assert.match(files["breadcrumbs.tsx"], /^"use client"\r?\n/, "breadcrumbs.tsx keeps its client boundary")
+assert.match(files["breadcrumbs.tsx"], /cn\("ud-breadcrumbs"/, "Breadcrumbs wears the static twin's class")
+assert.match(files["breadcrumbs.tsx"], /aria-current="page"/, "the page itself is aria-current")
+assert.match(files["breadcrumbs.tsx"], /aria-haspopup="menu"/, "a crumb's chevron says it opens a menu")
+assert.doesNotMatch(files["breadcrumbs.tsx"], /\s\/\s|"\/"|›/, "the separators are drawn by the stylesheet, never in the markup")
+assert.match(files["app-shell.tsx"], /data-slot="app-shell-header"/, "AppShellHeader is in app-shell.tsx")
+assert.match(files["app-shell.tsx"], /className=\{cn\("flex min-h-\[var\(--toolbar-height,var\(--control-height\)\)\] items-center gap-2", panelTop, className\)\}/, "the toolbar keeps its row on the shared panel top")
+assert.match(files["app-shell.tsx"], /\n\s+panelTop,\n\s+"data-\[tabs\]:border-b-0",/, "AppShellHeader sits on the toolbar's panel top; its tabs replace the bottom rule")
+assert.match(files["app-shell.tsx"], /<h1\b[\s\S]*?data-slot="app-shell-header-title"/, "a record's title is the page's h1")
 
 console.log(`registry contract passed for ${registry.items.length} items`)

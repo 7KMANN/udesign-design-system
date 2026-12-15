@@ -508,6 +508,26 @@ for (const [themeName, tree] of profiles) {
     assertPair(tree, 'role.secondary-foreground', 'role.secondary');
   });
 
+  // Wave 4 slice 3 (W4-17, D-100 proposed): the DatePicker's month opens on the popover, or on a
+  // raised surface where a product puts it. The chosen day is the selected role with its boundary
+  // as a ring; today is bold and ringed in --border-strong (3:1 at rest; on the popup's hover fill
+  // the ring falls to 2.82:1 in brand dark, and the weight still marks today). A day that cannot be
+  // chosen is struck through in the disabled ink: disabled controls are outside WCAG's 4.5:1, so the
+  // slice holds 3:1 so a struck date stays legible. The live line's "Date non reconnue" is the
+  // danger ink, held above.
+  test(`${themeName} the date picker's chosen day, today's ring and a day that cannot be chosen read on the popup`, () => {
+    assertPair(tree, 'interactive.selected-foreground', 'interactive.selected');
+    for (const surface of ['role.popover', 'surface.raised']) {
+      assertOrPending(themeName, tree, 'interactive.selected-border', surface, 3, []);
+      assertOrPending(themeName, tree, 'role.border-strong', surface, 3, []);
+      assertOrPending(themeName, tree, 'interactive.disabled-foreground', surface, 3, []);
+      assertPair(tree, 'role.popover-foreground', surface);
+      assertPair(tree, 'role.muted-foreground', surface);
+    }
+    assertOrPending(themeName, tree, 'interactive.focus', 'interactive.selected', 3, []);
+    assertPair(tree, 'role.popover-foreground', 'role.panel-hover');
+  });
+
   test(`${themeName} accent and danger text meet 4.5:1 on every surface`, () => {
     for (const text of ['role.primary-text', 'tone.danger.foreground']) {
       for (const surface of ['role.background', 'role.card', 'role.popover', 'role.muted', 'surface.raised', 'interactive.hover']) {

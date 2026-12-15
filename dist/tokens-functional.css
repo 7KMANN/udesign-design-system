@@ -3072,6 +3072,7 @@ html:has(.ud-dialog:modal, .ud-sheet:modal) { overflow: hidden; }
   .ud-steps > li:has(~ li[aria-current="step"])::after,
   .ud-pagination-prev::before,
   .ud-pagination-next::after,
+  .ud-breadcrumbs-menu::before,
   .ud-disclosure > summary::after,
   .ud-dialog-close::before,
   .ud-toast-close::before,
@@ -3168,7 +3169,116 @@ html:has(.ud-dialog:modal, .ud-sheet:modal) { overflow: hidden; }
 
 /* Wave 4 slice 2 (W4-09 to W4-16): the peek, ud-list-detail, ud-description-list-dense, ud-avatar-sm. */
 
-/* Wave 4 slice 3 (W4-17 to W4-21): the date picker, the time field, ud-breadcrumbs. */
+/* Wave 4 slice 3 (W4-17 to W4-21): the date picker, the time field, ud-breadcrumbs. The DatePicker
+   and the TimeField have no static twin (they need script): a static form uses a native
+   <input type="date"> or <input type="time"> in ud-input. */
+
+/* Breadcrumbs (W4-19, D-102 proposed): where a page sits, its ancestors as muted links and the page
+   itself in ink. The React Breadcrumbs writes this markup, so both read these rules:
+   <nav class="ud-breadcrumbs" aria-label="Fil d'Ariane"><ol>
+   <li><a href="/commandes">Commandes</a></li>
+   <li><a href="/commandes?vue=production">En production</a><button class="ud-breadcrumbs-menu" type="button"
+   aria-haspopup="menu" aria-label="Autres vues : En production"></button></li>
+   <li><span aria-current="page">J-2418</span></li></ol></nav>.
+   The separators are drawn here, with empty alternative text, so a screen reader hears the links
+   alone. One line: a long label is cut with an ellipsis, the page's own last. Under 768px only the
+   parent shows, as "← Commandes", 44 high: the title under it names the page. The chevron opens the
+   product's own menu of sibling views (a static page links them instead and leaves it out). */
+.ud-breadcrumbs { min-inline-size: 0; }
+.ud-breadcrumbs > ol {
+  display: flex;
+  align-items: center;
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--text-sm, 0.875rem);
+  line-height: var(--text-sm-leading, 1.25rem);
+}
+.ud-breadcrumbs li { display: inline-flex; align-items: center; min-inline-size: 0; flex: 0 1 auto; }
+.ud-breadcrumbs li:last-child { flex-shrink: 2; }
+.ud-breadcrumbs li + li::before {
+  content: "/";
+  content: "/" / "";
+  flex-shrink: 0;
+  padding-inline: var(--space-1);
+  color: var(--muted-foreground);
+}
+/* A block box, so a long label ends in an ellipsis; its line is the touch floor, 32 on a mouse in
+   operations, 44 on touch and under 768px. */
+.ud-breadcrumbs li > a,
+.ud-breadcrumbs li > span {
+  box-sizing: border-box;
+  display: inline-block;
+  min-inline-size: 0;
+  max-inline-size: 16rem;
+  line-height: var(--touch-target-min);
+  padding-inline: var(--space-1);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--muted-foreground);
+  text-decoration: none;
+}
+.ud-breadcrumbs li > span[aria-current="page"] { color: var(--foreground); font-weight: var(--fw-medium); }
+.ud-breadcrumbs a[href] {
+  cursor: pointer;
+  transition: var(--motion-duration-instant) var(--motion-easing-standard);
+  transition-property: background-color, color;
+}
+@media (hover: hover) {
+  .ud-breadcrumbs a[href]:hover { color: var(--foreground); background: var(--interactive-hover); }
+}
+.ud-breadcrumbs a[href]:active { color: var(--foreground); background: var(--interactive-pressed); }
+.ud-breadcrumbs a[href]:focus-visible { outline: var(--focus-ring-width, 2px) solid var(--interactive-focus); outline-offset: calc(var(--focus-ring-width, 2px) * -1); }
+.ud-breadcrumbs-menu {
+  box-sizing: border-box;
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  inline-size: var(--control-height);
+  block-size: var(--control-height);
+  min-inline-size: var(--touch-target-min);
+  min-block-size: var(--touch-target-min);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--muted-foreground);
+  cursor: pointer;
+  transition: var(--motion-duration-instant) var(--motion-easing-standard);
+  transition-property: background-color, color;
+}
+.ud-breadcrumbs-menu::before {
+  content: "";
+  inline-size: 1rem;
+  block-size: 1rem;
+  background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+@media (hover: hover) {
+  .ud-breadcrumbs-menu:hover { color: var(--foreground); background: var(--interactive-hover); }
+}
+.ud-breadcrumbs-menu:active,
+.ud-breadcrumbs-menu[aria-expanded="true"] { color: var(--foreground); background: var(--interactive-pressed); }
+.ud-breadcrumbs-menu:focus-visible { outline: var(--focus-ring-width, 2px) solid var(--interactive-focus); outline-offset: calc(var(--focus-ring-width, 2px) * -1); }
+@media (max-width: 767.98px) {
+  .ud-breadcrumbs li { display: none; }
+  .ud-breadcrumbs li:nth-last-child(2) { display: inline-flex; }
+  .ud-breadcrumbs li + li::before { content: none; }
+  .ud-breadcrumbs li:nth-last-child(2) > a,
+  .ud-breadcrumbs li:nth-last-child(2) > span { min-inline-size: var(--touch-target-min); max-inline-size: none; padding-inline-end: var(--space-2); }
+  .ud-breadcrumbs li:nth-last-child(2) > a::before,
+  .ud-breadcrumbs li:nth-last-child(2) > span::before { content: "←"; content: "←" / ""; flex-shrink: 0; margin-inline-end: var(--space-1); }
+  .ud-breadcrumbs-menu { display: none; }
+}
+@media (forced-colors: active) {
+  .ud-breadcrumbs li > span[aria-current="page"] { text-decoration: underline; }
+}
 
 /* Wave 4 slice 4 (W4-22 to W4-27): ud-record, the property list, ud-timeline, steps and disclosure. */
 
