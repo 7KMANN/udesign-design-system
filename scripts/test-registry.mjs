@@ -1017,7 +1017,7 @@ assert.match(files["button.tsx"], /data-wrap=/, "Button names its wrap for the s
 assert.ok(files["button.tsx"].includes("[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4"), "a Button sizes its icons as GlobalVision's does")
 assert.match(files["card.tsx"], /const CardDescription = React\.forwardRef<HTMLDivElement/, "CardDescription is a block, as GlobalVision's")
 
-// Wave 4 slice 2 (W4-09 to W4-16, the brief's W4-17; D-96, D-98, D-104; Δ-196 to Δ-202, Δ-S2a). The
+// Wave 4 slice 2 (W4-09 to W4-16, W4-34; D-96, D-98, D-104; Δ-196 to Δ-202, Δ-215). The
 // Peek is not in core (its phone form is the Base UI Drawer); peek-core.ts is plain and installs as a
 // lib. Docked and floating it is an aside, never a dialog, so J and K reach the list from inside it.
 const peekItem = registry.items.find((item) => item.name === "peek")
@@ -1033,7 +1033,7 @@ assert.match(files["peek.tsx"], /<DrawerContent size="full"/, "on a phone the pe
 assert.match(files["drawer.tsx"], /data-size=\{size\}/, "the Drawer names its size")
 assert.match(files["description-list.tsx"], /data-variant=\{variant === "dense" \? "dense" : undefined\}/, "the dense list names its variant (D-98)")
 assert.match(files["avatar.tsx"], /sm: "size-6 /, "the row avatar is 24px (D-104)")
-// The brief's W4-17: the check takes no room at rest; a long press ticks and enters selection mode;
+// W4-34: the check takes no room at rest; a long press ticks and enters selection mode;
 // a ContextMenu around the list leaves a touch's long press to it (W4-16 marks the row its menu acts on).
 assert.match(files["list-row.tsx"], /data-selecting=/, "ListRows names its selection mode")
 assert.match(files["list-row.tsx"], /data-long-press=\{longPress \? "select" : undefined\}/, "ListRows marks a list whose long press ticks")

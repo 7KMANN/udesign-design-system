@@ -10,7 +10,7 @@ import { Drawer, DrawerContent, DrawerTitle } from "@/components/ui/drawer"
 import { LONG_PRESS_MS, LONG_PRESS_SLOP, ListRow, ListRows } from "@/components/ui/list-row"
 import { useSelection, type UseSelectionResult } from "@/components/ui/use-selection"
 
-// Wave 4 slice 2. The brief's W4-17 (Δ-S2a proposed, amends D-86, D-87, D-88): Kaleb, "the
+// Wave 4 slice 2. W4-34 (Δ-215 proposed, amends D-86, D-87, D-88): Kaleb, "the
 // checkboxes  deefault dont appear. they use horizontal space and really breaks the view on hthe mobile
 // ops queue for example so we need to fix so long click to select then checkboxes appear i guess and
 // when checkboxes appear dont full break the viewe like now its all seperate using too much vertical
@@ -64,7 +64,7 @@ afterEach(() => {
   vi.unstubAllGlobals()
 })
 
-describe("the long press (the brief's W4-17, Δ-S2a)", () => {
+describe("the long press (W4-34, Δ-215)", () => {
   it("is 500ms and 8px", () => {
     expect(LONG_PRESS_MS).toBe(500)
     expect(LONG_PRESS_SLOP).toBe(8)
@@ -212,7 +212,7 @@ describe("the long press (the brief's W4-17, Δ-S2a)", () => {
   })
 })
 
-describe("the check at rest, in CSS (the brief's W4-17)", () => {
+describe("the check at rest, in CSS (W4-34)", () => {
   const css = fs.readFileSync(path.join(process.cwd(), "css/components.css"), "utf8")
   const flat = css.replace(/\s+/g, " ")
 

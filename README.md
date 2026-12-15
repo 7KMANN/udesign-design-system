@@ -341,7 +341,7 @@ Dates, in v4.3.0 (unreleased), both in `core`, both with `date-core.ts` (days, t
 
 - `due-date`: `<DueDate value="2026-12-19" />` in a row, `form="full"` in a peek or a record, `done` once the work is finished. The value is a plain day, `"YYYY-MM-DD"`, read against today in the page's zone; pass `today="2026-12-11"` when the page renders on a server. "Bientôt", "Aujourd'hui" and "En retard" (Soon, Today, Overdue after the nearest `lang`); overdue is Badge B in the warning tone. Replace a product's own overdue mark with it.
 - `relative-time`: `<RelativeTime value={comment.createdAt} />`, "il y a 3 heures", "hier", then the date past 7 days; the whole date and time in its title and its accessible text. `focusable` adds a Tab stop and a Tooltip where the time is the only date shown. Every `RelativeTime` on the page moves on one shared minute.
-- `date-core.ts` exports `parseDay("demain", today)`, `formatDay`, `dueStatus`, `relativeWords`, `parseTime`, `formatTime`, `timeSteps`, `dayInZone` and `instantAt`, for a server or a static generator. Weeks start on Monday.
+- `date-core.ts` exports `parseDay("demain", today)`, `formatDay`, `dueStatus`, `relativeWords`, `parseTime`, `formatTime`, `timeSteps`, `dayInZone`, `timeInZone` and `instantAt`, for a server or a static generator. Weeks start on Monday.
 
 Picking a date or a time, in v4.3.0 (unreleased), installed by name (not in `core`: each adds `@base-ui/react`, and the date picker `react-day-picker` 10 and the `date-fns` it brings, 101.3 KB minified and 24.7 KB gzip with the fr-CA locale):
 

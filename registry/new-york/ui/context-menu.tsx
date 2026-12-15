@@ -22,7 +22,7 @@ import { type OverlayContainer, type StateClassName, isolateEvent, overlayPhoneS
 //   item is highlighted, as a menu opened from the keyboard is (wave 4, W4-16); while it is open the
 //   ListRow it acts on carries data-menu-open and keeps its hover tone.
 // - Inside a ListRows with a selection (data-long-press="select"), a long press on touch is the
-//   selection's: it ticks the row (wave 4, the brief's W4-17), so the menu leaves it alone there; a
+//   selection's: it ticks the row (wave 4, W4-34), so the menu leaves it alone there; a
 //   right click on a mouse still opens it.
 // - A page that reads the row from the event must read it on touchstart too, not only on
 //   contextmenu: a long press opens on Base UI's own timer, and iOS sends no contextmenu.

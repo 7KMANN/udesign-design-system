@@ -3,8 +3,8 @@
 // them. It installs beside due-date, relative-time and date-picker.
 // - A plain day is a "YYYY-MM-DD" string, never a Date at midnight: a due date has no hour and no
 //   zone, so it never moves a day when the page is read somewhere else.
-// - An instant is a Date (or anything new Date() takes). dayInZone and instantAt move between the
-//   two with Intl only, across changes of hour.
+// - An instant is a Date (or anything new Date() takes). dayInZone, timeInZone and instantAt move
+//   between the two with Intl only, across changes of hour.
 // - Weeks start on Monday (the owner's GlobalVision decision Q3-12).
 // - Words in French (fr-CA) and English (en-CA). Bad input gives null, never a throw.
 //
@@ -148,6 +148,14 @@ export function dayInZone(instant: Instant, zone?: string): PlainDay | null {
   const date = toDate(instant)
   if (!date) return null
   return dayFromTime(wallClock(date.getTime(), zone))
+}
+
+/** The wall clock's "HH:mm" an instant reads in a zone (the page's own zone by default). */
+export function timeInZone(instant: Instant, zone?: string): PlainTime | null {
+  const date = toDate(instant)
+  if (!date) return null
+  const wall = new Date(wallClock(date.getTime(), zone))
+  return `${String(wall.getUTCHours()).padStart(2, "0")}:${String(wall.getUTCMinutes()).padStart(2, "0")}`
 }
 
 /** Today in a zone. */

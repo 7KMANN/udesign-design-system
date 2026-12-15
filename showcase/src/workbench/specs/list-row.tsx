@@ -69,7 +69,7 @@ function Controls({ job, interactive }: { job: (typeof JOBS)[number]; interactiv
   );
 }
 
-// Wave 4 (the brief's W4-17, Δ-S2a): "With its check" shows none at rest; hover (a mouse from 768px)
+// Wave 4 (W4-34, Δ-215): "With its check" shows none at rest; hover (a mouse from 768px)
 // shows it. "With a 24px avatar" swaps its lead for the check in the same box.
 type Kind = 'Title only' | 'With its check' | 'With a 24px avatar' | 'Ticked' | 'Highlighted by J and K' | 'Open in the peek';
 
@@ -182,7 +182,7 @@ function Grouped({ label }: { label: string }) {
 }
 
 /**
- * A phone's list (the brief's W4-17, Δ-S2a), in a frame at 375 with touch's sizes: at rest no check; in
+ * A phone's list (W4-34, Δ-215), in a frame at 375 with touch's sizes: at rest no check; in
  * selection mode (a long press entered it) every check shows, one row ticked, the rows as tall as at rest.
  */
 function PhoneList({ selecting }: { selecting: boolean }) {
@@ -247,7 +247,7 @@ export default examplePage({
     'Rule 2: a row that holds controls is a ListRow',
     'Ban 11: a ticked row is a fill, a bar and the box, never a colour alone',
     'Ban 16: no control without a pressed state',
-    'Δ-S2a (proposed, the brief\'s W4-17): no check at rest; hover on a mouse, a long press on touch; same row height',
+    'Δ-215 (proposed, W4-34): no check at rest; hover on a mouse, a long press on touch; same row height',
   ],
   examples: [
     ...ROWS.map((kind) => ({
@@ -294,7 +294,7 @@ export default examplePage({
     Pending: 'A row has no pending state: a change saves in its Picker, which shows its own (D-79).',
     'Static keys': 'A static list has no J and K, no range and no bulk bar: those need ListRow (plan 3.10).',
     Touch:
-      'No check shows at rest (the brief\'s W4-17, Kaleb: "the checkboxes  deefault dont appear"). On a mouse from 768px it shows on hover, on the highlighted row and once a row is ticked. On touch and under 768px a long press (500ms, a move over 8px cancels it) ticks the row and enters selection mode, where every check shows and a tap toggles; Clear, Escape and Back end it. The two frames at 375 show rest and selection mode.',
+      'No check shows at rest (W4-34, Kaleb: "the checkboxes  deefault dont appear"). On a mouse from 768px it shows on hover, on the highlighted row and once a row is ticked. On touch and under 768px a long press (500ms, a move over 8px cancels it) ticks the row and enters selection mode, where every check shows and a tap toggles; Clear, Escape and Back end it. The two frames at 375 show rest and selection mode.',
   },
   staticLabel: 'Static ud-list-row',
   // Short, so the row heading does not run into its cells; the full family is in the stylesheet.

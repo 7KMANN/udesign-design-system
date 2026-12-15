@@ -117,7 +117,7 @@ export default examplePage({
     'D-80 (proposed): below 768px it opens on the bottom edge, as the Menu does',
     'D-76 (proposed): inside an open Dialog or Sheet it portals into it and the first Escape closes it only',
     'Δ-201 (proposed, W4-16): opened by Shift+F10 or the menu key, its first item is highlighted; the ListRow it acts on keeps its hover tone (data-menu-open) while it is open',
-    'Δ-S2a (proposed, the brief\'s W4-17): in a ListRows with a selection a long press ticks the row instead; a right click and the keys still open the menu',
+    'Δ-215 (proposed, W4-34): in a ListRows with a selection a long press ticks the row instead; a right click and the keys still open the menu',
   ],
   states: ['rest', 'hover', 'pressed', 'focus-visible'],
   notApplicable: (example, state) =>

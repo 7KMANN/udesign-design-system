@@ -25,6 +25,7 @@ import {
   isDay,
   parseDay,
   subscribeMinute,
+  timeInZone,
   toDay,
   todayIn,
   weekStart,
@@ -244,21 +245,6 @@ function localDate(day: PlainDay): Date {
 /** A local Date's plain day. */
 function plainOf(date: Date): PlainDay {
   return toDay(date.getFullYear(), date.getMonth() + 1, date.getDate())!
-}
-
-const timeFormats = new Map<string, Intl.DateTimeFormat>()
-/** The wall clock's "HH:mm" for an instant in a zone. date-core has the day (dayInZone) but not the time. */
-function timeInZone(instant: string, zone?: string): PlainTime | null {
-  const date = new Date(instant)
-  if (Number.isNaN(date.getTime())) return null
-  const key = zone ?? ""
-  let format = timeFormats.get(key)
-  if (!format) {
-    format = new Intl.DateTimeFormat("en-US", { timeZone: zone, hourCycle: "h23", hour: "2-digit", minute: "2-digit" })
-    timeFormats.set(key, format)
-  }
-  const parts = Object.fromEntries(format.formatToParts(date).map((part) => [part.type, part.value]))
-  return `${String(Number(parts.hour) % 24).padStart(2, "0")}:${parts.minute}`
 }
 
 /** A day's short words against today: Aujourd'hui, Demain, Hier, else "ven. 19 déc.". */

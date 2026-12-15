@@ -6,6 +6,7 @@ import {
   currentMinute,
   dateLanguage,
   dayInZone,
+  timeInZone,
   dayParts,
   daysBetween,
   dueStatus,
@@ -205,6 +206,15 @@ describe("date-core: zones", () => {
     expect(dayInZone(late, TORONTO)).toBe("2026-12-11")
     expect(dayInZone(late, "UTC")).toBe("2026-12-12")
     expect(dayInZone("nope", TORONTO)).toBeNull()
+  })
+
+  // Moved from date-picker.tsx on the wave 4 merge (slice 3's open issue 1): the wall clock's time.
+  it("reads the wall clock's time an instant shows in a zone, either side of a change of hour", () => {
+    expect(timeInZone(new Date("2026-12-12T03:30:00Z"), TORONTO)).toBe("22:30")
+    expect(timeInZone("2026-07-01T18:30:00.000Z", TORONTO)).toBe("14:30")
+    expect(timeInZone("2026-12-12T00:05:00Z", "UTC")).toBe("00:05")
+    expect(timeInZone(instantAt("2026-11-01", "01:30", TORONTO)!, TORONTO)).toBe("01:30")
+    expect(timeInZone("nope", TORONTO)).toBeNull()
   })
 
   it("finds the instant of a wall clock, standard and summer time", () => {

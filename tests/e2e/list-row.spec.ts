@@ -6,8 +6,8 @@ import { expect, test, type Locator, type Page } from "@playwright/test"
 // (D-86): a press anywhere on a row opens it, the check and the pickers work in place, J and K move a
 // highlight apart from the ticks. Q3: "Apply now, 8s Annuler toast (Recommended)" (D-87): a bulk
 // action applies at once with its undo toast. The unit rules are in tests/components/list-row.test.tsx,
-// selection-core.test.ts, use-shortcut.test.tsx and bulk-bar.test.tsx. Wave 4 (the brief's W4-17,
-// Δ-S2a): the check is hidden at rest; a long press ticks on touch (tests/e2e/peek.spec.ts too).
+// selection-core.test.ts, use-shortcut.test.tsx and bulk-bar.test.tsx. Wave 4 (W4-34,
+// Δ-215): the check is hidden at rest; a long press ticks on touch (tests/e2e/peek.spec.ts too).
 
 async function openQueue(page: Page, width: "desktop" | "mobile", theme: "light" | "dark" = "light") {
   await page.setViewportSize(width === "desktop" ? { width: 1440, height: 1000 } : { width: 375, height: 812 })
@@ -148,7 +148,7 @@ test.describe("ListRow on the job queue, desktop (W3-07)", () => {
     const name = (await titleOf(page, open).innerText()).trim()
     await expect(titleOf(page, open)).toHaveAttribute("aria-current", "true")
     const others = order.filter((code) => code !== open)
-    // No check shows at rest (the brief's W4-17): the mouse points at the row first, as a person does.
+    // No check shows at rest (W4-34): the mouse points at the row first, as a person does.
     await rowOf(page, others[2]).hover()
     await checkOf(page, others[2]).click()
     await titleOf(page, others[4]).click({ modifiers: ["Shift"] })
@@ -377,7 +377,7 @@ test.describe("ListRow on the job queue at 375 (W3-07)", () => {
     // The status's 44px target reaches into the row's padding (W4-17: "using too much vertical"); its
     // line is the second.
     expect(status.y + status.height / 2).toBeGreaterThan(title.y + title.height)
-    // Kaleb (the brief's W4-17): "the checkboxes  deefault dont appear". At rest no check and no room.
+    // Kaleb (W4-34): "the checkboxes  deefault dont appear". At rest no check and no room.
     const checkOpacity = () => checkOf(page, order[0]).evaluate((check) => getComputedStyle(check.closest('[data-slot="list-row-check"]')!).opacity)
     expect(await checkOpacity()).toBe("0")
     expect(Math.round(title.x - (await box(first)).x)).toBeLessThanOrEqual(16)
@@ -418,7 +418,7 @@ test.describe("Workbench pages (W3-05, W3-06)", () => {
         const result = await new AxeBuilder({ page }).include(`[data-quadrant="${quadrant}"]`).exclude("iframe").analyze()
         for (const violation of result.violations) found.push(`${quadrant} ${violation.id} ${violation.nodes.map((node) => node.target.join(" ")).join(", ")}`)
       }
-      // The phone's frames (wave 4, the brief's W4-17), one at a time, as workbench-coverage.spec.ts
+      // The phone's frames (wave 4, W4-34), one at a time, as workbench-coverage.spec.ts
       // reads them: a frame is part of a page, so the whole-page rules are off.
       const frames = page.locator("iframe[data-wbx-frame]")
       for (let i = 0; i < (await frames.count()); i++) {

@@ -5,7 +5,7 @@ import { expect, test, type Locator, type Page } from "@playwright/test"
 // Docked beside the list from 1024px, floating over it at 1000, a full-height drawer at 375; ?item= in
 // the address, so a link opens it and Back closes it. The peek is the home of what left the row (D-75,
 // Kaleb: "E. Show less (Recommended)"): the code, the client, the methods, the quantity. Also W4-16
-// (Shift+F10 highlights the menu's first item) and the brief's W4-17 (Δ-S2a: no check at rest, a long
+// (Shift+F10 highlights the menu's first item) and W4-34 (Δ-215: no check at rest, a long
 // press on touch). The unit rules are in tests/components/peek.test.tsx, peek-core.test.ts and
 // wave4-slice2.test.tsx.
 
@@ -189,7 +189,7 @@ test.describe("The peek on the job queue, docked at 1440 (W4-15)", () => {
     await expect(titleOf(page, order[3])).toBeFocused()
   })
 
-  test("the check is hidden at rest and shows on the row the mouse points at (the brief's W4-17)", async ({ page }) => {
+  test("the check is hidden at rest and shows on the row the mouse points at (W4-34)", async ({ page }) => {
     const order = await codes(page)
     await page.locator("h1").click()
     expect(await checkOpacity(page, order[5])).toBe("0")
@@ -240,7 +240,7 @@ test.describe("The peek at 1000: floating (W4-15)", () => {
   })
 })
 
-test.describe("The peek at 375: a drawer, and the long press (W4-15, the brief's W4-17)", () => {
+test.describe("The peek at 375: a drawer, and the long press (W4-15, W4-34)", () => {
   test.use({ hasTouch: true, isMobile: true })
 
   test("a tap opens a full-height drawer on the title; Back closes it", async ({ page }) => {

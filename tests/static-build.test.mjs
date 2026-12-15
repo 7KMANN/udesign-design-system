@@ -416,3 +416,15 @@ test("mount is safe to call again: a part mounts once", () => {
   assert.equal(window.document.querySelectorAll(".ud-copy-status").length, 1)
   assert.equal(window.document.querySelector(".ud-copy").dataset.udStaticCopy, "")
 })
+
+// The wave 4 merge: slices 2 and 4 each gave their catalog section the id "suivi", and two
+// aria-labelledby pointed at one heading. Every id on a static page is used once.
+test("every id on the static pages is unique", () => {
+  const pages = ["examples/static-catalog.html", ...fs.readdirSync(path.join(root, "showcase")).filter((name) => /^static-.*\.html$/.test(name)).map((name) => `showcase/${name}`)]
+  for (const name of pages) {
+    const html = fs.readFileSync(path.join(root, name), "utf8").replace(/<!--[\s\S]*?-->/g, "")
+    const ids = [...html.matchAll(/\sid="([^"]+)"/g)].map((match) => match[1])
+    const twice = [...new Set(ids.filter((id, index) => ids.indexOf(id) !== index))]
+    assert.deepEqual(twice, [], `${name} repeats an id`)
+  }
+})

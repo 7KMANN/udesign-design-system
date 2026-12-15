@@ -27,7 +27,7 @@ import { useShortcut } from "@/components/ui/use-shortcut"
 // - The ring is drawn inside the row, on the title's ::after, so no pane or list that clips cuts it.
 // - Its look is ud-list-row in dist/tokens.css, shared with static pages (D-83's pattern), so the
 //   component needs the stylesheet of its release.
-// - The check takes no room at rest (wave 4, the brief's W4-17; Kaleb: "the checkboxes  deefault dont
+// - The check takes no room at rest (wave 4, W4-34; Kaleb: "the checkboxes  deefault dont
 //   appear"). On a mouse from 768px it shows on the row pointed at or focused by the keys, and on every
 //   row once one is ticked. On touch, and under 768px, a long press (500ms, cancelled by a move over
 //   8px) ticks the row and enters selection mode: every row shows its check and a tap toggles instead
@@ -269,7 +269,7 @@ const ListRows = React.forwardRef<HTMLDivElement, ListRowsProps>(
       // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [count])
 
-    // Selection mode (the brief's W4-17): a long press enters it; the ticks clearing ends it.
+    // Selection mode (W4-34): a long press enters it; the ticks clearing ends it.
     const [innerSelecting, setInnerSelecting] = React.useState(defaultSelecting)
     const selecting = Boolean(selection) && (selectingProp ?? innerSelecting)
     const selectingRef = React.useRef(selecting)
@@ -658,7 +658,7 @@ export interface ListRowProps extends Omit<React.LiHTMLAttributes<HTMLLIElement>
   onOpen?: (event: React.MouseEvent<HTMLButtonElement>) => void
   /**
    * A 16px icon or a 24px avatar before the title, inside it. With a selection, the check takes its
-   * place when it shows, so the title never moves (the brief's W4-17).
+   * place when it shows, so the title never moves (W4-34).
    */
   leading?: React.ReactNode
   /** Read-only facts (ListRowMeta), in the title's description for a screen reader. */
@@ -695,7 +695,7 @@ const ListRow = React.forwardRef<HTMLLIElement, ListRowProps>(
     // (TaskCheck) gets it too.
     const pointer = React.useRef(false)
 
-    // The long press (the brief's W4-17): held 500ms without moving 8px, it ticks the row and enters
+    // The long press (W4-34): held 500ms without moving 8px, it ticks the row and enters
     // selection mode. The row shows the pressed tone while held; a move, a scroll (pointercancel) or a
     // lift before the time is an ordinary tap. The click that may follow a long press, and the
     // browser's own menu, are swallowed.
@@ -809,7 +809,7 @@ const ListRow = React.forwardRef<HTMLLIElement, ListRowProps>(
           <span
             data-slot="list-row-check"
             // A custom check (the task tool's TaskCheck) is the row's own control and always shows; the
-            // selection's check shows only when it is wanted (the brief's W4-17).
+            // selection's check shows only when it is wanted (W4-34).
             data-check={check !== undefined ? "custom" : undefined}
             className="ud-list-row-check"
             onPointerDownCapture={() => {

@@ -263,7 +263,7 @@ export function KitchenSink() {
           </div>
           <p>These examples import the same source used to build the public registry.</p>
         </div>
-        <Pages names={['avatar', 'description-list', 'lockup', 'spinner', 'skeleton', 'pressable', 'task-check', 'page-canvas', 'app-shell']} />
+        <Pages names={['avatar', 'description-list', 'lockup', 'spinner', 'skeleton', 'pressable', 'task-check', 'page-canvas', 'app-shell', 'record-layout', 'property-list', 'editable-text', 'timeline', 'steps', 'disclosure']} />
 
         <div className="grid gap-4 md:grid-cols-2">
           <RegistryCard>

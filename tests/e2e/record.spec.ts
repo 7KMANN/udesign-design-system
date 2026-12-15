@@ -215,7 +215,7 @@ test.describe("the record's layout (W4-24, Δ-207)", () => {
       // A tap shows the reason: a Tooltip never opens on touch.
       await lock.tap()
       await expect(page.getByTestId("record-invoice").locator('[data-slot="property-reason"]')).toBeVisible()
-      // The foot's times are text on touch, no 16px Tab stop (Δ-S4b).
+      // The foot's times are text on touch, no 16px Tab stop (Δ-217).
       await expect(page.locator('[data-slot="property-foot"] [data-slot="relative-time"][tabindex]')).toHaveCount(0)
       for (const theme of ["light", "dark"] as const) {
         if (theme === "dark") {

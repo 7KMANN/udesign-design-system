@@ -34,15 +34,21 @@ const PAGES: Record<string, string> = {
   "copy-button": "CopyButton",
   // Wave 2, W2-37 (Δ-119): MetricCard had a page and a System link but no browser check.
   "metric-card": "MetricCard",
+  // Wave 4 slice 4 (W4-22 to W4-26): the record's parts, linked from the System matrix. Steps and
+  // Disclosure gained their React twins (W4-25, Δ-208), so they left STATIC_PAGES for this list.
+  "record-layout": "RecordLayout",
+  "property-list": "PropertyList",
+  "editable-text": "EditableText",
+  timeline: "Timeline",
+  steps: "Steps",
+  disclosure: "Disclosure",
 }
 // W1-25 (D-74): static batch 1's new patterns ship as ud-* classes before their React twins (wave 3).
 // Their pages open, fit 375 and pass axe like the others; the System matrix links registry items only.
 const STATIC_PAGES: Record<string, string> = {
   search: "Search",
   progress: "Progress",
-  steps: "Steps",
   pagination: "Pagination",
-  disclosure: "Disclosure",
   // Static batch 2 (W2-28, D-83): its React form is Pressable plus Card.
   "product-tile": "Product tile",
 }

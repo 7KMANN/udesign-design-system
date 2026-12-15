@@ -2201,7 +2201,7 @@ html:has(.ud-dialog:modal, .ud-sheet:modal) { overflow: hidden; }
 }
 /* The check sits out of the flow, centred on the row's height at its start, its box where a leading
    icon would be: so it never makes the title's line taller, and the title and the meta start at one
-   edge. Wave 4 (the brief's W4-17; Kaleb: "the checkboxes  deefault dont appear. they use
+   edge. Wave 4 (W4-34; Kaleb: "the checkboxes  deefault dont appear. they use
    horizontal space"): at rest it takes no room and draws nothing; it stays in the accessibility tree, so a screen
    reader still ticks it. It shows on a mouse from 768px on the row pointed at or focused by the keys,
    and on every row once one is ticked or the list is in selection mode (a long press on touch). A row
@@ -2274,7 +2274,7 @@ html:has(.ud-dialog:modal, .ud-sheet:modal) { overflow: hidden; }
 .ud-list-row-controls { order: 2; margin-inline-start: auto; }
 /* Narrow, the controls' line is the meta's line and 12px, not the controls' full height: a 44px
    touch target reaches 6px into the space above and below it, so a stacked row is 12px shorter and
-   its press stays 44 (wave 4, the brief's W4-17: "using too much vertical"). */
+   its press stays 44 (wave 4, W4-34: "using too much vertical"). */
 .ud-list-row-controls { margin-block: min(0px, (var(--text-sm-leading, 1.25rem) + var(--space-3) - var(--control-height)) / 2); }
 /* The "•••" shows on a mouse when the row is pointed at, focused or its menu is open; on touch and
    under 768px it always shows, as controls take the touch size there. */
