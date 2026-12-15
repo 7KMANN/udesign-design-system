@@ -164,6 +164,8 @@ const HOOK_VAR = {
   'z-modal': '--z-modal',
   'z-popover': '--z-popover',
   'z-tooltip': '--z-tooltip',
+  // Wave 4 slice 1 (W4-04): the record page's property column, read by screens until RecordLayout.
+  'record-side-width': '--record-side-width',
 };
 
 const RADIUS_VAR = { sm: '--radius-sm', base: '--radius', lg: '--radius-lg', pill: '--radius-pill' };
@@ -563,6 +565,8 @@ function scenarioReferenceVar(reference) {
   if (family === 'motion' && group === 'duration' && MOTION_DURATION_VAR[key]) return MOTION_DURATION_VAR[key];
   if (family === 'responsive' && RESPONSIVE_VAR[group]) return RESPONSIVE_VAR[group];
   if (family === 'radius' && RADIUS_VAR[group]) return RADIUS_VAR[group];
+  // D-108: a scenario value may follow a token hook, such as the task row's --row-height.
+  if (family === 'hook' && key === undefined && HOOK_VAR[group]) return HOOK_VAR[group];
   throw new Error(`scenario token references {${reference}}, which has no published custom property`);
 }
 

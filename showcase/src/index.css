@@ -56,11 +56,14 @@
     box-sizing: border-box;
   }
 
+  /* The interface face (Δ-194, W4-08): Geist carries body text and buttons in both profiles (DESIGN.md
+     "Typography"). Headings keep --font-display by their own rules: the ud-* helpers, and the preview
+     pages' headings below, which inherited it from here before. */
   body {
     margin: 0;
     background: var(--background);
     color: var(--foreground);
-    font-family: var(--font-display);
+    font-family: var(--font-body);
   }
 
   button,
@@ -491,6 +494,8 @@
 .collection-toolbar h2 {
   margin: 0;
   color: var(--foreground);
+  /* The display face, which these took from the body until the body became Geist (Δ-194). */
+  font-family: var(--font-display);
   font-weight: 800;
   letter-spacing: -0.02em;
 }

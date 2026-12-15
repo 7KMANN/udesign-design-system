@@ -110,34 +110,36 @@
             <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr)); gap: var(--space-6); margin-top: var(--space-8);">
 
                 <!-- ud-card floats on --shadow-2 in presentation, inside its neutral --card-border: no shadow
-                     or border of its own. Tone never fills a card (D-71). -->
+                     or border of its own. Tone never fills a card (D-71). ud-card-description (W4-07, D-105) is
+                     the small muted text under its title, on any element; ud-btn-wrap lets a French label take
+                     two lines on a narrow card instead of running past its edge. -->
                 <div class="ud-card">
                     <div style="aspect-ratio: 4 / 3; border-radius: var(--radius); background: var(--secondary);" aria-hidden="true"></div>
                     <h3 class="ud-h3">T-shirt coton épais</h3>
-                    <p class="ud-label">Broderie poitrine. Choisi pour les entraînements extérieurs.</p>
+                    <p class="ud-card-description">Broderie poitrine. Choisi pour les entraînements extérieurs.</p>
                     <!-- Repeated once per card: secondary, never the accent (AGENTS.md rule 5). -->
-                    <a class="ud-btn ud-btn-secondary" href="t-shirt.html">Voir l’article</a>
+                    <a class="ud-btn ud-btn-secondary ud-btn-wrap" href="t-shirt.html">Voir l’article</a>
                 </div>
 
                 <div class="ud-card">
                     <div style="aspect-ratio: 4 / 3; border-radius: var(--radius); background: var(--secondary);" aria-hidden="true"></div>
                     <h3 class="ud-h3">Hoodie molleton</h3>
-                    <p class="ud-label">DTF dos. Choisi pour les déplacements en autobus.</p>
-                    <a class="ud-btn ud-btn-secondary" href="hoodie.html">Voir l’article</a>
+                    <p class="ud-card-description">DTF dos. Choisi pour les déplacements en autobus.</p>
+                    <a class="ud-btn ud-btn-secondary ud-btn-wrap" href="hoodie.html">Voir l’article</a>
                 </div>
 
                 <div class="ud-card">
                     <div style="aspect-ratio: 4 / 3; border-radius: var(--radius); background: var(--secondary);" aria-hidden="true"></div>
                     <h3 class="ud-h3">Casquette structurée</h3>
-                    <p class="ud-label">Broderie avant. Taille unique, fermoir ajustable.</p>
-                    <a class="ud-btn ud-btn-secondary" href="casquette.html">Voir l’article</a>
+                    <p class="ud-card-description">Broderie avant. Taille unique, fermoir ajustable.</p>
+                    <a class="ud-btn ud-btn-secondary ud-btn-wrap" href="casquette.html">Voir l’article</a>
                 </div>
 
                 <div class="ud-card">
                     <div style="aspect-ratio: 4 / 3; border-radius: var(--radius); background: var(--secondary);" aria-hidden="true"></div>
                     <h3 class="ud-h3">Tuque tricot à rebord</h3>
-                    <p class="ud-label">Écusson avant. Choisie pour les matchs d’hiver.</p>
-                    <a class="ud-btn ud-btn-secondary" href="tuque.html">Voir l’article</a>
+                    <p class="ud-card-description">Écusson avant. Choisie pour les matchs d’hiver.</p>
+                    <a class="ud-btn ud-btn-secondary ud-btn-wrap" href="tuque.html">Voir l’article</a>
                 </div>
 
             </div>
@@ -287,7 +289,10 @@
             <!-- ud-list-row (W3-05, D-86 proposed): a list someone works through. The title is the one press, a link
                  stretched over the row; the check sits on top and works in place, and a ticked one fills its row
                  (:has, no script). No line between rows. A group is a <details> whose summary folds it. A static
-                 list has no J and K, no range and no bulk bar: those need ListRow. Placeholder orders. -->
+                 list has no J and K, no range and no bulk bar: those need ListRow. Placeholder orders.
+                 The due day is DueDate's static twin (W4-06, D-99): a <time datetime> with the words the
+                 generator wrote and the whole date in its title; an overdue one is <time class="ud-badge
+                 ud-badge-warning ud-badge-icon">En retard</time>. -->
             <div class="ud-list-rows" style="max-width: 48rem; margin-top: var(--space-6);">
                 <details class="ud-list-group" open>
                     <summary class="ud-list-group-toggle">En cours <span class="ud-counter">2</span></summary>
@@ -295,12 +300,12 @@
                         <li class="ud-list-row">
                             <span class="ud-list-row-check"><input class="ud-checkbox" type="checkbox" aria-label="Sélectionner Commande 1042"></span>
                             <a class="ud-list-row-title" href="#commande-1042" aria-describedby="commande-1042-faits">Commande 1042, 24 t-shirts</a>
-                            <span class="ud-list-row-meta" id="commande-1042-faits"><span>Pour le 18 déc.</span><span class="ud-badge ud-badge-progress">En production</span></span>
+                            <span class="ud-list-row-meta" id="commande-1042-faits"><time datetime="2026-12-18" title="vendredi 18 décembre 2026">ven. 18 déc.</time><span class="ud-badge ud-badge-progress">En production</span></span>
                         </li>
                         <li class="ud-list-row">
                             <span class="ud-list-row-check"><input class="ud-checkbox" type="checkbox" aria-label="Sélectionner Commande 1045" checked></span>
                             <a class="ud-list-row-title" href="#commande-1045" aria-describedby="commande-1045-faits">Commande 1045, 12 casquettes</a>
-                            <span class="ud-list-row-meta" id="commande-1045-faits"><span>Pour le 20 déc.</span><span class="ud-badge ud-badge-neutral">En attente</span></span>
+                            <span class="ud-list-row-meta" id="commande-1045-faits"><time datetime="2026-12-20" title="dimanche 20 décembre 2026">dim. 20 déc.</time><span class="ud-badge ud-badge-neutral">En attente</span></span>
                         </li>
                     </ul>
                 </details>
@@ -310,7 +315,7 @@
                         <li class="ud-list-row">
                             <span class="ud-list-row-check"><input class="ud-checkbox" type="checkbox" aria-label="Sélectionner Commande 1031"></span>
                             <a class="ud-list-row-title" href="#commande-1031" aria-describedby="commande-1031-faits">Commande 1031, 30 cotons ouatés</a>
-                            <span class="ud-list-row-meta" id="commande-1031-faits"><span>Livrée le 3 déc.</span><span class="ud-badge ud-badge-success">Livrée</span></span>
+                            <span class="ud-list-row-meta" id="commande-1031-faits"><time datetime="2026-12-03T15:00:00Z" title="jeudi 3 décembre 2026 à 10 h 00">Livrée le jeu. 3 déc.</time><span class="ud-badge ud-badge-success">Livrée</span></span>
                         </li>
                     </ul>
                 </details>
@@ -353,6 +358,10 @@
                 <button class="ud-btn ud-btn-outline ud-copy" type="button" data-ud-copy-from="lien-catalogue"><span class="ud-copy-label">Copier le lien</span></button>
             </div>
         </section>
+        <!-- Wave 4 slice 2 (W4-12 to W4-14): ud-list-detail, ud-description-list-dense, ud-avatar-sm here. -->
+        <!-- Wave 4 slice 3 (W4-19, W4-21): ud-breadcrumbs here. -->
+        <!-- Wave 4 slice 4 (W4-24 to W4-26): ud-record, ud-timeline, steps and disclosure here. -->
+        <!-- Wave 4 slice 5 (W4-28 to W4-33): its static parts here. -->
     </main>
 
     <!-- ud-contact-footer: the business's public contact, which the page writes. Placeholder data. -->

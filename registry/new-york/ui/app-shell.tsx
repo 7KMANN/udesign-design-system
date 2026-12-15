@@ -73,13 +73,17 @@ AppShellToolbar.displayName = "AppShellToolbar"
 // template to size them, for example `md:grid-cols-[minmax(0,1fr)_24rem]`.
 // The lower part of the work panel: --shell-panel fills it at every width; from md
 // --shell-radius rounds its bottom corners, the rim closes it and it clips its panes.
+// The panes sit side by side from md, each an equal column. A docked peek (wave 4, D-96: a
+// [data-slot=peek][data-mode=docked] child) takes an auto column after the list's minmax(0,1fr), so
+// it sizes itself from --peek-width or its stored width. The panes are the floating peek's
+// containing block (relative).
 const AppShellPanes = React.forwardRef<HTMLElement, React.HTMLAttributes<HTMLElement>>(
   ({ className, ...props }, ref) => (
     <main
       ref={ref}
       data-slot="app-shell-panes"
       className={cn(
-        "grid max-md:grid-cols-[minmax(0,1fr)] bg-[var(--shell-panel,transparent)] [--interactive-hover:var(--panel-hover)] [--interactive-pressed:var(--panel-pressed)] md:min-h-0 md:grid-flow-col md:auto-cols-[minmax(0,1fr)] md:grid-rows-[minmax(0,1fr)] md:mb-[var(--shell-inset,0px)] md:mr-[var(--shell-inset,0px)] md:overflow-hidden md:rounded-b-[var(--shell-radius,0px)] md:border md:border-t-0 md:border-[var(--shell-edge)]",
+        "relative grid max-md:grid-cols-[minmax(0,1fr)] md:[&:has(>[data-slot=peek][data-mode=docked])]:grid-cols-[minmax(0,1fr)_auto] bg-[var(--shell-panel,transparent)] [--interactive-hover:var(--panel-hover)] [--interactive-pressed:var(--panel-pressed)] md:min-h-0 md:grid-flow-col md:auto-cols-[minmax(0,1fr)] md:grid-rows-[minmax(0,1fr)] md:mb-[var(--shell-inset,0px)] md:mr-[var(--shell-inset,0px)] md:overflow-hidden md:rounded-b-[var(--shell-radius,0px)] md:border md:border-t-0 md:border-[var(--shell-edge)]",
         className,
       )}
       {...props}

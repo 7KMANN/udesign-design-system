@@ -115,6 +115,7 @@
     "focus-ring-offset": { "$type": "dimension", "$value": { "value": 1, "unit": "px" } },
     "content-max": { "$type": "dimension", "$value": { "value": 64, "unit": "rem" } },
     "peek-width": { "$type": "string", "$description": "Half the panel at most; below that it leaves the list 44rem, down to a 22rem floor.", "$value": "min(50%, max(22rem, 100% - 44rem))" },
+    "record-side-width": { "$type": "dimension", "$description": "The record's property column, as in presentation (W4-04).", "$value": { "value": 18.5, "unit": "rem" } },
     "badge-height": { "$type": "dimension", "$value": { "value": 20, "unit": "px" } },
     "badge-weight": { "$type": "number", "$value": 500 },
     "tracking-display": { "$type": "dimension", "$value": { "value": -0.02, "unit": "em" } },

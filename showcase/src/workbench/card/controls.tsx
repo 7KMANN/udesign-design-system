@@ -1,6 +1,7 @@
 import type { CSSProperties, ReactNode } from 'react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { CardDescription } from '@/components/ui/card';
 import { Checkbox } from '@/components/ui/checkbox';
 import { ChoiceGroup } from '@/components/ui/choice-group';
 import { Input } from '@/components/ui/input';
@@ -245,6 +246,32 @@ export const HELD = {
           <span className="ud-badge ud-badge-icon ud-badge-success">Shipped</span>
           <span className="ud-badge ud-badge-icon ud-badge-progress">In production</span>
         </span>
+      ),
+    },
+  },
+  // W4-07 (D-105): CardDescription is a block, so it may hold a list; ud-card-description on any element.
+  description: {
+    title: 'CardDescription, a block',
+    interactive: false,
+    react: () => (
+      <CardDescription style={NARROW} {...marker}>
+        Two boxes, ready Friday.
+        <ul style={{ margin: 0, paddingInlineStart: '1.25rem' }}>
+          <li>24 caps</li>
+          <li>12 hoodies</li>
+        </ul>
+      </CardDescription>
+    ),
+    static: {
+      classes: 'ud-card-description',
+      render: () => (
+        <div className="ud-card-description" style={NARROW}>
+          Two boxes, ready Friday.
+          <ul style={{ margin: 0, paddingInlineStart: '1.25rem' }}>
+            <li>24 caps</li>
+            <li>12 hoodies</li>
+          </ul>
+        </div>
       ),
     },
   },

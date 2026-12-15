@@ -24,6 +24,12 @@ export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElemen
    */
   size?: "compact" | "default" | "icon"
   variant?: "default" | "secondary" | "outline" | "ghost" | "destructive" | "link"
+  /**
+   * The label may take two lines (D-105, Boutique Q8: "Design system adds a wrapping size"): the
+   * height becomes a minimum, the lines are balanced and centred, 6px above and below. For a
+   * French label in a narrow column. An icon button ignores it.
+   */
+  wrap?: boolean
 }
 
 // Press treatment is per-variant on purpose: a neutral surface darkens to the
@@ -56,6 +62,11 @@ const buttonSizes = {
   icon: "size-[var(--control-height)] min-h-[var(--touch-target-min)] min-w-[var(--touch-target-min)] p-0",
 } as const
 
+// D-105 (W4-07): a wrapping label. The height is a floor, the label wraps and centres, and the button
+// may shrink in a row so the label has a narrower line to wrap on. ud-btn-wrap is the static twin.
+const wrapClasses =
+  "h-auto min-h-[max(var(--control-height),var(--touch-target-min))] shrink whitespace-normal py-1.5 text-center [text-wrap:balance]"
+
 // A pending button keeps its rest look: no hover and no press while it ignores them.
 const restOnly = (classes: string) =>
   classes
@@ -64,9 +75,10 @@ const restOnly = (classes: string) =>
     .join(" ")
 
 const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
-  ({ asChild = false, "aria-disabled": ariaDisabled, children, className, disabled, onClick, pending = false, size = "default", variant = "default", ...props }, ref) => {
+  ({ asChild = false, "aria-disabled": ariaDisabled, children, className, disabled, onClick, pending = false, size = "default", variant = "default", wrap = false, ...props }, ref) => {
     const Comp = asChild ? Slot : "button"
     const busy = pending && !asChild
+    const wraps = wrap && size !== "icon"
     return (
       <Comp
         ref={ref}
@@ -75,6 +87,7 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
         // renders a Button (render={<Button />}) writes its own data-slot over this one, and keeps these.
         data-variant={variant}
         data-size={size}
+        data-wrap={wraps || undefined}
         aria-busy={pending || undefined}
         aria-disabled={busy && !disabled ? true : ariaDisabled}
         disabled={asChild ? undefined : disabled}
@@ -90,7 +103,9 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
             : onClick
         }
         className={cn(
-          "relative inline-flex cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-[var(--radius)] text-[length:var(--text-body,1rem)] leading-[var(--text-body-leading,1.5rem)] font-medium transition-[transform,scale,background-color,color,opacity] duration-[var(--motion-duration-instant)] ease-[var(--motion-easing-standard)] active:scale-[var(--motion-press-scale)] focus-visible:outline focus-visible:outline-[length:var(--focus-ring-width,2px)] focus-visible:outline-offset-[length:var(--focus-ring-offset,2px)] focus-visible:outline-[color:var(--interactive-focus)] disabled:cursor-not-allowed disabled:active:scale-100",
+          // Icons as GlobalVision's copy sizes them (D-105, GlobalVision Q8): the button never shrinks in a
+          // row, an icon takes no pointer events and never shrinks, and is 16px unless it sets a size-*.
+          "relative inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-[var(--radius)] [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 text-[length:var(--text-body,1rem)] leading-[var(--text-body-leading,1.5rem)] font-medium transition-[transform,scale,background-color,color,opacity] duration-[var(--motion-duration-instant)] ease-[var(--motion-easing-standard)] active:scale-[var(--motion-press-scale)] focus-visible:outline focus-visible:outline-[length:var(--focus-ring-width,2px)] focus-visible:outline-offset-[length:var(--focus-ring-offset,2px)] focus-visible:outline-[color:var(--interactive-focus)] disabled:cursor-not-allowed disabled:active:scale-100",
           // Forced colours (W2-36, Δ-118): the browser drops every fill, so a button draws an edge, as
           // ud-btn's transparent border does; a pressed toggle (aria-pressed) is filled with Highlight,
           // important, so a hover or a press, whose own colours show once the palette is off, never
@@ -101,6 +116,7 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
           busy ? "cursor-progress active:scale-100" : "disabled:bg-[var(--interactive-disabled)] disabled:text-[var(--interactive-disabled-foreground)]",
           busy ? restOnly(buttonVariants[variant]) : buttonVariants[variant],
           buttonSizes[size],
+          wraps && wrapClasses,
           className,
         )}
         {...props}

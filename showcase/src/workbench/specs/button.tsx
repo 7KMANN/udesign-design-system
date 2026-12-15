@@ -5,7 +5,13 @@ import type { ComponentSpec, MatrixCell } from '../types';
 const VARIANTS = ['default', 'secondary', 'outline', 'ghost', 'destructive', 'link'] as const satisfies readonly NonNullable<
   ButtonProps['variant']
 >[];
-const SIZES = ['default', 'compact', 'icon'] as const satisfies readonly NonNullable<ButtonProps['size']>[];
+// The real sizes, then two forms of the default size (W4-07, D-105): an icon beside the label, sized
+// 16px by the Button itself (the icon carries no size class), and wrap, a label on two lines.
+const SIZES = ['default', 'compact', 'icon', 'icon and label', 'wrap'] as const;
+type SizeValue = (typeof SIZES)[number];
+const sizeProp = (size: string): ButtonProps['size'] => (size === 'compact' || size === 'icon' ? size : 'default');
+const WRAP_LABEL = 'Marquer comme payé';
+const WRAP_WIDTH = { maxInlineSize: '8.5rem' } as const;
 
 // The static twin in dist/tokens.css (css/components.css): one size, the six variants, and
 // pending through aria-busy (D-73). Its icon square is the IconButton matrix's static row.
@@ -18,8 +24,13 @@ const STATIC_CLASS: Record<(typeof VARIANTS)[number], string> = {
   link: 'ud-btn ud-btn-link',
 };
 
-const content = (cell: MatrixCell) =>
-  cell.values.size === 'icon' ? <Save aria-hidden="true" className="size-4" /> : cell.label;
+const content = (cell: MatrixCell) => {
+  const size = cell.values.size as SizeValue;
+  if (size === 'icon') return <Save aria-hidden="true" className="size-4" />;
+  if (size === 'icon and label') return <><Save aria-hidden="true" />{cell.label}</>;
+  if (size === 'wrap') return WRAP_LABEL;
+  return cell.label;
+};
 
 export default {
   name: 'button',
@@ -40,6 +51,7 @@ export default {
     'D-69: one height, 32 on a mouse from md, 44 on touch and below md',
     'D-39: a pending button keeps its name',
     'D-73: a pending button keeps focus and ignores clicks',
+    'D-105 (proposed): wrap lets a label take two lines (Boutique Q8); an icon is 16px unless it sets a size-* class (GlobalVision Q8)',
   ],
   axes: [
     { name: 'variant', label: 'Variant', values: VARIANTS },
@@ -54,7 +66,9 @@ export default {
   render: (cell) => (
     <Button
       variant={cell.values.variant as ButtonProps['variant']}
-      size={cell.values.size as ButtonProps['size']}
+      size={sizeProp(cell.values.size)}
+      wrap={cell.values.size === 'wrap'}
+      style={cell.values.size === 'wrap' ? WRAP_WIDTH : undefined}
       disabled={cell.state === 'disabled'}
       pending={cell.state === 'pending'}
       aria-label={cell.values.size === 'icon' ? cell.label : undefined}
@@ -64,7 +78,11 @@ export default {
   ),
   staticTwin: {
     label: 'Static ud-btn',
-    classes: (values) => (values.size === 'default' ? STATIC_CLASS[values.variant as (typeof VARIANTS)[number]] : null),
+    classes: (values) => {
+      const base = STATIC_CLASS[values.variant as (typeof VARIANTS)[number]];
+      if (values.size === 'wrap') return `${base} ud-btn-wrap`;
+      return values.size === 'default' || values.size === 'icon and label' ? base : null;
+    },
     rowNotApplicable: (values) => {
       if (values.size === 'compact') return 'ud-btn ships one padding; compact narrows only the React padding.';
       if (values.size === 'icon') return 'The static icon square is ud-btn-icon: see the IconButton matrix.';
@@ -73,12 +91,13 @@ export default {
     render: (cell) => (
       <button
         type="button"
-        className={STATIC_CLASS[cell.values.variant as (typeof VARIANTS)[number]]}
+        className={`${STATIC_CLASS[cell.values.variant as (typeof VARIANTS)[number]]}${cell.values.size === 'wrap' ? ' ud-btn-wrap' : ''}`}
+        style={cell.values.size === 'wrap' ? WRAP_WIDTH : undefined}
         disabled={cell.state === 'disabled'}
         aria-busy={cell.state === 'pending' || undefined}
         aria-disabled={cell.state === 'pending' || undefined}
       >
-        {cell.label}
+        {cell.values.size === 'icon and label' ? <><Save aria-hidden="true" />{cell.label}</> : cell.values.size === 'wrap' ? WRAP_LABEL : cell.label}
       </button>
     ),
   },

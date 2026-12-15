@@ -97,6 +97,7 @@
     max-inline-size: var(--content-max, none);
   }
   .oq-record-side {
-    flex: 0 0 18rem;
+    /* The record's property column (Δ-214): a screen hook until RecordLayout reads it (wave 4 slice 4). */
+    flex: 0 0 var(--record-side-width, 18.5rem);
   }
 }

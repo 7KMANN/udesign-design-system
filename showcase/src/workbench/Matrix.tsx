@@ -314,8 +314,10 @@ export function Specimen({ spec, block, surface, density, measure, idPrefix, ver
       <div className="wb-specimen" data-wb-specimen="" {...(density !== 'default' ? { 'data-density': density } : {})}>
         <MeasureContext.Provider value={register}>
           <SurfaceFrame surface={surface}>
+            {/* An id holds no space: aria-labelledby splits on it, so "icon and label" would name its
+                region after the "icon" block's caption (axe landmark-unique). */}
             {blocks.map((value) => (
-              <MatrixTable key={value ?? 'all'} spec={spec} block={value} captionId={`${idPrefix}-${value ?? 'all'}`} />
+              <MatrixTable key={value ?? 'all'} spec={spec} block={value} captionId={`${idPrefix}-${(value ?? 'all').replace(/\s+/g, '-')}`} />
             ))}
           </SurfaceFrame>
         </MeasureContext.Provider>

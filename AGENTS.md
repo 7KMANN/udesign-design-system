@@ -132,3 +132,7 @@ Version-independent canon. Link at a tag; the latest is listed by `git -C udesig
 - After editing anything under `registry/new-york/ui/`, run `npm run build:registry`; the registry
   test fails on stale `public/r/` output. Never hand-edit `dist/` or `public/r/`.
 - A script that fails on formatting rather than logic: [`docs/TOOLING-PITFALLS.md`](docs/TOOLING-PITFALLS.md).
+- The design system has more authority than a product's own rules: a product rule that conflicts
+  with an approved rule here is revised to match. A tool's own quirk may stay as a contained
+  deviation, one file or one class, marked `DS-GAP: <what> (<why>)` at the spot and listed in its
+  docs, until the design system covers it (DESIGN.md "Authority", D-106 proposed).

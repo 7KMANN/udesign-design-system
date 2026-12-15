@@ -170,7 +170,9 @@ const operationsBlocks = [
 ];
 
 function varValue(body, name) {
-  return body.match(new RegExp(`${name}:\\s*([^;]+);`))?.[1].trim();
+  // Comments out first: a description that names another property ("A's --border-width: 0 inside
+  // panes") must not read as its declaration.
+  return body.replace(/\/\*[\s\S]*?\*\//g, '').match(new RegExp(`(?:^|[\\s;{])${name}:\\s*([^;]+);`))?.[1].trim();
 }
 
 function typeShape(body) {
@@ -291,6 +293,8 @@ const HOOK_DEFAULTS = {
   '--nav-item-height': 'var(--control-height)',
   '--content-max': 'none',
   '--peek-width': '20rem',
+  // Wave 4 slice 1 (W4-04, Δ-214): the record page's property column.
+  '--record-side-width': '18.5rem',
   // Wave 1 (D-69 to D-72, W1-05): the defaults are the v4.0.0 look; later slices add the readers.
   '--row-divider-width': '1px',
   '--badge-radius': '4px',
@@ -332,6 +336,7 @@ const OPERATIONS_HOOKS = {
   '--focus-ring-offset': '1px',
   '--content-max': '64rem',
   '--peek-width': 'min(50%, max(22rem, 100% - 44rem))',
+  '--record-side-width': '18.5rem',
   '--badge-height': '20px',
   '--badge-weight': '500',
   '--tracking-display': '-0.02em',
@@ -497,6 +502,20 @@ test('comfortable and the floor are gone, and presentation reads no condition', 
   // The touch floor: on touch and below 768px the profile keeps 44 (ban 20; 'holds the 44px touch
   // floor' reads the profile blocks); only the fine pointer from md drops it.
   assert.equal(varValue(block(functionalCss, ':root'), '--control-height'), '44px');
+});
+
+// D-108 (Kaleb, GlobalVision Q2: "Yes, ECHELON follows it"): the task row reads --row-height, so it is
+// 44 by default and 36 compact on a mouse from 768px, and keeps 44 on touch and below 768px.
+test('the task row follows the app-wide density (D-108)', () => {
+  const light = block(dualCss, '[data-scenario="task"] {');
+  assert.equal(varValue(light, '--task-row-height'), 'var(--row-height)');
+  const ops = { ...OPERATIONS_HOOKS };
+  const mouseCompact = { ...ops, ...ruleAfter(dualCss, FINE, OPS_ROOTS.join(', ')), ...ruleAfter(dualCss, FINE, compactForms(OPS_ROOTS)) };
+  const mouseDefault = { ...ops, ...ruleAfter(dualCss, FINE, OPS_ROOTS.join(', ')) };
+  const taskRow = (vars) => varValue(light, '--task-row-height').replace(/var\((--[\w-]+)\)/, (_, name) => vars[name]);
+  assert.equal(taskRow(mouseCompact), '36px', 'compact on a mouse');
+  assert.equal(taskRow(mouseDefault), '44px', 'the default');
+  assert.equal(taskRow(ops), '44px', 'touch and below 768px, compact or not');
 });
 
 // Every condition, computed: row, header, cell padding and control, as wave 1 plan 3.2 and 2.10 list them.
@@ -761,9 +780,10 @@ test('task scenario aliases follow the roles they name, and its timing is the mo
       ['--task-hit', 'var(--touch-target-min)'],
       ['--task-hold', 'var(--motion-duration-fast)'],
       ['--task-leave', 'var(--motion-duration-standard)'],
-      // D-69: the operations control corners and base row, both literals (D-65, Δ-67).
+      // D-69: the operations control corners, a literal (D-65, Δ-67).
       ['--task-radius', '6px'],
-      ['--task-row-height', '44px'],
+      // D-108 (amends D-65 rule 11): the row follows the app-wide density.
+      ['--task-row-height', 'var(--row-height)'],
       ['--task-box', '20px'],
       ['--task-undo-window', '3s'],
       ['--task-fade-reduced', '120ms'],

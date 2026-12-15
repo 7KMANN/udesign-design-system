@@ -39,6 +39,7 @@ import { useCommandContext, type CommandMenuItem } from '@/components/ui/command
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { ContextMenu, ContextMenuContent, ContextMenuTrigger } from '@/components/ui/context-menu';
 import { DisplayOptions } from '@/components/ui/display-options';
+import { DueDate as DueMark } from '@/components/ui/due-date';
 import { DescriptionDetails, DescriptionList, DescriptionTerm } from '@/components/ui/description-list';
 import { EmptyState } from '@/components/ui/empty-state';
 import { AddFilter, FilterBar, type FilterBarField, FilterDrawer, useFilterBar } from '@/components/ui/filter-bar';
@@ -61,7 +62,6 @@ import {
   getJobs,
   getPendingView,
   isOpen,
-  isOverdue,
   type Job,
   ME,
   type Method,
@@ -74,7 +74,6 @@ import {
   removeJob,
   restoreJob,
   saveJob,
-  shortDate,
   sizeRun,
   STATUS,
   STATUS_ORDER,
@@ -224,19 +223,15 @@ export const methodWords = (job: Job) => methods(job).join(', ');
 
 const METHODS: Method[] = ['Embroidery', 'DTF', 'Patch'];
 
-export function DueDate({ job }: { job: Job }) {
-  if (isOverdue(job)) {
-    // The one exception in a row (D-75): the warning tone's fixed icon and the word, the badge's
-    // icon look (D-72), never a box. A date that is not late, today's included, stays plain text.
-    return (
-      <StatusBadge variant="icon" tone="warning">
-        {/* One flex item, so the badge's icon gap does not open inside the words. */}
-        <span>Overdue, <span className={NUM}>{shortDate(job.due)}</span></span>
-      </StatusBadge>
-    );
-  }
-  if (job.due === TODAY) return <span className="whitespace-nowrap">Due today</span>;
-  return <span className="whitespace-nowrap">Due <span className={NUM}>{shortDate(job.due)}</span></span>;
+/**
+ * The queue's due mark is the registry's (W4-06, D-99; Δ-195): the row form in a row ("Overdue",
+ * "Today", "Soon" or the date), the full form in the peek and the record ("Overdue · Wed, Dec 9").
+ * Overdue is the one exception in a row (D-75): the warning tone's fixed icon and the word, never a
+ * box; a date that is not late, today's included, is plain text. A finished job drops the status.
+ */
+export function DueDate({ job, form = 'row' }: { job: Job; form?: 'row' | 'full' }) {
+  const done = job.status === 'ready' || job.status === 'picked-up';
+  return <DueMark value={job.due} done={done} today={TODAY} form={form} lang="en" />;
 }
 
 export function Person({ name }: { name: string }) {
@@ -373,7 +368,7 @@ function JobPeek({ job, position, count, pending, owners, onStep, onClose, onAdv
           <DescriptionTerm>Sizes</DescriptionTerm>
           <DescriptionDetails className={NUM}>{sizeRun(job)}</DescriptionDetails>
           <DescriptionTerm>Due</DescriptionTerm>
-          <DescriptionDetails><DueDate job={job} /></DescriptionDetails>
+          <DescriptionDetails><DueDate job={job} form="full" /></DescriptionDetails>
           <DescriptionTerm>Payment</DescriptionTerm>
           <DescriptionDetails>{PAYMENT[job.payment]}</DescriptionDetails>
           <DescriptionTerm>Owner</DescriptionTerm>

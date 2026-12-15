@@ -18,8 +18,9 @@ const registryItems = JSON.parse(fs.readFileSync(path.join(root, "registry.json"
 // stylesheet ships that no entry declares. Mirror what a generator reaches for
 // (plan 3.1, evidence in the S2 ledger), not the registry.
 const MIRROR = {
-  button: ["ud-btn", "ud-btn-primary", "ud-btn-secondary", "ud-btn-outline", "ud-btn-ghost", "ud-btn-destructive", "ud-btn-link"],
-  card: ["ud-card", "ud-card-header"],
+  // W4-07 (D-105): ud-btn-wrap is Button wrap's twin; ud-card-description CardDescription's.
+  button: ["ud-btn", "ud-btn-primary", "ud-btn-secondary", "ud-btn-outline", "ud-btn-ghost", "ud-btn-destructive", "ud-btn-link", "ud-btn-wrap"],
+  card: ["ud-card", "ud-card-header", "ud-card-description"],
   badge: ["ud-badge", "ud-badge-neutral", "ud-badge-info", "ud-badge-success", "ud-badge-warning", "ud-badge-danger", "ud-badge-progress", "ud-badge-brand", "ud-badge-solid", "ud-badge-icon", "ud-badge-wrap"],
   // W3-09: the sticky leading column and its edge, the twins of TableHead and TableCell sticky="start".
   table: ["ud-table", "ud-table-scroll", "ud-table-numeric", "ud-table-sticky", "ud-table-group", "ud-table-sort", "ud-table-sticky-columns", "ud-table-sticky-start", "ud-table-sticky-edge"],
@@ -96,6 +97,14 @@ const MIRROR = {
   // no static twin.
   progress: ["ud-progress", "ud-progress-indicator"],
   "command-menu": "filtering as one types, the keys, the sub-lists and the focus need script, and D-83 adds no module for it; a static page links its screens in its navigation",
+  // Wave 4 slice 1 (W4-06, D-99): no class of their own. The generator writes the words; the overdue
+  // mark is Badge B, the time a <time datetime title>.
+  "due-date": ["ud-badge", "ud-badge-warning", "ud-badge-icon"],
+  "relative-time": "the generator writes the words once, in a <time datetime title> with the whole date; nothing moves on a static page, so there is no class and no script",
+  // Wave 4 slice 2 (W4-09 to W4-16): its entries here.
+  // Wave 4 slice 3 (W4-17 to W4-21): its entries here.
+  // Wave 4 slice 4 (W4-22 to W4-27): its entries here.
+  // Wave 4 slice 5 (W4-28 to W4-33): its entries here.
   core: "a bundle, not a component",
 }
 

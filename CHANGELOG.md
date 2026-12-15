@@ -1,5 +1,82 @@
 # Changelog
 
+## Unreleased: v4.3.0
+
+Wave 4, "Records" (ECH-527, `docs/research/2026-12-components/roadmap.md` section 5), built on the branch `feat/v4-waves` on top of v4.2.0 below, unreleased. The plan is `docs/research/2026-12-components/wave-4-plan.md`, five slices. A minor: every line is additive or a fix, so the consumers of v4.0.0 to v4.2.0 keep working; there is no Breaking part.
+
+Each entry is `PROPOSED` in `docs/v2/DECISIONS.md` round 30, pending Kaleb's approval of the built pages, both themes and 375px. Round 29 ends at D-95, so the plan's D-96 to D-108 keep their numbers; its derived entries Δ-179 to Δ-200 are Δ-192 to Δ-213 here (round 29 ended at Δ-191), and round 30's first line gives the whole mapping. Kaleb's words, quoted in the entries: on authority, "per project bans need to be revised. The design system has more authority so yes for this"; on show less, "Show less is not a requirement but an incentive so yes most of the time side panel. but no data is lost just as you said"; on the task rows, "Yes, ECHELON follows it"; on the wrapping button, "Design system adds a wrapping size".
+
+### Additive
+
+<!-- w4 slice 1 -->
+- `due-date` (W4-06, D-99, in `core`): `DueDate`, one due mark for every list, peek and record. Row form: the date, muted, or the word alone, "Bientôt" (1 or 2 days), "Aujourd'hui", "En retard"; `form="full"` adds the date after the word ("En retard · mer. 9 déc."). Overdue is Badge B in the warning tone, its fixed icon beside the word (D-65, D-72); any other date is words alone (D-75); `done` drops the status. A `<time dateTime>` whose accessible text holds the whole date and the status; English after the nearest `lang`. Static twin: a `<time datetime title>`, `ud-badge ud-badge-warning ud-badge-icon` when overdue (no new class).
+- `relative-time` (W4-06, D-99, in `core`): `RelativeTime`, "il y a 3 heures", "hier", then the date past 7 days, the whole date and time in its title and its accessible text, tabular figures, every mounted one on one shared minute. `focusable` adds a Tab stop and a Tooltip. Static twin: a `<time datetime title>`.
+- `date-core.ts` (W4-05, Δ-193), installed with `due-date`, `relative-time` and `core`, no React and no library: plain days (`"YYYY-MM-DD"`), today and an instant's day in a zone (`America/Toronto` by default), `instantAt` across the clock changes, `parseDay` ("demain", "lundi prochain", "18/12", "next friday"), `parseTime` and `formatTime` ("14 h 30", "2:30 p.m."), `timeSteps`, `dueStatus`, `relativeWords`, `formatDay` and `formatInstant`, and the shared minute. Weeks start on Monday.
+- `Button wrap` (W4-07, D-105; Kaleb, Boutique Q8: "Design system adds a wrapping size"): a label on two lines, balanced and centred, the height a floor of `--control-height` and the touch target, `data-wrap` on the button; an icon button ignores it. Static twin `ud-btn-wrap`.
+- `--record-side-width` (W4-04, Δ-214): 18.5rem (296px), a screen hook for the record page's property sidebar, in both token sets. `AppShellPanes` is `relative` and, from 768px, gives a docked peek (`data-slot="peek" data-mode="docked"`) an `auto` column beside the list (D-96's room; the Peek itself is slice 2).
+- `react-day-picker` `10.0.3` installed as a devDependency (W4-01, D-100), for DatePicker (slice 3); never in `core`. Its cost, by D-76's method: 101.3 KB minified, 24.7 KB gzip with date-fns' fr-CA and `TZDate` (React external), in round 30.
+- Workbench pages `?component=due-date` and `?component=relative-time` (W4-06); `?component=button` gains a wrap block and an icon with no size of its own; `?component=card` gains a CardDescription that holds a list.
+- `DESIGN.md` "Authority" (W4-03, D-106; Kaleb, GlobalVision Q9 and Q3): a product rule that conflicts with an approved rule here is revised; a tool's quirk stays as a contained deviation marked `DS-GAP: <what> (<why>)` until the system covers it. `AGENTS.md` "Changing this repository" says the same.
+- `DESIGN.md` "Visual conviction" and "Labels on a row" (W4-03, D-107; Kaleb, GlobalVision Q6): show less is a strong default, not a hard rule, and no data is lost.
+<!-- w4 slice 2 -->
+<!-- w4 slice 3 -->
+<!-- w4 slice 4 -->
+<!-- w4 slice 5 -->
+
+### Fixed
+
+<!-- w4 slice 1 -->
+- `Button` sizes an icon 16px unless it sets a `size-*` class, never shrinks it and lets the press through it (W4-07, D-105; GlobalVision Q8: "Yes, before the release (Recommended)"), as GlobalVision's copy does, so a bare lucide icon no longer draws at 24px; the button itself no longer shrinks in a tight row. Static: `.ud-btn` svg, the same 16px.
+- `CardDescription` is a `<div>` with an `HTMLDivElement` ref (W4-07, D-105), so it may hold a list or a second paragraph; a `<p>` ref typed `HTMLParagraphElement` still compiles. Static twin `ud-card-description`.
+- The task tool's rows follow the app-wide density (W4-03, D-108; Kaleb, GlobalVision Q2: "Yes, ECHELON follows it"): `--task-row-height` is `var(--row-height)`, 44 by default, 36 compact on a mouse from 768px, 44 on touch and phones. It amends D-65 rule 11 and D-69's line, which kept a literal 44.
+- The showcase's body text takes `--font-body` (W4-08, Δ-194); it read `--font-display`, so presentation pages set their running text, labels and buttons in the display face. The preview pages' own headings (the print page's title and section headings) keep `--font-display` in their own rule, as they drew before.
+- The job queue and the record use the registry `DueDate` (W4-06, Δ-195): rows show "Overdue", "Today", "Soon" or the date, the peek and the record the full form; the record's property column is `--record-side-width`, 8px wider.
+- The workbench names a matrix block whose value holds a space ("icon and label") after its own caption; its region took the "icon" block's name (axe landmark-unique) (W4-07).
+- Baselines regenerated by slice 1, each diff read first, 20 in all: `button-matrix` (W4-07: the "icon and label" and "wrap" blocks, the rest unchanged); `ops-queue` at 1440 and 375 in all four quadrants (W4-06, Δ-195: the registry DueDate's words, "Overdue" alone, "Fri, Dec 11", the year on a date of next year; in presentation also W4-08, Δ-194: the body text in Geist); `ops-record` at 1440 and 375 in all four quadrants (W4-06: the full form in the header, "Wed, Jan 13, 2027"; W4-04: the property column 8px wider at 1440; W4-08 in presentation; at 375 in operations the new words fall inside the page test's 500-pixel allowance, regenerated anyway so later slices compare against them); `print` at 1440 and 375 and printed (W4-08: the page's running text in Geist, its headings still Montserrat). No other baseline moved: the task page, the workbench matrices and the wave 3 matrices set their own face.
+<!-- w4 slice 2 -->
+<!-- w4 slice 3 -->
+<!-- w4 slice 4 -->
+<!-- w4 slice 5 -->
+
+### For GlobalVision
+
+<!-- w4 slice 1 -->
+- Replace a local overdue mark or "Due {date}" with `<DueDate value={job.due} done={finished} />` in rows and `form="full"` in the peek and the record; a server render passes `today` (W4-06, D-99). Use `<RelativeTime value={entry.createdAt} />` for activity, `focusable` where it is the only date shown.
+- `Button`'s icons now size themselves (16px, shrink-0, no pointer events), so the local `[&_svg]` classes in GlobalVision's copy can go with its next registry sync; a `size-*` on an icon still wins (W4-07, D-105).
+- A rule of GlobalVision's own that conflicts with an approved DESIGN.md rule is revised; a quirk that stays is marked `DS-GAP: <what> (<why>)` and listed in its docs (W4-03, D-106).
+- ECHELON's task rows follow the app's density now (D-108): compact gives 36px rows on a mouse.
+<!-- w4 slice 2 -->
+<!-- w4 slice 3 -->
+<!-- w4 slice 4 -->
+<!-- w4 slice 5 -->
+
+### For Boutique
+
+<!-- w4 slice 1 -->
+- A French label in a narrow card button takes `wrap` (`ud-btn-wrap` in the static app) instead of running past the edge (W4-07, D-105; Kaleb, Boutique Q8). `CardDescription` may hold a list (`ud-card-description`).
+<!-- w4 slice 2 -->
+<!-- w4 slice 3 -->
+<!-- w4 slice 4 -->
+<!-- w4 slice 5 -->
+
+### For UDesign Pages
+
+<!-- w4 slice 1 -->
+- The static twins of this slice need no new script: a due date is a `<time datetime title>` (`ud-badge ud-badge-warning ud-badge-icon` when overdue), a relative time a `<time datetime title>`, a card's small text `ud-card-description`, a two-line button `ud-btn-wrap`; `examples/static-catalog.html` shows each. `date-core.ts`'s words can be written by a generator ahead of time.
+<!-- w4 slice 2 -->
+<!-- w4 slice 3 -->
+<!-- w4 slice 4 -->
+<!-- w4 slice 5 -->
+
+### For Shop Floor
+
+<!-- w4 slice 1 -->
+- Shop Floor's due dates take `DueDate` (or its static `<time>`), so "En retard" reads the same on the press screen as in GlobalVision (W4-06, D-99). Nothing else in this slice changes a shop screen.
+<!-- w4 slice 2 -->
+<!-- w4 slice 3 -->
+<!-- w4 slice 4 -->
+<!-- w4 slice 5 -->
+
 ## Unreleased: v4.2.0
 
 Wave 3, "Lists and tables" (ECH-527, `docs/research/2026-12-components/roadmap.md` section 5), built on the branch `feat/v4-waves` on top of v4.1.0 below, unreleased. The plan is `docs/research/2026-12-components/wave-3-plan.md`, five slices run one after another: slice 1 (W3-01 to W3-08) the libraries, the records, ListRow, the selection model, the keyboard map, the bulk bar and the job queue; slice 2 (W3-09 to W3-15) DataTable, virtual rows, Pagination and the production table; slice 3 the filter bar, chips, the address, Search and the tabs; slice 4 ToggleGroup, the segmented ChoiceGroup, saved views and display options; slice 5 the command menu, EmptyState, Progress, the task page, the static page and hardening.

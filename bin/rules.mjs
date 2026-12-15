@@ -31,7 +31,17 @@ const PRIMITIVES = /(?:^|[\\/])(?:components[\\/]ui|registry[\\/][\w-]+[\\/]ui)[
 // The static classes of dist/tokens.css that carry their own :active rule. Only these lend a
 // primitive its press, not any ud- class (tests/checker.test.mjs keeps the list in step with
 // css/components.css).
-export const PRESSED_CLASSES = ['ud-btn', 'ud-pressable', 'ud-nav-item', 'ud-table-sort', 'ud-native-select', 'ud-gallery-thumb', 'ud-gallery-whole', 'ud-gallery-view-close', 'ud-dialog-close', 'ud-choice', 'ud-checkbox', 'ud-alert-dismiss', 'ud-list-row-title', 'ud-list-group-toggle', 'ud-search-clear', 'ud-filter-chip-op', 'ud-filter-chip-value', 'ud-filter-chip-remove', 'ud-link-tabs-item', 'ud-toggle'];
+export const PRESSED_CLASSES = [
+  'ud-btn', 'ud-pressable', 'ud-nav-item', 'ud-table-sort', 'ud-native-select', 'ud-gallery-thumb', 'ud-gallery-whole', 'ud-gallery-view-close', 'ud-dialog-close', 'ud-choice', 'ud-checkbox', 'ud-alert-dismiss',
+  // Wave 3.
+  'ud-list-row-title', 'ud-list-group-toggle', 'ud-search-clear', 'ud-filter-chip-op', 'ud-filter-chip-value', 'ud-filter-chip-remove', 'ud-link-tabs-item', 'ud-toggle',
+  // Wave 4, one line a slice so the slices that run at once never edit the same line. Slice 1 adds
+  // none: ud-btn-wrap sits on ud-btn.
+  // Wave 4 slice 2 (W4-09 to W4-16): its pressed classes here.
+  // Wave 4 slice 3 (W4-17 to W4-21): its pressed classes here.
+  // Wave 4 slice 4 (W4-22 to W4-27): its pressed classes here.
+  // Wave 4 slice 5 (W4-28 to W4-33): its pressed classes here.
+];
 // The parts that take a press in a primitive file (ban 16, press-missing). Radix and Base UI name
 // them alike: Trigger, Item, Close, Thumb; Base UI adds CheckboxItem, RadioItem, SubmenuTrigger and
 // Option (W2-07). An overlay's own Trigger is left out (it wraps a Button), Menu and PreviewCard

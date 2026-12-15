@@ -275,6 +275,7 @@
   --z-modal: 50; /* Stacking order (W2-03): Dialog, Sheet and Drawer, with their backdrops. */
   --z-popover: 60; /* Stacking order (W2-03): Popover, Menu, Picker and SelectContent, above a modal so a menu in a drawer shows. */
   --z-tooltip: 70; /* Stacking order (W2-03): Tooltip, above every other layer. */
+  --record-side-width: 18.5rem; /* The record page's property column from 1024px: 296px, inside roadmap spec 13's 280 to 320 (W4-04, Δ-214). Read by screens until RecordLayout lands (wave 4 slice 4). */
 }
 
 :root[data-design="operations"], .design-operations {
@@ -401,6 +402,7 @@
   --counter-height: 18px;
   --overlay-border: transparent; /* No border colour on a popup or a modal surface: --shadow-3's 1px ring is the edge (W2-03). The border stays, transparent, so forced colours still draw it. */
   --kbd-border: var(--border); /* A keycap's edge (Kbd, ud-kbd, W2-03). Its own hook, so A's --border-width: 0 inside panes cannot remove it: a keycap keeps a literal 1px in this colour. */
+  --record-side-width: 18.5rem; /* The record's property column, as in presentation (W4-04). */
 }
 
 :root[data-theme="dark"], .dark {
@@ -764,7 +766,7 @@
   --task-tick: #8a6230; /* The all-clear mark, brass from the accent's family. It is not a control. */
   --task-tick-on: #ffffff; /* A glyph drawn on the brass tick. */
   --task-radius: 6px; /* Touchable elements: rows, question cards, capture field, menus, toast. 6px, the operations control corners (D-69), a literal, not var(--radius), so the tick stays square where the showcase draws the scenario under presentation's 10px (Δ-67). Panes and frame stay square. */
-  --task-row-height: 44px; /* A list row, 44px as the operations base row (D-69). A literal: the density setting does not reach the scenario (D-65). The title sits at --text-h3. */
+  --task-row-height: var(--row-height); /* A list row: --row-height, so it follows the app-wide density, 44 by default and 36 compact on a mouse from 768px (D-108, amends D-65 rule 11). It resolves where the region sits. The title sits at --text-h3. */
   --task-box: 20px; /* The TaskCheck mark. */
   --task-hit: var(--touch-target-min); /* The TaskCheck target, the touch floor. */
   --task-hold: var(--motion-duration-fast); /* Check stroke and title strike, the fast motion role. */
@@ -915,6 +917,23 @@
 /* An action shown by its icon alone: <button class="ud-btn ud-btn-ghost ud-btn-icon" aria-label="Enregistrer">,
    a square at --control-height, never under the touch floor, the twin of Button size="icon". */
 .ud-btn-icon { inline-size: var(--control-height); min-inline-size: var(--touch-target-min); padding-inline: 0; }
+/* Icons (D-105): 16px, never shrinking and never taking the press, as Button's. An svg with its own
+   size-* class keeps its size, and so does one a page sizes with a class of its own. */
+.ud-btn :where(svg) { flex-shrink: 0; pointer-events: none; }
+.ud-btn :where(svg:not([class*="size-"])) { inline-size: 1rem; block-size: 1rem; }
+/* A label that may take two lines (D-105; Boutique Q8: "Design system adds a wrapping size"), the
+   twin of Button wrap: <button class="ud-btn ud-btn-secondary ud-btn-wrap">Marquer comme payé</button>.
+   The height is a floor, the lines balanced and centred, 6px above and below, and the button may
+   shrink in a row so the label wraps. An icon button ignores it. */
+.ud-btn-wrap:where(:not(.ud-btn-icon)) {
+  height: auto;
+  min-height: max(var(--control-height), var(--touch-target-min));
+  flex-shrink: 1;
+  padding-block: 0.375rem;
+  white-space: normal;
+  text-wrap: balance;
+  text-align: center;
+}
 /* Pending: the label goes transparent and keeps its width, its icons fade out, and the ring (the
    ud-spinner's) takes the label's colour after --motion-delay-indicator. No hover and no press: the
    pointer shows progress, and the page's script ignores a click or a key that activates it. */
@@ -1031,6 +1050,8 @@ span.ud-skeleton { display: inline-block; vertical-align: middle; }
 }
 .ud-card-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2); }
 .ud-card-header > :first-child { flex: 1; min-width: 0; margin: 0; }
+/* The small muted text under a card's title, on any element (D-105), as CardDescription's. */
+.ud-card-description { margin: 0; font-size: var(--text-sm, 0.875rem); line-height: var(--text-sm-leading, 1.25rem); color: var(--muted-foreground); }
 
 /* Badge: a label in one tone, never the only carrier of a status (ban 11). D-72, the twin of Badge
    and StatusBadge. A, the tag: <span class="ud-badge ud-badge-success">Payé</span>, the tone's fill
@@ -3421,6 +3442,19 @@ html:has(.ud-dialog:modal, .ud-sheet:modal) { overflow: hidden; }
   .ud-progress { border: 1px solid CanvasText; }
   .ud-progress-indicator { forced-color-adjust: none; background: Highlight; }
 }
+
+/* Wave 4 (v4.3.0, unreleased): records. Each slice writes under its own heading, so the slices that
+   run at once never edit the same lines (wave-4-plan.md section 8). Slice 1 (W4-07) put ud-btn-wrap,
+   the ud-btn icon size and ud-card-description beside their families above; DueDate and RelativeTime
+   take no class of their own (D-99): the overdue mark is ud-badge ud-badge-warning ud-badge-icon. */
+
+/* Wave 4 slice 2 (W4-09 to W4-16): the peek, ud-list-detail, ud-description-list-dense, ud-avatar-sm. */
+
+/* Wave 4 slice 3 (W4-17 to W4-21): the date picker, the time field, ud-breadcrumbs. */
+
+/* Wave 4 slice 4 (W4-22 to W4-27): ud-record, the property list, ud-timeline, steps and disclosure. */
+
+/* Wave 4 slice 5 (W4-28 to W4-33): the sidebar rail and the hardening. */
 
 /* Gallery: a product's photos to swipe, with thumbnails named by their view (DESIGN.md "Showing
    photos"). The one skin for the React Gallery (registry gallery) and the plain-JS

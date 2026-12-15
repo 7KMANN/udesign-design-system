@@ -4774,3 +4774,154 @@ under the header. The region keeps W3-09's `--table-surface` and adds `isolate`.
 own sticky columns went with wave 3 (W3-13), so its `calc(var(--z-sticky,10) + 1)` is now the registry's.
 
 The next derived ID is Δ-192.
+
+## Round 30 - 2026-12-14 (wave 4, records)
+
+**Numbers:** round 29 ends at D-95, so the plan's D-96 to D-108 keep their numbers. The wave 2 open issues took Δ-182 to Δ-191, so every derived entry of `wave-4-plan.md` moves up by 13: plan Δ-179 is Δ-192, Δ-180 Δ-193, Δ-181 Δ-194, Δ-182 Δ-195, Δ-183 Δ-196, Δ-184 Δ-197, Δ-185 Δ-198, Δ-186 Δ-199, Δ-187 Δ-200, Δ-188 Δ-201, Δ-189 Δ-202, Δ-190 Δ-203, Δ-191 Δ-204, Δ-192 Δ-205, Δ-193 Δ-206, Δ-194 Δ-207, Δ-195 Δ-208, Δ-196 Δ-209, Δ-197 Δ-210, Δ-198 Δ-211, Δ-199 Δ-212, Δ-200 Δ-213. Every later slice reads the plan's numbers through this mapping. Slice 1's own entries start at Δ-214. Slices 2, 3 and 4 run at once: an entry one of them adds beyond this list is written `Δ-S2a`, `Δ-S3a`, `Δ-S4a` and so on in its worktree, and the lead numbers them from the next free number on the merge.
+
+**Evidence:** wave 4 of `docs/research/2026-12-components/roadmap.md` section 5 (ECH-527, v4.3.0), built on the branch `feat/v4-waves` on top of v4.2.0 (round 29) and the wave 2 open-issue fixes, unreleased. The plan: `docs/research/2026-12-components/wave-4-plan.md`, five slices (W4-01 to W4-33): slice 1 first, slices 2, 3 and 4 at once, slice 5 last. The owner answers of 2026-12-13: `docs/research/2026-12-components/owner-answers-2026-12-13.md`.
+
+**Kaleb's answers:** on labels "E. Show less (Recommended)"; on undo "Apply now, 8s Annuler toast (Recommended)"; on cards "No border ever, tone in content (Recommended)"; on row lines "Lists none, tables light (Recommended)"; on controls "32 everywhere on a mouse (Recommended)"; and his answers of 2026-12-13, each quoted in the entry it builds. "Lead's reading" marks where the workflow lead read an answer; "planner's reading" the plan's own; "slice's reading" a default a build slice took. Each is a default stated as such.
+
+**Status:** every entry in this round is `PROPOSED`, pending Kaleb's approval of the built pages in the browser, both themes and 375px. Nothing here is released. An entry whose slice has not run yet says so, and its slice fills it.
+
+### D-96 · The peek, a panel beside the list · `PROPOSED` · amends D-20 (the operations shell gains a peek pane) and D-40 (a panel that is not modal)
+
+**Kaleb, labels:** "E. Show less (Recommended)". The peek is the home of what left the row: code, client, methods and quantity.
+
+Filled by slice 2 (W4-09 to W4-11, W4-15). Slice 1 laid its column: `AppShellPanes` gives a docked `[data-slot=peek]` child an `auto` column after the list's `minmax(0,1fr)` and is the floating peek's containing block (Δ-214).
+
+### D-97 · The record page, the property list and the edit model · `PROPOSED`
+
+**Kaleb, undo:** "Apply now, 8s Annuler toast (Recommended)".
+
+Filled by slice 4 (W4-22 to W4-27). Slice 1 published the record's side column, `--record-side-width` (Δ-214).
+
+### D-98 · A dense description list for operations · `PROPOSED` · amends D-57 (`APPROVED`)
+
+No answer of Kaleb's names it: the planner's reading of roadmap spec 13, the home of the facts that leave a row under "E. Show less (Recommended)".
+
+Filled by slice 2 (W4-13).
+
+### D-99 · Due status and relative time · `PROPOSED` · takes D-65's overdue tone system-wide
+
+**Evidence:** roadmap spec 18; weeks start on Monday, the owner's GlobalVision decision Q3-12 (roadmap 7.3, item 5). No answer of Kaleb's of 2026-12-12 or 2026-12-13 names the due mark; his labels answer, "E. Show less (Recommended)", fixes where it sits (D-75: "its due date or Overdue").
+
+**Rule (built by slice 1, W4-05 and W4-06):**
+
+- `date-core.ts` (in `core`, no React, no other item; Δ-193) holds the days, the words and the zones. A plain day is a `YYYY-MM-DD` string, never a `Date` at midnight. `dueStatus(day, today, done)` is `none`, `soon` (in 1 or 2 days), `today`, `overdue` or `done`.
+- `DueDate` (`due-date`, in `core`): `<DueDate value="2026-12-19" done={false} form="row" | "full" />`, a `<time dateTime>`. Row form: the short date ("ven. 19 déc."), or the status word alone, "Bientôt", "Aujourd'hui" or "En retard" (in English "Soon", "Today", "Overdue"). Full form adds the date after the word ("En retard · ven. 12 déc."). Done drops the status and keeps the date, muted. The accessible text always holds the whole date and the status ("Échéance : vendredi 12 décembre 2026, en retard").
+- Tone: overdue takes the warning tone, as D-65 fixed it for the task tool, now system-wide: Badge B (`Badge variant="icon" tone="warning"`, drawn on the `<time>` itself through `asChild`, so its slot stays `due-date`), the tone's fixed icon beside the word (ban 11). Soon and today stay in ink, the plain date muted (planner's reading).
+- **A conflict, named, and the slice's reading.** Roadmap spec 18 and plan 3.7 say "Icon and word always": a calendar for a plain date and a clock for soon and today. D-75 (`APPROVED` 2026-12-13) says "A date that is not late, today's included, is plain text" and that plain text carries "No tone, no box, no icon". The slice built the approved rule: only overdue draws an icon (Badge B's warning icon); a plain date, "Bientôt" and "Aujourd'hui" are words alone. The words carry every state, so nothing rests on colour (ban 11). A question for Kaleb in the browser: a clock beside "Bientôt" and "Aujourd'hui", or words alone as built.
+- `RelativeTime` (`relative-time`, in `core`): a `<time dateTime title>` with `relativeWords`: `Intl.RelativeTimeFormat(lang, { numeric: "auto" })` up to 7 days ("il y a 3 heures", "hier", "dans 2 jours"), then the date. Tabular figures; one shared minute tick for every mounted RelativeTime. The full date and time sit in `title` and in the accessible text. `focusable` adds a Tab stop and a Tooltip, for a place where the time is the only date shown, such as a record's foot; a feed leaves it off (planner's reading).
+- Words: `fr` and `en`, French by default, from the nearest `lang`, as ListRow reads it. The showcase's ops pages are English.
+- Static: the generator writes the words; the due mark is `ud-badge ud-badge-warning ud-badge-icon` with Badge B's icon, the time a `<time datetime title>`. No new class.
+- **A gap, named (slice's reading).** With no class, a static `<time>` takes its container's colour: muted in a row's meta (`ud-list-row-meta`), as DueDate's plain date is, but ink in a description list, where DueDate's plain and done dates are muted; and "Bientôt" and "Aujourd'hui" go muted in a row's meta, where DueDate keeps them in ink. The workbench's `?component=due-date` shows it: the React "Later" and "Done" rows are muted, their static rows ink. Closing it needs a class (a `ud-due-date` with `data-status`), which plan 3.7 rules out; left for Kaleb's walk-through or slice 5.
+
+### D-100 · DatePicker and TimeField · `PROPOSED`
+
+**Kaleb, GlobalVision Q7:** "Design system adds a time field (Recommended)".
+
+**Cost (W4-01, measured 2026-12-14 by slice 1, Δ-192):** `react-day-picker` 10.0.3 with the `date-fns` `fr-CA` locale and `TZDate` from `@date-fns/tz`: 101.3 KB minified, 24.7 KB gzip. D-76's method: a Vite 8 library build (Rolldown), production, minified, ESM, React, React DOM and `react/jsx-runtime` external, gzip level 9, 1 KB = 1,024 bytes. `DayPicker` alone, without the locale and the zone, is 94.3 KB and 22.6 KB; with `react-day-picker/locale`'s `frCA` (its own labels) instead of date-fns', 102.0 KB and 25.0 KB. `foundations.md` section 3 measured 9.13 at 19.8 KB gzip. Not in `core`: `date-picker` installs it by name.
+
+The rest filled by slice 3 (W4-17, W4-18).
+
+### D-101 · The activity timeline · `PROPOSED`
+
+Filled by slice 4 (W4-26).
+
+### D-102 · AppShellHeader and Breadcrumbs, beside D-52 · `PROPOSED`
+
+Filled by slice 3 (W4-19, W4-20).
+
+### D-103 · The sidebar rail · `PROPOSED`
+
+W1-12, moved from wave 1's cut line; Ctrl or Cmd+\ is the planner's reading of the roadmap's proposal.
+
+Filled by slice 5 (W4-28).
+
+### D-104 · A 24px avatar for rows · `PROPOSED` · amends D-64 (`APPROVED`)
+
+Filled by slice 2 (W4-14).
+
+### D-105 · Button `wrap` and icon sizing; `CardDescription` as a block · `PROPOSED`
+
+**Kaleb, GlobalVision Q8:** "Yes, before the release (Recommended)" (GlobalVision's Button icon sizing and `CardDescription` markup). **Boutique Q8:** "Design system adds a wrapping size" (the 21 console buttons whose French labels wrap).
+
+**Rule (built by slice 1, W4-07):**
+
+- `Button wrap` (`data-wrap`): with any text size, the height becomes a minimum and the label may take two lines (`whitespace-normal`, `text-wrap: balance`, 6px block padding, centred). A prop, not a size, because Boutique wraps both `compact` and `default` labels (planner's reading of "a wrapping size"). Icon buttons ignore it. Static: `ud-btn-wrap`.
+- Button icons, as GlobalVision's copy has them: the button is `shrink-0`; an icon inside takes no pointer events, never shrinks, and is 16px (`size-4`) unless it carries its own `size-*`. The static `ud-btn svg` gets the same 16px default, and its own `width` and `height` attributes no longer size it.
+- `CardDescription` is a `<div>` with an `HTMLDivElement` ref, since products put blocks in it (GlobalVision's own copy is a `<div>`, and 54 of its tracked files name it on 2026-12-15). No GlobalVision or Boutique file passes it a ref (searched read-only, 2026-12-14 and again 2026-12-15), so the ref type's move from `HTMLParagraphElement` is a fix, not a break (planner's reading). Static: `ud-card-description`, the same small muted text on any element.
+
+### D-106 · Authority and contained deviations · `PROPOSED`
+
+**Kaleb, GlobalVision Q9:** "per project bans need to be revised. The design system has more authority so yes for this". **Kaleb, GlobalVision Q3:** "This is deviation and is accepted because the design system cannot cover it all but it needs to be contained. and clearly show if we can find a way to implement it to the design system then good but each tool might have their own quirks".
+
+**Rule (slice 1, W4-03; DESIGN.md "Authority", AGENTS.md "Changing this repository"):**
+
+- Where a product's own rule conflicts with an approved design system rule, the product's rule is revised to match.
+- A tool may keep a small deviation for its own quirks when it is contained (one file or one class), marked at the spot with a `DS-GAP: <what> (<why>)` comment and listed in the product's docs. Whenever the design system can cover it, it moves in, and the mark goes.
+- The mark is GlobalVision's existing `DS-GAP` comment (lead's reading).
+
+### D-107 · Show less is a strong default; no data is lost · `PROPOSED` · amends D-75 (`APPROVED`)
+
+**Kaleb, GlobalVision Q6:** "Show less is not a requirement but an incentive so yes most of the time side panel. but no data is lost just as you said".
+
+**Rule (slice 1, W4-03; DESIGN.md "Visual conviction" and "Labels on a row"):** a row shows less most of the time; what leaves it stays one press away, in the peek or the record; no field is dropped. D-75's row (title, status, due date or Overdue, owner) is the default, not a ceiling a product may never pass.
+
+### D-108 · Task rows follow the app-wide density · `PROPOSED` · amends D-65 rule 11 and D-69's line (`APPROVED`)
+
+**Kaleb, GlobalVision Q2:** "Yes, ECHELON follows it". The migration plan's pick (a), task rows outside the density, is overturned.
+
+**Rule (slice 1, W4-03):** `--task-row-height` follows `--row-height`: 44, 36 under `data-density="compact"` (or a product's compact default) on a mouse from 768px; touch and widths under 768px keep 44 (ban 20). `tokens/udesign.tokens.json` `scenario.task.row-height` is `{hook.row-height}`, written `var(--row-height)` in the scenario block, so it resolves where the region sits; it was the literal 44. DESIGN.md task rule 11 says so. Shown on `?page=task` with Density Compact.
+
+### Derived (wave 4)
+
+**Δ-192 · react-day-picker 10.0.3 installed; its cost (plan Δ-179, W4-01).** `PROPOSED` A devDependency, as TanStack is: `react-day-picker` `^10.0.3`, which brings `date-fns` (4.4.0 installed) and `@date-fns/tz` (1.5.0). Not `@daypicker/react`, a wrapper that depends on it: GlobalVision already names `react-day-picker`, so one package moves from 9 to 10 (planner's reading). The cost is in D-100: 24.7 KB gzip with the `fr-CA` locale and `TZDate`. `scripts/test-registry.mjs` holds `core` free of `react-day-picker`, `date-fns` and `@date-fns/tz`: no core file imports them and core installs none of them.
+
+**Δ-193 · `date-core.ts`, the dates with no React (plan Δ-180, W4-05).** `PROPOSED` In `core`, installed beside `due-date` and `relative-time` (and `date-picker` in slice 3), plain: no React, no other item, no library. Plain days as `YYYY-MM-DD`. `parseDay(text, today, lang)` reads French ("aujourd'hui", "demain", "après-demain", a weekday or its abbreviation for the next one, today excluded, "lundi prochain", "19 déc.", "19 décembre", "19/12", day first, ISO, "+3j", "+2s", "+1m", "dans 3 jours") and English ("today", "tomorrow", "mon", "next monday", "Dec 19", "19 Dec", "12/19" month first, ISO, "+3d", "+2w", "in 3 days"); a date with no year takes the nearest occurrence (planner's reading). `formatDay` ("ven. 19 déc.", "Fri, Dec 19", the year when it is not this year) and `formatDayLong` ("vendredi 19 décembre 2026"). Weeks start on Monday (`weekStart`, `addDays`, `addMonths`). `dueStatus`. `relativeWords(instant, now, lang)`. `parseTime` ("14:30", "14h30", "14 h 30", "1430", "14", "2:30 pm"), `formatTime` ("14 h 30", "2:30 p.m."), `timeSteps(step, min, max)`. Instants by zone with `Intl` only: `dayInZone(instant, zone)` and `instantAt(day, time, zone)`, tested across America/Toronto's changes of hour. Bad input gives `null`, never a throw.
+
+**Δ-194 · The showcase body is Geist (plan Δ-181, W4-08).** `PROPOSED` `showcase/src/index.css` sets the page body in `--font-body`, the interface face, where it read `--font-display`: in `presentation` every text that set no face of its own (an ops page's body, a button's label, a toast) was Montserrat, against DESIGN.md "Typography" ("Geist carries interface text, buttons included"). Headings keep `--font-display`: the shipped helpers (`.ud-display`, `.ud-h1` and their kin) set it, but many of the showcase's own headings (the print page's title, its section headings) set no face and inherited it from the body, so the plan's "headings keep it by their own rules" did not hold. The slice gives those preview headings (`.preview-heading h1`, `.section-heading h2`, `.collection-toolbar h2`) `--font-display` in their own rule. A global heading rule was tried and dropped: the workbench, the task tool and the matrices set Geist on a container, and their headings inherit it, so a rule on every heading would have moved them to Montserrat (slice's reading). Operations does not change: its two faces are both Geist. From wave 2's "Later" list.
+
+**Δ-195 · One due mark in the showcase (plan Δ-182, W4-06).** `PROPOSED` The showcase had three that disagreed: the queue's row ("Overdue, Dec 9" in Badge B), the production table's cell (the date, then "Overdue" in Badge B) and the task tool's mark (a clock and "en retard"). The queue's `DueDate` (`OpsQueue.tsx`, imported by `OpsRecord.tsx`) now wraps the registry one with the same name and props: the row form in a row ("Overdue", "Today", "Soon" or "Fri, Dec 18"), the full form in the peek and the record ("Overdue · Wed, Dec 9"). The table's cell and the task tool's mark are left for slice 5's integration, whose baselines they move (slice's reading: slice 1's expected baselines are the queue and the record only).
+
+**Δ-196 · The peek's modes by width (plan Δ-183, W4-11).** `PROPOSED` Filled by slice 2.
+
+**Δ-197 · `?item=` and history (plan Δ-184, W4-10, W4-11).** `PROPOSED` Filled by slice 2.
+
+**Δ-198 · Space ticks; Enter on the peeked row opens the record (plan Δ-185, W4-11).** `PROPOSED` Filled by slice 2.
+
+**Δ-199 · Drawer `size="full"` (plan Δ-186, W4-09).** `PROPOSED` Filled by slice 2.
+
+**Δ-200 · The queue on the Peek (plan Δ-187, W4-15).** `PROPOSED` Filled by slice 2.
+
+**Δ-201 · Shift+F10 and the marked row (plan Δ-188, W4-16).** `PROPOSED` Filled by slice 2.
+
+**Δ-202 · `ud-list-detail`, `ud-description-list-dense`, `ud-avatar-sm` (plan Δ-189, W4-12 to W4-14).** `PROPOSED` Filled by slice 2.
+
+**Δ-203 · The DatePicker's phone form and typed words (plan Δ-190, W4-17).** `PROPOSED` Filled by slice 3.
+
+**Δ-204 · TimeField's shape (plan Δ-191, W4-18).** `PROPOSED` Filled by slice 3.
+
+**Δ-205 · `ud-breadcrumbs` (plan Δ-192, W4-19).** `PROPOSED` Filled by slice 3.
+
+**Δ-206 · `static-product.html` (closes Δ-116) (plan Δ-193, W4-21).** `PROPOSED` Filled by slice 3.
+
+**Δ-207 · The record's breakpoints and "Détails" (plan Δ-194, W4-23, W4-24).** `PROPOSED` Filled by slice 4.
+
+**Δ-208 · Steps and Disclosure in React (closes Δ-155's move) (plan Δ-195, W4-25).** `PROPOSED` Filled by slice 4.
+
+**Δ-209 · `ud-record`, `ud-timeline` (plan Δ-196, W4-24, W4-26).** `PROPOSED` Filled by slice 4.
+
+**Δ-210 · The ops pages on the header and the rail (plan Δ-197, W4-29).** `PROPOSED` Filled by slice 5.
+
+**Δ-211 · Toasts into the confirm's slot (plan Δ-198, W4-30).** `PROPOSED` Filled by slice 5.
+
+**Δ-212 · Dashboard and Analytics (plan Δ-199, W4-31).** `PROPOSED` Filled by slice 5.
+
+**Δ-213 · Tests, forced colours, engines, open issues (plan Δ-200, W4-32).** `PROPOSED` Filled by slice 5.
+
+**Δ-214 · `--record-side-width` and the peek's column (W4-04).** `PROPOSED` (slice 1's own) A token hook, `--record-side-width`, 18.5rem (296px, inside spec 13's 280 to 320) in both profiles, published for slice 4's `RecordLayout`; until it lands it is a screen hook, read by the showcase record's property column (`.oq-record-side`, which was a literal 18rem, so the column is 8px wider at 1440). `AppShellPanes` is `relative` (the floating peek's containing block, D-96) and, from 768px, gives a docked `[data-slot=peek][data-mode=docked]` child an `auto` column after the list's `minmax(0,1fr)`, so the peek sizes itself from `--peek-width` or its stored width. The rule is a `:has` selector, so it wins over a page's own `md:grid-cols-*` while a docked peek is a direct child (slice's reading: slice 2's Peek is the only writer of that slot).
+
+The next derived ID is Δ-215, after the slices' own entries on the merge.

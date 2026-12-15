@@ -78,6 +78,13 @@ const requiredItems = [
   // Wave 3 slice 5 (W3-30 to W3-34, D-94 and D-95 proposed): Progress (in core), CommandMenu (not in core).
   "progress",
   "command-menu",
+  // Wave 4 slice 1 (W4-06, D-99 proposed): DueDate and RelativeTime, in core, with date-core.ts.
+  "due-date",
+  "relative-time",
+  // Wave 4 slice 2 (W4-09 to W4-16): its items here.
+  // Wave 4 slice 3 (W4-17 to W4-21): its items here.
+  // Wave 4 slice 4 (W4-22 to W4-27): its items here.
+  // Wave 4 slice 5 (W4-28 to W4-33): its items here.
   "core",
 ]
 
@@ -166,7 +173,7 @@ assert.match(files["tabs.tsx"], /TabsPrimitive\.Trigger[\s\S]*?min-h-\[var\(--to
 assert.match(files["select.tsx"], /SelectPrimitive\.ScrollUpButton[\s\S]*?min-h-\[var\(--touch-target-min\)\]/)
 assert.match(files["select.tsx"], /SelectPrimitive\.ScrollDownButton[\s\S]*?min-h-\[var\(--touch-target-min\)\]/)
 
-for (const clientFile of ["select.tsx", "choice-group.tsx", "gallery.tsx", "checkbox.tsx", "switch.tsx", "slider.tsx", "dialog.tsx", "sheet.tsx", "tooltip.tsx", "tabs.tsx", "nav-item.tsx", "use-appearance.ts", "use-overlay.tsx", "popover.tsx", "kbd.tsx", "menu.tsx", "context-menu.tsx", "combobox.tsx", "picker.tsx", "toaster.tsx", "confirm-dialog.tsx", "drawer.tsx", "copy-button.tsx"]) {
+for (const clientFile of ["select.tsx", "choice-group.tsx", "gallery.tsx", "checkbox.tsx", "switch.tsx", "slider.tsx", "dialog.tsx", "sheet.tsx", "tooltip.tsx", "tabs.tsx", "nav-item.tsx", "use-appearance.ts", "use-overlay.tsx", "popover.tsx", "kbd.tsx", "menu.tsx", "context-menu.tsx", "combobox.tsx", "picker.tsx", "toaster.tsx", "confirm-dialog.tsx", "drawer.tsx", "copy-button.tsx", "due-date.tsx", "relative-time.tsx"]) {
   assert.match(files[clientFile], /^"use client"\r?\n/, `${clientFile} must preserve its App Router client boundary`)
 }
 
@@ -238,7 +245,7 @@ assert.match(files["choice-group-core.ts"], /--choice-columns-/, "the group writ
 assert.match(files["choice-group.tsx"], /choiceColumnVars\(choices\.length\)/, "the React group writes the core's columns")
 assert.match(files["choice-group.tsx"], /choiceKeyTarget\(event, at, open\.length\)/, "the React group takes the core's keys")
 assert.ok(registry.items.find((item) => item.name === "choice-group").files.some((file) => file.path.endsWith("/choice-group-core.ts")), "choice-group installs its core")
-for (const core of ["choice-group-core.ts", "copy-core.ts", "view-state.ts"]) {
+for (const core of ["choice-group-core.ts", "copy-core.ts", "view-state.ts", "date-core.ts"]) {
   assert.doesNotMatch(files[core], /from "react"|from "@\/components\/ui\//, `${core} is shared with the plain-JS build: no React, no other item`)
 }
 
@@ -321,6 +328,8 @@ const HOOKS = [
   "counter-height",
   // Wave 2 (W2-03): the overlays' one edge, a keycap's edge and the stacking order.
   "overlay-border", "kbd-border", "z-sticky", "z-toast", "z-modal", "z-popover", "z-tooltip",
+  // Wave 4 slice 1 (W4-04, Δ-214): the record page's property column.
+  "record-side-width",
 ]
 const tokenHooks = Object.keys(JSON.parse(fs.readFileSync(path.join(root, "tokens/udesign.tokens.json"), "utf8")).hook).filter((key) => !key.startsWith("$"))
 assert.deepEqual([...HOOKS].sort(), [...tokenHooks].sort(), "this list and the token source's hook group name the same hooks")
@@ -335,6 +344,7 @@ for (const hook of HOOKS) {
 const SCREEN_HOOKS = {
   "content-max": "the record page, wave 4",
   "peek-width": "Peek, wave 4",
+  "record-side-width": "the record page, wave 4 slice 4",
 }
 // Wave 1 (W1-05): hooks published before their readers, each named with the item that adds one.
 // While a hook is listed it must have no reader; the item that adds the reader takes it out.
@@ -679,6 +689,13 @@ const SLOTS = {
   "progress.tsx": ["progress", "progress-indicator"],
   "command-menu.tsx": ["command-menu", "command-menu-field", "command-menu-chip", "command-menu-input", "command-menu-close", "command-menu-body", "command-menu-list", "command-menu-group", "command-menu-group-label", "command-menu-item", "command-menu-searching"],
   "display-options.tsx": ["display-options", "display-options-trigger", "display-options-section", "display-options-group", "display-options-sort", "display-options-desc", "display-options-switch", "display-options-columns", "display-options-reset", "display-options-default"],
+  // Wave 4 slice 1 (W4-06).
+  "due-date.tsx": ["due-date"],
+  "relative-time.tsx": ["relative-time"],
+  // Wave 4 slice 2 (W4-09 to W4-16): its files here.
+  // Wave 4 slice 3 (W4-17 to W4-21): its files here.
+  // Wave 4 slice 4 (W4-22 to W4-27): its files here.
+  // Wave 4 slice 5 (W4-28 to W4-33): its files here.
 }
 // An item that renders another item is that part and keeps its slot (wave-0-plan.md section 4).
 // MetricCard keeps "card", so a rule for cards still reaches it, and names its tone.
@@ -753,9 +770,27 @@ for (const item of registry.items) {
 
 const core = registry.items.find((item) => item.name === "core")
 assert.equal(core.type, "registry:item")
-// W3-12 (D-95 proposed): Pagination joins core; W3-19 and W3-22 (D-95, D-92 proposed): Search and
-// LinkTabs join it too, 47 files.
-assert.equal(core.files.length, 48, "core must install the complete supported source set")
+// The supported source set, named file by file, one block per change, so slices that add to core at
+// the same time each add their own block instead of moving one count (W4-02).
+const CORE_FILES = [
+  // Through v3.9.0 and waves 0 to 2.
+  "button.tsx", "badge.tsx", "alert.tsx", "card.tsx", "input.tsx", "textarea.tsx", "select.tsx", "native-select.tsx",
+  "choice-group.tsx", "choice-group-core.ts", "checkbox.tsx", "switch.tsx", "slider.tsx", "field.tsx", "description-list.tsx",
+  "dialog.tsx", "sheet.tsx", "tooltip.tsx", "tabs.tsx", "table.tsx", "icon-button.tsx", "status-badge.tsx", "metric-card.tsx",
+  "empty-state.tsx", "responsive-collection.tsx", "lockup.tsx", "page-canvas.tsx", "app-shell.tsx", "nav-item.tsx", "counter.tsx",
+  "kbd.tsx", "confirm-dialog.tsx", "copy-button.tsx", "copy-core.ts", "use-appearance.ts", "use-overlay.tsx", "spinner.tsx",
+  "skeleton.tsx", "pressable.tsx",
+  // Wave 3 (D-86 to D-95): ListRow and its models, Pagination, Search, LinkTabs, Progress.
+  "list-row.tsx", "use-selection.ts", "selection-core.ts", "use-shortcut.ts", "undo-core.ts", "pagination.tsx", "search.tsx",
+  "link-tabs.tsx", "progress.tsx",
+  // Wave 4 slice 1 (W4-05, W4-06; D-99): the due mark, the relative time and their plain core.
+  "due-date.tsx", "relative-time.tsx", "date-core.ts",
+  // Wave 4 slice 2 (W4-09 to W4-16): its core files here.
+  // Wave 4 slice 3 (W4-17 to W4-21): its core files here (breadcrumbs).
+  // Wave 4 slice 4 (W4-22 to W4-27): its core files here (record-layout, property-list, steps, disclosure).
+  // Wave 4 slice 5 (W4-28 to W4-33): its core files here.
+]
+assert.deepEqual(core.files.map((file) => path.basename(file.path)).sort(), [...CORE_FILES].sort(), "core must install the complete supported source set, and only it")
 // W2-28, W2-29: ChoiceGroup's core and CopyButton with its core are in core (D-83).
 for (const name of ["choice-group-core.ts", "copy-button.tsx", "copy-core.ts"]) {
   assert.ok(core.files.some((file) => file.path.endsWith(`/${name}`)), `core installs ${name}`)
@@ -937,5 +972,25 @@ assert.ok(commandItem.files.some((file) => file.path.endsWith("/command-core.ts"
 assert.ok(!core.files.some((file) => /\/(?:command-menu\.tsx|command-core\.ts)$/.test(file.path)), "the command menu and its model are not in core")
 assert.doesNotMatch(files["command-core.ts"], /from "react"|@base-ui/, "command-core.ts imports no React and no Base UI")
 assert.doesNotMatch(files["command-menu.tsx"], /variant="default"|bg-\[var\(--primary\)\]/, "the command menu never uses the accent")
+
+// Wave 4 slice 1 (W4-01, W4-05 to W4-07; D-99, D-100, D-105; Δ-192, Δ-193). react-day-picker 10
+// and the date-fns it brings belong to the DatePicker (slice 3), never to core: core stays free of
+// them beside @base-ui/react, sonner and @tanstack/*. date-core.ts is plain and installs as a lib.
+assert.equal(devDependencies["react-day-picker"], "^10.0.3", "react-day-picker is the release wave 4 measured (D-100)")
+assert.doesNotMatch(coreSources, /from "(?:react-day-picker|date-fns|@date-fns\/tz)/, "core stays free of react-day-picker, date-fns and @date-fns/tz")
+assert.ok(!(core.dependencies ?? []).some((dependency) => /^(?:react-day-picker|date-fns|@date-fns\/tz)(?:@|$)/.test(dependency)), "core installs no date library")
+for (const name of ["due-date", "relative-time"]) {
+  const item = registry.items.find((entry) => entry.name === name)
+  assert.ok(item.files.some((file) => file.path.endsWith("/date-core.ts") && file.type === "registry:lib"), `${name} installs date-core.ts as a lib`)
+  assert.ok(!(item.dependencies ?? []).length, `${name} adds no package`)
+}
+assert.doesNotMatch(files["date-core.ts"], /from "|import\(/, "date-core.ts imports nothing: Intl only")
+assert.match(files["due-date.tsx"], /<time\b/, "DueDate is a <time>")
+assert.match(files["due-date.tsx"], /<Badge asChild variant="icon" tone="warning">/, "overdue is Badge B in the warning tone (D-65, D-72)")
+assert.match(files["relative-time.tsx"], /\[font-variant-numeric:tabular-nums\]/, "RelativeTime sets its figures tabular")
+// D-105 (W4-07): Button wrap and GlobalVision's icon sizing; CardDescription a block.
+assert.match(files["button.tsx"], /data-wrap=/, "Button names its wrap for the stylesheet and a test")
+assert.ok(files["button.tsx"].includes("[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4"), "a Button sizes its icons as GlobalVision's does")
+assert.match(files["card.tsx"], /const CardDescription = React\.forwardRef<HTMLDivElement/, "CardDescription is a block, as GlobalVision's")
 
 console.log(`registry contract passed for ${registry.items.length} items`)

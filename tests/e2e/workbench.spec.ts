@@ -180,7 +180,9 @@ test("?component=button opens the Button page, page= still opens a page, and the
 test("the Button matrix has every variant, size and state, or n/a with a reason", async ({ page }) => {
   const bench = await openWorkbench(page, "component=button")
   const variants = ["default", "secondary", "outline", "ghost", "destructive", "link"]
-  const sizes = ["default", "compact", "icon"]
+  // Wave 4 (W4-07, D-105): "icon and label" draws a bare icon, sized by the button; "wrap" a label
+  // on two lines.
+  const sizes = ["default", "compact", "icon", "icon and label", "wrap"]
   const states = ["rest", "hover", "pressed", "focus-visible", "disabled", "pending"]
   for (const size of sizes) {
     for (const variant of variants) {
@@ -192,8 +194,9 @@ test("the Button matrix has every variant, size and state, or n/a with a reason"
     }
   }
   // The static twin: ud-btn has the six variants in every state, pending through aria-busy (D-73),
-  // and one padding; the compact and icon blocks each say why they have no static row.
-  await expect(bench.locator('td[data-wb-cell][data-wb-kind="static"]:not([data-wb-na])')).toHaveCount(6 * 6)
+  // and one padding, plain, with a bare icon and with ud-btn-wrap; the compact and icon blocks each
+  // say why they have no static row.
+  await expect(bench.locator('td[data-wb-cell][data-wb-kind="static"]:not([data-wb-na])')).toHaveCount(3 * 6 * 6)
   const gaps = bench.locator('[data-wb-kind="static"][data-wb-na]')
   await expect(gaps).toHaveCount(2)
   for (const text of await gaps.allInnerTexts()) expect(text).toMatch(/^n\/a .{20,}/)
@@ -581,8 +584,9 @@ test("axe finds nothing in any quadrant but the known defects", async ({ page })
 test("every cell is named, and a pending cell keeps its name", async ({ page }) => {
   const bench = await openWorkbench(page, "component=button")
   const controls = bench.locator("td[data-wb-cell]:not([data-wb-na]) button")
-  await expect(controls).toHaveCount(108 + 36)
-  for (const control of await controls.all()) await expect(control).toHaveAccessibleName("Save")
+  // Five blocks of React cells, three of static ones (W4-07 added "icon and label" and "wrap").
+  await expect(controls).toHaveCount(5 * 36 + 3 * 36)
+  for (const control of await controls.all()) await expect(control).toHaveAccessibleName(/^(Save|Marquer comme payé)$/)
   await expect(cell(bench, "react", "default", "icon", "pending").locator("button")).toHaveAttribute("aria-busy", "true")
 })
 
@@ -663,8 +667,8 @@ test("a disabled ghost or link button draws no box, React and static", async ({ 
   const fills = await bench
     .locator('td[data-wb-cell][data-state="disabled"]:is([data-variant="ghost"], [data-variant="link"]):not([data-wb-na]) button')
     .evaluateAll((els) => els.map((el) => getComputedStyle(el).backgroundColor))
-  // ghost and link, React at three sizes and ud-btn-ghost and ud-btn-link at one, in four quadrants.
-  expect(fills.length).toBe(4 * (2 * 3 + 2))
+  // ghost and link, React at five sizes and ud-btn-ghost and ud-btn-link at three, in four quadrants.
+  expect(fills.length).toBe(4 * (2 * 5 + 2 * 3))
   for (const fill of fills) expect(fill).toBe("rgba(0, 0, 0, 0)")
 })
 

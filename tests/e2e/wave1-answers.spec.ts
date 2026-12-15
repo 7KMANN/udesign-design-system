@@ -25,8 +25,9 @@ const queueRows = (page: Page) =>
       height: (row as HTMLElement).offsetHeight,
       boxes: row.querySelectorAll('[data-slot="badge"]:not([data-variant="icon"])').length,
       boxWords: [...row.querySelectorAll('[data-slot="badge"]:not([data-variant="icon"])')].map((box) => box.textContent?.trim()),
-      icons: [...row.querySelectorAll('[data-slot="badge"][data-variant="icon"]')].map((badge) => ({
-        word: badge.textContent?.trim(),
+      // The registry DueDate (W4-06) is Badge B on its own <time>, so its slot is due-date.
+      icons: [...row.querySelectorAll(':is([data-slot="badge"], [data-slot="due-date"])[data-variant="icon"]')].map((badge) => ({
+        word: (badge.querySelector('[aria-hidden="true"]:not([data-slot="badge-icon"])') ?? badge).textContent?.trim(),
         mark: Boolean(badge.querySelector('[data-slot="badge-icon"]')),
       })),
       parts: [...row.querySelectorAll(".ud-list-row-title, .oq-due, .oq-status, .oq-owner")].map((part) =>
@@ -52,7 +53,9 @@ for (const theme of ["light", "dark"] as const) {
     expect(rows.some((row) => /J-\d{4}/.test(row.text))).toBe(false)
     const late = rows.filter((row) => row.text.includes("Overdue"))
     expect(late.length).toBeGreaterThan(0)
-    for (const row of late) expect(row.icons, row.text).toEqual([{ word: expect.stringMatching(/^Overdue, /), mark: true }])
+    // The registry DueDate since wave 4 (W4-06, D-99, Δ-195): the row form says "Overdue" alone, the
+    // whole date in its title and its hidden words; the peek and the record add the date.
+    for (const row of late) expect(row.icons, row.text).toEqual([{ word: "Overdue", mark: true }])
     // A date that is not late is plain text, today's included.
     for (const row of rows.filter((row) => !row.text.includes("Overdue"))) expect(row.icons, row.text).toEqual([])
   })

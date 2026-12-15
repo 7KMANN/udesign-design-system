@@ -644,6 +644,30 @@
       ]
     },
     {
+      "name": "due-date",
+      "type": "registry:ui",
+      "title": "DueDate",
+      "description": "When something is due and where that stands: the date, or Bientôt, Aujourd'hui or En retard, one mark for lists, peeks and records.",
+      "docs": "<DueDate value=\"2026-12-19\" /> in a row; form=\"full\" in a peek or a record (\"En retard · mer. 9 déc.\"); done when the work is finished (no status, the date muted). The value is a plain day, \"YYYY-MM-DD\", read against today in the page's zone (zone, or today=\"2026-12-11\" when the page renders on a server). Row form: the short date, muted (\"ven. 18 déc.\"), or the word alone: \"Bientôt\" in 1 or 2 days, \"Aujourd'hui\", \"En retard\" (Soon, Today, Overdue in English, after the nearest lang). Overdue is Badge B in the warning tone, its fixed icon beside the word (D-65, D-72); soon and today stay in ink; a date that is not late is words alone (D-75). A <time dateTime>; the accessible text holds the whole date and the status (\"Échéance : vendredi 11 décembre 2026, en retard\"), the title the whole date. It moves at midnight on the shared minute. date-core.ts, installed beside it, has no React: parseDay, formatDay, dueStatus, relativeWords, parseTime, formatTime, dayInZone, instantAt. Static: the generator writes the words, the overdue mark is ud-badge ud-badge-warning ud-badge-icon. In core. See DESIGN.md \"Every other item\".",
+      "registryDependencies": ["utils", "@udesign/badge"],
+      "files": [
+        { "path": "registry/new-york/ui/due-date.tsx", "type": "registry:ui", "target": "components/ui/due-date.tsx" },
+        { "path": "registry/new-york/ui/date-core.ts", "type": "registry:lib", "target": "components/ui/date-core.ts" }
+      ]
+    },
+    {
+      "name": "relative-time",
+      "type": "registry:ui",
+      "title": "RelativeTime",
+      "description": "When something happened, in words up to 7 days (il y a 3 heures, hier), then the date; the whole date and time on hover and for a screen reader.",
+      "docs": "<RelativeTime value={comment.createdAt} /> (a Date, an ISO string or milliseconds). Intl.RelativeTimeFormat with numeric \"auto\" in fr-CA or en-CA after the nearest lang: \"maintenant\", \"il y a 5 minutes\", \"il y a 3 heures\", \"hier\", then the short date past 7 days. A <time dateTime title> in tabular figures; the title and the accessible text hold the whole date and time (\"vendredi 11 décembre 2026 à 9 h 00\"). One shared minute moves every RelativeTime on the page (date-core). focusable adds a Tab stop and a Tooltip, where the time is the only date shown, such as a record's foot; never in a feed. now and zone for a server or a test. Static: a <time datetime title> with the words the generator wrote. In core. See DESIGN.md \"Every other item\".",
+      "registryDependencies": ["utils", "@udesign/tooltip"],
+      "files": [
+        { "path": "registry/new-york/ui/relative-time.tsx", "type": "registry:ui", "target": "components/ui/relative-time.tsx" },
+        { "path": "registry/new-york/ui/date-core.ts", "type": "registry:lib", "target": "components/ui/date-core.ts" }
+      ]
+    },
+    {
       "name": "core",
       "type": "registry:item",
       "title": "UDesign Core",
@@ -709,7 +733,10 @@
         { "path": "registry/new-york/ui/pagination.tsx", "type": "registry:ui", "target": "components/ui/pagination.tsx" },
         { "path": "registry/new-york/ui/search.tsx", "type": "registry:ui", "target": "components/ui/search.tsx" },
         { "path": "registry/new-york/ui/link-tabs.tsx", "type": "registry:ui", "target": "components/ui/link-tabs.tsx" },
-        { "path": "registry/new-york/ui/progress.tsx", "type": "registry:ui", "target": "components/ui/progress.tsx" }
+        { "path": "registry/new-york/ui/progress.tsx", "type": "registry:ui", "target": "components/ui/progress.tsx" },
+        { "path": "registry/new-york/ui/due-date.tsx", "type": "registry:ui", "target": "components/ui/due-date.tsx" },
+        { "path": "registry/new-york/ui/relative-time.tsx", "type": "registry:ui", "target": "components/ui/relative-time.tsx" },
+        { "path": "registry/new-york/ui/date-core.ts", "type": "registry:lib", "target": "components/ui/date-core.ts" }
       ]
     }
   ]

@@ -314,7 +314,7 @@ export function OpsRecord() {
                       <JobStatus status={job.status} />
                       <span>{job.client}</span>
                       <span aria-hidden="true">·</span>
-                      <DueDate job={job} />
+                      <DueDate job={job} form="full" />
                     </div>
                     <p className={`m-0 ${SMALL}`}><span className="font-semibold">Next step:</span> {nextStep(job)}</p>
                   </div>

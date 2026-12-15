@@ -12,10 +12,11 @@ import { expect, test, type Locator, type Page } from "@playwright/test"
 const QUADRANTS = ["presentation-light", "presentation-dark", "operations-light", "operations-dark"] as const
 const WHERE = ["on the surface", "in a card"] as const
 const CONTROLS = ["accent", "secondary", "outline", "ghost", "destructive", "link", "input", "select", "checkbox", "switch", "tabs", "choices", "row"]
-const LABELS = ["badge", "status"]
+// W4-07 (D-105): CardDescription, a block that may hold a list, with ud-card-description.
+const LABELS = ["badge", "status", "description"]
 const STATES = ["rest", "hover", "pressed", "focus-visible"]
 /** The blocks whose control has a static class: ud-btn's four variants, ud-input, ud-pressable, ud-badge (tag and icon). */
-const STATIC = ["accent", "secondary", "outline", "ghost", "input", "row", "badge", "status"]
+const STATIC = ["accent", "secondary", "outline", "ghost", "input", "row", "badge", "status", "description"]
 const TRANSPARENT = "rgba(0, 0, 0, 0)"
 
 /**

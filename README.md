@@ -337,6 +337,14 @@ useCommands([{ id: "orders", label: "Commandes", group: "goto", href: "/orders" 
 useCommandContext(selected.length ? { label: `${selected.length} commandes`, items: bulkActions } : null, [selected])
 ```
 
+Dates, in v4.3.0 (unreleased), both in `core`, both with `date-core.ts` (days, times, zones and their words, no React and no library):
+
+- `due-date`: `<DueDate value="2026-12-19" />` in a row, `form="full"` in a peek or a record, `done` once the work is finished. The value is a plain day, `"YYYY-MM-DD"`, read against today in the page's zone; pass `today="2026-12-11"` when the page renders on a server. "Bientôt", "Aujourd'hui" and "En retard" (Soon, Today, Overdue after the nearest `lang`); overdue is Badge B in the warning tone. Replace a product's own overdue mark with it.
+- `relative-time`: `<RelativeTime value={comment.createdAt} />`, "il y a 3 heures", "hier", then the date past 7 days; the whole date and time in its title and its accessible text. `focusable` adds a Tab stop and a Tooltip where the time is the only date shown. Every `RelativeTime` on the page moves on one shared minute.
+- `date-core.ts` exports `parseDay("demain", today)`, `formatDay`, `dueStatus`, `relativeWords`, `parseTime`, `formatTime`, `timeSteps`, `dayInZone` and `instantAt`, for a server or a static generator. Weeks start on Monday.
+
+`Button` gains `wrap` (a label on two lines, the height a floor; static `ud-btn-wrap`) and sizes its icons 16px unless they set a `size-*` class, as GlobalVision's copy does. `CardDescription` is a `<div>` with an `HTMLDivElement` ref (static `ud-card-description`).
+
 The toasts and the undo model, installed by name (not in `core` in v4.1.0: it adds `sonner` ^2.0.8):
 
 - `toaster`: `<Toaster />`, mounted once in the app root, and `toast`. `toast.success("Lien copié")` stays 5s (`--toast-duration`); `toast.error(...)` stays until closed. `toast.undo("Commande archivée", restore)` is for a change that has already applied: it shows "Annuler" for 8s (`--undo-window`) and puts the change on the document's undo stack, so Ctrl or Cmd+Z undoes it after the toast closed, anywhere but in a text field. `{ hold: true, onCommit: send }` is a tick's hold (3s, `--task-undo-window`, the task scenario's bar): nothing is sent until the hold ends, and an undo inside it sends nothing. While a Dialog, a Sheet or a Drawer is open the toasts render inside it. sonner's own `toast()` calls keep working, in the same look. It installs `undo-core.ts`, the stack with no React, beside it.
