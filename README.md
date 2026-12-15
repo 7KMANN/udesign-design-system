@@ -343,6 +343,14 @@ Dates, in v4.3.0 (unreleased), both in `core`, both with `date-core.ts` (days, t
 - `relative-time`: `<RelativeTime value={comment.createdAt} />`, "il y a 3 heures", "hier", then the date past 7 days; the whole date and time in its title and its accessible text. `focusable` adds a Tab stop and a Tooltip where the time is the only date shown. Every `RelativeTime` on the page moves on one shared minute.
 - `date-core.ts` exports `parseDay("demain", today)`, `formatDay`, `dueStatus`, `relativeWords`, `parseTime`, `formatTime`, `timeSteps`, `dayInZone` and `instantAt`, for a server or a static generator. Weeks start on Monday.
 
+The record, in v4.3.0 (unreleased). `record-layout`, `property-list`, `steps` and `disclosure` are in `core`; `editable-text` and `timeline` are installed by name:
+
+- `record-layout`: `<RecordLayout><RecordHeader>…</RecordHeader><RecordSidebar><PropertyList>…</PropertyList></RecordSidebar><RecordMain>…</RecordMain></RecordLayout>`. From 1024px the main column beside a sticky sidebar of `--record-side-width`; under it the sidebar folds behind "Détails", open from 768px. A static page writes `ud-record`, `ud-record-header`, `ud-record-side` and `ud-record-main`.
+- `property-list`: `<Property label="Statut"><Picker trigger="ghost" label="Statut" … /></Property>`, `readOnly="<reason>"` for a value that changes elsewhere (a lock and its reason), `PropertyGroup` to fold a group, `PropertyFoot created={…} createdBy="Jules" updated={…}`. A search shows past 12 properties. `usePropertyField()` gives a control its label's id.
+- `editable-text`: `<EditableText label="Titre" value={title} required onCommit={(next, previous) => save(next)} undo={{ label: (next) => `Titre : ${next}` }} />`. Return a promise from `onCommit` to show the wait; a rejection puts the value back and its message goes in an error toast. It installs `edit-core.ts`, the keys and the commit with no React.
+- `timeline`: `<Timeline><TimelineDay label={timelineDayLabel(day, today)}><TimelineItem icon={<Check />} tone="success" who="Maya" what="a marqué la commande prête" at={instant} /></TimelineDay></Timeline>`, `TimelineHidden` around older events, `TimelineComment` for the comment box, `condensed` in a peek. A static feed writes the `ud-timeline` classes.
+- `steps` and `disclosure`: `<Steps steps={["Articles", "Tailles", "Soumission"]} current={1} />` and `<Disclosure summary="Comment choisir sa taille">…</Disclosure>` (`open` and `onOpenChange` to keep the state), the same markup as `ud-steps` and `ud-disclosure`.
+
 `Button` gains `wrap` (a label on two lines, the height a floor; static `ud-btn-wrap`) and sizes its icons 16px unless they set a `size-*` class, as GlobalVision's copy does. `CardDescription` is a `<div>` with an `HTMLDivElement` ref (static `ud-card-description`).
 
 The toasts and the undo model, installed by name (not in `core` in v4.1.0: it adds `sonner` ^2.0.8):
@@ -474,6 +482,7 @@ A hook is a size a component reads, so a profile, a proposal overlay or a region
 | `--tracking-display` | -0.025em (-0.02em in operations) | `ud-display` (D-69) |
 | `--sidebar-rail-width` | 4rem | nothing yet: the sidebar rail (W1-12) moved to wave 4 |
 | `--content-max`, `--peek-width` | none, 20rem | screens only, until their parts arrive (the record page and Peek in wave 4) |
+| `--record-side-width` | 18.5rem | RecordLayout, `ud-record` (wave 4 slice 4), which also read `--content-max` for the header and the main column beside it |
 
 - `--border-width` thins surface hairlines only. A control's boundary (a field, a checkbox, a choice, a switch) keeps a literal 1px, so no token can take it away.
 - A focus ring drawn inside its control (a field, the table's scroll region) reads the width only.

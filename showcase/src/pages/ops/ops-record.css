@@ -1,0 +1,41 @@
+/* The project record (wave 4 slice 4, W4-27): its layout is RecordLayout (ud-record in
+   css/components.css), so this file only places the page's own parts. The old .oq-record rules in
+   ops-queue.css go in slice 5. */
+
+/* The pane's one inset. */
+.or-record {
+  padding: var(--surface-padding, 1rem);
+}
+
+/* The title and its facts on the left, the record's action and its menu on the right. */
+.or-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+/* "Next step:" then its value. The value's hover box is pulled back over its own inset
+   (EditableText's -mx-2), so this gap is also where its text starts. */
+.or-next {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: var(--space-2);
+}
+
+/* A comment box on the thread's text column: the field, then its button. */
+.or-comment {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-2);
+}
+.or-comment > textarea {
+  inline-size: 100%;
+}
+.or-comment-body {
+  margin: var(--space-1) 0 0;
+  color: var(--foreground);
+  white-space: pre-wrap;
+}

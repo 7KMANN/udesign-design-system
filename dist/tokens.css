@@ -3454,6 +3454,190 @@ html:has(.ud-dialog:modal, .ud-sheet:modal) { overflow: hidden; }
 
 /* Wave 4 slice 4 (W4-22 to W4-27): ud-record, the property list, ud-timeline, steps and disclosure. */
 
+/* Record: a record's page, its main column beside its properties (W4-24; D-97, Δ-207, Δ-209
+   proposed). RecordLayout renders these classes, so the React page and a static one read one
+   stylesheet: <div class="ud-record"><header class="ud-record-header">…</header>
+   <aside class="ud-record-side" aria-label="Propriétés">…</aside><div class="ud-record-main">…</div></div>.
+   The sidebar comes after the header in the document, so a keyboard reaches the properties right
+   after the title. From 1024px the header and the main column, at most --content-max, sit beside a
+   sidebar of --record-side-width, sticky in the pane, met on a 1px --border rule: no card, no shadow
+   (D-71). Under 1024px the sidebar stacks after the header: open on a static page; behind "Détails"
+   (ud-disclosure) in the React one, open from 768px and closed under it. */
+.ud-record {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: "header" "side" "main";
+  align-items: start;
+  gap: var(--space-4);
+  min-inline-size: 0;
+}
+.ud-record-header { grid-area: header; display: grid; gap: var(--space-2); min-inline-size: 0; }
+.ud-record-main {
+  grid-area: main;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: var(--space-4);
+  min-inline-size: 0;
+}
+.ud-record-side { grid-area: side; min-inline-size: 0; }
+/* The React fold is pulled out by its own inset, so "Détails" and the labels line up with the title. */
+.ud-record-side > .ud-disclosure { margin-inline: calc(-1 * var(--space-2)); }
+@media (min-width: 1024px) {
+  .ud-record {
+    grid-template-columns: minmax(0, 1fr) var(--record-side-width, 18.5rem);
+    grid-template-rows: auto minmax(0, 1fr);
+    grid-template-areas: "header side" "main side";
+    column-gap: 0;
+    /* --content-max is none in presentation: the sum is then invalid, and the record takes the pane. */
+    max-inline-size: calc(var(--content-max, none) + var(--record-side-width, 18.5rem));
+    margin-inline: auto;
+  }
+  .ud-record-header,
+  .ud-record-main { padding-inline-end: var(--space-6); }
+  .ud-record-side {
+    align-self: stretch;
+    padding-inline-start: var(--space-6);
+    /* A literal 1px in --border, as the kbd's edge: --border-width is 0 inside operations panes. */
+    border-inline-start: 1px solid var(--border);
+  }
+  .ud-record-side > * { position: sticky; top: var(--space-4); }
+  /* The React sidebar's fold is always open here, its heading gone. */
+  .ud-record-side > .ud-disclosure { margin-inline: 0; }
+  .ud-record-side > .ud-disclosure > summary { display: none; }
+  .ud-record-side > .ud-disclosure > :not(summary) { padding: 0; }
+}
+
+/* Timeline: what happened to a record, and the comments on it (W4-26; D-101, Δ-209 proposed). The
+   React Timeline renders these classes. Each day a heading over an <ol class="ud-timeline-items">;
+   each event an <li class="ud-timeline-item">: a round badge (32px, 16 with data-condensed on the
+   timeline) holding the icon in its tone (data-tone, aria-hidden), on a 2px --border thread; then
+   <div class="ud-timeline-body"> with <p class="ud-timeline-text"><span class="ud-timeline-who">Maya
+   </span> a changé le statut <time class="ud-timeline-time" datetime title>il y a 3 heures</time></p>
+   and <div class="ud-timeline-actions">. Words carry the meaning (ban 11); no card, no line between
+   events (D-70). <li class="ud-timeline-hidden"><button class="ud-timeline-toggle" aria-expanded>
+   4 événements masqués</button></li> folds events away (a static page writes them out or links
+   them). <div class="ud-timeline-comment"> holds a comment box on the text column. In a timeline
+   under 28rem the actions drop under the text. */
+.ud-timeline {
+  container: ud-timeline / inline-size;
+  --timeline-badge: 2rem;
+  display: grid;
+  gap: var(--space-6);
+  min-inline-size: 0;
+}
+.ud-timeline[data-condensed] { --timeline-badge: 1rem; gap: var(--space-4); }
+.ud-timeline-day { display: grid; gap: var(--space-3); min-inline-size: 0; }
+.ud-timeline-day > :is(h2, h3, h4) {
+  margin: 0;
+  color: var(--muted-foreground);
+  font-size: var(--text-xs, 0.75rem);
+  line-height: var(--text-xs-leading, 1rem);
+  font-weight: var(--fw-semibold);
+}
+.ud-timeline-items {
+  --timeline-gap: var(--space-4);
+  display: grid;
+  gap: var(--timeline-gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ud-timeline[data-condensed] .ud-timeline-items { --timeline-gap: var(--space-3); }
+/* The thread the events hang on: each event draws its piece, from its badge down to the next event,
+   so the thread starts at the first badge and stops at the last. The next badge covers its end. */
+.ud-timeline-items > li:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  inset-block: calc(var(--timeline-badge) / 2) calc(var(--timeline-gap) * -1);
+  inset-inline-start: calc(var(--timeline-badge) / 2 - 1px);
+  inline-size: 2px;
+  background: var(--border);
+}
+/* A fold of hidden events has no badge: the thread runs through it. */
+.ud-timeline-items > .ud-timeline-hidden:not(:last-child)::before { inset-block-start: 0; }
+.ud-timeline-item,
+.ud-timeline-hidden {
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--timeline-badge) minmax(0, 1fr);
+  column-gap: var(--space-3);
+  align-items: start;
+  min-inline-size: 0;
+}
+/* The first event TimelineHidden shows takes the focus. */
+.ud-timeline-item:focus-visible { outline: var(--focus-ring-width, 2px) solid var(--interactive-focus); outline-offset: var(--focus-ring-offset, 2px); border-radius: var(--radius); }
+/* The neutral badge's fill is the page's own tone in some profiles, so it keeps a 1px edge in the
+   thread's colour; a toned badge is told by its fill. */
+.ud-timeline-badge {
+  position: relative;
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  inline-size: var(--timeline-badge);
+  block-size: var(--timeline-badge);
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  background: var(--tone-neutral-surface);
+  color: var(--tone-neutral-foreground);
+}
+.ud-timeline-badge[data-tone]:not([data-tone="neutral"]) { border-color: transparent; }
+.ud-timeline-badge > svg { inline-size: 1rem; block-size: 1rem; }
+.ud-timeline[data-condensed] .ud-timeline-badge > svg { inline-size: 0.625rem; block-size: 0.625rem; }
+.ud-timeline-badge[data-tone="info"] { background: var(--tone-info-surface); color: var(--tone-info-foreground); }
+.ud-timeline-badge[data-tone="success"] { background: var(--tone-success-surface); color: var(--tone-success-foreground); }
+.ud-timeline-badge[data-tone="warning"] { background: var(--tone-warning-surface); color: var(--tone-warning-foreground); }
+.ud-timeline-badge[data-tone="danger"] { background: var(--tone-danger-surface); color: var(--tone-danger-foreground); }
+.ud-timeline-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-1) var(--space-3);
+  min-block-size: var(--timeline-badge);
+  min-inline-size: 0;
+  font-size: var(--text-sm, 0.875rem);
+  line-height: var(--text-sm-leading, 1.25rem);
+}
+.ud-timeline-text { margin: 0; min-inline-size: 0; color: var(--foreground); overflow-wrap: anywhere; }
+.ud-timeline-who { font-weight: var(--fw-semibold); }
+.ud-timeline-time { color: var(--muted-foreground); white-space: nowrap; }
+.ud-timeline-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1); justify-self: end; }
+.ud-timeline-more { grid-column: 1 / -1; min-inline-size: 0; }
+@container ud-timeline (max-width: 27.98rem) {
+  .ud-timeline-body { grid-template-columns: minmax(0, 1fr); }
+  .ud-timeline-actions { justify-self: start; }
+}
+.ud-timeline-toggle {
+  grid-column: 2;
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--touch-target-min);
+  margin-inline-start: calc(var(--space-2) * -1);
+  padding: 0 var(--space-2);
+  border: 0;
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--muted-foreground);
+  font: inherit;
+  font-size: var(--text-sm, 0.875rem);
+  line-height: var(--text-sm-leading, 1.25rem);
+  cursor: pointer;
+  transition: background-color var(--motion-duration-instant) var(--motion-easing-standard), color var(--motion-duration-instant) var(--motion-easing-standard);
+}
+@media (hover: hover) {
+  .ud-timeline-toggle:hover { background: var(--interactive-hover); color: var(--foreground); }
+}
+.ud-timeline-toggle:active { background: var(--interactive-pressed); color: var(--foreground); }
+.ud-timeline-toggle:focus-visible { outline: var(--focus-ring-width, 2px) solid var(--interactive-focus); outline-offset: var(--focus-ring-offset, 2px); }
+.ud-timeline-comment { margin-inline-start: calc(var(--timeline-badge, 2rem) + var(--space-3)); min-inline-size: 0; }
+/* Forced colours: the thread and the badges are backgrounds, which forced colours remove; the thread
+   keeps CanvasText, each badge an edge. */
+@media (forced-colors: active) {
+  .ud-timeline-items > li::before { forced-color-adjust: none; background: CanvasText; }
+  .ud-timeline-badge, .ud-timeline-badge[data-tone] { border: 1px solid CanvasText; }
+}
+
 /* Wave 4 slice 5 (W4-28 to W4-33): the sidebar rail and the hardening. */
 
 /* Gallery: a product's photos to swipe, with thumbnails named by their view (DESIGN.md "Showing

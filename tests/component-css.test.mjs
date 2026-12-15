@@ -103,7 +103,15 @@ const MIRROR = {
   "relative-time": "the generator writes the words once, in a <time datetime title> with the whole date; nothing moves on a static page, so there is no class and no script",
   // Wave 4 slice 2 (W4-09 to W4-16): its entries here.
   // Wave 4 slice 3 (W4-17 to W4-21): its entries here.
-  // Wave 4 slice 4 (W4-22 to W4-27): its entries here.
+  // Wave 4 slice 4 (W4-22 to W4-27; D-97, D-101, Δ-207 to Δ-209): Steps and Disclosure leave the static
+  // patterns for their React twins, which render the same markup; RecordLayout and Timeline render their
+  // static twins' classes, so the React and the static record read one stylesheet.
+  steps: ["ud-steps"],
+  disclosure: ["ud-disclosure"],
+  "record-layout": ["ud-record", "ud-record-header", "ud-record-main", "ud-record-side"],
+  timeline: ["ud-timeline", "ud-timeline-day", "ud-timeline-items", "ud-timeline-item", "ud-timeline-hidden", "ud-timeline-badge", "ud-timeline-body", "ud-timeline-text", "ud-timeline-who", "ud-timeline-time", "ud-timeline-actions", "ud-timeline-more", "ud-timeline-toggle", "ud-timeline-comment"],
+  "property-list": "a value edited in place needs script (the pickers, the edit model, the search); a static page shows a record's facts read-only in ud-description-list (dense in operations, D-98), and its times as a <time datetime title>",
+  "editable-text": "editing in place needs script (the keys, the save and its refusal, the undo toast); a static page edits in a form with ud-input",
   // Wave 4 slice 5 (W4-28 to W4-33): its entries here.
   core: "a bundle, not a component",
 }
@@ -114,8 +122,7 @@ const MIRROR = {
 // name its React twin will take. Fail-closed like MIRROR: a class here ships, and a shipped class is
 // declared here or there.
 const STATIC_PATTERNS = {
-  steps: ["ud-steps"],
-  disclosure: ["ud-disclosure"],
+  // Wave 4 slice 4 (W4-25, Δ-208): steps and disclosure have their React twins now, so they are in MIRROR.
   // Static batch 2 (W2-28): the product tile, whose React form is Pressable plus Card.
   "product-tile": ["ud-product-tile", "ud-product-tile-photo", "ud-product-tile-title", "ud-product-tile-meta"],
 }

@@ -578,3 +578,25 @@ test('operations dark: an overlay keeps a visible edge on the dimmed page, the p
     assert(ratio > contrast(ring, surface), `the edge shows more than the ring alone on ${name}`);
   }
 });
+
+// Wave 4 slice 4 (W4-23, W4-26; D-97, D-101 proposed): the record's parts where they sit. A record
+// sits on the page (presentation's --background) or the work panel (operations' --card), and a peek
+// or a card in the panel on --panel-card. A property's label and a read-only value's lock are the
+// quiet text there; the lock and an EditableText take the ink on the hover and pressed steps; an
+// empty required value's message is the danger text. The timeline's who, what and when are ink and
+// quiet text on the same surfaces, and its badges' icons read on each tone's fill.
+for (const [themeName, tree] of profiles) {
+  test(`${themeName} the record's labels, lock, edit and timeline read where they sit`, () => {
+    for (const surface of ['role.background', 'role.card', 'role.panel-card']) {
+      assertPair(tree, 'role.muted-foreground', surface);
+      assertPair(tree, 'role.foreground', surface);
+      assertPair(tree, 'tone.danger.foreground', surface);
+    }
+    for (const step of ['interactive.hover', 'interactive.pressed']) {
+      assertPair(tree, 'role.foreground', step);
+    }
+    for (const tone of ['neutral', 'info', 'success', 'warning', 'danger']) {
+      assertOrPending(themeName, tree, `tone.${tone}.foreground`, `tone.${tone}.surface`, 3, []);
+    }
+  });
+}

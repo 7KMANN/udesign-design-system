@@ -83,7 +83,14 @@ const requiredItems = [
   "relative-time",
   // Wave 4 slice 2 (W4-09 to W4-16): its items here.
   // Wave 4 slice 3 (W4-17 to W4-21): its items here.
-  // Wave 4 slice 4 (W4-22 to W4-27): its items here.
+  // Wave 4 slice 4 (W4-22 to W4-27; D-97, D-101 proposed): the record. PropertyList, RecordLayout,
+  // Steps and Disclosure in core; EditableText and Timeline not.
+  "steps",
+  "disclosure",
+  "property-list",
+  "record-layout",
+  "editable-text",
+  "timeline",
   // Wave 4 slice 5 (W4-28 to W4-33): its items here.
   "core",
 ]
@@ -342,9 +349,7 @@ for (const hook of HOOKS) {
 // (showcase/src/pages/ops), and each one's registry part arrives in the wave named here. When the
 // part lands, its hook leaves this list.
 const SCREEN_HOOKS = {
-  "content-max": "the record page, wave 4",
   "peek-width": "Peek, wave 4",
-  "record-side-width": "the record page, wave 4 slice 4",
 }
 // Wave 1 (W1-05): hooks published before their readers, each named with the item that adds one.
 // While a hook is listed it must have no reader; the item that adds the reader takes it out.
@@ -694,7 +699,13 @@ const SLOTS = {
   "relative-time.tsx": ["relative-time"],
   // Wave 4 slice 2 (W4-09 to W4-16): its files here.
   // Wave 4 slice 3 (W4-17 to W4-21): its files here.
-  // Wave 4 slice 4 (W4-22 to W4-27): its files here.
+  // Wave 4 slice 4 (W4-22 to W4-27).
+  "steps.tsx": ["steps"],
+  "disclosure.tsx": ["disclosure"],
+  "property-list.tsx": ["property-list", "property-items", "property-no-match", "property-group", "property", "property-label", "property-value", "property-lock", "property-reason", "property-empty", "property-text", "property-foot"],
+  "record-layout.tsx": ["record-layout", "record-header", "record-main", "record-sidebar", "record-sidebar-body"],
+  "editable-text.tsx": ["editable-text", "editable-text-field", "editable-text-control", "editable-text-error"],
+  "timeline.tsx": ["timeline", "timeline-day", "timeline-item", "timeline-hidden", "timeline-comment"],
   // Wave 4 slice 5 (W4-28 to W4-33): its files here.
 }
 // An item that renders another item is that part and keeps its slot (wave-0-plan.md section 4).
@@ -787,7 +798,8 @@ const CORE_FILES = [
   "due-date.tsx", "relative-time.tsx", "date-core.ts",
   // Wave 4 slice 2 (W4-09 to W4-16): its core files here.
   // Wave 4 slice 3 (W4-17 to W4-21): its core files here (breadcrumbs).
-  // Wave 4 slice 4 (W4-22 to W4-27): its core files here (record-layout, property-list, steps, disclosure).
+  // Wave 4 slice 4 (W4-23 to W4-25; D-97, Δ-207, Δ-208): the record's layout and properties, Steps and Disclosure.
+  "steps.tsx", "disclosure.tsx", "property-list.tsx", "record-layout.tsx",
   // Wave 4 slice 5 (W4-28 to W4-33): its core files here.
 ]
 assert.deepEqual(core.files.map((file) => path.basename(file.path)).sort(), [...CORE_FILES].sort(), "core must install the complete supported source set, and only it")
@@ -992,5 +1004,28 @@ assert.match(files["relative-time.tsx"], /\[font-variant-numeric:tabular-nums\]/
 assert.match(files["button.tsx"], /data-wrap=/, "Button names its wrap for the stylesheet and a test")
 assert.ok(files["button.tsx"].includes("[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4"), "a Button sizes its icons as GlobalVision's does")
 assert.match(files["card.tsx"], /const CardDescription = React\.forwardRef<HTMLDivElement/, "CardDescription is a block, as GlobalVision's")
+
+// Wave 4 slice 4 (W4-22 to W4-27; D-97, D-101, Δ-207 to Δ-209 proposed). The record: PropertyList,
+// RecordLayout, Steps and Disclosure are in core and import no Base UI and no sonner; EditableText
+// fires toasts and Timeline is a product's feed, so both are installed by name. edit-core.ts is plain.
+for (const name of ["property-list.tsx", "record-layout.tsx", "disclosure.tsx", "editable-text.tsx", "timeline.tsx"]) {
+  assert.match(files[name], /^"use client"\r?\n/, `${name} must preserve its App Router client boundary`)
+}
+assert.doesNotMatch(files["steps.tsx"], /"use client"|useState|useEffect/, "Steps holds no state: it renders on a server, as ud-steps does")
+for (const name of ["editable-text", "timeline"]) {
+  assert.ok(!core.files.some((file) => file.path.endsWith(`/${name}.tsx`)), `${name} is not in core`)
+}
+assert.ok(!core.files.some((file) => file.path.endsWith("/edit-core.ts")), "edit-core.ts installs with editable-text, not core")
+const editableItem = registry.items.find((item) => item.name === "editable-text")
+assert.ok(editableItem.files.some((file) => file.path.endsWith("/edit-core.ts") && file.type === "registry:lib"), "editable-text installs edit-core.ts as a lib")
+assert.doesNotMatch(files["edit-core.ts"], /from "|import\(/, "edit-core.ts imports nothing: no React, no other item")
+assert.match(files["steps.tsx"], /cn\("ud-steps"/, "Steps wears the static twin's class")
+assert.match(files["disclosure.tsx"], /<details\b[\s\S]*cn\("ud-disclosure"/, "Disclosure is a native details wearing ud-disclosure")
+assert.match(files["record-layout.tsx"], /cn\("ud-record"/, "RecordLayout wears ud-record")
+assert.match(files["timeline.tsx"], /cn\("ud-timeline"/, "Timeline wears ud-timeline")
+assert.match(files["editable-text.tsx"], /toast\.undo\(/, "EditableText offers Annuler (Kaleb, Q3)")
+assert.match(files["editable-text.tsx"], /toast\.error\(/, "EditableText says a refusal in an error toast")
+assert.match(files["property-list.tsx"], /aria-label=\{words\.locked\}/, "a read-only value's lock is named")
+assert.match(staticCss, /\.ud-record \{[\s\S]*?var\(--content-max, none\)[\s\S]*?var\(--record-side-width, 18\.5rem\)/, "ud-record reads --content-max and --record-side-width")
 
 console.log(`registry contract passed for ${registry.items.length} items`)
