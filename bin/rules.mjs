@@ -40,7 +40,8 @@ export const PRESSED_CLASSES = [
   // Wave 4 slice 2 (W4-09 to W4-16): its pressed classes here.
   // Wave 4 slice 3 (W4-17 to W4-21): its pressed classes here.
   'ud-breadcrumbs-menu',
-  // Wave 4 slice 4 (W4-22 to W4-27): its pressed classes here.
+  // Wave 4 slice 4 (W4-26): the timeline's hidden-events button.
+  'ud-timeline-toggle',
   // Wave 4 slice 5 (W4-28 to W4-33): its pressed classes here.
 ];
 // The parts that take a press in a primitive file (ban 16, press-missing). Radix and Base UI name

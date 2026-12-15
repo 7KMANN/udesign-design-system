@@ -717,6 +717,64 @@
       "files": [{ "path": "registry/new-york/ui/breadcrumbs.tsx", "type": "registry:ui", "target": "components/ui/breadcrumbs.tsx" }]
     },
     {
+      "name": "steps",
+      "type": "registry:ui",
+      "title": "Steps",
+      "description": "Where someone stands in a short sequence they go through once, such as an order from its articles to its approval; the React twin of ud-steps.",
+      "docs": "<Steps aria-label=\"Étapes de la commande\" steps={[\"Articles\", \"Tailles\", \"Soumission\"]} current={1} />. An <ol class=\"ud-steps\">, the same markup as the static twin, so both read dist/tokens.css: the current step aria-current=\"step\", in ink at 600; the steps before it done, lucide's check on the tag; the ones after it their number. A step one may go back to takes an href ({ label, href }). Never the accent, not a control, no script. In core. See DESIGN.md \"Every other item\" (Δ-208 proposed, under D-95).",
+      "registryDependencies": ["utils"],
+      "files": [{ "path": "registry/new-york/ui/steps.tsx", "type": "registry:ui", "target": "components/ui/steps.tsx" }]
+    },
+    {
+      "name": "disclosure",
+      "type": "registry:ui",
+      "title": "Disclosure",
+      "description": "A heading that shows or hides the text under it, for detail most people skip; a native details and summary, the React twin of ud-disclosure.",
+      "docs": "<Disclosure summary=\"Comment choisir sa taille\"><p>…</p></Disclosure>, or open and onOpenChange for a page that keeps the state (read from the toggle event; a state the page keeps stays). A <details class=\"ud-disclosure\"> and its <summary>, the same markup as the static twin: the browser gives it Enter, Space and the open state, the chevron turns on --motion-duration-fast, the summary hovers, presses and shows its ring. Several in a row separate by space, never by lines (D-70). In core. See DESIGN.md \"Every other item\" (Δ-208 proposed, under D-95).",
+      "registryDependencies": ["utils"],
+      "files": [{ "path": "registry/new-york/ui/disclosure.tsx", "type": "registry:ui", "target": "components/ui/disclosure.tsx" }]
+    },
+    {
+      "name": "property-list",
+      "type": "registry:ui",
+      "title": "PropertyList",
+      "description": "A record's properties in its sidebar or a peek: each label over the value a person changes in place, read-only values with their lock and reason, a search past 12, and the created and updated foot.",
+      "docs": "<PropertyList><Property label=\"Statut\"><Picker trigger=\"ghost\" label=\"Statut\" … /></Property><Property label=\"Facture\" readOnly=\"Émise : elle change dans Invoice Ninja.\">F-1042</Property><PropertyFoot created={createdAt} createdBy=\"Jules\" updated={updatedAt} /></PropertyList>. A <dl>: each label 12/16 muted over its value; the value is the child control, a full-width ghost trigger 32 high on a mouse (44 on touch and under 768px), its text 14/20. An empty value names its action (the control's placeholder, or empty=\"…\" on a read-only one), never a dash. readOnly=\"<reason>\": plain text and a lock, a 24px ghost button (44 on touch) named \"Pourquoi verrouillé\" whose Tooltip says the reason; a press shows it under the value too. Past 12 properties a Search filters them by label (\"Aucune propriété ne correspond\"). PropertyGroup folds a group through Disclosure. PropertyFoot: \"Créée il y a 3 jours par Jules · Modifiée hier\", each time a focusable RelativeTime. usePropertyField() gives a control its label's id. No card, no row lines. In core. See DESIGN.md \"Every other item\" (D-97 proposed).",
+      "dependencies": ["lucide-react@~1.91.0"],
+      "registryDependencies": ["utils", "@udesign/disclosure", "@udesign/relative-time", "@udesign/search", "@udesign/tooltip"],
+      "files": [{ "path": "registry/new-york/ui/property-list.tsx", "type": "registry:ui", "target": "components/ui/property-list.tsx" }]
+    },
+    {
+      "name": "record-layout",
+      "type": "registry:ui",
+      "title": "RecordLayout",
+      "description": "A record's page: the main column beside a sticky property sidebar from 1024px, the sidebar folded behind Détails under it; the React twin of ud-record.",
+      "docs": "<RecordLayout><RecordHeader>…title, status, next step…</RecordHeader><RecordSidebar><PropertyList>…</PropertyList></RecordSidebar><RecordMain>…tabs, lines, activity…</RecordMain></RecordLayout>. It renders ud-record, ud-record-header, ud-record-side and ud-record-main, so the React page and a static one read dist/tokens.css. From 1024px the header and the main column (at most --content-max) sit beside a sidebar of --record-side-width (18.5rem), sticky in the pane, on a 1px --border rule, no card. Under 1024px the sidebar is a Disclosure \"Détails\" after the header, open from 768px, closed under it; a person's fold holds until the width crosses 768 or 1024 (open and onOpenChange to keep it). Words follow the nearest lang (\"Propriétés\", \"Détails\"; \"Properties\", \"Details\"). In core. See DESIGN.md \"Every other item\" (D-97, Δ-207 proposed).",
+      "registryDependencies": ["utils", "@udesign/disclosure"],
+      "files": [{ "path": "registry/new-york/ui/record-layout.tsx", "type": "registry:ui", "target": "components/ui/record-layout.tsx" }]
+    },
+    {
+      "name": "editable-text",
+      "type": "registry:ui",
+      "title": "EditableText",
+      "description": "A text changed where it shows, such as a record's title or its next step: a click, Enter or F2 edits, Enter saves, Escape puts it back, with the 8s Annuler toast.",
+      "docs": "<h1 className=\"ud-h1\"><EditableText label=\"Titre\" value={title} required onCommit={save} undo={{ label: (next) => `Titre : ${next}` }} /></h1>, or inside a Property, which names it. At rest a button drawn as its text with the ghost hover; a click, Enter or F2 edits in an Input (a Textarea with multiline) of the same type size, its text selected. Enter saves (multiline: Ctrl or Cmd+Enter) and returns the focus; Tab saves on the blur; Escape puts the value back. An unchanged value saves nothing; an empty required one stays in edit, aria-invalid, its message under it. onCommit(next, previous) may return a promise: the new value shows at once with a Spinner and aria-busy; a rejection puts the old value back, calls toast.error with its message and focuses the value. undo fires toast.undo(label(next), () => onCommit(previous, next)): Annuler for 8s, Ctrl or Cmd+Z after (Kaleb, Q3: \"Apply now, 8s Annuler toast (Recommended)\"). edit-core.ts, installed beside it, holds the keys and the commit with no React. Not in core: it fires toasts (sonner). See DESIGN.md \"Every other item\" (D-97 proposed).",
+      "registryDependencies": ["utils", "@udesign/input", "@udesign/textarea", "@udesign/spinner", "@udesign/toaster", "@udesign/property-list"],
+      "files": [
+        { "path": "registry/new-york/ui/editable-text.tsx", "type": "registry:ui", "target": "components/ui/editable-text.tsx" },
+        { "path": "registry/new-york/ui/edit-core.ts", "type": "registry:lib", "target": "components/ui/edit-core.ts" }
+      ]
+    },
+    {
+      "name": "timeline",
+      "type": "registry:ui",
+      "title": "Timeline",
+      "description": "What happened to a record and the comments on it: days over events, each a round badge on a thread, who, what and when, an actions slot, hidden events and a comment slot; the React twin of ud-timeline.",
+      "docs": "<Timeline><TimelineDay label={timelineDayLabel(day, today)}><TimelineItem icon={<UserRound />} who=\"Maya\" what=\"a changé le statut à Prêt\" at={instant} /><TimelineHidden>{older}</TimelineHidden></TimelineDay><TimelineComment>…</TimelineComment></Timeline>. Each day an <h3> over an <ol>; each event a 32px round badge (16 with condensed) holding the icon in its tone (aria-hidden) on a 2px --border thread, then who, what and a RelativeTime at 14/20, then the actions. The words carry the meaning (ban 11); no card, no line between events. TimelineHidden: \"4 événements masqués\", aria-expanded, shows them in place and moves the focus to the first. In a container under 28rem the actions drop under the text. It renders the ud-timeline classes, so a static feed reads the same stylesheet. Not in core. See DESIGN.md \"Every other item\" (D-101 proposed).",
+      "registryDependencies": ["utils", "@udesign/relative-time"],
+      "files": [{ "path": "registry/new-york/ui/timeline.tsx", "type": "registry:ui", "target": "components/ui/timeline.tsx" }]
+    },
+    {
       "name": "core",
       "type": "registry:item",
       "title": "UDesign Core",
@@ -786,7 +844,11 @@
         { "path": "registry/new-york/ui/due-date.tsx", "type": "registry:ui", "target": "components/ui/due-date.tsx" },
         { "path": "registry/new-york/ui/relative-time.tsx", "type": "registry:ui", "target": "components/ui/relative-time.tsx" },
         { "path": "registry/new-york/ui/date-core.ts", "type": "registry:lib", "target": "components/ui/date-core.ts" },
-        { "path": "registry/new-york/ui/breadcrumbs.tsx", "type": "registry:ui", "target": "components/ui/breadcrumbs.tsx" }
+        { "path": "registry/new-york/ui/breadcrumbs.tsx", "type": "registry:ui", "target": "components/ui/breadcrumbs.tsx" },
+        { "path": "registry/new-york/ui/steps.tsx", "type": "registry:ui", "target": "components/ui/steps.tsx" },
+        { "path": "registry/new-york/ui/disclosure.tsx", "type": "registry:ui", "target": "components/ui/disclosure.tsx" },
+        { "path": "registry/new-york/ui/property-list.tsx", "type": "registry:ui", "target": "components/ui/property-list.tsx" },
+        { "path": "registry/new-york/ui/record-layout.tsx", "type": "registry:ui", "target": "components/ui/record-layout.tsx" }
       ]
     }
   ]

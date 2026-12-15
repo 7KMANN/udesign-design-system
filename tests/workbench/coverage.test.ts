@@ -39,8 +39,7 @@ const HOOKS: Record<string, string> = {
  * When the React twin lands, its name leaves this list and joins PAGES_BY_BUILDER.
  */
 const STATIC_ONLY: Record<string, string> = {
-  steps: "ud-steps",
-  disclosure: "ud-disclosure",
+  // Wave 4 slice 4 (W4-25, Δ-208): steps and disclosure have their React twins now (PAGES_BY_BUILDER).
   // Static batch 2 (W2-28, D-83): its React form is Pressable plus Card, so no twin is planned.
   "product-tile": "ud-product-tile",
 }
@@ -114,7 +113,7 @@ const PAGES_BY_BUILDER: Record<string, readonly string[]> = {
   "wave 4 slice 2 (W4-11)": ["peek"],
   // Wave 4 slice 3 (W4-17 to W4-21): its pages here.
   "wave 4 slice 3 (W4-17 to W4-20)": ["date-picker", "time-field", "breadcrumbs"],
-  // Wave 4 slice 4 (W4-22 to W4-27): its pages here.
+  "wave 4 slice 4 (W4-22 to W4-26)": ["editable-text", "property-list", "record-layout", "timeline", "steps", "disclosure"],
   // Wave 4 slice 5 (W4-28 to W4-33): its pages here.
 }
 

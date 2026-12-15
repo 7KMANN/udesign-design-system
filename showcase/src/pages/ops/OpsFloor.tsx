@@ -7,7 +7,7 @@
 // floor density it carried is gone ("Yep remove floor", Δ-142). Shop Floor itself is rebuilt later
 // from a prompt; this page only shows what it needs.
 import * as React from 'react';
-import { Check, Menu } from 'lucide-react';
+import { Menu } from 'lucide-react';
 
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { AppShell, AppShellPane, AppShellPanes, AppShellSidebar, AppShellToolbar } from '@/components/ui/app-shell';
@@ -24,6 +24,7 @@ import { NavItem } from '@/components/ui/nav-item';
 import { ProgressRing } from '@/components/ui/progress-ring';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { StatusBadge } from '@/components/ui/status-badge';
+import { Steps } from '@/components/ui/steps';
 import { Textarea } from '@/components/ui/textarea';
 import { toast } from '@/components/ui/toaster';
 
@@ -112,49 +113,11 @@ function Nav({ current, onNavigate }: { current: string; onNavigate: (name: stri
   );
 }
 
+// Wave 4 slice 4 (W4-25, Δ-208 proposed): the job's steps are the design system's Steps, the React twin
+// of ud-steps. The current step is told by its filled tag and its 600 label, a done step by its check,
+// never by colour alone (ban 11).
 function Stepper({ job, step }: { job: FloorJob; step: number }) {
-  return (
-    <ol aria-label={`Steps for ${job.code}`} className="grid grid-cols-4 gap-2">
-      {STEPS.map((label, i) => {
-        const state = i < step ? 'done' : i === step ? 'current' : 'todo';
-        return (
-          // The current step is told by its filled marker, its weight and the word "Now", not by colour alone.
-          <li
-            key={label}
-            aria-current={state === 'current' ? 'step' : undefined}
-            className={`grid min-h-[var(--row-height,var(--touch-target-min))] content-start gap-2 border-t-4 pt-3 ${
-              state === 'current'
-                ? 'border-[var(--interactive-selected-border)]'
-                : state === 'done'
-                  ? 'border-[var(--tone-success-border)]'
-                  : 'border-[var(--border)]'
-            }`}
-          >
-            <span className="flex flex-wrap items-center gap-2">
-              <span
-                aria-hidden="true"
-                className={`grid size-8 shrink-0 place-items-center rounded-full border-2 font-semibold ${num} ${
-                  state === 'current'
-                    ? 'border-[var(--interactive-selected-border)] bg-[var(--interactive-selected)] text-[var(--interactive-selected-foreground)]'
-                    : state === 'done'
-                      ? 'border-[var(--tone-success-border)] bg-[var(--tone-success-surface)] text-[var(--tone-success-foreground)]'
-                      : 'border-[var(--border)] text-[var(--muted-foreground)]'
-                }`}
-              >
-                {state === 'done' ? <Check className="size-4" /> : i + 1}
-              </span>
-              <span className={`[font-size:var(--text-h3)] ${state === 'current' ? 'font-semibold' : state === 'todo' ? 'text-[var(--muted-foreground)]' : ''}`}>
-                {label}
-              </span>
-            </span>
-            <span className={state === 'current' ? 'font-semibold text-[var(--foreground)]' : 'text-[var(--muted-foreground)]'}>
-              {state === 'done' ? 'Done' : state === 'current' ? 'Now' : 'To do'}
-            </span>
-          </li>
-        );
-      })}
-    </ol>
-  );
+  return <Steps aria-label={`Steps for ${job.code}`} steps={STEPS} current={step} />;
 }
 
 function CurrentJob({ job, step }: { job: FloorJob; step: number }) {

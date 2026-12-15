@@ -1,0 +1,19 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "steps",
+  "title": "Steps",
+  "description": "Where someone stands in a short sequence they go through once, such as an order from its articles to its approval; the React twin of ud-steps.",
+  "registryDependencies": [
+    "utils"
+  ],
+  "files": [
+    {
+      "path": "registry/new-york/ui/steps.tsx",
+      "content": "import * as React from \"react\"\n\nimport { cn } from \"@/lib/utils\"\n\n// Steps (wave 4, W4-25, Δ-208 proposed, under D-95): where someone stands in a short sequence they\n// go through once, such as an order from the choice of articles to its approval. The React twin of\n// ud-steps (D-74), with the same markup, so both read one stylesheet:\n//\n//   <ol class=\"ud-steps\" aria-label=\"Étapes de la commande\"><li>Articles</li>\n//   <li aria-current=\"step\">Tailles</li><li>Soumission</li></ol>\n//\n// - An ordered list; the current step carries aria-current=\"step\", in ink at 600. The steps before\n//   it are done and show lucide's check on the tag, the ones after it their number: a mark and a\n//   weight, never a colour alone (ban 11). Never the accent (rule 5). Not a control: no state of its\n//   own, no script, so it renders on a server.\n// - A step is a link only where the person may go back to it: give it an href.\n//\n//   <Steps aria-label=\"Étapes de la commande\" steps={[\"Articles\", \"Tailles\", \"Soumission\"]} current={1} />\n\nexport interface Step {\n  label: React.ReactNode\n  /** Only where the person may go back to this step. */\n  href?: string\n}\n\nexport interface StepsProps extends Omit<React.OlHTMLAttributes<HTMLOListElement>, \"children\"> {\n  /** The steps in order: their labels, or a label and the href of a step one may go back to. */\n  steps: readonly (React.ReactNode | Step)[]\n  /** The index of the current step; the steps before it are done. */\n  current: number\n}\n\nconst isStep = (step: React.ReactNode | Step): step is Step =>\n  typeof step === \"object\" && step !== null && !React.isValidElement(step) && \"label\" in step\n\nconst Steps = React.forwardRef<HTMLOListElement, StepsProps>(({ className, current, steps, ...props }, ref) => (\n  <ol ref={ref} data-slot=\"steps\" className={cn(\"ud-steps\", className)} {...props}>\n    {steps.map((step, index) => {\n      const label = isStep(step) ? step.label : step\n      const href = isStep(step) ? step.href : undefined\n      return (\n        <li key={index} aria-current={index === current ? \"step\" : undefined}>\n          {href ? <a href={href}>{label}</a> : label}\n        </li>\n      )\n    })}\n  </ol>\n))\nSteps.displayName = \"Steps\"\n\nexport { Steps }\n",
+      "type": "registry:ui",
+      "target": "components/ui/steps.tsx"
+    }
+  ],
+  "docs": "<Steps aria-label=\"Étapes de la commande\" steps={[\"Articles\", \"Tailles\", \"Soumission\"]} current={1} />. An <ol class=\"ud-steps\">, the same markup as the static twin, so both read dist/tokens.css: the current step aria-current=\"step\", in ink at 600; the steps before it done, lucide's check on the tag; the ones after it their number. A step one may go back to takes an href ({ label, href }). Never the accent, not a control, no script. In core. See DESIGN.md \"Every other item\" (Δ-208 proposed, under D-95).",
+  "type": "registry:ui"
+}

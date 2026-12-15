@@ -353,6 +353,14 @@ The top of a record or a list page, in v4.3.0 (unreleased), both in `core`:
 - `breadcrumbs`: `<Breadcrumbs items={[{ label: "Commandes", href: "/commandes" }, { label: "J-2418" }]} renderLink={(link) => <Link {...link} />} />`. The ancestors are muted links, the last item is the page itself (`aria-current="page"`); under 768px only the parent shows, as "← Commandes". A crumb with `menu` gets a chevron for its sibling views; pass the product's Menu, `menu: (trigger) => <Menu><MenuTrigger render={trigger} />...</Menu>`. It writes the `ud-breadcrumbs` markup, the static twin.
 - `AppShellHeader`, in `app-shell`: `<AppShellHeader breadcrumbs={...} actions={...} accent={<Button>Facturer</Button>} title="Casquettes brodées" status={<Picker trigger="chip" ... />} badge={...} description="..." tabs={<LinkTabs ... />} />`. One accent button at most (rule 14), the record's title is the page's `<h1>`, and the tabs replace the header's bottom rule. Under 768px the accent goes full width under the title; fold the actions into a "•••" Menu there.
 
+The record, in v4.3.0 (unreleased). `record-layout`, `property-list`, `steps` and `disclosure` are in `core`; `editable-text` and `timeline` are installed by name:
+
+- `record-layout`: `<RecordLayout><RecordHeader>…</RecordHeader><RecordSidebar><PropertyList>…</PropertyList></RecordSidebar><RecordMain>…</RecordMain></RecordLayout>`. From 1024px the main column beside a sticky sidebar of `--record-side-width`; under it the sidebar folds behind "Détails", open from 768px. A static page writes `ud-record`, `ud-record-header`, `ud-record-side` and `ud-record-main`.
+- `property-list`: `<Property label="Statut"><Picker trigger="ghost" label="Statut" … /></Property>`, `readOnly="<reason>"` for a value that changes elsewhere (a lock and its reason), `PropertyGroup` to fold a group, `PropertyFoot created={…} createdBy="Jules" updated={…}`. A search shows past 12 properties. `usePropertyField()` gives a control its label's id.
+- `editable-text`: `<EditableText label="Titre" value={title} required onCommit={(next, previous) => save(next)} undo={{ label: (next) => `Titre : ${next}` }} />`. Return a promise from `onCommit` to show the wait; a rejection puts the value back and its message goes in an error toast. It installs `edit-core.ts`, the keys and the commit with no React.
+- `timeline`: `<Timeline><TimelineDay label={timelineDayLabel(day, today)}><TimelineItem icon={<Check />} tone="success" who="Maya" what="a marqué la commande prête" at={instant} /></TimelineDay></Timeline>`, `TimelineHidden` around older events, `TimelineComment` for the comment box, `condensed` in a peek. A static feed writes the `ud-timeline` classes.
+- `steps` and `disclosure`: `<Steps steps={["Articles", "Tailles", "Soumission"]} current={1} />` and `<Disclosure summary="Comment choisir sa taille">…</Disclosure>` (`open` and `onOpenChange` to keep the state), the same markup as `ud-steps` and `ud-disclosure`.
+
 `Button` gains `wrap` (a label on two lines, the height a floor; static `ud-btn-wrap`) and sizes its icons 16px unless they set a `size-*` class, as GlobalVision's copy does. `CardDescription` is a `<div>` with an `HTMLDivElement` ref (static `ud-card-description`).
 
 The peek, in v4.3.0 (unreleased), installed by name (not in `core`: its phone form is the Base UI Drawer, so it adds `@base-ui/react`):
@@ -503,8 +511,9 @@ A hook is a size a component reads, so a profile, a proposal overlay or a region
 | `--text-body-leading` | 1.6 | AppShell, `ud-app-shell` |
 | `--tracking-display` | -0.025em (-0.02em in operations) | `ud-display` (D-69) |
 | `--sidebar-rail-width` | 4rem | nothing yet: the sidebar rail (W1-12) moved to wave 4 |
-| `--content-max` | none | screens only, until its part arrives (the record page in wave 4) |
+| `--content-max` | none | RecordLayout and `ud-record`: the record's header and its main column beside the sidebar (wave 4 slice 4) |
 | `--peek-width` | 20rem (operations: half the panel at most, the list kept 44rem, a 22rem floor) | Peek's default width and `ud-list-detail`'s, never under 360px (W4-11, W4-12) |
+| `--record-side-width` | 18.5rem | RecordLayout's sidebar, `ud-record-side` (wave 4 slice 4) |
 
 - `--border-width` thins surface hairlines only. A control's boundary (a field, a checkbox, a choice, a switch) keeps a literal 1px, so no token can take it away.
 - A focus ring drawn inside its control (a field, the table's scroll region) reads the width only.
