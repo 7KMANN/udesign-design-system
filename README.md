@@ -345,6 +345,26 @@ Dates, in v4.3.0 (unreleased), both in `core`, both with `date-core.ts` (days, t
 
 `Button` gains `wrap` (a label on two lines, the height a floor; static `ud-btn-wrap`) and sizes its icons 16px unless they set a `size-*` class, as GlobalVision's copy does. `CardDescription` is a `<div>` with an `HTMLDivElement` ref (static `ud-card-description`).
 
+The peek, in v4.3.0 (unreleased), installed by name (not in `core`: its phone form is the Base UI Drawer, so it adds `@base-ui/react`):
+
+- `peek`: `Peek`, `PeekTitle`, `PeekBody`, `PeekSection` and `usePeek`, a record looked at beside its list. Put it last in `AppShellPanes`: docked from 1024px in its own column, floating over the list from 768, the full-height `Drawer` on a phone. `?item=<id>` is in the address, so a link opens it and Back closes it. It installs `peek-core.ts` (the width, the mode, the step and the address, no React) and `view-state.ts`.
+
+```tsx
+import { Peek, PeekBody, PeekSection, PeekTitle, usePeek } from "@/components/ui/peek"
+
+const peek = usePeek({ ids: jobs.map((job) => job.id), onOpenPage: (id) => router.push(`/jobs/${id}`) })
+
+<ListRows aria-label="Travaux" selection={selection} onEscape={peek.escape} onHighlightChange={peek.follow}>
+  {jobs.map((job) => <ListRow key={job.id} value={job.id} title={job.title} onOpen={(event) => peek.openFromRow(job.id, event)} />)}
+</ListRows>
+<Peek {...peek.props} label="Commandes ouvertes" href={peek.item ? `/jobs/${peek.item}` : undefined}>
+  <PeekTitle code={job.code}>{job.title}</PeekTitle>
+  <PeekBody><PeekSection title="Détails"><DescriptionList variant="dense">…</DescriptionList></PeekSection></PeekBody>
+</Peek>
+```
+
+`Drawer` gains `size="full"` (the whole height less the top safe area). `DescriptionList` gains `variant="dense"` for a record's facts in operations (static `ud-description-list-dense`), `Avatar` the 24px `size="sm"` for rows (static `ud-avatar-sm`). `ListRow` shows no check at rest: a mouse shows it on the row pointed at, a long press on touch enters selection mode; its `onOpen` receives the click. The static list and detail layout is `ud-list-detail`.
+
 The toasts and the undo model, installed by name (not in `core` in v4.1.0: it adds `sonner` ^2.0.8):
 
 - `toaster`: `<Toaster />`, mounted once in the app root, and `toast`. `toast.success("Lien copié")` stays 5s (`--toast-duration`); `toast.error(...)` stays until closed. `toast.undo("Commande archivée", restore)` is for a change that has already applied: it shows "Annuler" for 8s (`--undo-window`) and puts the change on the document's undo stack, so Ctrl or Cmd+Z undoes it after the toast closed, anywhere but in a text field. `{ hold: true, onCommit: send }` is a tick's hold (3s, `--task-undo-window`, the task scenario's bar): nothing is sent until the hold ends, and an undo inside it sends nothing. While a Dialog, a Sheet or a Drawer is open the toasts render inside it. sonner's own `toast()` calls keep working, in the same look. It installs `undo-core.ts`, the stack with no React, beside it.
@@ -473,7 +493,8 @@ A hook is a size a component reads, so a profile, a proposal overlay or a region
 | `--text-body-leading` | 1.6 | AppShell, `ud-app-shell` |
 | `--tracking-display` | -0.025em (-0.02em in operations) | `ud-display` (D-69) |
 | `--sidebar-rail-width` | 4rem | nothing yet: the sidebar rail (W1-12) moved to wave 4 |
-| `--content-max`, `--peek-width` | none, 20rem | screens only, until their parts arrive (the record page and Peek in wave 4) |
+| `--content-max` | none | screens only, until its part arrives (the record page in wave 4) |
+| `--peek-width` | 20rem (operations: half the panel at most, the list kept 44rem, a 22rem floor) | Peek's default width and `ud-list-detail`'s, never under 360px (W4-11, W4-12) |
 
 - `--border-width` thins surface hairlines only. A control's boundary (a field, a checkbox, a choice, a switch) keeps a literal 1px, so no token can take it away.
 - A focus ring drawn inside its control (a field, the table's scroll region) reads the width only.

@@ -5,11 +5,14 @@ import { cn } from "@/lib/utils"
 export interface AvatarProps {
   /** The person's name. The avatar shows the first letter of its first word. */
   name: string
-  size?: "md" | "lg"
+  /** sm (24px) is a row's size (D-104), md (32px) the default, lg (40px) a header's. */
+  size?: "sm" | "md" | "lg"
   className?: string
 }
 
+// sm: 24px with 11/12 type, the size of a person in a list row (wave 4, D-104 proposed, amends D-64).
 const sizes = {
+  sm: "size-6 text-[length:0.6875rem]",
   md: "size-8 text-[length:var(--text-sm,0.875rem)]",
   lg: "size-10 text-base",
 } as const

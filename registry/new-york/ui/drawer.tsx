@@ -41,6 +41,10 @@ import {
 // way in and out), so a popup opened inside it (a Menu, a Picker, a Select, a Tooltip) is
 // positioned against the screen and never clipped. It is an overlay host: a toast fired while it is
 // open renders in its slot (use-overlay).
+//
+// size="full" (wave 4, W4-09; Δ-199 proposed): the whole screen less the top safe area, with the
+// handle, as the peek's phone form and a record opened from a list on a phone; a swipe down still
+// closes it. Its corners and its way in are the default's.
 
 export type DrawerProps = Omit<React.ComponentProps<typeof DrawerPrimitive.Root>, "swipeDirection">
 
@@ -79,6 +83,10 @@ DrawerClose.displayName = "DrawerClose"
 export interface DrawerContentProps extends React.ComponentPropsWithoutRef<typeof DrawerPrimitive.Popup> {
   /** Where the drawer renders, in place of <body>: an element, a ref to one, or a shadow root. */
   container?: OverlayContainer
+  /** default: at most 85svh and 640 wide. full: the whole screen less the top safe area (W4-09). */
+  size?: "default" | "full"
+  /** Classes for the scrolling body, such as a full drawer whose content sets its own padding. */
+  bodyClassName?: string
 }
 
 // The backdrop: --backdrop at 60%, fading as the drawer is swiped away.
@@ -95,8 +103,10 @@ const popupClasses = cn(
   "[top:var(--drawer-snap-point-offset,0px)] transition-[top] duration-[var(--motion-duration-standard)] ease-[var(--motion-easing-enter)]",
   "data-[starting-style]:[top:100svh] data-[ending-style]:[top:100svh] data-[ending-style]:duration-[var(--motion-duration-fast)] data-[ending-style]:ease-[var(--motion-easing-exit)] data-[swiping]:[transition-duration:0ms] data-[swiping]:select-none",
 )
+// Full: the whole height less the top safe area (a phone's notch), at any width.
+const fullClasses = "data-[size=full]:max-w-none data-[size=full]:max-h-none data-[size=full]:h-[calc(100svh-env(safe-area-inset-top,0px))]"
 
-const DrawerContent = React.forwardRef<HTMLDivElement, DrawerContentProps>(({ children, className, container, ...props }, ref) => {
+const DrawerContent = React.forwardRef<HTMLDivElement, DrawerContentProps>(({ bodyClassName, children, className, container, size = "default", ...props }, ref) => {
   const [anchor, anchorNode] = usePortalAnchor()
   const region = useRegionAttributes(anchorNode)
   const { host, elementRef, toastSlotRef } = useOverlayHost()
@@ -117,7 +127,8 @@ const DrawerContent = React.forwardRef<HTMLDivElement, DrawerContentProps>(({ ch
             <DrawerPrimitive.Popup
               ref={popupRef}
               data-slot="drawer-content"
-              className={withBaseClassName(popupClasses, className as StateClassName<DrawerPrimitive.Popup.State>)}
+              data-size={size}
+              className={withBaseClassName(cn(popupClasses, fullClasses), className as StateClassName<DrawerPrimitive.Popup.State>)}
               {...region}
               {...props}
             >
@@ -126,7 +137,7 @@ const DrawerContent = React.forwardRef<HTMLDivElement, DrawerContentProps>(({ ch
               <OverlayToastSlot ref={toastSlotRef} />
               <DrawerPrimitive.Content
                 data-slot="drawer-body"
-                className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto overscroll-contain touch-auto px-[var(--surface-padding,var(--content-gutter-mobile))] pb-[max(var(--content-gutter-mobile),var(--safe-area-bottom))] pt-2"
+                className={cn("flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto overscroll-contain touch-auto px-[var(--surface-padding,var(--content-gutter-mobile))] pb-[max(var(--content-gutter-mobile),var(--safe-area-bottom))] pt-2", bodyClassName)}
               >
                 <OverlayHostContext.Provider value={childHost}>{children}</OverlayHostContext.Provider>
               </DrawerPrimitive.Content>

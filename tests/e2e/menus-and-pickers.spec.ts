@@ -258,7 +258,7 @@ test.describe("job queue (W2-17)", () => {
     await openPage(page, "ops-queue", "light", "desktop", "&status=draft")
     // By its slot, not its role: the page behind the open modal Picker is hidden from assistive technology.
     const filter = page.locator('[data-slot="filter-chip"][data-field="status"] [data-slot="picker"]')
-    const peekTitle = page.getByRole("region", { name: "Job details" }).locator("h2")
+    const peekTitle = page.locator('[data-slot="peek"]').locator("h2")
     const before = await peekTitle.innerText()
     await filter.click()
     const popup = page.locator('[data-slot="picker-content"]')
@@ -289,14 +289,14 @@ test.describe("job queue (W2-17)", () => {
     await expect(popup).toHaveCount(0)
     // Shown at once (optimistic), saved after the preview's delay, then named in the activity.
     await expect(owner).toHaveAccessibleName("Owner: Samuel")
-    await expect(page.getByRole("region", { name: "Job details" })).toContainText("gave it to Samuel")
+    await expect(page.locator('[data-slot="peek"]')).toContainText("gave it to Samuel")
     await owner.click()
     await expect(popup).toBeVisible()
     await page.keyboard.press("Escape")
     await expect(popup).toHaveCount(0)
-    await expect(page.getByRole("region", { name: "Job details" })).toBeVisible()
+    await expect(page.locator('[data-slot="peek"]')).toBeVisible()
     await page.keyboard.press("Escape")
-    await expect(page.getByRole("region", { name: "Job details" })).toHaveCount(0)
+    await expect(page.locator('[data-slot="peek"]')).toHaveCount(0)
   })
 
   for (const theme of ["light", "dark"] as const) {

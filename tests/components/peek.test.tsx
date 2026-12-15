@@ -1,0 +1,277 @@
+import * as React from "react"
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react"
+import { afterEach, describe, expect, it, vi } from "vitest"
+
+import { ListRow, ListRows } from "@/components/ui/list-row"
+import { Peek, PeekBody, PeekSection, PeekTitle, usePeek, type PeekProps } from "@/components/ui/peek"
+import { PEEK_WIDTH_KEY } from "@/components/ui/peek-core"
+import { memoryAddress } from "@/components/ui/view-state"
+
+// Wave 4 slice 2 (W4-11; D-96, Δ-196 to Δ-198 proposed): the Peek beside a list. Never modal: an aside
+// named by its title; a press opens it and focuses the title, Enter opens it and says the title, Enter
+// on the row it shows opens the page; Escape closes it and the focus goes back to the row; J and K
+// carry it along; the separator's keys set a width that is kept. The browser half (the docked column,
+// the floating panel at 1000, the drawer and Back at 375, a reload) is tests/e2e/peek.spec.ts.
+
+const JOBS = [
+  { id: "J-1", title: "24 casquettes brodées" },
+  { id: "J-2", title: "48 t-shirts DTF" },
+  { id: "J-3", title: "60 tuques" },
+]
+
+afterEach(() => {
+  window.localStorage.clear()
+  vi.useRealTimers()
+})
+
+type HarnessProps = { initial?: string; onOpenPage?: (id: string) => void; mode?: PeekProps["mode"]; address?: ReturnType<typeof memoryAddress> }
+
+function Harness({ initial = "", onOpenPage, mode = "docked", address: given }: HarnessProps) {
+  const address = React.useMemo(() => given ?? memoryAddress(initial), [given, initial])
+  const ids = JOBS.map((job) => job.id)
+  const peek = usePeek({ ids, address, onOpenPage, listId: "jobs" })
+  const [highlight, setHighlight] = React.useState<string | null>(peek.item)
+  const job = JOBS.find((item) => item.id === peek.item) ?? null
+  return (
+    <>
+      <ListRows
+        id="jobs"
+        aria-label="Travaux"
+        highlight={highlight}
+        onHighlightChange={(value) => {
+          setHighlight(value)
+          peek.follow(value)
+        }}
+        onEscape={peek.escape}
+      >
+        {JOBS.map((item) => (
+          <ListRow key={item.id} value={item.id} title={item.title} current={peek.item === item.id} onOpen={(event) => peek.openFromRow(item.id, event)} />
+        ))}
+      </ListRows>
+      <Peek {...peek.props} open={job !== null} mode={mode} label="Travaux" lang="fr">
+        {job ? (
+          <PeekBody>
+            <PeekTitle code={job.id}>{job.title}</PeekTitle>
+            <PeekSection title="Détails">
+              <p>Client exemple</p>
+            </PeekSection>
+          </PeekBody>
+        ) : null}
+      </Peek>
+      <output data-testid="address">{address.read().toString()}</output>
+    </>
+  )
+}
+
+const title = (text: string) => screen.getByText(text, { selector: '[data-slot="list-row-title"]' })
+const aside = () => document.querySelector<HTMLElement>('[data-slot="peek"]')
+const frames = async () => {
+  await act(async () => {
+    await new Promise((resolve) => window.requestAnimationFrame(() => resolve(undefined)))
+    await new Promise((resolve) => window.requestAnimationFrame(() => resolve(undefined)))
+  })
+}
+
+describe("Peek: the aside (D-96)", () => {
+  it("is a complementary landmark named by its title, never a dialog, with its header in French", () => {
+    render(<Harness initial="?item=J-2" />)
+    const peek = screen.getByRole("complementary", { name: "48 t-shirts DTF" })
+    expect(peek).toBe(aside())
+    expect(peek.tagName).toBe("ASIDE")
+    expect(peek).toHaveAttribute("data-mode", "docked")
+    expect(screen.queryByRole("dialog")).toBeNull()
+    expect(peek.querySelector('[data-slot="peek-position"]')).toHaveTextContent("2 sur 3 · Travaux")
+    for (const name of ["Élément précédent", "Élément suivant", "Copier le lien", "Fermer l'aperçu"]) expect(screen.getByRole("button", { name })).toBeInTheDocument()
+    // The code in mono above the title; the title an h2 that takes the focus a press gives it.
+    expect(peek.querySelector('[data-slot="peek-code"]')).toHaveTextContent("J-2")
+    const heading = screen.getByRole("heading", { level: 2, name: "48 t-shirts DTF" })
+    expect(heading).toHaveAttribute("tabindex", "-1")
+    expect(screen.getByRole("heading", { level: 3, name: "Détails" })).toBeInTheDocument()
+  })
+
+  it("has a separator to resize it, valued in px between 360 and 720, a Tab stop", () => {
+    render(<Harness initial="?item=J-1" />)
+    const handle = screen.getByRole("separator", { name: "Largeur de l'aperçu" })
+    expect(handle).toHaveAttribute("aria-orientation", "vertical")
+    expect(handle).toHaveAttribute("aria-valuemin", "360")
+    expect(handle).toHaveAttribute("aria-valuemax", "720")
+    expect(handle).toHaveAttribute("tabindex", "0")
+  })
+
+  it("floating keeps the aside and drops the separator", () => {
+    render(<Harness initial="?item=J-1" mode="floating" />)
+    expect(aside()).toHaveAttribute("data-mode", "floating")
+    expect(screen.queryByRole("separator")).toBeNull()
+    expect(screen.queryByRole("dialog")).toBeNull()
+  })
+
+  it("under 768 it is a full-height Drawer, whose title is the peek's", async () => {
+    render(<Harness initial="?item=J-3" mode="drawer" />)
+    const dialog = await screen.findByRole("dialog", { name: "60 tuques" })
+    expect(dialog).toHaveAttribute("data-size", "full")
+    expect(dialog.querySelector('[data-slot="peek"]')).toHaveAttribute("data-mode", "drawer")
+  })
+
+  it("says nothing and shows nothing while closed", () => {
+    render(<Harness />)
+    expect(aside()).toBeNull()
+    expect(screen.queryByRole("complementary")).toBeNull()
+  })
+})
+
+describe("usePeek: opening, the address and the focus (D-96, Δ-197, Δ-198)", () => {
+  it("a press on a row opens it, pushes ?item= and puts the focus on its title", async () => {
+    const address = memoryAddress("")
+    render(<Harness address={address} />)
+    fireEvent.click(title("48 t-shirts DTF"), { detail: 1 })
+    await frames()
+    expect(address.entries).toEqual(["", "item=J-2"])
+    expect(screen.getByRole("heading", { level: 2 })).toHaveFocus()
+    expect(title("48 t-shirts DTF")).toHaveAttribute("aria-current", "true")
+  })
+
+  it("Enter opens it, keeps the focus on the row and says the title once; Enter again opens the page", async () => {
+    const opened: string[] = []
+    render(<Harness onOpenPage={(id) => opened.push(id)} />)
+    const row = title("24 casquettes brodées")
+    act(() => row.focus())
+    fireEvent.click(row, { detail: 0 })
+    await waitFor(() => expect(document.querySelector('[data-slot="peek-status"]')).toHaveTextContent("Aperçu : 24 casquettes brodées"))
+    expect(row).toHaveFocus()
+    expect(opened).toEqual([])
+    fireEvent.click(row, { detail: 0 })
+    expect(opened).toEqual(["J-1"])
+    // A press on the row it shows does not open the page: only the keyboard's second Enter does.
+    fireEvent.click(row, { detail: 1 })
+    expect(opened).toEqual(["J-1"])
+  })
+
+  it("Escape in the list closes it, and the focus goes back to its row", async () => {
+    const address = memoryAddress("")
+    render(<Harness address={address} />)
+    fireEvent.click(title("60 tuques"), { detail: 1 })
+    await frames()
+    act(() => title("60 tuques").focus())
+    fireEvent.keyDown(title("60 tuques"), { key: "Escape" })
+    await frames()
+    expect(address.read().get("item")).toBeNull()
+    // The close went back the entry the press pushed.
+    expect(address.entries[0]).toBe("")
+    expect(title("60 tuques")).toHaveFocus()
+  })
+
+  it("Escape inside the aside closes it and sends the focus back to the row", async () => {
+    render(<Harness />)
+    fireEvent.click(title("48 t-shirts DTF"), { detail: 1 })
+    await frames()
+    const heading = screen.getByRole("heading", { level: 2 })
+    expect(heading).toHaveFocus()
+    fireEvent.keyDown(heading, { key: "Escape" })
+    await frames()
+    expect(title("48 t-shirts DTF")).toHaveFocus()
+  })
+
+  it("Close returns the focus to the row too", async () => {
+    render(<Harness />)
+    fireEvent.click(title("24 casquettes brodées"), { detail: 1 })
+    await frames()
+    fireEvent.click(screen.getByRole("button", { name: "Fermer l'aperçu" }))
+    await frames()
+    expect(title("24 casquettes brodées")).toHaveFocus()
+  })
+
+  it("Previous and Next replace the item and stop at the ends", () => {
+    const address = memoryAddress("?item=J-2")
+    render(<Harness address={address} />)
+    fireEvent.click(screen.getByRole("button", { name: "Élément suivant" }))
+    expect(address.entries).toEqual(["item=J-3"])
+    expect(screen.getByRole("button", { name: "Élément suivant" })).toBeDisabled()
+    fireEvent.click(screen.getByRole("button", { name: "Élément précédent" }))
+    fireEvent.click(screen.getByRole("button", { name: "Élément précédent" }))
+    expect(address.entries).toEqual(["item=J-1"])
+    expect(screen.getByRole("button", { name: "Élément précédent" })).toBeDisabled()
+  })
+
+  it("follows J and K while it shows, with no new entry", async () => {
+    const address = memoryAddress("?item=J-1")
+    render(<Harness address={address} />)
+    act(() => title("24 casquettes brodées").focus())
+    fireEvent.keyDown(title("24 casquettes brodées"), { key: "j" })
+    await waitFor(() => expect(address.read().get("item")).toBe("J-2"))
+    expect(address.entries).toHaveLength(1)
+    expect(screen.getByRole("complementary", { name: "48 t-shirts DTF" })).toBeInTheDocument()
+  })
+
+  it("Back closes it", async () => {
+    const address = memoryAddress("")
+    render(<Harness address={address} />)
+    fireEvent.click(title("60 tuques"), { detail: 1 })
+    expect(aside()).not.toBeNull()
+    act(() => address.back())
+    await waitFor(() => expect(screen.queryByRole("complementary")).toBeNull())
+  })
+})
+
+describe("the width (D-96)", () => {
+  it("the arrows step it by 16 and 64, Home and End bound it, Enter resets it; ud-peek-width keeps it", () => {
+    render(<Harness initial="?item=J-1" />)
+    const handle = screen.getByRole("separator")
+    // jsdom lays nothing out: no default width, so the steps start from the 360 floor.
+    fireEvent.keyDown(handle, { key: "ArrowLeft" })
+    expect(handle).toHaveAttribute("aria-valuenow", "376")
+    expect(window.localStorage.getItem(PEEK_WIDTH_KEY)).toBe("376")
+    fireEvent.keyDown(handle, { key: "ArrowLeft", shiftKey: true })
+    expect(handle).toHaveAttribute("aria-valuenow", "440")
+    expect(aside()!.style.width).toBe("440px")
+    fireEvent.keyDown(handle, { key: "End" })
+    expect(handle).toHaveAttribute("aria-valuenow", "720")
+    fireEvent.keyDown(handle, { key: "Home" })
+    expect(handle).toHaveAttribute("aria-valuenow", "360")
+    fireEvent.keyDown(handle, { key: "Enter" })
+    expect(window.localStorage.getItem(PEEK_WIDTH_KEY)).toBeNull()
+    // The default is the token, held to the 360 floor (presentation's 20rem would crowd the header).
+    expect(aside()!.style.width).toBe("max(360px, var(--peek-width, 20rem))")
+  })
+
+  it("reads the kept width back", async () => {
+    window.localStorage.setItem(PEEK_WIDTH_KEY, "500")
+    render(<Harness initial="?item=J-1" />)
+    await waitFor(() => expect(aside()!.style.width).toBe("500px"))
+  })
+
+  it("a given width wins and is not stored", () => {
+    const changes: (number | null)[] = []
+    render(
+      <Peek open onClose={() => undefined} mode="docked" width={600} onWidthChange={(next) => changes.push(next)} lang="en">
+        <PeekTitle>One job</PeekTitle>
+      </Peek>,
+    )
+    const handle = screen.getByRole("separator", { name: "Preview width" })
+    fireEvent.keyDown(handle, { key: "ArrowRight" })
+    expect(changes).toEqual([584])
+    expect(window.localStorage.getItem(PEEK_WIDTH_KEY)).toBeNull()
+  })
+})
+
+describe("the header's actions", () => {
+  it("Open the page is a link with href, a button with onOpenPage; link={null} hides Copy link; more sits before Close", () => {
+    const { rerender } = render(
+      <Peek open onClose={() => undefined} mode="docked" href="/jobs/J-1" link={null} more={<button type="button">Plus</button>} lang="en">
+        <PeekTitle>One job</PeekTitle>
+      </Peek>,
+    )
+    expect(screen.getByRole("link", { name: "Open the page" })).toHaveAttribute("href", "/jobs/J-1")
+    expect(screen.queryByRole("button", { name: "Copy link" })).toBeNull()
+    const buttons = [...document.querySelectorAll('[data-slot="peek-header"] button')].map((node) => node.textContent || node.getAttribute("aria-label"))
+    expect(buttons.slice(-2)).toEqual(["Plus", "Close the preview"])
+    const opened = vi.fn()
+    rerender(
+      <Peek open onClose={() => undefined} mode="docked" onOpenPage={opened} lang="en">
+        <PeekTitle>One job</PeekTitle>
+      </Peek>,
+    )
+    fireEvent.click(screen.getByRole("button", { name: "Open the page" }))
+    expect(opened).toHaveBeenCalledTimes(1)
+    expect(screen.getByRole("button", { name: "Copy link" })).toBeInTheDocument()
+  })
+})

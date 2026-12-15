@@ -18,7 +18,12 @@ import { type OverlayContainer, type StateClassName, isolateEvent, overlayPhoneS
 // - On a ticked row it acts on every ticked row and says so: "Move 3 jobs to" (the page names the
 //   count in the item, plan 3.3).
 // - It opens on a right click, on Shift+F10 and the menu key while the row has the focus, and on a
-//   long press on touch (500ms). Focus returns to the row when it closes.
+//   long press on touch (500ms). Focus returns to the row when it closes. Opened by a key, its first
+//   item is highlighted, as a menu opened from the keyboard is (wave 4, W4-16); while it is open the
+//   ListRow it acts on carries data-menu-open and keeps its hover tone.
+// - Inside a ListRows with a selection (data-long-press="select"), a long press on touch is the
+//   selection's: it ticks the row (wave 4, the brief's W4-17), so the menu leaves it alone there; a
+//   right click on a mouse still opens it.
 // - A page that reads the row from the event must read it on touchstart too, not only on
 //   contextmenu: a long press opens on Base UI's own timer, and iOS sends no contextmenu.
 // - Below 768px it opens as a sheet on the bottom edge, as the Menu does (D-80).
@@ -46,11 +51,18 @@ export function isContextMenuKey(event: Pick<KeyboardEvent, "key" | "shiftKey">)
 // the trigger.
 const FOCUSABLE = 'button, a[href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
 let openedFrom: HTMLElement | null = null
+// The ListRow under the event, which keeps its hover tone while the menu is open (W4-16).
+let openedRow: HTMLElement | null = null
+// Opened by Shift+F10 or the menu key: the popup highlights its first item when it mounts (W4-16).
+let openedByKey = false
+const KEYBOARD_MARK = "udContextMenuKey"
 function recordRow(event: React.SyntheticEvent<HTMLElement>) {
   const target = event.target as HTMLElement
   const area = event.currentTarget
   const own = target.closest<HTMLElement>(FOCUSABLE)
   openedFrom = own && area.contains(own) ? own : area.matches(FOCUSABLE) ? area : area.querySelector<HTMLElement>(FOCUSABLE)
+  const row = target.closest<HTMLElement>('[data-slot=list-row]')
+  openedRow = row && area.contains(row) ? row : null
 }
 
 // The area that opens the menu: a row, a card, a list item. It draws nothing of its own. Base UI
@@ -63,21 +75,43 @@ function recordRow(event: React.SyntheticEvent<HTMLElement>) {
 // under the finger, and run the item there or close the menu.
 const LONG_PRESS = 500
 
-const ContextMenuTrigger = React.forwardRef<HTMLDivElement, React.ComponentPropsWithoutRef<typeof ContextMenuPrimitive.Trigger>>(({ className, onContextMenu, onKeyDown, onTouchEnd, onTouchStart, ...props }, ref) => {
+/** The touch began in a list whose long press ticks a row (ListRows with a selection): the menu leaves it to the list. */
+const longPressSelects = (target: EventTarget | null) => target instanceof Element && Boolean(target.closest('[data-long-press="select"]'))
+type BaseUIEvent = { preventBaseUIHandler?: () => void }
+
+const ContextMenuTrigger = React.forwardRef<HTMLDivElement, React.ComponentPropsWithoutRef<typeof ContextMenuPrimitive.Trigger>>(({ className, onContextMenu, onKeyDown, onPointerDown, onTouchEnd, onTouchStart, ...props }, ref) => {
   const touchStart = React.useRef<number | null>(null)
+  const lastPointer = React.useRef("")
   return (
     <ContextMenuPrimitive.Trigger
       ref={ref}
       data-slot="context-menu-trigger"
       className={withBaseClassName("[-webkit-touch-callout:none]", className as StateClassName<ContextMenuPrimitive.Trigger.State>)}
+      onPointerDown={(event: React.PointerEvent<HTMLDivElement>) => {
+        lastPointer.current = event.pointerType
+        onPointerDown?.(event as Parameters<NonNullable<typeof onPointerDown>>[0])
+      }}
       onContextMenu={(event: React.MouseEvent<HTMLDivElement>) => {
+        // A touch's menu inside a list whose long press ticks: the list's, never this menu's.
+        if (lastPointer.current === "touch" && longPressSelects(event.target)) {
+          event.preventDefault()
+          ;(event as unknown as BaseUIEvent).preventBaseUIHandler?.()
+          return
+        }
+        const native = event.nativeEvent as MouseEvent & { pointerType?: string; [KEYBOARD_MARK]?: boolean }
+        openedByKey = Boolean(native[KEYBOARD_MARK]) || native.pointerType === ""
         recordRow(event)
         onContextMenu?.(event as Parameters<NonNullable<typeof onContextMenu>>[0])
       }}
       onTouchStart={(event: React.TouchEvent<HTMLDivElement>) => {
+        lastPointer.current = "touch"
+        onTouchStart?.(event as Parameters<NonNullable<typeof onTouchStart>>[0])
+        if (longPressSelects(event.target)) {
+          ;(event as unknown as BaseUIEvent).preventBaseUIHandler?.()
+          return
+        }
         recordRow(event)
         touchStart.current = event.timeStamp
-        onTouchStart?.(event as Parameters<NonNullable<typeof onTouchStart>>[0])
       }}
       onTouchEnd={(event: React.TouchEvent<HTMLDivElement>) => {
         onTouchEnd?.(event as Parameters<NonNullable<typeof onTouchEnd>>[0])
@@ -91,15 +125,22 @@ const ContextMenuTrigger = React.forwardRef<HTMLDivElement, React.ComponentProps
         event.preventDefault()
         const target = event.target as HTMLElement
         const box = target.getBoundingClientRect()
-        target.dispatchEvent(
-          new MouseEvent("contextmenu", {
-            bubbles: true,
-            cancelable: true,
-            view: target.ownerDocument.defaultView,
-            clientX: box.left + Math.min(16, box.width / 2),
-            clientY: box.top + Math.min(box.height, 32),
-          }),
-        )
+        const init: MouseEventInit = {
+          bubbles: true,
+          cancelable: true,
+          clientX: box.left + Math.min(16, box.width / 2),
+          clientY: box.top + Math.min(box.height, 32),
+        }
+        // The page's own window as the view; a host that refuses it (jsdom across realms) sends none.
+        let menuEvent: MouseEvent
+        try {
+          menuEvent = new MouseEvent("contextmenu", { ...init, view: target.ownerDocument.defaultView })
+        } catch {
+          menuEvent = new MouseEvent("contextmenu", init)
+        }
+        Object.defineProperty(menuEvent, KEYBOARD_MARK, { value: true })
+        lastPointer.current = ""
+        target.dispatchEvent(menuEvent)
       }}
       {...props}
     />
@@ -127,7 +168,29 @@ const ContextMenuContent = React.forwardRef<HTMLDivElement, ContextMenuContentPr
     const host = useHostContainer(anchorNode, container)
     const region = useRegionAttributes(anchorNode)
     const guardRef = useEscapeGuard<HTMLDivElement>()
-    const popupRef = useMergedRefs(ref, guardRef)
+    // While it is open, the row it acts on keeps its hover tone (data-menu-open); opened by a key, its
+    // first item is highlighted: focusing an item is what highlights it in Base UI's list (W4-16).
+    const rowRef = React.useRef<HTMLElement | null>(null)
+    const lifecycleRef = React.useCallback((node: HTMLDivElement | null) => {
+      if (!node) {
+        rowRef.current?.removeAttribute("data-menu-open")
+        rowRef.current = null
+        return
+      }
+      rowRef.current = openedRow
+      rowRef.current?.setAttribute("data-menu-open", "")
+      if (!openedByKey) return
+      openedByKey = false
+      const focusFirst = (tries: number) => {
+        const first = node.querySelector<HTMLElement>('[role^="menuitem"]:not([aria-disabled="true"]):not([data-disabled])')
+        if (first && node.isConnected) {
+          if (node.ownerDocument.activeElement !== first) first.focus({ preventScroll: true })
+          if (tries > 0) window.requestAnimationFrame(() => focusFirst(tries - 1))
+        } else if (tries > 0) window.requestAnimationFrame(() => focusFirst(tries - 1))
+      }
+      window.requestAnimationFrame(() => focusFirst(2))
+    }, [])
+    const popupRef = useMergedRefs(ref, guardRef, lifecycleRef)
     return (
       <>
         {anchor}

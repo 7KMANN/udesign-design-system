@@ -129,7 +129,7 @@
       "type": "registry:ui",
       "title": "Description List",
       "description": "Labels and their values read at a glance, such as a product's specifications: each label semibold beside its muted value.",
-      "docs": "DescriptionList holds DescriptionTerm and DescriptionDetails pairs, optionally each pair in a div, on a grid of the labels' width and the rest, 12px between rows and 16px between the columns, within 72 characters. A long value wraps inside its column. The static twin is ud-description-list. See DESIGN.md \"Listing specifications\".",
+      "docs": "DescriptionList holds DescriptionTerm and DescriptionDetails pairs, optionally each pair in a div, on a grid of the labels' width and the rest, 12px between rows and 16px between the columns, within 72 characters. A long value wraps inside its column. variant=\"dense\" (D-98, wave 4) is a record's facts in operations, such as the peek's: labels 12/16 in the quiet colour, values 14/20 in ink, 8px between rows and 12px between the columns, no cap; the list is its own container, and under 20rem each label sits over its value. The static twin is ud-description-list (dense: ud-description-list-dense). See DESIGN.md \"Listing specifications\".",
       "registryDependencies": ["utils"],
       "files": [{ "path": "registry/new-york/ui/description-list.tsx", "type": "registry:ui", "target": "components/ui/description-list.tsx" }]
     },
@@ -242,7 +242,7 @@
       "type": "registry:component",
       "title": "Avatar",
       "description": "A person's initial in a brand-toned circle, always beside their name, never alone. Decorative.",
-      "docs": "Pass the person's name; the avatar shows the first letter of its first word. It is aria-hidden because the name beside it carries the meaning, so never use it without one. Sizes: md (2rem) and lg (2.5rem). See DESIGN.md.",
+      "docs": "Pass the person's name; the avatar shows the first letter of its first word. It is aria-hidden because the name beside it carries the meaning, so never use it without one. Sizes: sm (1.5rem, 11/12 type, a person in a list row, D-104), md (2rem) and lg (2.5rem). Static twin: ud-avatar, ud-avatar-sm, ud-avatar-lg. See DESIGN.md.",
       "registryDependencies": ["utils"],
       "files": [{ "path": "registry/new-york/ui/avatar.tsx", "type": "registry:component", "target": "components/ui/avatar.tsx" }]
     },
@@ -410,7 +410,7 @@
       "type": "registry:ui",
       "title": "ContextMenu",
       "description": "Base UI context menu of a row or a card: opens on a right click, Shift+F10, the menu key or a long press, with the Menu's items.",
-      "docs": "Wrap the row in ContextMenuTrigger (render={<li />} keeps the list's markup) and fill ContextMenuContent with MenuItem, MenuSub and MenuSeparator from @udesign/menu. A shortcut, never the only path: every action is also on the record's menu or the bulk bar. On a ticked row it acts on every ticked row and says so (\"Déplacer 3 travaux vers\"). It never opens the row; focus returns to it. Not in core in v4.1.0: it adds @base-ui/react. See DESIGN.md \"Overlays\".",
+      "docs": "Wrap the row in ContextMenuTrigger (render={<li />} keeps the list's markup) and fill ContextMenuContent with MenuItem, MenuSub and MenuSeparator from @udesign/menu. A shortcut, never the only path: every action is also on the record's menu or the bulk bar. On a ticked row it acts on every ticked row and says so (\"Déplacer 3 travaux vers\"). It never opens the row; focus returns to it. Opened by Shift+F10 or the menu key, its first item is highlighted; while it is open the ListRow it acts on keeps its hover tone (data-menu-open). Inside a ListRows with a selection, a long press on touch ticks the row (selection mode) instead of opening it; a right click still does. Not in core in v4.1.0: it adds @base-ui/react. See DESIGN.md \"Overlays\".",
       "dependencies": ["@base-ui/react@~1.9.0"],
       "registryDependencies": ["utils", "@udesign/use-overlay", "@udesign/menu"],
       "files": [{ "path": "registry/new-york/ui/context-menu.tsx", "type": "registry:ui", "target": "components/ui/context-menu.tsx" }]
@@ -475,7 +475,7 @@
       "type": "registry:ui",
       "title": "Drawer",
       "description": "Base UI bottom drawer for a phone task with a few fields: swipe down to close, snap points, a focused field kept above the keyboard.",
-      "docs": "<Drawer><DrawerTrigger render={<Button variant=\"secondary\" />}>…</DrawerTrigger><DrawerContent><DrawerHeader><DrawerTitle>…</DrawerTitle></DrawerHeader>…<DrawerFooter><DrawerClose>Annuler</DrawerClose></DrawerFooter></DrawerContent></Drawer>. Bottom only in v4.1.0. At most 85svh, top corners --radius-lg, on --surface-raised, at --z-modal, a grab handle. It moves by its top offset, never a transform, so a Menu, a Picker, a Select or a Tooltip inside it portals into it and is not clipped; a toast fired while it is open renders in it. Not in core in v4.1.0: it adds @base-ui/react. See DESIGN.md \"Dialogs and sheets\".",
+      "docs": "<Drawer><DrawerTrigger render={<Button variant=\"secondary\" />}>…</DrawerTrigger><DrawerContent><DrawerHeader><DrawerTitle>…</DrawerTitle></DrawerHeader>…<DrawerFooter><DrawerClose>Annuler</DrawerClose></DrawerFooter></DrawerContent></Drawer>. Bottom only in v4.1.0. At most 85svh, top corners --radius-lg, on --surface-raised, at --z-modal, a grab handle. It moves by its top offset, never a transform, so a Menu, a Picker, a Select or a Tooltip inside it portals into it and is not clipped; a toast fired while it is open renders in it. size=\"full\" (W4-09) takes the whole height less the top safe area, with the handle, as the peek on a phone; bodyClassName sets the body's padding. Not in core in v4.1.0: it adds @base-ui/react. See DESIGN.md \"Dialogs and sheets\".",
       "dependencies": ["@base-ui/react@~1.9.0"],
       "registryDependencies": ["utils", "@udesign/use-overlay", "@udesign/button"],
       "files": [{ "path": "registry/new-york/ui/drawer.tsx", "type": "registry:ui", "target": "components/ui/drawer.tsx" }]
@@ -507,7 +507,7 @@
       "type": "registry:ui",
       "title": "ListRow",
       "description": "One item of a list someone works through: the title opens it, stretched over the row; the check, the pickers and the actions sit on top and work in place.",
-      "docs": "<ListRows aria-label=\"Travaux\" selection={selection} highlight={h} onHighlightChange={setH}><ListRow value=\"J-2418\" title=\"48 hoodies\" onOpen={open} meta={<ListRowMeta>Due Dec 18</ListRowMeta>} controls={<Picker trigger=\"ghost\" …/>} /></ListRows>. Kaleb, Q2: \"Title opens, controls work (Recommended)\". The title is a button (onOpen) or a link (href) whose ::after covers the row; the controls are on top. One Tab stop, the highlighted row's title (tabStop=\"check\" for the task tool); the controls are reached by keys, the context menu and the peek. Keys (keys=\"page\" on the document, \"list\" inside it): J, K and the arrows move the highlight; Home, End; Enter and O open; X and Space tick, Shift ranges; Ctrl or Cmd+A ticks the page; Escape closes the page's peek (onEscape), then clears the ticks; T folds the group. Shift+click ranges; Ctrl or Cmd+click on a button title toggles. The highlight is apart from the ticks; the ring is drawn inside the row. ListRowGroup folds; ListRowMeta drop={1|2|3} leaves as the list narrows. No line between rows. Its look is ud-list-row in dist/tokens.css, the static twin. In core. See DESIGN.md \"Lists and rows\".",
+      "docs": "<ListRows aria-label=\"Travaux\" selection={selection} highlight={h} onHighlightChange={setH}><ListRow value=\"J-2418\" title=\"48 hoodies\" onOpen={open} meta={<ListRowMeta>Due Dec 18</ListRowMeta>} controls={<Picker trigger=\"ghost\" …/>} /></ListRows>. Kaleb, Q2: \"Title opens, controls work (Recommended)\". The title is a button (onOpen) or a link (href) whose ::after covers the row; the controls are on top. One Tab stop, the highlighted row's title (tabStop=\"check\" for the task tool); the controls are reached by keys, the context menu and the peek. Keys (keys=\"page\" on the document, \"list\" inside it): J, K and the arrows move the highlight; Home, End; Enter and O open; X and Space tick, Shift ranges; Ctrl or Cmd+A ticks the page; Escape closes the page's peek (onEscape), then clears the ticks; T folds the group. Shift+click ranges; Ctrl or Cmd+click on a button title toggles. The highlight is apart from the ticks; the ring is drawn inside the row. The check takes no room at rest (wave 4, Kaleb: \"the checkboxes  deefault dont appear\"): on a mouse from 768px it shows on the row pointed at or focused by the keys, and on every row once one is ticked; on touch and under 768px a long press (500ms) ticks the row and enters selection mode (selecting, onSelectingChange), where every check shows and a tap toggles, until the ticks clear or Back. A leading icon or 24px avatar swaps with the check; a row with none opens the check's room, its height unchanged. onOpen receives the click (detail 0 from a key). ListRowGroup folds; ListRowMeta drop={1|2|3} leaves as the list narrows. No line between rows. Its look is ud-list-row in dist/tokens.css, the static twin. In core. See DESIGN.md \"Lists and rows\".",
       "registryDependencies": ["utils", "@udesign/checkbox", "@udesign/counter", "@udesign/use-selection", "@udesign/use-shortcut"],
       "files": [
         { "path": "registry/new-york/ui/list-row.tsx", "type": "registry:ui", "target": "components/ui/list-row.tsx" },
@@ -665,6 +665,20 @@
       "files": [
         { "path": "registry/new-york/ui/relative-time.tsx", "type": "registry:ui", "target": "components/ui/relative-time.tsx" },
         { "path": "registry/new-york/ui/date-core.ts", "type": "registry:lib", "target": "components/ui/date-core.ts" }
+      ]
+    },
+    {
+      "name": "peek",
+      "type": "registry:ui",
+      "title": "Peek",
+      "description": "A record looked at beside its list without leaving it: docked from 1024px, floating from 768, a full-height drawer on a phone; ?item= in the address, Back closes it.",
+      "docs": "const peek = usePeek({ ids, onOpenPage }); <ListRows onEscape={peek.escape} onHighlightChange={peek.follow}>…<ListRow onOpen={(event) => peek.openFromRow(id, event)} /></ListRows> and, last in AppShellPanes, <Peek {...peek.props} label=\"Commandes ouvertes\" href={…}><PeekTitle code=\"J-2418\">48 hoodies</PeekTitle><PeekBody><PeekSection title=\"Détails\"><DescriptionList variant=\"dense\">…</DescriptionList></PeekSection></PeekBody></Peek>. Kaleb, labels: \"E. Show less (Recommended)\": the code, client, methods and quantity live here, not in the row. From 1024 an <aside> in its own column behind a 1px seam, no shadow, resizable from 360 to 720 (the list kept at 22rem; kept in localStorage ud-peek-width, or width and onWidthChange); from 768 floating over the list's end on --surface-raised with --shadow-3, not modal; under 768 the Drawer at size=\"full\". Never a dialog when docked or floating, so J and K keep moving the list and the peek follows. A click opens it and focuses the title; Enter or O leaves the focus on the row and says \"Aperçu : <titre>\"; Enter on the row it shows opens the page. Escape: a popup, then the peek (the focus back on the row), then the ticks. Header 44: the position (\"3 sur 41 · Commandes ouvertes\"), Previous and Next (K, J), Open the page, Copy link, more, Close (Esc). ?item= in the address: opening pushes, a step replaces, Back closes. In on standard, out on fast. peek-core.ts, which installs beside it, has no React. Not in core: it adds @base-ui/react (the Drawer). Static twin: ud-list-detail. See DESIGN.md \"Lists and rows\".",
+      "dependencies": ["@base-ui/react@~1.9.0", "lucide-react@~1.91.0"],
+      "registryDependencies": ["utils", "@udesign/button", "@udesign/copy-button", "@udesign/drawer", "@udesign/tooltip"],
+      "files": [
+        { "path": "registry/new-york/ui/peek.tsx", "type": "registry:ui", "target": "components/ui/peek.tsx" },
+        { "path": "registry/new-york/ui/peek-core.ts", "type": "registry:lib", "target": "components/ui/peek-core.ts" },
+        { "path": "registry/new-york/ui/view-state.ts", "type": "registry:lib", "target": "components/ui/view-state.ts" }
       ]
     },
     {

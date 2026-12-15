@@ -109,6 +109,7 @@ const PAGES_BY_BUILDER: Record<string, readonly string[]> = {
   "wave 3 slice 5 (W3-31, W3-34)": ["command-menu", "progress"],
   "wave 4 slice 1 (W4-06)": ["due-date", "relative-time"],
   // Wave 4 slice 2 (W4-09 to W4-16): its pages here.
+  "wave 4 slice 2 (W4-11)": ["peek"],
   // Wave 4 slice 3 (W4-17 to W4-21): its pages here.
   // Wave 4 slice 4 (W4-22 to W4-27): its pages here.
   // Wave 4 slice 5 (W4-28 to W4-33): its pages here.

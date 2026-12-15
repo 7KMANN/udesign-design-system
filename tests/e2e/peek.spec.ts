@@ -1,0 +1,335 @@
+import AxeBuilder from "@axe-core/playwright"
+import { expect, test, type Locator, type Page } from "@playwright/test"
+
+// Wave 4 slice 2 (W4-15; D-96, Δ-196 to Δ-198, Δ-200 proposed): the job queue on the registry Peek.
+// Docked beside the list from 1024px, floating over it at 1000, a full-height drawer at 375; ?item= in
+// the address, so a link opens it and Back closes it. The peek is the home of what left the row (D-75,
+// Kaleb: "E. Show less (Recommended)"): the code, the client, the methods, the quantity. Also W4-16
+// (Shift+F10 highlights the menu's first item) and the brief's W4-17 (Δ-S2a: no check at rest, a long
+// press on touch). The unit rules are in tests/components/peek.test.tsx, peek-core.test.ts and
+// wave4-slice2.test.tsx.
+
+const ROW = '#queue-list [data-slot="list-row"]'
+const rowOf = (page: Page, code: string) => page.locator(`#queue-list li[data-job="${code}"]`)
+const titleOf = (page: Page, code: string) => rowOf(page, code).locator('[data-slot="list-row-title"]')
+const checkOf = (page: Page, code: string) => rowOf(page, code).getByRole("checkbox")
+const peek = (page: Page) => page.locator('[data-slot="peek"]')
+const peekTitle = (page: Page) => peek(page).locator('[data-slot="peek-title"]')
+const codes = (page: Page) => page.locator(ROW).evaluateAll((rows) => rows.map((row) => row.getAttribute("data-job")!))
+const item = (page: Page) => page.evaluate(() => new URLSearchParams(window.location.search).get("item"))
+const ticked = (page: Page) =>
+  page.locator(ROW).evaluateAll((rows) => rows.filter((row) => row.querySelector('[role="checkbox"][data-state="checked"]')).map((row) => row.getAttribute("data-job")!))
+const checkOpacity = (page: Page, code: string) =>
+  checkOf(page, code).evaluate((check) => getComputedStyle(check.closest('[data-slot="list-row-check"]')!).opacity)
+
+async function openQueue(page: Page, width: number, { theme = "light", query = "" }: { theme?: "light" | "dark"; query?: string } = {}) {
+  await page.setViewportSize({ width, height: width < 768 ? 812 : 900 })
+  const viewport = width < 768 ? "mobile" : "desktop"
+  await page.goto(`/?embed=1&page=ops-queue&design=operations&theme=${theme}&viewport=${viewport}&tokens=current${query}`)
+  await expect(page.locator(".showcase-embed")).toBeVisible({ timeout: 30_000 })
+  await expect(page.locator(ROW).first()).toBeVisible({ timeout: 30_000 })
+  await page.evaluate(() => document.fonts.ready)
+  await page.mouse.move(0, 0)
+}
+
+/** The transitions run to their end. */
+const settle = (page: Page) =>
+  page.evaluate(() =>
+    Promise.all(
+      document
+        .getAnimations()
+        .filter((animation) => animation instanceof CSSTransition)
+        .map((animation) => animation.finished.catch(() => undefined)),
+    ),
+  )
+
+/** A touch held in place for the given time (Chromium's own touch events: the pointer is "touch"). */
+async function hold(page: Page, locator: Locator, ms: number, moveBy = 0) {
+  const box = (await locator.boundingBox())!
+  const point = { x: box.x + Math.min(box.width / 2, 40), y: box.y + box.height / 2 }
+  const cdp = await page.context().newCDPSession(page)
+  await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [point] })
+  // The move follows at once: a wait here, on a loaded machine, could pass the 500ms on its own.
+  if (moveBy) await cdp.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x: point.x, y: point.y + moveBy }] })
+  await page.waitForTimeout(ms)
+  await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] })
+  await cdp.detach()
+}
+
+test.describe("The peek on the job queue, docked at 1440 (W4-15)", () => {
+  test.beforeEach(async ({ page }) => {
+    await openQueue(page, 1440)
+  })
+
+  test("it opens on J-2418 and writes it; it is an aside beside the list, never a dialog", async ({ page }) => {
+    await expect(peek(page)).toHaveAttribute("data-mode", "docked")
+    await expect.poll(() => item(page)).toBe("J-2418")
+    await expect(peekTitle(page)).toHaveText("48 embroidered hoodies, left chest")
+    expect(await peek(page).evaluate((node) => node.tagName)).toBe("ASIDE")
+    await expect(page.getByRole("complementary", { name: "48 embroidered hoodies, left chest" })).toBeVisible()
+    await expect(page.getByRole("dialog")).toHaveCount(0)
+    await expect(peek(page).locator('[data-slot="peek-code"]')).toHaveText("J-2418")
+    await expect(peek(page).locator('[data-slot="peek-position"]')).toHaveText(/^\d+ of 14\s· Job queue$/)
+    // The facts that left the row (D-75), in the dense list (D-98).
+    const facts = peek(page).locator('dl[data-variant="dense"]')
+    for (const term of ["Client", "Method", "Quantity", "Sizes", "Due", "Payment"]) await expect(facts.locator("dt", { hasText: term })).toHaveCount(1)
+    // Beside the list: its own column, the list keeps the rest; the rows' avatars are 24px (D-104).
+    const [list, aside] = [(await page.locator('section[aria-label="Jobs"]').boundingBox())!, (await peek(page).boundingBox())!]
+    expect(aside.x).toBeGreaterThanOrEqual(list.x + list.width - 1)
+    expect((await rowOf(page, "J-2418").locator('[data-slot="avatar"]').boundingBox())!.width).toBe(24)
+  })
+
+  test("a press on a row opens it and focuses its title; J and K carry it, with no new entry", async ({ page }) => {
+    const order = await codes(page)
+    const length = await page.evaluate(() => history.length)
+    await titleOf(page, order[2]).click()
+    await expect.poll(() => item(page)).toBe(order[2])
+    await expect(peekTitle(page)).toBeFocused()
+    await titleOf(page, order[2]).focus()
+    await page.keyboard.press("j")
+    await expect.poll(() => item(page)).toBe(order[3])
+    await expect(peekTitle(page)).toHaveText((await titleOf(page, order[3]).innerText()).trim())
+    await page.keyboard.press("k")
+    await page.keyboard.press("k")
+    await expect.poll(() => item(page)).toBe(order[1])
+    // The peek was open already: every change replaced the entry.
+    expect(await page.evaluate(() => history.length)).toBe(length)
+    // Previous and Next do the same from the header.
+    await peek(page).getByRole("button", { name: "Next item" }).click()
+    await expect.poll(() => item(page)).toBe(order[2])
+  })
+
+  test("Enter opens and says it, Enter on the row it shows opens the record", async ({ page }) => {
+    const order = await codes(page)
+    await page.keyboard.press("Escape")
+    await expect(peek(page)).toHaveCount(0)
+    await titleOf(page, order[4]).focus()
+    await page.keyboard.press("Enter")
+    await expect.poll(() => item(page)).toBe(order[4])
+    await expect(titleOf(page, order[4])).toBeFocused()
+    await expect(page.locator('[data-slot="peek-status"]')).toHaveText(`Preview: ${(await titleOf(page, order[4]).innerText()).trim()}`)
+    await page.keyboard.press("Enter")
+    await expect(page).toHaveURL(/page=ops-record/)
+  })
+
+  test("Escape closes it and the focus goes back to its row; a press on a row's Picker never opens it", async ({ page }) => {
+    const order = await codes(page)
+    await titleOf(page, order[1]).click()
+    await expect(peekTitle(page)).toBeFocused()
+    await page.keyboard.press("Escape")
+    await expect(peek(page)).toHaveCount(0)
+    await expect(titleOf(page, order[1])).toBeFocused()
+    expect(await item(page)).toBeNull()
+    await rowOf(page, order[5]).getByTestId("row-status").click()
+    await expect(page.locator('[data-slot="picker-content"]')).toBeVisible()
+    await page.keyboard.press("Escape")
+    await expect(peek(page)).toHaveCount(0)
+    expect(await item(page)).toBeNull()
+  })
+
+  test("closed, a press opens it with an entry of its own, and Back closes it", async ({ page }) => {
+    const order = await codes(page)
+    await peek(page).getByRole("button", { name: "Close the preview" }).click()
+    await expect(peek(page)).toHaveCount(0)
+    await titleOf(page, order[6]).click()
+    await expect.poll(() => item(page)).toBe(order[6])
+    await page.goBack()
+    await expect(peek(page)).toHaveCount(0)
+    expect(await item(page)).toBeNull()
+    await expect(page.locator(".showcase-embed")).toBeVisible()
+  })
+
+  test("a link opens it on its job; Copy link copies the address with ?item=", async ({ page, context }) => {
+    await context.grantPermissions(["clipboard-read", "clipboard-write"])
+    await openQueue(page, 1440, { query: "&item=J-2432" })
+    await expect(peek(page).locator('[data-slot="peek-code"]')).toHaveText("J-2432")
+    await expect(rowOf(page, "J-2432").locator('[data-slot="list-row-title"]')).toHaveAttribute("aria-current", "true")
+    await peek(page).getByRole("button", { name: "Copy link" }).click()
+    await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toContain("item=J-2432")
+  })
+
+  test("the separator resizes it by keys and by a drag, and a reload keeps the width", async ({ page }) => {
+    const handle = peek(page).getByRole("separator", { name: "Preview width" })
+    await expect(handle).toHaveAttribute("aria-valuemin", "360")
+    await expect(handle).toHaveAttribute("aria-valuemax", "720")
+    const before = Math.round((await peek(page).boundingBox())!.width)
+    await handle.focus()
+    await page.keyboard.press("ArrowLeft")
+    await expect.poll(async () => Math.round((await peek(page).boundingBox())!.width)).toBe(Math.max(360, before + 16))
+    // A drag 40px to the left widens it by 40.
+    const box = (await handle.boundingBox())!
+    const from = Math.round((await peek(page).boundingBox())!.width)
+    await page.mouse.move(box.x + box.width / 2, box.y + 200)
+    await page.mouse.down()
+    await page.mouse.move(box.x + box.width / 2 - 40, box.y + 200, { steps: 4 })
+    await page.mouse.up()
+    await expect.poll(async () => Math.round((await peek(page).boundingBox())!.width)).toBe(from + 40)
+    const kept = await page.evaluate(() => window.localStorage.getItem("ud-peek-width"))
+    expect(Number(kept)).toBe(from + 40)
+    await page.reload()
+    await expect(peek(page)).toBeVisible({ timeout: 30_000 })
+    await expect.poll(async () => Math.round((await peek(page).boundingBox())!.width)).toBe(from + 40)
+    // Enter on the separator goes back to the default and forgets the width.
+    await peek(page).getByRole("separator").focus()
+    await page.keyboard.press("Enter")
+    expect(await page.evaluate(() => window.localStorage.getItem("ud-peek-width"))).toBeNull()
+  })
+
+  test("Shift+F10 on a row opens its menu on the first item, and the row keeps its hover tone (W4-16)", async ({ page }) => {
+    const order = await codes(page)
+    await titleOf(page, order[3]).focus()
+    await page.keyboard.press("Shift+F10")
+    const menu = page.getByTestId("queue-row-menu")
+    await expect(menu).toBeVisible()
+    await expect(menu.getByRole("menuitem", { name: "Open" })).toBeFocused()
+    await expect(rowOf(page, order[3])).toHaveAttribute("data-menu-open", "")
+    await page.keyboard.press("Escape")
+    await expect(menu).toHaveCount(0)
+    await expect(rowOf(page, order[3])).not.toHaveAttribute("data-menu-open", /.*/)
+    await expect(titleOf(page, order[3])).toBeFocused()
+  })
+
+  test("the check is hidden at rest and shows on the row the mouse points at (the brief's W4-17)", async ({ page }) => {
+    const order = await codes(page)
+    await page.locator("h1").click()
+    expect(await checkOpacity(page, order[5])).toBe("0")
+    const title = (await titleOf(page, order[5]).boundingBox())!.x
+    await rowOf(page, order[5]).hover()
+    await expect.poll(() => checkOpacity(page, order[5])).toBe("1")
+    // Pointed at, the room opens on the whole list at once; the title does not move under the mouse
+    // from row to row.
+    const opened = (await titleOf(page, order[5]).boundingBox())!.x
+    expect(opened).toBeGreaterThan(title)
+    await rowOf(page, order[6]).hover()
+    expect((await titleOf(page, order[6]).boundingBox())!.x).toBe(opened)
+    expect(await checkOpacity(page, order[5])).not.toBe("1")
+    // A tick shows every check.
+    await checkOf(page, order[6]).click()
+    await page.locator("h1").hover()
+    await expect.poll(() => checkOpacity(page, order[0])).toBe("1")
+  })
+
+  for (const theme of ["light", "dark"] as const) {
+    test(`axe finds nothing on the queue with its peek, ${theme}`, async ({ page }) => {
+      await openQueue(page, 1440, { theme })
+      await expect(peek(page)).toBeVisible()
+      await settle(page)
+      const results = await new AxeBuilder({ page }).include(".oq-shell").analyze()
+      expect(results.violations.map((violation) => `${violation.id}: ${violation.nodes.map((node) => node.target.join(" ")).join(", ")}`)).toEqual([])
+    })
+  }
+})
+
+test.describe("The peek at 1000: floating (W4-15)", () => {
+  test("no peek until a press; then it floats over the list's end, raised, and the list keeps its width", async ({ page }) => {
+    await openQueue(page, 1000)
+    await expect(peek(page)).toHaveCount(0)
+    const listBefore = (await page.locator('section[aria-label="Jobs"]').boundingBox())!.width
+    const order = await codes(page)
+    await titleOf(page, order[0]).click()
+    await expect(peek(page)).toHaveAttribute("data-mode", "floating")
+    await expect(peekTitle(page)).toBeFocused()
+    expect(await peek(page).evaluate((node) => getComputedStyle(node).position)).toBe("absolute")
+    expect((await page.locator('section[aria-label="Jobs"]').boundingBox())!.width).toBe(listBefore)
+    await expect(peek(page).getByRole("separator")).toHaveCount(0)
+    // Not modal: the list behind still takes a press.
+    await titleOf(page, order[1]).click({ position: { x: 20, y: 10 } })
+    await expect.poll(() => item(page)).toBe(order[1])
+    await page.keyboard.press("Escape")
+    await expect(peek(page)).toHaveCount(0)
+  })
+})
+
+test.describe("The peek at 375: a drawer, and the long press (W4-15, the brief's W4-17)", () => {
+  test.use({ hasTouch: true, isMobile: true })
+
+  test("a tap opens a full-height drawer on the title; Back closes it", async ({ page }) => {
+    await openQueue(page, 375)
+    const order = await codes(page)
+    await titleOf(page, order[1]).tap()
+    const drawer = page.getByRole("dialog")
+    await expect(drawer).toBeVisible()
+    await expect(drawer).toHaveAttribute("data-size", "full")
+    await expect(peek(page)).toHaveAttribute("data-mode", "drawer")
+    await expect(peekTitle(page)).toBeFocused()
+    await settle(page)
+    const box = (await drawer.boundingBox())!
+    expect(box.width).toBe(375)
+    expect(box.height).toBeGreaterThan(800)
+    await page.goBack()
+    await expect(drawer).toHaveCount(0)
+    expect(await item(page)).toBeNull()
+    await expect(page.locator(".showcase-embed")).toBeVisible()
+  })
+
+  test("no check at rest; a long press ticks the row and enters selection mode, where a tap toggles; Back ends it", async ({ page }) => {
+    await openQueue(page, 375)
+    const order = await codes(page)
+    expect(await checkOpacity(page, order[0])).toBe("0")
+    const height = (await rowOf(page, order[0]).boundingBox())!.height
+    await hold(page, titleOf(page, order[0]), 650)
+    await expect.poll(() => ticked(page)).toEqual([order[0]])
+    await expect(page.locator("#queue-list")).toHaveAttribute("data-selecting", "")
+    await expect.poll(() => checkOpacity(page, order[2])).toBe("1")
+    // The same row height with the checks shown (Kaleb: "dont full break the viewe").
+    expect((await rowOf(page, order[0]).boundingBox())!.height).toBe(height)
+    // The menu the browser and Base UI would open on a long press stays shut.
+    await expect(page.getByTestId("queue-row-menu")).toHaveCount(0)
+    // A tap toggles, never opens.
+    await titleOf(page, order[2]).tap()
+    await expect.poll(() => ticked(page)).toEqual([order[0], order[2]])
+    await expect(peek(page)).toHaveCount(0)
+    await titleOf(page, order[2]).tap()
+    await expect.poll(() => ticked(page)).toEqual([order[0]])
+    await page.goBack()
+    await expect.poll(() => ticked(page)).toEqual([])
+    await expect(page.locator("#queue-list")).not.toHaveAttribute("data-selecting", /.*/)
+    await expect(page.locator(".showcase-embed")).toBeVisible()
+  })
+
+  test("a touch that moves is a scroll, never a long press; a short tap opens the row", async ({ page }) => {
+    await openQueue(page, 375)
+    const order = await codes(page)
+    await hold(page, titleOf(page, order[3]), 650, 20)
+    expect(await ticked(page)).toEqual([])
+    await expect(page.getByRole("dialog")).toHaveCount(0)
+    await hold(page, titleOf(page, order[3]), 80)
+    await expect(peek(page)).toHaveAttribute("data-mode", "drawer")
+  })
+
+  for (const theme of ["light", "dark"] as const) {
+    test(`axe finds nothing in the drawer, ${theme}`, async ({ page }) => {
+      await openQueue(page, 375, { theme, query: "&item=J-2418" })
+      await expect(page.getByRole("dialog")).toBeVisible()
+      await settle(page)
+      const results = await new AxeBuilder({ page }).include('[role="dialog"]').analyze()
+      expect(results.violations.map((violation) => `${violation.id}: ${violation.nodes.map((node) => node.target.join(" ")).join(", ")}`)).toEqual([])
+    })
+  }
+})
+
+test.describe("The peek's workbench page (W4-11)", () => {
+  // As workbench-coverage.spec.ts reads frames: one frame at a time, the whole-page rules off (a frame
+  // is part of a page). The page outside the frames, the static twin included, under the page's rules.
+  const FRAME_RULES_OFF = ["landmark-one-main", "page-has-heading-one", "region"]
+  for (const [design, theme] of [["operations", "light"], ["presentation", "dark"]] as const) {
+    test(`axe finds nothing on the page and in each frame, ${design} ${theme}`, async ({ page }) => {
+      await page.setViewportSize({ width: 1280, height: 900 })
+      await page.goto(`/?component=peek&design=${design}&theme=${theme}`)
+      await expect(page.getByTestId("workbench")).toBeVisible({ timeout: 30_000 })
+      const frames = page.locator("iframe[data-wbx-frame]")
+      const found: string[] = []
+      for (let i = 0; i < (await frames.count()); i++) {
+        const frame = frames.nth(i)
+        await frame.scrollIntoViewIfNeeded()
+        await expect(frame).toHaveAttribute("data-ready", "", { timeout: 30_000 })
+        const key = (await frame.getAttribute("data-wbx-frame"))!
+        const result = await new AxeBuilder({ page }).include(`iframe[data-wbx-frame="${key}"]`).disableRules(FRAME_RULES_OFF).analyze()
+        for (const violation of result.violations) found.push(`${key} ${violation.id} ${violation.nodes.map((node) => node.target.join(" ")).join(", ")}`)
+      }
+      const outside = await new AxeBuilder({ page }).include('[data-testid="workbench"]').exclude("iframe").analyze()
+      for (const violation of outside.violations) found.push(`page ${violation.id} ${violation.nodes.map((node) => node.target.join(" ")).join(", ")}`)
+      expect(found).toEqual([])
+    })
+  }
+})

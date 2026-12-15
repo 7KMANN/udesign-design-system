@@ -6,6 +6,9 @@
 // The list is ListRows (W3-07, D-86 proposed; Kaleb, Q2: "Title opens, controls work (Recommended)"):
 // a press on a row opens its peek, the status and the owner are ghost Pickers that work in place, J
 // and K move a highlight apart from the ticks, and ticked rows bring the floating bulk bar.
+// The peek is the registry's Peek (W4-15, D-96 proposed): docked beside the list from 1024px, floating
+// over it from 768, a full-height drawer on a phone; ?item= in the address, so Back closes it. It is
+// the home of what left the row: the code, the client, the methods, the quantity.
 // Geometry reads the token hooks: --nav-item-height, --row-height, --cell-padding-x,
 // --peek-width, --content-max, --surface-padding, --toolbar-height, --shell-inset.
 // Sample data only: a fictional decoration shop, see queue-data.ts.
@@ -14,8 +17,6 @@ import {
   Archive,
   ArrowRightLeft,
   ArrowUpRight,
-  ChevronDown,
-  ChevronUp,
   CircleCheck,
   Factory,
   FileText,
@@ -29,7 +30,7 @@ import {
   Trash2,
   UserRound,
   Users,
-  X,
+  MoreHorizontal,
 } from 'lucide-react';
 import { AppShell, AppShellPane, AppShellPanes, AppShellSidebar, AppShellToolbar } from '@/components/ui/app-shell';
 import { Avatar } from '@/components/ui/avatar';
@@ -46,8 +47,9 @@ import { AddFilter, FilterBar, type FilterBarField, FilterDrawer, useFilterBar }
 import { Kbd } from '@/components/ui/kbd';
 import { ListRow, ListRowGroup, ListRowMeta, ListRows } from '@/components/ui/list-row';
 import { Lockup } from '@/components/ui/lockup';
-import { MenuGroup, MenuItem, MenuLabel, MenuSeparator, MenuSub, MenuSubContent, MenuSubTrigger } from '@/components/ui/menu';
+import { Menu as ActionMenu, MenuContent, MenuGroup, MenuItem, MenuLabel, MenuSeparator, MenuSub, MenuSubContent, MenuSubTrigger, MenuTrigger } from '@/components/ui/menu';
 import { NavGroup, NavItem } from '@/components/ui/nav-item';
+import { Peek, PeekBody, PeekSection, PeekTitle, usePeek } from '@/components/ui/peek';
 import { Picker, type PickerOption } from '@/components/ui/picker';
 import { ViewTabs } from '@/components/ui/saved-views';
 import { Search } from '@/components/ui/search';
@@ -234,11 +236,11 @@ export function DueDate({ job, form = 'row' }: { job: Job; form?: 'row' | 'full'
   return <DueMark value={job.due} done={done} today={TODAY} form={form} lang="en" />;
 }
 
-export function Person({ name }: { name: string }) {
-  // The name always stands beside the avatar; the avatar is decorative.
+export function Person({ name, size = 'md' }: { name: string; size?: 'sm' | 'md' }) {
+  // The name always stands beside the avatar; the avatar is decorative. A row's is 24px (W4-14, D-104).
   return (
     <span className="inline-flex min-w-0 items-center gap-2">
-      <Avatar name={name} />
+      <Avatar name={name} size={size} />
       <span className="truncate">{name}</span>
     </span>
   );
@@ -291,74 +293,62 @@ function ShortcutHint() {
 }
 
 // ---------------------------------------------------------------------------
-// The peek: a pane beside the list from md, a full-screen sheet below it.
+// The peek's body (W4-15): the registry Peek draws the header (the position, Previous and Next, Open
+// the page, Copy link, Close), its three modes and ?item= in the address. Here: the code and the
+// title, the hot properties as ghost Pickers, the next step and its one accent, the facts in a dense
+// list (what left the row, D-75), and the activity.
 
-type PeekProps = {
+type PeekBodyProps = {
   job: Job;
-  position: number;
-  count: number;
   pending: boolean;
   owners: PickerOption[];
-  onStep: (delta: 1 | -1) => void;
-  onClose: () => void;
   onAdvance: () => void;
   /** Saves a status or an owner. The Picker shows it at once and puts it back if this rejects. */
   onChange: (patch: Partial<Pick<Job, 'status' | 'assignee'>>) => Promise<void>;
-  inSheet?: boolean;
 };
 
-function JobPeek({ job, position, count, pending, owners, onStep, onClose, onAdvance, onChange, inSheet = false }: PeekProps) {
+function JobPeekBody({ job, pending, owners, onAdvance, onChange }: PeekBodyProps) {
   const action = nextAction(job);
-  const Title = inSheet ? SheetTitle : 'h2';
-  const close = (
-    <Button variant="ghost" size="icon" aria-label="Close details" onClick={inSheet ? undefined : onClose}>
-      <X className="size-4" aria-hidden="true" />
-    </Button>
-  );
-  const section = 'grid gap-4 border-t border-[var(--border)] pt-4';
   return (
-    <div className={inSheet ? 'grid gap-4' : 'grid gap-4 p-[var(--surface-padding,1rem)]'}>
-      <div className="flex items-center gap-2">
-        <span className={`${DATA} ${SMALL}`}>{job.code}</span>
-        {position > 0 ? <span className={`${SMALL} ${MUTED}`}><span className={NUM}>{position}</span> of <span className={NUM}>{count}</span></span> : null}
-        <span className="ml-auto flex items-center">
-          {/* Step through the list without closing: ghost, never the accent. */}
-          <Button variant="ghost" size="icon" aria-label="Previous job" disabled={position <= 1} onClick={() => onStep(-1)}>
-            <ChevronUp className="size-4" aria-hidden="true" />
-          </Button>
-          <Button variant="ghost" size="icon" aria-label="Next job" disabled={position >= count} onClick={() => onStep(1)}>
-            <ChevronDown className="size-4" aria-hidden="true" />
-          </Button>
-          {inSheet ? <SheetClose asChild>{close}</SheetClose> : close}
-        </span>
-      </div>
-
+    <PeekBody>
       <div className="grid gap-2">
-        <Title className="ud-h2 m-0">{job.title}</Title>
-        {/* A ghost Picker (W2-17): the status stays the one box, and a press on it changes it. */}
-        <Picker
-          label="Status"
-          trigger="ghost"
-          items={STATUS_OPTIONS}
-          value={job.status}
-          onValueChange={(next) => (next ? onChange({ status: next as StatusId }) : undefined)}
-          renderValue={(chosen) => (chosen[0] ? <JobStatus status={chosen[0].value as StatusId} /> : null)}
-          className="w-auto justify-self-start"
-          data-testid="peek-status"
-        />
+        <PeekTitle code={job.code}>{job.title}</PeekTitle>
+        {/* The hot properties, ghost Pickers (W2-17): the status stays the one box, a press changes it. */}
+        {/* Each ghost Picker reaches 8px out to its hover box (picker.tsx), so its words line up on the
+            title; the second one gives that back as its gap. */}
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+          <Picker
+            label="Status"
+            trigger="ghost"
+            items={STATUS_OPTIONS}
+            value={job.status}
+            onValueChange={(next) => (next ? onChange({ status: next as StatusId }) : undefined)}
+            renderValue={(chosen) => (chosen[0] ? <JobStatus status={chosen[0].value as StatusId} /> : null)}
+            className="w-auto"
+            data-testid="peek-status"
+          />
+          <Picker
+            label="Owner"
+            trigger="ghost"
+            items={owners}
+            value={job.assignee}
+            onValueChange={(next) => (next ? onChange({ assignee: next }) : undefined)}
+            renderValue={(chosen) => (chosen[0] ? <Person name={chosen[0].label} size="sm" /> : null)}
+            className={`w-auto ${SMALL}`}
+            data-testid="peek-owner"
+          />
+        </div>
       </div>
 
-      <section aria-labelledby={`next-${job.code}`} className={section}>
-        <div className="grid gap-1">
-          <h3 id={`next-${job.code}`} className="ud-label m-0">Next step</h3>
-          <p className="m-0 font-medium">{nextStep(job)}</p>
-        </div>
-        {/* The panel's one accent-filled control: it commits work. */}
+      <PeekSection title="Next step">
+        <p className="m-0 font-medium">{nextStep(job)}</p>
+        {/* The peek's one accent-filled control: it commits work. */}
         {action ? <Button className="justify-self-start" pending={pending} onClick={onAdvance}>{action.label}</Button> : null}
-      </section>
+      </PeekSection>
 
-      <section aria-label="Properties" className={section}>
-        <DescriptionList className={`items-baseline ${SMALL}`}>
+      {/* What left the row (D-75, Kaleb: "E. Show less (Recommended)"), in the dense list (W4-13, D-98). */}
+      <PeekSection title="Details">
+        <DescriptionList variant="dense">
           <DescriptionTerm>Client</DescriptionTerm>
           <DescriptionDetails>{job.client}, {job.contact}</DescriptionDetails>
           <DescriptionTerm>Method</DescriptionTerm>
@@ -371,24 +361,10 @@ function JobPeek({ job, position, count, pending, owners, onStep, onClose, onAdv
           <DescriptionDetails><DueDate job={job} form="full" /></DescriptionDetails>
           <DescriptionTerm>Payment</DescriptionTerm>
           <DescriptionDetails>{PAYMENT[job.payment]}</DescriptionDetails>
-          <DescriptionTerm>Owner</DescriptionTerm>
-          <DescriptionDetails>
-            <Picker
-              label="Owner"
-              trigger="ghost"
-              items={owners}
-              value={job.assignee}
-              onValueChange={(next) => (next ? onChange({ assignee: next }) : undefined)}
-              renderValue={(chosen) => (chosen[0] ? <Person name={chosen[0].label} /> : null)}
-              className="my-[-0.25rem]"
-              data-testid="peek-owner"
-            />
-          </DescriptionDetails>
         </DescriptionList>
-      </section>
+      </PeekSection>
 
-      <section aria-labelledby={`activity-${job.code}`} className={section}>
-        <h3 id={`activity-${job.code}`} className="ud-h3 m-0">Activity</h3>
+      <PeekSection title="Activity">
         <ol className={`m-0 grid list-none gap-3 p-0 ${SMALL}`}>
           {job.activity.slice(0, 4).map((entry, index) => (
             <li key={`${entry.when}-${index}`} className="grid gap-px">
@@ -397,34 +373,19 @@ function JobPeek({ job, position, count, pending, owners, onStep, onClose, onAdv
             </li>
           ))}
         </ol>
-        {/* Peek first, the full page on request. */}
-        <Button variant="secondary" className="justify-self-start" onClick={() => openRecord(job.code)}>
-          Open full record
-          <ArrowUpRight className="size-4" aria-hidden="true" />
-        </Button>
-      </section>
-    </div>
+      </PeekSection>
+    </PeekBody>
   );
 }
 
 // ---------------------------------------------------------------------------
 
-function useMediaQuery(query: string) {
-  const [matches, setMatches] = React.useState(() => window.matchMedia(query).matches);
-  React.useEffect(() => {
-    const media = window.matchMedia(query);
-    const onChange = () => setMatches(media.matches);
-    onChange();
-    media.addEventListener('change', onChange);
-    return () => media.removeEventListener('change', onChange);
-  }, [query]);
-  return matches;
-}
+/** From 1024px the queue opens on a job in its peek, so the screen shows its pattern (W4-15). */
+const DESK = '(min-width: 1024px)';
+const FIRST_JOB = 'J-2418';
 
 export function OpsQueue() {
   const timers = React.useRef<number[]>([]);
-  // AppShell's own breakpoint: the peek is a pane where the sidebar shows, a sheet where it hides.
-  const wide = useMediaQuery('(min-width: 768px)');
 
   const [jobs, setJobs] = React.useState<Job[]>(getJobs);
   const [view, setView] = React.useState<ViewId>(() => getPendingView() ?? 'queue');
@@ -443,11 +404,12 @@ export function OpsQueue() {
     lang: 'en',
     words: { result: (count) => jobsWord(count) },
   });
-  // A desktop opens on a highlighted job with its peek, so the screen shows its pattern. A phone
-  // opens on the list alone: there the peek covers it. The highlight is the open job while the peek
-  // shows; the ticks are apart (useSelection).
-  const [selected, setSelected] = React.useState(() => (window.matchMedia('(min-width: 768px)').matches ? 'J-2418' : ''));
-  const [peekOpen, setPeekOpen] = React.useState(() => window.matchMedia('(min-width: 768px)').matches);
+  // The highlight (J and K); the peek follows it while it shows, and the ticks are apart (useSelection).
+  // From 1024px the queue opens on a job in its peek (below), so the highlight starts there.
+  const [selected, setSelected] = React.useState(() => {
+    const item = new URLSearchParams(window.location.search).get('item');
+    return item ?? (window.matchMedia(DESK).matches ? FIRST_JOB : '');
+  });
   const [pending, setPending] = React.useState<string[]>([]);
   const [announcement, setAnnouncement] = React.useState('');
 
@@ -477,32 +439,28 @@ export function OpsQueue() {
   const index = visible.findIndex((job) => job.code === selected);
   const selectedJob = jobs.find((job) => job.code === selected) ?? null;
   // The ticked rows (D-87): a filter or a view drops the ones that leave the list.
-  const selection = useSelection({ ids: visible.map((job) => job.code) });
+  const codesShown = visible.map((job) => job.code);
+  const selection = useSelection({ ids: codesShown });
 
-  const focusRow = (code: string) => {
-    const node = titleOf(code);
-    if (!node) return;
-    node.scrollIntoView({ block: 'nearest' });
-    node.focus({ preventScroll: true });
-  };
-
-  // The peek's Previous and Next step the highlight without moving the focus.
-  const step = (delta: 1 | -1) => {
-    if (!visible.length) return;
-    const next = index < 0 ? 0 : Math.min(visible.length - 1, Math.max(0, index + delta));
-    setSelected(visible[next].code);
-  };
+  // The peek (W4-15, D-96): ?item= in the address. A press on a row opens it and focuses its title,
+  // Enter or O opens it and says it, Enter on the row it shows opens the record; Back closes it.
+  const peek = usePeek({ ids: codesShown, onOpenPage: (code) => openRecord(code), rowTitle: titleOf });
+  const peekJob = peek.item ? (jobs.find((job) => job.code === peek.item) ?? null) : null;
+  // The showcase opens on J-2418 from 1024px when the address names no item, and writes it (a
+  // replace: Back leaves the page, not the peek).
+  React.useEffect(() => {
+    if (!peek.item && window.matchMedia(DESK).matches && jobs.some((job) => job.code === FIRST_JOB)) peek.step(FIRST_JOB);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  // The highlight follows the item the peek shows: Previous, Next, Back and Forward.
+  React.useEffect(() => {
+    if (peek.item && peek.item !== selected && codesShown.includes(peek.item)) setSelected(peek.item);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [peek.item]);
 
   const openJob = (code: string) => {
     setSelected(code);
-    setPeekOpen(true);
-  };
-
-  const closePeek = () => {
-    setPeekOpen(false);
-    // After the pane or sheet has gone, the focus goes back to the row it came from.
-    const code = selected;
-    window.setTimeout(() => focusRow(code), 0);
+    peek.show(code);
   };
 
   const navigate = (next: ViewId) => {
@@ -722,20 +680,29 @@ export function OpsQueue() {
   useShortcut('s', () => openPicker('status'));
   useShortcut('a', () => openPicker('owner'));
 
-  const peek = selectedJob ? (
-    <JobPeek
-      key={selectedJob.code}
-      job={selectedJob}
-      position={index + 1}
-      count={visible.length}
-      pending={pending.includes(selectedJob.code)}
-      onStep={step}
-      onClose={closePeek}
-      onAdvance={() => advance(selectedJob)}
-      owners={owners}
-      onChange={(patch) => change(selectedJob, patch)}
-      inSheet={!wide}
-    />
+  // The peek's "•••": the row menu's actions that take the job away, so the peek holds them too (D-78).
+  const peekMore = peekJob ? (
+    <ActionMenu>
+      <MenuTrigger render={<Button variant="ghost" size="icon" aria-label={`More actions for ${peekJob.code}`} data-testid="peek-more" />}>
+        <MoreHorizontal aria-hidden="true" />
+      </MenuTrigger>
+      <MenuContent aria-label={`Actions for ${peekJob.code}`}>
+        <MenuItem icon={<Archive />} onClick={() => archive(peekJob.code)}>
+          Archive
+        </MenuItem>
+        <MenuSeparator />
+        <MenuItem
+          variant="destructive"
+          icon={<Trash2 />}
+          onClick={() => {
+            focusAfter.current = null;
+            setDeleting([peekJob.code]);
+          }}
+        >
+          Delete
+        </MenuItem>
+      </MenuContent>
+    </ActionMenu>
   ) : null;
   // The row's menu (W2-24, plan's queue context menu): a shortcut to what the peek and the record
   // offer, never the only path (D-78). Closing puts the focus back on the row, or on its neighbour
@@ -796,7 +763,6 @@ export function OpsQueue() {
       ) : null}
     </ContextMenuContent>
   );
-  const paneOpen = wide && peekOpen && peek !== null;
   const nav: NavProps = { current: view, jobs, onNavigate: navigate };
   const listed = view !== 'clients' && view !== 'supplies';
 
@@ -825,7 +791,7 @@ export function OpsQueue() {
           ) : null}
         </AppShellToolbar>
 
-        <AppShellPanes className={paneOpen ? 'md:grid-cols-[minmax(0,1fr)_var(--peek-width,20rem)]' : undefined}>
+        <AppShellPanes>
           <AppShellPane aria-label="Jobs" className="oq-list">
             {/* A column as tall as the pane, so the floating bulk bar sits at its foot (D-87). */}
             {/* Under 768px the bar is fixed to the screen's foot; the list keeps room for it (--bulk-bar-room). */}
@@ -880,12 +846,12 @@ export function OpsQueue() {
                       // left the list (archived, deleted) hands the highlight to its neighbour, and the peek
                       // follows.
                       highlight={index < 0 && selectedJob ? null : selected || null}
-                      onHighlightChange={(code) => setSelected(code ?? '')}
-                      onEscape={() => {
-                        if (!peekOpen) return false;
-                        closePeek();
-                        return true;
+                      onHighlightChange={(code) => {
+                        setSelected(code ?? '');
+                        // While the peek shows, it follows the highlight with no motion (W4-11).
+                        peek.follow(code);
                       }}
+                      onEscape={peek.escape}
                       lang="en"
                     >
                       {renderRows((job) => (
@@ -895,8 +861,11 @@ export function OpsQueue() {
                           data-job={job.code}
                           value={job.code}
                           title={job.title}
-                          onOpen={() => openJob(job.code)}
-                          current={peekOpen && job.code === selected}
+                          onOpen={(event) => {
+                            setSelected(job.code);
+                            peek.openFromRow(job.code, event);
+                          }}
+                          current={peek.item === job.code}
                           meta={
                             <ListRowMeta className={`oq-due ${SMALL} ${MUTED}`}>
                               <DueDate job={job} />
@@ -924,7 +893,7 @@ export function OpsQueue() {
                                 open={rowPicker?.code === job.code && rowPicker.which === 'owner'}
                                 onOpenChange={(open) => setRowPicker(open ? { code: job.code, which: 'owner' } : null)}
                                 onValueChange={(next) => (next ? change(job, { assignee: next }) : undefined)}
-                                renderValue={(chosen) => (chosen[0] ? <Person name={chosen[0].label} /> : null)}
+                                renderValue={(chosen) => (chosen[0] ? <Person name={chosen[0].label} size="sm" /> : null)}
                                 className={`oq-owner mx-0 w-auto py-0 ${SMALL}`}
                                 data-testid="row-owner"
                               />
@@ -1003,20 +972,20 @@ export function OpsQueue() {
             </div>
           </AppShellPane>
 
-          {paneOpen ? (
-            <AppShellPane aria-label="Job details" className="bg-[var(--card)]">
-              {peek}
-            </AppShellPane>
-          ) : null}
+          {/* The peek (W4-15): last in the panes, which give it a column from 1024px (W4-04). */}
+          <Peek {...peek.props} open={peekJob !== null} label={VIEW_TITLE[view]} more={peekMore} lang="en" data-testid="queue-peek">
+            {peekJob ? (
+              <JobPeekBody
+                job={peekJob}
+                pending={pending.includes(peekJob.code)}
+                owners={owners}
+                onAdvance={() => advance(peekJob)}
+                onChange={(patch) => change(peekJob, patch)}
+              />
+            ) : null}
+          </Peek>
         </AppShellPanes>
       </AppShell>
-
-      {/* Below md the same peek opens full screen. Its own close button sits in its header. */}
-      <Sheet open={!wide && peekOpen && peek !== null} onOpenChange={(open) => { if (!open) setPeekOpen(false); }}>
-        <SheetContent side="right" hideClose className="oq-peek-sheet" aria-describedby={undefined}>
-          {!wide ? peek : null}
-        </SheetContent>
-      </Sheet>
 
       {/* A delete cannot come back: it confirms first and is not on the undo stack (D-81). */}
       <ConfirmDialog
