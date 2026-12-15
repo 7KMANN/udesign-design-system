@@ -113,6 +113,8 @@ const PRESS_EXEMPT = {
   "search.tsx#1": "Search's clear button wears the static skin, ud-search-clear, whose press is .ud-search-clear:active on the canvas pressed step in css/components.css, held by tests/component-css.test.mjs; the field is the registry Input (W3-19, D-95 proposed)",
   "tabs.tsx#3": "TabsTrigger's track look is trackTrigger, declared just above it (so in the chunk before), which holds active:bg-[var(--interactive-pressed)] and the press scale; its underline look wears ud-link-tabs-item, whose press is .ud-link-tabs-item:active::before in css/components.css, held by tests/component-css.test.mjs (W3-21, D-92 proposed)",
   "tooltip.tsx#1": "TooltipTrigger passes through to the consumer's element (asChild, the registry Button or IconButton), whose press is its own; it adds only aria-keyshortcuts for the shortcut slot (W2-23, D-82 proposed)",
+  // Wave 4 slice 3.
+  "breadcrumbs.tsx#1": "Breadcrumbs writes the static skin's markup inside ud-breadcrumbs: its chevron's press is .ud-breadcrumbs-menu:active and its links' .ud-breadcrumbs a[href]:active in css/components.css, held by tests/component-css.test.mjs and bin/rules.mjs PRESSED_CLASSES: one press for the React and the static breadcrumbs (W4-19, D-102 proposed)",
 }
 
 test("every interactive primitive acknowledges a press", () => {

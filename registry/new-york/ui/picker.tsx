@@ -188,10 +188,11 @@ const toList = (value: string | null | undefined | readonly string[]): string[] 
 
 // The three triggers. Every one keeps --control-height and the touch floor, a visible focus ring,
 // the hover and pressed steps, and the pressed step while open.
-const triggerBase =
+// Exported for the DatePicker (W4-17), which wears the same three trigger looks.
+export const pickerTriggerBase =
   "relative inline-flex min-w-0 cursor-pointer select-none items-center gap-1.5 whitespace-nowrap rounded-[var(--radius)] text-[length:var(--text-body,1rem)] leading-[var(--text-body-leading,1.5rem)] text-[var(--foreground)] transition-[background-color,color] duration-[var(--motion-duration-instant)] ease-[var(--motion-easing-standard)] hover:bg-[var(--interactive-hover)] active:bg-[var(--interactive-pressed)] data-[popup-open]:bg-[var(--interactive-pressed)] focus-visible:outline focus-visible:outline-[length:var(--focus-ring-width,2px)] focus-visible:outline-offset-[calc(var(--focus-ring-width,2px)*-1)] focus-visible:outline-[color:var(--interactive-focus)] disabled:cursor-not-allowed disabled:bg-transparent disabled:text-[var(--interactive-disabled-foreground)] [&_svg]:size-4 [&_svg]:shrink-0"
 
-const triggerLooks = {
+export const pickerTriggerLooks = {
   chip: "h-[var(--control-height)] min-h-[var(--touch-target-min)] max-w-full border border-[var(--input)] px-2.5 font-medium",
   ghost: "h-auto min-h-[var(--control-height)] w-full justify-start px-2 -mx-2 py-1 text-left",
   field:
@@ -411,7 +412,7 @@ function Picker(props: PickerProps) {
         onClick={stop}
         onPointerDown={stop}
         onKeyDown={stopOpenKeys}
-        className={cn(triggerBase, triggerLooks[trigger], className)}
+        className={cn(pickerTriggerBase, pickerTriggerLooks[trigger], className)}
       >
         {leading ? (
           <span aria-hidden="true" className="flex size-4 shrink-0 items-center justify-center">

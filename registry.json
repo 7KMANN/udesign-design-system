@@ -682,6 +682,41 @@
       ]
     },
     {
+      "name": "date-picker",
+      "type": "registry:ui",
+      "title": "DatePicker",
+      "description": "A day, or a day and its time, picked by typing it, from a preset or from a Monday-first month, behind a chip, ghost or field trigger; with due it shows the DueDate words.",
+      "docs": "<DatePicker label=\"Échéance\" due value={job.due} onValueChange={saveDue} trigger=\"chip\" /> in a row; trigger=\"ghost\" in a property column, \"field\" (the default) in a form. kind=\"day\" (the default) stores \"YYYY-MM-DD\" or null; kind=\"instant\" an ISO instant read in timeZone, a new one at defaultTime (\"09:00\"), a changed day keeping its time. min and max (\"YYYY-MM-DD\"), disabled={(day) => ...} for days that cannot be chosen (disabled alone disables the trigger), required for no Effacer. The trigger shows \"Demain\" or \"ven. 19 déc.\"; with due the DueDate words (\"En retard · ven. 12 déc.\"); empty \"Ajouter une échéance\". The popup, 280 wide: a field where a date is typed (\"demain\", \"ven.\", \"19 déc.\"), what it reads on a live line (\"vendredi 19 décembre 2026\", \"Date non reconnue\"), the presets Aujourd'hui, Demain, Lundi prochain, Dans 1 semaine, the month (Monday first, cells --control-height, today ringed and bold, the chosen day on the selected role, never the accent), Effacer. In the field Enter takes the date and ArrowDown moves into the month; in the month the arrows, Page Up and Page Down (Shift for a year), Home and End, Enter or Space; Escape closes and the focus goes back to the trigger. Under 768px it opens as the Picker's phone form, a sheet on the bottom edge, the focus on the month. It applies at once and goes back visibly if onValueChange returns a promise that rejects. Modal, as the Picker (D-85). Words after the nearest lang (fr-CA, en-CA), every one a prop (words). Not in core: it adds react-day-picker 10 (101.3 KB minified, 24.7 KB gzip with the fr-CA locale, D-100). See DESIGN.md \"Every other item\".",
+      "dependencies": ["@base-ui/react@~1.9.0", "lucide-react@~1.91.0", "react-day-picker@^10.0.3", "date-fns@^4.1.0", "@date-fns/tz@^1.5.0"],
+      "registryDependencies": ["utils", "@udesign/use-overlay", "@udesign/button", "@udesign/picker", "@udesign/due-date"],
+      "files": [
+        { "path": "registry/new-york/ui/date-picker.tsx", "type": "registry:ui", "target": "components/ui/date-picker.tsx" },
+        { "path": "registry/new-york/ui/date-core.ts", "type": "registry:lib", "target": "components/ui/date-core.ts" }
+      ]
+    },
+    {
+      "name": "time-field",
+      "type": "registry:ui",
+      "title": "TimeField",
+      "description": "A time typed as people write it (14h30, 2:30 pm), with a list of steps to pick from; invalid text stays and says so.",
+      "docs": "<TimeField aria-label=\"Heure de début\" value={start} onValueChange={setStart} />. It reads \"14:30\", \"14h30\", \"14 h 30\", \"1430\", \"14\", \"2:30 pm\", \"midi\" and shows \"14 h 30\" in French, \"2:30 p.m.\" in English. ArrowDown or a press opens the steps (step, 15 minutes by default, from min to max), highlighted and scrolled to the one nearest the typed or saved time; Enter picks the step the arrows moved to, else the typed time; Escape puts the saved time back. Leaving the field saves a time it reads; one it cannot read, or out of range, keeps the text with aria-invalid and \"Heure non reconnue\" under the field. The value is \"HH:mm\" or null; seconds writes \"HH:mm:00\" (GlobalVision's shape); name adds a hidden input for a form. trigger=\"field\" (the default) or \"ghost\" (a property column). Under 768px the list opens under the field, no drawer. On Base UI's Combobox. It replaces GlobalVision's time-picker.tsx. Not in core: it adds @base-ui/react. See DESIGN.md \"Every other item\".",
+      "dependencies": ["@base-ui/react@~1.9.0", "lucide-react@~1.91.0"],
+      "registryDependencies": ["utils", "@udesign/use-overlay", "@udesign/combobox"],
+      "files": [
+        { "path": "registry/new-york/ui/time-field.tsx", "type": "registry:ui", "target": "components/ui/time-field.tsx" },
+        { "path": "registry/new-york/ui/date-core.ts", "type": "registry:lib", "target": "components/ui/date-core.ts" }
+      ]
+    },
+    {
+      "name": "breadcrumbs",
+      "type": "registry:ui",
+      "title": "Breadcrumbs",
+      "description": "Where a page sits: its ancestors as muted links, the page itself in ink; only the parent on a phone, as a back link.",
+      "docs": "<Breadcrumbs items={[{ label: \"Commandes\", href: \"/commandes\" }, { label: \"J-2418\" }]} renderLink={({ href, ...link }) => <Link href={href} {...link} />} /> (your router's link, ban 17; a plain <a> without it). A <nav> named \"Fil d'Ariane\" (\"Breadcrumb\" in English) around an <ol>: the ancestors are muted links, the last item is the page itself, a <span aria-current=\"page\"> in ink. The separators are drawn by the stylesheet with empty alternative text. One line, each label cut at 16rem. A crumb with menu: (trigger) => <Menu><MenuTrigger render={trigger} />...</Menu> adds a chevron button (aria-haspopup=\"menu\", \"Autres vues : Commandes\") for its sibling views; core imports no Base UI, so the product wraps it. Under 768px only the parent shows, as \"← Commandes\", 44 high, and the chevron hides. It writes the ud-breadcrumbs markup, so its look is ud-breadcrumbs in dist/tokens.css, the static twin. Put it first in AppShellHeader. In core. See DESIGN.md \"Every other item\".",
+      "registryDependencies": ["utils"],
+      "files": [{ "path": "registry/new-york/ui/breadcrumbs.tsx", "type": "registry:ui", "target": "components/ui/breadcrumbs.tsx" }]
+    },
+    {
       "name": "core",
       "type": "registry:item",
       "title": "UDesign Core",
@@ -750,7 +785,8 @@
         { "path": "registry/new-york/ui/progress.tsx", "type": "registry:ui", "target": "components/ui/progress.tsx" },
         { "path": "registry/new-york/ui/due-date.tsx", "type": "registry:ui", "target": "components/ui/due-date.tsx" },
         { "path": "registry/new-york/ui/relative-time.tsx", "type": "registry:ui", "target": "components/ui/relative-time.tsx" },
-        { "path": "registry/new-york/ui/date-core.ts", "type": "registry:lib", "target": "components/ui/date-core.ts" }
+        { "path": "registry/new-york/ui/date-core.ts", "type": "registry:lib", "target": "components/ui/date-core.ts" },
+        { "path": "registry/new-york/ui/breadcrumbs.tsx", "type": "registry:ui", "target": "components/ui/breadcrumbs.tsx" }
       ]
     }
   ]

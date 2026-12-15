@@ -107,6 +107,10 @@ const MIRROR = {
   // The Peek's twin is the list-and-detail layout (W4-12, Δ-202): the open item from the server or :target.
   peek: ["ud-list-detail", "ud-list-detail-list", "ud-list-detail-panel"],
   // Wave 4 slice 3 (W4-17 to W4-21): its entries here.
+  // W4-17, W4-18 (D-100): no static twin. W4-19 (D-102): Breadcrumbs renders ud-breadcrumbs itself.
+  "date-picker": "the typed date, the presets and the month need script (react-day-picker); a static form uses a native <input type=\"date\"> in ud-input",
+  "time-field": "the typed time and its list need script (Base UI); a static form uses a native <input type=\"time\"> in ud-input",
+  breadcrumbs: ["ud-breadcrumbs", "ud-breadcrumbs-menu"],
   // Wave 4 slice 4 (W4-22 to W4-27): its entries here.
   // Wave 4 slice 5 (W4-28 to W4-33): its entries here.
   core: "a bundle, not a component",

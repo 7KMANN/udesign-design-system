@@ -51,6 +51,12 @@ const AppShellSidebar = React.forwardRef<HTMLElement, React.HTMLAttributes<HTMLE
 )
 AppShellSidebar.displayName = "AppShellSidebar"
 
+// The top of the work panel, shared by AppShellToolbar and AppShellHeader (W4-20): the card fill,
+// the inline padding, the panel's own ladder, the rim on three sides from md and the header
+// divider under it.
+const panelTop =
+  "border-b border-[var(--header-divider)] bg-[var(--card)] px-[var(--toolbar-padding-x,1rem)] [--interactive-hover:var(--panel-hover)] [--interactive-pressed:var(--panel-pressed)] md:mr-[var(--shell-inset,0px)] md:mt-[var(--shell-inset,0px)] md:rounded-t-[var(--shell-radius,0px)] md:border-x md:border-t md:border-x-[var(--shell-edge)] md:border-t-[var(--shell-edge)]"
+
 // The top of the work panel: --toolbar-height (44), the rim on three
 // sides from md and the header divider under it. Its controls keep the profile's own
 // height: 32 on a mouse from md in operations, 44 on touch and below md (ban 20).
@@ -59,10 +65,7 @@ const AppShellToolbar = React.forwardRef<HTMLElement, React.HTMLAttributes<HTMLE
     <header
       ref={ref}
       data-slot="app-shell-toolbar"
-      className={cn(
-        "flex min-h-[var(--toolbar-height,var(--control-height))] items-center gap-2 border-b border-[var(--header-divider)] bg-[var(--card)] px-[var(--toolbar-padding-x,1rem)] [--interactive-hover:var(--panel-hover)] [--interactive-pressed:var(--panel-pressed)] md:mr-[var(--shell-inset,0px)] md:mt-[var(--shell-inset,0px)] md:rounded-t-[var(--shell-radius,0px)] md:border-x md:border-t md:border-x-[var(--shell-edge)] md:border-t-[var(--shell-edge)]",
-        className,
-      )}
+      className={cn("flex min-h-[var(--toolbar-height,var(--control-height))] items-center gap-2", panelTop, className)}
       {...props}
     />
   ),
@@ -108,4 +111,107 @@ const AppShellPane = React.forwardRef<HTMLElement, React.HTMLAttributes<HTMLElem
 )
 AppShellPane.displayName = "AppShellPane"
 
-export { AppShell, AppShellPane, AppShellPanes, AppShellSidebar, AppShellToolbar }
+// AppShellHeader (wave 4, W4-20, roadmap spec 20, D-102 proposed): the top of a page that has a
+// place, in place of AppShellToolbar, a name of its own beside D-52's PageHeader. One 44 row, the
+// toolbar's height and rim: the breadcrumbs, then the actions (copy the link, "•••", then the page's
+// one accent). A record page adds the title rows: an h1 at 20/600 (title takes a node, so an
+// editable title is the product's own), a status icon before it, a trailing badge, a description,
+// and tabs (underline Tabs or LinkTabs) whose own line replaces the bottom rule.
+// Under 768px the breadcrumbs show the parent alone ("← Commandes"), and the accent moves under the
+// title at full width, the same element placed by the grid, never a copy. The product folds its other
+// actions into its "•••" there: its copy button wears max-md:hidden and its Menu lists the copy
+// under md:hidden. It sets no state, so it stays a server component.
+//
+//   <AppShellHeader
+//     breadcrumbs={<Breadcrumbs items={crumbs} renderLink={link} />}
+//     actions={<><CopyButton className="max-md:hidden" ... /><RecordMenu /></>}
+//     accent={<Button>Lancer la production</Button>}
+//     status={<StatusIcon status="production" />}
+//     title="J-2418, 48 casquettes brodées"
+//     badge={<Badge>Urgent</Badge>}
+//     tabs={<LinkTabs aria-label="Sections">...</LinkTabs>}
+//   />
+export interface AppShellHeaderProps extends Omit<React.HTMLAttributes<HTMLElement>, "title"> {
+  /** The first row's start: a Breadcrumbs. */
+  breadcrumbs?: React.ReactNode
+  /** The first row's end: copy the link, "•••". */
+  actions?: React.ReactNode
+  /** The page's one accent action: last in the first row from 768px, under the title below it. */
+  accent?: React.ReactNode
+  /** The h1 of a record page, 20/600. A node, so the product can make it editable. */
+  title?: React.ReactNode
+  /** An icon before the title, with its own accessible name. */
+  status?: React.ReactNode
+  /** A tag after the title. */
+  badge?: React.ReactNode
+  /** A line under the title, muted. */
+  description?: React.ReactNode
+  /** The page's sections, underline Tabs or LinkTabs: their line replaces the header's bottom rule. */
+  tabs?: React.ReactNode
+}
+
+const AppShellHeader = React.forwardRef<HTMLElement, AppShellHeaderProps>(
+  ({ accent, actions, badge, breadcrumbs, className, description, status, tabs, title, ...props }, ref) => (
+    <header
+      ref={ref}
+      data-slot="app-shell-header"
+      data-tabs={tabs ? "" : undefined}
+      className={cn(
+        "grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2 [grid-template-areas:'crumbs_actions'_'heading_heading'_'accent_accent'_'tabs_tabs'] md:grid-cols-[minmax(0,1fr)_auto_auto] md:[grid-template-areas:'crumbs_actions_accent'_'heading_heading_heading'_'tabs_tabs_tabs']",
+        panelTop,
+        "data-[tabs]:border-b-0",
+        className,
+      )}
+      {...props}
+    >
+      <div data-slot="app-shell-header-breadcrumbs" className="flex min-h-[var(--toolbar-height,var(--control-height))] min-w-0 items-center [grid-area:crumbs]">
+        {breadcrumbs}
+      </div>
+      {actions ? (
+        <div data-slot="app-shell-header-actions" className="flex min-h-[var(--toolbar-height,var(--control-height))] items-center justify-end gap-1 [grid-area:actions]">
+          {actions}
+        </div>
+      ) : null}
+      {accent ? (
+        <div data-slot="app-shell-header-accent" className="flex items-center pb-3 [grid-area:accent] max-md:[&>*]:w-full md:min-h-[var(--toolbar-height,var(--control-height))] md:pb-0">
+          {accent}
+        </div>
+      ) : null}
+      {title ? (
+        <div data-slot="app-shell-header-heading" className="flex min-w-0 flex-col gap-1 pb-3 pt-1 [grid-area:heading]">
+          <div className="flex min-w-0 items-center gap-2">
+            {status ? (
+              <span data-slot="app-shell-header-status" className="flex shrink-0 items-center [&_svg]:size-4">
+                {status}
+              </span>
+            ) : null}
+            <h1
+              data-slot="app-shell-header-title"
+              className="m-0 min-w-0 text-[length:var(--text-h1,1.25rem)] leading-[1.4] font-[number:var(--fw-heading,600)] text-[var(--foreground)] [overflow-wrap:anywhere]"
+            >
+              {title}
+            </h1>
+            {badge ? (
+              <span data-slot="app-shell-header-badge" className="flex shrink-0 items-center">
+                {badge}
+              </span>
+            ) : null}
+          </div>
+          {description ? (
+            <p data-slot="app-shell-header-description" className="m-0 text-[length:var(--text-sm,0.875rem)] leading-[var(--text-sm-leading,1.25rem)] text-[var(--muted-foreground)]">
+              {description}
+            </p>
+          ) : null}
+        </div>
+      ) : null}
+      {tabs ? (
+        <div data-slot="app-shell-header-tabs" className="-mx-[var(--toolbar-padding-x,1rem)] min-w-0 px-[var(--toolbar-padding-x,1rem)] shadow-[inset_0_-1px_0_var(--header-divider)] [grid-area:tabs]">
+          {tabs}
+        </div>
+      ) : null}
+    </header>
+  ),
+)
+AppShellHeader.displayName = "AppShellHeader"
+
+export { AppShell, AppShellHeader, AppShellPane, AppShellPanes, AppShellSidebar, AppShellToolbar }
