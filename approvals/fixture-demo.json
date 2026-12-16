@@ -1,0 +1,92 @@
+{
+  "id": "fixture-demo",
+  "title": "Demo: how the approval tool works",
+  "version": "demo",
+  "created": "2026-12-15",
+  "intro": "A small set to try the tool on. Nothing here changes the design system.",
+  "groups": [
+    { "id": "queue", "title": "The job queue" },
+    { "id": "parts", "title": "Parts" },
+    { "id": "questions", "title": "Questions" },
+    { "id": "batch", "title": "Nothing to see" }
+  ],
+  "items": [
+    {
+      "id": "demo-queue-peek",
+      "group": "queue",
+      "kind": "change",
+      "title": "The side panel opens beside the job queue",
+      "what": "Press a row: its details open on the right. J and K move, Escape closes.",
+      "try": "Press a row, then press J.",
+      "records": ["D-96"],
+      "page": "?page=ops-queue&design=operations"
+    },
+    {
+      "id": "demo-queue-ready",
+      "group": "queue",
+      "kind": "change",
+      "title": "A filter kept in the address",
+      "what": "The queue opens on the Ready jobs alone, as the address says.",
+      "page": "?page=ops-queue&design=operations&status=ready",
+      "views": ["light", "phone"]
+    },
+    {
+      "id": "demo-button",
+      "group": "parts",
+      "kind": "change",
+      "title": "Buttons press and show their wait",
+      "what": "Every button darkens when pressed. One that saves shows a spinner inside it.",
+      "try": "Press and hold a button.",
+      "records": ["D-73"],
+      "page": "?component=button&quadrants=1",
+      "views": ["light", "phone"]
+    },
+    {
+      "id": "demo-floor",
+      "group": "parts",
+      "kind": "change",
+      "title": "The press screen on a phone",
+      "what": "The current job fills the screen, with Step done at the bottom.",
+      "page": "?page=ops-floor&design=operations"
+    },
+    {
+      "id": "demo-q-due",
+      "group": "questions",
+      "kind": "question",
+      "title": "A clock beside \"Bientôt\" and \"Aujourd'hui\"?",
+      "what": "A due date that is near shows a word. Should a clock icon sit beside it?",
+      "records": ["D-99"],
+      "page": "?component=due-date&quadrants=1",
+      "views": ["light"],
+      "options": [
+        { "value": "a", "label": "Words alone", "description": "The word, with no icon. Only Overdue has an icon.", "recommended": true, "asBuilt": true },
+        { "value": "b", "label": "A clock icon beside both", "description": "A small clock before \"Bientôt\" and \"Aujourd'hui\"." }
+      ]
+    },
+    {
+      "id": "demo-q-check",
+      "group": "questions",
+      "kind": "question",
+      "title": "When does a row's check show on a mouse?",
+      "what": "On a desk the check of a queue row can wait until it is needed, or always show.",
+      "page": "?page=ops-queue&design=operations",
+      "views": ["light"],
+      "options": [
+        { "value": "a", "label": "When needed", "description": "On hover, on the highlighted row, and once any row is ticked.", "recommended": true, "asBuilt": true },
+        { "value": "b", "label": "Always", "description": "Every row shows its check." },
+        { "value": "c", "label": "Never on a mouse", "description": "X ticks; the check shows on touch only." }
+      ]
+    },
+    {
+      "id": "demo-batch",
+      "group": "batch",
+      "kind": "batch",
+      "title": "Changes with nothing to see",
+      "what": "Tests and tidying that change nothing on screen.",
+      "lines": [
+        "The approval tool has its own browser test.",
+        "An answers file is written whole or not at all."
+      ]
+    }
+  ]
+}

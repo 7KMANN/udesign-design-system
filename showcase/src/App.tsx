@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { Suspense, lazy, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { ChangeEvent, CSSProperties } from 'react';
 import proposalIndex from '../../proposals/index.json';
 import { Analytics } from './pages/Analytics';
@@ -15,6 +15,9 @@ import { OpsCommands } from './pages/ops/commands';
 import { COMPONENTS } from './workbench';
 import { Workbench, type WorkbenchPage } from './workbench/Workbench';
 import { DENSITIES, defaultWorkbench, readWorkbench, validWorkbench, workbenchQuery, type Density, type WorkbenchView } from './workbench/params';
+
+// The approval tool (ECH-527, approvals/README.md), loaded only for ?approve.
+const ApprovalsPage = lazy(() => import('./approvals/ApprovalsPage'));
 
 type Page =
   | 'system'
@@ -198,8 +201,8 @@ function parseFrames(value: string | null): FrameChoice[] | null {
 const PAGE_LANG: 'fr' | undefined = new URLSearchParams(window.location.search).get('lang') === 'fr' ? 'fr' : undefined;
 
 /** Today's defaults, unless the address names the view. */
-function readUrlState() {
-  const params = new URLSearchParams(window.location.search);
+function readUrlState(search: string = window.location.search) {
+  const params = new URLSearchParams(search);
   const page = oneOf(params.get('page'), PAGES) ?? 'system';
   return {
     embed: params.get('embed') === '1',
@@ -237,17 +240,19 @@ function toQuery(view: ViewState): string {
  * list's filters, search, sort and page in the address, view-state.ts), and the showcase keeps it,
  * raw, until the page or the component changes.
  */
-const SHOWCASE_PARAMS = new Set(['embed', 'page', 'design', 'theme', 'density', 'viewport', 'tokens', 'proposal', 'lang', 'frame', 'compare', 'frames', 'component', 'quadrants', 'surface', 'measure']);
+const SHOWCASE_PARAMS = new Set(['embed', 'page', 'design', 'theme', 'density', 'viewport', 'tokens', 'proposal', 'lang', 'frame', 'compare', 'frames', 'component', 'quadrants', 'surface', 'measure', 'approve']);
 const isShowcaseParam = (key: string) => SHOWCASE_PARAMS.has(key) || COMPONENTS.some((spec) => spec.axes[1]?.name === key);
-/** The page's own params, as written in the address now: "status=hold,production&q=caps". */
-const pageParams = () =>
-  window.location.search
+/** A page's own params in an address: "status=hold,production&q=caps". */
+const ownParams = (search: string) =>
+  search
     .replace(/^\?/, '')
     .split('&')
     .filter((pair) => pair && !isShowcaseParam(decodeURIComponent(pair.split('=')[0])))
     .join('&');
+/** The page's own params, as written in the address now. */
+const pageParams = () => ownParams(window.location.search);
 
-const embedSrc = (view: ViewState) => `?embed=1&${toQuery(view)}${pageParams() ? `&${pageParams()}` : ''}`;
+const embedSrc = (view: ViewState, own: string = pageParams()) => `?embed=1&${toQuery(view)}${own ? `&${own}` : ''}`;
 
 function stepProposal(current: string, step: number): string {
   // With no live proposal the brackets do nothing (W1-15).
@@ -370,16 +375,19 @@ function DeviceFrame({
   index,
   testId,
   onStatus,
+  params,
 }: {
   view: ViewState;
   title: string;
   index: number;
   testId: string;
   onStatus?: (index: number, status: ProposalStatus) => void;
+  /** The page's own params, when they are not the address's (AddressFrame). */
+  params?: string;
 }) {
   const stageRef = useRef<HTMLDivElement>(null);
   const frameRef = useRef<HTMLIFrameElement>(null);
-  const [src] = useState(() => embedSrc(view));
+  const [src] = useState(() => embedSrc(view, params));
   const [scale, setScale] = useState(1);
   const [ready, setReady] = useState(false);
   const width = VIEWPORT_PX[view.viewport];
@@ -444,7 +452,55 @@ function DeviceFrame({
   );
 }
 
+/**
+ * A DeviceFrame of a showcase address ("?page=ops-queue&design=operations"), in the theme and at the
+ * width given: the approval tool's frames (ECH-527). The address is read once, with its own page
+ * params; a later theme or width is posted into the running frame, as the compare frames' are.
+ */
+export function AddressFrame({
+  address,
+  theme,
+  viewport,
+  title,
+  testId,
+}: {
+  address: string;
+  theme: 'light' | 'dark';
+  viewport: 'desktop' | 'tablet' | 'mobile';
+  title: string;
+  testId: string;
+}) {
+  const [frame] = useState(() => ({ state: readUrlState(address), params: ownParams(address) }));
+  const { state } = frame;
+  const view: ViewState = {
+    page: state.page,
+    design: state.design,
+    theme,
+    density: state.density,
+    viewport,
+    tokens: state.tokens,
+    proposal: state.proposal,
+    workbench: state.workbench,
+  };
+  return <DeviceFrame view={view} params={frame.params} title={title} index={0} testId={testId} />;
+}
+
+// ?approve opens the approval tool (ECH-527) before the page router: it is not a page (not in PAGES),
+// so no page, control or address of the showcase changes. ?approve alone lists the sets.
+const APPROVE = new URLSearchParams(window.location.search).get('approve');
+
 export default function App() {
+  if (APPROVE !== null) {
+    return (
+      <Suspense fallback={<p role="status" className="p-6">Loading the approval tool</p>}>
+        <ApprovalsPage id={APPROVE} />
+      </Suspense>
+    );
+  }
+  return <Showcase />;
+}
+
+function Showcase() {
   const [initial] = useState(readUrlState);
   const embed = initial.embed;
   const [activePage, setActivePage] = useState<Page>(initial.page);
