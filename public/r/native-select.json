@@ -17,6 +17,6 @@
       "target": "components/ui/native-select.tsx"
     }
   ],
-  "docs": "NativeSelect shares SelectTrigger's tokens, height, radius, focus ring, hover, press, disabled and invalid states, and its chevron. Choose it over Select for a long list, a dense grid of many selects such as one per table row, or a phone, where the system picker serves better: a native select changes nothing on <body> when it opens, while a Radix Select makes the browser restyle the whole page on every choice. className and style land on the wrapper that holds the chevron; every other prop and the ref reach the <select>. See DESIGN.md \"Choosing a select\".",
+  "docs": "NativeSelect shares SelectTrigger's tokens, height, radius, focus ring, hover, press, disabled and invalid states, and its chevron. Choose it over Select for a long list, a dense grid of many selects such as one per table row, or a phone, where the system picker serves better: a native select changes nothing on <body> when it opens, while a Select locks the scroll on <body> and makes the browser restyle the whole page on every choice. className and style land on the wrapper that holds the chevron; every other prop and the ref reach the <select>. See DESIGN.md \"Choosing a select\".",
   "type": "registry:ui"
 }

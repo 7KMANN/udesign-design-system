@@ -112,9 +112,14 @@ const PRESS_EXEMPT = {
   "pagination.tsx#1": "Pagination writes the static skin's markup inside ud-pagination: its press is .ud-pagination > a[href]:active and > button:not([aria-disabled]):active in css/components.css, held by tests/component-css.test.mjs: one press for the React and the static pagination (W3-12, D-95 proposed)",
   "search.tsx#1": "Search's clear button wears the static skin, ud-search-clear, whose press is .ud-search-clear:active on the canvas pressed step in css/components.css, held by tests/component-css.test.mjs; the field is the registry Input (W3-19, D-95 proposed)",
   "tabs.tsx#3": "TabsTrigger's track look is trackTrigger, declared just above it (so in the chunk before), which holds active:bg-[var(--interactive-pressed)] and the press scale; its underline look wears ud-link-tabs-item, whose press is .ud-link-tabs-item:active::before in css/components.css, held by tests/component-css.test.mjs (W3-21, D-92 proposed)",
-  "tooltip.tsx#1": "TooltipTrigger passes through to the consumer's element (asChild, the registry Button or IconButton), whose press is its own; it adds only aria-keyshortcuts for the shortcut slot (W2-23, D-82 proposed)",
+  "tooltip.tsx#1": "TooltipTrigger passes through to the consumer's element (render, or asChild through the shim: the registry Button or IconButton), whose press is its own; it adds only its delay, aria-describedby and aria-keyshortcuts (W2-23, D-82 proposed; W5-12)",
   // Wave 5 slice 1.
   "tabs.tsx#1": "Tabs is the root, a <div> holding the list and the panels (Base UI's Tabs.Root inside the activation context), never pressed itself; each tab is TabsTrigger, which carries the press (W5-07, D-109 proposed)",
+  // Wave 5 slice 2.
+  "dialog.tsx#1": "DialogTrigger renders the consumer's element through Base UI's render prop (the registry Button), which carries its own press; it adds only its slot and nativeButton, as v4's Radix pass-through did (W5-08, Δ-S2a proposed)",
+  "dialog.tsx#2": "DialogClose renders the consumer's element through Base UI's render prop (the registry Button), which carries its own press; it adds only its slot and nativeButton (W5-08, Δ-S2a proposed)",
+  "sheet.tsx#1": "SheetTrigger renders the consumer's element through Base UI's render prop (the registry Button), which carries its own press; it adds only its slot and nativeButton (W5-08, Δ-S2a proposed)",
+  "sheet.tsx#2": "SheetClose renders the consumer's element through Base UI's render prop (the registry Button), which carries its own press; it adds only its slot and nativeButton (W5-08, Δ-S2a proposed)",
   // Wave 4 slice 3.
   "breadcrumbs.tsx#1": "Breadcrumbs writes the static skin's markup inside ud-breadcrumbs: its chevron's press is .ud-breadcrumbs-menu:active and its links' .ud-breadcrumbs a[href]:active in css/components.css, held by tests/component-css.test.mjs and bin/rules.mjs PRESSED_CLASSES: one press for the React and the static breadcrumbs (W4-19, D-102 proposed)",
 }

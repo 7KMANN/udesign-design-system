@@ -16,6 +16,16 @@ Each entry is `PROPOSED` in `docs/v2/DECISIONS.md` round 31, pending Kaleb's app
 - **Tabs** (Δ-223): `TabsContent` takes `keepMounted` in place of `forceMount` (the codemod renames it). A disabled tab stays focusable, as the ARIA practices advise for a tab list: the arrows stop on it, it never activates, and it carries `aria-disabled="true"`, not the `disabled` attribute; v4 skipped it. A test that expected `toBeDisabled()` on a tab reads `aria-disabled`. Automatic activation, `loop` and `activationMode="manual"` are unchanged.
 - **`core`, slice 1's part** (D-109; plan 3.10): adds `@base-ui/react@~1.9.0` and `as-child-shim.ts`; drops `@radix-ui/react-slot`, `-checkbox`, `-switch`, `-slider` and `-tabs`. Radix Dialog, Select and Tooltip stay in `core` until slice 2.
 <!-- w5 slice 2 -->
+- Left for the next slice: the Firefox and WebKit legs of `restyle-trace.spec.ts` (Chromium only here); a compare block on the ConfirmDialog page; the `:has([data-popup-open])` rules in `css/components.css` that restyle a list page each time a trigger opens a popup (open issue, D-110); the fixture's "A Base UI popup inside a Radix dialog" text on the Base UI hosts.
+- **Dialog, Sheet, ConfirmDialog, Select and Tooltip are on Base UI** (D-109, Δ-S2a, Δ-S2b, Δ-S2d, Δ-S2e; W5-08 to W5-12; Kaleb: "Look first, then Base UI (Recommended)"). Each keeps its name, its parts, its classes, its sizes (D-40), its close words, `DialogOverlay`, `DialogHeader`, `DialogFooter` and the toast slot; its props are Base UI's, so a Radix-only prop fails to type-check. Sheet is Base UI's Dialog, not its Drawer: no swipe. `asChild` on a trigger, a close, a title or a description works through the shim until slice 5; the codemod (Δ-S3d) rewrites it to `render`, with `nativeButton={false}` where the element is not a `<button>`.
+- **State attributes on these parts** (Breaking 2; Δ-S2a, Δ-S2d, Δ-S2e): `data-state="open"` and `"closed"` become `data-open` and `data-closed` on the popup and the backdrop, with `data-starting-style` and `data-ending-style` while they enter and leave and `data-nested` on a dialog inside a dialog; a trigger carries `data-popup-open`; a Select item `data-selected` (was `data-state="checked"`) and `data-highlighted`; a Select trigger `data-placeholder`; a Tooltip popup `data-side` and `data-instant`. In Tailwind, `data-[state=open]:` becomes `data-[open]:`, `data-[state=closed]:` becomes `data-[closed]:` and a SelectItem's `data-[state=checked]:` becomes `data-[selected]:`. The motion is a transition on `data-[starting-style]` and `data-[ending-style]` now, not the `animate-[ud-dialog-in…]` keyframes, which stay in `css/registry.css` for the v4 copies until v5.1.0.
+- **Radix-only props are gone** (Breaking 3; Δ-S2a, Δ-S2d). On `DialogContent` and `SheetContent`: `onEscapeKeyDown`, `onPointerDownOutside` and `onInteractOutside` become the root's `onOpenChange(open, details)`, reading `details.reason` (`"escape-key"`, `"outside-press"`, `"close-press"`, `"trigger-press"`) and calling `details.cancel()` to stay open; `onOpenAutoFocus` becomes `initialFocus` (a ref, a function, or `false` to leave the focus where it is; `onOpenAutoFocus={(e) => e.preventDefault()}` is `initialFocus={false}`); `onCloseAutoFocus` becomes `finalFocus` (a ref, or a function that returns the element, `true` for the trigger or `false` to move nothing); `forceMount` becomes `keepMounted`. `SelectContent` loses `onCloseAutoFocus`, `onEscapeKeyDown` and `onPointerDownOutside`, for the root's `onOpenChange` details. Every root's `onOpenChange` gets `details` second: a test's `toHaveBeenCalledWith(false)` becomes `toHaveBeenCalledWith(false, expect.objectContaining({ reason: "escape-key" }))`. The codemod reports each prop.
+- **Popups inside a registry Dialog or Sheet render in `<body>`** (Breaking 4; Δ-S2c; W5-10), beside the dialog, and stay children of its tree for the focus, a press outside and Escape: one Escape closes the topmost layer only. A test or a style that looked for a Menu, Picker, Popover, Combobox, Select or Tooltip inside `[role=dialog]` looks in the document; roles and names do not change, and nothing hides them from assistive technology. Inside a dialog of your own on Radix the popups still portal into it (the foreign-dialog fallback), so a stock shadcn dialog keeps working.
+- **No registry part sets `body[data-scroll-locked]`, `--removed-body-scroll-bar-size` or `pointer-events: none` on `<body>`** (Breaking 5; D-110). Base UI's lock writes `overflow: hidden` on `<body>` and, when the window has a classic scrollbar, `scrollbar-gutter: stable` on `<html>`, inline, while a modal overlay is open; a modal Select or Dialog stops a press reaching the page with a backdrop of its own. CSS that keyed on `body[data-scroll-locked]` no longer matches. D-45's `@property` registration stays, for a consumer's own Radix parts.
+- **ConfirmDialog is `role="alertdialog"`** (Breaking 6; Δ-S2b; W5-09), on Base UI's AlertDialog, and never closes on a press outside; Escape and Cancel still close it, Cancel takes the focus, and its API is unchanged (its `onOpenChange` also gets `details`).
+- **Select's trigger shows the chosen label only when it knows the items** (Breaking 7; Δ-S2d; W5-11). The wrapper reads them from the `SelectItem` elements among `SelectContent`'s children, through fragments, arrays and `SelectGroup`s, at the first render and in a server render (the trigger shows "Brodé", not "embroidered"). A Select whose items come from a component of yours shows the raw value until the root gets `items` (`[{ value, label }]` or a record of value to label). `SelectLabel` is Base UI's group label, inside a `SelectGroup`. `position` keeps its two values ("popper", the registry's default, and "item-aligned"), mapped to Base UI's `alignItemWithTrigger`; `side`, `sideOffset`, `align` and `alignOffset` go to the positioner. The scroll buttons keep their names and show only when the list scrolls. The codemod reports a Select whose items it cannot see.
+- **Tooltip** (Δ-S2e; W5-12): hover opens it on a mouse only, and focus only when it is a keyboard's (`:focus-visible`): a focus moved by script after a click no longer opens it. `delayDuration`, `skipDelayDuration` and `disableHoverableContent` still work and map to Base UI's `delay`, `timeout` and `disableHoverablePopup`, which the codemod writes; the delay is still read from `--motion-delay-tooltip`. The popup is drawn once (Radix drew a hidden copy for the description); it keeps `role="tooltip"` and describes its trigger while it is open.
+- **`core`, slice 2's part** (D-109): drops `@radix-ui/react-dialog`, `-select` and `-tooltip`, so `core` imports no Radix package. `confirm-dialog` names `@base-ui/react`.
 <!-- w5 slice 3 -->
 <!-- w5 slice 4 -->
 <!-- w5 slice 5 -->
@@ -29,6 +39,11 @@ Each entry is `PROPOSED` in `docs/v2/DECISIONS.md` round 31, pending Kaleb's app
 - The workbench pages of Button, Badge, Pressable, Skeleton, NavItem and LinkTabs gain a `render` row (W5-04).
 - The showcase registers `?page=ops-board` and `?page=ops-costs` (W5-01), stubs that slices 3 and 4 build; the job queue's and the record's navigation gain "Board" and "Costs", and the command menu's Go to both.
 <!-- w5 slice 2 -->
+- `DialogContent` and `SheetContent` take `initialFocus`, `finalFocus`, `keepMounted` and `container` (Δ-S2a); `finalFocus` names where the focus goes when the trigger has gone (a row deleted), and a test names it.
+- Select takes `items` on the root and `alignOffset` and `positionMethod` on `SelectContent`; Tooltip takes Base UI's `delay` (on the provider, the root and a trigger), `timeout` and `disableHoverablePopup` (Δ-S2d, Δ-S2e).
+- The workbench pages of Dialog, Sheet, Select and Tooltip gain a compare block (W5-08, W5-11, W5-12): the v4.3.0 Radix part beside the v5.0.0 one, open in a frame and live below it, so Kaleb compares them before approving.
+- `?fixture=overlay-nesting&host=radix` (W5-10, Δ-S2c): a consumer's own Radix dialog, the foreign host whose popups still portal into it, in the nesting checks with the Dialog, the Sheet and the Drawer.
+- `tests/e2e/restyle-trace.spec.ts` (W5-14, D-110) traces one open and one Escape of each overlay, three runs, and `tests/e2e/select-outside-press.spec.ts` (W5-13, R69, Δ-S2f) holds that the press closing an open Select never reaches the button under it, with a mouse and on touch.
 <!-- w5 slice 3 -->
 <!-- w5 slice 4 -->
 <!-- w5 slice 5 -->
@@ -37,6 +52,10 @@ Each entry is `PROPOSED` in `docs/v2/DECISIONS.md` round 31, pending Kaleb's app
 
 <!-- w5 slice 1 -->
 <!-- w5 slice 2 -->
+- **ContextMenu inside a Dialog or a Sheet: Tab closes it** (Δ-S2c; W5-10) and the focus goes back to the row it opened on, as Escape does. Portalled to `<body>` beside the dialog, Base UI's own Tab sent the focus to `<body>` and left the menu open. `ContextMenu` is a thin wrapper over Base UI's root now (it keeps the menu's close through `actionsRef`, the caller's when given); its props are unchanged.
+- **A Select's trigger shows its press** (Δ-S2d; D-76): on Base UI the list opens on the press and Chromium dropped the trigger's `:active` at once; the trigger now marks its own press (`data-held`) until the pointer lifts.
+- **A gallery behind an open Dialog or Sheet takes no arrow key** (Δ-S2a): Base UI moves the focus in a frame after the dialog opens, so an arrow pressed at once reached the page; the gallery now also reads Base UI's `data-base-ui-inert` mark on the page behind a modal, as it reads `inert` and `aria-hidden`. `dist/ud-gallery.js` is rebuilt with it.
+- **A Tooltip inside a dialog closes on the first Escape, the dialog on the second** (Δ-S2c, Δ-S2e): the Tooltip holds the Escape guard every popup holds, so a consumer's own Radix dialog under it stays open too.
 <!-- w5 slice 3 -->
 <!-- w5 slice 4 -->
 <!-- w5 slice 5 -->
@@ -48,6 +67,9 @@ Each entry is `PROPOSED` in `docs/v2/DECISIONS.md` round 31, pending Kaleb's app
 - Run the codemod (Δ-S3d) on the files that use the registry's Button, Badge, Pressable, Skeleton, `LinkTab`, NavItem, Checkbox, Switch, Slider and Tabs, then fix what it reports: `asChild` to `render`, the `data-[state=…]` classes on those parts, `onValueCommit`, `forceMount`. A shadcn copy of GlobalVision's own on Radix is not the registry's and keeps its API.
 - A test that found a Slider by `getByRole("slider")` finds it by its label; one that expected a disabled tab to be `disabled` reads `aria-disabled` (Δ-222, Δ-223).
 <!-- w5 slice 2 -->
+- Slice 2 (W5-08 to W5-12): the codemod covers `asChild` on the overlays; by hand, per Breaking 3, `onOpenAutoFocus` to `initialFocus`, `onCloseAutoFocus` to `finalFocus`, `onEscapeKeyDown` and `onPointerDownOutside` to the root's `onOpenChange` details, and tests that read `onOpenChange`'s first argument alone or looked for a popup inside `[role=dialog]`. A Select fed by a component gets `items`.
+- A dialog of GlobalVision's own on Radix that opens the command menu or a registry Dialog over itself keeps its focus trap: the registry dialog, portalled to `<body>`, reads as outside it (Δ-S2c). Move such a dialog to the registry's `Dialog` with the rest; popups inside it keep working meanwhile.
+- The cost of a modal overlay on a desk (D-110): on a page that scrolls, with Windows' classic scrollbar, Base UI's lock restyles the whole page as it opens and as it closes, more than v4.3.0's Radix parts did (a Select on a 4,800-element page: about 10,400 elements a cycle against 2,160). An operations screen whose document does not scroll (its panes do) pays none of it: the command menu on `ops-queue` restyles about 250. Kaleb chooses between accepting it and `scrollbar-gutter: stable` on `<html>` in operations (D-110, options a and b); NativeSelect stays the choice for dense grids either way (D-43).
 <!-- w5 slice 3 -->
 <!-- w5 slice 4 -->
 <!-- w5 slice 5 -->
@@ -57,6 +79,7 @@ Each entry is `PROPOSED` in `docs/v2/DECISIONS.md` round 31, pending Kaleb's app
 <!-- w5 slice 1 -->
 - The same codemod for the registry parts Boutique uses (Button `asChild` most of all, and any `data-[state=checked]` on a Checkbox or Switch), in the sync that takes v5.0.0 (D-109). The static app's `ud-*` classes do not change.
 <!-- w5 slice 2 -->
+- Slice 2: the same steps for its registry Dialog, Sheet, Select and Tooltip (Breaking 2 to 7). CSS keyed on `body[data-scroll-locked]` no longer matches a registry overlay; Boutique's own `@property` registration stays harmless. Its dense grids keep NativeSelect (D-43, measured again in D-110).
 <!-- w5 slice 3 -->
 <!-- w5 slice 4 -->
 <!-- w5 slice 5 -->
@@ -66,6 +89,7 @@ Each entry is `PROPOSED` in `docs/v2/DECISIONS.md` round 31, pending Kaleb's app
 <!-- w5 slice 1 -->
 - Nothing to change from slice 1: the `ud-*` classes and `ud-static.js` keep their API. `ud-link-tabs` also draws a disabled current tab marked `aria-disabled="true"` (Δ-223).
 <!-- w5 slice 2 -->
+- Nothing to change from slice 2: `ud-dialog`, `ud-sheet` and `ud-toast` keep their markup and already move on `@starting-style` with nothing at rest, as the Base UI parts now do. `dist/ud-gallery.js` also skips a gallery under `[data-base-ui-inert]` (Δ-S2a), which a page without Base UI never sets: a drop-in, same API.
 <!-- w5 slice 3 -->
 <!-- w5 slice 4 -->
 <!-- w5 slice 5 -->
@@ -75,6 +99,7 @@ Each entry is `PROPOSED` in `docs/v2/DECISIONS.md` round 31, pending Kaleb's app
 <!-- w5 slice 1 -->
 - What the rebuild needs (Shop Floor is rebuilt later from a prompt): compose a link or another element into a registry part with `render`, never `asChild` (D-109); a board of jobs reads the board tokens (D-111, Δ-224) and keeps the 44 touch sizes (Kaleb: "operations keep regular density but its for mobile so take that in context").
 <!-- w5 slice 2 -->
+- Overlays (slice 2): a delete confirms in ConfirmDialog (an alertdialog, never closed by a stray tap); a choice on a phone is NativeSelect (D-43); a tooltip never opens on touch, so nothing a worker needs lives only in one (D-82).
 <!-- w5 slice 3 -->
 <!-- w5 slice 4 -->
 <!-- w5 slice 5 -->

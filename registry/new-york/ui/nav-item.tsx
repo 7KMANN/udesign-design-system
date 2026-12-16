@@ -338,14 +338,12 @@ const NavItem = React.forwardRef<HTMLButtonElement, NavItemProps>(
     return (
       <Tooltip open={shown} onOpenChange={(next) => setTip(next && !props.disabled && inFoldedRail(node.current))}>
         <TooltipTrigger
-          asChild
+          render={item}
           aria-describedby={undefined}
           onFocus={(event) => {
-            if (!keyboardFocus(event.currentTarget)) event.preventDefault()
+            if (!keyboardFocus(event.currentTarget)) event.preventBaseUIHandler()
           }}
-        >
-          {item}
-        </TooltipTrigger>
+        />
         {shown ? (
           <TooltipContent side="right" className="inline-flex items-center gap-2">
             <span>{label}</span>

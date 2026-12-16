@@ -3,6 +3,7 @@ import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { examplePage, FramedExample } from '../example-kit';
+import { dialogCompare } from '../overlay-compare';
 import type { ComponentSpec } from '../types';
 
 // Copied from the System matrix (pages/KitchenSink.tsx, HeldDialogDemo). While its action runs, the
@@ -29,7 +30,7 @@ function HeldDialogDemo() {
 
 function HeldContent({ sending, onCancel, onSend }: { sending: boolean; onCancel?: () => void; onSend?: () => void }) {
   return (
-    <DialogContent closeLabel="Close order" closeDisabled={sending} onOpenAutoFocus={(event) => onSend === undefined && event.preventDefault()}>
+    <DialogContent closeLabel="Close order" closeDisabled={sending} initialFocus={onSend !== undefined}>
       <DialogHeader>
         <DialogTitle>Send the order</DialogTitle>
         <DialogDescription asChild>
@@ -68,7 +69,6 @@ const Behind = ({ children }: { children: string }) => (
 // A frame keeps its dialog open: Escape and a press outside change nothing there, and the focus
 // stays where it was (no autofocus), so the frame never takes it from the page around it.
 const keep = () => undefined;
-const noAutoFocus = (event: Event) => event.preventDefault();
 
 // One frame per size: each is its own example, so the accent Save appears once per frame.
 const sizeExample = (size: 'sm' | 'lg') => ({
@@ -77,7 +77,7 @@ const sizeExample = (size: 'sm' | 'lg') => ({
     <FramedExample component="dialog" example={`Open, size ${size}`} title={`Dialog, open at size ${size}`}>
       <Behind>Open dialog</Behind>
       <Dialog open onOpenChange={keep}>
-        <DialogContent size={size} closeLabel="Close dialog" onOpenAutoFocus={noAutoFocus}>
+        <DialogContent size={size} closeLabel="Close dialog" initialFocus={false}>
           <DialogHeader>
             <DialogTitle>{size === 'sm' ? 'Rename the view' : 'Compare the two quotes'}</DialogTitle>
             <DialogDescription>
@@ -109,7 +109,7 @@ export default examplePage({
     'Rule 3: the clicked button shows pending',
     'DESIGN.md "Elevation": overlays use --shadow-3',
     'D-81 (proposed), DESIGN.md "Dialogs and sheets": size sm 320, md 480 (the default), lg 640',
-    'D-81 (proposed): it enters on standard (opacity, scale from 0.98) and leaves on fast; the keyframes keep no fill, so the open dialog carries no transform',
+    'D-81 (proposed): it enters on standard (opacity, scale from 0.98) and leaves on fast; since v5.0.0 a transition on Base UI\'s data-starting-style and data-ending-style, so the open dialog carries no transform (W5-08, Δ-S2a proposed)',
   ],
   examples: [
     {
@@ -135,7 +135,7 @@ export default examplePage({
         <FramedExample component="dialog" example="Open" title="Dialog, open">
           <Behind>Open dialog</Behind>
           <Dialog open onOpenChange={keep}>
-            <DialogContent closeLabel="Close dialog" onOpenAutoFocus={noAutoFocus}>
+            <DialogContent closeLabel="Close dialog" initialFocus={false}>
               <DialogHeader>
                 <DialogTitle>Mobile-safe dialog</DialogTitle>
                 <DialogDescription>Width, viewport height, focus, and close controls follow the shared contract.</DialogDescription>
@@ -179,4 +179,5 @@ export default examplePage({
       'DialogContent portals to <body> unless its container prop names another element (W0-07); the overlay goes with it. The workbench still shows each open state as a frame: the showcase itself, at the frame\'s width, drawing only that dialog, because the dialog is placed against the viewport, not a grid cell.',
     'Static twin': 'None ships: a dialog needs script for its focus trap and dismissal (tests/component-css.test.mjs).',
   },
+  blocks: [dialogCompare],
 }) satisfies ComponentSpec;

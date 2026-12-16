@@ -3,6 +3,7 @@ import { Button } from '@/components/ui/button';
 import { IconButton } from '@/components/ui/icon-button';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { examplePage, FramedExample } from '../example-kit';
+import { tooltipCompare } from '../overlay-compare';
 import type { ComponentSpec } from '../types';
 
 const keep = () => undefined;
@@ -137,7 +138,8 @@ export default examplePage({
     'Open in a cell':
       'TooltipContent portals to <body> unless its container prop names another element (W0-07). Drawn in <body>, it takes the page root\'s theme, not its quadrant\'s, so the workbench still shows each open state as a frame of its own.',
     'Static twin': 'None ships: a tooltip needs script for its positioning.',
-    Touch: 'A tap never opens it (Radix ignores a touch pointer); tests/e2e/overlays-slice3.spec.ts taps the trigger at 375 and finds no tooltip.',
+    Touch: 'A tap never opens it (Base UI opens on a mouse\'s hover and on keyboard focus only); tests/e2e/overlays-slice3.spec.ts taps the trigger at 375 and finds no tooltip.',
     'Inside a Drawer': 'It works inside the Base UI Drawer: the first Escape closes the tooltip, the second the drawer (showcase/fixtures.html?fixture=overlay-nesting&host=drawer&widget=tooltip).',
   },
+  blocks: [tooltipCompare],
 }) satisfies ComponentSpec;

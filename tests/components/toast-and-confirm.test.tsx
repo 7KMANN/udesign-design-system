@@ -280,7 +280,7 @@ describe("ConfirmDialog (W2-20)", () => {
     expect(screen.getByRole("alertdialog")).toBeInTheDocument()
     await userEvent.keyboard("{Escape}")
     await waitFor(() => expect(screen.queryByRole("alertdialog")).toBeNull())
-    expect(onOpenChange).toHaveBeenLastCalledWith(false)
+    expect(onOpenChange).toHaveBeenLastCalledWith(false, expect.objectContaining({ reason: "escape-key" }))
   })
 
   it("holds while the confirm runs, then closes when it resolves", async () => {

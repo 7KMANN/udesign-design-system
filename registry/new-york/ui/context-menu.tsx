@@ -38,7 +38,21 @@ import { type OverlayContainer, type StateClassName, isolateEvent, overlayPhoneS
 //     </ContextMenuContent>
 //   </ContextMenu>
 
-const ContextMenu = ContextMenuPrimitive.Root
+type ContextMenuActions = NonNullable<React.ComponentProps<typeof ContextMenuPrimitive.Root>["actionsRef"]>
+// The open menu's close, so Tab can close it from its popup (wave 5, Δ-S2c proposed).
+const ContextMenuActionsContext = React.createContext<ContextMenuActions | null>(null)
+
+// Base UI's root. It keeps a handle on the menu's close (Base UI's actionsRef, the caller's when it
+// passes one), which the popup's Tab reads.
+function ContextMenu({ actionsRef, ...props }: React.ComponentProps<typeof ContextMenuPrimitive.Root>) {
+  const own = React.useRef<ContextMenuActions["current"]>(null)
+  const actions = actionsRef ?? own
+  return (
+    <ContextMenuActionsContext.Provider value={actions}>
+      <ContextMenuPrimitive.Root actionsRef={actions} {...props} />
+    </ContextMenuActionsContext.Provider>
+  )
+}
 
 /** True for the keys that open a context menu from the keyboard: the menu key, and Shift+F10. */
 export function isContextMenuKey(event: Pick<KeyboardEvent, "key" | "shiftKey">): boolean {
@@ -168,6 +182,7 @@ const ContextMenuContent = React.forwardRef<HTMLDivElement, ContextMenuContentPr
     const host = useHostContainer(anchorNode, container)
     const region = useRegionAttributes(anchorNode)
     const guardRef = useEscapeGuard<HTMLDivElement>()
+    const actions = React.useContext(ContextMenuActionsContext)
     // While it is open, the row it acts on keeps its hover tone (data-menu-open); opened by a key, its
     // first item is highlighted: focusing an item is what highlights it in Base UI's list (W4-16).
     const rowRef = React.useRef<HTMLElement | null>(null)
@@ -214,7 +229,16 @@ const ContextMenuContent = React.forwardRef<HTMLDivElement, ContextMenuContentPr
               onClick={isolateEvent(onClick)}
               // A right click on the open menu: no browser menu on top of it (as Menu's popup).
               onContextMenu={contextMenuOnPopup(onContextMenu)}
-              onKeyDown={isolateEvent(onKeyDown)}
+              // Tab closes the menu and the focus goes back to the element it opened from, as Escape
+              // does (wave 5, Δ-S2c proposed). The popup portals to <body> beside a Base UI Dialog or
+              // Sheet, and its opener is a point, not a control, so Base UI's own Tab sent the focus
+              // past the dialog to <body> and left the menu open.
+              onKeyDown={isolateEvent((event: Parameters<NonNullable<typeof onKeyDown>>[0]) => {
+                onKeyDown?.(event)
+                if (event.key !== "Tab" || event.defaultPrevented || !openedFrom?.isConnected) return
+                event.preventDefault()
+                actions?.current?.close()
+              })}
               onPointerDown={isolateEvent(onPointerDown)}
               // The focus goes back to the row the menu opened on, unless the page says otherwise.
               finalFocus={finalFocus ?? (() => (openedFrom?.isConnected ? openedFrom : true))}

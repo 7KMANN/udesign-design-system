@@ -218,6 +218,28 @@ describe("the gallery's keys", () => {
     expect(moved, "back in the page").toBe(1)
   })
 
+  // Wave 5 (Δ-S2a): a Base UI modal marks the page behind it with data-base-ui-inert in the task it
+  // opens in, a frame before the focus moves in; the gallery behind it takes no arrow meanwhile.
+  it("never moves a gallery under Base UI's mark for the page behind a modal", () => {
+    render(
+      <main>
+        <div data-testid="page">
+          <Gallery data-testid="a" photos={photos("Tee", ["Front", "Back"])} />
+        </div>
+      </main>,
+    )
+    let moved = 0
+    const swiper = (screen.getByTestId("a").querySelector(".swiper") as HTMLElement & { swiper: { slideNext: () => void } }).swiper
+    swiper.slideNext = () => (moved += 1)
+    fireEvent.pointerEnter(screen.getByTestId("a"))
+    screen.getByTestId("page").setAttribute("data-base-ui-inert", "")
+    fireEvent.keyDown(document.body, { key: "ArrowRight" })
+    expect(moved, "set aside behind the modal").toBe(0)
+    screen.getByTestId("page").removeAttribute("data-base-ui-inert")
+    fireEvent.keyDown(document.body, { key: "ArrowRight" })
+    expect(moved, "back in the page").toBe(1)
+  })
+
   // Review M2: undoing a route twice must not drop the listener another gallery now shares.
   it("undoes a route once, however often it is called", () => {
     const [a, b] = [document.createElement("div"), document.createElement("div")]

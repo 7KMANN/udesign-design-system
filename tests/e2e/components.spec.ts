@@ -94,6 +94,8 @@ for (const build of builds) {
 
   // The browser can send the pointer's leave a frame after a modal opens. Here the modal opens and the
   // arrow is dispatched in one task, so no pointer event comes between: the gallery behind must stay.
+  // The native <dialog> holds the focus at once; the React Sheet, on Base UI since v5.0.0, moves it
+  // in a frame later and marks the page behind it (data-base-ui-inert) at once (Δ-S2a).
   test(`${build.name} gallery: an arrow pressed the moment a modal opens leaves the gallery behind it`, async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 800 })
     const { a } = await open(page, build.url, build.first, build.second)
@@ -102,7 +104,9 @@ for (const build of builds) {
     const seen = await page.evaluate(async () => {
       const events: string[] = []
       for (const type of ["pointerover", "pointerenter", "pointerout", "pointerleave", "pointermove"]) addEventListener(type, () => events.push(type), true)
-      const inModal = () => Boolean(document.activeElement?.closest("[role='dialog'], dialog"))
+      const inModal = () =>
+        Boolean(document.activeElement?.closest("[role='dialog'], dialog")) ||
+        Boolean(document.querySelector("[role='dialog']") && document.querySelector(".ud-gallery")?.closest("[data-base-ui-inert]"))
       ;[...document.querySelectorAll("button")].find((b) => b.textContent === "Ouvrir le panier")!.click()
       // Microtasks only: React commits a click's update in one, and no pointer event runs between them.
       for (let i = 0; i < 50 && !inModal(); i += 1) await Promise.resolve()
@@ -110,7 +114,7 @@ for (const build of builds) {
       document.activeElement!.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true, cancelable: true, composed: true }))
       return { focused, events }
     })
-    expect(seen.focused, "the modal holds the focus").toBe(true)
+    expect(seen.focused, "the modal holds the focus, or has set the page behind it aside").toBe(true)
     expect(seen.events, "no pointer event before the arrow").toEqual([])
     await page.waitForTimeout(150)
     expect(await shown(a), "the gallery behind the modal stays").toBe(start)

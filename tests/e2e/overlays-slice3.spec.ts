@@ -5,7 +5,7 @@ import { NO_TOUCH_DRAG } from "./touch-reach"
 // Wave 2 slice 3 (W2-19 to W2-23): the Toaster and its undo, ConfirmDialog, Dialog and Sheet motion,
 // sizes and corners, the Drawer and the Tooltip, in the browser (D-77, D-80, D-81, D-82 proposed). The
 // flows without timing are in tests/components/toast-and-confirm.test.tsx and undo-core.test.ts; the
-// Drawer as a host for menus, pickers, a Radix Select and Tooltip in tests/e2e/overlay-nesting.ts; the
+// Drawer as a host for menus, pickers, a Select and Tooltip in tests/e2e/overlay-nesting.ts; the
 // ops pages' actions in tests/e2e/ops-actions.spec.ts. The fixtures: showcase/src/fixtures-main.tsx.
 
 async function openFixture(page: Page, name: "toasts" | "dialogs", extra = "") {
@@ -360,8 +360,10 @@ test.describe("Dialog and Sheet: motion, sizes, corners (W2-21)", () => {
     const seconds = (value: string) => `${parseFloat(value) / (value.endsWith("ms") ? 1000 : 1)}s`
     await page.getByTestId("open-md").click()
     const dialog = page.getByTestId("dialog-md")
-    const entering = await dialog.evaluate((el) => ({ name: getComputedStyle(el).animationName, duration: getComputedStyle(el).animationDuration }))
-    expect(entering).toEqual({ name: "ud-dialog-in", duration: seconds(tokens.standard) })
+    // Since v5.0.0 (W5-08, Δ-S2a) a transition on Base UI's data-starting-style and data-ending-style,
+    // not a keyframe: the open dialog's own duration is the enter one, its leaving one the exit one.
+    const entering = await dialog.evaluate((el) => ({ property: getComputedStyle(el).transitionProperty, duration: getComputedStyle(el).transitionDuration, animation: getComputedStyle(el).animationName }))
+    expect(entering).toEqual({ property: "opacity, scale", duration: seconds(tokens.standard), animation: "none" })
     await settle(dialog)
     const open = await dialog.evaluate((el) => {
       const style = getComputedStyle(el)
@@ -374,9 +376,9 @@ test.describe("Dialog and Sheet: motion, sizes, corners (W2-21)", () => {
     // and held the test to its 300s once the 150ms exit had ended before the read (wave 2 open issue 4).
     const leaving = await page.evaluate(() => {
       const el = document.querySelector('[data-testid="dialog-md"]')
-      return el ? { name: getComputedStyle(el).animationName, duration: getComputedStyle(el).animationDuration } : null
+      return el && el.hasAttribute("data-ending-style") ? { duration: getComputedStyle(el).transitionDuration } : null
     })
-    if (leaving) expect(leaving).toEqual({ name: "ud-dialog-out", duration: seconds(tokens.fast) })
+    if (leaving) expect(leaving).toEqual({ duration: seconds(tokens.fast) })
     await expect(dialog).toHaveCount(0)
   })
 
@@ -388,7 +390,7 @@ test.describe("Dialog and Sheet: motion, sizes, corners (W2-21)", () => {
       await page.getByTestId(open).click()
       const content = page.getByTestId(testId)
       await expect(content).toBeVisible()
-      expect(await content.evaluate((el) => getComputedStyle(el).animationDuration)).toBe("0s")
+      expect(await content.evaluate((el) => getComputedStyle(el).transitionDuration)).toMatch(/^0s(, 0s)*$/)
       await page.keyboard.press("Escape")
       await expect(content).toHaveCount(0, { timeout: 1000 })
     }
@@ -515,7 +517,7 @@ test.describe("Drawer (W2-22)", () => {
 
 /**
  * Measures the hover delay in the page (wave 2 open issue 4): from the pointer's first move on the
- * trigger (Radix opens on pointermove) to the tooltip's mount. The tests read it after a fixed wait
+ * trigger (Base UI rests on mousemove, as Radix opened on pointermove) to the tooltip's mount. The tests read it after a fixed wait
  * behind hover(): under load the 200ms wait took 470ms, past the 400ms delay, and the test read a
  * tooltip that had opened on time as one that opened too soon. The page's own clock has no such gap.
  */
@@ -545,8 +547,8 @@ test.describe("Tooltip (W2-23)", () => {
     await trigger.hover()
     await expect(tooltip).toBeVisible()
     expect(await delay(), "opened after the 400ms delay, from the pointer's first move on the trigger").toBeGreaterThanOrEqual(380)
-    // Radix keeps a grace area between the trigger and the tooltip and closes on the next move
-    // outside it: a real pointer moves in steps.
+    // Base UI (Radix before v5.0.0) keeps a safe area between the trigger and the tooltip and closes
+    // on the next move outside it: a real pointer moves in steps.
     await page.mouse.move(600, 600, { steps: 6 })
     await page.mouse.move(0, 0, { steps: 6 })
     await expect(tooltip).toHaveCount(0)
@@ -579,9 +581,9 @@ test.describe("Tooltip (W2-23)", () => {
     const trigger = page.getByTestId("tooltip-trigger")
     await expect(trigger).toHaveAttribute("aria-keyshortcuts", "Control+K Meta+K")
     await trigger.focus()
-    // Radix copies the content into a visually hidden role="tooltip" for the trigger's description:
-    // the keycaps there are aria-hidden too, so the description is the label alone.
-    await expect(page.getByTestId("tooltip").locator('[data-slot="tooltip-shortcut"]')).toHaveCount(2)
+    // The trigger is described by the tooltip itself while it is open (Base UI since v5.0.0 draws it
+    // once; Radix drew a hidden copy): the keycaps are aria-hidden, so the description is the label alone.
+    await expect(page.getByTestId("tooltip").locator('[data-slot="tooltip-shortcut"]')).toHaveCount(1)
     const shortcut = page.getByTestId("tooltip").locator('[data-slot="tooltip-shortcut"]').first()
     await expect(shortcut).toBeVisible()
     await expect(trigger).toHaveAccessibleDescription("Chercher une commande")

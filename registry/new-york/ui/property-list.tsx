@@ -281,19 +281,21 @@ const Property = React.forwardRef<HTMLDivElement, PropertyProps>(
                     {blank ? empty : children}
                   </span>
                   <Tooltip>
-                    <TooltipTrigger asChild>
-                      <button
-                        type="button"
-                        data-slot="property-lock"
-                        aria-label={words.locked}
-                        aria-expanded={told}
-                        aria-controls={reasonId}
-                        onClick={() => setTold((shown) => !shown)}
-                        className="relative inline-flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-[var(--radius)] text-[var(--muted-foreground)] transition-[background-color,color] duration-[var(--motion-duration-instant)] ease-[var(--motion-easing-standard)] hover:bg-[var(--interactive-hover)] hover:text-[var(--foreground)] active:bg-[var(--interactive-pressed)] focus-visible:outline focus-visible:outline-[length:var(--focus-ring-width,2px)] focus-visible:outline-offset-[calc(var(--focus-ring-width,2px)*-1)] focus-visible:outline-[color:var(--interactive-focus)] md:pointer-fine:size-6 [&_svg]:size-3.5"
-                      >
-                        <Lock aria-hidden="true" />
-                      </button>
-                    </TooltipTrigger>
+                    <TooltipTrigger
+                      render={
+                        <button
+                          type="button"
+                          data-slot="property-lock"
+                          aria-label={words.locked}
+                          aria-expanded={told}
+                          aria-controls={reasonId}
+                          onClick={() => setTold((shown) => !shown)}
+                          className="relative inline-flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-[var(--radius)] text-[var(--muted-foreground)] transition-[background-color,color] duration-[var(--motion-duration-instant)] ease-[var(--motion-easing-standard)] hover:bg-[var(--interactive-hover)] hover:text-[var(--foreground)] active:bg-[var(--interactive-pressed)] focus-visible:outline focus-visible:outline-[length:var(--focus-ring-width,2px)] focus-visible:outline-offset-[calc(var(--focus-ring-width,2px)*-1)] focus-visible:outline-[color:var(--interactive-focus)] md:pointer-fine:size-6 [&_svg]:size-3.5"
+                        >
+                          <Lock aria-hidden="true" />
+                        </button>
+                      }
+                    />
                     <TooltipContent>{readOnly}</TooltipContent>
                   </Tooltip>
                 </span>

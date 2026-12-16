@@ -182,12 +182,10 @@ try {
   }
 
   const installedPackage = JSON.parse(fs.readFileSync(path.join(fixture, "package.json"), "utf8"))
-  // Wave 5 slice 1 (D-109): core installs Base UI; Radix keeps only RADIX_LEFT's packages until slice 2.
+  // Wave 5 (D-109): core installs Base UI and no Radix package (slice 2 moved the Dialog, the Select
+  // and the Tooltip).
   for (const dependency of [
     "@base-ui/react",
-    "@radix-ui/react-dialog",
-    "@radix-ui/react-select",
-    "@radix-ui/react-tooltip",
     "lucide-react",
   ]) {
     assert.ok(installedPackage.dependencies?.[dependency], `clean install omitted ${dependency}`)
@@ -195,6 +193,8 @@ try {
     assert.match(peer, /(?:^|[\s|^~>=])19\b/, `${dependency} ${installedVersion(dependency)} does not list React 19 in its peers: ${peer}`)
   }
   assert.equal(major(installedPackage.dependencies?.react), "19", "the install must keep the application on React 19")
+  const radix = Object.keys(installedPackage.dependencies ?? {}).filter((name) => name.startsWith("@radix-ui/"))
+  assert.deepEqual(radix, [], `core must install no Radix package, got ${radix.join(", ")}`)
 
   // Items that use another item, added one by one over the badge, button and card core just wrote.
   // Each dependency resolves through this application's @udesign namespace, so every file on disk

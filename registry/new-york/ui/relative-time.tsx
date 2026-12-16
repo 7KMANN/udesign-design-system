@@ -88,7 +88,7 @@ const RelativeTime = React.forwardRef<HTMLElement, RelativeTimeProps>(
     if (!focusable || !full) return time
     return (
       <Tooltip>
-        <TooltipTrigger asChild>{time}</TooltipTrigger>
+        <TooltipTrigger render={time} />
         <TooltipContent>{full}</TooltipContent>
       </Tooltip>
     )

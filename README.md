@@ -403,6 +403,8 @@ The toasts and the undo model, installed by name (not in `core` in v4.1.0: it ad
 
 The Radix overlays in `core` gain, in v4.1.0: `DialogContent size="sm" | "md" | "lg"` (320, 480 the default, 640), an entrance on `standard` and an exit on `fast` that leave no transform on the open dialog or sheet, and rounded open edges on a bottom or top sheet; `<Tooltip shortcut="mod+k">`, which shows the keys as a `KbdGroup` and names them in `aria-keyshortcuts` on the trigger, opens after `--motion-delay-tooltip` (400ms) on hover, at once on keyboard focus, never on touch, and needs no `TooltipProvider` of its own.
 
+From v5.0.0 (wave 5, unreleased) `Dialog`, `Sheet`, `ConfirmDialog`, `Select` and `Tooltip` are on Base UI, with the same names, classes, sizes and words (D-109, Δ-S2a to Δ-S2e): compose a trigger with `render` (`<DialogTrigger render={<Button variant="outline" />}>Renommer</DialogTrigger>`); decide a close in the root's `onOpenChange(open, details)` (`details.reason`, `details.cancel()`); say where the focus goes with `initialFocus` and `finalFocus`. A popup opened inside a registry `Dialog` or `Sheet` renders in `<body>` beside it. `Select` shows the chosen label from the `SelectItem`s among its children, or from `items` on the root when they come from a component. The CHANGELOG's v5.0.0 Breaking part gives the steps; D-110 holds the scroll lock's measures.
+
 In `core` with the overlays it labels:
 
 - `kbd`: `Kbd` and `KbdGroup`, a keycap naming a shortcut (`<KbdGroup keys="mod+z" />` shows ⌘ Z on a Mac, Ctrl Z elsewhere, Maj for Shift in French). Static twin: `ud-kbd`.
@@ -421,7 +423,7 @@ Installed by name, not in `core`:
 - `rolling-consistency-chip`: a count over a trailing window, such as "4 of the last 7", in place of a streak.
 - `moment`: a bounded reaction for a closed loop, for gamification only: inert without `data-game="on"`.
 
-Every part that renders an element names itself with `data-slot="<item>-<part>"` (`dialog-content`, `table-head`, `select-item`), after shadcn's convention, so an overlay stylesheet can reach it; static markup is reached by its `ud-*` class. A part that renders another item keeps that item's slot: `IconButton` is `button`, `StatusBadge` and `RollingConsistencyChip` are `badge`, and `MetricCard` is `card` with `data-tone`. A trigger or close used with `asChild` passes its slot to the child, so a `Button` inside `DialogTrigger asChild` is `dialog-trigger`. The slot is written before the caller's props, so a caller can set its own. `DialogContent`, `SheetContent`, `TooltipContent` and `SelectContent` take a `container` element to draw into in place of `<body>`.
+Every part that renders an element names itself with `data-slot="<item>-<part>"` (`dialog-content`, `table-head`, `select-item`), after shadcn's convention, so an overlay stylesheet can reach it; static markup is reached by its `ud-*` class. A part that renders another item keeps that item's slot: `IconButton` is `button`, `StatusBadge` and `RollingConsistencyChip` are `badge`, and `MetricCard` is `card` with `data-tone`. A trigger or close given an element through `render` passes its slot to it, so a `Button` in `DialogTrigger render` is `dialog-trigger`. The slot is written before the caller's props, so a caller can set its own. `DialogContent`, `SheetContent`, `TooltipContent` and `SelectContent` take a `container` element to draw into in place of `<body>`.
 
 Generated JSON under `public/r/` is release output. Edit the registry source and rebuild instead of patching generated JSON.
 

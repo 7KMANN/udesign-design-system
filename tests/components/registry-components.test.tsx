@@ -157,7 +157,8 @@ describe("UDesign registry accessibility contracts", () => {
       await user.click(close)
       expect(onOpenChange).not.toHaveBeenCalled()
       await user.keyboard("{Escape}")
-      expect(onOpenChange).toHaveBeenCalledWith(false)
+      // Base UI gives the reason second (v5.0.0, Δ-S2a).
+      expect(onOpenChange).toHaveBeenCalledWith(false, expect.objectContaining({ reason: "escape-key" }))
     })
 
     it("can be hidden, and Escape still reaches onOpenChange", async () => {
@@ -170,7 +171,8 @@ describe("UDesign registry accessibility contracts", () => {
       )
       expect(screen.queryByRole("button", { name: "Fermer" })).toBeNull()
       await user.keyboard("{Escape}")
-      expect(onOpenChange).toHaveBeenCalledWith(false)
+      // Base UI gives the reason second (v5.0.0, Δ-S2a).
+      expect(onOpenChange).toHaveBeenCalledWith(false, expect.objectContaining({ reason: "escape-key" }))
     })
 
     // The room is the title row's alone, so a block in the description reaches the

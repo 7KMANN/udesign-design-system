@@ -26,7 +26,6 @@ import type { ComponentSpec } from '../types';
 // A frame keeps its overlays open: a press outside and Escape change nothing there, and no overlay
 // takes the focus, so the frame never takes it from the page around it.
 const keep = () => undefined;
-const noAutoFocus = (event: Event) => event.preventDefault();
 
 const STATIONS = ['Embroidery 1', 'Embroidery 2', 'DTF press', 'Packing'];
 
@@ -226,7 +225,7 @@ export default examplePage({
         <FramedExample component="menu" example="Open, inside a dialog" title="Menu, open inside an open dialog" height="44rem">
           <Behind>Open dialog</Behind>
           <Dialog open onOpenChange={keep}>
-            <DialogContent closeLabel="Close dialog" onOpenAutoFocus={noAutoFocus}>
+            <DialogContent closeLabel="Close dialog" initialFocus={false}>
               <DialogHeader>
                 <DialogTitle>Review the order</DialogTitle>
                 <DialogDescription>The menu portals into the dialog and shows past its edge, unclipped.</DialogDescription>
@@ -245,7 +244,7 @@ export default examplePage({
         <FramedExample component="menu" example="Open, inside a sheet" title="Menu, open inside an open sheet" height="40rem">
           <Behind>Open sheet</Behind>
           <Sheet open onOpenChange={keep}>
-            <SheetContent closeLabel="Close sheet" onOpenAutoFocus={noAutoFocus} aria-describedby={undefined}>
+            <SheetContent closeLabel="Close sheet" initialFocus={false} aria-describedby={undefined}>
               <SheetHeader>
                 <SheetTitle>Order UD-1042</SheetTitle>
                 <SheetDescription>The menu portals into the sheet.</SheetDescription>

@@ -18,7 +18,6 @@ import { examplePage, FramedExample, Note } from '../example-kit';
 import type { ComponentSpec } from '../types';
 
 const keep = () => undefined;
-const noAutoFocus = (event: Event) => event.preventDefault();
 
 interface Garment {
   value: string;
@@ -164,7 +163,7 @@ export default examplePage({
         <FramedExample component="combobox" example="Open, inside a dialog" title="Combobox, open inside an open dialog" width={1024} height="30rem">
           <Behind>Open dialog</Behind>
           <Dialog open onOpenChange={keep}>
-            <DialogContent closeLabel="Close dialog" onOpenAutoFocus={noAutoFocus}>
+            <DialogContent closeLabel="Close dialog" initialFocus={false}>
               <DialogHeader>
                 <DialogTitle>Add a line</DialogTitle>
                 <DialogDescription>The list portals into the dialog and shows past its edge, unclipped.</DialogDescription>
@@ -181,7 +180,7 @@ export default examplePage({
         <FramedExample component="combobox" example="Open, inside a sheet" title="Combobox, open inside an open sheet" width={1024} height="30rem">
           <Behind>Open sheet</Behind>
           <Sheet open onOpenChange={keep}>
-            <SheetContent closeLabel="Close sheet" onOpenAutoFocus={noAutoFocus} aria-describedby={undefined}>
+            <SheetContent closeLabel="Close sheet" initialFocus={false} aria-describedby={undefined}>
               <SheetHeader>
                 <SheetTitle>Add a line</SheetTitle>
                 <SheetDescription>The list portals into the sheet.</SheetDescription>

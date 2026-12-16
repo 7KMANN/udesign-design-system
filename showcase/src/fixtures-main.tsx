@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import ReactDOM from 'react-dom/client';
+import * as RadixDialog from '@radix-ui/react-dialog';
 import 'swiper/css/bundle';
 import { ChoiceGroup } from '@/components/ui/choice-group';
 import { DescriptionDetails, DescriptionList, DescriptionTerm } from '@/components/ui/description-list';
@@ -256,7 +257,9 @@ function Footer() {
 }
 
 // W2-09: the overlay nesting fixture (base-ui-spike.md section 14; the checks in tests/e2e/overlay-nesting.ts, one spec per engine).
-// ?fixture=overlay-nesting&host=dialog|sheet|drawer|none&widget=popover, plus:
+// ?fixture=overlay-nesting&host=dialog|sheet|drawer|radix|none&widget=popover, plus:
+// - host=radix (W5-10, Δ-S2c proposed): a consumer's own Radix dialog, @radix-ui/react-dialog used
+//   directly, the foreign host whose popups portal into it (use-overlay's findHostElement);
 // - design and theme: the profile and theme on <html> (operations and light by default);
 // - long=1: the popup holds 40 lines, so it scrolls inside the room the positioner measures;
 // - region=1: the page sits in a region with data-scenario and data-density, which the overlays copy.
@@ -665,6 +668,31 @@ function OverlayNesting() {
             {inside}
           </DrawerContent>
         </Drawer>
+      )}
+      {host === 'radix' && (
+        <RadixDialog.Root>
+          <RadixDialog.Trigger asChild>
+            <Button data-testid="open-host">Open the Radix dialog</Button>
+          </RadixDialog.Trigger>
+          <RadixDialog.Portal>
+            <RadixDialog.Overlay className="fixed inset-0 z-[var(--z-modal,50)] bg-[var(--backdrop)]/60" />
+            <RadixDialog.Content
+              data-testid="host"
+              className="fixed inset-0 z-[var(--z-modal,50)] m-auto grid h-fit w-[calc(100%-2rem)] max-w-[30rem] gap-4 rounded-[var(--radius-lg)] bg-[var(--surface-raised)] p-6 text-[var(--surface-raised-foreground)] [box-shadow:var(--shadow-3)]"
+            >
+              <div className="grid gap-1.5">
+                <RadixDialog.Title className="ud-h3 m-0">Review the order</RadixDialog.Title>
+                <RadixDialog.Description className="m-0 text-[var(--muted-foreground)]">A popup inside a consumer's own Radix dialog.</RadixDialog.Description>
+              </div>
+              {inside}
+              <RadixDialog.Close asChild>
+                <Button variant="outline" data-testid="close-host">
+                  Close the Radix dialog
+                </Button>
+              </RadixDialog.Close>
+            </RadixDialog.Content>
+          </RadixDialog.Portal>
+        </RadixDialog.Root>
       )}
       {host === 'none' && inside}
       {/* The toast widget's Toaster, mounted for it alone: the other widgets have no toast. */}

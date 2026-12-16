@@ -12,7 +12,6 @@ import { examplePage, FramedExample, Note } from '../example-kit';
 import type { ComponentSpec } from '../types';
 
 const keep = () => undefined;
-const noAutoFocus = (event: Event) => event.preventDefault();
 
 const STATIONS = ['Embroidery 1', 'Embroidery 2', 'DTF press', 'Packing'];
 const PEOPLE = ['Théo', 'Rosalie', 'Samuel', 'Maya'];
@@ -194,7 +193,7 @@ export default examplePage({
         <FramedExample component="context-menu" example="Open, inside a dialog" title="ContextMenu, open inside an open dialog" width={1024} height="30rem">
           <Behind>Open dialog</Behind>
           <Dialog open onOpenChange={keep}>
-            <DialogContent closeLabel="Close dialog" onOpenAutoFocus={noAutoFocus}>
+            <DialogContent closeLabel="Close dialog" initialFocus={false}>
               <DialogHeader>
                 <DialogTitle>Jobs for Café Mélo</DialogTitle>
                 <DialogDescription>The menu portals into the dialog.</DialogDescription>
@@ -213,7 +212,7 @@ export default examplePage({
         <FramedExample component="context-menu" example="Open, inside a sheet" title="ContextMenu, open inside an open sheet" width={1024} height="30rem">
           <Behind>Open sheet</Behind>
           <Sheet open onOpenChange={keep}>
-            <SheetContent closeLabel="Close sheet" onOpenAutoFocus={noAutoFocus} aria-describedby={undefined}>
+            <SheetContent closeLabel="Close sheet" initialFocus={false} aria-describedby={undefined}>
               <SheetHeader>
                 <SheetTitle>Jobs for Café Mélo</SheetTitle>
                 <SheetDescription>The menu portals into the sheet.</SheetDescription>

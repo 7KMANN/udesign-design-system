@@ -5098,7 +5098,36 @@ The next derived ID is Δ-219.
 
 ### D-110 · D-43 and D-45 under Base UI · `PROPOSED`
 
-Filled by slice 2: the figures measured again, what changes in "Choosing a select" and the scroll lock (only with Kaleb's yes), and R69's check.
+**Kaleb, Q1 (D-76):** "Look first, then Base UI (Recommended)". The Dialog, the Sheet, the Select and the Tooltip moved to Base UI in slice 2 (Δ-S2a to Δ-S2e), so D-43's and D-45's measures were taken again (W5-14).
+
+**Measured, slice 2 (2026-12-16):** `tests/e2e/restyle-trace.spec.ts`, headless Chromium 149 on the build machine, 1280x900 with a classic 15px scrollbar (the one a Windows desk shows), two Playwright workers running. One cycle is one open and one Escape; three runs each, read from the trace: every `UpdateLayoutTree` of the page's own frame (its element count and duration) and every `Layout`. v4.3.0 is the frozen Radix copy in each workbench compare block (Δ-221), on the same page in the same run. "With the gutter" adds `html { scrollbar-gutter: stable }` to the page.
+
+| Page, part | v4.3.0, Radix | v5.0.0, as built | v5.0.0, with the gutter |
+|---|---|---|---|
+| Dialog workbench page, presentation light, 4,800px tall, about 870 elements, scrolled 600px | 2,033 to 2,042 restyled, largest pass 966; style 19.8 to 27.8ms, layout 2.9 to 5.3ms | 2,532 to 2,539, largest 1,218; style 28.4 to 38.6ms, layout 4.4 to 7.2ms | 89 to 94, largest 20; style 10.9 to 17.6ms, layout 2.2 to 3.6ms |
+| Sheet workbench page, the same | 1,984 to 2,004, largest 948; style 23.2 to 32.7ms, layout 2.9 to 4.2ms | 2,464 to 2,471, largest 1,190; style 25.1 to 37.7ms, layout 4.8 to 5.1ms | 91 to 96, largest 20; style 12.2 to 15.8ms, layout 2.4 to 2.8ms |
+| Select workbench page plus 3,800 elements (D-43's page), about 4,780 elements | 2,153 to 2,157, largest 1,033; style 37.6 to 48.7ms, layout 13.8 to 23.3ms | 10,329 to 10,368, largest 5,130; style 28.3 to 37.6ms, layout 10.1 to 12.2ms | 78 to 113, largest 19 to 22; style 11.3 to 16.5ms, layout 5.1 to 6.7ms |
+| Tooltip workbench page, by the keyboard | 30 to 31, largest 12; style 3.0 to 7.5ms | 26 to 27, largest 11; style 2.6 to 4.0ms | (no lock) |
+| IconButton workbench page, 36 IconButtons, a tooltip by hover | (no v4 copy there) | 1,771 to 1,893, largest 665; style 23.9 to 43.9ms, layout 0.6 to 0.7ms | (no lock) |
+| `ops-queue`, the command menu (a Dialog), 1280, the document does not scroll | (no v4 copy there) | 239 to 244, largest 204; style 8.1 to 13.3ms, layout 3.2 to 8.6ms | (no change) |
+| `ops-queue`, the phone navigation (a Sheet), 375 with touch | (no v4 copy there) | 168 to 178, largest 128; style 5.2 to 8.1ms, layout 2.1 to 3.5ms | (no change) |
+
+**What the figures say (slice's reading):**
+- While a modal overlay is open, Base UI writes `overflow: hidden` on `<body>` and, when the window shows a classic scrollbar, `scrollbar-gutter: stable` on `<html>`, inline, and takes both off when it closes. The page keeps its scroll and nothing moves sideways. It sets no `data-scroll-locked`, no `--removed-body-scroll-bar-size` and no `pointer-events` on `<body>` (`tests/e2e/showcase.spec.ts`): a modal Select or Dialog stops a press reaching the page with a backdrop of its own.
+- Writing `scrollbar-gutter` on `<html>` restyles the whole document, once as the overlay opens and once as it closes (measured alone: 5,109 elements on the Select's page; `overflow` on `<body>` alone restyles one). So on a page that scrolls, on a desk with a classic scrollbar, the Dialog, the Sheet and the Select restyle more than v4.3.0's Radix parts did: a quarter more on the long pages, about five times more on D-43's page, where Radix's `pointer-events: none` passed over the 3,800 plain elements and Base UI's change to `<html>` does not.
+- On the long presentation pages this stays within D-85's figures for the Base UI menus (3,622 to 3,631 elements, 29 to 49ms of style); on D-43's larger page it restyles more elements than D-85's page holds.
+- On a phone or a Mac (overlay scrollbars) and on an operations screen whose document does not scroll (its panes do, as `ops-queue`), the lock writes `overflow` alone and costs what the overlay itself changes: 168 to 244 elements.
+- With `scrollbar-gutter: stable` already on `<html>`, the lock changes nothing that restyles the page, and every overlay restyles under 115 elements a cycle, far under v4.3.0.
+- The Tooltip locks nothing and costs what v4.3.0 did. On the IconButton page, Base UI's `data-popup-open` on the trigger meets `css/components.css`'s `ud-list-row` rules that read it inside `:has()`, and Chromium restyles about 660 elements each time it is written; Radix wrote `data-state`, which no `:has()` rule reads. The same happens for every Base UI popup trigger since v4.1.0 (Menu, Picker). Left as an open issue for slice 5.
+
+**The ceiling `restyle-trace.spec.ts` holds:** element counts only (durations depend on the machine and are logged): each part as built no more than its figure above plus a tenth, so a regression fails; and with the gutter, the Dialog, the Sheet and the Select no more than v4.3.0's Radix part on the same page. The plan asked that v5.0.0 as built stay under v4.3.0's figure; on a page that scrolls with a classic scrollbar it cannot, without option (b).
+
+**Question for Kaleb, on a page that scrolls with a classic scrollbar:**
+- **(a) Accept it.** No change. Opening and closing a Dialog, a Sheet or a Select there restyles the whole page twice, 25 to 40ms of style on this machine (more on a slower one); NativeSelect stays the choice for dense grids and phones ("Choosing a select", D-43, unchanged).
+- **(b) `scrollbar-gutter: stable` on `<html>` in operations only.** The lock then restyles under 115 elements a cycle (measured above). The cost: an operations screen keeps the scrollbar's room even when its document does not scroll, a 15px empty band on the right of a Windows desk; overlay scrollbars (phones, Macs) are unaffected. Presentation pages keep (a).
+- Lead's reading until he answers: (a), with nothing changed in "Choosing a select". Neither is built.
+
+**R69 (Boutique), checked:** a mouse click and a touch tap outside an open Select close it and never reach the button under them (`tests/e2e/select-outside-press.spec.ts`, Chromium with a mouse and with touch emulation at 375): Base UI's Select is modal by default, as Radix's was.
 
 ### D-111 · The Board · `PROPOSED`
 
@@ -5178,17 +5207,45 @@ Read (slice's reading): alone, Base UI's parts weigh about twice Radix's; in a p
 - `--board-column-width` is a screen hook (`SCREEN_HOOKS`, "the board, wave 5 slice 3"): the board's stub page reads it, clamped to 280 to 320, until the Board does.
 - `tests/contrast.test.mjs`, every profile and theme: ink and quiet text on the card and on its hover at 4.5:1; the focus ring on the card and on the column, and the selected outline on the column, at 3:1; the warning text ("Plein") on the column at 4.5:1; each step at least 1.03:1 from the one under it. `tests/token-contract.test.mjs` holds the table above.
 
-**Δ-S2a · Dialog and Sheet on Base UI.** `PROPOSED` Filled by slice 2.
+**Δ-S2a · Dialog and Sheet on Base UI (W5-08).** `PROPOSED` (slice 2's own) · within D-109.
+- Both are Base UI's Dialog (the Sheet too, not its Drawer: no swipe). Kept: the part names, `DialogOverlay` (Base UI's Backdrop), `DialogHeader`, `DialogFooter`, the classes, the sizes (D-40: sm 320, md 480, lg 640), `closeLabel`, `closeDisabled`, `hideClose`, the toast slot and `OverlayHostContext`.
+- The roots wrap Base UI's: `onOpenChange(open, details)`, and an Escape a layer inside the dialog already handled (`event.defaultPrevented`) is cancelled (`escapeHandledInside` in `use-overlay`), because Base UI's Escape listener reads no `defaultPrevented`. `aria-modal="true"` is set on a modal popup (Base UI sets none).
+- `DialogContent` and `SheetContent` take Base UI's `initialFocus`, `finalFocus`, `keepMounted` and the `container` for their portal; Radix's `onEscapeKeyDown`, `onPointerDownOutside`, `onInteractOutside`, `onOpenAutoFocus`, `onCloseAutoFocus` and `forceMount` are gone (Breaking 3). The command menu moved: its Escape steps out of a sub-list through `details.cancel()`, its focus goes in through `initialFocus` and back through `finalFocus`, which does nothing while the menu is still open (Base UI calls it again when a dependency changes).
+- Triggers and closes take `render` (and `asChild` through the shim), with `nativeButton` read from what they render (`rendersNativeButton`), so an `<a>` trigger logs no warning. Titles and descriptions too.
+- Motion: a transition on `data-starting-style` and `data-ending-style`, entering on `--motion-duration-standard` with the enter easing, leaving on `--motion-duration-fast` with the exit easing; the dialog fades and scales from 0.98 (`scale`, under `motion-safe`), the sheet slides from its edge (`translate: var(--sheet-enter-from)`, under `motion-safe`) and only fades under reduced motion. Nothing transforms an open dialog. The old keyframes stay in `css/registry.css` for the v4 copies until v5.1.0.
+- The workbench pages of Dialog and Sheet carry a compare block (slice's reading: the open state in a frame, then a live trigger, on each side).
+- Base UI moves the focus into a dialog a frame after it opens; Radix moved it in the same task. It marks the page behind with `data-base-ui-inert` at once, and sets neither `inert` nor `aria-hidden` there (`aria-modal` on the popup says it). The gallery's arrow keys (`gallery-core.ts`, and so `dist/ud-gallery.js`) treat that mark as a modal's set-aside page, as they treat `inert` and `aria-hidden`, so an arrow pressed the moment a Sheet opens never moves the gallery behind it (slice's reading).
 
-**Δ-S2b · ConfirmDialog.** `PROPOSED` Filled by slice 2.
+**Δ-S2b · ConfirmDialog on AlertDialog (W5-09).** `PROPOSED` (slice 2's own) · within D-109.
+- Base UI's `AlertDialog.Root` around the registry `DialogContent`: `role="alertdialog"`, modal, no close on a press outside. Its API is unchanged; `initialFocus` puts the focus on Cancel; its `finalFocus` prop is passed through; Escape and the close are held while `onConfirm` runs (`details.cancel()`); `onOpenChange` gets `details` second.
+- Its compare block is left for slice 5 (the brief's cut line).
 
-**Δ-S2c · `use-overlay` under Base UI hosts.** `PROPOSED` Filled by slice 2.
+**Δ-S2c · `use-overlay` under Base UI hosts (W5-10).** `PROPOSED` (slice 2's own) · within D-109.
+- A registry Dialog or Sheet is a Base UI host now: it registers its element and toast slot for the Toaster, as before, but gives its children a context with no element, so a popup inside it (Menu, ContextMenu, Popover, Combobox, Picker, Select, Tooltip, DatePicker) portals to `<body>`. Base UI's floating tree keeps it a child of the dialog for the focus, a press outside and Escape, and nothing hides it from assistive technology. Portalled into the dialog, the focus went back to the dialog, not to the trigger (the spike).
+- The foreign-dialog fallback stays: inside a dialog that is not Base UI's (a consumer's stock shadcn file on Radix), a popup portals into the nearest `[role=dialog]` or `[role=alertdialog]`, skipping dialogs inside a Base UI portal. `?fixture=overlay-nesting&host=radix` (`@radix-ui/react-dialog` used directly) keeps it tested.
+- The capture-phase Escape guard, the region attributes (scenario, density) and the toast slot are unchanged. The Tooltip now holds the guard too (Radix's tooltip was a layer of its own, Base UI's is not): one Escape closes it, not the dialog under it, a consumer's Radix one included.
+- Tab in an open ContextMenu closes it and the focus goes back to the element it opened from, as Escape does (slice's reading). Portalled to `<body>` beside a Base UI host, Base UI's own Tab sent the focus past the dialog to `<body>`, since a context menu opens at a point, not from a control. `ContextMenu` becomes a wrapper over Base UI's root that keeps its close (`actionsRef`, the caller's when given).
+- A dialog of the consumer's own on Radix that opens a registry Dialog (the command menu) over itself keeps its focus trap and its outside press, which read the registry dialog, portalled to `<body>`, as outside: the nesting checks leave that pair out, and the consumers move their dialogs (CHANGELOG, For GlobalVision).
 
-**Δ-S2d · Select on Base UI.** `PROPOSED` Filled by slice 2.
+**Δ-S2d · Select on Base UI (W5-11).** `PROPOSED` (slice 2's own) · within D-109.
+- Base UI's Select, its trigger's classes unchanged. `position` keeps its two values and the registry's default, "popper" (slice's reading: v4's wrapper defaulted to "popper", not Radix's "item-aligned"); "popper" is `alignItemWithTrigger={false}` with `sideOffset` 4 and the trigger's width as the least width, "item-aligned" lays the chosen item over the trigger. `side`, `sideOffset`, `align` and `alignOffset` go to the positioner, `positionMethod` defaults to `fixed`.
+- The trigger's label: the root's `items` are built from the `SelectItem` elements among its children (through fragments, arrays, `SelectContent` and `SelectGroup`; other components are not entered), so the trigger shows "Brodé" for "embroidered" at the first render and in `renderToString`; a new `items` prop covers the rest.
+- `onValueChange` stays typed on the value (not `value | null`) so v4 callers compile; Base UI's details come second.
+- The trigger presses as every control does (D-76): Base UI opens the list on the press itself and Chromium then drops the trigger's `:active` while the button is still down, so the trigger marks its own press with `data-held` from the pointer's down to its release and draws it as `:active` (slice's reading). Base UI's own `data-pressed` stays on the trigger for as long as the list is open, so it is not used.
+- Base UI mounts the list once the trigger has the focus and keeps it, hidden, after it closes; Radix unmounted it. A test that waited for the list to leave the DOM waits for it to be hidden.
+- The scroll buttons are Base UI's `ScrollUpArrow` and `ScrollDownArrow` under their v4 names, `--touch-target-min` tall, shown only when the list scrolls. `SelectLabel` is the group label. A selected item reads `data-selected`, a highlighted one `data-highlighted`.
+- The workbench page's compare block shows the open list in a frame and a value, the placeholder, invalid and disabled live; NativeSelect is untouched.
 
-**Δ-S2e · Tooltip on Base UI.** `PROPOSED` Filled by slice 2.
+**Δ-S2e · Tooltip on Base UI (W5-12).** `PROPOSED` (slice 2's own) · within D-109.
+- Base UI's Tooltip. The provider's and a trigger's `delay` defaults to `--motion-delay-tooltip`, read once (D-82); v4's `delayDuration` maps to `delay`, `skipDelayDuration` to `timeout` (300ms, Radix's), `disableHoverableContent` to `disableHoverablePopup`, so v4 callers keep working and the codemod writes Base UI's names. A Tooltip with no provider above brings its own.
+- Base UI's popup has no role and its trigger no description: the wrapper keeps v4's contract, `role="tooltip"` on the popup and `aria-describedby` on the trigger while it is open (an IconButton and a NavItem, whose name is the tooltip's text, pass `aria-describedby={undefined}`). The shortcut's keycaps and `aria-keyshortcuts` are unchanged.
+- Hover opens it on a mouse only, after the delay at rest; focus opens it at once when it is a keyboard's (`:focus-visible`); a tap never does. IconButton and NavItem call `preventBaseUIHandler()` on a focus that is not a keyboard's, so a click on them shows no tooltip, as in v4.
+- The five call sites move from `asChild` to `render`: IconButton, NavItem (its tooltip trigger), Peek's header buttons and its open-page link, PropertyList's locked value, RelativeTime.
 
-**Δ-S2f · Nesting, Escape, R69 and the traces.** `PROPOSED` Filled by slice 2.
+**Δ-S2f · Nesting, Escape, R69 and the traces (W5-13, W5-14).** `PROPOSED` (slice 2's own) · within D-110.
+- `tests/e2e/overlay-nesting.ts` runs its seven checks for the hosts `dialog`, `sheet`, `drawer` and `radix`, at 1280 and 375: a popup in a Base UI host is not inside it and nothing hides it, one in the Radix host sits inside it; Tab stays in the host and its popup; one Escape closes the topmost layer only, and the focus goes back to the button that opened the host. The Select and the Tooltip run in every host, the toast in each registry host's slot; reduced motion fades the Dialog and the Sheet with no transform.
+- `tests/e2e/select-outside-press.spec.ts` holds R69 (D-110). A tap on a Base UI Select option in Playwright's WebKit at 375 stays a named `test.fixme` (wave 2 open issue 1's kind; a real iPhone is unconfirmed).
+- `tests/e2e/restyle-trace.spec.ts` holds D-110's figures as ceilings, in Chromium. The Firefox and WebKit legs are left for slice 5.
 
 **Δ-S3a · `board-core` and the keyboard grab.** `PROPOSED` Filled by slice 3.
 

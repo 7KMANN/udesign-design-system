@@ -182,8 +182,9 @@ assert.match(files["table.tsx"], /min-h-\[var\(--touch-target-min\)\]/)
 assert.match(files["table.tsx"], /aria-label=\{scrollLabel\}/)
 assert.doesNotMatch(files["button.tsx"], /min-h-0/)
 assert.match(files["tabs.tsx"], /TabsPrimitive\.Tab\b[\s\S]*?min-h-\[var\(--touch-target-min\)\]/)
-assert.match(files["select.tsx"], /SelectPrimitive\.ScrollUpButton[\s\S]*?min-h-\[var\(--touch-target-min\)\]/)
-assert.match(files["select.tsx"], /SelectPrimitive\.ScrollDownButton[\s\S]*?min-h-\[var\(--touch-target-min\)\]/)
+assert.match(files["select.tsx"], /const scrollArrowClasses = "[^"]*min-h-\[var\(--touch-target-min\)\]/)
+assert.match(files["select.tsx"], /SelectPrimitive\.ScrollUpArrow[\s\S]*?scrollArrowClasses/)
+assert.match(files["select.tsx"], /SelectPrimitive\.ScrollDownArrow[\s\S]*?scrollArrowClasses/)
 
 for (const clientFile of ["select.tsx", "choice-group.tsx", "gallery.tsx", "checkbox.tsx", "switch.tsx", "slider.tsx", "dialog.tsx", "sheet.tsx", "tooltip.tsx", "tabs.tsx", "nav-item.tsx", "use-appearance.ts", "use-overlay.tsx", "popover.tsx", "kbd.tsx", "menu.tsx", "context-menu.tsx", "combobox.tsx", "picker.tsx", "toaster.tsx", "confirm-dialog.tsx", "drawer.tsx", "copy-button.tsx", "due-date.tsx", "relative-time.tsx"]) {
   assert.match(files[clientFile], /^"use client"\r?\n/, `${clientFile} must preserve its App Router client boundary`)
@@ -552,7 +553,7 @@ const BORDER_WIDTH = /^(?:.*:)?border(?:-[xytrbl])?(?:-[1-9]\d*|-\[(?:length:[^\
 const BORDER_COLOUR = /^(?:.*:)?border(?:-[xytrbl])?-(?:\[(?!length:|\d)[^\]]+\]|transparent|current)$/
 const COLOUR_FROM = {
   "alert.tsx": () => [...files["alert.tsx"].matchAll(/^\s+\w+: "([^"]*)",?$/gm)].map(([, classes]) => classes),
-  "sheet.tsx": () => [files["sheet.tsx"].match(/data-slot="sheet-content"\s+className=\{cn\("([^"]*)"/)?.[1] ?? ""],
+  "sheet.tsx": () => [files["sheet.tsx"].match(/data-slot="sheet-content"[\s\S]*?className=\{withBaseClassName\(\s*cn\(\s*"([^"]*)"/)?.[1] ?? ""],
 }
 for (const [name, source] of Object.entries(auditSources)) {
   const uncoloured = classLists(source).filter((list) => list.some((cls) => BORDER_WIDTH.test(cls)) && !list.some((cls) => BORDER_COLOUR.test(cls)))
@@ -683,7 +684,7 @@ const SLOTS = {
   "progress-ring.tsx": ["progress-ring"],
   "responsive-collection.tsx": ["responsive-collection"],
   "rolling-consistency-chip.tsx": [],
-  "select.tsx": ["select-group", "select-value", "select-trigger", "select-scroll-up-button", "select-scroll-down-button", "select-content", "select-viewport", "select-label", "select-item", "select-item-indicator", "select-separator"],
+  "select.tsx": ["select-group", "select-value", "select-trigger", "select-scroll-up-button", "select-scroll-down-button", "select-positioner", "select-content", "select-viewport", "select-label", "select-item", "select-item-indicator", "select-separator"],
   "sheet.tsx": ["sheet-trigger", "sheet-close", "sheet-overlay", "sheet-content", "sheet-header", "sheet-footer", "sheet-title", "sheet-description"],
   "skeleton.tsx": ["skeleton"],
   "slider.tsx": ["slider", "slider-control", "slider-track", "slider-range", "slider-thumb"],
@@ -695,7 +696,7 @@ const SLOTS = {
   "task-check.tsx": ["task-check", "task-check-box"],
   "textarea.tsx": ["textarea"],
   "toaster.tsx": ["toast", "toast-icon", "toast-title", "toast-description", "toast-actions", "toast-action", "toast-close", "toast-countdown"],
-  "tooltip.tsx": ["tooltip-trigger", "tooltip-content", "tooltip-shortcut"],
+  "tooltip.tsx": ["tooltip-trigger", "tooltip-positioner", "tooltip-content", "tooltip-shortcut"],
   "use-overlay.tsx": ["portal-anchor", "overlay-toast-slot"],
   // Wave 3 slice 3 (W3-17 to W3-22).
   "filter-bar.tsx": ["filter-chip", "filter-chip-field", "filter-chip-op", "filter-chip-remove", "add-filter", "filter-bar", "filter-clear", "filter-count", "filter-drawer-trigger", "filter-drawer", "filter-row"],
@@ -731,16 +732,18 @@ const SLOTS = {
 const WEARS = { CopyButton: ["button", "<Button"], IconButton: ["button", "<Button"], StatusBadge: ["badge", "<Badge"], RollingConsistencyChip: ["badge", "<Badge"], MetricCard: ["card", "<Card"] }
 // Exports that render no element of their own (a provider, a root that only holds state, a
 // portal), and exports that are not components.
-const NO_ELEMENT = ["Dialog", "DialogPortal", "Sheet", "SheetPortal", "Select", "Popover", "Menu", "MenuSub", "ContextMenu", "Combobox"]
+const NO_ELEMENT = ["DialogPortal", "SheetPortal", "Popover", "Menu", "MenuSub", "Combobox"]
 // Roots that render no element but set a default on the part they wrap (W2-22, W2-23): the
 // Drawer's swipe direction, the Tooltip's delay read from --motion-delay-tooltip and its shortcut.
 // The command menu's provider (W3-31) holds the store and renders the dialog beside its children.
-const NO_ELEMENT_WRAPPERS = { Drawer: "DrawerPrimitive.Root", Tooltip: "TooltipPrimitive.Root", TooltipProvider: "TooltipPrimitive.Provider", CommandMenuProvider: "CommandStoreContext.Provider" }
+// Wave 5 slice 2 (W5-08, W5-11): Dialog and Sheet set aria-modal's context and ignore an Escape a
+// layer inside handled; Select builds its items from its children; ContextMenu keeps its close for Tab.
+const NO_ELEMENT_WRAPPERS = { Drawer: "DrawerPrimitive.Root", Tooltip: "TooltipPrimitive.Root", TooltipProvider: "TooltipPrimitive.Provider", CommandMenuProvider: "CommandStoreContext.Provider", Dialog: "DialogPrimitive.Root", Sheet: "SheetPrimitive.Root", Select: "SelectPrimitive.Root", ContextMenu: "ContextMenuPrimitive.Root" }
 // The Toaster (W2-19) renders sonner's region through a portal into a container of its own, which
 // moves into an open host's toast slot.
 const PORTALLED = ["Toaster"]
 // use-overlay's hooks, helpers and context (W2-04) render nothing of their own.
-const OVERLAY_HELPERS = ["OverlayHostContext", "findHostElement", "isolateEvent", "mergeRefs", "overlayPhoneSheet", "readRegionAttributes", "registerOverlayHost", "useEscapeGuard", "useHostContainer", "useMergedRefs", "useOverlayHost", "usePortalAnchor", "useRegionAttributes", "useTopOverlayHost", "withBaseClassName"]
+const OVERLAY_HELPERS = ["OverlayHostContext", "escapeHandledInside", "rendersNativeButton", "findHostElement", "isolateEvent", "mergeRefs", "overlayPhoneSheet", "readRegionAttributes", "registerOverlayHost", "useEscapeGuard", "useHostContainer", "useMergedRefs", "useOverlayHost", "usePortalAnchor", "useRegionAttributes", "useTopOverlayHost", "withBaseClassName"]
 // The shared class strings of the wave 2 overlays (W2-11, W2-13): the ContextMenu wears the Menu's
 // surface, the Picker the Combobox's surface and options.
 const SHARED_CLASSES = ["menuSurfaceClasses", "menuItemClasses", "comboboxItemClasses", "comboboxSurfaceClasses"]
@@ -768,8 +771,10 @@ for (const file of tsxFiles) {
       continue
     }
     if (NO_ELEMENT_WRAPPERS[name]) {
-      const body = source.slice(source.indexOf(`function ${name}(`))
-      assert.ok(source.includes(`function ${name}(`) && body.slice(0, body.indexOf("\n}\n")).includes(`<${NO_ELEMENT_WRAPPERS[name]}`), `${name} is listed as a root wrapper, but it does not render <${NO_ELEMENT_WRAPPERS[name]}>`)
+      // A generic root (Select<Value>) is a wrapper too.
+      const start = source.search(new RegExp(`function ${name}(?:<[^>(]*>)?\\(`))
+      const body = source.slice(start)
+      assert.ok(start >= 0 && body.slice(0, body.indexOf("\n}\n")).includes(`<${NO_ELEMENT_WRAPPERS[name]}`), `${name} is listed as a root wrapper, but it does not render <${NO_ELEMENT_WRAPPERS[name]}>`)
       continue
     }
     if (PORTALLED.includes(name)) {
@@ -848,18 +853,18 @@ for (const name of ["@radix-ui/react-slot", "@radix-ui/react-checkbox", "@radix-
   assert.ok(!(core.dependencies ?? []).includes(name), `core no longer installs ${name} (W5-04, D-109)`)
 }
 // The Radix parts left in v5.0.0's build until their slice moves them (wave 5, W5-04, W5-05). Slice 2
-// empties this list as it moves each overlay to Base UI; slice 5 asserts it empty. No other registry
+// emptied this list as it moved each overlay to Base UI; slice 5 asserts it empty. No other registry
 // file imports @radix-ui/*, and no other item, core aside, names a Radix package.
 const RADIX_LEFT = [
-  // w5 slice 2: remove each one as it moves.
-  "dialog", "sheet", "select", "tooltip",
+  // w5 slice 2 (W5-08 to W5-12): Dialog, Sheet, Select and Tooltip moved to Base UI; none is left.
 ]
 // Outside the registry, @radix-ui/* may be imported only by the frozen v4.3.0 copies of the compare
 // harness (W5-05, Δ-221) and by the host=radix overlay fixture (slice 2, W5-08), which keeps the
 // foreign-dialog fallback tested.
 const RADIX_ALLOWED = [
   /^showcase\/src\/workbench\/v4\/[a-z-]+\.tsx$/,
-  // w5 slice 2: the host=radix fixture's file here.
+  // w5 slice 2 (W5-10, Δ-S2c): the host=radix overlay-nesting fixture, a consumer's own Radix dialog.
+  /^showcase\/src\/fixtures-main\.tsx$/,
 ]
 const radixImport = /from "@radix-ui\/|import\("@radix-ui\//
 for (const item of registry.items) {
@@ -903,6 +908,36 @@ for (const name of ["checkbox", "task-check", "switch", "slider", "tabs"]) {
 }
 for (const name of ["checkbox", "task-check", "switch"]) {
   assert.match(files[`${name}.tsx`], /render=\{<button type="button" \/>\}\n\s+nativeButton/, `${name} renders a native button, so :disabled and a <label htmlFor> keep working`)
+}
+// Wave 5 slice 2 (W5-08 to W5-12; D-109, Δ-S2a to Δ-S2e): the overlays are on Base UI. Each reads
+// Base UI's state attributes, the trigger and close parts read asChild through the shim, and the
+// hosts give their children a context with no element, so a popup inside portals to <body>.
+for (const name of ["dialog", "sheet", "select", "tooltip", "confirm-dialog"]) {
+  assert.match(files[`${name}.tsx`], /from "@base-ui\/react\//, `${name} is on Base UI (D-109)`)
+  assert.doesNotMatch(files[`${name}.tsx`], /@radix-ui|data-\[state=|data-state/, `${name} reads Base UI's state attributes, not Radix's`)
+  assert.ok(registry.items.find((entry) => entry.name === name).dependencies.includes("@base-ui/react@~1.9.0"), `${name} pins the Base UI minor the spike measured`)
+}
+for (const name of ["dialog", "sheet", "tooltip"]) {
+  const item = registry.items.find((entry) => entry.name === name)
+  assert.ok(item.files.some((file) => file.path.endsWith("/as-child-shim.ts") && file.type === "registry:lib"), `${name} installs the asChild shim as a lib`)
+  assert.match(files[`${name}.tsx`], /asChildToRender\(/, `${name} reads asChild through the shim until slice 5`)
+}
+for (const name of ["dialog", "sheet"]) {
+  assert.match(files[`${name}.tsx`], /useOverlayHost\(\)/, `${name} is an overlay host`)
+  assert.match(files[`${name}.tsx`], /OverlayHostContext\.Provider value=\{childHost\}/, `${name}'s popups portal to <body> as its children (Δ-S2c)`)
+  assert.match(files[`${name}.tsx`], /escapeHandledInside\(/, `${name} ignores an Escape a layer inside it already handled`)
+  assert.match(files[`${name}.tsx`], /rendersNativeButton\(render\)/, `${name}'s trigger and close say whether they render a native button`)
+}
+assert.match(files["select.tsx"], /alignItemWithTrigger=\{!popper\}/, "Select maps position to alignItemWithTrigger")
+assert.match(files["select.tsx"], /function collectItems\(/, "Select builds its items from the SelectItem children")
+for (const name of ["select", "tooltip"]) {
+  assert.match(files[`${name}.tsx`], /useHostContainer\(anchorNode, container\)/, `${name} portals by the overlay rule`)
+  assert.match(files[`${name}.tsx`], /positionMethod = "fixed"/, `${name} positions fixed by default`)
+}
+assert.match(files["select.tsx"], /useEscapeGuard/, "Select guards the first Escape")
+// The five tooltip call sites compose with render (W5-12).
+for (const name of ["icon-button", "nav-item", "peek", "property-list", "relative-time"]) {
+  assert.doesNotMatch(files[`${name}.tsx`], /<TooltipTrigger[^>]*\basChild\b/, `${name}'s TooltipTrigger composes with render, not asChild`)
 }
 assert.ok(core.files.some((file) => file.path.endsWith("/use-overlay.tsx")), "core installs use-overlay, which its Dialog, Sheet, Select and Tooltip read")
 const popoverItem = registry.items.find((item) => item.name === "popover")
@@ -954,9 +989,9 @@ assert.ok(dialogContentClasses, "DialogContent's class list is found")
 assert.doesNotMatch(dialogContentClasses, /(?:^|[\s":])-?(?:translate|scale|rotate)-/, "an open DialogContent carries no translate, scale or rotate class")
 
 // Wave 2 slice 3 (W2-19 to W2-23, D-77, D-80 to D-82). The Toaster adds sonner and stays out of core;
-// ConfirmDialog is in core; the Drawer adds Base UI and stays out. Dialog and Sheet move on keyframes
-// with no forwards fill, so nothing stays on the open dialog (spike 3.5); the overlay keyframes live
-// in css/registry.css.
+// ConfirmDialog is in core; the Drawer adds Base UI and stays out. Nothing transformed stays on an
+// open Dialog or Sheet (spike 3.5). The overlay keyframes stay in css/registry.css for the frozen v4
+// copies of the compare harness and a consumer's own v4 files, until v5.1.0 (wave 5 slice 2).
 const toasterItem = registry.items.find((item) => item.name === "toaster")
 assert.ok(toasterItem.dependencies.includes("sonner@^2.0.8"), "the Toaster wraps sonner")
 assert.ok(toasterItem.files.some((file) => file.path.endsWith("/undo-core.ts")), "undo-core.ts ships with the Toaster")
@@ -972,16 +1007,27 @@ assert.match(files["toaster.tsx"], /"--task-undo-window"/, "a hold comes from --
 assert.match(files["toaster.tsx"], /visibleToasts=\{3\}/, "3 toasts show at once")
 assert.match(files["toaster.tsx"], /useTopOverlayHost\(\)/, "the Toaster moves into the topmost open host")
 assert.doesNotMatch(files["toaster.tsx"], /variant="default"|bg-\[var\(--primary\)\]/, "a toast never uses the accent")
-assert.match(files["confirm-dialog.tsx"], /role="alertdialog"/)
-assert.match(files["confirm-dialog.tsx"], /onPointerDownOutside=\{\(event\) => event\.preventDefault\(\)\}/, "a press outside never dismisses a confirm")
+// Wave 5 slice 2 (W5-09, Δ-S2b): ConfirmDialog is Base UI's AlertDialog, role alertdialog, and a
+// press outside never dismisses it (AlertDialog's own rule).
+assert.match(files["confirm-dialog.tsx"], /<AlertDialog\.Root\b/, "ConfirmDialog is Base UI's AlertDialog (role alertdialog, no outside dismiss)")
+assert.doesNotMatch(files["confirm-dialog.tsx"], /disablePointerDismissal=\{false\}/, "a press outside never dismisses a confirm")
+assert.match(files["confirm-dialog.tsx"], /initialFocus=\{cancelRef\}/, "Cancel takes the focus")
 assert.match(files["confirm-dialog.tsx"], /variant=\{tone === "trash" \? "secondary" : "destructive"\}/, "the confirm is destructive or secondary, never the accent")
 assert.match(files["confirm-dialog.tsx"], /variant="outline" data-slot="confirm-dialog-cancel"/, "Cancel is outline")
 assert.match(files["drawer.tsx"], /useOverlayHost\(\)/, "the Drawer is an overlay host")
 assert.doesNotMatch(files["drawer.tsx"], /\[transform:|(?:^|[\s":])-?translate-/, "the Drawer moves by top, never a transform, so a popup inside it is not clipped")
 assert.doesNotMatch(files["drawer.tsx"], /\basChild\s*[=?:,}]/, "a Base UI wrapper composes with render, not asChild")
-assert.match(files["dialog.tsx"], /animate-\[ud-dialog-in_var\(--motion-duration-standard\)_var\(--motion-easing-enter\)\]/, "a Dialog enters on standard")
-assert.match(files["dialog.tsx"], /animate-\[ud-dialog-out_var\(--motion-duration-fast\)_var\(--motion-easing-exit\)\]/, "a Dialog leaves on fast")
-assert.match(files["sheet.tsx"], /animate-\[ud-sheet-in_var\(--motion-duration-standard\)/, "a Sheet slides in on standard")
+// Wave 5 slice 2 (W5-08, Δ-S2a): Dialog and Sheet move through Base UI's data-starting-style and
+// data-ending-style, as the wave 2 overlays do: in on standard, out on fast, the scale and the
+// slide under motion-safe only, so reduced motion fades. At rest neither applies.
+for (const name of ["dialog.tsx", "sheet.tsx"]) {
+  assert.match(files[name], /duration-\[var\(--motion-duration-standard\)\] ease-\[var\(--motion-easing-enter\)\]/, `${name} enters on standard`)
+  assert.match(files[name], /data-\[ending-style\]:duration-\[var\(--motion-duration-fast\)\] data-\[ending-style\]:ease-\[var\(--motion-easing-exit\)\]/, `${name} leaves on fast`)
+  assert.doesNotMatch(files[name], /animate-\[ud-|data-\[state=/, `${name} reads Base UI's state attributes, not Radix's`)
+}
+assert.match(files["dialog.tsx"], /motion-safe:data-\[starting-style\]:\[scale:0\.98\]/, "a Dialog grows from 0.98 only when motion is allowed")
+assert.match(files["sheet.tsx"], /motion-safe:data-\[starting-style\]:\[translate:var\(--sheet-enter-from\)\]/, "a Sheet slides in only when motion is allowed")
+assert.match(files["sheet.tsx"], /motion-reduce:data-\[starting-style\]:opacity-0/, "under reduced motion a Sheet fades")
 assert.match(files["sheet.tsx"], /bottom: "[^"]*rounded-t-\[var\(--radius-lg\)\]/, "a bottom sheet rounds its top corners")
 assert.match(files["sheet.tsx"], /top: "[^"]*rounded-b-\[var\(--radius-lg\)\]/, "a top sheet rounds its bottom corners")
 assert.doesNotMatch(files["dialog.tsx"] + files["sheet.tsx"], /forwards/, "the overlay keyframes keep no forwards fill")
