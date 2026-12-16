@@ -67,10 +67,15 @@ export function Analytics() {
               </div>
             ))}
           </div>
-          <div className="chart-tooltip" role="note">
-            <strong>Tooltip surface</strong>
-            <span>Embroidery: 68 units</span>
-          </div>
+          {/* The chart's own tooltip (W4-31, Δ-212 proposed): drawn from --data-tooltip, so it reads as
+              part of the chart; a control's name shows in the registry Tooltip, a popover surface. */}
+          <figure className="chart-tooltip-figure">
+            <div className="chart-tooltip" role="note" aria-label="The chart's tooltip">
+              <strong>Embroidery</strong>
+              <span>68 units</span>
+            </div>
+            <figcaption>The chart's own tooltip, drawn from --data-tooltip. A control's name shows in the registry Tooltip.</figcaption>
+          </figure>
           </CardContent>
         </Card>
       </div>

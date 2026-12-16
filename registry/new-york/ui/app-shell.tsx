@@ -16,12 +16,25 @@ import { cn } from "@/lib/utils"
 // the canvas beside it, with no edge (--sidebar-border-width). AppShell sets the body size
 // on itself (--text-body, --text-body-leading), so a page needs no size of its own.
 // Every geometry token is a hook with today's value as the fallback.
+//
+// The rail (wave 4, W4-28, D-103 proposed): sidebar="full" (the default), "rail" or "auto", written as
+// data-sidebar. From 768px the rail is --sidebar-rail-width (4rem) wide; "auto" is full and folds to
+// the rail at 880px or less. dist/tokens.css draws it (css/components.css, one rule set for this
+// shell and ud-app-shell[data-sidebar]): the column, the NavItems' labels and counts out of sight
+// but in their names, the group headings hidden. The person's choice is useSidebarMode() and the
+// toggle SidebarToggle, both in nav-item. It sets no state, so it stays a server component.
 
-const AppShell = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement>>(
-  ({ className, ...props }, ref) => (
+export interface AppShellProps extends React.HTMLAttributes<HTMLDivElement> {
+  /** How the sidebar shows from 768px: "full" (--sidebar-width), "rail" (--sidebar-rail-width) or "auto" (the rail at 880px or less). */
+  sidebar?: "full" | "rail" | "auto"
+}
+
+const AppShell = React.forwardRef<HTMLDivElement, AppShellProps>(
+  ({ className, sidebar = "full", ...props }, ref) => (
     <div
       ref={ref}
       data-slot="app-shell"
+      data-sidebar={sidebar}
       className={cn(
         "grid min-h-svh grid-rows-[auto_minmax(0,1fr)] max-md:grid-cols-[minmax(0,1fr)] bg-[var(--background)] text-[var(--foreground)] text-[length:var(--text-body)] leading-[var(--text-body-leading,1.25rem)] [font-variant-numeric:var(--font-numeric-variant)] md:h-svh md:grid-cols-[var(--sidebar-width,14rem)_minmax(0,1fr)] md:overflow-hidden",
         className,

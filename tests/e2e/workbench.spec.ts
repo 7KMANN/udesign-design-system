@@ -451,9 +451,14 @@ async function forceReal(page: Page, selector: string, classes: string[]) {
   return cdp
 }
 
-/** How many pixels differ between two PNG shots of the same size, read in the page's canvas. */
+/**
+ * How many pixels differ between two PNG shots of the same size, read in the page's canvas. A pixel
+ * counts when a channel moves by more than SHADE: a shade of anti-aliasing is not another state, and a
+ * wrong ring (its colour, its width, its offset) moves its pixels by far more.
+ */
+const SHADE = 8
 const differingPixels = (page: Page, a: Buffer, b: Buffer) =>
-  page.evaluate(async ([a, b]) => {
+  page.evaluate(async ([a, b, shade]) => {
     const load = (src: string) => new Promise<HTMLImageElement>((done) => { const img = new Image(); img.onload = () => done(img); img.src = src })
     const read = (img: HTMLImageElement) => {
       const canvas = document.createElement("canvas")
@@ -463,13 +468,14 @@ const differingPixels = (page: Page, a: Buffer, b: Buffer) =>
       context.drawImage(img, 0, 0)
       return context.getImageData(0, 0, img.width, img.height).data
     }
-    const [first, second] = await Promise.all([load(a), load(b)])
+    const [first, second] = await Promise.all([load(a as string), load(b as string)])
     if (first.width !== second.width || first.height !== second.height) return Number.POSITIVE_INFINITY
     const [x, y] = [read(first), read(second)]
+    const moved = (i: number) => Math.abs(x[i] - y[i]) > (shade as number)
     let count = 0
-    for (let i = 0; i < x.length; i += 4) if (x[i] !== y[i] || x[i + 1] !== y[i + 1] || x[i + 2] !== y[i + 2]) count += 1
+    for (let i = 0; i < x.length; i += 4) if (moved(i) || moved(i + 1) || moved(i + 2)) count += 1
     return count
-  }, [`data:image/png;base64,${a.toString("base64")}`, `data:image/png;base64,${b.toString("base64")}`])
+  }, [`data:image/png;base64,${a.toString("base64")}`, `data:image/png;base64,${b.toString("base64")}`, SHADE] as const)
 
 for (const { name, query, variant, state, real } of [
   { name: "hover, secondary", query: "", variant: "secondary", state: "hover", real: ["hover"] },
@@ -500,7 +506,9 @@ for (const { name, query, variant, state, real } of [
     expect(await look(control)).toEqual(forced)
     // Pixel for pixel, but for a focus ring's anti-aliased corner: a label at the body size (W0-11)
     // can make the button a fractional width (68.95px in presentation), and Chromium rasterises the
-    // ring of a really focused element at that edge a shade differently (measured: 11 pixels).
+    // ring of a really focused element at that edge a shade differently (measured: 11 pixels). With
+    // Geist as the body face (W4-08, Δ-194) the accent's button is 68.95px wide and the shades reach 48
+    // pixels at the ring's corners and edges, none more than 5 of 255 apart: SHADE leaves them out.
     expect(await differingPixels(page, await target.screenshot({ animations: "disabled" }), forcedShot), "pixel for pixel, but the ring's edge").toBeLessThanOrEqual(16)
     await cdp.detach()
   })
@@ -611,6 +619,27 @@ for (const query of [
     )
     expect(small).toEqual([])
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), "no sideways scroll").toBe(true)
+  })
+}
+
+// Skeptic FIX-NOW 7 (Δ-218): a static row's class list wraps in its header cell and never runs over the
+// specimens beside it, on the pages whose lists are longest.
+for (const component of ["button", "peek", "record-layout", "timeline"]) {
+  test(`a static row's class list stays inside its header cell: ${component}`, async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 })
+    const bench = await openWorkbench(page, `component=${component}`)
+    const kinds = bench.locator("tbody th .wb-row-kind")
+    expect(await kinds.count()).toBeGreaterThan(0)
+    const over = await kinds.evaluateAll((els) =>
+      els
+        .map((el) => {
+          const th = el.closest("th")!.getBoundingClientRect()
+          const kind = el.getBoundingClientRect()
+          return { text: el.textContent, over: Math.round(Math.max(kind.right - th.right, el.scrollWidth - el.clientWidth)) }
+        })
+        .filter((row) => row.over > 0),
+    )
+    expect(over).toEqual([])
   })
 }
 

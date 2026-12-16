@@ -119,6 +119,60 @@ describe("the long press (W4-34, Δ-215)", () => {
     expect(ticked()).toEqual(["J-1"])
   })
 
+  // Skeptic FIX-NOW 2 (Δ-218): the status Picker stops its pointer events from reaching the row and
+  // opens on the mouse down a touch sends as it lifts. The row listens in the capture phase and swallows
+  // that mouse down and the click, so a long press on a control ticks the row and opens nothing.
+  it("a long press on a control that stops its own events ticks the row and the control opens nothing", () => {
+    const pressed: string[] = []
+    function WithControl() {
+      const selection = useSelection({ ids: JOBS.map((job) => job.id) })
+      latest = selection
+      return (
+        <ListRows aria-label="Travaux" selection={selection}>
+          {JOBS.map((job) => (
+            <ListRow
+              key={job.id}
+              value={job.id}
+              title={job.title}
+              controls={
+                <button
+                  type="button"
+                  data-testid={`status-${job.id}`}
+                  onPointerDown={(event) => event.stopPropagation()}
+                  onMouseDown={() => pressed.push(`down ${job.id}`)}
+                  onClick={(event) => {
+                    event.stopPropagation()
+                    pressed.push(`click ${job.id}`)
+                  }}
+                >
+                  En production
+                </button>
+              }
+            />
+          ))}
+        </ListRows>
+      )
+    }
+    render(<WithControl />)
+    const status = screen.getByTestId("status-J-2")
+    pointer(status, "pointerdown")
+    act(() => void vi.advanceTimersByTime(LONG_PRESS_MS))
+    pointer(status, "pointerup")
+    fireEvent.mouseDown(status)
+    fireEvent.click(status, { detail: 1 })
+    expect(ticked()).toEqual(["J-2"])
+    expect(root()).toHaveAttribute("data-selecting")
+    expect(pressed).toEqual([])
+    // A short tap on a control is the control's.
+    pointer(screen.getByTestId("status-J-3"), "pointerdown")
+    act(() => void vi.advanceTimersByTime(200))
+    pointer(screen.getByTestId("status-J-3"), "pointerup")
+    fireEvent.mouseDown(screen.getByTestId("status-J-3"))
+    fireEvent.click(screen.getByTestId("status-J-3"), { detail: 1 })
+    expect(pressed).toEqual(["down J-3", "click J-3"])
+    expect(ticked()).toEqual(["J-2"])
+  })
+
   it("in selection mode a tap toggles the row instead of opening it; a key still opens", () => {
     const opened: string[] = []
     render(<Queue onOpen={(id) => opened.push(id)} />)
@@ -234,6 +288,10 @@ describe("the check at rest, in CSS (W4-34)", () => {
 
   it("a static list on touch always shows its checks (the known limit)", () => {
     expect(flat).toContain("@media (hover: none), (pointer: coarse), (max-width: 767.98px) { .ud-list-rows:not([data-slot]) .ud-list-row > .ud-list-row-check { opacity: 1; pointer-events: auto; }")
+  })
+
+  it("in selection mode the controls and the \"•••\" take no pointer, so a tap on them lands on the title (Δ-218)", () => {
+    expect(flat).toContain(".ud-list-rows[data-selecting] :is(.ud-list-row-controls, .ud-list-row-actions) { pointer-events: none; }")
   })
 
   it("narrow, the controls' 44px reach into the row's padding, so a stacked row is shorter", () => {

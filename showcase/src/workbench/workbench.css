@@ -508,6 +508,9 @@
 .wb-row-kind {
   display: block;
   font-family: var(--font-data);
+  /* A static row's class list wraps inside its header cell, never over the specimens beside it. */
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 
 /* The static twin's row reads as the second line of its variant: no rule between them. */

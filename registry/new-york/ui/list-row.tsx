@@ -67,6 +67,7 @@ function longPressPointer(pointerType: string): boolean {
 
 const FOCUSABLE ='button, a[href], input, select, textarea, [tabindex]:not([tabindex="-1"]), [role="button"], [role="checkbox"], [role="combobox"]'
 const ITEM = '[data-slot="list-row"], [data-slot="list-row-group-toggle"]'
+const CONTROLS = '[data-slot="list-row-controls"], [data-slot="list-row-actions"]'
 
 interface ListRowsContextValue {
   highlight: string | null
@@ -698,7 +699,10 @@ const ListRow = React.forwardRef<HTMLLIElement, ListRowProps>(
     // The long press (W4-34): held 500ms without moving 8px, it ticks the row and enters
     // selection mode. The row shows the pressed tone while held; a move, a scroll (pointercancel) or a
     // lift before the time is an ordinary tap. The click that may follow a long press, and the
-    // browser's own menu, are swallowed.
+    // browser's own menu, are swallowed. It listens on the whole row in the capture phase, so a long
+    // touch on a control ticks the row too and opens nothing: a Picker stops its own pointer events
+    // from reaching the row (Q2), and opens on the mouse down a touch sends as it lifts, which the row
+    // swallows with the click. A mouse press on a control is the control's: it opens on the press.
     const [pressing, setPressing] = React.useState(false)
     const press = React.useRef<{ id: number; x: number; y: number; timer: ReturnType<typeof setTimeout> } | null>(null)
     const swallowClick = React.useRef(false)
@@ -717,23 +721,24 @@ const ListRow = React.forwardRef<HTMLLIElement, ListRowProps>(
     }
     const longPressProps = context.longPress && !disabled
       ? {
-          onPointerDown: (event: React.PointerEvent<HTMLElement>) => {
+          onPointerDownCapture: (event: React.PointerEvent<HTMLElement>) => {
             swallowClick.current = false
             if (event.button !== 0 || !event.isPrimary || !longPressPointer(event.pointerType)) return
+            if (event.pointerType === "mouse" && event.target instanceof Element && event.target.closest(CONTROLS)) return
             endPress()
             press.current = { id: event.pointerId, x: event.clientX, y: event.clientY, timer: setTimeout(firePress, LONG_PRESS_MS) }
             setPressing(true)
           },
-          onPointerMove: (event: React.PointerEvent<HTMLElement>) => {
+          onPointerMoveCapture: (event: React.PointerEvent<HTMLElement>) => {
             const held = press.current
             if (!held || held.id !== event.pointerId) return
             if (Math.hypot(event.clientX - held.x, event.clientY - held.y) > LONG_PRESS_SLOP) endPress()
           },
-          onPointerUp: endPress,
-          onPointerCancel: endPress,
+          onPointerUpCapture: endPress,
+          onPointerCancelCapture: endPress,
           onPointerLeave: endPress,
           // Android sends its menu at about the same time: it ticks now, and the browser's menu stays shut.
-          onContextMenu: (event: React.MouseEvent<HTMLElement>) => {
+          onContextMenuCapture: (event: React.MouseEvent<HTMLElement>) => {
             if (!press.current && !swallowClick.current) return
             event.preventDefault()
             event.stopPropagation()
@@ -762,18 +767,14 @@ const ListRow = React.forwardRef<HTMLLIElement, ListRowProps>(
         if (event.key === " " && spaceTook.current) event.preventDefault()
         spaceTook.current = false
       },
-      ...longPressProps,
     }
     /**
-     * A press after a long press does nothing; in selection mode a tap (not a key: its click has detail
-     * 0) toggles the row instead of opening it. True when the press was taken.
+     * In selection mode a tap (not a key: its click has detail 0) toggles the row instead of opening
+     * it. True when the press was taken. (The click after a long press never gets here: the row's
+     * onClickCapture swallows it. In selection mode the controls take no pointer, CSS, so a tap on
+     * them lands on the title and toggles too.)
      */
     const pressTaken = (event: React.MouseEvent<HTMLElement>) => {
-      if (swallowClick.current) {
-        swallowClick.current = false
-        event.preventDefault()
-        return true
-      }
       if (context.selecting && selection && event.detail > 0 && !event.shiftKey && !event.ctrlKey && !event.metaKey) {
         event.preventDefault()
         selection.toggle(value)
@@ -803,7 +804,27 @@ const ListRow = React.forwardRef<HTMLLIElement, ListRowProps>(
         data-lead={leading ? "" : undefined}
         data-pressing={pressing ? "" : undefined}
         className={cn("ud-list-row", className)}
+        {...longPressProps}
         {...props}
+        // The mouse down and the click a touch sends after a long press, wherever in the row they land,
+        // do nothing. A key's click (detail 0) always goes through.
+        onMouseDownCapture={(event) => {
+          if (swallowClick.current) {
+            event.preventDefault()
+            event.stopPropagation()
+            return
+          }
+          props.onMouseDownCapture?.(event)
+        }}
+        onClickCapture={(event) => {
+          if (swallowClick.current && event.detail > 0) {
+            swallowClick.current = false
+            event.preventDefault()
+            event.stopPropagation()
+            return
+          }
+          props.onClickCapture?.(event)
+        }}
       >
         {check !== undefined || selection ? (
           <span

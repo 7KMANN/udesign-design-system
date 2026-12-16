@@ -360,7 +360,8 @@ const SCREEN_HOOKS = {
 // Wave 1 (W1-05): hooks published before their readers, each named with the item that adds one.
 // While a hook is listed it must have no reader; the item that adds the reader takes it out.
 const WAVE1_PENDING_HOOKS = {
-  "sidebar-rail-width": "the sidebar rail, W1-12, moved to wave 4",
+  // Empty since wave 4 slice 5: --sidebar-rail-width found its reader in the rail (W4-28, D-103), the
+  // one rule set in css/components.css for AppShell sidebar="rail" and ud-app-shell[data-sidebar].
 }
 // Wave 2 slice 1 (W2-03) published the overlay tokens; the Toaster reads --z-toast (W2-19), the
 // floating bulk bar --z-sticky (W3-06), and so does the sticky table header (wave 2 open issue 12),
@@ -667,7 +668,7 @@ const SLOTS = {
   "metric-card.tsx": ["metric-card-label", "metric-card-value", "metric-card-change", "metric-card-trend", "metric-card-detail"],
   "moment.tsx": ["moment"],
   "native-select.tsx": ["native-select", "native-select-control", "native-select-icon"],
-  "nav-item.tsx": ["nav-item", "nav-item-label", "nav-group", "nav-group-heading"],
+  "nav-item.tsx": ["nav-item", "nav-item-label", "nav-group", "nav-group-heading", "sidebar-toggle"],
   "page-canvas.tsx": ["page-canvas", "page-section", "page-header", "contact-footer"],
   "pagination.tsx": ["pagination"],
   "picker.tsx": ["picker", "picker-backdrop", "picker-positioner", "picker-content", "picker-handle", "picker-search", "picker-input", "picker-loading", "picker-empty", "picker-list", "picker-create", "picker-group", "picker-group-label", "picker-option", "picker-mark", "picker-reverted", "picker-chevron"],

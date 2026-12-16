@@ -17,6 +17,9 @@ import { cn } from "@/lib/utils"
 // - Under 768px only the parent shows, as "← Commandes", 44 high; the page's title under it names
 //   the page. The chevron hides there.
 // - Links through renderLink, the product's router link (ban 17); a plain <a> without it.
+// - A client component (it reads the page's language), so a server page or layout cannot pass it a
+//   function (renderLink, menu): write the trail in a small "use client" component that supplies
+//   renderLink, and render that from the server page.
 //
 //   <Breadcrumbs
 //     items={[{ label: "Commandes", href: "/commandes" }, { label: "J-2418" }]}

@@ -72,7 +72,9 @@ const WHITE = "rgb(255, 255, 255)"
 test("from md the toolbar and panes are one inset, rounded, clipped work panel, and the sidebar has no edge", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 1000 })
   expect(await page.evaluate(() => matchMedia("(pointer: fine)").matches)).toBe(true)
-  await page.goto("/?page=ops-queue&design=operations&theme=light&viewport=desktop")
+  // The production table keeps AppShellToolbar; the job queue's top is AppShellHeader since wave 4
+  // (W4-29, Δ-210), checked in wave4-finish.spec.ts and wave1-answers.spec.ts.
+  await page.goto("/?page=ops-table&design=operations&theme=light&viewport=desktop")
   const shell = page.locator('[data-slot="app-shell"]')
   await expect(shell.locator('[data-slot="app-shell-toolbar"]')).toBeVisible()
   await page.evaluate(() => document.fonts.ready)
@@ -115,7 +117,7 @@ test("from md the toolbar and panes are one inset, rounded, clipped work panel, 
 
 test("below md the panel runs full bleed, still filled, at the body size", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 })
-  await page.goto("/?page=ops-queue&design=operations&theme=light&viewport=mobile")
+  await page.goto("/?page=ops-table&design=operations&theme=light&viewport=mobile")
   const shell = page.locator('[data-slot="app-shell"]')
   await expect(shell.locator('[data-slot="app-shell-toolbar"]')).toBeVisible()
   const panel = await panelOf(shell)

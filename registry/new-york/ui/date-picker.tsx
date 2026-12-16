@@ -176,6 +176,12 @@ interface DatePickerCommon {
   trigger?: "chip" | "ghost" | "field"
   /** The trigger shows the DueDate words: Bientôt, Aujourd'hui, En retard. */
   due?: boolean
+  /**
+   * With due, the DueDate's form: "row" says the word alone when there is one ("En retard"), "full"
+   * the word and the date ("En retard · ven. 12 déc."). By default "row" on a chip, "full" otherwise;
+   * a peek's chip passes "full", as the peek shows the date (Δ-195).
+   */
+  dueForm?: "row" | "full"
   /** With due: the work is finished, so no status. */
   done?: boolean
   /** The first day that can be chosen, "YYYY-MM-DD". */
@@ -316,6 +322,7 @@ function DatePicker(props: DatePickerProps) {
     disabled,
     done = false,
     due = false,
+    dueForm,
     label,
     lang,
     max,
@@ -493,7 +500,7 @@ function DatePicker(props: DatePickerProps) {
           <span className="min-w-0 truncate text-[var(--muted-foreground)]">{words.placeholder}</span>
         ) : due ? (
           <span className="flex min-w-0 items-center gap-1.5 truncate">
-            <DueDate value={shownDay} done={done} today={today} lang={language} form={trigger === "chip" ? "row" : "full"} />
+            <DueDate value={shownDay} done={done} today={today} lang={language} form={dueForm ?? (trigger === "chip" ? "row" : "full")} />
             {timeWords ? <span aria-hidden="true">{timeWords}</span> : null}
           </span>
         ) : (

@@ -191,6 +191,53 @@ describe("toast.undo and Ctrl+Z (W2-19)", () => {
     expect(shown.closest('[role="dialog"]')).not.toBeNull()
   })
 
+  // Wave 4 slice 5 (W4-30, Δ-211 proposed; the wave 2 review's "toasts already on screen move into an
+  // opened ConfirmDialog's slot and its Tab order"): an Undo toast shown before the confirm opens moves
+  // into the confirm, where the page behind is inert, and its Annuler is a Tab stop of the confirm's.
+  it("moves an Undo toast already on screen into an opened ConfirmDialog and its Tab order (W4-30)", async () => {
+    const user = userEvent.setup()
+    const onUndo = vi.fn()
+    function Page() {
+      const [open, setOpen] = React.useState(false)
+      return (
+        <>
+          <Toaster />
+          <Button onClick={() => setOpen(true)}>Supprimer</Button>
+          <ConfirmDialog open={open} onOpenChange={setOpen} title="Supprimer la commande" onConfirm={() => undefined} />
+        </>
+      )
+    }
+    render(<Page />)
+    act(() => {
+      toast.undo("Commande archivée", onUndo)
+    })
+    const shown = await screen.findByText("Commande archivée")
+    expect(shown.closest('[data-slot="overlay-toast-slot"]')).toBeNull()
+    await user.click(screen.getByRole("button", { name: "Supprimer" }))
+    const confirm = await screen.findByRole("alertdialog")
+    await waitFor(() => expect(screen.getByText("Commande archivée").closest('[data-slot="overlay-toast-slot"]')).not.toBeNull())
+    expect(screen.getByText("Commande archivée").closest('[role="alertdialog"]')).toBe(confirm)
+    // The confirm keeps the focus in itself; Tab reaches the toast's Annuler there.
+    // The confirm's own Cancel also says Annuler: the toast's is its action.
+    const annuler = within(screen.getByText("Commande archivée").closest('[data-slot="toast"]') as HTMLElement).getByRole("button", { name: /^Annuler/ })
+    let reached = false
+    for (let i = 0; i < 8 && !reached; i++) {
+      await user.tab()
+      reached = document.activeElement === annuler
+      expect(confirm.contains(document.activeElement)).toBe(true)
+    }
+    expect(reached).toBe(true)
+    await user.keyboard("{Enter}")
+    expect(onUndo).toHaveBeenCalledTimes(1)
+    // Closed, the Toaster goes back to <body>.
+    act(() => {
+      toast.undo("Commande déplacée", () => undefined)
+    })
+    await user.keyboard("{Escape}")
+    await waitFor(() => expect(screen.queryByRole("alertdialog")).toBeNull())
+    await waitFor(() => expect(screen.getByText("Commande déplacée").closest('[data-slot="overlay-toast-slot"]')).toBeNull())
+  })
+
   it("names the tone for a screen reader, in the page's language", async () => {
     render(<Toaster />)
     act(() => {

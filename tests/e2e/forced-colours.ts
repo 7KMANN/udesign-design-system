@@ -280,5 +280,83 @@ export function defineForcedColours(engine: BrowserName) {
       expect(done.length).toBeGreaterThan(0)
       for (const colour of done) expect(colour, "a done step's number stays hidden").toBe("rgba(0, 0, 0, 0)")
     })
+
+    // Wave 4 slice 5 (W4-32, Δ-213 proposed): the records' parts under forced colours. The peek's
+    // seam against the list, today's ring and the chosen day in the DatePicker's month, and the lock
+    // on a read-only property each keep a system colour of their own, so none rests on a fill or a
+    // shadow the palette drops.
+    test.describe("forced colours: the records (W4-32, Δ-213)", () => {
+      test.beforeEach(async ({ page }) => {
+        await page.emulateMedia({ forcedColors: "active" })
+        await page.setViewportSize({ width: 1440, height: 900 })
+      })
+
+      test("the docked peek keeps its seam, a 1px border in a system colour", async ({ page }) => {
+        await openPage(page, "ops-queue", "operations", "light", "desktop")
+        const seam = await page.locator('[data-slot="peek"]').evaluate((node) => {
+          const style = getComputedStyle(node)
+          return { width: style.borderLeftWidth, colour: style.borderLeftColor, style: style.borderLeftStyle }
+        })
+        expect(seam.width).toBe("1px")
+        expect(seam.style).toBe("solid")
+        expect(seam.colour).not.toBe("rgba(0, 0, 0, 0)")
+        expect(seam.colour).not.toBe(await systemColour(page, "Canvas"))
+      })
+
+      // Skeptic FIX-NOW 5 (Δ-118): the row the peek shows is marked by its hover tone, which the
+      // palette drops, so it takes a Highlight frame, React and static (ud-list-detail) alike.
+      test("the row the peek shows, and ud-list-detail's current row, keep a Highlight frame", async ({ page }) => {
+        const frame = (row: Locator) =>
+          row.evaluate((node) => {
+            const style = getComputedStyle(node)
+            return { style: style.outlineStyle, width: style.outlineWidth, colour: style.outlineColor }
+          })
+        await openPage(page, "ops-queue", "operations", "light", "desktop")
+        const highlight = await systemColour(page, "Highlight")
+        const current = page.locator('#queue-list li[data-job="J-2418"]')
+        await expect(current.locator('[data-slot="list-row-title"]')).toHaveAttribute("aria-current", "true")
+        expect(await frame(current)).toEqual({ style: "solid", width: "2px", colour: highlight })
+        // A row the peek does not show has none.
+        expect((await frame(page.locator('#queue-list li[data-job]:not([data-job="J-2418"])').last())).style).toBe("none")
+        await openWorkbench(page, "component=peek&design=operations&theme=light")
+        const staticRow = page.locator(".ud-list-detail-list .ud-list-row").first()
+        await expect(staticRow.locator(".ud-list-row-title")).toHaveAttribute("aria-current", "true")
+        expect(await frame(staticRow)).toEqual({ style: "solid", width: "2px", colour: highlight })
+      })
+
+      test("in the month, the chosen day is Highlight and today keeps an outline, not a shadow", async ({ page }) => {
+        await openPage(page, "ops-queue", "operations", "light", "desktop")
+        await page.locator('[data-slot="peek"]').getByTestId("peek-due").click()
+        const popup = page.getByRole("dialog", { name: "Choose a due date" })
+        await expect(popup).toBeVisible()
+        const highlight = await systemColour(page, "Highlight")
+        const chosen = popup.getByRole("button", { name: /^Friday, December 18, 2026, chosen$/ })
+        expect((await paint(chosen)).background).toBe(highlight)
+        const today = popup.getByRole("button", { name: /^Friday, December 11, 2026, today$/ })
+        const ring = await today.evaluate((node) => {
+          const style = getComputedStyle(node)
+          return { style: style.outlineStyle, width: style.outlineWidth, colour: style.outlineColor }
+        })
+        expect(ring.style).toBe("solid")
+        expect(parseFloat(ring.width)).toBeGreaterThanOrEqual(1)
+        expect(ring.colour).not.toBe(await systemColour(page, "Canvas"))
+      })
+
+      test("the lock on a read-only property is drawn in the text colour", async ({ page }) => {
+        await openPage(page, "ops-record", "operations", "light", "desktop")
+        const lock = page.getByTestId("record-invoice").locator('[data-slot="property-lock"] svg')
+        await expect(lock).toBeVisible()
+        const stroke = await lock.evaluate((node) => getComputedStyle(node).stroke)
+        const text = await page.evaluate(() => {
+          const probe = document.createElement("i")
+          probe.style.color = "CanvasText"
+          document.body.appendChild(probe)
+          const value = getComputedStyle(probe).color
+          probe.remove()
+          return value
+        })
+        expect([text, await systemColour(page, "ButtonText"), await systemColour(page, "GrayText")]).toContain(stroke)
+      })
+    })
   })
 }

@@ -173,8 +173,17 @@ describe("CommandMenu", () => {
   it("runs a source after the query, with a Searching row, and offers Retry when it fails", async () => {
     document.documentElement.lang = "en"
     let fail = true
+    // The failing search waits for the test, so the Searching row is still there when it is looked
+    // for: under the full suite's load a search that failed at once could replace it first.
+    let release = () => {}
+    const gate = new Promise<void>((resolve) => {
+      release = resolve
+    })
     const search = vi.fn(async (query: string): Promise<CommandMenuItem[]> => {
-      if (fail) throw new Error("offline")
+      if (fail) {
+        await gate
+        throw new Error("offline")
+      }
       return [{ id: `job-${query}`, label: `Job ${query}`, group: "jobs" }]
     })
     const sources = [{ group: "jobs", search }]
@@ -188,6 +197,7 @@ describe("CommandMenu", () => {
     await screen.findByRole("dialog")
     await user.keyboard("2418")
     expect(await screen.findByText("Searching…")).toBeInTheDocument()
+    release()
     const retry = await screen.findByRole("option", { name: "Search failed. Retry" })
     fail = false
     await user.click(retry)

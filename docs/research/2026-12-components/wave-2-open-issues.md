@@ -32,6 +32,8 @@ now Δ-182, Δ-183, Δ-184 and Δ-186; see the mapping above).
 
 ### Issue 1: WebKit at 375, a tap on a Combobox or Picker option did not select
 
+**Real-device check, 2026-12-15.** Kaleb tapped the Picker and Combobox options and the Picker backdrop on his Android phone over the network (`?component=picker` and `?component=combobox`): "both work on android now, keep going". iPhone is not tested (Kaleb tests on Android only).
+
 **Cause, proved.** Base UI's `ComboboxItem` (1.9.0) calls `preventDefault()` on every option's
 `pointerdown` (`onPointerDownCapture`), to keep the focus in the field. A probe that logs every event of
 one tap (`scripts/probe.mjs`) shows Playwright's WebKit then sends `pointerdown`, `touchstart`,
@@ -96,6 +98,8 @@ combobox or picker used on phones").**
 >   inputs) moves.
 
 ### Issue 2: Firefox touch emulation, a tap on the Picker's backdrop did not close it
+
+**Real-device check, 2026-12-15.** Kaleb tapped the Picker and Combobox options and the Picker backdrop on his Android phone over the network (`?component=picker` and `?component=combobox`): "both work on android now, keep going". iPhone is not tested (Kaleb tests on Android only).
 
 **Cause, proved.** Base UI closes a combobox on a touch only at the `click` ("intentional", in
 `AriaCombobox`), and a Menu on the touch itself ("sloppy"), before the focus moves: that is why the

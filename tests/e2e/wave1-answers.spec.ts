@@ -88,7 +88,7 @@ test("job queue at 375: two lines, the title then due, status and owner, still o
 test("job queue: the method filter keeps only jobs that use the method, and the peek still names it", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 })
   await openPage(page, "ops-queue", "light", "desktop")
-  const toolbar = page.locator('[data-slot="app-shell-toolbar"]')
+  const toolbar = page.locator('[data-slot="app-shell-header"]')
   await toolbar.getByRole("button", { name: "Filter", exact: true }).click()
   await page.getByRole("menu", { name: "Filter by" }).getByRole("menuitem", { name: "Method" }).click()
   const popup = page.locator('[data-slot="picker-content"]')
@@ -111,13 +111,23 @@ test("job queue: the method filter keeps only jobs that use the method, and the 
   await expect(rows).toHaveCount(14)
 })
 
-test("job queue at 768: the toolbar keeps one row with its title, and a filter is a chip in the view bar", async ({ page }) => {
+test("job queue at 768: the header keeps one row with its title, and a filter is a chip in the view bar", async ({ page }) => {
   await page.setViewportSize({ width: 768, height: 900 })
   await openPage(page, "ops-queue", "light", "tablet")
-  const toolbar = page.locator('[data-slot="app-shell-toolbar"]')
-  expect(await toolbar.evaluate((element) => (element as HTMLElement).offsetHeight)).toBe(44)
-  const title = toolbar.locator("h1")
-  expect(await title.evaluate((h1) => h1.scrollWidth <= h1.clientWidth && h1.clientWidth > 0)).toBe(true)
+  // The queue's top is AppShellHeader since wave 4 (W4-29): from 768px the trail names the page and
+  // the h1 says the same words to a screen reader.
+  const toolbar = page.locator('[data-slot="app-shell-header"]')
+  // One row: --toolbar-height (44) inside the panel's 1px rim and its divider.
+  const rowHeight = () =>
+    toolbar.evaluate((element) => {
+      const style = getComputedStyle(element)
+      return (element as HTMLElement).offsetHeight - parseFloat(style.borderTopWidth) - parseFloat(style.borderBottomWidth)
+    })
+  expect(await rowHeight()).toBe(44)
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Job queue")
+  const title = toolbar.locator('[data-slot="breadcrumbs"] [aria-current="page"]')
+  await expect(title).toHaveText("Job queue")
+  expect(await title.evaluate((crumb) => crumb.scrollWidth <= crumb.clientWidth && crumb.clientWidth > 0)).toBe(true)
   // From 768px "+ Filter" is in the toolbar and "Filters (n)" is the phone's (Δ-152).
   await expect(toolbar.getByRole("button", { name: /^Filters/ })).toBeHidden()
   await toolbar.getByRole("button", { name: "Filter", exact: true }).click()
@@ -126,7 +136,7 @@ test("job queue at 768: the toolbar keeps one row with its title, and a filter i
   await page.keyboard.press("Escape")
   await expect(page.locator('[data-slot="picker-content"]')).toHaveCount(0)
   await expect(page.getByRole("group", { name: "Filters" }).getByRole("group", { name: "Method filter" })).toBeVisible()
-  expect(await toolbar.evaluate((element) => (element as HTMLElement).offsetHeight)).toBe(44)
+  expect(await rowHeight()).toBe(44)
   expect(await page.locator(QUEUE_ROW).count()).toBeLessThan(14)
 })
 

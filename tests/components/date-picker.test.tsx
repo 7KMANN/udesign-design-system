@@ -83,6 +83,21 @@ describe("DatePicker trigger (W4-17)", () => {
     expect(trigger()).toHaveAccessibleName("Échéance : mercredi 9 décembre 2026")
   })
 
+  // Skeptic FIX-NOW 3 (Δ-195, Δ-218): a peek's chip shows the date after the word; a field can say the word alone.
+  it("dueForm sets the DueDate form whatever the trigger", () => {
+    const form = () => trigger().querySelector('[data-slot="due-date"]')
+    const { unmount } = render(<Live due start="2026-12-09" trigger="chip" />)
+    expect(form()).toHaveAttribute("data-form", "row")
+    unmount()
+    const { unmount: second } = render(<Live due start="2026-12-09" trigger="chip" dueForm="full" />)
+    expect(form()).toHaveAttribute("data-form", "full")
+    expect(trigger()).toHaveTextContent("En retard · mer. 9 déc.")
+    second()
+    render(<Live due start="2026-12-09" trigger="field" dueForm="row" />)
+    expect(form()).toHaveAttribute("data-form", "row")
+    expect(trigger()).not.toHaveTextContent("9 déc.")
+  })
+
   it("stops a press from reaching the row around it (Q2)", () => {
     const row = vi.fn()
     render(

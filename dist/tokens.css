@@ -257,7 +257,7 @@
   --focus-ring-width: 2px; /* Focus ring width: every focus ring in the registry and in the ud-* classes, the inset field rings included. */
   --focus-ring-offset: 2px; /* Focus ring offset of every ring drawn outside its control, registry and ud-* classes. A ring drawn inside (fields, TaskCheck, the table's scroll region) reads only the width. */
   --nav-item-height: var(--control-height); /* NavItem and ud-nav-item (D-69, W1-11): 32px on a mouse from md in operations, 44px on touch and below md. */
-  --content-max: none; /* Maximum inline size of a page's content column inside a pane. Read by screens, no registry part yet. */
+  --content-max: none; /* Maximum inline size of a page's content column inside a pane. Read by RecordLayout and ud-record (W4-24). */
   --peek-width: 20rem; /* Width of a side peek or detail pane from md. Read by the registry Peek (W4-11) and the static ud-list-detail (W4-12). */
   --row-divider-width: 1px; /* Width of --row-divider under a data table's body rows (D-70, W1-05). */
   --badge-radius: 4px; /* The badge tag's corners in both profiles: a square tag, not a pill (D-72, W1-05). */
@@ -275,7 +275,7 @@
   --z-modal: 50; /* Stacking order (W2-03): Dialog, Sheet and Drawer, with their backdrops. */
   --z-popover: 60; /* Stacking order (W2-03): Popover, Menu, Picker and SelectContent, above a modal so a menu in a drawer shows. */
   --z-tooltip: 70; /* Stacking order (W2-03): Tooltip, above every other layer. */
-  --record-side-width: 18.5rem; /* The record page's property column from 1024px: 296px, inside roadmap spec 13's 280 to 320 (W4-04, Δ-214). Read by screens until RecordLayout lands (wave 4 slice 4). */
+  --record-side-width: 18.5rem; /* The record page's property column from 1024px: 296px, inside roadmap spec 13's 280 to 320 (W4-04, Δ-214). Read by RecordLayout and ud-record (W4-24). */
 }
 
 :root[data-design="operations"], .design-operations {
@@ -3068,11 +3068,15 @@ html:has(.ud-dialog:modal, .ud-sheet:modal) { overflow: hidden; }
   .ud-list-rows:not([data-slot]) .ud-list-row[data-lead] .ud-list-row-lead { visibility: hidden; }
   .ud-list-rows:not([data-slot]) .ud-list-row:not([data-lead]):has(> .ud-list-row-check) { padding-inline-start: calc(var(--list-row-padding-x, var(--space-4)) + var(--list-row-check-room)); }
 }
-/* A long press holds the pressed tone; on touch it selects no text and opens no callout. */
+/* A long press holds the pressed tone; on touch it selects no text and opens no callout. It listens
+   on the whole row, the controls too (ListRow). */
 .ud-list-row[data-pressing] { background: var(--interactive-pressed); }
 @media (pointer: coarse) {
-  .ud-list-rows[data-long-press] .ud-list-row-title { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+  .ud-list-rows[data-long-press] .ud-list-row { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
 }
+/* Selection mode (a long press, set by ListRows on touch or under 768px): a tap anywhere on a row
+   toggles it, so its controls and its "•••" take no pointer and the tap lands on the stretched title. */
+.ud-list-rows[data-selecting] :is(.ud-list-row-controls, .ud-list-row-actions) { pointer-events: none; }
 .ud-list-row-meta {
   order: 2;
   display: flex;
@@ -3086,8 +3090,8 @@ html:has(.ud-dialog:modal, .ud-sheet:modal) { overflow: hidden; }
 }
 .ud-list-row-controls { order: 2; margin-inline-start: auto; }
 /* Narrow, the controls' line is the meta's line and 12px, not the controls' full height: a 44px
-   touch target reaches 6px into the space above and below it, so a stacked row is 12px shorter and
-   its press stays 44 (wave 4, W4-34: "using too much vertical"). */
+   touch target reaches 6px (7 in operations) into the space above and below it, so a stacked row is
+   12px (14) shorter and its press stays 44 (wave 4, W4-34: "using too much vertical"). */
 .ud-list-row-controls { margin-block: min(0px, (var(--text-sm-leading, 1.25rem) + var(--space-3) - var(--control-height)) / 2); }
 /* The "•••" shows on a mouse when the row is pointed at, focused or its menu is open; on touch and
    under 768px it always shows, as controls take the touch size there. */
@@ -3428,6 +3432,14 @@ html:has(.ud-dialog:modal, .ud-sheet:modal) { overflow: hidden; }
     forced-color-adjust: none;
     background: Highlight;
   }
+  /* The row the peek or the detail shows (aria-current) loses its hover tone here too: a Highlight
+     frame inside the row says it, never the fill alone (Δ-118). The keys' highlight has its own frame. */
+  .ud-list-row:has(> .ud-list-row-title[aria-current]:not([aria-current="false"])) {
+    outline-width: var(--focus-ring-width, 2px);
+    outline-style: solid;
+    outline-color: Highlight;
+    outline-offset: calc(var(--focus-ring-width, 2px) * -1);
+  }
   .ud-native-select:has(> select:disabled)::after,
   .ud-pagination-prev[aria-disabled="true"]::before,
   .ud-pagination-next[aria-disabled="true"]::after,
@@ -3695,6 +3707,9 @@ html:has(.ud-dialog:modal, .ud-sheet:modal) { overflow: hidden; }
 .ud-record-side { grid-area: side; min-inline-size: 0; }
 /* The React fold is pulled out by its own inset, so "Détails" and the labels line up with the title. */
 .ud-record-side > .ud-disclosure { margin-inline: calc(-1 * var(--space-2)); }
+/* A PropertyGroup's fold, the same: its heading and its labels line up with the ungrouped labels. Here,
+   not a utility on the React part: .ud-disclosure's own margin is unlayered and beats Tailwind's. */
+.ud-disclosure[data-slot="property-group"] { margin-inline: calc(-1 * var(--space-2)); }
 @media (min-width: 1024px) {
   .ud-record {
     grid-template-columns: minmax(0, 1fr) var(--record-side-width, 18.5rem);
@@ -3851,6 +3866,54 @@ html:has(.ud-dialog:modal, .ud-sheet:modal) { overflow: hidden; }
 }
 
 /* Wave 4 slice 5 (W4-28 to W4-33): the sidebar rail and the hardening. */
+
+/* The sidebar rail (W4-28, D-103 proposed; W1-12): AppShell sidebar="rail" or "auto" writes
+   data-sidebar on the shell, and a static page writes it on ud-app-shell: one rule set for both. The
+   shell takes the narrow column; the sidebar's parts fold under any data-sidebar ancestor, so a
+   workbench cell shows one item in the rail. From 768px "rail" is --sidebar-rail-width (4rem) wide;
+   "auto" is full and folds to the rail at 880px or less (Linear). In the rail each nav item is its icon, centred: its label and its count leave the
+   sight but stay its name (the visually hidden pattern), and the group headings hide; the groups
+   stay open, 8px apart. React's NavItem shows its label and count in a Tooltip on its right; a
+   static item writes them in its title, the browser's own tooltip, with no script. A static rail
+   writes its groups open: a closed <details> keeps its items folded, with no heading to open it. Put
+   the logo's mark (<Lockup variant="mark">, the square tile alone) in the rail's head. Under 768px
+   nothing changes: the nav opens in its sheet (D-36). No motion on the fold. */
+@media (min-width: 768px) {
+  :is([data-slot="app-shell"], .ud-app-shell)[data-sidebar="rail"] { grid-template-columns: var(--sidebar-rail-width, 4rem) minmax(0, 1fr); }
+  [data-sidebar="rail"] :is([data-slot="app-shell-sidebar"], .ud-app-shell-sidebar) :is([data-slot="nav-item"], .ud-nav-item) { position: relative; justify-content: center; gap: 0; padding-inline: 0; }
+  [data-sidebar="rail"] :is([data-slot="app-shell-sidebar"], .ud-app-shell-sidebar) :is([data-slot="nav-item-label"], [data-slot="counter"], .ud-nav-item > span, .ud-nav-item > .ud-counter) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    border: 0;
+    white-space: nowrap;
+  }
+  [data-sidebar="rail"] :is([data-slot="app-shell-sidebar"], .ud-app-shell-sidebar) :is([data-slot="nav-group-heading"], .ud-nav-group > summary) { display: none; }
+  [data-sidebar="rail"] :is([data-slot="app-shell-sidebar"], .ud-app-shell-sidebar) nav:has(> [data-slot="nav-group"]) { row-gap: var(--space-2); }
+  [data-sidebar="rail"] :is([data-slot="app-shell-sidebar"], .ud-app-shell-sidebar) .ud-nav > .ud-nav-group + *, [data-sidebar="rail"] :is([data-slot="app-shell-sidebar"], .ud-app-shell-sidebar) .ud-nav > * + .ud-nav-group { margin-block-start: var(--space-2); }
+}
+@media (min-width: 768px) and (max-width: 880px) {
+  :is([data-slot="app-shell"], .ud-app-shell)[data-sidebar="auto"] { grid-template-columns: var(--sidebar-rail-width, 4rem) minmax(0, 1fr); }
+  [data-sidebar="auto"] :is([data-slot="app-shell-sidebar"], .ud-app-shell-sidebar) :is([data-slot="nav-item"], .ud-nav-item) { position: relative; justify-content: center; gap: 0; padding-inline: 0; }
+  [data-sidebar="auto"] :is([data-slot="app-shell-sidebar"], .ud-app-shell-sidebar) :is([data-slot="nav-item-label"], [data-slot="counter"], .ud-nav-item > span, .ud-nav-item > .ud-counter) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    border: 0;
+    white-space: nowrap;
+  }
+  [data-sidebar="auto"] :is([data-slot="app-shell-sidebar"], .ud-app-shell-sidebar) :is([data-slot="nav-group-heading"], .ud-nav-group > summary) { display: none; }
+  [data-sidebar="auto"] :is([data-slot="app-shell-sidebar"], .ud-app-shell-sidebar) nav:has(> [data-slot="nav-group"]) { row-gap: var(--space-2); }
+  [data-sidebar="auto"] :is([data-slot="app-shell-sidebar"], .ud-app-shell-sidebar) .ud-nav > .ud-nav-group + *, [data-sidebar="auto"] :is([data-slot="app-shell-sidebar"], .ud-app-shell-sidebar) .ud-nav > * + .ud-nav-group { margin-block-start: var(--space-2); }
+}
 
 /* Gallery: a product's photos to swipe, with thumbnails named by their view (DESIGN.md "Showing
    photos"). The one skin for the React Gallery (registry gallery) and the plain-JS

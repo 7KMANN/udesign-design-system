@@ -102,6 +102,36 @@ export default examplePage({
         </FramedExample>
       ),
     },
+    {
+      // W4-31 (Δ-212 proposed): a chart draws its own tooltip from --data-tooltip (Analytics); a
+      // control's name shows in this Tooltip, a popover surface. Side by side, so neither stands in for the other.
+      name: 'Beside the chart\'s tooltip',
+      render: () => (
+        <FramedExample component="tooltip" example="Beside the chart's tooltip" title="The registry Tooltip beside a chart's own tooltip" height="14rem">
+          <div className="wbx-stage-center" style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: 'var(--space-8)', alignItems: 'flex-start' }}>
+            <figure className="chart-tooltip-figure" style={{ minInlineSize: '14rem', justifyItems: 'center' }}>
+              <TooltipProvider>
+                <Tooltip open onOpenChange={keep}>
+                  <TooltipTrigger asChild>
+                    <Button variant="secondary">Exporter</Button>
+                  </TooltipTrigger>
+                  <TooltipContent side="bottom">Exporter le rapport</TooltipContent>
+                </Tooltip>
+              </TooltipProvider>
+              {/* Under the open tooltip, which is drawn over the figure. */}
+              <figcaption style={{ marginBlockStart: 'var(--space-8)' }}>The registry Tooltip, a control's name</figcaption>
+            </figure>
+            <figure className="chart-tooltip-figure">
+              <div className="chart-tooltip" role="note" aria-label="Infobulle du graphique">
+                <strong>Broderie</strong>
+                <span>68 unités</span>
+              </div>
+              <figcaption>The chart's own tooltip, --data-tooltip</figcaption>
+            </figure>
+          </div>
+        </FramedExample>
+      ),
+    },
   ],
   notInMatrix: {
     'Open in a cell':

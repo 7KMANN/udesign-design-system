@@ -78,7 +78,9 @@ test.describe("Command menu on the job queue at 1440", () => {
   test("ticked jobs become the context: Actions for 2 jobs", async ({ page }) => {
     await openQueue(page)
     const checks = page.locator('[data-slot="list-row-check"] [role="checkbox"]')
-    await row(page, "J-2418").hover()
+    // No check shows at rest (W4-34, Δ-215): it shows on the row the pointer is on, then on every row
+    // once one is ticked.
+    await checks.nth(0).locator('xpath=ancestor::*[@data-slot="list-row"][1]').hover()
     await checks.nth(0).click()
     await checks.nth(1).click()
     await page.keyboard.press("Control+k")

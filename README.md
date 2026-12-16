@@ -361,6 +361,20 @@ The record, in v4.3.0 (unreleased). `record-layout`, `property-list`, `steps` an
 - `timeline`: `<Timeline><TimelineDay label={timelineDayLabel(day, today)}><TimelineItem icon={<Check />} tone="success" who="Maya" what="a marqué la commande prête" at={instant} /></TimelineDay></Timeline>`, `TimelineHidden` around older events, `TimelineComment` for the comment box, `condensed` in a peek. A static feed writes the `ud-timeline` classes.
 - `steps` and `disclosure`: `<Steps steps={["Articles", "Tailles", "Soumission"]} current={1} />` and `<Disclosure summary="Comment choisir sa taille">…</Disclosure>` (`open` and `onOpenChange` to keep the state), the same markup as `ud-steps` and `ud-disclosure`.
 
+The sidebar rail, in v4.3.0 (unreleased), in `core` (`app-shell` and `nav-item`):
+
+- `<AppShell sidebar="full" | "rail" | "auto">`: `full` (the default) keeps the sidebar as it was; `rail` folds it to `--sidebar-rail-width` (4rem) from 768px, each `NavItem` its icon with its label and count in a Tooltip; `auto` folds it at 880px or less. Nothing changes under 768px. A static page writes `data-sidebar="rail"` on `ud-app-shell`, each item's `title` its tooltip.
+- `useSidebarMode()` gives `mode`, `folded`, `setMode` and `toggle`, the choice kept in `localStorage` under `ud-sidebar` (`storageKey: null` keeps nothing). `<SidebarToggle folded={sidebar.folded} onToggle={sidebar.toggle} controls="sidebar-id" className="max-md:hidden" />`, first in the toolbar or the header, says "Réduire le menu" or "Agrandir le menu" and binds Ctrl or Cmd+\. Give every `NavItem` its `icon`, and the logo `variant="mark"` while folded.
+
+```tsx
+const sidebar = useSidebarMode()
+
+<AppShell sidebar={sidebar.mode}>
+  <AppShellSidebar id="nav">…<NavItem asChild icon={<Inbox />} count={3}><a href="/commandes">Commandes</a></NavItem>…</AppShellSidebar>
+  <AppShellHeader breadcrumbs={<><SidebarToggle folded={sidebar.folded} onToggle={sidebar.toggle} controls="nav" className="max-md:hidden" /><Breadcrumbs items={…} /></>} … />
+</AppShell>
+```
+
 `Button` gains `wrap` (a label on two lines, the height a floor; static `ud-btn-wrap`) and sizes its icons 16px unless they set a `size-*` class, as GlobalVision's copy does. `CardDescription` is a `<div>` with an `HTMLDivElement` ref (static `ud-card-description`).
 
 The peek, in v4.3.0 (unreleased), installed by name (not in `core`: its phone form is the Base UI Drawer, so it adds `@base-ui/react`):
@@ -385,7 +399,7 @@ const peek = usePeek({ ids: jobs.map((job) => job.id), onOpenPage: (id) => route
 
 The toasts and the undo model, installed by name (not in `core` in v4.1.0: it adds `sonner` ^2.0.8):
 
-- `toaster`: `<Toaster />`, mounted once in the app root, and `toast`. `toast.success("Lien copié")` stays 5s (`--toast-duration`); `toast.error(...)` stays until closed. `toast.undo("Commande archivée", restore)` is for a change that has already applied: it shows "Annuler" for 8s (`--undo-window`) and puts the change on the document's undo stack, so Ctrl or Cmd+Z undoes it after the toast closed, anywhere but in a text field. `{ hold: true, onCommit: send }` is a tick's hold (3s, `--task-undo-window`, the task scenario's bar): nothing is sent until the hold ends, and an undo inside it sends nothing. While a Dialog, a Sheet or a Drawer is open the toasts render inside it. sonner's own `toast()` calls keep working, in the same look. It installs `undo-core.ts`, the stack with no React, beside it.
+- `toaster`: `<Toaster />`, mounted once in the app root, and `toast`. `toast.success("Lien copié")` stays 5s (`--toast-duration`); `toast.error(...)` stays until closed. `toast.undo("Commande archivée", restore)` is for a change that has already applied: it shows "Annuler" for 8s (`--undo-window`) and puts the change on the document's undo stack, so Ctrl or Cmd+Z undoes it after the toast closed, anywhere but in a text field. `{ hold: true, onCommit: send }` is a tick's hold (3s, `--task-undo-window`, the task scenario's bar): nothing is sent until the hold ends, and an undo inside it sends nothing. While a Dialog, a Sheet or a Drawer is open the toasts render inside it, those already on screen too, so an Undo's Annuler is a Tab stop of an open `ConfirmDialog` (v4.3.0, Δ-211). sonner's own `toast()` calls keep working, in the same look. It installs `undo-core.ts`, the stack with no React, beside it.
 
 The Radix overlays in `core` gain, in v4.1.0: `DialogContent size="sm" | "md" | "lg"` (320, 480 the default, 640), an entrance on `standard` and an exit on `fast` that leave no transform on the open dialog or sheet, and rounded open edges on a bottom or top sheet; `<Tooltip shortcut="mod+k">`, which shows the keys as a `KbdGroup` and names them in `aria-keyshortcuts` on the trigger, opens after `--motion-delay-tooltip` (400ms) on hover, at once on keyboard focus, never on touch, and needs no `TooltipProvider` of its own.
 
@@ -510,7 +524,7 @@ A hook is a size a component reads, so a profile, a proposal overlay or a region
 | `--badge-height`, `--badge-weight` | 24px, 600 | Badge and StatusBadge, `ud-badge` (20px at 500 in operations, D-72) |
 | `--text-body-leading` | 1.6 | AppShell, `ud-app-shell` |
 | `--tracking-display` | -0.025em (-0.02em in operations) | `ud-display` (D-69) |
-| `--sidebar-rail-width` | 4rem | nothing yet: the sidebar rail (W1-12) moved to wave 4 |
+| `--sidebar-rail-width` | 4rem | the sidebar rail: AppShell `sidebar="rail"` or `"auto"` and `ud-app-shell[data-sidebar]` (W4-28, D-103) |
 | `--content-max` | none | RecordLayout and `ud-record`: the record's header and its main column beside the sidebar (wave 4 slice 4) |
 | `--peek-width` | 20rem (operations: half the panel at most, the list kept 44rem, a 22rem floor) | Peek's default width and `ud-list-detail`'s, never under 360px (W4-11, W4-12) |
 | `--record-side-width` | 18.5rem | RecordLayout's sidebar, `ud-record-side` (wave 4 slice 4) |

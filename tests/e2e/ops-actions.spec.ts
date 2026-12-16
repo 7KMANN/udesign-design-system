@@ -90,6 +90,38 @@ test.describe("Job queue (W2-24)", () => {
     await expect(page.locator(`li[data-job="${code}"]`)).toHaveCount(0)
   })
 
+  // Skeptic FIX-NOW 4: the peek's "•••" closes onto the list as the row menu does. The peek shows
+  // J-2418 at 1440.
+  test("the peek's •••: Archive puts the focus on the next row; Delete then Cancel on the job's row; Escape back on •••", async ({ page }) => {
+    const more = page.getByTestId("peek-more")
+    const peekMenu = page.getByRole("menu", { name: "Actions for J-2418" })
+    const title = (code: string) => page.locator(`li[data-job="${code}"] [data-slot="list-row-title"]`)
+    const order = await page.locator("li[data-job]").evaluateAll((rows) => rows.map((row) => row.getAttribute("data-job")!))
+    const next = order[order.indexOf("J-2418") + 1]
+    // Escape on the menu: back on "•••".
+    await more.click()
+    await expect(peekMenu).toBeVisible()
+    await page.keyboard.press("Escape")
+    await expect(peekMenu).toHaveCount(0)
+    await expect(more).toBeFocused()
+    // Delete, then Cancel by its button and by Escape: on the job's row.
+    for (const close of ["button", "Escape"] as const) {
+      await more.click()
+      await peekMenu.getByRole("menuitem", { name: "Delete" }).click()
+      const confirm = page.getByRole("alertdialog", { name: "Delete J-2418" })
+      await expect(confirm).toBeVisible()
+      if (close === "button") await confirm.getByRole("button", { name: "Cancel" }).click()
+      else await page.keyboard.press("Escape")
+      await expect(confirm).toHaveCount(0)
+      await expect(title("J-2418")).toBeFocused()
+    }
+    // Archive: the job leaves, the focus is on the next row's title.
+    await more.click()
+    await peekMenu.getByRole("menuitem", { name: "Archive" }).click()
+    await expect(page.locator('li[data-job="J-2418"]')).toHaveCount(0)
+    await expect(title(next)).toBeFocused()
+  })
+
   test("Copy link says so in a toast; the open menu and toast add no axe violation", async ({ page }) => {
     const before = await axeIds(page)
     const row = page.locator("li[data-job]").first()
@@ -253,23 +285,22 @@ async function longPress(page: Page, point: { x: number; y: number }) {
 test.describe("Row menus on touch (W2-24)", () => {
   test.use({ hasTouch: true, isMobile: true })
 
-  test("a long press on a queue row at 375 opens that row's menu with its 6 items", async ({ page, browserName }) => {
+  // Wave 4 (W4-34, Δ-215; Kaleb: "so long click to select then checkboxes appear"): on the queue's
+  // phone rows a long press ticks the row and enters selection mode, so it no longer opens the row's
+  // menu (W2-24's long press stays on the table, below). The menu is still a right click or the keys.
+  test("a long press on a queue row at 375 ticks that row and opens no menu (W4-34)", async ({ page, browserName }) => {
     test.skip(browserName !== "chromium", NO_TOUCH_HOLD)
     await openPage(page, "ops-queue", "mobile")
     const row = page.locator("li[data-job]").nth(1)
-    const code = (await row.getAttribute("data-job"))!
-    const box = (await row.boundingBox())!
-    // A long press sends no contextmenu (iOS sends none at all): the page reads the row on the touch.
+    const title = (await row.locator('[data-slot="list-row-title"]').boundingBox())!
     await page.evaluate(() => {
       ;(window as unknown as { contextmenus: number }).contextmenus = 0
       document.addEventListener("contextmenu", () => ((window as unknown as { contextmenus: number }).contextmenus += 1), true)
     })
-    await longPress(page, { x: box.x + 24, y: box.y + box.height / 2 })
-    const menu = page.getByTestId("queue-row-menu")
-    await expect(menu).toBeVisible()
-    await expect(menu).toHaveAccessibleName(`Actions for ${code}`)
-    const items = (await menu.getByRole("menuitem").allInnerTexts()).map((text) => text.trim())
-    expect(items).toEqual(["Open", "Move to", "Assign to", "Copy link", "Archive", "Delete"])
+    await longPress(page, { x: title.x + Math.min(title.width / 2, 40), y: title.y + title.height / 2 })
+    await expect(row.locator('[role="checkbox"]')).toHaveAttribute("data-state", "checked")
+    await expect(page.locator("#queue-list")).toHaveAttribute("data-selecting", "")
+    await expect(page.getByTestId("queue-row-menu")).toHaveCount(0)
     expect(await page.evaluate(() => (window as unknown as { contextmenus: number }).contextmenus)).toBe(0)
   })
 

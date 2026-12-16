@@ -1,12 +1,12 @@
 import * as React from "react"
 import axe from "axe-core"
-import { act, render, renderHook, screen } from "@testing-library/react"
+import { act, render, renderHook, screen, waitFor } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
 import { AppShell, AppShellPane, AppShellPanes, AppShellSidebar, AppShellToolbar } from "@/components/ui/app-shell"
 import { Counter } from "@/components/ui/counter"
-import { NavGroup, NavItem } from "@/components/ui/nav-item"
+import { NavGroup, NavItem, SIDEBAR_STORAGE_KEY, SidebarToggle, sidebarFolded, useSidebarMode } from "@/components/ui/nav-item"
 import { appearanceScript, useAppearance } from "@/components/ui/use-appearance"
 
 import { applyTailwind } from "./tailwind"
@@ -367,5 +367,218 @@ describe("useAppearance and appearanceScript (W1-14, D-70, D-11 amended)", () =>
     expect(root).not.toHaveAttribute("data-density")
     // The key is written as a string literal, so a key cannot break out of the script.
     expect(appearanceScript('a"b')).toContain('"a\\"b"')
+  })
+})
+
+// Wave 4 slice 5 (W4-28, D-103 proposed; W1-12): the sidebar rail. AppShell writes data-sidebar;
+// dist/tokens.css draws the rail (css/components.css, checked below and measured in
+// tests/e2e/wave4-finish.spec.ts); useSidebarMode keeps the choice; SidebarToggle and Ctrl or Cmd+\
+// change it; in the rail NavItem names itself in a Tooltip and NavGroup stays open.
+describe("the sidebar rail (W4-28, D-103)", () => {
+  let width = 1280
+  let listeners: Array<() => void> = []
+  const matches = (query: string) => {
+    const min = /min-width:\s*(\d+)px/.exec(query)
+    const max = /max-width:\s*(\d+)px/.exec(query)
+    return (!min || width >= Number(min[1])) && (!max || width <= Number(max[1]))
+  }
+
+  beforeEach(() => {
+    width = 1280
+    listeners = []
+    localStorage.clear()
+    vi.stubGlobal(
+      "matchMedia",
+      vi.fn((query: string) => ({
+        get matches() {
+          return matches(query)
+        },
+        media: query,
+        addEventListener: (_: string, listener: () => void) => listeners.push(listener),
+        removeEventListener: (_: string, listener: () => void) => (listeners = listeners.filter((l) => l !== listener)),
+      })),
+    )
+  })
+
+  afterEach(() => {
+    vi.unstubAllGlobals()
+  })
+
+  const resize = (next: number) =>
+    act(() => {
+      width = next
+      listeners.forEach((listener) => listener())
+    })
+
+  it("folds by mode and width: rail from 768px, auto from 768 to 880px, never under 768", () => {
+    const at = (w: number) => (query: string) => {
+      const min = /min-width:\s*(\d+)px/.exec(query)
+      const max = /max-width:\s*(\d+)px/.exec(query)
+      return (!min || w >= Number(min[1])) && (!max || w <= Number(max[1]))
+    }
+    expect(sidebarFolded("full", at(1280))).toBe(false)
+    expect(sidebarFolded("rail", at(1280))).toBe(true)
+    expect(sidebarFolded("rail", at(767))).toBe(false)
+    expect(sidebarFolded("auto", at(1280))).toBe(false)
+    expect(sidebarFolded("auto", at(880))).toBe(true)
+    expect(sidebarFolded("auto", at(768))).toBe(true)
+    expect(sidebarFolded("auto", at(767))).toBe(false)
+  })
+
+  it("AppShell writes data-sidebar, full by default; the column stays the full width's class", () => {
+    const { container, rerender } = render(<AppShell />)
+    const shell = container.firstElementChild as HTMLElement
+    expect(shell).toHaveAttribute("data-sidebar", "full")
+    expect(shell).toHaveClass("md:grid-cols-[var(--sidebar-width,14rem)_minmax(0,1fr)]")
+    rerender(<AppShell sidebar="rail" />)
+    expect(shell).toHaveAttribute("data-sidebar", "rail")
+  })
+
+  it("useSidebarMode reads, writes and follows ud-sidebar; the toggle leaves auto for full or rail", () => {
+    localStorage.setItem("ud-sidebar", "rail")
+    const onChange = vi.fn()
+    const { result } = renderHook(() => useSidebarMode({ onChange }))
+    expect(result.current.mode).toBe("rail")
+    expect(result.current.folded).toBe(true)
+    act(() => result.current.toggle())
+    expect(result.current.mode).toBe("full")
+    expect(localStorage.getItem(SIDEBAR_STORAGE_KEY)).toBe("full")
+    expect(onChange).toHaveBeenLastCalledWith("full")
+    act(() => result.current.setMode("auto"))
+    expect(result.current.folded).toBe(false)
+    resize(860)
+    expect(result.current.folded).toBe(true)
+    // Folded by the width, the toggle opens it full: the person's choice wins.
+    act(() => result.current.toggle())
+    expect(result.current.mode).toBe("full")
+    expect(result.current.folded).toBe(false)
+    resize(600)
+    act(() => result.current.setMode("rail"))
+    expect(result.current.folded).toBe(false)
+    // Another tab chose: follow.
+    act(() => {
+      localStorage.setItem("ud-sidebar", "auto")
+      window.dispatchEvent(new StorageEvent("storage", { key: "ud-sidebar" }))
+    })
+    expect(result.current.mode).toBe("auto")
+    // A value it does not know is ignored; storageKey null stores nothing.
+    localStorage.setItem("other", "sideways")
+    const own = renderHook(() => useSidebarMode({ storageKey: "other", defaultMode: "rail" }))
+    expect(own.result.current.mode).toBe("rail")
+    const none = renderHook(() => useSidebarMode({ storageKey: null }))
+    act(() => none.result.current.setMode("rail"))
+    expect(localStorage.getItem("null")).toBeNull()
+  })
+
+  function Shell({ lang }: { lang?: "fr" | "en" }) {
+    const sidebar = useSidebarMode()
+    return (
+      <AppShell sidebar={sidebar.mode}>
+        <AppShellSidebar id="nav" aria-label="Espace de travail">
+          <nav aria-label="Principal">
+            <NavGroup label="Travail" defaultOpen={false}>
+              <NavItem icon={<svg aria-hidden="true" />} count={14}>
+                Commandes
+              </NavItem>
+            </NavGroup>
+          </nav>
+        </AppShellSidebar>
+        <AppShellToolbar>
+          <SidebarToggle folded={sidebar.folded} onToggle={sidebar.toggle} controls="nav" lang={lang} />
+          <input aria-label="Rechercher" />
+        </AppShellToolbar>
+      </AppShell>
+    )
+  }
+
+  it("the toggle names what it does, points at the sidebar, and Ctrl+\\ toggles it outside a field", async () => {
+    const user = userEvent.setup()
+    render(<Shell />)
+    const toggle = screen.getByRole("button", { name: "Réduire le menu" })
+    expect(toggle).toHaveAttribute("aria-expanded", "true")
+    expect(toggle).toHaveAttribute("aria-controls", "nav")
+    expect(toggle).toHaveAttribute("aria-keyshortcuts", "Control+\\ Meta+\\")
+    const shell = document.querySelector('[data-slot="app-shell"]') as HTMLElement
+    await user.click(toggle)
+    expect(shell).toHaveAttribute("data-sidebar", "rail")
+    expect(screen.getByRole("button", { name: "Agrandir le menu" })).toHaveAttribute("aria-expanded", "false")
+    expect(localStorage.getItem("ud-sidebar")).toBe("rail")
+    act(() => {
+      document.body.dispatchEvent(new KeyboardEvent("keydown", { key: "\\", ctrlKey: true, bubbles: true, cancelable: true }))
+    })
+    expect(shell).toHaveAttribute("data-sidebar", "full")
+    // In a field the keys stand down (use-shortcut).
+    const field = screen.getByRole("textbox", { name: "Rechercher" })
+    field.focus()
+    act(() => {
+      field.dispatchEvent(new KeyboardEvent("keydown", { key: "\\", ctrlKey: true, bubbles: true, cancelable: true }))
+    })
+    expect(shell).toHaveAttribute("data-sidebar", "full")
+  })
+
+  it("speaks English with lang en", () => {
+    render(<Shell lang="en" />)
+    expect(screen.getByRole("button", { name: "Collapse the menu" })).toBeInTheDocument()
+  })
+
+  // jsdom matches no :focus-visible, so the tooltip is opened here by the pointer; the keyboard focus
+  // that opens it is measured in tests/e2e/wave4-finish.spec.ts.
+  it("in the rail a closed group shows its items, and an item names itself in a Tooltip on a hover", async () => {
+    const user = userEvent.setup()
+    localStorage.setItem("ud-sidebar", "rail")
+    render(<Shell />)
+    // The group was closed; in the rail it shows its items, since no heading is there to open it.
+    const item = await screen.findByRole("button", { name: /^Commandes\s?14$/ })
+    expect(item.closest('[role="group"]')).not.toHaveAttribute("hidden")
+    // A hover opens the tooltip with the label and the count; the name stays the item's own.
+    await user.hover(item)
+    const tip = await screen.findByRole("tooltip")
+    expect(tip).toHaveTextContent("Commandes14")
+    expect(item).not.toHaveAttribute("aria-describedby")
+    // Full again: the tooltip closes, and the group folds as it was.
+    act(() => {
+      document.body.dispatchEvent(new KeyboardEvent("keydown", { key: "\\", ctrlKey: true, bubbles: true, cancelable: true }))
+    })
+    await waitFor(() => expect(screen.queryByRole("tooltip")).toBeNull())
+    await waitFor(() => expect(screen.queryByRole("button", { name: /^Commandes\s?14$/ })).toBeNull())
+  })
+
+  it("outside the rail, and under 768px, the item's tooltip never opens", async () => {
+    const user = userEvent.setup()
+    width = 700
+    localStorage.setItem("ud-sidebar", "rail")
+    render(
+      <AppShell sidebar="rail">
+        <AppShellSidebar aria-label="Espace de travail">
+          <NavItem count={3}>Clients</NavItem>
+        </AppShellSidebar>
+      </AppShell>,
+    )
+    const item = screen.getByRole("button", { name: /^Clients\s?3$/ })
+    await user.hover(item)
+    await new Promise((resolve) => setTimeout(resolve, 600))
+    expect(screen.queryByRole("tooltip")).toBeNull()
+  })
+
+  it("axe finds nothing on the rail with its tooltip open", async () => {
+    const user = userEvent.setup()
+    localStorage.setItem("ud-sidebar", "rail")
+    const { container } = render(<Shell />)
+    await user.hover(await screen.findByRole("button", { name: /^Commandes\s?14$/ }))
+    await screen.findByRole("tooltip")
+    const results = await axe.run(container, { rules: { region: { enabled: false } } })
+    expect(results.violations.map((v) => v.id)).toEqual([])
+  })
+
+  it("dist/tokens.css draws the rail for the React parts and ud-app-shell alike, from 768px", async () => {
+    const fs = await import("node:fs")
+    const css = fs.readFileSync("css/components.css", "utf8")
+    const block = css.slice(css.indexOf("/* The sidebar rail (W4-28"))
+    expect(block).toContain(':is([data-slot="app-shell"], .ud-app-shell)[data-sidebar="rail"] { grid-template-columns: var(--sidebar-rail-width, 4rem) minmax(0, 1fr); }')
+    expect(block).toContain("@media (min-width: 768px) and (max-width: 880px)")
+    for (const part of ['[data-slot="nav-item-label"]', '[data-slot="counter"]', ".ud-nav-item > span", '[data-slot="nav-group-heading"]', ".ud-nav-group > summary"]) {
+      expect(block).toContain(part)
+    }
+    expect(fs.readFileSync("dist/tokens.css", "utf8")).toContain('[data-sidebar="rail"]')
   })
 })

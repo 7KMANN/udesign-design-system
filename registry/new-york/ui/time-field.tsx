@@ -205,6 +205,20 @@ function TimeField(props: TimeFieldProps) {
     setInvalid(null)
   }
 
+  /**
+   * Typing is the field's own, and it never opens the list; typing in an open list shuts it. A list
+   * opened by typing highlighted nothing, so ArrowDown went to the first step and Enter saved it in
+   * place of the typed time. The input's onChange keeps Base UI out of typing for the same reason:
+   * Base UI marks a typed query, and a list it later opens then highlights nothing.
+   */
+  const typed = (next: string) => {
+    editing.current = true
+    navigated.current = false
+    setInvalid(null)
+    setText(next)
+    if (open) setOpen(false)
+  }
+
   const [anchor, anchorNode] = usePortalAnchor()
   const host = useHostContainer(anchorNode, container)
   const region = useRegionAttributes(anchorNode)
@@ -241,17 +255,18 @@ function TimeField(props: TimeFieldProps) {
         if (details.reason === "item-press" && next) emit(next)
       }}
       open={open}
-      onOpenChange={(next: boolean) => {
+      onOpenChange={(next: boolean, details: { reason?: string; cancel?: () => void }) => {
+        // Typing never opens the list (see typed): ArrowDown or a press opens it, on the nearest step.
+        if (next && details.reason === "input-change") {
+          details.cancel?.()
+          return
+        }
         navigated.current = false
         setOpen(next)
       }}
       inputValue={text}
       onInputValueChange={(next: string, details: { reason?: string }) => {
-        if (details.reason !== "input-change" && details.reason !== "input-paste") return
-        editing.current = true
-        navigated.current = false
-        setInvalid(null)
-        setText(next)
+        if (details.reason === "input-change" || details.reason === "input-paste") typed(next)
       }}
       onItemHighlighted={(_value: unknown, details: { reason?: string }) => {
         if (details.reason === "keyboard" || details.reason === "pointer") navigated.current = true
@@ -277,6 +292,13 @@ function TimeField(props: TimeFieldProps) {
             autoComplete="off"
             spellCheck={false}
             onKeyDown={onKeyDown}
+            onChange={(event: React.ChangeEvent<HTMLInputElement> & { preventBaseUIHandler?: () => void }) => {
+              // During IME composition Base UI keeps its handler: it holds the composing text, and
+              // the open it asks for is refused in onOpenChange.
+              if ((event.nativeEvent as InputEvent).isComposing) return
+              event.preventBaseUIHandler?.()
+              typed(event.currentTarget.value)
+            }}
             onFocus={() => {
               navigated.current = false
             }}

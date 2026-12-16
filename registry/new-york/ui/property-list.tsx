@@ -205,8 +205,10 @@ const PropertyGroup = React.forwardRef<HTMLDetailsElement, PropertyGroupProps>(
         onOpenChange={(next) => {
           if (!searching) setOpen(next)
         }}
-        // Pulled out by the fold's own inset, so its heading and its labels line up with the others.
-        className={cn("-mx-2", className)}
+        // Pulled out by the fold's own inset, so its heading and its labels line up with the others:
+        // css/components.css (.ud-disclosure[data-slot="property-group"]), as .ud-disclosure's own
+        // margin is unlayered and beats a utility here.
+        className={className}
         {...props}
       >
         <dl data-slot="property-items" className="m-0 grid grid-cols-[minmax(0,1fr)] gap-3">

@@ -118,6 +118,8 @@ const isThenable = (value: unknown): value is Promise<unknown> =>
 
 // The value and the field share one box, so the text does not move when it turns into a field: the
 // same inline padding, pulled back by a negative margin so the text lines up with what is around it.
+// The value may be 1rem wider than its container, the two margins: capped at 100%, a title sized by
+// its own text wrapped one word early (wave 4 slice 5, Δ-213).
 const box = "-mx-2 rounded-[var(--radius)] border border-transparent px-2"
 
 const EditableText = React.forwardRef<HTMLButtonElement, EditableTextProps>(
@@ -353,7 +355,7 @@ const EditableText = React.forwardRef<HTMLButtonElement, EditableTextProps>(
           }}
           className={cn(
             box,
-            "min-h-[var(--control-height)] max-w-full cursor-pointer items-center gap-2 text-left [font:inherit] text-[var(--foreground)] transition-[background-color] duration-[var(--motion-duration-instant)] ease-[var(--motion-easing-standard)] hover:bg-[var(--interactive-hover)] active:bg-[var(--interactive-pressed)] focus-visible:outline focus-visible:outline-[length:var(--focus-ring-width,2px)] focus-visible:outline-offset-[calc(var(--focus-ring-width,2px)*-1)] focus-visible:outline-[color:var(--interactive-focus)] disabled:cursor-not-allowed disabled:bg-transparent disabled:text-[var(--interactive-disabled-foreground)] aria-busy:cursor-progress",
+            "min-h-[var(--control-height)] max-w-[calc(100%+1rem)] cursor-pointer items-center gap-2 text-left [font:inherit] text-[var(--foreground)] transition-[background-color] duration-[var(--motion-duration-instant)] ease-[var(--motion-easing-standard)] hover:bg-[var(--interactive-hover)] active:bg-[var(--interactive-pressed)] focus-visible:outline focus-visible:outline-[length:var(--focus-ring-width,2px)] focus-visible:outline-offset-[calc(var(--focus-ring-width,2px)*-1)] focus-visible:outline-[color:var(--interactive-focus)] disabled:cursor-not-allowed disabled:bg-transparent disabled:text-[var(--interactive-disabled-foreground)] aria-busy:cursor-progress",
             field ? "flex w-full" : "inline-flex",
             className,
           )}

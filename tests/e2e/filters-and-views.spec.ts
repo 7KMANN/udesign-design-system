@@ -48,7 +48,9 @@ const settle = (page: Page) =>
   )
 
 const QUEUE_ROW = '#queue-list [data-slot="list-row"]'
-const toolbar = (page: Page) => page.locator('[data-slot="app-shell-toolbar"]')
+// The queue's top is AppShellHeader since wave 4 (W4-29): the same one row from 768px.
+// The queue's top is AppShellHeader since wave 4 (W4-29); the production table keeps AppShellToolbar.
+const toolbar = (page: Page) => page.locator(':is([data-slot="app-shell-header"], [data-slot="app-shell-toolbar"])')
 const viewBar = (page: Page) => page.getByRole("group", { name: "Filters" })
 const chip = (page: Page, field: string) => page.getByRole("group", { name: `${field} filter` })
 const popup = (page: Page) => page.locator('[data-slot="picker-content"]')

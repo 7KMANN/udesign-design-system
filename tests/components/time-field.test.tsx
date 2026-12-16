@@ -149,6 +149,38 @@ describe("TimeField (W4-18)", () => {
     expect(input()).toHaveValue("10 h 30")
   })
 
+  // Skeptic FIX-NOW 1: typing opened the list with nothing highlighted, so ArrowDown went to the first
+  // step and Enter saved it. Typing now never opens the list; ArrowDown opens it on the nearest step.
+  it("typing keeps the list shut; ArrowDown then opens it on the step nearest the typed time", async () => {
+    const user = userEvent.setup({ delay: null })
+    const change = vi.fn()
+    render(<Live step={30} min="09:00" onChange={change} />)
+    await user.click(input())
+    await user.keyboard("{Escape}")
+    await user.type(input(), "10:10")
+    await waitFor(() => expect(screen.queryByRole("listbox")).toBeNull())
+    await user.keyboard("{ArrowDown}")
+    const list = await screen.findByRole("listbox", { name: "Heures" })
+    await waitFor(() => expect(list.querySelector("[data-highlighted]")).toHaveTextContent("10 h 00"))
+    await user.keyboard("{ArrowDown}")
+    await waitFor(() => expect(list.querySelector("[data-highlighted]")).toHaveTextContent("10 h 30"))
+    await user.keyboard("{Enter}")
+    expect(change).toHaveBeenLastCalledWith("10:30")
+    expect(input()).toHaveValue("10 h 30")
+  })
+
+  it("typing then Enter saves the typed time, not a step", async () => {
+    const user = userEvent.setup({ delay: null })
+    const change = vi.fn()
+    render(<Live step={30} min="09:00" onChange={change} />)
+    await user.click(input())
+    await user.type(input(), "10:10")
+    await waitFor(() => expect(screen.queryByRole("listbox")).toBeNull())
+    await user.keyboard("{Enter}")
+    expect(change).toHaveBeenLastCalledWith("10:10")
+    expect(input()).toHaveValue("10 h 10")
+  })
+
   it("a press on a step saves it", async () => {
     const user = userEvent.setup({ delay: null })
     const change = vi.fn()

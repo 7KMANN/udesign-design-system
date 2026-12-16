@@ -771,14 +771,6 @@
   outline-offset: var(--focus-ring-offset, 2px);
 }
 
-.entity-label {
-  display: inline-block;
-  padding: 0.25rem 0.5rem;
-  border-inline-start: 3px solid var(--entity-solid);
-  background: var(--entity-surface);
-  color: var(--entity-foreground);
-}
-
 .analytics-grid {
   display: grid;
   grid-template-columns: minmax(0, 2fr) minmax(15rem, 1fr);
@@ -855,6 +847,22 @@
   background: var(--data-tooltip, var(--foreground));
   color: var(--data-tooltip-foreground, var(--background));
   font-size: 0.75rem;
+}
+
+/* The chart's own tooltip with its caption (W4-31): the surface, then what it is. */
+.chart-tooltip-figure {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-2);
+  margin: 0;
+}
+.legend-card .chart-tooltip-figure {
+  margin-block-start: var(--space-4);
+}
+.chart-tooltip-figure > figcaption {
+  color: var(--muted-foreground);
+  font-size: var(--text-sm, 0.875rem);
+  line-height: var(--text-sm-leading, 1.25rem);
 }
 
 .form-preview {

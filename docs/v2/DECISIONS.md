@@ -3920,6 +3920,16 @@ plan's own; "slice's reading" a default a build slice took. Each is a default st
 **Status:** every entry in this round is `PROPOSED`, pending Kaleb's approval of the built pages in the
 browser, both themes and 375px. Nothing here is released. An entry whose slice has not run yet says so.
 
+**Approved, 2026-12-14:** Kaleb reviewed `wave-3-approval.md` and answered on the row check: "the
+checkboxes  deefault dont appear. they use horizontal space and really breaks the view on hthe mobile ops
+queue for example so we need to fix so long click to select then checkboxes appear i guess and when
+checkboxes appear dont full break the viewe like now its all seperate using too much vertical rest is
+fine". Every entry in this round is now `APPROVED`, as built, but these, which stay `PROPOSED`: D-86, D-87,
+D-88 and Δ-160, which the row check amends (W4-34, Δ-215 in round 30, changed in wave 4); Δ-155, which
+moved Steps and Disclosure to wave 4 (built there as Δ-208); and the items left for later, W3-15, W3-36
+and W3-38, which were not built. The fixes of wave 2's open issues (Δ-182 to Δ-191, after this round)
+were not part of his review and stay `PROPOSED`. Releasing v4.2.0 still waits for his separate go.
+
 ### D-86 · ListRow: the title opens, controls work · `PROPOSED` · amends D-65 departures 9 and 10 (`APPROVED`)
 
 **Kaleb, Q2:** "Title opens, controls work (Recommended)": clicking anywhere on the row opens it, but the
@@ -4001,7 +4011,9 @@ money confirm first.
 - `undo-core.ts` gives `isEditableTarget`, so it joins `core` with `use-shortcut` (Δ-157).
 - Not built: redo (Ctrl or Cmd+Shift+Z, Ctrl+Y), amending D-77 (W3-36, cut; next slice).
 
-### D-89 · DataTable on TanStack Table 9 and TanStack Virtual 3 · `PROPOSED`
+### D-89 · DataTable on TanStack Table 9 and TanStack Virtual 3 · `APPROVED` Kaleb, 2026-12-14
+
+Approved by Kaleb 2026-12-14 (review of wave-3-approval.md: "rest is fine"), as built.
 
 **Rule (the pin and the cost by slice 1, W3-01; the rest by slice 2, measured below):**
 
@@ -4074,7 +4086,9 @@ money confirm first.
   that fits is mounted. DataTable passes it with `mobile`, so a long table is not built twice. The
   default stays `"both"`.
 
-### D-90 · Filter bar, chips, and view state in the address · `PROPOSED`
+### D-90 · Filter bar, chips, and view state in the address · `APPROVED` Kaleb, 2026-12-14
+
+Approved by Kaleb 2026-12-14 (review of wave-3-approval.md: "rest is fine"), as built.
 
 **Kaleb, labels:** "E. Show less (Recommended)": a field people split by daily becomes a filter or a
 group, not a tag. Kaleb said AI-built screens tend to show too much; prefer showing less. On controls:
@@ -4114,7 +4128,9 @@ push, Back and Forward), `tests/components/filter-bar.test.tsx` (the parts and t
 remove, clear, F, the count, the drawer, axe), `tests/e2e/filters-and-views.spec.ts` (the chips, the
 operator, the address round trip, reload, Back, the 375 Drawer, the FilterChip matrix baseline).
 
-### D-91 · Saved views and display options, stored by the product · `PROPOSED`
+### D-91 · Saved views and display options, stored by the product · `APPROVED` Kaleb, 2026-12-14
+
+Approved by Kaleb 2026-12-14 (review of wave-3-approval.md: "rest is fine"), as built.
 
 **Rule (built by slice 4, W3-26 to W3-29; plan 3.7 is the planner's reading, the points marked
 "slice's reading" are slice 4's):**
@@ -4159,7 +4175,9 @@ operator, the address round trip, reload, Back, the 375 Drawer, the FilterChip m
   Display sheet, with no button and no Shift+V (Δ-173).
 - The job queue and the production table use them (Δ-172, Δ-173).
 
-### D-92 · Underline Tabs and link tabs · `PROPOSED`
+### D-92 · Underline Tabs and link tabs · `APPROVED` Kaleb, 2026-12-14
+
+Approved by Kaleb 2026-12-14 (review of wave-3-approval.md: "rest is fine"), as built.
 
 **Rule (built by slice 3, W3-21 to W3-23):** Tabs stays on Radix (D-76); the default stays `track` in
 v4.2.0, so no consumer's tabs change on re-add (planner's reading).
@@ -4181,7 +4199,9 @@ v4.2.0, so no consumer's tabs change on re-add (planner's reading).
 (`tabs-matrix.png`); `tests/e2e/filters-and-views.spec.ts` measures that selecting a tab moves no width
 and that Left and Right move and activate.
 
-### D-93 · Segmented ChoiceGroup and ToggleGroup · `PROPOSED`
+### D-93 · Segmented ChoiceGroup and ToggleGroup · `APPROVED` Kaleb, 2026-12-14
+
+Approved by Kaleb 2026-12-14 (review of wave-3-approval.md: "rest is fine"), as built.
 
 Amends D-49, as D-59 did. **Rule (built by slice 4, W3-24, W3-25; plan 3.8 is the planner's reading):**
 
@@ -4213,7 +4233,9 @@ Amends D-49, as D-59 did. **Rule (built by slice 4, W3-24, W3-25; plan 3.8 is th
   (`ud-toggle-check`), so it needs no script (planner's reading). `udesign-check` lends `ud-toggle` its
   press.
 
-### D-94 · The command menu · `PROPOSED`
+### D-94 · The command menu · `APPROVED` Kaleb, 2026-12-14
+
+Approved by Kaleb 2026-12-14 (review of wave-3-approval.md: "rest is fine"), as built.
 
 **Planner's reading:** on Base UI Autocomplete, departing from roadmap 3.1's cmdk; Ctrl or Cmd+K is
 reserved. Built by slice 5 (W3-30 to W3-32); cmdk was not needed: Autocomplete passed every check the
@@ -4268,7 +4290,9 @@ registry Dialog, Sheet, Select and Tooltip, Base UI Menu and Combobox, the regis
 Autocomplete shares Combobox's code, so over B it adds half a kilobyte gzipped. B reads 127.2 KB today
 against D-76's 125.7 KB: the registry Dialog, Sheet, Select, Tooltip and Popover grew in waves 1 and 2.
 
-### D-95 · EmptyState, Progress, Pagination, Search, Steps and Disclosure in React · `PROPOSED`
+### D-95 · EmptyState, Progress, Pagination, Search, Steps and Disclosure in React · `APPROVED` Kaleb, 2026-12-14
+
+Approved by Kaleb 2026-12-14 (review of wave-3-approval.md: "rest is fine"), as built.
 
 Kaleb's phone pagination: "Previous, Page 5 of 12, Next (Recommended)" (the static form is Δ-145). Steps
 and Disclosure in React were cut at slice 5's cut line and move to wave 4 (Δ-155).
@@ -4321,32 +4345,36 @@ the field (it needs a placeholder, which `:placeholder-shown` reads), or a link 
 
 ### Derived (wave 3)
 
-**Δ-147 · ListRow's ring is drawn inside the row.** `PROPOSED` The ring is the title's `::after` outline
+**Δ-147 · ListRow's ring is drawn inside the row.** `APPROVED` The ring is the title's `::after` outline
 at minus its width, so the queue pane that clipped the wave 1 Pressable's outside ring (the wave 1
 skeptic's finding) cannot cut it off. It uses `--interactive-focus` (the plan wrote `--ring`; the
 stylesheet test holds every outline to `--interactive-focus`, and in operations both are the deep accent;
 slice's reading). The highlighted row keeps the ring while the keys move it, also with the focus in the
 peek: `ListRows` sets `data-keyboard` until the next press anywhere, so a mouse press leaves the hover
 tone alone (slice's reading of plan 3.1's "the hover tone plus a 2px ring").
+Approved by Kaleb 2026-12-14 (review of wave-3-approval.md: "rest is fine"), as built.
 
-**Δ-148 · The open row keeps the hover tone; the selected fill means ticked.** `PROPOSED` On the queue the
+**Δ-148 · The open row keeps the hover tone; the selected fill means ticked.** `APPROVED` On the queue the
 open row was the selected fill with its bar; it is now the hover tone with `aria-current="true"`, and the
 fill, the bar and the box mean ticked. A visible change (plan section 9).
+Approved by Kaleb 2026-12-14 (review of wave-3-approval.md: "rest is fine"), as built.
 
-**Δ-149 · The bulk bar's placements and the toast inset.** `PROPOSED` Float and bar as D-87 says. Below
+**Δ-149 · The bulk bar's placements and the toast inset.** `APPROVED` Float and bar as D-87 says. Below
 768px the floating bar is fixed to the screen's foot, 16 in from each side, and sets
 `--toaster-inset-bottom` on `<html>` to its height plus 16 while it shows, so the toasts sit above it.
 `--z-sticky` gets its reader (it left `WAVE1_PENDING_HOOKS`). The float is `sticky` in the pane, so a
 page puts it last in a column as tall as the pane (the queue does).
+Approved by Kaleb 2026-12-14 (review of wave-3-approval.md: "rest is fine"), as built.
 
-**Δ-150 · Queue rows on ListRow, with the pickers in the row.** `PROPOSED` The show-less row (D-75):
+**Δ-150 · Queue rows on ListRow, with the pickers in the row.** `APPROVED` The show-less row (D-75):
 title, due or Overdue, the status as a ghost Picker showing its one box, the owner as a ghost Picker. A
 press on the row opens the peek; J and K move the highlight and the peek follows; X ticks; S and A open
 the status or owner Picker (the bulk bar's for ticked rows); Move, Assign, then "•••" with Archive and
 Delete in the floating bar. The queue's `.oq-row` rules go. Closes wave 2's "queue-row pickers wait for
 wave 3's ListRow".
+Approved by Kaleb 2026-12-14 (review of wave-3-approval.md: "rest is fine"), as built.
 
-**Δ-151 · The production table on DataTable.** `PROPOSED` Slice 2 (W3-13): `OpsTable` draws its rows with
+**Δ-151 · The production table on DataTable.** `APPROVED` Slice 2 (W3-13): `OpsTable` draws its rows with
 `DataTable`. The hand-made sticky `tableClass`, `SortHead` and `GroupToggle` go. The job code is the
 title cell, a link to its record (`?page=ops-record&job=…`), and the sticky leading column; the station
 and status Pickers stay in their cells; the "•••" and the right click hold the row's menu as before. The
@@ -4355,8 +4383,9 @@ pane keeps `data-density-default="compact"` (Δ-106) and its own one-height view
 statuses and stations already in the file; no new names), and `&rows=` loads up to 100,000 jobs. Under
 768px the jobs are `ListRow`s (the client, the status and the due date; the code is the check's hidden
 name), 25 a page, with the one-line Pagination. A visible change: the ops-table baselines move (plan section 9).
+Approved by Kaleb 2026-12-14 (review of wave-3-approval.md: "rest is fine"), as built.
 
-**Δ-152 · The Method filter as a chip, filters in a Drawer under 768px.** `PROPOSED` Amends Δ-107 and
+**Δ-152 · The Method filter as a chip, filters in a Drawer under 768px.** `APPROVED` Amends Δ-107 and
 Δ-120. On the queue, Status and Method are filter chips; the Method chip replaces the Method picker, and
 the toolbar pickers, the "Filters" sheet and the hand-made search field go (the search is `Search`). The
 production table gets the same Status and Method chips and `Search` (it had a search field and no
@@ -4366,8 +4395,9 @@ popup opens inside the sheet, a field Picker, remove), "+ Add filter", a slot fo
 (slice 4), "Clear" and "Done". Changes apply live, so "Done" only closes; F opens the drawer there
 (slice's reading). Both pages keep their filters and search in the address with the page number named
 `pg`, because the showcase routes its pages by `page`.
+Approved by Kaleb 2026-12-14 (review of wave-3-approval.md: "rest is fine"), as built.
 
-**Δ-153 · Static twins.** `PROPOSED` Slice 1: the `ud-list-row` family (`ud-list-rows`, `ud-list-row`,
+**Δ-153 · Static twins.** `APPROVED` Slice 1: the `ud-list-row` family (`ud-list-rows`, `ud-list-row`,
 `ud-list-row-check`, `ud-list-row-title`, `ud-list-row-meta`, `ud-list-row-controls`,
 `ud-list-row-actions`, `ud-list-group` on `<details>`, `ud-list-group-toggle` on its `<summary>`), CSS
 only: a ticked native `ud-checkbox` fills its row by `:has`; and `PRESSED_CLASSES`. A section in
@@ -4377,8 +4407,9 @@ only: a ticked native `ud-checkbox` fills its row by `:has`; and `PRESSED_CLASSE
 the page wires), `ud-link-tabs` and `ud-link-tabs-item` (links with `aria-current="page"`), and
 `ud-search-clear`; each in `PRESSED_CLASSES` where it presses, and in the articles section of
 `examples/static-catalog.html` (the chip's value opens the existing filters sheet).
+Approved by Kaleb 2026-12-14 (review of wave-3-approval.md: "rest is fine"), as built.
 
-**Δ-154 · Task rows on ListRow.** `PROPOSED` · amends D-65 departures 9 and 10 (`APPROVED`). Before,
+**Δ-154 · Task rows on ListRow.** `APPROVED` · amends D-65 departures 9 and 10 (`APPROVED`). Before,
 only the title opened a task (departure 9: a mouse-only title button) and the whole row was the tick's
 hit area (departure 10); now the tick's hit area is the row's height around the box (`--task-hit`) and
 the rest of the row opens the item. Slice 5 (W3-35): the task page's rows are `ListRow`s with
@@ -4397,12 +4428,13 @@ Everyone) is a segmented `ChoiceGroup` (D-93); its three entries leave the 375 s
 scope do not fit on one line ("Aujourd'hui" and "Tout le monde" under about 340px) the scope wraps under
 the heading instead of cutting it off. The project table's own rows (`ProjectsView`) keep `rowKeys`: a table is not
 a list (slice's reading). The 8 task baselines move.
+Approved by Kaleb 2026-12-14 (review of wave-3-approval.md: "rest is fine"), as built.
 
 **Δ-155 · Steps and Disclosure move to wave 4.** `PROPOSED` Slice 5 cut them at its cut line, with the
 redo keys (W3-36) and the static admin page (W3-38). `ud-steps` and `ud-disclosure` stay static-only
 patterns in v4.2.0 (`STATIC_PATTERNS`, `STATIC_ONLY`); DESIGN.md "Registry components" says so.
 
-**Δ-156 · Tests and forced colours.** `PROPOSED` Slice 1: `tests/contrast.test.mjs` holds the ring (3:1)
+**Δ-156 · Tests and forced colours.** `APPROVED` Slice 1: `tests/contrast.test.mjs` holds the ring (3:1)
 and the words (4.5:1) on every fill a row takes and the ticked bar (3:1) on the fill, the page and a card;
 in forced colours the group's chevron paints in `CanvasText` and the ticked bar in `Highlight`. The vitest
 files `selection-core`, `use-shortcut`, `list-row` and `bulk-bar`, and `tests/e2e/list-row.spec.ts`.
@@ -4420,23 +4452,27 @@ which Firefox does not support, so it cannot run there); WebKit 43 of 46. WebKit
 10001; this may be Playwright's Windows WebKit, not Safari, and is not fixed); its first render is
 1,011ms over 30 rows against a 1,000ms gate; and at 375 a status chosen in a row by touch showed no toast.
 They are open for the next slice.
+Approved by Kaleb 2026-12-14 (review of wave-3-approval.md: "rest is fine"), as built.
 
-**Δ-157 · `undo-core.ts` joins `core`.** `PROPOSED` (slice's reading) `use-shortcut`, in `core` because
+**Δ-157 · `undo-core.ts` joins `core`.** `APPROVED` (slice's reading) `use-shortcut`, in `core` because
 ListRow is, reads undo-core's `isEditableTarget`, so `core` installs `undo-core.ts` (no React, no sonner).
 The Toaster still installs it beside it and stays out of `core`. `scripts/test-registry.mjs` keeps the
 Toaster and the Drawer out of `core`.
+Approved by Kaleb 2026-12-14 (review of wave-3-approval.md: "rest is fine"), as built.
 
-**Δ-158 · Packaging.** `PROPOSED` (slice's reading) `selection-core.ts` ships as a file of `use-selection`
+**Δ-158 · Packaging.** `APPROVED` (slice's reading) `selection-core.ts` ships as a file of `use-selection`
 and `list-row`, not as an item of its own (the `copy-core.ts` pattern), so it needs no workbench page. The
 TanStack packages are devDependencies (D-89).
+Approved by Kaleb 2026-12-14 (review of wave-3-approval.md: "rest is fine"), as built.
 
-**Δ-159 · The bulk bar fits its pane.** `PROPOSED` (slice's reading) D-87's "as wide as its content
+**Δ-159 · The bulk bar fits its pane.** `APPROVED` (slice's reading) D-87's "as wide as its content
 up to the pane less 32" left a narrow pane with actions past the bar's edge (the workbench's
 four-quadrant view, a desk with the peek open on a small screen). The bar measures itself after each
 render and moves its ghost actions into "•••" one at a time until it fits, then "Select all" (first in
 the menu); a new pane width, count width, "Select all" or set of actions measures again from the full
 number. The queue passes `visible={{ desk: 2, phone: 1 }}`, so Archive sits with Delete in "•••"
 (Δ-150).
+Approved by Kaleb 2026-12-14 (review of wave-3-approval.md: "rest is fine"), as built.
 
 **Δ-160 · The queue row fits a 44rem list; the check shows under 768px.** `PROPOSED` (slice's reading)
 Operations leaves the list 44rem beside the peek (`--peek-width`). With the check's room and the two
@@ -4455,11 +4491,12 @@ would show on a phone.
 worktrees, each starting at Δ-161. The merge kept slice 2's numbers and renumbered the others: slice 3's
 entries are Δ-168 to Δ-171, slice 4's is Δ-172, and their references moved with them.
 
-**Δ-161 · A group heading stays at `--row-height`.** `PROPOSED` (lead's reading) The brief asked for 44
+**Δ-161 · A group heading stays at `--row-height`.** `APPROVED` (lead's reading) The brief asked for 44
 group rows; Δ-60 makes a group heading a body row at the row's height, so it is 36 in a compact table
 and 44 at regular density, on `--muted`, sticky under the header outside virtual mode.
+Approved by Kaleb 2026-12-14 (review of wave-3-approval.md: "rest is fine"), as built.
 
-**Δ-162 · The sticky parts take the surface under the table.** `PROPOSED` (lead's reading of wave 1 issue 3)
+**Δ-162 · The sticky parts take the surface under the table.** `APPROVED` (lead's reading of wave 1 issue 3)
 The scroll region sets a private `--table-surface` from where it sits: `--background` on the canvas, the
 work panel's `--card` in the operations `AppShellPanes`, `--surface-raised` in a Dialog, a Sheet or a
 Drawer, the card's fill in a Card; `--table-fill` on an ancestor wins in every case (the production
@@ -4469,28 +4506,34 @@ inherit the row's fill, so hover and the ticked fill still show) read it. `ud-ta
 `.ud-table-scroll` sets the same `--table-surface`, and `ud-table-sticky-columns`,
 `ud-table-sticky-start` (with `--sticky-offset`) and `ud-table-sticky-edge` are new. The header's fill
 changes on the canvas, from the card fill to the canvas: a visible change.
+Approved by Kaleb 2026-12-14 (review of wave-3-approval.md: "rest is fine"), as built.
 
-**Δ-163 · Touch pages, it does not virtualize.** `PROPOSED` (lead's reading) Past `virtualizeAt` on a coarse
+**Δ-163 · Touch pages, it does not virtualize.** `APPROVED` (lead's reading) Past `virtualizeAt` on a coarse
 pointer from 768px, DataTable pages its rows 100 at a time with `Pagination` and writes `aria-rowcount`
 and `aria-rowindex`; under 768px `mobile` gives the phone list, 25 a page. A virtual table under a finger
 scrolls fast enough to show blank rows, and a tablet press reads better as pages.
+Approved by Kaleb 2026-12-14 (review of wave-3-approval.md: "rest is fine"), as built.
 
-**Δ-164 · The production table keeps its own view bar.** `PROPOSED` (lead's reading) Its Move and Assign
+**Δ-164 · The production table keeps its own view bar.** `APPROVED` (lead's reading) Its Move and Assign
 chips, the "•••" with Archive and Delete, and Clear stay as they were, driven by `useSelection`, so the
 tested names and the bar's one height (Δ-101) hold. `DataTable`'s `bar` takes `BulkBar placement="bar"`
 for a new table; the workbench shows it.
+Approved by Kaleb 2026-12-14 (review of wave-3-approval.md: "rest is fine"), as built.
 
-**Δ-165 · `aria-rowcount` and `aria-rowindex` only when rows are missing.** `PROPOSED` (lead's reading) A
+**Δ-165 · `aria-rowcount` and `aria-rowindex` only when rows are missing.** `APPROVED` (lead's reading) A
 table with every row in the page writes neither; a virtual or paged one writes both, the header row 1.
+Approved by Kaleb 2026-12-14 (review of wave-3-approval.md: "rest is fine"), as built.
 
-**Δ-166 · DataTable installs `selection-core.ts`.** `PROPOSED` (lead's reading) DataTable ranges and ticks
+**Δ-166 · DataTable installs `selection-core.ts`.** `APPROVED` (lead's reading) DataTable ranges and ticks
 the page in its shown order with `selection-core`'s pure functions; the registry names every import, so
 `data-table` installs `selection-core.ts` as its own file, as `use-selection` does (Δ-158).
+Approved by Kaleb 2026-12-14 (review of wave-3-approval.md: "rest is fine"), as built.
 
-**Δ-167 · `ud-pagination` styles buttons.** `PROPOSED` (lead's reading) The React twin writes `<button
+**Δ-167 · `ud-pagination` styles buttons.** `APPROVED` (lead's reading) The React twin writes `<button
 type="button">` when the page changes in place; every `ud-pagination > a` rule has its `> button` twin
 (rest, hover, press, focus, current, disabled, the phone line and forced colours), so a static page and
 React look the same.
+Approved by Kaleb 2026-12-14 (review of wave-3-approval.md: "rest is fine"), as built.
 
 **Left for the next slice:** W3-15, ListRows' virtual mode (`aria-setsize`, `aria-posinset`), the first
 item on the cut line: `list-row` is in `core`, and `core` must stay free of `@tanstack/*`
@@ -4504,7 +4547,7 @@ reached its 90 minutes after W3-35 and spent the rest on W3-39, the hardening an
 
 **Wave 3 slice 3's own entries (Δ-168 to Δ-171).**
 
-**Δ-168 · Packaging of the filter bar and its address model.** `PROPOSED` (slice's reading)
+**Δ-168 · Packaging of the filter bar and its address model.** `APPROVED` (slice's reading)
 `view-state.ts` ships as a `registry:lib` file of `filter-bar`, not an item of its own (the
 `selection-core.ts` pattern, Δ-158); slice 4's items can install it too. `FilterField` is generic over its
 option and icon types, so the file imports no React. The address keeps commas, colons and "!" readable
@@ -4513,14 +4556,16 @@ escapes it, and a hand-typed value that is not valid escaping is kept as written
 unless the page names another param, so an app that routes by `page` passes `params: { page: "pg" }`.
 `memoryAddress()` is the adapter for a workbench or a test. The FilterChip workbench page shows a part of
 the `filter-bar` item, so `tests/workbench/coverage.test.ts` gains a list of such part pages.
+Approved by Kaleb 2026-12-14 (review of wave-3-approval.md: "rest is fine"), as built.
 
-**Δ-169 · The showcase keeps a page's own params in the address.** `PROPOSED` (slice's reading) The
+**Δ-169 · The showcase keeps a page's own params in the address.** `APPROVED` (slice's reading) The
 showcase rewrote `location.search` to its own params on every change, which dropped a list's filters on
 the first render and broke "reload keeps the state". It now keeps every param it does not own, as
 written, while the same page or workbench component is shown, drops them when that changes, and passes
 them into a framed page. Showcase code only (`showcase/src/App.tsx`).
+Approved by Kaleb 2026-12-14 (review of wave-3-approval.md: "rest is fine"), as built.
 
-**Δ-170 · A filter chip's quiet parts and its ring.** `PROPOSED` (slice's reading) The operator and the
+**Δ-170 · A filter chip's quiet parts and its ring.** `APPROVED` (slice's reading) The operator and the
 remove's x rest in the quiet text colour on `--secondary` (4.5:1 or more in all four profiles and themes)
 and take the ink on the hover and pressed steps, where the quiet colour falls to 3.97:1 (operations
 light); the value's inner text takes the part's colour. The ring is drawn outside the part at
@@ -4528,8 +4573,9 @@ light); the value's inner text takes the part's colour. The ring is drawn outsid
 part's own fill, because the ring on `--secondary-pressed` is 2.61:1 in operations light; on the page
 and on a neighbour at rest it is 3:1 or more. A held chip's parts take the disabled roles. In forced colours each part keeps a `CanvasText` edge
 and the remove's x paints in `CanvasText`.
+Approved by Kaleb 2026-12-14 (review of wave-3-approval.md: "rest is fine"), as built.
 
-**Δ-171 · Underline tabs wear the link tabs' classes.** `PROPOSED` (slice's reading) `TabsList
+**Δ-171 · Underline tabs wear the link tabs' classes.** `APPROVED` (slice's reading) `TabsList
 variant="underline"` renders `ud-link-tabs` and `ud-link-tabs-item`, so the underline look has one
 stylesheet for the React tabs, `LinkTabs` and static pages. The current bar is a background on the item,
 so in forced colours the current tab or link is filled with `Highlight` (Δ-118) and a disabled current
@@ -4537,10 +4583,11 @@ one is underlined. The tabs workbench matrix gains a `variant` block (track, und
 track checks name `variant: "track"`. `tests/motion-adoption.test.mjs` exempts TabsTrigger and Search
 with their reasons (the track classes sit just above TabsTrigger; the underline item's and the clear
 button's press are in `css/components.css`).
+Approved by Kaleb 2026-12-14 (review of wave-3-approval.md: "rest is fine"), as built.
 
 **Wave 3 slice 4's own entry (Δ-172).**
 
-**Δ-172 · Saved views on the job queue and the production table.** `PROPOSED` (slice 4, W3-29;
+**Δ-172 · Saved views on the job queue and the production table.** `APPROVED` (slice 4, W3-29;
 slice's reading; built as Δ-161 beside slices 2 and 3 and renumbered at the merge) The queue (`?page=ops-queue`) has three built-in views, All jobs, Mine and Overdue, and a
 seeded personal one, Embroidery; its Status and Method filters write the view's state; Display holds
 Group by (status, owner), Sort by (due date, job code, client) with Descending, and "Show completed
@@ -4554,8 +4601,9 @@ into TanStack's `columnVisibility`. As built in the slice, the search stayed out
 showcase kept a list of view params (`PAGE_STATE_PARAMS`); the merge changed both (Δ-173).
 
 **The merge's own entry (Δ-173).**
+Approved by Kaleb 2026-12-14 (review of wave-3-approval.md: "rest is fine"), as built.
 
-**Δ-173 · The saved views own the address on the job queue and the production table.** `PROPOSED`
+**Δ-173 · The saved views own the address on the job queue and the production table.** `APPROVED`
 (merge's reading) Slices 3 and 4 each wrote the same params (`status`, `method`, `q`, `sort`, `group`,
 `cols`, `view`) from two models. Joined, one owner writes them:
 - `useViewState` owns the address on both pages. The filter bar's chips show the view's Status and
@@ -4578,9 +4626,11 @@ showcase kept a list of view params (`PAGE_STATE_PARAMS`); the merge changed bot
 - Order from the top of the list: the view tabs with Display, then the filter chips (only while a filter
   is set), then the count and bulk bar of one height (Δ-101), then the rows.
 
+Approved by Kaleb 2026-12-14 (review of wave-3-approval.md: "rest is fine"), as built.
+
 **Wave 3 slice 5's own entries (Δ-174 to Δ-178).**
 
-**Δ-174 · The command menu gives the focus back by hand.** `PROPOSED` (slice's reading) Opened by a key
+**Δ-174 · The command menu gives the focus back by hand.** `APPROVED` (slice's reading) Opened by a key
 or from code, the Radix Dialog has no trigger to return to, so the store records what held the focus as
 it opened (or the button passed to `open(opener)`, or the `currentTarget` of the click event when a page
 writes `onClick={menu.open}`, because Safari gives a pressed button no focus) and
@@ -4588,35 +4638,40 @@ puts it back on close; after a Go to, the new page's first `h1` (or `main h2`) t
 `tabindex="-1"` added. An item's `run` waits until the menu has closed and the focus is back, so its
 toast renders in the page, not in the closing dialog's toast slot (D-77). The open menu carries
 `data-open`, as a Base UI popup does, so one attribute marks every open popup.
+Approved by Kaleb 2026-12-14 (review of wave-3-approval.md: "rest is fine"), as built.
 
-**Δ-175 · The command menu's listbox is its scroll container.** `PROPOSED` (slice's reading) Axe flags a
+**Δ-175 · The command menu's listbox is its scroll container.** `APPROVED` (slice's reading) Axe flags a
 scrolling region no key can reach; the options are reached from the field (`aria-activedescendant`),
 which axe accepts only when the region that scrolls is the combobox's own popup. So the list scrolls, not
 the body around it.
+Approved by Kaleb 2026-12-14 (review of wave-3-approval.md: "rest is fine"), as built.
 
-**Δ-176 · In the showcase, Ctrl+K opens it on the ops screens only.** `PROPOSED` (planner's reading,
+**Δ-176 · In the showcase, Ctrl+K opens it on the ops screens only.** `APPROVED` (planner's reading,
 plan section 4: "every ops page") One provider wraps every showcase page, so it stays mounted through a
 Go to and the focus lands on the new page's heading; its shortcut is on for the job queue, the record,
 the production table and Shop Floor. Go to lists each showcase page by the workbench rail's name, with
 codes and French words as keywords ("tableau", "dossier"); Create holds "New job", an info toast in this
 preview. No visible button opens it on these screens.
+Approved by Kaleb 2026-12-14 (review of wave-3-approval.md: "rest is fine"), as built.
 
-**Δ-177 · The job queue's commands.** `PROPOSED` (slice's reading) "Actions for 3 jobs" while rows are
+**Δ-177 · The job queue's commands.** `APPROVED` (slice's reading) "Actions for 3 jobs" while rows are
 ticked (Change status…, Assign to…, Archive), else "Actions for J-2418" for the highlighted job that the
 filters still show (Open, Change status…, Assign to…, Copy link, Archive). Each is the row menu's or the
 bulk bar's own action, so it applies at once with its Undo toast (Kaleb, Q3: "Apply now, 8s Annuler
 toast (Recommended)"). Delete is not offered: it confirms first, from the row menu or the bulk bar (D-81).
 The current status and the current owner show in their sub-lists, disabled, with the reason.
+Approved by Kaleb 2026-12-14 (review of wave-3-approval.md: "rest is fine"), as built.
 
-**Δ-178 · EmptyState and Progress render their static twins' classes.** `PROPOSED` (slice's reading)
+**Δ-178 · EmptyState and Progress render their static twins' classes.** `APPROVED` (slice's reading)
 Both React twins now write the `ud-*` classes, so a static page and React are one stylesheet, as Search
 and Pagination are (Δ-153). EmptyState's spacing follows `ud-empty-state`: 8 between its parts, the
 action 16 below the text, so its title sits 4 further from its description than the old Tailwind
 EmptyState drew it. `progress` joins `core` (48 files) and leaves `STATIC_PATTERNS` and `STATIC_ONLY` for
 `MIRROR` and the builders' list.
+Approved by Kaleb 2026-12-14 (review of wave-3-approval.md: "rest is fine"), as built.
 
 **Δ-179 · Lists after the wave 3 skeptic: a tick keeps the highlight, the bulk bar keeps its room, a
-ticked row keeps its fill.** `PROPOSED` (fix's reading, from the skeptic's confirmed list) D-87 said "a
+ticked row keeps its fill.** `APPROVED` (fix's reading, from the skeptic's confirmed list) D-87 said "a
 tick never moves the highlight", but a press on the check moved it, and the open peek followed it. Now
 only a plain press on the title sets the highlight; a press on the check, a Shift or Ctrl tick and hover
 never do. A check focused by the keyboard (Tab onto the task tool's check, `tabStop="check"`) sets it,
@@ -4629,8 +4684,9 @@ sticky bar is its own room in the flow, so the list adds none (a padding there w
 under the last row; fix's reading of the skeptic's "padding-block-end"). A ticked row that is also
 highlighted, open or keyboard-focused keeps the selected fill (Δ-148: the fill means ticked); before,
 the open and focused rules outweighed it and showed the hover tone.
+Approved by Kaleb 2026-12-14 (review of wave-3-approval.md: "rest is fine"), as built.
 
-**Δ-180 · The production table after the wave 3 skeptic.** `PROPOSED` (fix's reading) DataTable's phone
+**Δ-180 · The production table after the wave 3 skeptic.** `APPROVED` (fix's reading) DataTable's phone
 list follows the desk's order: grouped, the groups in `meta.groupOrder`, each in the sort (it listed Done
 jobs first). `mobilePage` and `onMobilePageChange` control its page; the production table keeps it as
 `pg` in the address, with the view it belongs to in the history entry, so a reload, Back and Forward keep
@@ -4647,8 +4703,9 @@ filter bar's "Clear". The phone's Display sheet has no visible properties, which
 show. The sort line says "soonest first" or "latest first" for the due date, "A to Z" or "Z to A" for
 the code and the client, "lowest first" or "highest first" for figures. On the job queue a row's status
 or owner toast names the job's title under its code, as Archive does.
+Approved by Kaleb 2026-12-14 (review of wave-3-approval.md: "rest is fine"), as built.
 
-**Δ-181 · A held filter chip says so; the command menu's chip remove is 44 on touch.** `PROPOSED` (fix's
+**Δ-181 · A held filter chip says so; the command menu's chip remove is 44 on touch.** `APPROVED` (fix's
 reading) A disabled `FilterChip` carries `aria-disabled="true"` on its group, and the static chip takes
 the same attribute (`ud-filter-chip[aria-disabled="true"]` greys its parts), so the field's text, which
 sits outside any disabled control, is not read as live text (axe held it to 4.5:1 and found 3.17:1). The
@@ -4656,6 +4713,7 @@ command menu's context-chip remove stays 28 in the chip and gets a 44 hit area o
 where a tap is its only use (ban 20, D-33).
 
 The next derived ID is Δ-182.
+Approved by Kaleb 2026-12-14 (review of wave-3-approval.md: "rest is fine"), as built.
 
 ## Wave 2 open issues (fix/w2-open-issues)
 
@@ -4814,7 +4872,7 @@ Slice 1 published the record's side column, `--record-side-width` (Δ-214). **Ru
 - **The record page.** `RecordLayout` (in `core`): `RecordHeader`, `RecordSidebar`, `RecordMain`, rendering `ud-record` and its parts (Δ-209). From 1024px the header and the main column, at most `--content-max`, sit beside a sidebar of `--record-side-width`, sticky in the pane, on a 1px `--border` rule; no card, no shadow (D-71). Under 1024px the sidebar folds behind "Détails" (Δ-207). The hot properties sit under the title (the status is the record's one box, D-75); the record's sections are underline tabs.
 - **The property list.** `PropertyList`, `PropertyGroup`, `Property`, `PropertyFoot` (in `core`): a `<dl>`, each label 12/16 muted over its value; the value is its control, a full-width ghost trigger 32 high on a mouse from 768px and 44 on touch and under it, its text 14/20; a fact in plain words takes the same height, so the values line up (slice's reading). No row lines (D-70), no card. An empty value names its action, never a dash (the control's placeholder, or `empty` on a read-only one). `readOnly="<reason>"`: plain text and a lock, a 24px ghost button (44 on touch) named "Pourquoi verrouillé" whose Tooltip says the reason (Δ-216). Past 12 properties a Search filters by label, accents aside, through groups ("Aucune propriété ne correspond"). `PropertyGroup` folds through `Disclosure`, open while a search runs. `PropertyFoot`: "Créée il y a 3 jours par Jules · Modifiée hier", each time a `RelativeTime` (Δ-217). A control finds its label through `usePropertyField()`: `EditableText` points `aria-labelledby` at the `<dt>`; a Picker takes the label and says it with its value.
 - **The edit model.** A Picker (status, owner, due, payment) applies on pick and closes; the page offers Annuler through `toast.undo` for 8s, then Ctrl or Cmd+Z (Kaleb, Q3, above). Deletes, invoices and money confirm first (D-77, D-81). A text is an `EditableText` (not in `core`: it fires toasts): at rest a button drawn as its text with the ghost hover, named by its label and its value, a hidden hint "Entrée pour modifier" through `aria-describedby`. A click, Enter or F2 edits in an Input (a Textarea when `multiline`) of the same type size, its text selected, the field named by the label. Enter saves (multiline: Ctrl or Cmd+Enter) and returns the focus; Tab saves on the blur and moves on; Escape puts the value back and returns the focus; the keys it takes stop there, so an Escape never closes a dialog around it. An unchanged value saves nothing; an empty `required` one stays in edit, `aria-invalid`, its message under it, and a blur keeps the text. `onCommit(next, previous)` may return a promise: the new value shows at once with a Spinner and `aria-busy` (ban 15), and a second edit waits; a rejection or a throw puts the old value back, calls `toast.error` with the reason and focuses the value. `undo={{ label }}` fires `toast.undo(label(next), () => onCommit(previous, next))` once the save succeeded, never after a refusal. `defaultEditing` starts in edit without taking the page's focus (a new record's title; slice's reading). The keys and the commit live in `edit-core.ts`, plain and installed with it, so a product's own field can run them.
-- **The showcase record (W4-27).** `?page=ops-record` is on these parts: the title and the next step are `EditableText` with their Undo; status, owner, due and payment are ghost Pickers in the sidebar, each with Undo and an activity line; the fake API refuses one owner ("Rosalie is away until Monday"), and the page says so in an error toast while the Picker puts the value back; the invoice is read-only with its reason; methods, quantity, client and contact are plain facts; the foot gives who made it and who changed it last. The activity moved from a card in Overview to its own "Activity" tab, a `Timeline` with a comment box (D-101); the empty "History" tab went. The due stays a Picker of presets until the DatePicker, and the breadcrumb stays hand-made until `AppShellHeader` (slice 5). The page is English, so the fold says "Details".
+- **The showcase record (W4-27).** `?page=ops-record` is on these parts: the title and the next step are `EditableText` with their Undo; status, owner and payment are ghost Pickers in the sidebar, each with Undo and an activity line; the fake API refuses one owner ("Rosalie is away until Monday"), and the page says so in an error toast while the Picker puts the value back; the invoice is read-only with its reason; methods, quantity, client and contact are plain facts; the foot gives who made it and who changed it last. The activity moved from a card in Overview to its own "Activity" tab, a `Timeline` with a comment box (D-101); the empty "History" tab went. Slice 5 made the due date a `DatePicker` and added a "Pickup time" `TimeField`, and put the trail in `AppShellHeader` with `Breadcrumbs` (W4-29, Δ-210). The page is English, so the fold says "Details".
 
 ### D-98 · A dense description list for operations · `PROPOSED` · amends D-57 (`APPROVED`)
 
@@ -4871,13 +4929,24 @@ No answer of Kaleb's names it: the planner's reading of roadmap spec 13, the hom
 The top of a record or a list page in AppShell (roadmap spec 20). A decision of its own beside D-52 (`APPROVED`), which is a presentation page's header and stays as it is.
 
 - **Breadcrumbs (W4-19)**, `breadcrumbs.tsx`, in `core`, no Base UI. `items: { label, href?, menu?, menuLabel? }[]` and `renderLink`, the product's router link (ban 17; a plain `<a>` without it). A `<nav aria-label="Fil d'Ariane">` ("Breadcrumb" in English) around an `<ol>`: the ancestors are muted links, the last item is the page itself, a `<span aria-current="page">` in ink, never a link; an ancestor without `href` is plain text. The separators are drawn by the stylesheet with empty alternative text (`content: "/" / ""`), so a screen reader hears the pages alone. One line: each label is cut with an ellipsis at 16rem. A crumb with `menu` gets a chevron button (`aria-haspopup="menu"`, "Autres vues : Commandes") which the product wraps in its own Menu (`menu: (trigger) => <Menu><MenuTrigger render={trigger} />...</Menu>`), so `core` keeps no Base UI (slice's reading of "opens the product's Menu"). Under 768px only the parent shows, as "← Commandes", on the touch floor, and the chevron hides. It writes the `ud-breadcrumbs` markup, so the React and the static breadcrumbs read the same rules (Δ-205).
-- **AppShellHeader (W4-20)**, in `app-shell.tsx`, a name of its own beside D-52's page header. It sits where AppShellToolbar sits, on the same panel top (the card fill, the inline padding, the panel's hover ladder, the rim from md, the header divider), which both now share. A grid: `breadcrumbs`, then `actions` and the page's one `accent` (rule 14) on the first row, its height `--toolbar-height` (44); a record adds `title` (the page's `<h1>`, `--text-h1`, 20/600 in operations, a node so an editable title can sit there), a `status` before it, a `badge` after it, a muted `description`, and `tabs` (underline Tabs or LinkTabs) whose line replaces the header's bottom rule. Under 768px the accent goes full width under the title (planner's reading); the product folds its actions into "•••" there. AppShell, AppShellSidebar, AppShellToolbar's own classes and AppShellPanes are unchanged.
+- **AppShellHeader (W4-20)**, in `app-shell.tsx`, a name of its own beside D-52's page header. It sits where AppShellToolbar sits, on the same panel top (the card fill, the inline padding, the panel's hover ladder, the rim from md, the header divider), which both now share. A grid: `breadcrumbs`, then `actions` and the page's one `accent` (rule 14) on the first row, its height `--toolbar-height` (44) inside the panel's 1px rim and divider, 46 in all from 768px (open issue 7); a record adds `title` (the page's `<h1>`, `--text-h1`, 20/600 in operations, a node so an editable title can sit there), a `status` before it, a `badge` after it, a muted `description`, and `tabs` (underline Tabs or LinkTabs) whose line replaces the header's bottom rule. Under 768px the accent goes full width under the title (planner's reading); the product folds its actions into "•••" there. AppShellSidebar and AppShellToolbar's own classes are unchanged; AppShellPanes gains the docked peek's column (W4-04) and AppShell `sidebar` (D-103).
 
 ### D-103 · The sidebar rail · `PROPOSED`
 
 W1-12, moved from wave 1's cut line; Ctrl or Cmd+\ is the planner's reading of the roadmap's proposal.
 
-Filled by slice 5 (W4-28).
+**Rule (built by slice 5, W4-28; DESIGN.md "Layout"):**
+
+- `AppShell sidebar="full" | "rail" | "auto"`, written as `data-sidebar`; `full` stays the default, so no consumer changes width. From 768px `rail` is `--sidebar-rail-width` (4rem) wide; `auto` is full and folds to the rail at 880px or less (Linear). Under 768px nothing changes: the nav opens in its Sheet (D-36). No motion on the fold. `app-shell.tsx` stays a server component: it only writes the attribute.
+- One rule set in `css/components.css` draws the rail for the React parts and for `ud-app-shell[data-sidebar]` alike: the shell's column; each nav item its icon, centred in 48px; its label and its count visually hidden (the clip pattern), so they stay its accessible name; the group headings hidden and the groups 8px apart. The shell takes the narrow column; the sidebar's parts fold under any `data-sidebar` ancestor, so a workbench cell can show one item in the rail (slice's reading).
+- In the rail a React `NavItem` shows its label and count in a Tooltip on its right, after the tooltip delay on hover and at once on a keyboard focus, never on touch; the item does not point at it (`aria-describedby`), so the name is said once. Outside the rail the Tooltip never opens, and the rail unfolding closes an open one. A `NavGroup` shows its items while folded, open or closed, since no heading is there to open it; it keeps its name (`aria-labelledby` on the hidden heading). Every item in a sidebar that may fold needs its icon.
+- `useSidebarMode({ storageKey = "ud-sidebar", defaultMode = "full", initial, onChange })` gives `mode`, `folded`, `setMode` and `toggle`; the stored value is read before the first paint, another tab's change is followed, and `null` stores nothing. The toggle sets `full` or `rail`, so a person's choice leaves `auto` (slice's reading): folded by the width, the toggle opens it full.
+- `SidebarToggle` (`folded`, `onToggle`, `controls`): a ghost IconButton, "Réduire le menu" or "Agrandir le menu" ("Collapse the menu", "Expand the menu" in English, from the nearest `lang`), `aria-expanded`, `aria-controls` the sidebar's id, its Tooltip naming Ctrl or Cmd+\, bound through `use-shortcut` (so the keys stand down in a field, a dialog or a menu). The product puts it first in the toolbar or the header with `max-md:hidden`, where the phone's menu button sits. The logo shows its mark while folded (`<Lockup variant="mark">`, the product's own choice).
+- Static: `<body class="ud-app-shell" data-sidebar="rail">`, each item's `title` its tooltip (the browser's own, with no script), the groups written `open`: a closed `<details>` keeps its items folded, with no heading to open it (a known limit, in Δ-213).
+- `--sidebar-rail-width` leaves `WAVE1_PENDING_HOOKS`, which is now empty. `nav-item` adds `icon-button`, `tooltip` and `use-shortcut` to its registry dependencies, all in `core`.
+- The ops pages use it (Δ-210): the toggle first in the header, Ctrl+\, the choice kept per person.
+
+Tests: `tests/components/nav-and-appearance.test.tsx` (the fold by mode and width, the hook, the toggle and its keys, the open group, the tooltip, axe), `tests/e2e/wave4-finish.spec.ts` (the toggle, Ctrl+\, the tooltips on hover and on Tab, the Tab order, kept after a reload, `auto` at 860 and 1000, nothing at 375, the static twin, the matrix rows), the `nav-item-matrix` baseline (two rail rows).
 
 ### D-104 · A 24px avatar for rows · `PROPOSED` · amends D-64 (`APPROVED`)
 
@@ -4901,7 +4970,7 @@ Filled by slice 5 (W4-28).
 
 - Where a product's own rule conflicts with an approved design system rule, the product's rule is revised to match.
 - A tool may keep a small deviation for its own quirks when it is contained (one file or one class), marked at the spot with a `DS-GAP: <what> (<why>)` comment and listed in the product's docs. Whenever the design system can cover it, it moves in, and the mark goes.
-- The mark is GlobalVision's existing `DS-GAP` comment (lead's reading).
+- The mark extends GlobalVision's existing `// DS-GAP: <component>` mark with the reason in brackets; an existing mark gains it when its file is next changed (lead's reading).
 
 ### D-107 · Show less is a strong default; no data is lost · `PROPOSED` · amends D-75 (`APPROVED`)
 
@@ -4923,7 +4992,7 @@ Filled by slice 5 (W4-28).
 
 **Δ-194 · The showcase body is Geist (plan Δ-181, W4-08).** `PROPOSED` `showcase/src/index.css` sets the page body in `--font-body`, the interface face, where it read `--font-display`: in `presentation` every text that set no face of its own (an ops page's body, a button's label, a toast) was Montserrat, against DESIGN.md "Typography" ("Geist carries interface text, buttons included"). Headings keep `--font-display`: the shipped helpers (`.ud-display`, `.ud-h1` and their kin) set it, but many of the showcase's own headings (the print page's title, its section headings) set no face and inherited it from the body, so the plan's "headings keep it by their own rules" did not hold. The slice gives those preview headings (`.preview-heading h1`, `.section-heading h2`, `.collection-toolbar h2`) `--font-display` in their own rule. A global heading rule was tried and dropped: the workbench, the task tool and the matrices set Geist on a container, and their headings inherit it, so a rule on every heading would have moved them to Montserrat (slice's reading). Operations does not change: its two faces are both Geist. From wave 2's "Later" list.
 
-**Δ-195 · One due mark in the showcase (plan Δ-182, W4-06).** `PROPOSED` The showcase had three that disagreed: the queue's row ("Overdue, Dec 9" in Badge B), the production table's cell (the date, then "Overdue" in Badge B) and the task tool's mark (a clock and "en retard"). The queue's `DueDate` (`OpsQueue.tsx`, imported by `OpsRecord.tsx`) now wraps the registry one with the same name and props: the row form in a row ("Overdue", "Today", "Soon" or "Fri, Dec 18"), the full form in the peek and the record ("Overdue · Wed, Dec 9"). The table's cell and the task tool's mark are left for slice 5's integration, whose baselines they move (slice's reading: slice 1's expected baselines are the queue and the record only).
+**Δ-195 · One due mark in the showcase (plan Δ-182, W4-06).** `PROPOSED` The showcase had three that disagreed: the queue's row ("Overdue, Dec 9" in Badge B), the production table's cell (the date, then "Overdue" in Badge B) and the task tool's mark (a clock and "en retard"). The queue's `DueDate` (`OpsQueue.tsx`, imported by `OpsRecord.tsx`) now wraps the registry one with the same name and props: the row form in a row ("Overdue", "Today", "Soon" or "Fri, Dec 18"), the full form in the peek and the record ("Overdue · Wed, Dec 9"). The table's cell and the task tool's mark are left for slice 5's integration, whose baselines they move (slice's reading: slice 1's expected baselines are the queue and the record only). The production table's cell (`OpsTable.tsx` `Due`) and the task tool's mark (`task-tool/parts.tsx` `DueMark`) were not moved in wave 4 (their baselines); carried to wave 5.
 
 **Δ-196 · The peek's modes by width (plan Δ-183, W4-11).** `PROPOSED` (planner's reading) From 1024 docked, from 768 to 1023 floating over the list's end, under 768 the full-height Drawer. The middle mode departs from roadmap spec 9's right Sheet: a Sheet is modal, and J and K must keep moving the list behind it. The floating panel is `absolute` in `AppShellPanes` (its containing block, Δ-214), so the list keeps its whole width under it and stays live. Built in `peek.tsx` (`usePeekMode`, through `matchMedia`, so a frame or a zoom answers as a window does; `peekModeFor` in `peek-core.ts` holds the breakpoints).
 
@@ -4935,7 +5004,7 @@ Filled by slice 5 (W4-28).
 
 **Δ-200 · The queue on the Peek (plan Δ-187, W4-15).** `PROPOSED` `OpsQueue.tsx`'s own `JobPeek` (a pane from 768, a full-screen Sheet below) is replaced by the registry `Peek` through `usePeek`, last in `AppShellPanes`. Its body: `PeekTitle` with the code, the status and owner as ghost Pickers (applied at once with the 8s undo toast, D-77), the next step and its one accent, the facts that left the row (Kaleb, labels: "E. Show less (Recommended)"; D-75) in the dense list (D-98): client and contact, methods, quantity, sizes, the full due form, payment; then the last four activity lines. Its "•••" holds Archive and Delete (Delete confirms first, D-81), so the actions that take a job away are in the peek as well as the row's menu (D-78). The rows' owners are the 24px avatar (D-104); the owner column is 8px narrower. The exports `OpsRecord.tsx` imports keep their names and props (`DATA`, `DueDate`, `JobStatus`, `Person`, `OpsSidebar`, `OpsPhoneNav`, `methodWords`, `MUTED`, `NUM`, `SMALL`, `FAKE_DELAY`); `Person` gains an optional `size`. `ops-queue.css` loses `.oq-peek-sheet`. The highlight follows the peek's item (Back, Forward, Previous, Next) and the peek follows the highlight (J, K).
 
-**Δ-201 · Shift+F10 and the marked row (plan Δ-188, W4-16).** `PROPOSED` (planner's reading) A ContextMenu opened by Shift+F10 or the menu key highlights its first enabled item, as a keyboard-opened menu does (WAI-ARIA menu button), by focusing it when the popup mounts; a right click and a long press highlight nothing, as before. The ListRow it acts on carries `data-menu-open` while it is open, so it keeps its hover tone under the menu (`ud-list-row`); the mark goes when the menu closes. The trigger tells the two apart by its own key event's mark, or a `contextmenu` whose `pointerType` is empty. In a list whose long press ticks (`data-long-press="select"`, W4-34), a touch's long press is the list's, and Base UI's own long press and the browser's menu stand down there; a right click and the keys still open the menu.
+**Δ-201 · Shift+F10 and the marked row (plan Δ-188, W4-16).** `PROPOSED` (planner's reading) (amends D-78) A ContextMenu opened by Shift+F10 or the menu key highlights its first enabled item, as a keyboard-opened menu does (WAI-ARIA menu button), by focusing it when the popup mounts; a right click and a long press highlight nothing, as before. The ListRow it acts on carries `data-menu-open` while it is open, so it keeps its hover tone under the menu (`ud-list-row`); the mark goes when the menu closes. The trigger tells the two apart by its own key event's mark, or a `contextmenu` whose `pointerType` is empty. In a list whose long press ticks (`data-long-press="select"`, W4-34), a touch's long press is the list's, and Base UI's own long press and the browser's menu stand down there; a right click and the keys still open the menu.
 
 **Δ-202 · `ud-list-detail`, `ud-description-list-dense`, `ud-avatar-sm` (plan Δ-189, W4-12 to W4-14).** `PROPOSED` (planner's reading) The static twins. `ud-list-detail`: `ud-list-detail-list` beside `ud-list-detail-panel` (an `<aside>`, sticky at the pane's top, at most the screen's height, scrolling alone, `--peek-width` wide behind a 1px seam) from 1024px; under 1024 the item stacks under the list. The open item comes from the server (`?item=`) or, on a plain file, from `:target`: each item is an `<article id tabindex="-1">`, the targeted one shows, else the first; the open row's title carries `aria-current="true"`. No script. `examples/static-catalog.html` "Suivi des commandes" shows it with two orders, `data-lead` rows with `ud-avatar-sm` leads and `ud-description-list-dense` facts. `ud-description-list-dense` and `ud-avatar-sm` are D-98's and D-104's twins. The MIRROR in `tests/component-css.test.mjs` names them under `peek`, `description-list` and `avatar`.
 
@@ -4953,17 +5022,29 @@ Filled by slice 5 (W4-28).
 
 **Δ-209 · `ud-record`, `ud-timeline` (plan Δ-196, W4-24, W4-26).** `PROPOSED` (planner's reading: roadmap row 19 says no static timeline; the markup is a list with no behaviour, so it ships) CSS only, no script. `ud-record` with `ud-record-header`, `ud-record-side` (an `<aside>`) and `ud-record-main`: the grid of `RecordLayout`; under 1024px the side stacks open after the header, with no fold. `ud-timeline` with `ud-timeline-day`, `ud-timeline-items`, `ud-timeline-item`, `ud-timeline-badge` (`data-tone`), `ud-timeline-body`, `ud-timeline-text`, `ud-timeline-who`, `ud-timeline-time`, `ud-timeline-actions`, `ud-timeline-more` (an event's longer text), `ud-timeline-hidden` and `ud-timeline-toggle` (in `PRESSED_CLASSES`), `ud-timeline-comment`, and `data-condensed`. The React `Timeline` renders the same classes. `examples/static-catalog.html` shows both, in French: a client's order and its activity.
 
-**Δ-210 · The ops pages on the header and the rail (plan Δ-197, W4-29).** `PROPOSED` Filled by slice 5.
+**Δ-210 · The ops pages on the header and the rail (plan Δ-197, W4-29).** `PROPOSED` (planner's reading, with the slice's readings marked) `ops-record` and `ops-queue` put the parts of this wave together.
+  - **The record:** `AppShellHeader` replaces the toolbar and its hand-made breadcrumb: the trail "Production / Job queue / J-2431" (the queue a real link, followed through the showcase's router; "Production" plain text, no page of its own), the "•••" menu as the actions, the next action as the one accent, the title as the `h1` (EditableText), the status as the badge, the client and the due date as the description. On a phone the trail reads "← Job queue". Copy link stays in "•••", not a second button beside it (slice's reading of show less); the record's tabs stay in its main column, beside the properties, not in the header (slice's reading: the header's tabs would run over the sidebar). In the properties the due date is the DatePicker (`ghost`, `due`, `required`, the job's done status) and a new "Pickup time" is a TimeField (09:00 to 17:00 by 30 minutes, the preview's sample hours), both applying at once with Annuler and an activity line.
+  - **The queue:** `AppShellHeader` with the trail "Production / Job queue" from 768px and the search and the filters in its accent slot, so the desk keeps one 44 row (the search is 10rem from 768 to 1023px and 14rem from 1024, so at 768 the trail keeps "Job queue" whole; slice's reading); the page's `h1` carries the same words for a screen reader there (`md:sr-only`) and shows on a phone, where the trail would only say "← Production", a page that does not exist (slice's reading). The peek's due date is a DatePicker `chip` among the hot properties and leaves the dense facts (shown once); its activity is the condensed Timeline, its days `h4` under the section's `h3`.
+  - **The rail on both:** `useSidebarMode()` and the toggle first in the header, Ctrl+\ too; the sidebar shows the logo's mark while folded. `ops-table` and `ops-floor` keep the full sidebar, so their baselines do not move.
+  - **Fixed on the way:** EditableText's value was capped at its container's width although its margins pull it 1rem wider, so a title sized by its own text wrapped one word early; the cap is now `calc(100% + 1rem)` (`editable-text.tsx`).
+  - The dead `.oq-record*` rules of `ops-queue.css` and the unused `.or-head` rule are gone; the activity helpers moved to `showcase/src/pages/ops/activity.tsx`, shared by the record and the peek.
+  - Tests: `record.spec.ts` (the trail and its phone form, the due date typed "demain", a preset and the month's keys with Undo, the pickup time, axe with the DatePicker open in both themes), `peek.spec.ts` (the due chip by typed day, preset, keys and Escape; the condensed Timeline). The queue's top moved from `app-shell-toolbar` to `app-shell-header` in `filters-and-views`, `wave1-answers` and `wave1-finish`.
 
-**Δ-211 · Toasts into the confirm's slot (plan Δ-198, W4-30).** `PROPOSED` Filled by slice 5.
+**Δ-211 · Toasts into the confirm's slot (plan Δ-198, W4-30).** `PROPOSED` (slice's reading) Wave 2's review asked that toasts already on screen move into an opened ConfirmDialog's slot and its Tab order, and that only toasts with Undo move. The first half was already true: the Toaster's container moves into the topmost open host's toast slot (W2-19), toasts on screen with it, and the slot sits inside the dialog, so Annuler is a Tab stop of the confirm's own trap. A test now holds it (`toast-and-confirm.test.tsx`: an Undo toast shown before the confirm opens moves into it, Tab reaches its Annuler, Enter undoes, and the Toaster goes back to `<body>` when it closes). The second half is not built: every toast moves, since a toast left behind an inert page can be neither read nor closed, and splitting them needs a second sonner Toaster. No registry code changed.
 
-**Δ-212 · Dashboard and Analytics (plan Δ-199, W4-31).** `PROPOSED` Filled by slice 5.
+**Δ-212 · Dashboard and Analytics (plan Δ-199, W4-31).** `PROPOSED` (planner's reading) Dashboard's client cells are plain text (D-75: the status is the row's one box; the entity colours were a second one), on the desk table and the phone cards, and its "Responsive collection" eyebrow, a component's name, is gone: the heading names the work. Analytics' "Tooltip surface" is now the chart's own tooltip, drawn from `--data-tooltip`, labelled as such ("The chart's tooltip"), with a caption that says a control's name shows in the registry Tooltip. The `tooltip` workbench page shows the two side by side ("Beside the chart's tooltip"), and `responsive-collection` gains a "Desk, 1024px" frame beside its "Phone, 375px" one, the pair. The unused `.entity-label` rule left `showcase/src/index.css`.
 
-**Δ-213 · Tests, forced colours, engines, open issues (plan Δ-200, W4-32).** `PROPOSED` Filled by slice 5.
+**Δ-213 · Tests, forced colours, engines, open issues (plan Δ-200, W4-32).** `PROPOSED` (planner's reading)
+  - **Engines:** `wave4-engines.ts` runs the peek docked at 1280, its full-height drawer at 375, the peek's due chip (typed day, preset), the record's due date on the phone's bottom sheet, and the pickup time at 1280 and 375, in Chromium, Firefox and WebKit (`wave4-engines-<engine>.spec.ts`).
+  - **Forced colours** (`forced-colours.ts`, Chromium and Firefox; WebKit paints no forced palette, a named skip): the docked peek's 1px seam keeps a system colour; in the month the chosen day is Highlight and today keeps an outline, not the shadow the palette drops; the read-only lock is drawn in a text colour.
+  - **Reduced motion** (`wave4-finish.spec.ts`): the peek and the DatePicker's popup have no transition; the fold has none at all.
+  - **axe:** every wave 4 workbench page (peek, date-picker, time-field, breadcrumbs, app-shell-header, due-date, relative-time, nav-item, app-shell), the page and each frame, in operations light and presentation dark; both ops pages at 1440 and 375 in both themes with the rail folded on a desk. The record's parts are in `record.spec.ts` and `workbench-coverage.spec.ts`.
+  - **Older checks moved on (slice's reading):** `command-menu.spec.ts` points at a row before it ticks it (W4-34); `workbench-shell.spec.ts` measures the work panel on the production table, which keeps AppShellToolbar (W4-29); `workbench-controls.spec.ts` counts the NavItem rail rows and passes over a control that draws no box at 375 (W4-28); `press.spec.ts` gives a disabled control's nearest focusable ancestor the focus before the press, since that focus turned the label of Button's "icon and label" block from LCD to grey antialiasing, 165 pixels read as a press (W4-07). `command-menu.test.tsx`'s failing source waits for the test, so its Searching row no longer races the Retry row under the full suite's load (it failed in 2 of 3 full runs since slice 3).
+  - **Known gaps, written as `test.fixme` at the end of `wave4-finish.spec.ts`, never hidden:** a static rail's closed `<details>`; the static rail's title tooltip (the browser's delay, no keyboard); no static twin for DatePicker and TimeField; Clear below the fold of the phone's sheet; dark presentation's today ring at 2.82:1; WebKit's forced palette; Firefox under Playwright's touch emulation sometimes sends a fresh page's first tap with no click after it, so the engines' drawer test taps again (not seen on a device, not confirmed on one); `workbench.spec.ts` "a forced cell shows the real state: focus visible, the accent" 48 pixels off against 16 since `fc1bbec`.
 
 **Δ-214 · `--record-side-width` and the peek's column (W4-04).** `PROPOSED` (slice 1's own) A token hook, `--record-side-width`, 18.5rem (296px, inside spec 13's 280 to 320) in both profiles, published for slice 4's `RecordLayout`; until it lands it is a screen hook, read by the showcase record's property column (`.oq-record-side`, which was a literal 18rem, so the column is 8px wider at 1440). `AppShellPanes` is `relative` (the floating peek's containing block, D-96) and, from 768px, gives a docked `[data-slot=peek][data-mode=docked]` child an `auto` column after the list's `minmax(0,1fr)`, so the peek sizes itself from `--peek-width` or its stored width. The rule is a `:has` selector, so it wins over a page's own `md:grid-cols-*` while a docked peek is a direct child (slice's reading: slice 2's Peek is the only writer of that slot).
 
-**Δ-215 · No check at rest; a long press selects on touch (W4-34).** `PROPOSED` (slice 2's own, numbered on the merge) · amends D-86, D-87, D-88 and Δ-160. **Kaleb, 2026-12-14, his review of `wave-3-approval.md`:** "the checkboxes  deefault dont appear. they use horizontal space and really breaks the view on hthe mobile ops queue for example so we need to fix so long click to select then checkboxes appear i guess and when checkboxes appear dont full break the viewe like now its all seperate using too much vertical rest is fine". **Numbering, named:** the brief called this "W4-17", which the plan gives slice 3's DatePicker; slice 2 wrote "W4-34", and the merge numbers it W4-34, after the plan's last item, W4-33 (lead's reading).
+**Δ-215 · No check at rest; a long press selects on touch (W4-34).** `PROPOSED` (slice 2's own, numbered on the merge) · amends D-78 (`APPROVED`), D-86, D-87, D-88 and Δ-160. **Kaleb, 2026-12-14, his review of `wave-3-approval.md`:** "the checkboxes  deefault dont appear. they use horizontal space and really breaks the view on hthe mobile ops queue for example so we need to fix so long click to select then checkboxes appear i guess and when checkboxes appear dont full break the viewe like now its all seperate using too much vertical rest is fine". **Numbering, named:** the brief called this "W4-17", which the plan gives slice 3's DatePicker; slice 2 wrote "W4-34", and the merge numbers it W4-34, after the plan's last item, W4-33 (lead's reading).
 
 **Rule (built by slice 2; DESIGN.md "Lists and rows"):**
 
@@ -4978,4 +5059,13 @@ Filled by slice 5 (W4-28).
 
 **Δ-217 · The record's foot times are Tab stops on a mouse only (W4-23).** `PROPOSED` (slice's reading) Plan 3.2 makes the foot's times focusable, a Tab stop with a Tooltip. On touch and under 768px a Tooltip never opens and a 16px line under a 44px target is a small target (ban 20, `pages.spec.ts`), so there the time is text, its whole date in its title and its accessible text. From 768px with a fine pointer it is the focusable `RelativeTime`.
 
-The next derived ID is Δ-218.
+**Δ-218 · Wave 4 after the skeptic.** `PROPOSED` (fix's reading, from the skeptic's confirmed list, 2026-12-15) · amends Δ-195, Δ-204 and Δ-215.
+- TimeField (amends Δ-204): typing never opens the list, and typing in an open list shuts it. A list opened by typing highlighted nothing, so the next ArrowDown went to the first step and Enter saved it in place of the typed time. ArrowDown or a press opens the list on the step nearest the typed time. The field's own `onChange` keeps Base UI out of plain typing, since Base UI marks a typed query and a list it opens later then highlights nothing; during IME composition Base UI keeps its handler and its open is refused.
+- The long press (amends Δ-215): `ListRow` listens on the whole row in the capture phase, so a long press on the status or owner Picker, or on "•••", ticks the row and opens nothing (a Picker stops its own pointer events from reaching the row, and opens on the mouse down a touch sends as it lifts, which the row now swallows with the click; a key's click, `detail` 0, always goes through). A mouse press on a control under 768px stays the control's. In selection mode a row's controls and its "•••" take no pointer (`.ud-list-rows[data-selecting]`), so a tap anywhere on a row toggles it; the bulk bar holds the actions there. The no-callout and no-select rule covers the whole row on touch.
+- The peek's due chip (amends Δ-195): `DatePicker` gains `dueForm` (`"row"` or `"full"`; by default `"row"` on a chip, `"full"` otherwise), and the queue's peek passes `"full"`, so its chip reads "Overdue · Wed, Dec 9", as Δ-195 says the peek shows the full form.
+- The peek's "•••" closes onto the list as the row menu does: Archive on the next row's title, Delete on the job's row (the confirm then closes onto it, or onto its neighbour once deleted), Escape back on "•••".
+- Forced colours: the row the peek or `ud-list-detail` shows (`aria-current`) takes a Highlight frame inside the row, at the focus ring's width, since its hover tone is a fill the palette drops (Δ-118).
+- A `PropertyGroup`'s fold is pulled out by its own inset in `css/components.css` (`.ud-disclosure[data-slot="property-group"]`), so its labels line up with the ungrouped ones; the `-mx-2` utility lost to `.ud-disclosure`'s unlayered margin.
+- The showcase: the record's cleared next step says "Next step cleared"; the workbench wraps a static row's class list inside its header cell.
+
+The next derived ID is Δ-219.

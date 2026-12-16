@@ -45,6 +45,14 @@ async function press(page: Page, diffPage: Page, control: Locator, hoverOnly = f
   const cursor = await page.evaluate(([x, y]) => getComputedStyle(document.elementFromPoint(x, y)!).cursor, [x, y] as const)
   if (hoverOnly) return { cursor, pixels: 0 }
   const clip = { x: Math.max(0, box.x - 4), y: Math.max(0, box.y - 4), width: box.width + 8, height: box.height + 8 }
+  // A press on a control that cannot take the focus gives it to the nearest ancestor that can, the
+  // matrix's scrolling region, and Chrome may then draw the label's text with grey antialiasing in
+  // place of LCD (165 pixels on Button's "icon and label" block, W4-07). That is the region's focus,
+  // not a press: the region takes the focus first, so the two shots differ only by the press.
+  await control.evaluate((element) => {
+    const focusable = (element as HTMLButtonElement).disabled ? element.parentElement?.closest<HTMLElement>("[tabindex]") : null
+    focusable?.focus({ preventScroll: true })
+  })
   const hovered = await page.screenshot({ clip })
   await page.mouse.down()
   await page.waitForTimeout(200)

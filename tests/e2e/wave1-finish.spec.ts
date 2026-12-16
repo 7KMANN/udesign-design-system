@@ -79,14 +79,25 @@ for (const theme of ["light", "dark"] as const) {
   })
 }
 
-test("production table at 375: the view bar keeps its height when rows are selected", async ({ page }) => {
-  await page.setViewportSize({ width: 375, height: 812 })
-  await openPage(page, "ops-table", "operations", "light", "mobile")
-  const bar = page.getByTestId("table-view-bar")
-  const rest = (await bar.boundingBox())!.height
-  await page.locator("button[role=checkbox]:visible").first().click()
-  await expect(page.getByText("selected", { exact: false }).first()).toBeVisible()
-  expect((await bar.boundingBox())!.height).toBe(rest)
+test.describe("on a phone", () => {
+  test.use({ hasTouch: true, isMobile: true })
+
+  test("production table at 375: the view bar keeps its height when rows are selected", async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 })
+    await openPage(page, "ops-table", "operations", "light", "mobile")
+    const bar = page.getByTestId("table-view-bar")
+    const rest = (await bar.boundingBox())!.height
+    // Since wave 4 no check shows at rest; a long press ticks the row (W4-34, Δ-215).
+    const title = (await page.locator('[data-slot="list-row-title"]:visible').first().boundingBox())!
+    const point = { x: title.x + Math.min(title.width / 2, 40), y: title.y + title.height / 2 }
+    const cdp = await page.context().newCDPSession(page)
+    await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [point] })
+    await page.waitForTimeout(650)
+    await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] })
+    await cdp.detach()
+    await expect(page.getByText("selected", { exact: false }).first()).toBeVisible()
+    expect((await bar.boundingBox())!.height).toBe(rest)
+  })
 })
 
 // Δ-96: a select's rest fill is the canvas tone, which is the work panel's own hover in operations
@@ -97,7 +108,8 @@ for (const { design, theme } of QUADRANTS) {
     await openPage(page, "ops-queue", design, theme, "desktop")
     // Wave 3 (W3-20): the toolbar's filter control is "+ Filter", a ghost button with no rest fill, so
     // its hover is the interactive step over the toolbar's own fill.
-    const toolbar = page.locator('[data-slot="app-shell-toolbar"]')
+    // The queue's top is AppShellHeader since wave 4 (W4-29), on the toolbar's panel top.
+    const toolbar = page.locator('[data-slot="app-shell-header"]')
     const filter = toolbar.getByRole("button", { name: "Filter", exact: true })
     const filterHover = await hoverFill(page, filter)
     expect(filterHover, "+ Filter hovers").not.toBe(await fill(filter))

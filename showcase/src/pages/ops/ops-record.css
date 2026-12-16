@@ -1,19 +1,11 @@
 /* The project record (wave 4 slice 4, W4-27): its layout is RecordLayout (ud-record in
-   css/components.css), so this file only places the page's own parts. The old .oq-record rules in
-   ops-queue.css go in slice 5. */
+   css/components.css), so this file only places the page's own parts. Since slice 5 (W4-29) the
+   title, its status and the page's actions are in AppShellHeader, and the old .oq-record rules of
+   ops-queue.css are gone. */
 
 /* The pane's one inset. */
 .or-record {
   padding: var(--surface-padding, 1rem);
-}
-
-/* The title and its facts on the left, the record's action and its menu on the right. */
-.or-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: var(--space-4);
 }
 
 /* "Next step:" then its value. The value's hover box is pulled back over its own inset

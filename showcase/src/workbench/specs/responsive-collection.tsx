@@ -77,6 +77,15 @@ export default examplePage({
       ),
     },
     {
+      // W4-31 (Δ-212 proposed): the pair, framed: the table on a desk, the cards on a phone.
+      name: 'Desk, 1024px',
+      render: () => (
+        <FramedExample component="responsive-collection" example="Desk, 1024px" title="ResponsiveCollection at 1024px" width={1024} height="14rem">
+          <div className="p-4">{collection('both', 'Orders, table, at 1024px')}</div>
+        </FramedExample>
+      ),
+    },
+    {
       name: 'Phone, 375px',
       render: () => (
         <FramedExample component="responsive-collection" example="Phone, 375px" title="ResponsiveCollection at 375px" width={375} height="18rem">

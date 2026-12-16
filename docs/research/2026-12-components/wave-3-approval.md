@@ -1,6 +1,16 @@
 # Wave 3 approval list
 
-Status: for Kaleb's review, nothing approved. Written 2026-12-14 for ECH-527 after the build and the
+**Approved, 2026-12-14:** Kaleb reviewed this list. On the row check he wrote: "the checkboxes  deefault
+dont appear. they use horizontal space and really breaks the view on hthe mobile ops queue for example so
+we need to fix so long click to select then checkboxes appear i guess and when checkboxes appear dont full
+break the viewe like now its all seperate using too much vertical rest is fine". Every round 29 record in
+`docs/v2/DECISIONS.md` is now `APPROVED`, as built, but D-86, D-87, D-88 and Δ-160, which stay `PROPOSED`:
+the row check changed in wave 4 (W4-34, which wave 4 slice 2's brief called W4-17; Δ-215 in round 30),
+hidden at rest with a long press on touch. Δ-155 (Steps and Disclosure, built in wave 4 as Δ-208) and the
+items left for later (W3-15, W3-36, W3-38) stay open too, and so do the wave 2 open-issue fixes Δ-182 to
+Δ-191. Releasing v4.2.0 still waits for his go-ahead. The list below is kept as it was reviewed.
+
+Status when written: for Kaleb's review, nothing approved. Written 2026-12-14 for ECH-527 after the build and the
 verify run of wave 3, "Lists and tables" (v4.2.0), on `feat/v4-waves`: the remaining wave 1 answers and
 slice 1 are committed there (`265889b`), slices 2 to 4 too (the merge `348d4ca`); slice 5 and the
 review fixes are the uncommitted working tree on top. Wave 2 (v4.1.0, `4a8cd33`), wave 1 (v4.0.0) and

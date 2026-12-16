@@ -271,7 +271,15 @@ test.describe("the production table at 375 (W3-13)", () => {
   test("one row ticked: Move, \"•••\" with Assign first, and Clear fit 375; the Display sheet has no properties", async ({ page }) => {
     await openTable(page, { width: "mobile" })
     const list = page.getByRole("list", { name: "Production jobs" })
-    await list.locator('[data-slot="list-row"]').first().getByRole("checkbox").tap()
+    // Since wave 4 no check shows at rest on a phone; a long press ticks the row (W4-34, Δ-215).
+    const title = (await list.locator('[data-slot="list-row"]').first().locator('[data-slot="list-row-title"]').boundingBox())!
+    const point = { x: title.x + Math.min(title.width / 2, 40), y: title.y + title.height / 2 }
+    const cdp = await page.context().newCDPSession(page)
+    await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [point] })
+    await page.waitForTimeout(650)
+    await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] })
+    await cdp.detach()
+    await expect(list.locator('[data-slot="list-row"]').first().getByRole("checkbox")).toHaveAttribute("aria-checked", "true")
     const clear = page.getByRole("button", { name: "Clear selection" })
     await expect(clear).toBeVisible()
     const box = (await clear.boundingBox())!

@@ -9,8 +9,11 @@
 // The peek is the registry's Peek (W4-15, D-96 proposed): docked beside the list from 1024px, floating
 // over it from 768, a full-height drawer on a phone; ?item= in the address, so Back closes it. It is
 // the home of what left the row: the code, the client, the methods, the quantity.
+// Wave 4 slice 5 (W4-28, W4-29, Δ-210 proposed): the top is AppShellHeader with Breadcrumbs, the
+// sidebar folds to the rail by its toggle or Ctrl+\ (useSidebarMode, kept per person), the peek's due
+// date is a DatePicker chip and its activity the condensed Timeline.
 // Geometry reads the token hooks: --nav-item-height, --row-height, --cell-padding-x,
-// --peek-width, --content-max, --surface-padding, --toolbar-height, --shell-inset.
+// --peek-width, --content-max, --surface-padding, --toolbar-height, --shell-inset, --sidebar-rail-width.
 // Sample data only: a fictional decoration shop, see queue-data.ts.
 import * as React from 'react';
 import {
@@ -32,13 +35,16 @@ import {
   Users,
   MoreHorizontal,
 } from 'lucide-react';
-import { AppShell, AppShellPane, AppShellPanes, AppShellSidebar, AppShellToolbar } from '@/components/ui/app-shell';
+import { AppShell, AppShellHeader, AppShellPane, AppShellPanes, AppShellSidebar } from '@/components/ui/app-shell';
 import { Avatar } from '@/components/ui/avatar';
+import { type BreadcrumbLinkProps, Breadcrumbs } from '@/components/ui/breadcrumbs';
 import { BulkBar } from '@/components/ui/bulk-bar';
 import { Button } from '@/components/ui/button';
 import { useCommandContext, type CommandMenuItem } from '@/components/ui/command-menu';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { ContextMenu, ContextMenuContent, ContextMenuTrigger } from '@/components/ui/context-menu';
+import { formatDay } from '@/components/ui/date-core';
+import { DatePicker } from '@/components/ui/date-picker';
 import { DisplayOptions } from '@/components/ui/display-options';
 import { DueDate as DueMark } from '@/components/ui/due-date';
 import { DescriptionDetails, DescriptionList, DescriptionTerm } from '@/components/ui/description-list';
@@ -48,13 +54,14 @@ import { Kbd } from '@/components/ui/kbd';
 import { ListRow, ListRowGroup, ListRowMeta, ListRows } from '@/components/ui/list-row';
 import { Lockup } from '@/components/ui/lockup';
 import { Menu as ActionMenu, MenuContent, MenuGroup, MenuItem, MenuLabel, MenuSeparator, MenuSub, MenuSubContent, MenuSubTrigger, MenuTrigger } from '@/components/ui/menu';
-import { NavGroup, NavItem } from '@/components/ui/nav-item';
+import { NavGroup, NavItem, SidebarToggle, useSidebarMode, type UseSidebarModeResult } from '@/components/ui/nav-item';
 import { Peek, PeekBody, PeekSection, PeekTitle, usePeek } from '@/components/ui/peek';
 import { Picker, type PickerOption } from '@/components/ui/picker';
 import { ViewTabs } from '@/components/ui/saved-views';
 import { Search } from '@/components/ui/search';
 import { Sheet, SheetClose, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { StatusBadge } from '@/components/ui/status-badge';
+import { Timeline } from '@/components/ui/timeline';
 import { toast } from '@/components/ui/toaster';
 import { useSelection } from '@/components/ui/use-selection';
 import { useShortcut } from '@/components/ui/use-shortcut';
@@ -70,6 +77,7 @@ import {
   methods,
   nextAction,
   nextStep,
+  openQueue,
   openRecord,
   PAYMENT,
   quantity,
@@ -83,6 +91,7 @@ import {
   TODAY,
   type ViewId,
 } from './queue-data';
+import { ActivityTimeline } from './activity';
 import { groupJobs, matchesFilters, QUEUE_BUILT_IN, QUEUE_FIELDS, QUEUE_GROUPS, QUEUE_SORT, QUEUE_SORTS, QUEUE_SWITCHES, queueViewStore, sortJobs } from './queue-views';
 import './ops-queue.css';
 
@@ -175,16 +184,53 @@ function OpsNav({ current, jobs, onNavigate, inSheet = false }: NavProps & { inS
   );
 }
 
-/** The sidebar from md: the lockup in a row as tall as the toolbar beside it, then the nav. */
-export function OpsSidebar(props: NavProps) {
+/** The sidebar's id: the rail's toggle controls it (aria-controls). */
+export const OPS_SIDEBAR = 'ops-sidebar';
+
+/**
+ * The sidebar from md: the lockup in a row as tall as the toolbar beside it, then the nav. Folded to
+ * the rail (W4-28, D-103), the lockup is its mark alone, centred; the nav's labels and counts leave
+ * the sight and show in each item's tooltip (dist/tokens.css draws the rail).
+ */
+export function OpsSidebar({ folded = false, ...props }: NavProps & { folded?: boolean }) {
   return (
-    <AppShellSidebar aria-label="Workspace">
+    <AppShellSidebar id={OPS_SIDEBAR} aria-label="Workspace">
       {/* As tall as the toolbar plus the inset above it, so the two rules line up under any proposal. */}
-      <div className="flex min-h-[calc(var(--toolbar-height,var(--control-height))+var(--shell-inset,0px))] items-center border-b border-[var(--sidebar-border)] px-4">
-        <Lockup className="h-6" />
+      <div className={`flex min-h-[calc(var(--toolbar-height,var(--control-height))+var(--shell-inset,0px))] items-center border-b border-[var(--sidebar-border)] ${folded ? 'justify-center' : 'px-4'}`}>
+        <Lockup variant={folded ? 'mark' : 'full'} className="h-6" />
       </div>
       <OpsNav {...props} />
     </AppShellSidebar>
+  );
+}
+
+/** The rail's toggle (W4-28): from 768px, where the phone's menu button sits under it. Ctrl+\ too. */
+export function OpsSidebarToggle({ sidebar }: { sidebar: UseSidebarModeResult }) {
+  return <SidebarToggle folded={sidebar.folded} onToggle={sidebar.toggle} controls={OPS_SIDEBAR} lang="en" className="max-md:hidden" />;
+}
+
+/** The address of the queue's page in this preview, kept with the page's look (design, theme). */
+export function queueHref() {
+  const url = new URL(window.location.href);
+  url.searchParams.set('page', 'ops-queue');
+  url.searchParams.delete('item');
+  return `${url.pathname}${url.search}`;
+}
+
+/** The breadcrumbs' link: a real address, followed through the showcase's own router (ban 17). */
+export function OpsCrumbLink({ href, className, children }: BreadcrumbLinkProps) {
+  return (
+    <a
+      href={href}
+      className={className}
+      onClick={(event) => {
+        if (event.metaKey || event.ctrlKey || event.shiftKey || event.button !== 0) return;
+        event.preventDefault();
+        openQueue('queue');
+      }}
+    >
+      {children}
+    </a>
   );
 }
 
@@ -295,17 +341,24 @@ function ShortcutHint() {
 // ---------------------------------------------------------------------------
 // The peek's body (W4-15): the registry Peek draws the header (the position, Previous and Next, Open
 // the page, Copy link, Close), its three modes and ?item= in the address. Here: the code and the
-// title, the hot properties as ghost Pickers, the next step and its one accent, the facts in a dense
-// list (what left the row, D-75), and the activity.
+// title, the hot properties (the status and the owner as ghost Pickers, the due date as a DatePicker
+// chip, W4-29), the next step and its one accent, the facts in a dense list (what left the row,
+// D-75), and the activity as the condensed Timeline (W4-29, D-101).
+
+/** What a person changes in place: on the peek and the row, and the due date on the peek. */
+type JobPatch = Partial<Pick<Job, 'status' | 'assignee' | 'due'>>;
 
 type PeekBodyProps = {
   job: Job;
   pending: boolean;
   owners: PickerOption[];
   onAdvance: () => void;
-  /** Saves a status or an owner. The Picker shows it at once and puts it back if this rejects. */
-  onChange: (patch: Partial<Pick<Job, 'status' | 'assignee'>>) => Promise<void>;
+  /** Saves a status, an owner or a due date. The control shows it at once and puts it back if this rejects. */
+  onChange: (patch: JobPatch) => Promise<void>;
 };
+
+/** A job that is ready or picked up is done: its due date drops the status (D-99). */
+const isDone = (job: Job) => job.status === 'ready' || job.status === 'picked-up';
 
 function JobPeekBody({ job, pending, owners, onAdvance, onChange }: PeekBodyProps) {
   const action = nextAction(job);
@@ -337,6 +390,21 @@ function JobPeekBody({ job, pending, owners, onAdvance, onChange }: PeekBodyProp
             className={`w-auto ${SMALL}`}
             data-testid="peek-owner"
           />
+          {/* The due date (W4-29, D-100): the DueDate words and the date on a chip (the full form,
+              Δ-195: the peek is where the date shows); a typed day, a preset or the month. */}
+          <DatePicker
+            label="Due"
+            trigger="chip"
+            due
+            dueForm="full"
+            done={isDone(job)}
+            value={job.due}
+            required
+            today={TODAY}
+            lang="en"
+            onValueChange={(next) => (next && next !== job.due ? onChange({ due: next }) : undefined)}
+            data-testid="peek-due"
+          />
         </div>
       </div>
 
@@ -357,22 +425,18 @@ function JobPeekBody({ job, pending, owners, onAdvance, onChange }: PeekBodyProp
           <DescriptionDetails><span className={NUM}>{quantity(job)}</span> pieces</DescriptionDetails>
           <DescriptionTerm>Sizes</DescriptionTerm>
           <DescriptionDetails className={NUM}>{sizeRun(job)}</DescriptionDetails>
-          <DescriptionTerm>Due</DescriptionTerm>
-          <DescriptionDetails><DueDate job={job} form="full" /></DescriptionDetails>
+          {/* The due date is the chip above (W4-29): shown once. */}
           <DescriptionTerm>Payment</DescriptionTerm>
           <DescriptionDetails>{PAYMENT[job.payment]}</DescriptionDetails>
         </DescriptionList>
       </PeekSection>
 
+      {/* The last four lines, condensed (16px badges), the days under the section's h3; the record's
+          Activity tab holds the rest. */}
       <PeekSection title="Activity">
-        <ol className={`m-0 grid list-none gap-3 p-0 ${SMALL}`}>
-          {job.activity.slice(0, 4).map((entry, index) => (
-            <li key={`${entry.when}-${index}`} className="grid gap-px">
-              <span><span className="font-semibold">{entry.who}</span> {entry.text}</span>
-              <span className={`${NUM} ${MUTED}`}>{entry.when}</span>
-            </li>
-          ))}
-        </ol>
+        <Timeline condensed lang="en" data-testid="peek-timeline">
+          <ActivityTimeline entries={job.activity.slice(0, 4)} level={4} />
+        </Timeline>
       </PeekSection>
     </PeekBody>
   );
@@ -491,12 +555,13 @@ export function OpsQueue() {
   // A Picker in the peek and the row's menu apply at once (D-79): the Picker shows the new value,
   // this saves it after the preview's delay, and the activity names the change. The toast offers
   // Undo for 8s and Ctrl+Z puts it back after (D-77, Kaleb, Q3: "Apply now, 8s Annuler toast").
-  const change = (job: Job, patch: Partial<Pick<Job, 'status' | 'assignee'>>) =>
+  const change = (job: Job, patch: JobPatch) =>
     new Promise<void>((resolve) => {
       const timer = window.setTimeout(() => {
-        const text = patch.status ? `moved it to ${STATUS[patch.status].label}` : `gave it to ${patch.assignee}`;
+        const due = patch.due ? formatDay(patch.due, TODAY, 'en') : '';
+        const text = patch.status ? `moved it to ${STATUS[patch.status].label}` : patch.assignee ? `gave it to ${patch.assignee}` : `moved the due date to ${due}`;
         const entry = { who: ME, text, when: 'Just now' };
-        const before = { status: job.status, assignee: job.assignee };
+        const before = { status: job.status, assignee: job.assignee, due: job.due };
         setJobs((list) =>
           list.map((item) => {
             if (item.code !== job.code) return item;
@@ -506,7 +571,8 @@ export function OpsQueue() {
           }),
         );
         // The row no longer shows its code (D-75): the toast names the job by its title too, as Archive does.
-        toast.undo(patch.status ? `Moved ${job.code} to ${STATUS[patch.status].label}` : `Gave ${job.code} to ${patch.assignee}`, () => {
+        const said = patch.status ? `Moved ${job.code} to ${STATUS[patch.status].label}` : patch.assignee ? `Gave ${job.code} to ${patch.assignee}` : `Due ${due} on ${job.code}`;
+        toast.undo(said, () => {
           setJobs((list) =>
             list.map((item) => {
               if (item.code !== job.code) return item;
@@ -681,12 +747,18 @@ export function OpsQueue() {
   useShortcut('a', () => openPicker('owner'));
 
   // The peek's "•••": the row menu's actions that take the job away, so the peek holds them too (D-78).
+  // Closing puts the focus where the row menu's does: Archive on the next row's title, Delete on the
+  // job's row (the confirm then closes onto it, or onto its neighbour once deleted), Escape back on "•••".
   const peekMore = peekJob ? (
-    <ActionMenu>
+    <ActionMenu
+      onOpenChange={(open) => {
+        if (open) focusAfter.current = null;
+      }}
+    >
       <MenuTrigger render={<Button variant="ghost" size="icon" aria-label={`More actions for ${peekJob.code}`} data-testid="peek-more" />}>
         <MoreHorizontal aria-hidden="true" />
       </MenuTrigger>
-      <MenuContent aria-label={`Actions for ${peekJob.code}`}>
+      <MenuContent aria-label={`Actions for ${peekJob.code}`} finalFocus={() => titleOf(focusAfter.current) ?? true}>
         <MenuItem icon={<Archive />} onClick={() => archive(peekJob.code)}>
           Archive
         </MenuItem>
@@ -695,7 +767,7 @@ export function OpsQueue() {
           variant="destructive"
           icon={<Trash2 />}
           onClick={() => {
-            focusAfter.current = null;
+            focusAfter.current = peekJob.code;
             setDeleting([peekJob.code]);
           }}
         >
@@ -765,19 +837,30 @@ export function OpsQueue() {
   );
   const nav: NavProps = { current: view, jobs, onNavigate: navigate };
   const listed = view !== 'clients' && view !== 'supplies';
+  // The sidebar's mode, kept per person (W4-28, D-103): the toggle and Ctrl+\ fold it to the rail.
+  const sidebar = useSidebarMode();
 
   return (
     <div>
-      <AppShell className="oq-shell">
-        <OpsSidebar {...nav} />
+      <AppShell className="oq-shell" sidebar={sidebar.mode}>
+        <OpsSidebar {...nav} folded={sidebar.folded} />
 
-        {/* One row from md (ban 30); on a phone the search and the filters take a row of their own. */}
-        <AppShellToolbar className="max-md:flex-wrap max-md:py-2">
-          <OpsPhoneNav {...nav} />
-          <h1 className="ud-h1 m-0 mr-auto min-w-0 truncate">{VIEW_TITLE[view]}</h1>
-          {listed ? (
-            <div className="flex items-center gap-2 max-md:basis-full">
-              <Search label="Search jobs" landmark="Jobs" value={query} onValueChange={setQuery} formClassName="min-w-0 max-md:flex-1 md:w-56" />
+        {/* The page's head (W4-29, D-102 proposed): one row from md (ban 30), the trail "Production /
+            Job queue" naming the page, the search and the filters at its end; the h1 is the crumb's
+            words for a screen reader. On a phone the menu button and the title, then the search and
+            the filters on a row of their own (the header's accent row). */}
+        <AppShellHeader
+          breadcrumbs={
+            <div className="flex min-w-0 flex-1 items-center gap-2">
+              <OpsPhoneNav {...nav} />
+              <OpsSidebarToggle sidebar={sidebar} />
+              <Breadcrumbs lang="en" className="max-md:hidden" items={[{ label: 'Production' }, { label: VIEW_TITLE[view] }]} />
+              <h1 className="ud-h1 m-0 min-w-0 truncate md:sr-only">{VIEW_TITLE[view]}</h1>
+            </div>
+          }
+          accent={listed ? (
+            <div className="flex items-center gap-2">
+              <Search label="Search jobs" landmark="Jobs" value={query} onValueChange={setQuery} formClassName="min-w-0 max-md:flex-1 md:w-40 lg:w-56" />
               {/* A toolbar is a group of peers: ghost. "+ Filter" from 768px until a filter is set; the
                   phone's "Filters (n)" opens the drawer. */}
               <AddFilter bar={bar} className="shrink-0" />
@@ -788,8 +871,8 @@ export function OpsQueue() {
                 </div>
               </FilterDrawer>
             </div>
-          ) : null}
-        </AppShellToolbar>
+          ) : undefined}
+        />
 
         <AppShellPanes>
           <AppShellPane aria-label="Jobs" className="oq-list">

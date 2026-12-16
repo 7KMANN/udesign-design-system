@@ -12,6 +12,9 @@ import { Table, TableBody, TableCaption, TableCell, TableHead, TableHeader, Tabl
 // Metrics and collection, from registry parts (W2-35, Δ-117; it was a showcase imitation until
 // wave 2, Δ-91): MetricCard, a search Field, ResponsiveCollection with a Table on a wide screen and
 // cards on a phone, Badge for the status, and EmptyState when the search finds nothing.
+// Wave 4 slice 5 (W4-31, Δ-212 proposed): the client is plain text (D-75: the status is the row's one
+// box), and the section's eyebrow named the component ("Responsive collection"): it goes, the
+// heading names the work.
 
 interface WorkOrder {
   id: string;
@@ -20,14 +23,13 @@ interface WorkOrder {
   total: string;
   status: UDesignTone;
   statusLabel: string;
-  entity: 1 | 2 | 3 | 4;
 }
 
 const WORK_ORDERS: WorkOrder[] = [
-  { id: 'WO-1842', client: 'Atelier Montréal', service: 'Screen print', total: '$5,400', status: 'success', statusLabel: 'Ready', entity: 1 },
-  { id: 'WO-1847', client: 'GlobalVision', service: 'Rush embroidery', total: '$12,850', status: 'warning', statusLabel: 'Attention', entity: 2 },
-  { id: 'WO-1851', client: 'Studio Québec', service: 'Sublimation', total: '$1,200', status: 'progress', statusLabel: 'In progress', entity: 3 },
-  { id: 'WO-1855', client: 'Northline Co.', service: 'Direct to film', total: '$3,640', status: 'danger', statusLabel: 'Blocked', entity: 4 },
+  { id: 'WO-1842', client: 'Atelier Montréal', service: 'Screen print', total: '$5,400', status: 'success', statusLabel: 'Ready' },
+  { id: 'WO-1847', client: 'GlobalVision', service: 'Rush embroidery', total: '$12,850', status: 'warning', statusLabel: 'Attention' },
+  { id: 'WO-1851', client: 'Studio Québec', service: 'Sublimation', total: '$1,200', status: 'progress', statusLabel: 'In progress' },
+  { id: 'WO-1855', client: 'Northline Co.', service: 'Direct to film', total: '$3,640', status: 'danger', statusLabel: 'Blocked' },
 ];
 
 const METRICS: { label: string; value: string; change: string; detail: string; tone: MetricTone }[] = [
@@ -73,10 +75,7 @@ export function Dashboard() {
 
       <section className="collection-section" aria-labelledby="orders-heading">
         <div className="collection-toolbar">
-          <div>
-            <p className="section-index">Responsive collection</p>
-            <h2 id="orders-heading">Active work orders</h2>
-          </div>
+          <h2 id="orders-heading">Active work orders</h2>
           <Field className="search-field">
             <FieldLabel htmlFor="orders-search">Search orders</FieldLabel>
             <Input
@@ -108,7 +107,7 @@ export function Dashboard() {
                     {filteredOrders.map((order) => (
                       <TableRow key={order.id}>
                         <TableCell><code>{order.id}</code></TableCell>
-                        <TableCell><span className={`entity-label entity-${order.entity}`}>{order.client}</span></TableCell>
+                        <TableCell>{order.client}</TableCell>
                         <TableCell>{order.service}</TableCell>
                         <TableCell numeric>{order.total}</TableCell>
                         <TableCell><Badge tone={order.status}>{order.statusLabel}</Badge></TableCell>
@@ -128,7 +127,7 @@ export function Dashboard() {
                           <code>{order.id}</code>
                           <Badge tone={order.status}>{order.statusLabel}</Badge>
                         </div>
-                        <h3><span className={`entity-label entity-${order.entity}`}>{order.client}</span></h3>
+                        <h3>{order.client}</h3>
                         <p>{order.service}</p>
                         <strong>{order.total}</strong>
                       </CardContent>

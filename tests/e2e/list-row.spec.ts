@@ -39,7 +39,7 @@ async function openWorkbench(page: Page, query: string) {
   return bench
 }
 
-/** A touch held 650ms in place (W4-17): Chromium's own touch events, so the pointer is "touch". */
+/** A touch held 650ms in place (W4-34): Chromium's own touch events, so the pointer is "touch". */
 async function longPress(page: Page, locator: Locator) {
   const box = (await locator.boundingBox())!
   const point = { x: box.x + Math.min(box.width / 2, 40), y: box.y + box.height / 2 }
@@ -321,7 +321,8 @@ test.describe("ListRow on the job queue, desktop (W3-07)", () => {
     expect(drawn.box).toEqual(["absolute", "0px", "0px", "0px", "0px"])
     expect(drawn.row).toBe("relative")
     expect(drawn.colour).toBe(await resolved(rowOf(page, code), "--interactive-focus"))
-    await page.getByRole("heading", { level: 1 }).click()
+    // A press outside the list (the trail's own page name; the h1 is out of sight from 768px, W4-29).
+    await page.locator('[data-slot="breadcrumbs"] [aria-current="page"]').click()
     await expect(page.locator("#queue-list")).not.toHaveAttribute("data-keyboard", /.*/)
     expect((await ring()).outline).toBe("none")
   })
@@ -374,7 +375,7 @@ test.describe("ListRow on the job queue at 375 (W3-07)", () => {
     const box = async (locator: Locator) => (await locator.boundingBox())!
     const [title, due, status] = [await box(first.locator(".ud-list-row-title")), await box(first.locator(".oq-due")), await box(statusOf(page, order[0]))]
     expect(due.y).toBeGreaterThan(title.y + title.height - 1)
-    // The status's 44px target reaches into the row's padding (W4-17: "using too much vertical"); its
+    // The status's 44px target reaches into the row's padding (W4-34: "using too much vertical"); its
     // line is the second.
     expect(status.y + status.height / 2).toBeGreaterThan(title.y + title.height)
     // Kaleb (W4-34): "the checkboxes  deefault dont appear". At rest no check and no room.
@@ -393,17 +394,55 @@ test.describe("ListRow on the job queue at 375 (W3-07)", () => {
     await expect(bar(page).getByTestId("bulk-move")).toBeVisible()
     await expect(bar(page).getByTestId("bulk-assign")).toHaveCount(0)
     expect(await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue("--toaster-inset-bottom").trim())).not.toBe("")
-    // A row's own change while rows stay ticked: its toast sits above the bar.
-    await statusOf(page, order[1]).tap()
-    const option = page.locator('[data-slot="picker-content"]').getByRole("option", { selected: false }).first()
-    await option.tap()
-    const toast = page.locator('[data-slot="toast"]').first()
+    // A toast while rows stay ticked sits above the bar: a bulk Move clears the ticks, and its Undo
+    // puts them back with the "Undone" toast. (In selection mode a tap on a row's status toggles the
+    // row, so a row's own change cannot happen here: the next test.)
+    await bar(page).getByTestId("bulk-move").tap()
+    await page.locator('[data-slot="picker-content"]').getByRole("option", { selected: false }).first().tap()
+    await expect.poll(() => ticked(page)).toEqual([])
+    await toastNamed(page, /^Moved /).getByRole("button", { name: /Undo/ }).tap()
+    await expect.poll(() => ticked(page)).toEqual([order[0]])
+    await expect(bar(page)).toBeVisible()
+    const toast = toastNamed(page, "Undone")
     await expect(toast).toBeVisible()
     await settle(page)
     const placed = await box(toast)
     const barNow = await box(bar(page))
     expect(placed.y + placed.height).toBeLessThanOrEqual(barNow.y + 1)
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
+  })
+
+  // Skeptic FIX-NOW 2 (Δ-215): "a long press on a row ... ticks it", and in selection mode "a tap
+  // toggles a row", wherever on the row it lands. The status Picker stops its own pointer events, so
+  // the row listens in the capture phase, and in selection mode the controls take no pointer.
+  test("a long press on a row's status ticks the row and opens nothing; in selection mode a tap on another row's status toggles that row", async ({ page }) => {
+    await openQueue(page, "mobile")
+    const order = await codes(page)
+    await longPress(page, statusOf(page, order[0]))
+    await expect(bar(page)).toBeVisible()
+    expect(await ticked(page)).toEqual([order[0]])
+    await page.waitForTimeout(300)
+    await expect(page.getByRole("listbox")).toHaveCount(0)
+    await expect(page.locator('[data-slot="picker-content"]')).toHaveCount(0)
+    await statusOf(page, order[1]).tap({ force: true })
+    await expect.poll(() => ticked(page)).toEqual([order[0], order[1]])
+    await expect(page.getByRole("listbox")).toHaveCount(0)
+    await statusOf(page, order[1]).tap({ force: true })
+    await expect.poll(() => ticked(page)).toEqual([order[0]])
+    await expect(page.getByRole("listbox")).toHaveCount(0)
+  })
+
+  // Skeptic FIX-NOW 17: the stacked row is 70px in operations (the status's 44 reaches 7px into the
+  // padding above and below, Δ-215), and selection mode moves nothing: the check takes the lead's place.
+  test("in operations a stacked row is 70px, at rest and in selection mode", async ({ page }) => {
+    await openQueue(page, "mobile")
+    const order = await codes(page)
+    const heights = () => page.locator(ROW).evaluateAll((rows) => rows.slice(0, 3).map((row) => Math.round(row.getBoundingClientRect().height)))
+    expect(await heights()).toEqual([70, 70, 70])
+    await longPress(page, titleOf(page, order[0]))
+    await expect(bar(page)).toBeVisible()
+    await settle(page)
+    expect(await heights()).toEqual([70, 70, 70])
   })
 })
 

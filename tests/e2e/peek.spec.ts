@@ -15,6 +15,8 @@ const titleOf = (page: Page, code: string) => rowOf(page, code).locator('[data-s
 const checkOf = (page: Page, code: string) => rowOf(page, code).getByRole("checkbox")
 const peek = (page: Page) => page.locator('[data-slot="peek"]')
 const peekTitle = (page: Page) => peek(page).locator('[data-slot="peek-title"]')
+// A press or a pointer outside the list: the trail's own page name (the h1 is out of sight from 768px, W4-29).
+const crumb = (page: Page) => page.locator('[data-slot="breadcrumbs"] [aria-current="page"]')
 const codes = (page: Page) => page.locator(ROW).evaluateAll((rows) => rows.map((row) => row.getAttribute("data-job")!))
 const item = (page: Page) => page.evaluate(() => new URLSearchParams(window.location.search).get("item"))
 const ticked = (page: Page) =>
@@ -72,7 +74,9 @@ test.describe("The peek on the job queue, docked at 1440 (W4-15)", () => {
     await expect(peek(page).locator('[data-slot="peek-position"]')).toHaveText(/^\d+ of 14\s· Job queue$/)
     // The facts that left the row (D-75), in the dense list (D-98).
     const facts = peek(page).locator('dl[data-variant="dense"]')
-    for (const term of ["Client", "Method", "Quantity", "Sizes", "Due", "Payment"]) await expect(facts.locator("dt", { hasText: term })).toHaveCount(1)
+    // The due date is the DatePicker chip among the hot properties (W4-29), so it is not a fact here.
+    for (const term of ["Client", "Method", "Quantity", "Sizes", "Payment"]) await expect(facts.locator("dt", { hasText: term })).toHaveCount(1)
+    await expect(facts.locator("dt", { hasText: /^Due$/ })).toHaveCount(0)
     // Beside the list: its own column, the list keeps the rest; the rows' avatars are 24px (D-104).
     const [list, aside] = [(await page.locator('section[aria-label="Jobs"]').boundingBox())!, (await peek(page).boundingBox())!]
     expect(aside.x).toBeGreaterThanOrEqual(list.x + list.width - 1)
@@ -191,7 +195,7 @@ test.describe("The peek on the job queue, docked at 1440 (W4-15)", () => {
 
   test("the check is hidden at rest and shows on the row the mouse points at (W4-34)", async ({ page }) => {
     const order = await codes(page)
-    await page.locator("h1").click()
+    await crumb(page).click()
     expect(await checkOpacity(page, order[5])).toBe("0")
     const title = (await titleOf(page, order[5]).boundingBox())!.x
     await rowOf(page, order[5]).hover()
@@ -205,8 +209,75 @@ test.describe("The peek on the job queue, docked at 1440 (W4-15)", () => {
     expect(await checkOpacity(page, order[5])).not.toBe("1")
     // A tick shows every check.
     await checkOf(page, order[6]).click()
-    await page.locator("h1").hover()
+    await crumb(page).hover()
     await expect.poll(() => checkOpacity(page, order[0])).toBe("1")
+  })
+
+  // Wave 4 slice 5 (W4-29): the due date is a DatePicker chip among the hot properties, and the
+  // activity is the condensed Timeline. Today is Friday 11 December 2026; J-2418 is due Friday the 18th.
+  test("the due chip: typed demain, a preset, the month's keys, Escape; each applies with its Undo (W4-29)", async ({ page }) => {
+    const chip = peek(page).getByTestId("peek-due")
+    const popup = page.getByRole("dialog", { name: "Choose a due date" })
+    await expect(chip).toHaveAccessibleName(/^Due: Friday, December 18, 2026/)
+    // A press opens it with the focus in the field; "demain" reads in English too.
+    await chip.click()
+    await expect(popup).toBeVisible()
+    await expect(popup.getByRole("textbox", { name: "Type a date" })).toBeFocused()
+    await page.keyboard.type("demain")
+    await expect(popup.locator('[data-slot="date-picker-parsed"]')).toHaveText(/December 12, 2026/)
+    await page.keyboard.press("Enter")
+    await expect(popup).toHaveCount(0)
+    await expect(chip).toBeFocused()
+    await expect(chip).toHaveAccessibleName(/^Due: Saturday, December 12, 2026/)
+    await expect(page.locator('[data-slot="toast"]', { hasText: "Due Sat, Dec 12 on J-2418" })).toBeVisible()
+    // The change is a line of the peek's activity, at its top.
+    await expect(peek(page).getByTestId("peek-timeline").locator("li").first()).toContainText("moved the due date to Sat, Dec 12")
+    // A preset.
+    await chip.click()
+    await popup.getByRole("button", { name: "Next Monday" }).click()
+    await expect(popup).toHaveCount(0)
+    await expect(chip).toHaveAccessibleName(/^Due: Monday, December 14, 2026/)
+    // The keys: Enter opens, ArrowDown goes into the month on the chosen day, ArrowRight a day on,
+    // Enter picks; Escape closes with the value kept.
+    await chip.focus()
+    await page.keyboard.press("Enter")
+    await expect(popup).toBeVisible()
+    await page.keyboard.press("ArrowDown")
+    await page.keyboard.press("ArrowRight")
+    await page.keyboard.press("Enter")
+    await expect(popup).toHaveCount(0)
+    await expect(chip).toBeFocused()
+    await expect(chip).toHaveAccessibleName(/^Due: Tuesday, December 15, 2026/)
+    await page.keyboard.press("Enter")
+    await expect(popup).toBeVisible()
+    await page.keyboard.press("Escape")
+    await expect(popup).toHaveCount(0)
+    await expect(chip).toBeFocused()
+    await expect(peek(page)).toBeVisible()
+    await expect(chip).toHaveAccessibleName(/^Due: Tuesday, December 15, 2026/)
+  })
+
+  // Skeptic FIX-NOW 3 (Δ-195): the peek is where the date shows, so its chip is the full form, the
+  // word and the date (DatePicker dueForm="full"); the row keeps the word alone.
+  test("the due chip of an overdue job says the word and the date: Overdue · Wed, Dec 9", async ({ page }) => {
+    await openQueue(page, 1440, { query: "&item=J-2423" })
+    await expect(peekTitle(page)).toHaveText("60 team hoodies, crest and numbers")
+    const chip = peek(page).getByTestId("peek-due")
+    await expect(chip.locator('[data-slot="due-date"]')).toHaveAttribute("data-form", "full")
+    await expect(chip.locator('[data-slot="due-date"] > span[aria-hidden="true"]')).toHaveText("Overdue · Wed, Dec 9")
+    await expect(chip).toHaveAccessibleName("Due: Wednesday, December 9, 2026, overdue")
+    // The row keeps the word alone (D-75).
+    const row = rowOf(page, "J-2423").locator('[data-slot="due-date"]')
+    await expect(row).toHaveAttribute("data-form", "row")
+    await expect(row.locator('> span[aria-hidden="true"]')).toHaveText("Overdue")
+  })
+
+  test("the activity is the condensed Timeline, its days under the section's h3 (W4-29)", async ({ page }) => {
+    const timeline = peek(page).getByTestId("peek-timeline")
+    await expect(timeline).toHaveAttribute("data-condensed", "")
+    await expect(peek(page).getByRole("heading", { level: 3, name: "Activity" })).toBeVisible()
+    await expect(timeline.getByRole("heading", { level: 4 }).first()).toHaveText("Saturday, December 5")
+    expect(await timeline.locator("li").count()).toBeLessThanOrEqual(4)
   })
 
   for (const theme of ["light", "dark"] as const) {

@@ -86,7 +86,7 @@ test.describe("the record's edit model (W4-22, W4-27)", () => {
     await page.keyboard.press("Enter")
     await expect(field).toHaveAttribute("aria-invalid", "true")
     await expect(page.locator('[data-slot="editable-text-error"]')).toHaveText("This field cannot be empty.")
-    expect(await axeFindings(page, ".ud-record-header")).toEqual([])
+    expect(await axeFindings(page, '[data-slot="app-shell-header"]')).toEqual([])
     await page.keyboard.press("Escape")
     await expect(heading(page)).toHaveText(before, { useInnerText: true })
   })
@@ -102,6 +102,19 @@ test.describe("the record's edit model (W4-22, W4-27)", () => {
     await expect(next).toHaveAccessibleName("Next step Call Sofia about the cap logo")
     await expect(next).not.toBeFocused()
     await expect(toastNamed(page, "Next step: Call Sofia about the cap logo")).toBeVisible()
+  })
+
+  // Skeptic FIX-NOW 8: cleared, the toast says so, never "Next step: " with nothing after it.
+  test("the next step cleared: its toast says Next step cleared", async ({ page }) => {
+    await openRecord(page)
+    const next = page.getByTestId("record-next")
+    await next.click()
+    const field = page.getByRole("textbox", { name: "Next step" })
+    await field.fill("")
+    await page.keyboard.press("Enter")
+    await expect(field).toHaveCount(0)
+    await expect(toastNamed(page, "Next step cleared")).toBeVisible()
+    await expect(toastNamed(page, /^Next step: $/)).toHaveCount(0)
   })
 
   test("a status picked in the properties applies at once with its toast; Ctrl+Z puts it back", async ({ page }) => {
@@ -229,6 +242,89 @@ test.describe("the record's layout (W4-24, Δ-207)", () => {
   })
 })
 
+// Wave 4 slice 5 (W4-29, Δ-210 proposed): the record's head is AppShellHeader with Breadcrumbs, the due
+// date the DatePicker (ghost, due) and the pickup time a TimeField. Today is Friday 11 December 2026;
+// J-2431 is due Wednesday 13 January 2027.
+test.describe("the record's head, due date and pickup time (W4-29)", () => {
+  test("the trail is Production / Job queue / J-2431, a link back to the queue; at 375 it reads ← Job queue", async ({ page }) => {
+    await openRecord(page)
+    const trail = page.getByRole("navigation", { name: "Breadcrumb" })
+    await expect(trail.getByRole("listitem")).toHaveText(["Production", "Job queue", "J-2431"])
+    await expect(trail.locator('[aria-current="page"]')).toHaveText("J-2431")
+    // The page's h1 is the title, in the head with its status and the menu.
+    const header = page.locator('[data-slot="app-shell-header"]')
+    await expect(header.getByRole("heading", { level: 1 })).toHaveText("Staff kit: tees, caps and aprons", { useInnerText: true })
+    await expect(header.getByTestId("record-more")).toBeVisible()
+    // The title is one line at 1440: the value uses the room its pulled-back margins leave (Δ-213).
+    expect(await header.getByTestId("record-title").evaluate((button) => button.getBoundingClientRect().height)).toBeLessThan(40)
+    await openRecord(page, { width: 375 })
+    const back = page.getByRole("navigation", { name: "Breadcrumb" }).getByRole("link", { name: "Job queue" })
+    await expect(back).toBeVisible()
+    await expect(back).toHaveText("Job queue")
+    // The arrow is the stylesheet's, with no alternative text, so a screen reader hears the page alone.
+    expect(await back.evaluate((link) => getComputedStyle(link, "::before").content)).toMatch(/^"←/)
+    expect((await back.boundingBox())!.height).toBeGreaterThanOrEqual(44)
+    await expect(page.getByRole("navigation", { name: "Breadcrumb" }).getByText("Production")).toBeHidden()
+    await back.click()
+    await expect(page.locator('#queue-list [data-slot="list-row"]').first()).toBeVisible({ timeout: 30_000 })
+  })
+
+  test("the due date: typed demain, a preset, the month's keys; each applies with its Undo", async ({ page }) => {
+    await openRecord(page)
+    const due = page.getByTestId("record-due")
+    const popup = page.getByRole("dialog", { name: "Choose a due date" })
+    await expect(due).toHaveAccessibleName(/^Due: Wednesday, January 13, 2027/)
+    await due.click()
+    await expect(popup.getByRole("textbox", { name: "Type a date" })).toBeFocused()
+    await page.keyboard.type("demain")
+    await page.keyboard.press("Enter")
+    await expect(popup).toHaveCount(0)
+    await expect(due).toBeFocused()
+    await expect(due).toHaveAccessibleName(/^Due: Saturday, December 12, 2026/)
+    await expect(toastNamed(page, /^Due Sat, Dec 12 on J-2431$/)).toBeVisible()
+    // The head's facts follow.
+    await expect(page.locator('[data-slot="app-shell-header-description"]')).toContainText("Sat, Dec 12")
+    await due.click()
+    await popup.getByRole("button", { name: "In 1 week" }).click()
+    await expect(due).toHaveAccessibleName(/^Due: Friday, December 18, 2026/)
+    await due.focus()
+    await page.keyboard.press("Enter")
+    await page.keyboard.press("ArrowDown")
+    await page.keyboard.press("ArrowDown")
+    await page.keyboard.press("Enter")
+    await expect(popup).toHaveCount(0)
+    await expect(due).toHaveAccessibleName(/^Due: Friday, December 25, 2026/)
+    await pressUndo(page)
+    await expect(due).toHaveAccessibleName(/^Due: Friday, December 18, 2026/)
+  })
+
+  test("the pickup time: a typed time saves on Enter; out of the hours it stays and says why", async ({ page }) => {
+    await openRecord(page)
+    const pickup = page.getByTestId("record-side").getByRole("combobox", { name: "Pickup time" })
+    await expect(pickup).toHaveAttribute("placeholder", "Add a pickup time")
+    await pickup.click()
+    await pickup.fill("14h30")
+    await page.keyboard.press("Enter")
+    // The page is English, so the field shows the time as English writes it.
+    await expect(pickup).toHaveValue("2:30 p.m.")
+    await expect(toastNamed(page, /^Pickup at 2:30 p\.m\. for J-2431$/)).toBeVisible()
+    await pickup.fill("19:00")
+    await page.keyboard.press("Enter")
+    await expect(pickup).toHaveAttribute("aria-invalid", "true")
+    await page.keyboard.press("Escape")
+    await expect(pickup).toHaveValue("2:30 p.m.")
+  })
+
+  for (const theme of ["light", "dark"] as const) {
+    test(`axe finds nothing with the due date open, ${theme}`, async ({ page }) => {
+      await openRecord(page, { theme })
+      await page.getByTestId("record-due").click()
+      await expect(page.getByRole("dialog", { name: "Choose a due date" })).toBeVisible()
+      expect(await axeFindings(page)).toEqual([])
+    })
+  }
+})
+
 test.describe("the record's activity (W4-26, D-101)", () => {
   test("a comment joins the timeline, today, with its words", async ({ page }) => {
     await openRecord(page)
@@ -302,6 +398,24 @@ test.describe("the workbench pages of slice 4", () => {
       }
     })
   }
+
+  // Skeptic FIX-NOW 6: a PropertyGroup's fold is pulled out by its own inset (css/components.css), so
+  // its labels sit on the ungrouped labels' line; the "-mx-2" utility lost to .ud-disclosure's margin.
+  test("property-list: a group's labels line up with the ungrouped ones", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 })
+    await openWorkbench(page, "component=property-list&design=operations&theme=light")
+    const lines = await page.evaluate(() =>
+      Array.from(document.querySelectorAll('[data-slot="property-group"]')).map((group) => {
+        const list = group.closest('[data-slot="property-list"]')!
+        const ungrouped = Array.from(list.querySelectorAll('[data-slot="property-label"]')).find((label) => !label.closest('[data-slot="property-group"]'))
+        const grouped = group.querySelector('[data-slot="property-label"]')
+        return { ungrouped: ungrouped && Math.round(ungrouped.getBoundingClientRect().x), grouped: grouped && Math.round(grouped.getBoundingClientRect().x) }
+      }),
+    )
+    const measured = lines.filter((entry) => typeof entry.ungrouped === "number" && typeof entry.grouped === "number")
+    expect(measured.length).toBeGreaterThan(0)
+    for (const line of measured) expect(line.grouped).toBe(line.ungrouped)
+  })
 
   test("timeline: hidden events show in place with the focus on the first; under 28rem the actions drop", async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 900 })

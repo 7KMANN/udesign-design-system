@@ -5,36 +5,23 @@
 // apply on pick with Annuler for 8s (Kaleb, Q3: "Apply now, 8s Annuler toast (Recommended)"); the
 // invoice is read-only with its reason; the fake API refuses one owner, with an error toast and the
 // value put back; the activity is a Timeline in its own tab; the foot says who made the record and
-// when it last changed. The due stays a Picker of presets until the DatePicker (slice 5), and the
-// breadcrumb stays hand-made until AppShellHeader (slice 5).
+// when it last changed.
+// Wave 4 slice 5 (W4-28, W4-29, Δ-210 proposed): the top is AppShellHeader, its breadcrumbs
+// "Production / Job queue / J-2431" ("← Job queue" on a phone), the title, the status and the facts
+// under it, the "•••" menu and the one accent; the due date is the DatePicker and the pickup time a
+// TimeField in the properties; the sidebar folds to the rail by its toggle or Ctrl+\.
 // Geometry reads the token hooks: --content-max and --record-side-width through RecordLayout,
 // --surface-padding (pane inset), the table hooks through Table.
 // Sample data only: a fictional decoration shop, see queue-data.ts.
 import * as React from 'react';
-import {
-  Archive,
-  ArrowRightLeft,
-  Banknote,
-  CalendarClock,
-  ChevronRight,
-  CircleCheck,
-  Ellipsis,
-  FilePlus2,
-  FileText,
-  Handshake,
-  Link2,
-  MessageSquare,
-  PackageCheck,
-  Play,
-  Send,
-  Trash2,
-  UserRound,
-} from 'lucide-react';
-import { AppShell, AppShellPane, AppShellPanes, AppShellToolbar } from '@/components/ui/app-shell';
+import { Archive, ArrowRightLeft, Ellipsis, FileText, Link2, Trash2, UserRound } from 'lucide-react';
+import { AppShell, AppShellHeader, AppShellPane, AppShellPanes } from '@/components/ui/app-shell';
+import { Breadcrumbs } from '@/components/ui/breadcrumbs';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
-import { addDays, formatDay, instantAt, weekday } from '@/components/ui/date-core';
+import { formatDay, formatTime } from '@/components/ui/date-core';
+import { DatePicker } from '@/components/ui/date-picker';
 import { EditableText } from '@/components/ui/editable-text';
 import { Menu, MenuContent, MenuItem, MenuSeparator, MenuSub, MenuSubContent, MenuSubTrigger, MenuTrigger } from '@/components/ui/menu';
 import { Picker, type PickerOption } from '@/components/ui/picker';
@@ -45,9 +32,12 @@ import { ResponsiveCollection } from '@/components/ui/responsive-collection';
 import { Table, TableBody, TableCell, TableFooter, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Textarea } from '@/components/ui/textarea';
-import { Timeline, TimelineComment, TimelineDay, TimelineHidden, TimelineItem, type TimelineTone, timelineDayLabel } from '@/components/ui/timeline';
+import { TimeField } from '@/components/ui/time-field';
+import { Timeline, TimelineComment } from '@/components/ui/timeline';
 import { toast } from '@/components/ui/toaster';
-import { DATA, DueDate, FAKE_DELAY, JobStatus, methodWords, MUTED, NUM, OpsPhoneNav, OpsSidebar, SMALL } from './OpsQueue';
+import { useSidebarMode } from '@/components/ui/nav-item';
+import { ActivityTimeline, NOW, whenOf, ZONE } from './activity';
+import { DATA, DueDate, FAKE_DELAY, JobStatus, methodWords, MUTED, NUM, OpsCrumbLink, OpsPhoneNav, OpsSidebar, OpsSidebarToggle, queueHref, SMALL } from './OpsQueue';
 import {
   type Activity,
   getJobs,
@@ -74,78 +64,6 @@ import {
 } from './queue-data';
 import './ops-queue.css';
 import './ops-record.css';
-
-// The showcase's day and hour: Friday 11 December 2026 at 12:00 in Toronto, so the page draws the
-// same on any day, as the queue's due dates do.
-const ZONE = 'America/Toronto';
-const NOW = instantAt(TODAY, '12:00', ZONE)!.toISOString();
-
-// An activity line's time, "Dec 2, 09:12", as an instant in the shop's zone; "Just now" is now. A
-// month later than today's is last year's.
-const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-function whenOf(entry: Activity): { day: string; at: string } {
-  const match = /^([A-Z][a-z]{2}) (\d{1,2}), (\d{2}:\d{2})$/.exec(entry.when);
-  if (!match) return { day: TODAY, at: NOW };
-  const month = MONTHS.indexOf(match[1]) + 1;
-  const pad = (n: number) => String(n).padStart(2, '0');
-  let year = Number(TODAY.slice(0, 4));
-  if (`${year}-${pad(month)}-${pad(Number(match[2]))}` > TODAY) year -= 1;
-  const day = `${year}-${pad(month)}-${pad(Number(match[2]))}`;
-  return { day, at: (instantAt(day, match[3], ZONE) ?? new Date(NOW)).toISOString() };
-}
-
-// Each line's icon and tone, by what it says. Decoration only: the words carry the meaning (ban 11).
-function markOf(entry: Activity): { icon: React.ReactNode; tone: TimelineTone } {
-  const text = entry.text;
-  if (text.startsWith('commented')) return { icon: <MessageSquare />, tone: 'neutral' };
-  if (text.startsWith('created')) return { icon: <FilePlus2 />, tone: 'neutral' };
-  if (text.startsWith('sent the quote')) return { icon: <Send />, tone: 'info' };
-  if (text.startsWith('approved')) return { icon: <CircleCheck />, tone: 'success' };
-  if (text.startsWith('recorded the payment') || text.startsWith('changed the payment')) return { icon: <Banknote />, tone: 'neutral' };
-  if (text.startsWith('started production')) return { icon: <Play />, tone: 'neutral' };
-  if (text.startsWith('marked the order ready')) return { icon: <PackageCheck />, tone: 'success' };
-  if (text.startsWith('handed')) return { icon: <Handshake />, tone: 'success' };
-  if (text.startsWith('gave it to')) return { icon: <UserRound />, tone: 'neutral' };
-  if (text.startsWith('moved the due date')) return { icon: <CalendarClock />, tone: 'neutral' };
-  return { icon: <ArrowRightLeft />, tone: 'neutral' };
-}
-
-/** The record's activity by day, newest first; a day of more than 4 lines folds its middle away. */
-function ActivityTimeline({ entries, bodies }: { entries: Activity[]; bodies: Map<Activity, string> }) {
-  const days: { day: string; lines: Activity[] }[] = [];
-  for (const entry of entries) {
-    const { day } = whenOf(entry);
-    const last = days[days.length - 1];
-    if (last?.day === day) last.lines.push(entry);
-    else days.push({ day, lines: [entry] });
-  }
-  const item = (entry: Activity, index: number) => {
-    const { icon, tone } = markOf(entry);
-    const body = bodies.get(entry);
-    return (
-      <TimelineItem key={`${entry.when}-${entry.text}-${index}`} icon={icon} tone={tone} who={entry.who} what={entry.text} at={whenOf(entry).at} now={NOW} zone={ZONE}>
-        {body ? <p className="or-comment-body">{body}</p> : null}
-      </TimelineItem>
-    );
-  };
-  return (
-    <>
-      {days.map(({ day, lines }) => (
-        <TimelineDay key={day} label={timelineDayLabel(day, TODAY, 'en')}>
-          {lines.length > 4 ? (
-            <>
-              {lines.slice(0, 2).map(item)}
-              <TimelineHidden>{lines.slice(2, -1).map((entry, index) => item(entry, index + 2))}</TimelineHidden>
-              {item(lines[lines.length - 1], lines.length - 1)}
-            </>
-          ) : (
-            lines.map(item)
-          )}
-        </TimelineDay>
-      ))}
-    </>
-  );
-}
 
 // W3-34 (D-95 proposed): an upload in progress in the Files tab. The bar says how far it has gone, in
 // words too (ban 11); the preview fakes the transfer, 3.4 MB in about 11 seconds, then the file joins the
@@ -251,23 +169,6 @@ function LineList({ job }: { job: Job }) {
   );
 }
 
-// The due presets, until the DatePicker (slice 5): today, tomorrow, next Monday, a week and two
-// weeks from today, and the date the job has now when it is none of them.
-function duePresets(due: string): PickerOption[] {
-  // weekday: Monday 0 to Sunday 6. The next Monday is never today.
-  const monday = addDays(TODAY, 7 - weekday(TODAY));
-  const presets: [string, string][] = [
-    [TODAY, 'Today'],
-    [addDays(TODAY, 1), 'Tomorrow'],
-    [monday, 'Next Monday'],
-    [addDays(TODAY, 7), 'In a week'],
-    [addDays(TODAY, 14), 'In two weeks'],
-  ];
-  const options = presets.map(([day, word]) => ({ value: day, label: `${word}, ${formatDay(day, TODAY, 'en')}` }));
-  if (!options.some((option) => option.value === due)) options.unshift({ value: due, label: formatDay(due, TODAY, 'en') });
-  return options;
-}
-
 // The fake API refuses this owner: she is away. The Picker puts the value back and the page says
 // why in an error toast (D-97: a refusal restores the value).
 const AWAY: Record<string, string> = { Rosalie: 'Rosalie is away until Monday. Give it to someone on shift.' };
@@ -350,6 +251,26 @@ export function OpsRecord() {
     if (!due || due === job.due) return;
     changeTo({ due }, `moved the due date to ${formatDay(due, TODAY, 'en')}`, `Due ${formatDay(due, TODAY, 'en')} on ${job.code}`);
   };
+  // The pickup time (W4-29): a TimeField in the properties, between the shop's sample hours. The
+  // preview keeps it on the page only; it applies at once with its Undo, as the other properties do.
+  const [pickup, setPickup] = React.useState<string | null>(null);
+  const setPickupTime = (time: string | null) => {
+    if (time === pickup) return;
+    const before = pickup;
+    // The words say the time as the field shows it ("2:30 p.m.").
+    const said = time ? formatTime(time, 'en') : '';
+    const [entry] = log(job, time ? `set the pickup time to ${said}` : 'cleared the pickup time');
+    setPickup(time);
+    update({ ...job, activity: [entry, ...job.activity] });
+    toast.undo(time ? `Pickup at ${said} for ${job.code}` : `Pickup time cleared on ${job.code}`, () => {
+      setPickup(before);
+      setJob((current) => {
+        const next = { ...current, activity: current.activity.filter((line) => line !== entry) };
+        saveJob(next);
+        return next;
+      });
+    });
+  };
   const changePayment = (payment: string | null) => {
     if (!payment || payment === job.payment) return;
     const id = payment as PaymentId;
@@ -417,25 +338,93 @@ export function OpsRecord() {
   const invoiced = job.payment !== 'not-invoiced';
 
   const nav = { current: 'queue' as ViewId, jobs: getJobs(), onNavigate: (view: ViewId) => openQueue(view) };
+  // The sidebar's mode, kept per person (W4-28, D-103): the toggle and Ctrl+\ fold it to the rail.
+  const sidebar = useSidebarMode();
+  const done = job.status === 'ready' || job.status === 'picked-up';
 
   return (
     <div>
-      <AppShell className="oq-shell">
-        <OpsSidebar {...nav} />
+      <AppShell className="oq-shell" sidebar={sidebar.mode}>
+        <OpsSidebar {...nav} folded={sidebar.folded} />
 
-        <AppShellToolbar>
-          <OpsPhoneNav {...nav} />
-          <nav aria-label="Breadcrumb" className="mr-auto min-w-0">
-            <ol className={`m-0 flex list-none items-center gap-1 p-0 ${SMALL}`}>
-              <li>
-                {/* Navigation that reads as text: the link variant, never the accent. */}
-                <Button variant="link" onClick={() => openQueue('queue')}>Job queue</Button>
-              </li>
-              <li aria-hidden="true" className={`flex ${MUTED}`}><ChevronRight className="size-4" /></li>
-              <li className="min-w-0 truncate"><span aria-current="page" className={DATA}>{job.code}</span></li>
-            </ol>
-          </nav>
-        </AppShellToolbar>
+        {/* The page's head (W4-29, D-102 proposed): where it sits, its "•••" and its one accent, then the
+            title, its status and its facts. On a phone the trail is "← Job queue" and the accent
+            takes the width under the title. */}
+        <AppShellHeader
+          breadcrumbs={
+            <div className="flex min-w-0 flex-1 items-center gap-2">
+              <OpsPhoneNav {...nav} />
+              <OpsSidebarToggle sidebar={sidebar} />
+              <Breadcrumbs
+                lang="en"
+                className="min-w-0"
+                items={[{ label: 'Production' }, { label: 'Job queue', href: queueHref() }, { label: <span className={DATA}>{job.code}</span> }]}
+                renderLink={(link) => <OpsCrumbLink {...link} />}
+              />
+            </div>
+          }
+          actions={
+            /* Everything else about the job, in one menu (W2-24); Copy link is in it. */
+            <Menu>
+              <MenuTrigger render={<Button variant="ghost" size="icon" aria-label={`More actions for ${job.code}`} data-testid="record-more" />}>
+                <Ellipsis className="size-4" aria-hidden="true" />
+              </MenuTrigger>
+              <MenuContent aria-label={`Actions for ${job.code}`}>
+                <MenuSub>
+                  <MenuSubTrigger icon={<ArrowRightLeft />}>Move to</MenuSubTrigger>
+                  <MenuSubContent aria-label="Statuses">
+                    {STATUS_ORDER.map((id) => (
+                      <MenuItem key={id} disabled={id === job.status} onClick={() => changeStatus(id)}>
+                        {STATUS[id].label}
+                      </MenuItem>
+                    ))}
+                  </MenuSubContent>
+                </MenuSub>
+                <MenuSub>
+                  <MenuSubTrigger icon={<UserRound />}>Assign to</MenuSubTrigger>
+                  <MenuSubContent aria-label="Owners">
+                    {owners.map((name) => (
+                      <MenuItem key={name} disabled={name === job.assignee} onClick={() => assign(name)}>
+                        {name}
+                      </MenuItem>
+                    ))}
+                  </MenuSubContent>
+                </MenuSub>
+                <MenuItem icon={<Link2 />} onClick={copyLink}>
+                  Copy link
+                </MenuItem>
+                <MenuItem icon={<Archive />} disabled={archived} onClick={archive}>
+                  Archive
+                </MenuItem>
+                <MenuSeparator />
+                <MenuItem variant="destructive" icon={<Trash2 />} onClick={() => setDeleting(true)}>
+                  Delete job
+                </MenuItem>
+              </MenuContent>
+            </Menu>
+          }
+          /* The screen's one accent-filled control: it commits work. */
+          accent={action && !archived ? <Button pending={sending} onClick={advance}>{action.label}</Button> : undefined}
+          title={
+            <EditableText
+              label="Title"
+              value={job.title}
+              required
+              onCommit={(next) => rename(next)}
+              undo={{ label: (next) => `Renamed ${job.code}: ${next}` }}
+              data-testid="record-title"
+            />
+          }
+          /* The status is the record's one box (D-75); the client and the due date under the title. */
+          badge={<JobStatus status={job.status} />}
+          description={
+            <span className="flex flex-wrap items-center gap-2">
+              <span>{job.client}</span>
+              <span aria-hidden="true">·</span>
+              <DueDate job={job} form="full" />
+            </span>
+          }
+        />
 
         <AppShellPanes>
           <AppShellPane aria-label="Project record">
@@ -443,82 +432,17 @@ export function OpsRecord() {
             <div className="or-record">
               <RecordLayout>
                 <RecordHeader>
-                  <div className="or-head">
-                    {/* Grows into the row: a value drawn as a button gives no width of its own to an
-                        auto-sized column, so the title would wrap at the width of the line under it. */}
-                    <div className="grid min-w-0 flex-[1_1_18rem] gap-2">
-                      <h1 className="ud-h1 m-0">
-                        <EditableText
-                          label="Title"
-                          value={job.title}
-                          required
-                          onCommit={(next) => rename(next)}
-                          undo={{ label: (next) => `Renamed ${job.code}: ${next}` }}
-                          data-testid="record-title"
-                        />
-                      </h1>
-                      {/* The hot properties under the title: the status is the record's one box (D-75). */}
-                      <div className={`flex flex-wrap items-center gap-2 ${SMALL} ${MUTED}`}>
-                        <JobStatus status={job.status} />
-                        <span>{job.client}</span>
-                        <span aria-hidden="true">·</span>
-                        <DueDate job={job} form="full" />
-                      </div>
-                      <p className={`or-next m-0 ${SMALL}`}>
-                        <span className="font-semibold" aria-hidden="true">Next step:</span>
-                        <EditableText
-                          label="Next step"
-                          value={shownNext}
-                          placeholder="Add the next step"
-                          onCommit={(next) => setNextNote(next)}
-                          undo={{ label: (next) => `Next step: ${next}` }}
-                          data-testid="record-next"
-                        />
-                      </p>
-                    </div>
-                    <div className="flex shrink-0 items-center gap-2">
-                      {/* The screen's one accent-filled control: it commits work. */}
-                      {action && !archived ? <Button pending={sending} onClick={advance}>{action.label}</Button> : null}
-                      {/* Everything else about the job, in one menu (W2-24). */}
-                      <Menu>
-                        <MenuTrigger render={<Button variant="ghost" size="icon" aria-label={`More actions for ${job.code}`} data-testid="record-more" />}>
-                          <Ellipsis className="size-4" aria-hidden="true" />
-                        </MenuTrigger>
-                        <MenuContent aria-label={`Actions for ${job.code}`}>
-                          <MenuSub>
-                            <MenuSubTrigger icon={<ArrowRightLeft />}>Move to</MenuSubTrigger>
-                            <MenuSubContent aria-label="Statuses">
-                              {STATUS_ORDER.map((id) => (
-                                <MenuItem key={id} disabled={id === job.status} onClick={() => changeStatus(id)}>
-                                  {STATUS[id].label}
-                                </MenuItem>
-                              ))}
-                            </MenuSubContent>
-                          </MenuSub>
-                          <MenuSub>
-                            <MenuSubTrigger icon={<UserRound />}>Assign to</MenuSubTrigger>
-                            <MenuSubContent aria-label="Owners">
-                              {owners.map((name) => (
-                                <MenuItem key={name} disabled={name === job.assignee} onClick={() => assign(name)}>
-                                  {name}
-                                </MenuItem>
-                              ))}
-                            </MenuSubContent>
-                          </MenuSub>
-                          <MenuItem icon={<Link2 />} onClick={copyLink}>
-                            Copy link
-                          </MenuItem>
-                          <MenuItem icon={<Archive />} disabled={archived} onClick={archive}>
-                            Archive
-                          </MenuItem>
-                          <MenuSeparator />
-                          <MenuItem variant="destructive" icon={<Trash2 />} onClick={() => setDeleting(true)}>
-                            Delete job
-                          </MenuItem>
-                        </MenuContent>
-                      </Menu>
-                    </div>
-                  </div>
+                  <p className={`or-next m-0 ${SMALL}`}>
+                    <span className="font-semibold" aria-hidden="true">Next step:</span>
+                    <EditableText
+                      label="Next step"
+                      value={shownNext}
+                      placeholder="Add the next step"
+                      onCommit={(next) => setNextNote(next)}
+                      undo={{ label: (next) => (next.trim() ? `Next step: ${next}` : 'Next step cleared') }}
+                      data-testid="record-next"
+                    />
+                  </p>
                   {archived ? (
                     <p className={`m-0 ${SMALL} ${MUTED}`} data-testid="record-archived">
                       Archived. It is off every list until you undo it.
@@ -546,8 +470,35 @@ export function OpsRecord() {
                         }
                       />
                     </Property>
+                    {/* The due date (W4-29, D-100): a typed day, a preset or the month, with the due words. */}
                     <Property label="Due">
-                      <Picker trigger="ghost" label="Due" items={duePresets(job.due)} value={job.due} onValueChange={moveDue} />
+                      <DatePicker
+                        trigger="ghost"
+                        due
+                        done={done}
+                        label="Due"
+                        value={job.due}
+                        required
+                        today={TODAY}
+                        lang="en"
+                        onValueChange={moveDue}
+                        data-testid="record-due"
+                      />
+                    </Property>
+                    <Property label="Pickup time">
+                      <TimeField
+                        trigger="ghost"
+                        aria-label="Pickup time"
+                        value={pickup}
+                        onValueChange={setPickupTime}
+                        min="09:00"
+                        max="17:00"
+                        step={30}
+                        defaultTime="15:00"
+                        placeholder="Add a pickup time"
+                        lang="en"
+                        data-testid="record-pickup"
+                      />
                     </Property>
                     <Property label="Payment">
                       <Picker trigger="ghost" label="Payment" items={PAYMENT_ITEMS} value={job.payment} onValueChange={changePayment} />

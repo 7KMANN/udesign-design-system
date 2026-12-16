@@ -394,7 +394,7 @@ export function StaticFrame({
   width?: number;
   height?: string;
   /** The <body> markup, plus the attributes to set on it, and the scripts the page links (dist/ud-static.js). */
-  html: { body: string; bodyClass?: string; lang?: string; scripts?: readonly string[] };
+  html: { body: string; bodyClass?: string; bodySidebar?: 'full' | 'rail' | 'auto'; lang?: string; scripts?: readonly string[] };
 }) {
   const boxRef = useRef<HTMLDivElement>(null);
   const [frame, setFrame] = useState<HTMLIFrameElement | null>(null);
@@ -431,7 +431,7 @@ export function StaticFrame({
 
 const absolute = (href: string | null | undefined) => (href ? new URL(href, document.baseURI).href : '');
 
-function staticDocument(view: HostView, html: { body: string; bodyClass?: string; lang?: string; scripts?: readonly string[] }): string {
+function staticDocument(view: HostView, html: { body: string; bodyClass?: string; bodySidebar?: 'full' | 'rail' | 'auto'; lang?: string; scripts?: readonly string[] }): string {
   const tokens = absolute(document.getElementById('tokens-link')?.getAttribute('href'));
   const proposal = view.proposal ? absolute(document.getElementById('proposal-link')?.getAttribute('href')) : '';
   // The local faces (showcase/src/fonts.css): the static page measures in Geist, as the React one does.
@@ -454,7 +454,8 @@ function staticDocument(view: HostView, html: { body: string; bodyClass?: string
     ...links,
     ...scripts,
     '</head>',
-    `<body${html.bodyClass ? ` class="${html.bodyClass}"` : ''}>`,
+    // A shell's sidebar mode, ud-app-shell[data-sidebar] (W4-28, D-103).
+    `<body${html.bodyClass ? ` class="${html.bodyClass}"` : ''}${html.bodySidebar ? ` data-sidebar="${html.bodySidebar}"` : ''}>`,
     html.body,
     '</body></html>',
   ].join('\n');

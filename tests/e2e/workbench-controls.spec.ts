@@ -104,10 +104,11 @@ const PAGES: PageSpec[] = [
   {
     name: "nav-item",
     title: "NavItem",
-    axes: [{ axis: "kind", values: ["label", "icon", "count", "current", "group heading"] }],
+    // Wave 4 (W4-28, D-103): "rail" and "rail, current", an item in the sidebar folded to the rail.
+    axes: [{ axis: "kind", values: ["label", "icon", "count", "current", "group heading", "rail", "rail, current"] }],
     states: FIELD_STATES,
     // ud-nav-item and ud-nav-group: every cell but the group heading's disabled one, in both columns.
-    staticCells: 5 * 5 - 1,
+    staticCells: 7 * 5 - 1,
     staticGaps: 1,
     reactGaps: 1,
   },
@@ -594,8 +595,15 @@ for (const design of ["presentation", "operations"]) {
       const targets = bench.locator(
         'td[data-wb-cell]:not([data-wb-na]) :is(button, input, textarea, select, [role="slider"], [role="tab"], [role="radio"]), .wb-segment button',
       )
+      // A control in a rail that draws no box at this width is no target: the rail rows' sidebar is the
+      // phone's sheet under 768px, so it is not drawn there (D-103). Any other hidden control still
+      // counts as small.
       const small = await targets.evaluateAll((els) =>
-        els.filter((el) => (el as HTMLElement).offsetWidth < 44 || (el as HTMLElement).offsetHeight < 44).length,
+        els.filter(
+          (el) =>
+            !(el.getClientRects().length === 0 && el.closest("[data-sidebar]")) &&
+            ((el as HTMLElement).offsetWidth < 44 || (el as HTMLElement).offsetHeight < 44),
+        ).length,
       )
       expect(small, spec.name).toBe(KNOWN_SMALL_TARGETS[spec.name] ?? 0)
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), `${spec.name}: no sideways scroll`).toBe(true)
