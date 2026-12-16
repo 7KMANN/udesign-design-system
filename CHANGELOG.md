@@ -1,5 +1,9 @@
 # Changelog
 
+## 5.0.0 (2026-12-16)
+
+The operations reskin (Quiet Canvas) and the move to Base UI, approved by Kaleb on 2026-12-16. Waves 0 to 5, planned as 3.10.0 to 5.0.0, release together here: the sections below hold each step, its breaking changes and what each product must do (start with For GlobalVision).
+
 ## Unreleased: v5.0.0
 
 Wave 5, "Consolidate" (ECH-527, `docs/research/2026-12-components/roadmap.md` section 5), built on the branch `feat/v4-waves` on top of v4.3.0 below, unreleased. The plan is `docs/research/2026-12-components/wave-5-plan.md`, five slices: slice 1 first (the records, the cost, the board tokens, `render`, the small controls), slices 2, 3 and 4 at once (the overlays on Base UI with D-43 and D-45 measured again; the Board and the codemod; the edit grid and redo), slice 5 last (integration). A major: the remaining Radix parts move to Base UI and `asChild` becomes `render` (Kaleb: "Look first, then Base UI (Recommended)"; on `asChild`, "Remove it; the codemod converts (Recommended)"), so the Breaking part gives each change its codemod rule or its exact steps. The consumers of v4.x are untouched: they stay on their tags.
