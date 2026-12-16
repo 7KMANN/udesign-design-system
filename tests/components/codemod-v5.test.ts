@@ -46,7 +46,7 @@ describe("codemod-v5", () => {
     const result = codemod(work, "input")
     expect(result.code).toBe(0)
     expect(snapshot(path.join(work, "input"))).toEqual(before)
-    expect(result.out).toContain("6 files read, 4 would change (a dry run: run again with --write)")
+    expect(result.out).toContain("7 files read, 5 would change (a dry run: run again with --write)")
     expect(result.out).toContain("--- input/globalvision/components/jobs/job-actions.tsx")
     expect(result.out).toContain('+    <Button variant="ghost" render={<Link href={`/jobs/${code}`} />}>Open {code}</Button>')
   })
@@ -54,7 +54,7 @@ describe("codemod-v5", () => {
   it("writes what expected/ holds with --write, and a second run changes nothing", () => {
     const write = codemod(work, "input", "--write")
     expect(write.code).toBe(0)
-    expect(write.out).toContain("4 changed")
+    expect(write.out).toContain("5 changed")
     expect(snapshot(path.join(work, "input"))).toEqual(snapshot(path.join(fixtures, "expected")))
     const again = codemod(work, "input", "--write")
     expect(again.code).toBe(0)
@@ -83,6 +83,7 @@ describe("codemod-v5", () => {
       ["input/globalvision/app/settings/settings-tabs.tsx:22:", "onValueCommit on Slider: rename it onValueCommitted"],
       ["input/globalvision/components/jobs/job-actions.tsx:38:", "onEscapeKeyDown on DialogContent"],
       ["input/globalvision/components/jobs/job-actions.tsx:39:", "onOpenAutoFocus on DialogContent: use initialFocus"],
+      ["input/globalvision/components/jobs/job-actions.tsx:51:", "asChild on DialogClose around a link (<Link>)"],
       ["input/globalvision/components/jobs/job-actions.tsx:54:", "a dynamic asChild on Button"],
       ["input/globalvision/components/jobs/job-actions.tsx:68:", "a data-state selector on Button the codemod cannot map"],
       ["input/globalvision/components/jobs/job-actions.tsx:83:", 'asChild on DropdownMenuTrigger from "@/components/ui/dropdown-menu": not a registry part yet; it moves to render when dropdown-menu moves to the registry\'s Menu'],
@@ -93,6 +94,11 @@ describe("codemod-v5", () => {
       // triage tabs read Radix's data-state this way.
       ["input/globalvision/components/jobs/status-select.tsx:42:", 'data-state in a string (a selector): if it reads a migrated part, read its new attribute. A closed Select keeps its list box mounted and hidden, so :not([data-state="closed"]) becomes :not([hidden]) or [data-open]'],
       ["input/globalvision/components/jobs/status-select.tsx:43:", "data-state in a string (a selector)"],
+      ["input/globalvision/components/nav/phone-nav.tsx:16:", "asChild on SheetClose around a link (<Link>)"],
+      ["input/globalvision/components/nav/phone-nav.tsx:19:", "asChild on SheetClose around a link (<NavItem>)"],
+      ["input/globalvision/components/nav/phone-nav.tsx:23:", "asChild on SheetClose around a link (<Link>)"],
+      ["input/globalvision/components/nav/phone-nav.tsx:41:", "asChild on DialogTrigger around a link (<a>)"],
+      ["input/globalvision/components/nav/phone-nav.tsx:46:", "asChild on DialogClose around a link (<a>)"],
     ]
     for (const [where, step] of steps) {
       expect(result.out).toContain(`${where} ${step}`)
@@ -173,5 +179,29 @@ describe("codemod-v5", () => {
     expect(result.out).toContain("input/due.tsx:5: render on Badge is an expression: if that element has children of its own, move them inside Badge")
     // Pressable puts nothing of its own inside the element, so it is not reported.
     expect(result.out).not.toContain("input/due.tsx:6:")
+  })
+
+  it("leaves asChild on a Dialog or Sheet trigger or close around a link, and reports it (Δ-239)", () => {
+    // Base UI gives a non-button Close or trigger role="button": render would turn a phone nav's links
+    // into buttons, without aria-current="page" as links. GlobalVision and Boutique nest them this way.
+    const file = "input/globalvision/components/nav/phone-nav.tsx"
+    const result = codemod(work, file, "--write")
+    expect(result.code).toBe(0)
+    const close = 'render would turn the link into a button (role="button"), so it is left as it was; move it by hand: a controlled Sheet (open and onOpenChange) whose links close it in onClick, with no SheetClose around them, as examples/operations-queue.tsx does'
+    expect(result.out).toContain(`${file}:16: asChild on SheetClose around a link (<Link>): ${close}`)
+    expect(result.out).toContain(`${file}:19: asChild on SheetClose around a link (<NavItem>): ${close}`)
+    // A Button that hands a Link on: the Button is rewritten, the SheetClose around it is left.
+    expect(result.out).toContain(`${file}:23: asChild on SheetClose around a link (<Link>): ${close}`)
+    expect(result.out).toContain(`${file}:41: asChild on DialogTrigger around a link (<a>): render would turn the link into a button (role="button"), so it is left as it was; move it by hand: a controlled Dialog (open and onOpenChange) whose link opens it in onClick, with no DialogTrigger around it`)
+    expect(result.out).toContain(`${file}:46: asChild on DialogClose around a link (<a>): render would turn the link into a button (role="button")`)
+    // The control: a SheetClose around a Button is rewritten, with no report.
+    expect(result.out).not.toContain(`${file}:30:`)
+    const written = fs.readFileSync(path.join(work, file), "utf8")
+    expect(written.match(/<SheetClose asChild>/g)).toHaveLength(3)
+    expect(written).toContain('<SheetClose asChild>\n            <Link href="/jobs" aria-current={path === "/jobs" ? "page" : undefined} className="data-[state=open]:underline">Jobs</Link>')
+    expect(written).toContain('<SheetClose asChild>\n            <Button variant="ghost" render={<Link href="/quotes" />}>Quotes</Button>')
+    expect(written).toContain('<SheetClose render={<Button variant="outline" />}>Close</SheetClose>')
+    expect(written).toContain('<DialogClose asChild>\n          <a href="/help">Read the guide</a>')
+    expect(written).not.toContain("nativeButton")
   })
 })

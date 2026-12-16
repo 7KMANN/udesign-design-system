@@ -41,8 +41,10 @@ export function CancelJob({ onConfirm, href }: { onConfirm: () => void; href?: s
           </DialogDescription>
         </DialogHeader>
         <DialogFooter>
-          {/* Rewrite 5: a link is not a button. */}
-          <DialogClose nativeButton={false} render={<Link href="/jobs" />}>Back to the jobs</DialogClose>
+          {/* A link in a Close: render would make it a button, so it is left and reported. */}
+          <DialogClose asChild>
+            <Link href="/jobs">Back to the jobs</Link>
+          </DialogClose>
           <Button asChild={Boolean(href)} onClick={onConfirm}>
             {href ? <a href={href}>Cancel it</a> : "Cancel it"}
           </Button>

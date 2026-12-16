@@ -47,7 +47,7 @@ export function CancelJob({ onConfirm, href }: { onConfirm: () => void; href?: s
           </DialogDescription>
         </DialogHeader>
         <DialogFooter>
-          {/* Rewrite 5: a link is not a button. */}
+          {/* A link in a Close: render would make it a button, so it is left and reported. */}
           <DialogClose asChild>
             <Link href="/jobs">Back to the jobs</Link>
           </DialogClose>

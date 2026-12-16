@@ -22,7 +22,8 @@
 //   3. <X asChild>{expr}</X> becomes <X render={expr} />.
 //   4. Nested cases are done inside out.
 //   5. On a Base UI button part (a Dialog or Sheet trigger or close, a Select trigger, a tab),
-//      nativeButton={false} is added when the element in render is not button, Button or IconButton.
+//      nativeButton={false} is added when the element in render is not button, Button or IconButton
+//      (never a link on a Dialog or Sheet trigger or close: see "Not rewritten" below).
 //   6. data-[state=open|closed|checked|unchecked|active|inactive|indeterminate]: in string className
 //      values and string arguments of cn(…) on the Base UI parts (and on the element an asChild hands
 //      them) become data-[open]:, data-[closed]:, data-[checked]:, data-[unchecked]:, data-[active]:,
@@ -32,6 +33,13 @@
 //      merge of slices 2 and 3).
 //   7. <ResponsiveCollection> with no mount gains mount="both", v4's behaviour.
 //   And TabsContent's forceMount becomes keepMounted (slice 1's Breaking line promised it).
+// - Not rewritten: an asChild on a Dialog or Sheet trigger or close around a link (an <a>, an element
+//   with href, a Link, NavLink or NavItem, or an element that hands one on through render or its own
+//   asChild). Base UI gives a non-button trigger or close role="button", so render would turn the link
+//   into a button. The asChild and its element are left as they came (the asChild then fails the type
+//   check, so it cannot be missed) and the report gives the hand move: a controlled Sheet or Dialog
+//   whose links close it in onClick, as examples/operations-queue.tsx does (Δ-239). A link in a Select
+//   trigger, a tab or a tooltip trigger keeps its own role and is rewritten.
 // - Exit code 0, or 2 when a file does not parse (that file is left alone).
 //
 // Never run it on another repository from a wave 5 session; slice 5 runs it on this repository's
@@ -111,6 +119,12 @@ const TRIGGERS = new Set(["trigger-button", "trigger"])
 // The slot parts that put content of their own inside the element (Button its spinner, Badge its icon,
 // NavItem its icon and count): under render an element's own children replace it (Δ-239).
 const OWN_CONTENT = new Set(["Button", "Badge", "NavItem"])
+// The parts whose Base UI element gives a non-<button> role="button" (useButton): render would turn
+// a link in them into a button, where Radix's asChild left it a link. A Select trigger (combobox), a
+// tab (tab) and a tooltip trigger (no role) keep their own, so a link in them is rewritten as before.
+const BUTTON_ROLE = new Set(["DialogTrigger", "DialogClose", "SheetTrigger", "SheetClose"])
+// A link: an <a>, any element with href, or a component of one of these names.
+const LINKS = new Set(["Link", "NavLink", "NavItem"])
 const SKIPPED_DIRS = new Set(["node_modules", ".next", "dist", "build", "out", ".git"])
 const CODE = /\.(tsx|jsx|ts|js|mjs|cjs)$/
 const STYLES = /\.(css|scss)$/
@@ -374,6 +388,24 @@ export function transformSource(ts, text, fileName, options) {
     return { why: ts.isJsxFragment(child) ? "a fragment as its child" : "text as its child" }
   }
 
+  /** The link's tag when the element is a link, or hands a link on through render or a static asChild; else null. */
+  const linkIn = (node, names) => {
+    const tag = tagName(node).getText()
+    if (tag === "a" || attribute(node, "href") || LINKS.has(names.get(tag)?.exported ?? tag.split(".").pop())) return tag
+    const render = attribute(node, "render")?.initializer
+    const inner = render && ts.isJsxExpression(render) ? unwrap(render.expression) : null
+    if (inner && isElement(inner)) return linkIn(inner, names)
+    if (asChildOf(node) !== "static") return null
+    const { child } = childOf(node)
+    return child && isElement(child) ? linkIn(child, names) : null
+  }
+  /** On a part in BUTTON_ROLE, the link its asChild hands it (left as it was and reported), or null. */
+  const linkKept = (node, entry, names) => {
+    if (!entry?.kind || !BUTTON_ROLE.has(entry.exported)) return null
+    const { child } = childOf(node)
+    return child && isElement(child) ? linkIn(child, names) : null
+  }
+
   const nativeButtonTag = (node, names) => {
     const tag = tagName(node).getText()
     if (tag === "button") return true
@@ -457,8 +489,10 @@ export function transformSource(ts, text, fileName, options) {
       const line = lineOf(sf, node.getStart(sf))
 
       const selectItem = entry?.item === "select" && entry.exported === "SelectItem"
+      // A link in a Close or a trigger keeps its asChild, and its element is left as it came.
+      const link = asChild === "static" ? linkKept(node, entry, names) : null
       if (own && BASE_UI.has(own)) classEdits(node, TRIGGERS.has(own), selectItem)
-      if (asChild === "static" && own && BASE_UI.has(own) && TAKES_RENDER.has(own)) {
+      if (asChild === "static" && own && BASE_UI.has(own) && TAKES_RENDER.has(own) && !link) {
         const { child } = childOf(node)
         if (child && isElement(child)) classEdits(child, TRIGGERS.has(own), selectItem)
       }
@@ -474,7 +508,13 @@ export function transformSource(ts, text, fileName, options) {
       } else if (asChild === "static") {
         const { why, child, expression } = childOf(node)
         if (why) report.push({ file: rel, line, step: `asChild on ${tag} with ${why}: choose the element for render={…} by hand` })
-        else if (expression && NATIVE_BUTTON.has(own) && !attribute(node, "nativeButton")) report.push({ file: rel, line, step: `render on ${tag} is an expression: add nativeButton={false} if it does not render a <button>` })
+        // Base UI gives a non-button Close or trigger role="button" (Δ-239: examples/operations-queue.tsx's
+        // phone nav). Left as it was, the asChild fails the type check, so it cannot be missed.
+        else if (link) {
+          const root = entry.exported.replace(/(Trigger|Close)$/, "")
+          const close = entry.exported.endsWith("Close")
+          report.push({ file: rel, line, step: `asChild on ${tag} around a link (<${link}>): render would turn the link into a button (role="button"), so it is left as it was; move it by hand: a controlled ${root} (open and onOpenChange) whose ${close ? "links close it" : "link opens it"} in onClick, with no ${tag} around ${close ? "them, as examples/operations-queue.tsx does" : "it, the way examples/operations-queue.tsx controls its Sheet"}` })
+        } else if (expression && NATIVE_BUTTON.has(own) && !attribute(node, "nativeButton")) report.push({ file: rel, line, step: `render on ${tag} is an expression: add nativeButton={false} if it does not render a <button>; if it renders a link on a Dialog or Sheet trigger or close, do not: the link would become role="button"; use a controlled Dialog or Sheet whose links close it in onClick instead` })
         // Rule 3 keeps the expression whole, its children too, and an element's own children win over
         // the part's under render: a Badge's icon, a Button's spinner, a NavItem's icon and count
         // would be dropped (slice 5, Δ-239). Found on this repository's DueDate.
@@ -517,7 +557,7 @@ export function transformSource(ts, text, fileName, options) {
     const find = (node) => {
       if (isElement(node)) {
         const entry = local.get(tagName(node).getText())
-        if (entry?.kind && TAKES_RENDER.has(entry.kind) && asChildOf(node) === "static" && !childOf(node).why) candidates.push({ node, entry })
+        if (entry?.kind && TAKES_RENDER.has(entry.kind) && asChildOf(node) === "static" && !childOf(node).why && !linkKept(node, entry, local)) candidates.push({ node, entry })
       }
       ts.forEachChild(node, find)
     }

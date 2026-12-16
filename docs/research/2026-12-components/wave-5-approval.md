@@ -461,8 +461,9 @@ Slice 5's cut line, in the brief's order, all three past its time:
     `<SheetClose nativeButton={false} render={<Link …/>} />`**, and Base UI then gives that link
     `role="button"`: it stops being a link to a screen reader. The same holds for DialogClose and the
     triggers. This repository's example had it (fixed in the verify pass); a GlobalVision or Boutique
-    phone nav that closes its sheet this way would too. The codemod does not report it yet (found by the
-    verify pass; for the lead).
+    phone nav that closes its sheet this way would too. Found by the verify pass; fixed by the lead before
+    the package went to GlobalVision: the codemod now leaves `asChild` on a Dialog or Sheet trigger or
+    close that wraps a link, and reports the line with the hand fix (Δ-234).
 
 ### Release order
 

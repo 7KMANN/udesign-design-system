@@ -1,0 +1,18 @@
+{
+  "id": "wave-5",
+  "updated": "2026-12-16T09:54:21-05:00",
+  "answers": {
+    "w5-q-aschild": {
+      "verdict": "approved",
+      "option": "a",
+      "note": "Answered by Kaleb in chat on 2026-12-15, before this list existed: \"Remove it; the codemod converts (Recommended)\". Recorded by the lead.",
+      "at": "2026-12-16T09:54:21-05:00"
+    },
+    "w5-q-presence": {
+      "verdict": "approved",
+      "option": "a",
+      "note": "Answered by Kaleb in chat on 2026-12-15, before this list existed: \"Build it in v5.1.0\". Recorded by the lead.",
+      "at": "2026-12-16T09:54:21-05:00"
+    }
+  }
+}
