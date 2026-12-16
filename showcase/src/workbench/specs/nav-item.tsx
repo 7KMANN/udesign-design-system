@@ -1,6 +1,7 @@
 import { ClipboardList } from 'lucide-react';
 import { AppShellSidebar } from '@/components/ui/app-shell';
 import { NavGroup, NavItem } from '@/components/ui/nav-item';
+import { renderBlock } from '../example-kit';
 import type { ComponentSpec } from '../types';
 
 // Rows: an item with a label only, with an icon, with a count, and the current page. A nav item
@@ -150,4 +151,12 @@ export default {
     },
   },
   measure: '[data-slot="nav-item"], [data-slot="nav-group-heading"], .ud-nav-item, .ud-nav-group > summary',
+  // W5-04 (D-109, Δ-220): a NavItem drawn as the router's link through render.
+  blocks: [
+    renderBlock('NavItem', () => [
+      { label: '<NavItem>', node: <div style={{ inlineSize: '12rem' }}><NavItem icon={<ClipboardList aria-hidden="true" />} count={14}>Jobs</NavItem></div> },
+      { label: 'render={<a href />}', node: <div style={{ inlineSize: '12rem' }}><NavItem icon={<ClipboardList aria-hidden="true" />} count={14} render={<a href="#jobs" />}>Jobs</NavItem></div> },
+      { label: 'render={(props) => <a {...props} />}, current', node: <div style={{ inlineSize: '12rem' }}><NavItem current icon={<ClipboardList aria-hidden="true" />} render={(props) => <a {...props} href="#jobs" />}>Jobs</NavItem></div> },
+    ]),
+  ],
 } satisfies ComponentSpec;

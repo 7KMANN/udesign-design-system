@@ -52,9 +52,11 @@ const PAGES: PageSpec[] = [
   { name: "native-select", title: "NativeSelect", axes: [{ axis: "field", values: ["empty", "chosen", "invalid"] }], states: FIELD_STATES, control: "select", accessibleName: "Garment size", staticCells: 15, staticGaps: 0 },
   { name: "select", title: "Select", axes: [{ axis: "field", values: ["empty", "chosen", "invalid"] }], states: FIELD_STATES, control: '[role="combobox"]', accessibleName: "Garment size" },
   // The static row is a native checkbox wearing ud-checkbox (W2-30, D-84 proposed): no role attribute.
-  { name: "checkbox", title: "Checkbox", axes: [{ axis: "checked", values: ["unchecked", "checked", "indeterminate"] }], states: FIELD_STATES, control: ':is([role="checkbox"], input[type="checkbox"])', accessibleName: "Ship together", staticCells: 15, staticGaps: 0 },
+  // Base UI's form input beside each React box (W5-06) is aria-hidden, so it is not a control here.
+  { name: "checkbox", title: "Checkbox", axes: [{ axis: "checked", values: ["unchecked", "checked", "indeterminate"] }], states: FIELD_STATES, control: ':is([role="checkbox"], input[type="checkbox"]:not([aria-hidden="true"]))', accessibleName: "Ship together", staticCells: 15, staticGaps: 0 },
   { name: "switch", title: "Switch", axes: [{ axis: "checked", values: ["off", "on"] }], states: FIELD_STATES, control: '[role="switch"]', accessibleName: "Email me when it ships" },
-  { name: "slider", title: "Slider", axes: [{ axis: "value", values: ["start", "middle", "end"] }], states: FIELD_STATES, control: '[role="slider"]', accessibleName: "Thread tension" },
+  // Base UI's thumb holds a range input that takes the slider role and the name (W5-07).
+  { name: "slider", title: "Slider", axes: [{ axis: "value", values: ["start", "middle", "end"] }], states: FIELD_STATES, control: 'input[type="range"]', accessibleName: "Thread tension" },
   {
     name: "tabs",
     title: "Tabs",
@@ -266,7 +268,9 @@ test("the real states: checked, mixed, invalid, selected, chosen, held, busy", a
   for (const [value, now] of [["start", "0"], ["middle", "40"], ["end", "100"]]) {
     await expect(cellOf(bench, "react", { value }, "rest").getByRole("slider")).toHaveAttribute("aria-valuenow", now)
   }
-  await expect(cellOf(bench, "react", { value: "middle" }, "disabled").getByRole("slider")).toHaveAttribute("data-disabled", "")
+  // Base UI (W5-07): the range input is disabled, the thumb that draws it carries data-disabled.
+  await expect(cellOf(bench, "react", { value: "middle" }, "disabled").getByRole("slider")).toBeDisabled()
+  await expect(cellOf(bench, "react", { value: "middle" }, "disabled").locator('[data-slot="slider-thumb"]')).toHaveAttribute("data-disabled", "")
 
   bench = await openWorkbench(page, "component=tabs")
   for (const variant of ["track", "underline"]) {
@@ -526,12 +530,12 @@ for (const { name, query, values, state, real, target, painted } of [
   { name: "NativeSelect pressed, the select", query: "native-select", values: { field: "chosen" }, state: "pressed", real: ["active"], target: "select", painted: "select" },
   // [&:active>span]: the box inside the checkbox takes the pressed fill.
   { name: "Checkbox pressed, the box", query: "checkbox", values: { checked: "unchecked" }, state: "pressed", real: ["active"], target: '[role="checkbox"]', painted: '[role="checkbox"] > span' },
-  // group-active on the slider thumb's dot.
-  { name: "Slider pressed, the thumb's dot", query: "slider", values: { value: "middle" }, state: "pressed", real: ["active"], target: '[role="slider"]', painted: '[role="slider"] > span' },
+  // group-active on the slider thumb's dot (the thumb holds Base UI's range input since W5-07).
+  { name: "Slider pressed, the thumb's dot", query: "slider", values: { value: "middle" }, state: "pressed", real: ["active"], target: '[data-slot="slider-thumb"]', painted: '[data-slot="slider-thumb"] > span' },
   { name: "Select trigger hover", query: "select", values: { field: "chosen" }, state: "hover", real: ["hover"], target: '[role="combobox"]', painted: '[role="combobox"]' },
   { name: "ChoiceGroup row focus visible", query: "choice-group", values: { choice: "chosen", variant: "rows" }, state: "focus-visible", real: ["focus", "focus-visible"], target: '[role="radio"]', painted: '[role="radio"]' },
   { name: "Tabs inactive pressed", query: "tabs", values: { selected: "inactive", variant: "track" }, state: "pressed", real: ["active"], target: '[role="tab"]', painted: '[role="tab"]' },
-  // [&[data-state=active]:active] and [&[aria-checked=true]:active] (W0-19): the selected press.
+  // [&[data-active]:active] (Base UI, W5-07; data-state=active on Radix) and [&[aria-checked=true]:active] (W0-19): the selected press.
   { name: "Tabs active pressed", query: "tabs", values: { selected: "active", variant: "track" }, state: "pressed", real: ["active"], target: '[role="tab"]', painted: '[role="tab"]' },
   { name: "ChoiceGroup chosen button pressed", query: "choice-group", values: { choice: "chosen", variant: "button" }, state: "pressed", real: ["active"], target: '[role="radio"]', painted: '[role="radio"]' },
 ]) {
@@ -592,8 +596,10 @@ for (const design of ["presentation", "operations"]) {
     await page.setViewportSize({ width: 375, height: 812 })
     for (const spec of PAGES) {
       const bench = await openWorkbench(page, `component=${spec.name}&viewport=mobile&design=${design}`)
+      // Base UI's hidden form input beside a checkbox or switch (W5-06, W5-07) is aria-hidden and
+      // out of the Tab order: no target. The slider's target is its thumb, which holds the range input.
       const targets = bench.locator(
-        'td[data-wb-cell]:not([data-wb-na]) :is(button, input, textarea, select, [role="slider"], [role="tab"], [role="radio"]), .wb-segment button',
+        'td[data-wb-cell]:not([data-wb-na]) :is(button, input:not([aria-hidden="true"]), textarea, select, [role="slider"], [data-slot="slider-thumb"], [role="tab"], [role="radio"]), .wb-segment button',
       )
       // A control in a rail that draws no box at this width is no target: the rail rows' sidebar is the
       // phone's sheet under 768px, so it is not drawn there (D-103). Any other hidden control still

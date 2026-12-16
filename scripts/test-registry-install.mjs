@@ -182,13 +182,11 @@ try {
   }
 
   const installedPackage = JSON.parse(fs.readFileSync(path.join(fixture, "package.json"), "utf8"))
+  // Wave 5 slice 1 (D-109): core installs Base UI; Radix keeps only RADIX_LEFT's packages until slice 2.
   for (const dependency of [
-    "@radix-ui/react-checkbox",
+    "@base-ui/react",
     "@radix-ui/react-dialog",
     "@radix-ui/react-select",
-    "@radix-ui/react-slot",
-    "@radix-ui/react-switch",
-    "@radix-ui/react-tabs",
     "@radix-ui/react-tooltip",
     "lucide-react",
   ]) {

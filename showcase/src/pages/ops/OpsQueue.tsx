@@ -20,10 +20,12 @@ import {
   Archive,
   ArrowRightLeft,
   ArrowUpRight,
+  Calculator,
   CircleCheck,
   Factory,
   FileText,
   Hourglass,
+  Kanban,
   Link2,
   ListTodo,
   type LucideIcon,
@@ -77,8 +79,10 @@ import {
   methods,
   nextAction,
   nextStep,
+  openOpsPage,
   openQueue,
   openRecord,
+  type OpsPageId,
   PAYMENT,
   quantity,
   removeJob,
@@ -109,7 +113,9 @@ export const FAKE_DELAY = 800;
 // Navigation: one component, rendered in the sidebar from md and in the phone
 // sheet below it, so the two never drift (D-36).
 
-type NavItem = { id: ViewId; label: string; icon: LucideIcon; count?: (jobs: Job[]) => number };
+// Wave 5 slice 1 (W5-01): Board and Costs open pages of their own (slices 3 and 4 build them).
+export type NavId = ViewId | 'board' | 'costs';
+type NavItem = { id: NavId; label: string; icon: LucideIcon; count?: (jobs: Job[]) => number; page?: OpsPageId };
 
 const inView: Record<ViewId, (job: Job) => boolean> = {
   queue: isOpen,
@@ -128,6 +134,7 @@ const NAV: { group: string; items: NavItem[] }[] = [
     group: 'Jobs',
     items: [
       { id: 'queue', label: 'Queue', icon: ListTodo, count: countOf('queue') },
+      { id: 'board', label: 'Board', icon: Kanban, page: 'ops-board' },
       { id: 'production', label: 'In production', icon: Factory, count: countOf('production') },
       { id: 'waiting', label: 'Waiting on client', icon: Hourglass, count: countOf('waiting') },
       { id: 'done', label: 'Done', icon: CircleCheck },
@@ -145,6 +152,7 @@ const NAV: { group: string; items: NavItem[] }[] = [
     items: [
       { id: 'quotes', label: 'Quotes', icon: FileText, count: countOf('quotes') },
       { id: 'invoices', label: 'Invoices', icon: Receipt, count: countOf('invoices') },
+      { id: 'costs', label: 'Costs', icon: Calculator, page: 'ops-costs' },
     ],
   },
 ];
@@ -160,7 +168,7 @@ export const VIEW_TITLE: Record<ViewId, string> = {
   invoices: 'Invoices',
 };
 
-type NavProps = { current: ViewId; jobs: Job[]; onNavigate: (view: ViewId) => void };
+type NavProps = { current: NavId; jobs: Job[]; onNavigate: (view: ViewId) => void };
 
 function OpsNav({ current, jobs, onNavigate, inSheet = false }: NavProps & { inSheet?: boolean }) {
   return (
@@ -168,11 +176,11 @@ function OpsNav({ current, jobs, onNavigate, inSheet = false }: NavProps & { inS
       {NAV.map(({ group, items }) => (
         // A group heading folds its items away (NavGroup, W1-11).
         <NavGroup key={group} label={group}>
-          {items.map(({ id: view, label, icon: Icon, count }) => {
+          {items.map(({ id: view, label, icon: Icon, count, page }) => {
             // Navigation is chrome: never the accent. NavItem marks the current page as a tab of
             // the work panel; its Counter renders nothing for an empty count.
             const item = (
-              <NavItem key={view} current={view === current} icon={<Icon aria-hidden="true" />} count={count?.(jobs)} onClick={() => onNavigate(view)}>
+              <NavItem key={view} current={view === current} icon={<Icon aria-hidden="true" />} count={count?.(jobs)} onClick={() => (page ? openOpsPage(page) : onNavigate(view as ViewId))}>
                 {label}
               </NavItem>
             );
@@ -348,7 +356,7 @@ function ShortcutHint() {
 /** What a person changes in place: on the peek and the row, and the due date on the peek. */
 type JobPatch = Partial<Pick<Job, 'status' | 'assignee' | 'due'>>;
 
-type PeekBodyProps = {
+export type PeekBodyProps = {
   job: Job;
   pending: boolean;
   owners: PickerOption[];
@@ -360,7 +368,7 @@ type PeekBodyProps = {
 /** A job that is ready or picked up is done: its due date drops the status (D-99). */
 const isDone = (job: Job) => job.status === 'ready' || job.status === 'picked-up';
 
-function JobPeekBody({ job, pending, owners, onAdvance, onChange }: PeekBodyProps) {
+export function JobPeekBody({ job, pending, owners, onAdvance, onChange }: PeekBodyProps) {
   const action = nextAction(job);
   return (
     <PeekBody>

@@ -125,3 +125,38 @@ test("pinReadme rewrites every pin and nothing else", () => {
 test("the package ships AGENTS.md", () => {
   assert.ok(JSON.parse(readFileSync("package.json", "utf8")).files.includes("AGENTS.md"))
 })
+
+// Wave 5 slice 1 (W5-01): the unreleased v5.0.0 section sits above every earlier unreleased one, and
+// the release script can still take the file. Each heading of the section carries one marker per
+// slice, so the parallel slices write different lines.
+test("CHANGELOG.md takes v5.0.0 above the unreleased sections, which all stay", () => {
+  const changelog = readFileSync("CHANGELOG.md", "utf8")
+  const unreleased = [...changelog.matchAll(/^## Unreleased: (v[\d.]+)$/gm)].map((match) => match[1])
+  assert.deepEqual(unreleased.slice(0, 6), ["v5.0.0", "v4.3.0", "v4.2.0", "v4.1.0", "v4.0.0", "v3.10.0"])
+  const released = prependChangelog(changelog, { version: "5.0.0", date: "2026-12-31", description: "Test." })
+  assert.ok(released.startsWith("# Changelog\n\n## 5.0.0 (2026-12-31)\n\nTest.\n\n## Unreleased: v5.0.0\n"))
+  const section = changelog.slice(changelog.indexOf("## Unreleased: v5.0.0"), changelog.indexOf("## Unreleased: v4.3.0"))
+  const headings = [...section.matchAll(/^### (.+)$/gm)].map((match) => match[1])
+  assert.deepEqual(headings, ["Breaking", "Additive", "Fixed", "For GlobalVision", "For Boutique", "For UDesign Pages", "For Shop Floor"])
+  for (const slice of [1, 2, 3, 4, 5]) {
+    assert.equal(section.split(`<!-- w5 slice ${slice} -->`).length - 1, headings.length, `one "w5 slice ${slice}" marker under each heading`)
+  }
+  assert.doesNotMatch(section, /\u2014/, "no em dash")
+  assert.match(section, /Build it in v5\.1\.0/, "the intro says presence follows in v5.1.0")
+})
+
+// Wave 5 slice 1 (W5-01): round 31 of the decision record. Every entry is PROPOSED, none APPROVED,
+// and each slice's entries are there for it to fill.
+test("DECISIONS.md round 31 holds wave 5's entries, all proposed", () => {
+  const decisions = readFileSync("docs/v2/DECISIONS.md", "utf8")
+  const round = decisions.slice(decisions.indexOf("## Round 31 - "))
+  assert.ok(round.startsWith("## Round 31 - 2026-12-15 (wave 5, consolidate)"))
+  assert.doesNotMatch(round, /`APPROVED`/)
+  assert.doesNotMatch(round, /\u2014/, "no em dash")
+  for (const id of ["D-109", "D-110", "D-111", "D-112", "D-113"]) assert.match(round, new RegExp(`^### ${id} · .+ · \`PROPOSED\``, "m"), id)
+  const derived = ["Δ-219", "Δ-220", "Δ-221", "Δ-222", "Δ-223", "Δ-224", ..."abcdef".split("").map((x) => `Δ-S2${x}`), ..."abcd".split("").map((x) => `Δ-S3${x}`), ..."abcd".split("").map((x) => `Δ-S4${x}`), ..."abcdefg".split("").map((x) => `Δ-S5${x}`)]
+  for (const id of derived) assert.match(round, new RegExp(`^\\*\\*${id} · [^\\n]+\`PROPOSED\``, "m"), id)
+  assert.match(round, /"Look first, then Base UI \(Recommended\)"/)
+  assert.match(round, /"Remove it; the codemod converts \(Recommended\)"/)
+  assert.match(round, /"Build it in v5\.1\.0"/)
+})

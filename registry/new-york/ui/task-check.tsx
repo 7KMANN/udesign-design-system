@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import * as CheckboxPrimitive from "@radix-ui/react-checkbox"
+import { Checkbox as CheckboxPrimitive } from "@base-ui/react/checkbox"
 
 import { cn } from "@/lib/utils"
 
@@ -18,7 +18,7 @@ const HUE: Record<TaskCheckHue, string> = {
 }
 
 export interface TaskCheckProps
-  extends Omit<React.ComponentPropsWithoutRef<typeof CheckboxPrimitive.Root>, "checked" | "defaultChecked" | "onCheckedChange" | "aria-label"> {
+  extends Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, "checked" | "defaultChecked" | "onChange" | "value" | "type" | "aria-label"> {
   checked: boolean
   onCheckedChange: (checked: boolean) => void
   /** The list the task belongs to: ring and fill take its hue. */
@@ -33,11 +33,15 @@ export interface TaskCheckProps
  * once. The row, not the box, is the hit area: the consumer lays the row out around it, with
  * the check as the row's Tab stop and Space to tick.
  */
-const TaskCheck = React.forwardRef<React.ElementRef<typeof CheckboxPrimitive.Root>, TaskCheckProps>(
+// On Base UI's Checkbox since v5.0.0 (W5-06, D-109, Δ-222), a native <button> as Radix's was (see
+// checkbox.tsx); the state is data-checked and data-unchecked.
+const TaskCheck = React.forwardRef<HTMLButtonElement, TaskCheckProps>(
   ({ checked, onCheckedChange, hue, className, ...props }, ref) => (
     <CheckboxPrimitive.Root
-      ref={ref}
+      ref={ref as React.Ref<HTMLElement>}
       data-slot="task-check"
+      render={<button type="button" />}
+      nativeButton
       checked={checked}
       onCheckedChange={(value) => onCheckedChange(value === true)}
       data-hue={hue}
@@ -46,18 +50,18 @@ const TaskCheck = React.forwardRef<React.ElementRef<typeof CheckboxPrimitive.Roo
         HUE[hue],
         className,
       )}
-      {...props}
+      {...(props as Omit<React.ComponentPropsWithoutRef<typeof CheckboxPrimitive.Root>, "className">)}
     >
       <span
         aria-hidden="true"
         data-slot="task-check-box"
-        className="grid size-[var(--task-box)] place-items-center rounded-[calc(var(--task-radius)-1px)] border-2 border-[color:var(--task-check-hue)] text-[color:var(--task-cat-on)] transition-[transform,scale,background-color,border-color,color] duration-[var(--motion-duration-instant)] ease-[var(--motion-easing-standard)] group-active:scale-[var(--motion-press-scale)] group-active:bg-[var(--interactive-pressed)] [.group:disabled_&]:scale-100 group-data-[state=checked]:bg-[var(--task-check-hue)] [@media(hover:hover)]:group-hover:group-data-[state=unchecked]:text-[color:var(--task-check-hue)] group-disabled:border-[var(--interactive-disabled-foreground)] group-disabled:bg-[var(--interactive-disabled)] [.group:disabled[data-state=checked]_&]:border-[var(--interactive-disabled-foreground)] [.group:disabled[data-state=checked]_&]:bg-[var(--interactive-disabled)] [.group:disabled[data-state=checked]_&]:text-[color:var(--interactive-disabled-foreground)]"
+        className="grid size-[var(--task-box)] place-items-center rounded-[calc(var(--task-radius)-1px)] border-2 border-[color:var(--task-check-hue)] text-[color:var(--task-cat-on)] transition-[transform,scale,background-color,border-color,color] duration-[var(--motion-duration-instant)] ease-[var(--motion-easing-standard)] group-active:scale-[var(--motion-press-scale)] group-active:bg-[var(--interactive-pressed)] [.group:disabled_&]:scale-100 group-data-[checked]:bg-[var(--task-check-hue)] [@media(hover:hover)]:group-hover:group-data-[unchecked]:text-[color:var(--task-check-hue)] group-disabled:border-[var(--interactive-disabled-foreground)] group-disabled:bg-[var(--interactive-disabled)] [.group:disabled[data-checked]_&]:border-[var(--interactive-disabled-foreground)] [.group:disabled[data-checked]_&]:bg-[var(--interactive-disabled)] [.group:disabled[data-checked]_&]:text-[color:var(--interactive-disabled-foreground)]"
       >
         <svg viewBox="0 0 16 16" className="size-[70%] fill-none stroke-current [stroke-linecap:round] [stroke-linejoin:round] [stroke-width:2.6]">
           <path
             d="M3.6 8.4l2.9 2.9 5.9-6.4"
             pathLength={1}
-            className="[stroke-dasharray:1] [stroke-dashoffset:1] transition-[stroke-dashoffset,opacity] duration-[var(--task-hold)] ease-[var(--motion-easing-standard)] motion-reduce:transition-none group-data-[state=checked]:[stroke-dashoffset:0] [@media(hover:hover)]:group-hover:group-data-[state=unchecked]:opacity-40 [@media(hover:hover)]:group-hover:group-data-[state=unchecked]:[stroke-dashoffset:0]"
+            className="[stroke-dasharray:1] [stroke-dashoffset:1] transition-[stroke-dashoffset,opacity] duration-[var(--task-hold)] ease-[var(--motion-easing-standard)] motion-reduce:transition-none group-data-[checked]:[stroke-dashoffset:0] [@media(hover:hover)]:group-hover:group-data-[unchecked]:opacity-40 [@media(hover:hover)]:group-hover:group-data-[unchecked]:[stroke-dashoffset:0]"
           />
         </svg>
       </span>

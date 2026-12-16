@@ -50,6 +50,24 @@ export interface StaticTwin {
 }
 
 /**
+ * A block under the matrix (wave 5 slice 1, W5-04, W5-05): a comparison or a composition that is not
+ * a cell, such as the v4 part beside the v5 part (V4Compare) or a part drawn through render. It is
+ * drawn once per quadrant with &quadrants=1, else once, and never inside .wb-quadrants, so the
+ * matrix's screenshot does not see it. Its render is a component: it may hold state.
+ */
+export interface SpecBlock {
+  /** A key, also the block's data-block. */
+  id: string;
+  /** The heading, plain sentence case. */
+  title: string;
+  /** One line under the heading: what to look at. */
+  note?: string;
+  /** Called with the quadrant's label ("Presentation, light"), or '' when drawn once, so a landmark
+   * the block draws in each quadrant can take a name of its own (axe's landmark-unique). */
+  render: (where: string) => ReactNode;
+}
+
+/**
  * One component page. Add a file to showcase/src/workbench/specs/ that default-exports one of these:
  * the rail, the address (?component=<name>) and the tests pick it up. No shared file to edit.
  */
@@ -88,4 +106,6 @@ export interface ComponentSpec {
    * reason is said once under it (W2-37, Δ-140). Example pages with state columns set it.
    */
   spanRestRows?: boolean;
+  /** Blocks under the matrix (SpecBlock). */
+  blocks?: readonly SpecBlock[];
 }

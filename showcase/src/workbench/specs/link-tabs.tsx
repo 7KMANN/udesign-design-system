@@ -1,4 +1,5 @@
 import { LinkTab, LinkTabs } from '@/components/ui/link-tabs';
+import { renderBlock } from '../example-kit';
 import type { ComponentSpec, MatrixCell } from '../types';
 
 // LinkTabs (W3-22, D-92 proposed): the sections of a page as links in the underline look, the twin of
@@ -56,4 +57,19 @@ export default {
     ),
   },
   measure: '.ud-link-tabs-item',
+  // W5-04 (D-109, Δ-220): the router's link through render, beside the plain href.
+  blocks: [
+    renderBlock('LinkTab', (where) => [
+      {
+        label: '<LinkTab href>, then render',
+        node: (
+          <LinkTabs aria-label={where ? `Sections, through render, ${where}` : 'Sections, through render'}>
+            <LinkTab href="#overview" current>Overview</LinkTab>
+            <LinkTab render={<a href="#files" />}>Files</LinkTab>
+            <LinkTab render={(props) => <a {...props} href="#history" />}>History</LinkTab>
+          </LinkTabs>
+        ),
+      },
+    ]),
+  ],
 } satisfies ComponentSpec;

@@ -1,4 +1,5 @@
 import { Pressable } from '@/components/ui/pressable';
+import { renderBlock } from '../example-kit';
 import type { ComponentSpec } from '../types';
 
 // Pressable has no padding or width of its own: the row or card it becomes sets them. The specimen
@@ -41,4 +42,12 @@ export default {
     ),
   },
   measure: ':scope > button',
+  // W5-04 (D-109, Δ-220): a Pressable row drawn as a link through render.
+  blocks: [
+    renderBlock('Pressable', () => [
+      { label: '<Pressable>', node: <Pressable type="button" style={ROW}>Order UD-1042</Pressable> },
+      { label: 'render={<a href />}', node: <Pressable render={<a href="#order" />} style={ROW}>Order UD-1042</Pressable> },
+      { label: 'render={(props) => <a {...props} />}', node: <Pressable render={(props) => <a {...props} href="#order" />} style={ROW}>Order UD-1042</Pressable> },
+    ]),
+  ],
 } satisfies ComponentSpec;

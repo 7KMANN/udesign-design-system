@@ -142,8 +142,11 @@ describe("the pointer over every interactive part", () => {
     expect(await cursorOf(screen.getByRole("combobox", { name: "Locked size" }))).toBe("not-allowed")
     expect(await cursorOf(screen.getByRole("combobox", { name: "Garment" }))).toBe("pointer")
     expect(await cursorOf(screen.getByRole("combobox", { name: "Locked garment" }))).toBe("not-allowed")
-    expect(await cursorOf(screen.getByRole("slider", { name: "Tension" }))).toBe("pointer")
-    expect(await cursorOf(screen.getByRole("slider", { name: "Locked tension" }))).toBe("not-allowed")
+    // v5 (W5-07): Base UI's thumb holds a native range input that takes the name; the hand is the
+    // thumb's. jsdom has no layout, so Base UI keeps an edge-aligned thumb hidden until it measures.
+    const thumbOf = (name: string) => screen.getByLabelText(name, { selector: 'input[type="range"]' }).closest('[data-slot="slider-thumb"]')!
+    expect(await cursorOf(thumbOf("Tension"))).toBe("pointer")
+    expect(await cursorOf(thumbOf("Locked tension"))).toBe("not-allowed")
   })
 
   it("Select's items: the hand, not-allowed on a disabled one", async () => {

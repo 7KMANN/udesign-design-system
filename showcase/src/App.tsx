@@ -7,6 +7,8 @@ import { KitchenSink } from './pages/KitchenSink';
 import { Login } from './pages/Login';
 import { Print } from './pages/Print';
 import { TaskTool } from './pages/TaskTool';
+import { OpsBoard } from './pages/ops/OpsBoard';
+import { OpsCosts } from './pages/ops/OpsCosts';
 import { OpsFloor } from './pages/ops/OpsFloor';
 import { OpsQueue } from './pages/ops/OpsQueue';
 import { OpsRecord } from './pages/ops/OpsRecord';
@@ -29,13 +31,16 @@ type Page =
   | 'ops-queue'
   | 'ops-record'
   | 'ops-table'
-  | 'ops-floor';
+  | 'ops-floor'
+  // Wave 5 slice 1 (W5-01): stubs that slices 3 and 4 build.
+  | 'ops-board'
+  | 'ops-costs';
 
-const PAGES: Page[] = ['system', 'login', 'dashboard', 'analytics', 'task', 'print', 'ops-queue', 'ops-record', 'ops-table', 'ops-floor'];
+const PAGES: Page[] = ['system', 'login', 'dashboard', 'analytics', 'task', 'print', 'ops-queue', 'ops-record', 'ops-table', 'ops-floor', 'ops-board', 'ops-costs'];
 // Real operations screens (ECH-527): they live in the operations profile.
-const OPERATIONS_PAGES: Page[] = ['task', 'ops-queue', 'ops-record', 'ops-table', 'ops-floor'];
+const OPERATIONS_PAGES: Page[] = ['task', 'ops-queue', 'ops-record', 'ops-table', 'ops-floor', 'ops-board', 'ops-costs'];
 // W3-32 (D-94, proposed): Ctrl or Cmd+K opens the command menu on these screens.
-const COMMAND_PAGES: Page[] = ['ops-queue', 'ops-record', 'ops-table', 'ops-floor'];
+const COMMAND_PAGES: Page[] = ['ops-queue', 'ops-record', 'ops-table', 'ops-floor', 'ops-board', 'ops-costs'];
 // The pages as the workbench rail lists them. Every page is built from registry parts (W2-35,
 // Δ-117): the showcase's own imitation Card, Badge and Button are gone.
 const RAIL_PAGES: WorkbenchPage[] = [
@@ -49,6 +54,9 @@ const RAIL_PAGES: WorkbenchPage[] = [
   { id: 'ops-record', label: 'Project record' },
   { id: 'ops-table', label: 'Table and density' },
   { id: 'ops-floor', label: 'Shop Floor, phone press screen' },
+  // Wave 5 (W5-01): slice 3 builds the board, slice 4 the cost tables' edit grid.
+  { id: 'ops-board', label: 'Job board' },
+  { id: 'ops-costs', label: 'Cost tables' },
 ];
 // The Page select names a workbench component as component:<name>.
 const COMPONENT_OPTION = 'component:';
@@ -737,6 +745,8 @@ function Showcase() {
       {activePage === 'ops-record' && <OpsRecord />}
       {activePage === 'ops-table' && <OpsTable />}
       {activePage === 'ops-floor' && <OpsFloor />}
+      {activePage === 'ops-board' && <OpsBoard />}
+      {activePage === 'ops-costs' && <OpsCosts />}
     </OpsCommands>
   );
 
@@ -837,6 +847,8 @@ function Showcase() {
                 <option value="ops-record">Project record</option>
                 <option value="ops-table">Table and density</option>
                 <option value="ops-floor">Shop Floor, phone press screen</option>
+                <option value="ops-board">Job board</option>
+                <option value="ops-costs">Cost tables</option>
               </optgroup>
               <optgroup label="Component workbench">
                 {COMPONENTS.map((spec) => (

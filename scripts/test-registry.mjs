@@ -181,7 +181,7 @@ assert.match(files["table.tsx"], /overflow-x-auto/)
 assert.match(files["table.tsx"], /min-h-\[var\(--touch-target-min\)\]/)
 assert.match(files["table.tsx"], /aria-label=\{scrollLabel\}/)
 assert.doesNotMatch(files["button.tsx"], /min-h-0/)
-assert.match(files["tabs.tsx"], /TabsPrimitive\.Trigger[\s\S]*?min-h-\[var\(--touch-target-min\)\]/)
+assert.match(files["tabs.tsx"], /TabsPrimitive\.Tab\b[\s\S]*?min-h-\[var\(--touch-target-min\)\]/)
 assert.match(files["select.tsx"], /SelectPrimitive\.ScrollUpButton[\s\S]*?min-h-\[var\(--touch-target-min\)\]/)
 assert.match(files["select.tsx"], /SelectPrimitive\.ScrollDownButton[\s\S]*?min-h-\[var\(--touch-target-min\)\]/)
 
@@ -198,8 +198,9 @@ for (const example of fs.readdirSync(path.join(root, "examples")).filter((f) => 
   assert.ok(first.startsWith('"use client"'), `examples/${example} holds state or a handler, so its first statement must be "use client"`)
 }
 
-const checkboxRoot = files["checkbox.tsx"].match(/<CheckboxPrimitive\.Root[\s\S]*?>/)?.[0] ?? ""
-const switchRoot = files["switch.tsx"].match(/<SwitchPrimitive\.Root[\s\S]*?>/)?.[0] ?? ""
+// The root's own class list (its ref cast holds a ">", so read up to the class string's end).
+const checkboxRoot = files["checkbox.tsx"].match(/<CheckboxPrimitive\.Root[\s\S]*?className=\{cn\("[^"]*"/)?.[0] ?? ""
+const switchRoot = files["switch.tsx"].match(/<SwitchPrimitive\.Root[\s\S]*?className=\{cn\("[^"]*"/)?.[0] ?? ""
 assert.match(checkboxRoot, /size-\[var\(--touch-target-min\)\]/)
 assert.match(switchRoot, /h-\[var\(--touch-target-min\)\]/)
 
@@ -217,7 +218,7 @@ for (const size of ["compact", "default", "icon"]) {
 // D-73: a pending Button keeps focus. It is aria-disabled, never disabled by pending, and ignores
 // the click itself; its spinner waits --motion-delay-indicator.
 assert.doesNotMatch(files["button.tsx"], /disabled=\{[^}]*pending/, "pending must not set disabled: the button would lose focus")
-assert.match(files["button.tsx"], /aria-disabled=\{busy/)
+assert.match(files["button.tsx"], /aria-disabled(?:=\{|": )busy/)
 assert.match(files["button.tsx"], /delay-\[var\(--motion-delay-indicator\)\]/)
 assert.doesNotMatch(files["button.tsx"], /hover:opacity/, "destructive hover reads --destructive-hover, never a fade")
 assert.match(files["button.tsx"], /hover:bg-\[var\(--secondary-hover\)\] active:bg-\[var\(--secondary-pressed\)\]/)
@@ -284,7 +285,7 @@ assert.match(sliderThumb, /size-\[var\(--touch-target-min\)\]/)
 // Feedback floor (v1.5.0). Each of these is a shape that read fine in a diff
 // and was still a dead control, so each gets a guard.
 assert.match(files["button.tsx"], /pending\?: boolean/, "Button must expose a pending state; every consumer otherwise reinvents it")
-assert.match(files["button.tsx"], /aria-busy=\{pending/, "a pending Button must report aria-busy")
+assert.match(files["button.tsx"], /aria-busy(?:=\{|": )pending/, "a pending Button must report aria-busy")
 assert.match(files["button.tsx"], /className="inline-flex items-center gap-2 opacity-0"/, "a pending Button must keep its children in the layout, or the width jumps")
 assert.doesNotMatch(files["button.tsx"], /className="[^"]*\binvisible\b/, "a pending label hidden with visibility leaves the button with no accessible name")
 assert.match(files["spinner.tsx"], /motion-safe:animate-spin/, "the spinner must not animate under prefers-reduced-motion")
@@ -342,6 +343,8 @@ const HOOKS = [
   "overlay-border", "kbd-border", "z-sticky", "z-toast", "z-modal", "z-popover", "z-tooltip",
   // Wave 4 slice 1 (W4-04, Δ-214): the record page's property column.
   "record-side-width",
+  // Wave 5 slice 1 (W5-03, D-111, Δ-224): a board column's width.
+  "board-column-width",
 ]
 const tokenHooks = Object.keys(JSON.parse(fs.readFileSync(path.join(root, "tokens/udesign.tokens.json"), "utf8")).hook).filter((key) => !key.startsWith("$"))
 assert.deepEqual([...HOOKS].sort(), [...tokenHooks].sort(), "this list and the token source's hook group name the same hooks")
@@ -354,8 +357,9 @@ for (const hook of HOOKS) {
 // (showcase/src/pages/ops), and each one's registry part arrives in the wave named here. When the
 // part lands, its hook leaves this list.
 const SCREEN_HOOKS = {
-  // Empty since wave 4: --peek-width found its reader in Peek (slice 2), --content-max and
-  // --record-side-width theirs in RecordLayout and ud-record (slice 4).
+  // --peek-width found its reader in Peek (wave 4 slice 2), --content-max and --record-side-width
+  // theirs in RecordLayout and ud-record (wave 4 slice 4).
+  "board-column-width": "the board, wave 5 slice 3",
 }
 // Wave 1 (W1-05): hooks published before their readers, each named with the item that adds one.
 // While a hook is listed it must have no reader; the item that adds the reader takes it out.
@@ -575,7 +579,9 @@ for (const [name, source] of Object.entries(auditSources)) {
     }
   }
 }
-assert.match(files["slider.tsx"], /\[outline:2px_solid_transparent\] focus-visible:outline /, "the slider thumb's outline must survive Tailwind 4")
+// On Base UI the thumb's native range input takes the focus (W5-07), so the ring is drawn on the thumb
+// while it holds a keyboard focus.
+assert.match(files["slider.tsx"], /\[outline:2px_solid_transparent\] has-\[:focus-visible\]:outline /, "the slider thumb's outline must survive Tailwind 4")
 
 // Δ-59: Tailwind 3 wrote an arbitrary property (`[font-size:…]`) after every other utility, so it
 // won over a utility for the same property on the same element. Tailwind 4 sorts it with the
@@ -680,7 +686,7 @@ const SLOTS = {
   "select.tsx": ["select-group", "select-value", "select-trigger", "select-scroll-up-button", "select-scroll-down-button", "select-content", "select-viewport", "select-label", "select-item", "select-item-indicator", "select-separator"],
   "sheet.tsx": ["sheet-trigger", "sheet-close", "sheet-overlay", "sheet-content", "sheet-header", "sheet-footer", "sheet-title", "sheet-description"],
   "skeleton.tsx": ["skeleton"],
-  "slider.tsx": ["slider", "slider-track", "slider-range", "slider-thumb"],
+  "slider.tsx": ["slider", "slider-control", "slider-track", "slider-range", "slider-thumb"],
   "spinner.tsx": ["spinner"],
   "status-badge.tsx": [],
   "switch.tsx": ["switch", "switch-thumb"],
@@ -749,7 +755,8 @@ const tsxFiles = fs.readdirSync(uiDir).filter((file) => file.endsWith(".tsx")).s
 assert.deepEqual(tsxFiles, Object.keys(SLOTS).sort(), "every registry component file has a data-slot entry, and only those")
 for (const file of tsxFiles) {
   const source = fs.readFileSync(path.join(uiDir, file), "utf8")
-  const written = [...source.matchAll(/data-slot="([a-z-]+)"/g)].map((m) => m[1])
+  // A part on useRender writes its slot in an object ("data-slot": "button"), as JSX does (W5-04).
+  const written = [...source.matchAll(/data-slot(?:="|": ")([a-z-]+)"/g)].map((m) => m[1])
   for (const slot of SLOTS[file]) assert.ok(written.includes(slot), `${file} must mark data-slot="${slot}"`)
   assert.deepEqual(written.filter((slot) => !SLOTS[file].includes(slot)), [], `${file} writes a slot the map does not list`)
   const exported = [...source.matchAll(/^export \{([^}]*)\}/gm)].flatMap((m) => m[1].split(",").map((name) => name.trim()).filter(Boolean))
@@ -814,6 +821,12 @@ const CORE_FILES = [
   // Wave 4 slice 4 (W4-23 to W4-25; D-97, Δ-207, Δ-208): the record's layout and properties, Steps and Disclosure.
   "steps.tsx", "disclosure.tsx", "property-list.tsx", "record-layout.tsx",
   // Wave 4 slice 5 (W4-28 to W4-33): its core files here.
+  // Wave 5 slice 1 (W5-04; D-109, Δ-220): the temporary asChild shim, until slice 5 deletes it.
+  "as-child-shim.ts",
+  // Wave 5 slice 2 (W5-08 to W5-14): its core files here.
+  // Wave 5 slice 3 (W5-15 to W5-19): its core files here (none planned: the Board is not in core).
+  // Wave 5 slice 4 (W5-20 to W5-24): its core files here (none planned: the edit grid is not in core).
+  // Wave 5 slice 5 (W5-25 to W5-32): the Base UI items and the Toaster join core here (wave 2 approval 61).
 ]
 assert.deepEqual(core.files.map((file) => path.basename(file.path)).sort(), [...CORE_FILES].sort(), "core must install the complete supported source set, and only it")
 // W2-28, W2-29: ChoiceGroup's core and CopyButton with its core are in core (D-83).
@@ -823,12 +836,74 @@ for (const name of ["choice-group-core.ts", "copy-button.tsx", "copy-core.ts"]) 
 assert.match(files["copy-button.tsx"], /from "@\/components\/ui\/copy-core"/, "CopyButton runs the shared copy core")
 assert.match(files["copy-button.tsx"], /variant = "outline"/, "a copy is outline by default, never the accent")
 assert.match(files["copy-button.tsx"], /role="status"/, "a copy is said in a polite region")
-// D-76 (W2-01): the Base UI items and the Toaster stay out of core in v4.1.0, as the gallery does:
-// each adds a package. use-overlay, which Dialog, Sheet, Select and Tooltip read, is in core and
-// imports no Base UI.
+// D-76 (W2-01) kept Base UI out of core through v4.3.0. v5.0.0 moves every part to Base UI (D-109,
+// wave 5): from wave 5 slice 1 core installs @base-ui/react and no longer the Radix packages of
+// Checkbox, Switch, Slider, Tabs and Slot. The Toaster still adds sonner and stays out until slice 5.
+// use-overlay, which Dialog, Sheet, Select and Tooltip read, is in core and imports no Base UI.
 const coreSources = core.files.map((file) => fs.readFileSync(path.join(root, file.path), "utf8")).join("\n")
-assert.doesNotMatch(coreSources, /from "@base-ui\/react|from "sonner"/, "core stays free of @base-ui/react and sonner")
-assert.ok(!(core.dependencies ?? []).some((dependency) => /^@base-ui\/react|^sonner/.test(dependency)), "core installs neither @base-ui/react nor sonner")
+assert.doesNotMatch(coreSources, /from "sonner"/, "core stays free of sonner until wave 5 slice 5")
+assert.ok(!(core.dependencies ?? []).some((dependency) => /^sonner/.test(dependency)), "core installs no sonner until wave 5 slice 5")
+assert.ok((core.dependencies ?? []).includes("@base-ui/react@~1.9.0"), "core installs @base-ui/react at the minor the spike measured (D-109)")
+for (const name of ["@radix-ui/react-slot", "@radix-ui/react-checkbox", "@radix-ui/react-switch", "@radix-ui/react-slider", "@radix-ui/react-tabs"]) {
+  assert.ok(!(core.dependencies ?? []).includes(name), `core no longer installs ${name} (W5-04, D-109)`)
+}
+// The Radix parts left in v5.0.0's build until their slice moves them (wave 5, W5-04, W5-05). Slice 2
+// empties this list as it moves each overlay to Base UI; slice 5 asserts it empty. No other registry
+// file imports @radix-ui/*, and no other item, core aside, names a Radix package.
+const RADIX_LEFT = [
+  // w5 slice 2: remove each one as it moves.
+  "dialog", "sheet", "select", "tooltip",
+]
+// Outside the registry, @radix-ui/* may be imported only by the frozen v4.3.0 copies of the compare
+// harness (W5-05, Δ-221) and by the host=radix overlay fixture (slice 2, W5-08), which keeps the
+// foreign-dialog fallback tested.
+const RADIX_ALLOWED = [
+  /^showcase\/src\/workbench\/v4\/[a-z-]+\.tsx$/,
+  // w5 slice 2: the host=radix fixture's file here.
+]
+const radixImport = /from "@radix-ui\/|import\("@radix-ui\//
+for (const item of registry.items) {
+  if (item.name === "core") continue
+  const named = (item.dependencies ?? []).filter((dependency) => dependency.startsWith("@radix-ui/"))
+  if (named.length) assert.ok(RADIX_LEFT.includes(item.name), `${item.name} names ${named.join(", ")}; only ${RADIX_LEFT.join(", ")} may until they move (D-109)`)
+}
+const radixLeftPackages = new Set(registry.items.filter((item) => RADIX_LEFT.includes(item.name)).flatMap((item) => (item.dependencies ?? []).filter((dependency) => dependency.startsWith("@radix-ui/"))))
+for (const dependency of (core.dependencies ?? []).filter((name) => name.startsWith("@radix-ui/"))) {
+  assert.ok(radixLeftPackages.has(dependency), `core installs ${dependency}, which no item left on Radix needs`)
+}
+const walk = (dir) =>
+  fs.readdirSync(path.join(root, dir), { withFileTypes: true }).flatMap((entry) => {
+    const rel = `${dir}/${entry.name}`
+    if (entry.isDirectory()) return entry.name === "node_modules" ? [] : walk(rel)
+    return /\.(?:tsx?|mjs|jsx?)$/.test(entry.name) ? [rel] : []
+  })
+for (const file of ["registry", "showcase/src", "examples", "tests"].flatMap(walk)) {
+  if (!radixImport.test(fs.readFileSync(path.join(root, file), "utf8"))) continue
+  const leftFile = RADIX_LEFT.some((name) => file === `registry/new-york/ui/${name}.tsx`)
+  assert.ok(leftFile || RADIX_ALLOWED.some((pattern) => pattern.test(file)), `${file} imports @radix-ui/*: only ${RADIX_LEFT.join(", ")}, the v4 compare copies and the host=radix fixture may (D-109)`)
+}
+// The temporary asChild shim (W5-04, Δ-220): in core and installed with every part that reads it,
+// as a lib with no other item. Slice 5 deletes it, with every asChild.
+const shimFile = fs.readFileSync(path.join(root, "registry/new-york/ui/as-child-shim.ts"), "utf8")
+assert.doesNotMatch(shimFile, /from "@\/components\/ui\/|@base-ui|@radix-ui/, "the shim imports React only")
+assert.ok(core.files.some((file) => file.path.endsWith("/as-child-shim.ts")), "core installs the asChild shim until slice 5")
+for (const name of ["button", "badge", "pressable", "skeleton", "link-tabs", "nav-item", "tabs"]) {
+  const item = registry.items.find((entry) => entry.name === name)
+  assert.ok(item.files.some((file) => file.path.endsWith("/as-child-shim.ts") && file.type === "registry:lib"), `${name} installs the asChild shim as a lib`)
+  assert.ok(item.dependencies.includes("@base-ui/react@~1.9.0"), `${name} renders through Base UI's useRender (D-109)`)
+  assert.match(files[`${name}.tsx`], /asChildToRender\(/, `${name} reads asChild through the shim until slice 5`)
+}
+for (const name of ["button", "badge", "pressable", "skeleton", "link-tabs", "nav-item"]) {
+  assert.match(files[`${name}.tsx`], /useRender\(\{\s*render,/, `${name} renders through useRender (D-109)`)
+  assert.doesNotMatch(files[`${name}.tsx`], /react-slot/, `${name} no longer uses Radix's Slot`)
+}
+for (const name of ["checkbox", "task-check", "switch", "slider", "tabs"]) {
+  assert.match(files[`${name}.tsx`], /from "@base-ui\/react\//, `${name} is on Base UI (D-109)`)
+  assert.doesNotMatch(files[`${name}.tsx`], /data-state|data-\[state=/, `${name} reads Base UI's state attributes, not data-state`)
+}
+for (const name of ["checkbox", "task-check", "switch"]) {
+  assert.match(files[`${name}.tsx`], /render=\{<button type="button" \/>\}\n\s+nativeButton/, `${name} renders a native button, so :disabled and a <label htmlFor> keep working`)
+}
 assert.ok(core.files.some((file) => file.path.endsWith("/use-overlay.tsx")), "core installs use-overlay, which its Dialog, Sheet, Select and Tooltip read")
 const popoverItem = registry.items.find((item) => item.name === "popover")
 assert.deepEqual(popoverItem.dependencies, ["@base-ui/react@~1.9.0"], "a Base UI item pins the Base UI minor the spike measured")
@@ -1014,7 +1089,7 @@ assert.match(files["due-date.tsx"], /<time\b/, "DueDate is a <time>")
 assert.match(files["due-date.tsx"], /<Badge asChild variant="icon" tone="warning">/, "overdue is Badge B in the warning tone (D-65, D-72)")
 assert.match(files["relative-time.tsx"], /\[font-variant-numeric:tabular-nums\]/, "RelativeTime sets its figures tabular")
 // D-105 (W4-07): Button wrap and GlobalVision's icon sizing; CardDescription a block.
-assert.match(files["button.tsx"], /data-wrap=/, "Button names its wrap for the stylesheet and a test")
+assert.match(files["button.tsx"], /data-wrap(?:=|": )/, "Button names its wrap for the stylesheet and a test")
 assert.ok(files["button.tsx"].includes("[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4"), "a Button sizes its icons as GlobalVision's does")
 assert.match(files["card.tsx"], /const CardDescription = React\.forwardRef<HTMLDivElement/, "CardDescription is a block, as GlobalVision's")
 

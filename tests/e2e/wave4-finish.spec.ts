@@ -52,9 +52,9 @@ test.describe("the sidebar rail on the ops pages (W4-28, D-103)", () => {
     const icon = (await queue.locator("svg").boundingBox())!
     const box = (await queue.boundingBox())!
     expect(Math.abs(icon.x + icon.width / 2 - (box.x + box.width / 2))).toBeLessThanOrEqual(1)
-    // The group headings hide; the groups stay open, all eight items shown.
+    // The group headings hide; the groups stay open, all ten items shown (Board and Costs since W5-01).
     await expect(sidebar(page).locator('[data-slot="nav-group-heading"]:visible')).toHaveCount(0)
-    await expect(sidebar(page).locator('[data-slot="nav-item"]:visible')).toHaveCount(8)
+    await expect(sidebar(page).locator('[data-slot="nav-item"]:visible')).toHaveCount(10)
     // The logo shows its mark: the tile alone.
     expect(await width(page, "#ops-sidebar svg")).toBeLessThanOrEqual(32)
     // The work panel takes the room.
@@ -93,7 +93,7 @@ test.describe("the sidebar rail on the ops pages (W4-28, D-103)", () => {
     // Radix closes it once the pointer moves outside the way to the tooltip: a real move, in steps.
     await page.mouse.move(700, 600, { steps: 8 })
     await expect(tooltip(page)).toHaveCount(0)
-    // The keyboard: from the page's start, Tab runs the eight items in order, each with its tooltip,
+    // The keyboard: from the page's start, Tab runs the ten items in order, each with its tooltip,
     // the hidden headings skipped; then the header, the toggle first.
     // A click sets the browser's Tab starting point where it lands, so the focus goes to the body
     // itself: the next Tab is the page's first stop.
@@ -104,12 +104,13 @@ test.describe("the sidebar rail on the ops pages (W4-28, D-103)", () => {
       body.removeAttribute("tabindex")
     })
     const order: string[] = []
-    for (let i = 0; i < 9; i++) {
+    for (let i = 0; i < 11; i++) {
       await page.keyboard.press("Tab")
       order.push(await focusedName(page))
-      if (i === 1) await expect(tooltip(page)).toHaveText(/^In production\s*3$/)
+      if (i === 2) await expect(tooltip(page)).toHaveText(/^In production\s*3$/)
     }
-    expect(order.map((name) => name.replace(/\s?\d+$/, ""))).toEqual(["Queue", "In production", "Waiting on client", "Done", "Clients", "Supplies", "Quotes", "Invoices", "Expand the menu"])
+    // Board and Costs open their own pages (W5-01): the board after the queue, the cost tables after the invoices.
+    expect(order.map((name) => name.replace(/\s?\d+$/, ""))).toEqual(["Queue", "Board", "In production", "Waiting on client", "Done", "Clients", "Supplies", "Quotes", "Invoices", "Costs", "Expand the menu"])
   })
 
   test("the choice is kept after a reload and on the record page; a full sidebar draws no tooltip", async ({ page }) => {

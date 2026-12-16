@@ -633,3 +633,32 @@ for (const [themeName, tree] of profiles) {
     }
   });
 }
+
+// Wave 5 slice 1 (W5-03, D-111, Δ-224 proposed): the board's tokens, before the Board (slice 3). A
+// card is white on the stone column in light and one ladder step above the column in dark, with no
+// border (D-71), so the card's own tone is its edge: each step shows against the one under it. On the
+// card and on its hover the title is ink and the rest quiet text, 4.5:1; the focus ring reads on the
+// card and on the column, and a selected card's outline on the column, 3:1 (WCAG 1.4.11). A full
+// column's "Plein" is the warning text on the column, 4.5:1.
+for (const [themeName, tree] of profiles) {
+  test(`${themeName} the board's card, its hover and the column`, () => {
+    for (const surface of ['role.board-card', 'role.board-card-hover']) {
+      assertPair(tree, 'role.foreground', surface);
+      assertPair(tree, 'role.muted-foreground', surface);
+    }
+    for (const surface of ['role.board-card', 'role.board-column']) {
+      assertOrPending(themeName, tree, 'interactive.focus', surface, 3, []);
+    }
+    assertOrPending(themeName, tree, 'interactive.selected-border', 'role.board-column', 3, []);
+    assertPair(tree, 'tone.warning.foreground', 'role.board-column');
+    for (const [upper, lower] of [['role.board-card', 'role.board-column'], ['role.board-card-hover', 'role.board-card'], ['role.board-card-hover', 'role.board-column']]) {
+      const ratio = ratioOf(tree, upper, lower);
+      assert(ratio >= 1.03, `${themeName}: ${upper} on ${lower} is ${ratio.toFixed(3)}:1, one ladder step needs 1.03:1`);
+    }
+  });
+}
+
+// Wave 5 slice 2 (overlays on Base UI): its pairs here.
+// Wave 5 slice 3 (the board, D-111): its pairs here.
+// Wave 5 slice 4 (the edit grid, D-112): its pairs here.
+// Wave 5 slice 5 (integration): its pairs here.

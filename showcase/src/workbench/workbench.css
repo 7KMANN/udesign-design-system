@@ -558,3 +558,16 @@
 .wb-span-note {
   margin: var(--space-2) 0 0;
 }
+
+/* Wave 5 slice 1 (W5-04, W5-05): a SpecBlock under the matrix, in each quadrant with &quadrants=1.
+   Its own grid, not .wb-quadrants, so the matrix's screenshot and its locators see one element. */
+.wb-block {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.wb-block-quadrants {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 36rem), 1fr));
+  gap: var(--space-4);
+}

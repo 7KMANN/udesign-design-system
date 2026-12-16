@@ -1,8 +1,10 @@
 "use client"
 
 import * as React from "react"
-import { Slot } from "@radix-ui/react-slot"
+import { mergeProps } from "@base-ui/react/merge-props"
+import { useRender } from "@base-ui/react/use-render"
 
+import { asChildToRender, type AsChildProp } from "@/components/ui/as-child-shim"
 import { cn } from "@/lib/utils"
 
 // LinkTabs (wave 3, W3-22, D-92 proposed): the sections of a page, or the saved views of a list, as
@@ -13,7 +15,7 @@ import { cn } from "@/lib/utils"
 //
 //   <LinkTabs aria-label="Sections">
 //     <LinkTab href="?tab=overview" current>Aperçu</LinkTab>
-//     <LinkTab asChild><Link href="?tab=files">Fichiers</Link></LinkTab>
+//     <LinkTab render={<Link href="?tab=files" />}>Fichiers</LinkTab>
 //   </LinkTabs>
 //
 // A 44 bar with a hairline at its foot; the current link in ink at 600 over a 2px
@@ -50,41 +52,39 @@ const LinkTabs = React.forwardRef<HTMLElement, React.HTMLAttributes<HTMLElement>
 })
 LinkTabs.displayName = "LinkTabs"
 
-export interface LinkTabProps extends React.AnchorHTMLAttributes<HTMLAnchorElement> {
+export interface LinkTabProps extends React.AnchorHTMLAttributes<HTMLAnchorElement>, AsChildProp {
   /** The page this link opens is the one shown: aria-current="page". */
   current?: boolean
-  /** Renders the child (a router's Link) with the tab's classes and state. */
-  asChild?: boolean
+  /**
+   * Renders the router's link with the tab's classes and state (D-109): an element,
+   * render={<Link href="?tab=files" />}, or a function, render={(props) => <Link href="?tab=files" {...props} />}.
+   */
+  render?: useRender.RenderProp
   /** The label as text, for the reserved width; taken from string children when not given. */
   text?: string
   /** A section that cannot be opened now: aria-disabled, and its press does nothing. */
   disabled?: boolean
 }
 
-const LinkTab = React.forwardRef<HTMLAnchorElement, LinkTabProps>(({ asChild = false, children, className, current = false, disabled = false, onClick, text, ...props }, ref) => {
-  const Comp = asChild ? Slot : "a"
-  const childText = asChild && React.isValidElement<{ children?: React.ReactNode }>(children) ? children.props.children : children
-  const label = text ?? (typeof childText === "string" || typeof childText === "number" ? String(childText) : undefined)
-  return (
-    <Comp
-      ref={ref}
-      data-slot="link-tab"
-      data-text={label}
-      aria-current={current ? "page" : undefined}
-      aria-disabled={disabled || undefined}
-      className={cn("ud-link-tabs-item", className)}
-      onClick={(event: React.MouseEvent<HTMLAnchorElement>) => {
-        if (disabled) {
-          event.preventDefault()
-          return
-        }
-        onClick?.(event)
-      }}
-      {...props}
-    >
-      {children}
-    </Comp>
-  )
+const LinkTab = React.forwardRef<HTMLAnchorElement, LinkTabProps>((input, ref) => {
+  const { children, className, current = false, disabled = false, onClick, render, text, ...props } = asChildToRender(input)
+  const label = text ?? (typeof children === "string" || typeof children === "number" ? String(children) : undefined)
+  const own = {
+    "data-slot": "link-tab",
+    "data-text": label,
+    "aria-current": current ? ("page" as const) : undefined,
+    "aria-disabled": disabled || undefined,
+    className: cn("ud-link-tabs-item", className),
+    onClick: (event: React.MouseEvent<HTMLAnchorElement>) => {
+      if (disabled) {
+        event.preventDefault()
+        return
+      }
+      onClick?.(event)
+    },
+    children,
+  }
+  return useRender({ render, ref, defaultTagName: "a", props: mergeProps<"a">(own, props) })
 })
 LinkTab.displayName = "LinkTab"
 

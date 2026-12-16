@@ -203,7 +203,7 @@ Page shells, one per profile:
 
 Operations navigation and the Appearance setting, in `core`:
 
-- `nav-item`: `NavItem`, one page in the sidebar or its phone sheet (`current` marks it with `aria-current="page"`, `count` adds a Counter, `asChild` takes your router's link), and `NavGroup`, a titled group whose heading folds it away.
+- `nav-item`: `NavItem`, one page in the sidebar or its phone sheet (`current` marks it with `aria-current="page"`, `count` adds a Counter, `render` takes your router's link: `render={<Link href="/jobs" />}`), and `NavGroup`, a titled group whose heading folds it away.
 - `counter`: a count beside a label, in the tag shape; nothing shows at 0.
 - `use-appearance`: the `useAppearance` hook and `appearanceScript`, theme and density for the whole app (see "Appearance" below). It installs at `components/ui/use-appearance.ts`.
 - `use-overlay`: the overlay foundation (v4.1.0, unreleased): `Dialog`, `Sheet`, `Select`, `Tooltip` and every Base UI overlay read it. A Base UI popup opened in an open dialog or sheet portals into it, positions `fixed` and takes the first Escape; every overlay copies the `data-scenario` and `data-density` of the region it was opened from. No Base UI import. It installs at `components/ui/use-overlay.tsx` (DESIGN.md "Overlays").
@@ -224,7 +224,7 @@ Lists, in v4.2.0 (unreleased):
 - `use-shortcut` (in `core`): `useShortcut("j", handler, { target, enabled })`, the one way a component binds a key, with the guards (never while typing, in a dialog or a menu, or with single keys off). It installs `undo-core.ts` for its field guard, so `undo-core.ts` is in `core` from v4.2.0.
 - `bulk-bar` (not in `core`: it adds `@base-ui/react` ~1.9.0 through its Menu and Pickers): the actions for the ticked rows, `placement="float"` at the foot of a list or `"bar"` in a table's view bar. Actions apply at once with `toast.undo`; give a delete `destructive: true` and confirm it with `ConfirmDialog`.
 - `search` (in `core`): `<Search label="Chercher un travail" value={q} onValueChange={setQ} />`, the React twin of `ud-search`: a `role="search"` form around an Input of type search, a clear button ("Effacer la recherche" or "Clear search", after `<html lang>`) while it holds text, Escape empties it. Every keystroke applies; Enter calls `onSubmit` and never reloads.
-- `link-tabs` (in `core`): `LinkTabs` and `LinkTab`, the sections of a page as links in the underline look (`<LinkTab href="?tab=files" current>`, `asChild` takes your router's link). `TabsList variant="underline"` (in `tabs`) is the same look for tabs that switch panels in place; the default stays `track`.
+- `link-tabs` (in `core`): `LinkTabs` and `LinkTab`, the sections of a page as links in the underline look (`<LinkTab href="?tab=files" current>`, `render` takes your router's link). `TabsList variant="underline"` (in `tabs`) is the same look for tabs that switch panels in place; the default stays `track`.
 - `filter-bar` (not in `core`: it adds `@base-ui/react` ~1.9.0 through its Menu, Picker and Drawer): a list's filters as chips that exist only while set. `useFilterBar({ fields, value, onValueChange })`, then `<AddFilter bar={bar} />` and `<FilterDrawer bar={bar} />` in the toolbar and `<FilterBar bar={bar} count={rows.length} />` above the list. It installs `view-state.ts`, no React, which reads and writes the list's own params in the address and keeps every other one; see "The view state in the address" below.
 
 The view state in the address (v4.2.0, unreleased): `createAddressState(address, { fields, params })` reads and writes `status=hold,production`, `status=!done`, `q`, `sort=-due`, `group`, `cols`, `view` and the page number (`params: { page: "pg" }` when your router owns `page`), keeps every other param, replaces the history entry for a filter, the search, the sort or a display change, and pushes one for a view switch. `useViewAddress(store)` gives the state and its writer. A page without a router passes `browserAddress()`; a Next.js App Router page passes an adapter over its router:
@@ -370,7 +370,7 @@ The sidebar rail, in v4.3.0 (unreleased), in `core` (`app-shell` and `nav-item`)
 const sidebar = useSidebarMode()
 
 <AppShell sidebar={sidebar.mode}>
-  <AppShellSidebar id="nav">…<NavItem asChild icon={<Inbox />} count={3}><a href="/commandes">Commandes</a></NavItem>…</AppShellSidebar>
+  <AppShellSidebar id="nav">…<NavItem render={<a href="/commandes" />} icon={<Inbox />} count={3}>Commandes</NavItem>…</AppShellSidebar>
   <AppShellHeader breadcrumbs={<><SidebarToggle folded={sidebar.folded} onToggle={sidebar.toggle} controls="nav" className="max-md:hidden" /><Breadcrumbs items={…} /></>} … />
 </AppShell>
 ```

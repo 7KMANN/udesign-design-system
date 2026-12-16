@@ -1,5 +1,8 @@
+import { useId } from 'react';
 import { Checkbox } from '@/components/ui/checkbox';
+import { v4CompareBlock } from '../example-kit';
 import type { ComponentSpec } from '../types';
+import { Checkbox as V4Checkbox } from '../v4/checkbox';
 
 // The static twin (W2-30, D-84 proposed): a native checkbox wearing ud-checkbox, as
 // udStatic.markup.checkbox writes it. "Some" is a property HTML cannot write; dist/ud-static.js sets
@@ -18,7 +21,27 @@ const StaticBox = ({ label, checked, disabled }: { label: string; checked: (type
   />
 );
 
-// Rows: the real checked value, as Radix takes it. Indeterminate is a "select all" over a partial
+// The v4 compare block (W5-05, W5-06): the same boxes on Radix and on Base UI, each named by a
+// <label htmlFor>, so a press on the words toggles it in both.
+const COMPARE = [
+  { label: 'Unchecked', checked: false, disabled: false },
+  { label: 'Checked', checked: true, disabled: false },
+  { label: 'Some (indeterminate)', checked: 'indeterminate', disabled: false },
+  { label: 'Checked, disabled', checked: true, disabled: true },
+] as const;
+
+function CompareBoxes({ version }: { version: 'v4' | 'v5' }) {
+  const base = useId();
+  const Box = version === 'v4' ? V4Checkbox : Checkbox;
+  return COMPARE.map((item, index) => (
+    <div key={item.label} className="wbx-compare-item">
+      <Box id={`${base}-${index}`} defaultChecked={item.checked} disabled={item.disabled} />
+      <label htmlFor={`${base}-${index}`}>{item.label}</label>
+    </div>
+  ));
+}
+
+// Rows: the real checked value, as Base UI takes it through the v4 props. Indeterminate is a "select all" over a partial
 // selection, so it must read as neither checked nor unchecked.
 const CHECKED = ['unchecked', 'checked', 'indeterminate'] as const;
 const VALUE = { unchecked: false, checked: true, indeterminate: 'indeterminate' } as const;
@@ -58,4 +81,5 @@ export default {
     render: (cell) => <StaticBox label={cell.label} checked={cell.values.checked as (typeof CHECKED)[number]} disabled={cell.state === 'disabled'} />,
   },
   measure: ':scope > button, :scope > .ud-checkbox',
+  blocks: [v4CompareBlock('Checkbox', () => <CompareBoxes version="v4" />, () => <CompareBoxes version="v5" />)],
 } satisfies ComponentSpec;

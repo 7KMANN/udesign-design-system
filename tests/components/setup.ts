@@ -9,7 +9,7 @@ Object.defineProperty(HTMLCanvasElement.prototype, "getContext", {
   value: () => null,
 })
 
-// jsdom has no ResizeObserver; @radix-ui/react-slider measures thumb size with it.
+// jsdom has no ResizeObserver; Base UI's Slider (v5) measures its thumbs with it, as Radix's did.
 class ResizeObserverStub {
   observe() {}
   unobserve() {}

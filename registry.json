@@ -8,20 +8,20 @@
       "type": "registry:ui",
       "title": "Button",
       "description": "UDesign action control with semantic variants, press and pending feedback, and accessible touch targets.",
-      "docs": "One height (D-69): every size is --control-height, 32px on a mouse from md in operations, 44px on touch and below md; compact narrows the padding only and icon is a square. The pending prop (D-73) turns the label transparent, keeps the width, reports aria-busy and shows a spinner after --motion-delay-indicator. A pending button keeps focus: it is aria-disabled, not disabled, and ignores clicks, Enter and Space until pending ends. The label stays the accessible name: a pending button needs no aria-label. Press treatment is per-variant: a neutral surface darkens to the pressed role while a solid surface has no deeper solid role to move to, and every variant keeps a non-motion colour signal since --motion-press-scale collapses to 1 under reduced motion. See DESIGN.md.",
-      "dependencies": ["@radix-ui/react-slot"],
+      "docs": "One height (D-69): every size is --control-height, 32px on a mouse from md in operations, 44px on touch and below md; compact narrows the padding only and icon is a square. The pending prop (D-73) turns the label transparent, keeps the width, reports aria-busy and shows a spinner after --motion-delay-indicator. A pending button keeps focus: it is aria-disabled, not disabled, and ignores clicks, Enter and Space until pending ends. The label stays the accessible name: a pending button needs no aria-label. Press treatment is per-variant: a neutral surface darkens to the pressed role while a solid surface has no deeper solid role to move to, and every variant keeps a non-motion colour signal since --motion-press-scale collapses to 1 under reduced motion. render (D-109) puts another element in its place, an element or a function: <Button render={<a href=\"/jobs\" />}>Jobs</Button>. See DESIGN.md.",
+      "dependencies": ["@base-ui/react@~1.9.0"],
       "registryDependencies": ["utils", "@udesign/spinner"],
-      "files": [{ "path": "registry/new-york/ui/button.tsx", "type": "registry:ui", "target": "components/ui/button.tsx" }]
+      "files": [{ "path": "registry/new-york/ui/button.tsx", "type": "registry:ui", "target": "components/ui/button.tsx" }, { "path": "registry/new-york/ui/as-child-shim.ts", "type": "registry:lib", "target": "components/ui/as-child-shim.ts" }]
     },
     {
       "name": "badge",
       "type": "registry:ui",
       "title": "Badge",
       "description": "A short label in one tone: the tag (subtle, solid) or the tone's icon beside the word (icon).",
-      "docs": "D-72: subtle (the default) is a square tag in the tone's fill and text, 4px corners, no border, no dot; solid fills it with the tone's solid colour; icon draws the tone's fixed lucide icon (neutral Circle, info Info, success CircleCheck, warning TriangleAlert, danger OctagonAlert, progress Contrast, brand Star) before the word in the text colour, with no box. The word carries the meaning, never the colour alone (ban 11). outline is gone (v4.0.0): it renders the tag. busy draws a Spinner and sets aria-busy. A badge holds one line, so a status in a table column or a toolbar stays whole. Where a label can be wider than its container, such as a card on a phone, pass wrap: the label wraps inside the container instead of running past its edge (ban 29). See DESIGN.md.",
-      "dependencies": ["@radix-ui/react-slot", "lucide-react@~1.91.0"],
+      "docs": "D-72: subtle (the default) is a square tag in the tone's fill and text, 4px corners, no border, no dot; solid fills it with the tone's solid colour; icon draws the tone's fixed lucide icon (neutral Circle, info Info, success CircleCheck, warning TriangleAlert, danger OctagonAlert, progress Contrast, brand Star) before the word in the text colour, with no box. The word carries the meaning, never the colour alone (ban 11). outline is gone (v4.0.0): it renders the tag. busy draws a Spinner and sets aria-busy. A badge holds one line, so a status in a table column or a toolbar stays whole. Where a label can be wider than its container, such as a card on a phone, pass wrap: the label wraps inside the container instead of running past its edge (ban 29). render (D-109) puts another element in its place; the mark comes first inside it. See DESIGN.md.",
+      "dependencies": ["@base-ui/react@~1.9.0", "lucide-react@~1.91.0"],
       "registryDependencies": ["utils", "@udesign/spinner"],
-      "files": [{ "path": "registry/new-york/ui/badge.tsx", "type": "registry:ui", "target": "components/ui/badge.tsx" }]
+      "files": [{ "path": "registry/new-york/ui/badge.tsx", "type": "registry:ui", "target": "components/ui/badge.tsx" }, { "path": "registry/new-york/ui/as-child-shim.ts", "type": "registry:lib", "target": "components/ui/as-child-shim.ts" }]
     },
     {
       "name": "alert",
@@ -93,8 +93,8 @@
       "name": "checkbox",
       "type": "registry:ui",
       "title": "Checkbox",
-      "description": "Accessible Radix checkbox with a minimum touch target.",
-      "dependencies": ["@radix-ui/react-checkbox", "lucide-react@~1.91.0"],
+      "description": "Accessible Base UI checkbox with a minimum touch target.",
+      "dependencies": ["@base-ui/react@~1.9.0", "lucide-react@~1.91.0"],
       "registryDependencies": ["utils"],
       "files": [{ "path": "registry/new-york/ui/checkbox.tsx", "type": "registry:ui", "target": "components/ui/checkbox.tsx" }]
     },
@@ -102,8 +102,8 @@
       "name": "switch",
       "type": "registry:ui",
       "title": "Switch",
-      "description": "Accessible Radix switch with UDesign selected and disabled states.",
-      "dependencies": ["@radix-ui/react-switch"],
+      "description": "Accessible Base UI switch with UDesign selected and disabled states.",
+      "dependencies": ["@base-ui/react@~1.9.0"],
       "registryDependencies": ["utils"],
       "files": [{ "path": "registry/new-york/ui/switch.tsx", "type": "registry:ui", "target": "components/ui/switch.tsx" }]
     },
@@ -111,8 +111,8 @@
       "name": "slider",
       "type": "registry:ui",
       "title": "Slider",
-      "description": "Accessible Radix slider with a 44px touch target and semantic fill.",
-      "dependencies": ["@radix-ui/react-slider"],
+      "description": "Accessible Base UI slider with a 44px touch target and semantic fill.",
+      "dependencies": ["@base-ui/react@~1.9.0"],
       "registryDependencies": ["utils"],
       "files": [{ "path": "registry/new-york/ui/slider.tsx", "type": "registry:ui", "target": "components/ui/slider.tsx" }]
     },
@@ -165,11 +165,11 @@
       "name": "tabs",
       "type": "registry:ui",
       "title": "Tabs",
-      "description": "Accessible Radix tabs with semantic selected states and touch targets: the filled track, or the underline look for a page's sections.",
-      "docs": "<Tabs defaultValue=\"overview\"><TabsList variant=\"underline\" aria-label=\"Sections\"><TabsTrigger value=\"overview\">Aperçu</TabsTrigger>…</TabsList><TabsContent value=\"overview\">…</TabsContent></Tabs>. variant=\"track\" (the default in v4.2.0): a filled segmented list on --muted. variant=\"underline\" (D-92, proposed): tabs that switch the sections of a page or a record, the ud-link-tabs classes of dist/tokens.css; a 44 bar with a hairline at its foot, items 32 on a mouse (44 on touch), the current tab in ink at 600 over a 2px --interactive-selected-border bar, its width held by a hidden bold copy of its label (string children, or text), so nothing moves when it becomes current; the bar scrolls sideways and keeps the current tab in view. Left and Right move and activate. Never the accent. Sections that are pages of their own are LinkTabs. See DESIGN.md \"Tabs and link tabs\".",
-      "dependencies": ["@radix-ui/react-tabs"],
+      "description": "Accessible Base UI tabs with semantic selected states and touch targets: the filled track, or the underline look for a page's sections.",
+      "docs": "<Tabs defaultValue=\"overview\"><TabsList variant=\"underline\" aria-label=\"Sections\"><TabsTrigger value=\"overview\">Aperçu</TabsTrigger>…</TabsList><TabsContent value=\"overview\">…</TabsContent></Tabs>. variant=\"track\" (the default in v4.2.0): a filled segmented list on --muted. variant=\"underline\" (D-92, proposed): tabs that switch the sections of a page or a record, the ud-link-tabs classes of dist/tokens.css; a 44 bar with a hairline at its foot, items 32 on a mouse (44 on touch), the current tab in ink at 600 over a 2px --interactive-selected-border bar, its width held by a hidden bold copy of its label (string children, or text), so nothing moves when it becomes current; the bar scrolls sideways and keeps the current tab in view. Left and Right move and activate (activationMode=\"manual\" waits for Enter or Space). On Base UI since v5.0.0 (D-109): the current tab carries data-active and aria-selected, a disabled one data-disabled and aria-disabled and stays focusable; TabsContent keepMounted (Radix's forceMount) keeps a hidden panel mounted. Never the accent. Sections that are pages of their own are LinkTabs. See DESIGN.md \"Tabs and link tabs\".",
+      "dependencies": ["@base-ui/react@~1.9.0"],
       "registryDependencies": ["utils"],
-      "files": [{ "path": "registry/new-york/ui/tabs.tsx", "type": "registry:ui", "target": "components/ui/tabs.tsx" }]
+      "files": [{ "path": "registry/new-york/ui/tabs.tsx", "type": "registry:ui", "target": "components/ui/tabs.tsx" }, { "path": "registry/new-york/ui/as-child-shim.ts", "type": "registry:lib", "target": "components/ui/as-child-shim.ts" }]
     },
     {
       "name": "table",
@@ -252,7 +252,7 @@
       "title": "Task check",
       "description": "The tick of a task row in the task tool scenario (D-65): a rounded square in the list's hue, the check drawn as a stroke. Installed by name, not through core.",
       "docs": "Render it inside a region with data-scenario=\"task\": it reads the --task-* tokens, which exist nowhere else. Props: checked, onCheckedChange(checked), hue (day, business, ideas or dev) and aria-label (the task's title). The row, not the box, is the hit area: the check is the row's Tab stop and Space ticks it. See DESIGN.md \"Scenarios\".",
-      "dependencies": ["@radix-ui/react-checkbox"],
+      "dependencies": ["@base-ui/react@~1.9.0"],
       "registryDependencies": ["utils"],
       "files": [{ "path": "registry/new-york/ui/task-check.tsx", "type": "registry:ui", "target": "components/ui/task-check.tsx" }]
     },
@@ -298,20 +298,20 @@
       "type": "registry:ui",
       "title": "Skeleton",
       "description": "Loading placeholder sized to the content it stands in for, so arrival does not shift the layout.",
-      "docs": "Size the skeleton to mirror the dimensions of the content it stands in for. A fallback of a different height causes a jump on arrival, which reads worse than the blank pause it replaced. Where only phrasing content may go, inside a button, a link or a line of text, draw it on a span: <Skeleton asChild><span className=\"inline-block h-4 w-16\" /></Skeleton>. See DESIGN.md.",
-      "dependencies": ["@radix-ui/react-slot"],
+      "docs": "Size the skeleton to mirror the dimensions of the content it stands in for. A fallback of a different height causes a jump on arrival, which reads worse than the blank pause it replaced. Where only phrasing content may go, inside a button, a link or a line of text, draw it on a span: <Skeleton render={<span className=\"inline-block h-4 w-16\" />} />. See DESIGN.md.",
+      "dependencies": ["@base-ui/react@~1.9.0"],
       "registryDependencies": ["utils"],
-      "files": [{ "path": "registry/new-york/ui/skeleton.tsx", "type": "registry:ui", "target": "components/ui/skeleton.tsx" }]
+      "files": [{ "path": "registry/new-york/ui/skeleton.tsx", "type": "registry:ui", "target": "components/ui/skeleton.tsx" }, { "path": "registry/new-york/ui/as-child-shim.ts", "type": "registry:lib", "target": "components/ui/as-child-shim.ts" }]
     },
     {
       "name": "pressable",
       "type": "registry:ui",
       "title": "Pressable",
       "description": "Clickable surface for a card, row, or list item. A real button, so keyboard activation and the accessible name come from the platform.",
-      "docs": "Renders a real button for a clickable card, row, or list item, so Enter, Space, focus, and the accessible name come from the platform instead of a div with an onClick. Uses the subtle press scale: the standard control press scale reads as a layout bug across a full-width surface. See DESIGN.md.",
-      "dependencies": ["@radix-ui/react-slot"],
+      "docs": "Renders a real button for a clickable card, row, or list item, so Enter, Space, focus, and the accessible name come from the platform instead of a div with an onClick. Uses the subtle press scale: the standard control press scale reads as a layout bug across a full-width surface. render (D-109) puts a link in its place: <Pressable render={<a href=\"/jobs/J-2419\" />}>…</Pressable>. See DESIGN.md.",
+      "dependencies": ["@base-ui/react@~1.9.0"],
       "registryDependencies": ["utils"],
-      "files": [{ "path": "registry/new-york/ui/pressable.tsx", "type": "registry:ui", "target": "components/ui/pressable.tsx" }]
+      "files": [{ "path": "registry/new-york/ui/pressable.tsx", "type": "registry:ui", "target": "components/ui/pressable.tsx" }, { "path": "registry/new-york/ui/as-child-shim.ts", "type": "registry:lib", "target": "components/ui/as-child-shim.ts" }]
     },
     {
       "name": "lockup",
@@ -354,10 +354,10 @@
       "type": "registry:ui",
       "title": "Nav Item",
       "description": "AppShell navigation: NavItem for one page, NavGroup for a titled group that folds away, and the rail's useSidebarMode and SidebarToggle.",
-      "docs": "Put NavItems in a nav inside AppShellSidebar, and render the same nav in the phone Sheet. current marks the page the user is on (aria-current=\"page\") as a tab of the work panel with a 600 label; never the accent (rule 5). icon takes a 16px lucide icon, count a Counter at the end. asChild renders your router's link: <NavItem asChild current><Link href=\"/jobs\">Jobs</Link></NavItem>. Height --nav-item-height: 32px on a mouse from md in operations, 44px on touch and below md. NavGroup's heading is a disclosure button with aria-expanded; its items sit below it. The rail (D-103): useSidebarMode() keeps the person's choice in localStorage (ud-sidebar) and gives mode, folded, setMode and toggle; pass mode to AppShell sidebar and put SidebarToggle (folded, onToggle, controls=the sidebar's id; Ctrl or Cmd+\\ too) in the toolbar or header with max-md:hidden. In the rail each NavItem shows its label and count in a Tooltip on its right, the group headings hide and the groups stay open; give every item an icon, and show the logo's mark while folded. See DESIGN.md \"Components\".",
-      "dependencies": ["@radix-ui/react-slot", "lucide-react@~1.91.0"],
+      "docs": "Put NavItems in a nav inside AppShellSidebar, and render the same nav in the phone Sheet. current marks the page the user is on (aria-current=\"page\") as a tab of the work panel with a 600 label; never the accent (rule 5). icon takes a 16px lucide icon, count a Counter at the end. render renders your router's link (D-109): <NavItem render={<Link href=\"/jobs\" />} current>Jobs</NavItem>. Height --nav-item-height: 32px on a mouse from md in operations, 44px on touch and below md. NavGroup's heading is a disclosure button with aria-expanded; its items sit below it. The rail (D-103): useSidebarMode() keeps the person's choice in localStorage (ud-sidebar) and gives mode, folded, setMode and toggle; pass mode to AppShell sidebar and put SidebarToggle (folded, onToggle, controls=the sidebar's id; Ctrl or Cmd+\\ too) in the toolbar or header with max-md:hidden. In the rail each NavItem shows its label and count in a Tooltip on its right, the group headings hide and the groups stay open; give every item an icon, and show the logo's mark while folded. See DESIGN.md \"Components\".",
+      "dependencies": ["@base-ui/react@~1.9.0", "lucide-react@~1.91.0"],
       "registryDependencies": ["utils", "@udesign/counter", "@udesign/icon-button", "@udesign/tooltip", "@udesign/use-shortcut"],
-      "files": [{ "path": "registry/new-york/ui/nav-item.tsx", "type": "registry:ui", "target": "components/ui/nav-item.tsx" }]
+      "files": [{ "path": "registry/new-york/ui/nav-item.tsx", "type": "registry:ui", "target": "components/ui/nav-item.tsx" }, { "path": "registry/new-york/ui/as-child-shim.ts", "type": "registry:lib", "target": "components/ui/as-child-shim.ts" }]
     },
     {
       "name": "use-appearance",
@@ -560,10 +560,10 @@
       "type": "registry:ui",
       "title": "LinkTabs",
       "description": "The sections of a page, or a list's saved views, as links in the underline look, the current one aria-current=\"page\"; the twin of ud-link-tabs.",
-      "docs": "<LinkTabs aria-label=\"Sections\"><LinkTab href=\"?tab=overview\" current>Aperçu</LinkTab><LinkTab asChild><Link href=\"?tab=files\">Fichiers</Link></LinkTab></LinkTabs>. A <nav> of links, each a Tab stop that opens as a link opens (a middle click opens a new tab). The look of TabsList variant=\"underline\": a 44 bar with a hairline at its foot, the current link in ink at 600 over a 2px --interactive-selected-border bar, its width held by a hidden bold copy of its label; past the width it scrolls sideways and keeps the current link in view. Never the accent. It renders ud-link-tabs, the static twin. In core. See DESIGN.md \"Tabs and link tabs\".",
-      "dependencies": ["@radix-ui/react-slot"],
+      "docs": "<LinkTabs aria-label=\"Sections\"><LinkTab href=\"?tab=overview\" current>Aperçu</LinkTab><LinkTab render={<Link href=\"?tab=files\" />}>Fichiers</LinkTab></LinkTabs>. A <nav> of links, each a Tab stop that opens as a link opens (a middle click opens a new tab). The look of TabsList variant=\"underline\": a 44 bar with a hairline at its foot, the current link in ink at 600 over a 2px --interactive-selected-border bar, its width held by a hidden bold copy of its label; past the width it scrolls sideways and keeps the current link in view. Never the accent. It renders ud-link-tabs, the static twin. In core. See DESIGN.md \"Tabs and link tabs\".",
+      "dependencies": ["@base-ui/react@~1.9.0"],
       "registryDependencies": ["utils"],
-      "files": [{ "path": "registry/new-york/ui/link-tabs.tsx", "type": "registry:ui", "target": "components/ui/link-tabs.tsx" }]
+      "files": [{ "path": "registry/new-york/ui/link-tabs.tsx", "type": "registry:ui", "target": "components/ui/link-tabs.tsx" }, { "path": "registry/new-york/ui/as-child-shim.ts", "type": "registry:lib", "target": "components/ui/as-child-shim.ts" }]
     },
     {
       "name": "filter-bar",
@@ -781,13 +781,9 @@
       "description": "Complete UDesign new-york component and pattern source set.",
       "docs": "UDesign core installed. Before you build: every interaction shows a visible change within 100ms; every interactive element has a pressed state; every async control shows pending in itself (Button has a pending prop); a clickable card is Pressable and a row that holds controls a ListRow (its title is the one press, stretched over the row; its controls sit on top), never a div with onClick; durations and easings come from --motion-* roles. Emphasis: one accent-filled control per screen, never inside a repeated row, card, or list item. Read AGENTS.md, then DESIGN.md.",
       "dependencies": [
-        "@radix-ui/react-checkbox",
+        "@base-ui/react@~1.9.0",
         "@radix-ui/react-dialog",
         "@radix-ui/react-select",
-        "@radix-ui/react-slider",
-        "@radix-ui/react-slot",
-        "@radix-ui/react-switch",
-        "@radix-ui/react-tabs",
         "@radix-ui/react-tooltip",
         "lucide-react@~1.91.0"
       ],
@@ -848,7 +844,8 @@
         { "path": "registry/new-york/ui/steps.tsx", "type": "registry:ui", "target": "components/ui/steps.tsx" },
         { "path": "registry/new-york/ui/disclosure.tsx", "type": "registry:ui", "target": "components/ui/disclosure.tsx" },
         { "path": "registry/new-york/ui/property-list.tsx", "type": "registry:ui", "target": "components/ui/property-list.tsx" },
-        { "path": "registry/new-york/ui/record-layout.tsx", "type": "registry:ui", "target": "components/ui/record-layout.tsx" }
+        { "path": "registry/new-york/ui/record-layout.tsx", "type": "registry:ui", "target": "components/ui/record-layout.tsx" },
+        { "path": "registry/new-york/ui/as-child-shim.ts", "type": "registry:lib", "target": "components/ui/as-child-shim.ts" }
       ]
     }
   ]

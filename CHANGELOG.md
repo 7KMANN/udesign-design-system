@@ -1,5 +1,84 @@
 # Changelog
 
+## Unreleased: v5.0.0
+
+Wave 5, "Consolidate" (ECH-527, `docs/research/2026-12-components/roadmap.md` section 5), built on the branch `feat/v4-waves` on top of v4.3.0 below, unreleased. The plan is `docs/research/2026-12-components/wave-5-plan.md`, five slices: slice 1 first (the records, the cost, the board tokens, `render`, the small controls), slices 2, 3 and 4 at once (the overlays on Base UI with D-43 and D-45 measured again; the Board and the codemod; the edit grid and redo), slice 5 last (integration). A major: the remaining Radix parts move to Base UI and `asChild` becomes `render` (Kaleb: "Look first, then Base UI (Recommended)"; on `asChild`, "Remove it; the codemod converts (Recommended)"), so the Breaking part gives each change its codemod rule or its exact steps. The consumers of v4.x are untouched: they stay on their tags.
+
+Each entry is `PROPOSED` in `docs/v2/DECISIONS.md` round 31, pending Kaleb's approval of the built pages, both themes and 375px. Round 30 ends at D-108 and Δ-218, so the plan's D-109 to D-112 keep their numbers and slice 1's derived entries are Δ-219 to Δ-224, one up from the plan; round 31's first line gives the mapping. Presence (roadmap spec 25) is not in v5.0.0: Kaleb, "Build it in v5.1.0" (D-113, amending D-64 then).
+
+### Breaking
+
+<!-- w5 slice 1 -->
+- **`asChild` becomes `render`** on Button, Badge, Pressable, Skeleton, `LinkTab` and NavItem (D-109, Δ-220; W5-04; Kaleb: "Remove it; the codemod converts (Recommended)"). `<Button asChild><a href="/devis">Voir</a></Button>` becomes `<Button render={<a href="/devis" />}>Voir</Button>`: the element goes in `render`, its children stay the part's. `render` also takes a function, `(props, state) => <a {...props} />`. The codemod (Δ-S3d) rewrites it. During the wave a deprecated shim, `as-child-shim.ts`, keeps `asChild` working; slice 5 deletes it, so v5.0.0 ships without `asChild`. `@radix-ui/react-slot` is gone.
+- **Checkbox, TaskCheck, Switch, Slider and Tabs are on Base UI, with its state attributes** (D-109, Δ-222, Δ-223; W5-06, W5-07). `data-state="checked"`, `"unchecked"` and `"indeterminate"` become `data-checked`, `data-unchecked` and `data-indeterminate`; Tabs' `data-state="active"` becomes `data-active` (with `aria-selected="true"`); a disabled one carries `data-disabled`. In Tailwind, `data-[state=checked]:` becomes `data-[checked]:`, `group-data-[state=checked]:` becomes `group-data-[checked]:` and `data-[state=active]:` becomes `data-[active]:`. The codemod rewrites them on these parts and reports the rest (CSS files, `peer-` selectors, tests). The values that are ours keep `data-state`: TableRow's `selected`, `ud-copy`'s `copied`, NavGroup, the DatePicker's live line.
+- **Checkbox and Switch** (Δ-222): `onCheckedChange` receives a boolean (Checkbox never passes `"indeterminate"`; `checked="indeterminate"` still shows the dash), with Base UI's details second. The control is still a `<button role="checkbox">` (or `role="switch"`), named by a `<label htmlFor>`; Base UI's hidden `<input>` now sits after it in every case, not only inside a form, so a `+` or `~` selector written after the control meets that input first.
+- **Slider** (Δ-222): `onValueCommit` becomes `onValueCommitted` (still an array, Base UI's details second). The keys and the name go to a native `<input type="range">` inside each thumb, so a test finds the slider by its label (`getByLabelText("Volume")`) or `input[type=range]`; `aria-label` on the Slider passes to it. A new part, `data-slot="slider-control"`, wraps the track. `inverted` is gone. Page Up and Page Down still move ten steps (`largeStep`).
+- **Tabs** (Δ-223): `TabsContent` takes `keepMounted` in place of `forceMount` (the codemod renames it). A disabled tab stays focusable, as the ARIA practices advise for a tab list: the arrows stop on it, it never activates, and it carries `aria-disabled="true"`, not the `disabled` attribute; v4 skipped it. A test that expected `toBeDisabled()` on a tab reads `aria-disabled`. Automatic activation, `loop` and `activationMode="manual"` are unchanged.
+- **`core`, slice 1's part** (D-109; plan 3.10): adds `@base-ui/react@~1.9.0` and `as-child-shim.ts`; drops `@radix-ui/react-slot`, `-checkbox`, `-switch`, `-slider` and `-tabs`. Radix Dialog, Select and Tooltip stay in `core` until slice 2.
+<!-- w5 slice 2 -->
+<!-- w5 slice 3 -->
+<!-- w5 slice 4 -->
+<!-- w5 slice 5 -->
+
+### Additive
+
+<!-- w5 slice 1 -->
+- **The board tokens** (W5-03, D-111, Δ-224), before the Board: `--board-column` (the muted fill), `--board-card` (white in light; #27231f in operations dark, #322d26 in presentation dark, one step above the column), `--board-card-hover` (#faf8f5 in light; #2b2722 and #38322a in dark), and the hook `--board-column-width`, 18rem, clamped to 280 to 320 where it is read. In both token sets; `tests/contrast.test.mjs` checks the text, the focus ring, the selected outline and the warning "Plein" on them.
+- Slider `largeStep` (Δ-222): the Page keys' step, ten steps by default as before.
+- The v4 compare harness (W5-05, Δ-221): `showcase/src/workbench/v4/` keeps the nine v4.3.0 Radix wrappers, frozen, and the workbench pages of Checkbox, TaskCheck, Switch, Slider and Tabs draw each beside its v5 part (`V4Compare` in `example-kit.tsx`), so Kaleb compares the two before approving. They leave in v5.1.0.
+- The workbench pages of Button, Badge, Pressable, Skeleton, NavItem and LinkTabs gain a `render` row (W5-04).
+- The showcase registers `?page=ops-board` and `?page=ops-costs` (W5-01), stubs that slices 3 and 4 build; the job queue's and the record's navigation gain "Board" and "Costs", and the command menu's Go to both.
+<!-- w5 slice 2 -->
+<!-- w5 slice 3 -->
+<!-- w5 slice 4 -->
+<!-- w5 slice 5 -->
+
+### Fixed
+
+<!-- w5 slice 1 -->
+<!-- w5 slice 2 -->
+<!-- w5 slice 3 -->
+<!-- w5 slice 4 -->
+<!-- w5 slice 5 -->
+
+### For GlobalVision
+
+<!-- w5 slice 1 -->
+- The cost (W5-02, Δ-219, D-109): beside the Base UI menus and pickers GlobalVision ships since v4.1.0, the moved parts add about 29.6 KB gzip of Base UI and take away 39.8 KB gzip of Radix once GlobalVision's own Radix imports go too. `core` alone is 115.0 KB gzip after slice 1 (97.4 at v4.3.0), both libraries in it until slice 5, which measures the end.
+- Run the codemod (Δ-S3d) on the files that use the registry's Button, Badge, Pressable, Skeleton, `LinkTab`, NavItem, Checkbox, Switch, Slider and Tabs, then fix what it reports: `asChild` to `render`, the `data-[state=…]` classes on those parts, `onValueCommit`, `forceMount`. A shadcn copy of GlobalVision's own on Radix is not the registry's and keeps its API.
+- A test that found a Slider by `getByRole("slider")` finds it by its label; one that expected a disabled tab to be `disabled` reads `aria-disabled` (Δ-222, Δ-223).
+<!-- w5 slice 2 -->
+<!-- w5 slice 3 -->
+<!-- w5 slice 4 -->
+<!-- w5 slice 5 -->
+
+### For Boutique
+
+<!-- w5 slice 1 -->
+- The same codemod for the registry parts Boutique uses (Button `asChild` most of all, and any `data-[state=checked]` on a Checkbox or Switch), in the sync that takes v5.0.0 (D-109). The static app's `ud-*` classes do not change.
+<!-- w5 slice 2 -->
+<!-- w5 slice 3 -->
+<!-- w5 slice 4 -->
+<!-- w5 slice 5 -->
+
+### For UDesign Pages
+
+<!-- w5 slice 1 -->
+- Nothing to change from slice 1: the `ud-*` classes and `ud-static.js` keep their API. `ud-link-tabs` also draws a disabled current tab marked `aria-disabled="true"` (Δ-223).
+<!-- w5 slice 2 -->
+<!-- w5 slice 3 -->
+<!-- w5 slice 4 -->
+<!-- w5 slice 5 -->
+
+### For Shop Floor
+
+<!-- w5 slice 1 -->
+- What the rebuild needs (Shop Floor is rebuilt later from a prompt): compose a link or another element into a registry part with `render`, never `asChild` (D-109); a board of jobs reads the board tokens (D-111, Δ-224) and keeps the 44 touch sizes (Kaleb: "operations keep regular density but its for mobile so take that in context").
+<!-- w5 slice 2 -->
+<!-- w5 slice 3 -->
+<!-- w5 slice 4 -->
+<!-- w5 slice 5 -->
+
 ## Unreleased: v4.3.0
 
 Wave 4, "Records" (ECH-527, `docs/research/2026-12-components/roadmap.md` section 5), built on the branch `feat/v4-waves` on top of v4.2.0 below, unreleased. The plan is `docs/research/2026-12-components/wave-4-plan.md`, five slices. A minor: every line is additive or a fix, so the consumers of v4.0.0 to v4.2.0 keep working; there is no Breaking part.

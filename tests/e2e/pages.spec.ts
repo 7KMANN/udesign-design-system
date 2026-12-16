@@ -9,7 +9,16 @@ import { goto } from "./navigate"
 // measured is the page and not the preview tool around it. One test per page, width and quadrant,
 // so each has its own time limit and they run in parallel.
 
-const PAGES = ["task", "print", "ops-queue", "ops-record", "ops-table", "ops-floor"] as const
+const PAGES = [
+  "task",
+  "print",
+  "ops-queue",
+  "ops-record",
+  "ops-table",
+  "ops-floor",
+  // w5 slice 3
+  // w5 slice 4
+] as const
 type PageName = (typeof PAGES)[number]
 const QUADRANTS = [
   { design: "presentation", theme: "light" },

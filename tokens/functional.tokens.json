@@ -160,7 +160,9 @@
       "panel-card": { "$value": "{role.background}" },
       "panel-card-field": { "$value": "{role.card}" },
       "shell-edge": { "$value": { "colorSpace": "srgb", "components": [0.169, 0.153, 0.133], "hex": "#2b2722" } },
-      "card-border": { "$value": "transparent" }
+      "card-border": { "$value": "transparent" },
+      "board-card": { "$description": "One step above the column (--muted, #1e1b18) past the hover step: the pressed step's tone (D-111, Δ-224).", "$value": { "colorSpace": "srgb", "components": [0.153, 0.137, 0.122], "hex": "#27231f" } },
+      "board-card-hover": { "$description": "One more step: the panel's rim tone (D-111, Δ-224).", "$value": { "colorSpace": "srgb", "components": [0.169, 0.153, 0.133], "hex": "#2b2722" } }
     },
     "interactive": {
       "$type": "color",

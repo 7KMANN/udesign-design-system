@@ -72,7 +72,7 @@ const bar = (page: Page) => page.getByTestId("queue-bulk-bar")
 const highlighted = (page: Page) => page.locator(`${ROW}[data-highlighted]`).getAttribute("data-job")
 const codes = (page: Page) => page.locator(ROW).evaluateAll((rows) => rows.map((row) => row.getAttribute("data-job")!))
 const ticked = (page: Page) =>
-  page.locator(ROW).evaluateAll((rows) => rows.filter((row) => row.querySelector('[role="checkbox"][data-state="checked"]')).map((row) => row.getAttribute("data-job")!))
+  page.locator(ROW).evaluateAll((rows) => rows.filter((row) => row.querySelector('[role="checkbox"][aria-checked="true"]')).map((row) => row.getAttribute("data-job")!))
 const toastNamed = (page: Page, title: string | RegExp) => page.locator('[data-slot="toast"]', { has: page.locator('[data-slot="toast-title"]', { hasText: title }) })
 const resolved = (locator: Locator, name: string) =>
   locator.evaluate((element, variable) => {
@@ -500,7 +500,7 @@ test.describe("Workbench pages (W3-05, W3-06)", () => {
     await expect(titles.nth(1)).toBeFocused()
     await page.keyboard.press("x")
     await page.keyboard.press("Shift+j")
-    const checked = () => list.locator('[role="checkbox"][data-state="checked"]').count()
+    const checked = () => list.locator('[role="checkbox"][aria-checked="true"]').count()
     // The third row starts ticked; X ticks the second; Shift+J extends to the third.
     await expect.poll(checked).toBe(2)
     await page.keyboard.press("Escape")

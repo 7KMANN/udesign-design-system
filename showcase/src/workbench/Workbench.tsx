@@ -11,6 +11,11 @@ import './workbench.css';
  * then one component's page with its specimen matrix. App routes here for ?component=<name>.
  */
 
+/** A block's body as a component of its own, so a block may hold state (SpecBlock, W5-05). */
+function BlockBody({ render, where }: { render: (where: string) => ReactNode; where: string }) {
+  return <>{render(where)}</>;
+}
+
 /** The four profile and theme pairs as subtrees of a presentation light root (plan 3.4). Every
  * profile and theme rule in dist/tokens.css and the proposals has a subtree twin; one element with
  * both classes cascades as a root with both attributes does. */
@@ -320,6 +325,36 @@ export function Workbench({ view, onChange, onOpenPage, pages, embed, design, th
               <Specimen {...specimen} idPrefix="wb-root" />
             </section>
           )}
+
+          {spec.blocks?.map((block) => (
+            <section key={block.id} className="wb-block" data-block={block.id} aria-labelledby={`wb-block-${block.id}`}>
+              <h3 id={`wb-block-${block.id}`} className="wb-quadrant-title">
+                {block.title}
+              </h3>
+              {block.note && <p className="wb-note">{block.note}</p>}
+              {view.quadrants ? (
+                <div className="wb-block-quadrants">
+                  {QUADRANTS.map((quadrant) => (
+                    <section
+                      key={quadrant.id}
+                      className={`wb-quadrant ${quadrant.className}`.trim()}
+                      data-block-quadrant={quadrant.id}
+                      aria-labelledby={`wb-block-${block.id}-${quadrant.id}`}
+                    >
+                      <h4 id={`wb-block-${block.id}-${quadrant.id}`} className="wb-quadrant-title">
+                        {quadrant.label}
+                      </h4>
+                      <BlockBody render={block.render} where={quadrant.label} />
+                    </section>
+                  ))}
+                </div>
+              ) : (
+                <div className="wb-quadrant wb-quadrant--root" data-block-quadrant="root">
+                  <BlockBody render={block.render} where="" />
+                </div>
+              )}
+            </section>
+          ))}
 
           {spec.notInMatrix && (
             <div className="wb-not-in-matrix">

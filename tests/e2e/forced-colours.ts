@@ -68,9 +68,10 @@ export function defineForcedColours(engine: BrowserName) {
         const bench = await openWorkbench(page, "component=tabs&design=operations&theme=light")
         expect(await page.evaluate(() => matchMedia("(forced-colors: active)").matches)).toBe(true)
         const highlight = await systemColour(page, "Highlight")
+        // Base UI's tab (W5-07) marks the selected one data-active, where Radix wrote data-state.
         const tabs = bench.locator('td[data-wb-cell][data-wb-kind="react"][data-state="rest"] [role="tab"]')
-        const selected = await paint(tabs.and(page.locator('[data-state="active"]')).first())
-        const other = await paint(tabs.and(page.locator('[data-state="inactive"]')).first())
+        const selected = await paint(tabs.and(page.locator('[data-active]')).first())
+        const other = await paint(tabs.and(page.locator(':not([data-active])')).first())
         expect(selected.background).toBe(highlight)
         expect(other.background).not.toBe(highlight)
         expect(selected.color).not.toBe(other.color)
@@ -84,12 +85,12 @@ export function defineForcedColours(engine: BrowserName) {
         // The workbench forces hover, pressed and focus visible on their cells; once the palette is off
         // for the selected tab, those states' own colours would show under HighlightText.
         for (const state of ["hover", "pressed", "focus-visible"]) {
-          const tab = bench.locator(`td[data-wb-cell][data-wb-kind="react"][data-state="${state}"] [role="tab"][data-state="active"]`).first()
+          const tab = bench.locator(`td[data-wb-cell][data-wb-kind="react"][data-state="${state}"] [role="tab"][data-active]`).first()
           const drawn = await paint(tab)
           expect(drawn.background, `selected tab, ${state}`).toBe(highlight)
           expect(drawn.color, `selected tab, ${state}`).toBe(highlightText)
         }
-        const disabled = bench.locator('td[data-wb-cell][data-wb-kind="react"][data-state="disabled"] [role="tab"][data-state="active"]').first()
+        const disabled = bench.locator('td[data-wb-cell][data-wb-kind="react"][data-state="disabled"] [role="tab"][data-active]').first()
         const drawn = await paint(disabled)
         expect(drawn.background).not.toBe(highlight)
         expect(await disabled.evaluate((node) => getComputedStyle(node).textDecorationLine)).toContain("underline")

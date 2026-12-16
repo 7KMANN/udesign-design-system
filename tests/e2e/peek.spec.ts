@@ -20,7 +20,7 @@ const crumb = (page: Page) => page.locator('[data-slot="breadcrumbs"] [aria-curr
 const codes = (page: Page) => page.locator(ROW).evaluateAll((rows) => rows.map((row) => row.getAttribute("data-job")!))
 const item = (page: Page) => page.evaluate(() => new URLSearchParams(window.location.search).get("item"))
 const ticked = (page: Page) =>
-  page.locator(ROW).evaluateAll((rows) => rows.filter((row) => row.querySelector('[role="checkbox"][data-state="checked"]')).map((row) => row.getAttribute("data-job")!))
+  page.locator(ROW).evaluateAll((rows) => rows.filter((row) => row.querySelector('[role="checkbox"][aria-checked="true"]')).map((row) => row.getAttribute("data-job")!))
 const checkOpacity = (page: Page, code: string) =>
   checkOf(page, code).evaluate((check) => getComputedStyle(check.closest('[data-slot="list-row-check"]')!).opacity)
 

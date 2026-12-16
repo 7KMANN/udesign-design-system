@@ -5,7 +5,7 @@
 // No visible button opens it (planner's reading): the shortcut is the way in.
 
 import * as React from 'react';
-import { FileText, LayoutDashboard, LayoutList, ListTodo, LogIn, Plus, Printer, Table2, Wrench, BarChart3, Grid3x3 } from 'lucide-react';
+import { Calculator, FileText, Kanban, LayoutDashboard, LayoutList, ListTodo, LogIn, Plus, Printer, Table2, Wrench, BarChart3, Grid3x3 } from 'lucide-react';
 import { CommandMenuProvider, useCommands, type CommandMenuItem } from '@/components/ui/command-menu';
 import { toast } from '@/components/ui/toaster';
 
@@ -22,6 +22,9 @@ const PAGE_ICONS: Record<string, React.ReactNode> = {
   'ops-record': <FileText aria-hidden="true" />,
   'ops-table': <Table2 aria-hidden="true" />,
   'ops-floor': <Wrench aria-hidden="true" />,
+  // Wave 5 (W5-01): the board (slice 3) and the cost tables (slice 4).
+  'ops-board': <Kanban aria-hidden="true" />,
+  'ops-costs': <Calculator aria-hidden="true" />,
 };
 
 // Codes and the other language's words, so "file", "dossier" or "tableau" find their screen.
@@ -30,6 +33,8 @@ const PAGE_KEYWORDS: Record<string, string[]> = {
   'ops-record': ['record', 'dossier', 'J-2418'],
   'ops-table': ['table', 'tableau', 'production'],
   'ops-floor': ['floor', 'atelier', 'press'],
+  'ops-board': ['board', 'kanban', 'colonnes'],
+  'ops-costs': ['costs', 'coûts', 'prix', 'grille'],
   task: ['tasks', 'tâches'],
 };
 

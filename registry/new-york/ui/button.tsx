@@ -1,11 +1,18 @@
 import * as React from "react"
-import { Slot } from "@radix-ui/react-slot"
+import { mergeProps } from "@base-ui/react/merge-props"
+import { useRender } from "@base-ui/react/use-render"
 
+import { asChildToRender, type AsChildProp } from "@/components/ui/as-child-shim"
 import { Spinner } from "@/components/ui/spinner"
 import { cn } from "@/lib/utils"
 
-export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
-  asChild?: boolean
+export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement>, AsChildProp {
+  /**
+   * Renders another element in the button's place (D-109): an element, render={<a href="/x" />},
+   * or a function, render={(props) => <Link {...props} />}. The button's children, classes, ref
+   * and handlers reach it; its data-slot, data-variant and data-size stay.
+   */
+  render?: useRender.RenderProp
   /**
    * The action is in flight (D-73). The label turns transparent and keeps the
    * button's width, a spinner shows after --motion-delay-indicator, and the
@@ -14,7 +21,7 @@ export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElemen
    * nothing until pending ends. The label stays the accessible name, so a
    * pending button needs no aria-label of its own (D-39).
    *
-   * Ignored for asChild, where the single child owns its own content.
+   * With render the rendered element shows it too: the children are still the button's.
    */
   pending?: boolean
   /**
@@ -74,75 +81,71 @@ const restOnly = (classes: string) =>
     .filter((name) => !/^(?:hover|active):/.test(name))
     .join(" ")
 
-const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
-  ({ asChild = false, "aria-disabled": ariaDisabled, children, className, disabled, onClick, pending = false, size = "default", variant = "default", wrap = false, ...props }, ref) => {
-    const Comp = asChild ? Slot : "button"
-    const busy = pending && !asChild
-    const wraps = wrap && size !== "icon"
-    return (
-      <Comp
-        ref={ref}
-        data-slot="button"
-        // data-variant and data-size key a stylesheet rule for buttons (W2-06): a Base UI part that
-        // renders a Button (render={<Button />}) writes its own data-slot over this one, and keeps these.
-        data-variant={variant}
-        data-size={size}
-        data-wrap={wraps || undefined}
-        aria-busy={pending || undefined}
-        aria-disabled={busy && !disabled ? true : ariaDisabled}
-        disabled={asChild ? undefined : disabled}
-        // aria-disabled keeps the button in the tab order, so it ignores the activation
-        // itself: a click, and Enter or Space (which the browser turns into a click), also
-        // the submit of its form.
-        onClick={
-          busy
-            ? (event: React.MouseEvent<HTMLButtonElement>) => {
-                event.preventDefault()
-                event.stopPropagation()
-              }
-            : onClick
+const Button = React.forwardRef<HTMLButtonElement, ButtonProps>((input, ref) => {
+  const { "aria-disabled": ariaDisabled, children, className, disabled, onClick, pending = false, render, size = "default", type, variant = "default", wrap = false, ...props } = asChildToRender(input)
+  const busy = pending
+  const wraps = wrap && size !== "icon"
+  const own = {
+    "data-slot": "button",
+    // data-variant and data-size key a stylesheet rule for buttons (W2-06): a Base UI part that
+    // renders a Button (render={<Button />}) writes its own data-slot over this one, and keeps these.
+    "data-variant": variant,
+    "data-size": size,
+    "data-wrap": wraps || undefined,
+    "aria-busy": pending || undefined,
+    "aria-disabled": busy && !disabled ? true : ariaDisabled,
+    // The default element is the v4 one: a <button> with the type the caller gives, none by default.
+    type,
+    disabled: render ? undefined : disabled,
+    // aria-disabled keeps the button in the tab order, so it ignores the activation
+    // itself: a click, and Enter or Space (which the browser turns into a click), also
+    // the submit of its form.
+    onClick: busy
+      ? (event: React.MouseEvent<HTMLButtonElement>) => {
+          event.preventDefault()
+          event.stopPropagation()
         }
-        className={cn(
-          // Icons as GlobalVision's copy sizes them (D-105, GlobalVision Q8): the button never shrinks in a
-          // row, an icon takes no pointer events and never shrinks, and is 16px unless it sets a size-*.
-          "relative inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-[var(--radius)] [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 text-[length:var(--text-body,1rem)] leading-[var(--text-body-leading,1.5rem)] font-medium transition-[transform,scale,background-color,color,opacity] duration-[var(--motion-duration-instant)] ease-[var(--motion-easing-standard)] active:scale-[var(--motion-press-scale)] focus-visible:outline focus-visible:outline-[length:var(--focus-ring-width,2px)] focus-visible:outline-offset-[length:var(--focus-ring-offset,2px)] focus-visible:outline-[color:var(--interactive-focus)] disabled:cursor-not-allowed disabled:active:scale-100",
-          // Forced colours (W2-36, Δ-118): the browser drops every fill, so a button draws an edge, as
-          // ud-btn's transparent border does; a pressed toggle (aria-pressed) is filled with Highlight,
-          // important, so a hover or a press, whose own colours show once the palette is off, never
-          // leaves HighlightText on them; an unavailable one reads GrayText.
-          "forced-colors:border forced-colors:border-[color:ButtonText] forced-colors:aria-pressed:enabled:[forced-color-adjust:none] forced-colors:aria-pressed:enabled:border-[color:Highlight]! forced-colors:aria-pressed:enabled:bg-[color:Highlight]! forced-colors:aria-pressed:enabled:text-[color:HighlightText]! forced-colors:disabled:border-[color:GrayText] forced-colors:disabled:text-[color:GrayText]",
-          // A pending button keeps its own colours. Greying it out reads as
-          // "broken", which is the opposite of what it is doing.
-          busy ? "cursor-progress active:scale-100" : "disabled:bg-[var(--interactive-disabled)] disabled:text-[var(--interactive-disabled-foreground)]",
-          busy ? restOnly(buttonVariants[variant]) : buttonVariants[variant],
-          buttonSizes[size],
-          wraps && wrapClasses,
-          className,
-        )}
-        {...props}
-      >
-        {busy ? (
-          <>
-            {/* The spinner waits --motion-delay-indicator before it shows, so an action that
-                ends sooner never flashes one. The delay is not collapsed under reduced motion. */}
-            <span
-              aria-hidden="true"
-              data-slot="button-spinner"
-              className="pointer-events-none absolute inset-0 flex items-center justify-center transition-opacity duration-[var(--motion-duration-fast)] ease-[var(--motion-easing-standard)] delay-[var(--motion-delay-indicator)] starting:opacity-0"
-            >
-              <Spinner />
-            </span>
-            {/* Transparent: it keeps the width and stays the button's accessible name.
-                visibility: hidden would drop the label from the accessibility tree. */}
-            <span className="inline-flex items-center gap-2 opacity-0">{children}</span>
-          </>
-        ) : (
-          children
-        )}
-      </Comp>
-    )
-  },
-)
+      : onClick,
+    className: cn(
+      // Icons as GlobalVision's copy sizes them (D-105, GlobalVision Q8): the button never shrinks in a
+      // row, an icon takes no pointer events and never shrinks, and is 16px unless it sets a size-*.
+      "relative inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-[var(--radius)] [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 text-[length:var(--text-body,1rem)] leading-[var(--text-body-leading,1.5rem)] font-medium transition-[transform,scale,background-color,color,opacity] duration-[var(--motion-duration-instant)] ease-[var(--motion-easing-standard)] active:scale-[var(--motion-press-scale)] focus-visible:outline focus-visible:outline-[length:var(--focus-ring-width,2px)] focus-visible:outline-offset-[length:var(--focus-ring-offset,2px)] focus-visible:outline-[color:var(--interactive-focus)] disabled:cursor-not-allowed disabled:active:scale-100",
+      // Forced colours (W2-36, Δ-118): the browser drops every fill, so a button draws an edge, as
+      // ud-btn's transparent border does; a pressed toggle (aria-pressed) is filled with Highlight,
+      // important, so a hover or a press, whose own colours show once the palette is off, never
+      // leaves HighlightText on them; an unavailable one reads GrayText.
+      "forced-colors:border forced-colors:border-[color:ButtonText] forced-colors:aria-pressed:enabled:[forced-color-adjust:none] forced-colors:aria-pressed:enabled:border-[color:Highlight]! forced-colors:aria-pressed:enabled:bg-[color:Highlight]! forced-colors:aria-pressed:enabled:text-[color:HighlightText]! forced-colors:disabled:border-[color:GrayText] forced-colors:disabled:text-[color:GrayText]",
+      // A pending button keeps its own colours. Greying it out reads as
+      // "broken", which is the opposite of what it is doing.
+      busy ? "cursor-progress active:scale-100" : "disabled:bg-[var(--interactive-disabled)] disabled:text-[var(--interactive-disabled-foreground)]",
+      busy ? restOnly(buttonVariants[variant]) : buttonVariants[variant],
+      buttonSizes[size],
+      wraps && wrapClasses,
+      className,
+    ),
+    children: busy ? (
+      <>
+        {/* The spinner waits --motion-delay-indicator before it shows, so an action that
+            ends sooner never flashes one. The delay is not collapsed under reduced motion. */}
+        <span
+          aria-hidden="true"
+          data-slot="button-spinner"
+          className="pointer-events-none absolute inset-0 flex items-center justify-center transition-opacity duration-[var(--motion-duration-fast)] ease-[var(--motion-easing-standard)] delay-[var(--motion-delay-indicator)] starting:opacity-0"
+        >
+          <Spinner />
+        </span>
+        {/* Transparent: it keeps the width and stays the button's accessible name.
+            visibility: hidden would drop the label from the accessibility tree. */}
+        <span className="inline-flex items-center gap-2 opacity-0">{children}</span>
+      </>
+    ) : (
+      children
+    ),
+  }
+  // The caller's props come last, as in v4: they win over the button's own, and their handlers run
+  // before its own (Base UI's mergeProps).
+  return useRender({ render, ref, defaultTagName: "button", props: mergeProps<"button">(own, props) })
+})
 Button.displayName = "Button"
 
 export { Button, buttonSizes, buttonVariants }

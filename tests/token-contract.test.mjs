@@ -295,6 +295,8 @@ const HOOK_DEFAULTS = {
   '--peek-width': '20rem',
   // Wave 4 slice 1 (W4-04, Δ-214): the record page's property column.
   '--record-side-width': '18.5rem',
+  // Wave 5 slice 1 (W5-03, D-111, Δ-224): a board column's width, clamped to 280 to 320 where read.
+  '--board-column-width': '18rem',
   // Wave 1 (D-69 to D-72, W1-05): the defaults are the v4.0.0 look; later slices add the readers.
   '--row-divider-width': '1px',
   '--badge-radius': '4px',
@@ -415,6 +417,30 @@ test('operations light and dark hold the values of wave 1 plan 3.1', () => {
     assert.deepEqual(['--surface-padding', '--focus-ring-width', '--content-max'].map((name) => varValue(body, name) ?? varValue(presentationBlock, name)), ['16px', '2px', '64rem'], label);
   }
   assert.equal(varValue(block(dualCss, OPS_ROOT), '--border-width'), undefined, '--border-width stays 1px (wave 1 plan 2.8)');
+});
+
+// Wave 5 slice 1 (W5-03, D-111, Δ-224 proposed): the board's column, card and card hover in the four
+// quadrants. Light: the column is the muted fill, the card white, its hover halfway between the two.
+// Dark: the card is one step above the column on the dark ladder, its hover one more.
+test('the board tokens hold their values in every quadrant', () => {
+  const table = {
+    'presentation light': ['#f4f1ea', '#ffffff', '#faf8f5'],
+    'presentation dark': ['#2b2722', '#322d26', '#38322a'],
+    'operations light': ['#f4f1ea', '#ffffff', '#faf8f5'],
+    'operations dark': ['#1e1b18', '#27231f', '#2b2722'],
+  };
+  for (const [quadrant, [column, card, hover]] of Object.entries(table)) {
+    const resolve = QUADRANT[quadrant];
+    assert.equal(resolve('--board-column')?.toLowerCase(), column, `--board-column in ${quadrant}`);
+    assert.equal(resolve('--board-card')?.toLowerCase(), card, `--board-card in ${quadrant}`);
+    assert.equal(resolve('--board-card-hover')?.toLowerCase(), hover, `--board-card-hover in ${quadrant}`);
+    assert.equal(resolve('--board-column')?.toLowerCase(), resolve('--muted')?.toLowerCase(), `--board-column follows --muted in ${quadrant}`);
+  }
+  for (const quadrant of ['presentation light', 'operations light']) {
+    assert.equal(QUADRANT[quadrant]('--board-card'), QUADRANT[quadrant]('--card'), `--board-card follows --card in ${quadrant}`);
+  }
+  assert.match(presentationBlock, /--board-column:\s*var\(--muted\)/, 'the column aliases --muted, so a product that moves --muted moves it');
+  assert.match(presentationBlock, /--board-card:\s*var\(--card\)/, 'the light card aliases --card');
 });
 
 // Presentation changes only where wave 1 plan 3.1 says: dark pressed (2.4), the dark field and

@@ -1,9 +1,11 @@
 "use client"
 
 import * as React from "react"
-import { Slot } from "@radix-ui/react-slot"
+import { mergeProps } from "@base-ui/react/merge-props"
+import { useRender } from "@base-ui/react/use-render"
 import { ChevronDown, PanelLeftClose, PanelLeftOpen } from "lucide-react"
 
+import { asChildToRender, type AsChildProp } from "@/components/ui/as-child-shim"
 import { Counter } from "@/components/ui/counter"
 import { IconButton } from "@/components/ui/icon-button"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
@@ -238,9 +240,12 @@ const SidebarToggle = React.forwardRef<HTMLButtonElement, SidebarToggleProps>(
 )
 SidebarToggle.displayName = "SidebarToggle"
 
-export interface NavItemProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
-  /** Render your router's link instead of a button: <NavItem asChild><Link href="/jobs">Jobs</Link></NavItem>. */
-  asChild?: boolean
+export interface NavItemProps extends React.ButtonHTMLAttributes<HTMLButtonElement>, AsChildProp {
+  /**
+   * Render your router's link instead of a button (D-109): <NavItem render={<Link href="/jobs" />}>Jobs</NavItem>,
+   * or a function, render={(props) => <Link href="/jobs" {...props} />}.
+   */
+  render?: useRender.RenderProp
   /** The page the user is on: aria-current="page", drawn as a tab of the work panel. */
   current?: boolean
   /** A 16px lucide icon before the label, aria-hidden. */
@@ -283,7 +288,8 @@ function useComposedRef<T>(ref: React.ForwardedRef<T>) {
  * item in a sidebar that may fold needs its icon.
  */
 const NavItem = React.forwardRef<HTMLButtonElement, NavItemProps>(
-  ({ asChild = false, current = false, icon, count, className, children, type, ...props }, ref) => {
+  (input, ref) => {
+    const { current = false, icon, count, className, children, render, type, ...props } = asChildToRender(input)
     const [node, setRefs] = useComposedRef<HTMLButtonElement>(ref)
     const [tip, setTip] = React.useState(false)
     // The rail unfolding (the toggle, Ctrl+\, a wider window) closes a tooltip that was open.
@@ -316,17 +322,16 @@ const NavItem = React.forwardRef<HTMLButtonElement, NavItemProps>(
         className,
       ),
     }
-    const linked = asChild && React.isValidElement<{ children?: React.ReactNode }>(children)
-    const label = linked ? (children as React.ReactElement<{ children?: React.ReactNode }>).props.children : children
-    const item = linked ? (
-      <Slot ref={setRefs} data-slot="nav-item" {...props} {...shared}>
-        {React.cloneElement(children as React.ReactElement<{ children?: React.ReactNode }>, undefined, content(label))}
-      </Slot>
-    ) : (
-      <button ref={setRefs} data-slot="nav-item" type={type ?? "button"} {...props} {...shared}>
-        {content(children)}
-      </button>
-    )
+    const label = children
+    // The slot and the default type go before the caller's props, so a caller can set its own; the
+    // shared classes and aria-current after them, as v4's spread order had it.
+    const own = { "data-slot": "nav-item", type: render ? type : (type ?? "button") }
+    const item = useRender({
+      render,
+      ref: setRefs,
+      defaultTagName: "button",
+      props: mergeProps<"button">(own, props, shared, { children: content(label) }),
+    })
     // The rail's Tooltip (D-103): it opens only while the item's sidebar shows as the rail, on hover
     // after the tooltip delay and at once on a keyboard focus, never on touch (Radix). It repeats the
     // name, so the item does not point at it.

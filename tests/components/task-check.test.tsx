@@ -40,7 +40,7 @@ describe("TaskCheck", () => {
 
     await user.click(box)
     expect(box).toHaveAttribute("aria-checked", "true")
-    expect(box).toHaveAttribute("data-state", "checked")
+    expect(box).toHaveAttribute("data-checked")
     expect(onChange).toHaveBeenLastCalledWith(true)
 
     box.focus()
@@ -57,7 +57,7 @@ describe("TaskCheck", () => {
     // Ring and fill read the hue; the glyph on the fill reads --task-cat-on.
     const mark = box.querySelector("span")!
     expect(mark.className).toContain("border-[color:var(--task-check-hue)]")
-    expect(mark.className).toContain("group-data-[state=checked]:bg-[var(--task-check-hue)]")
+    expect(mark.className).toContain("group-data-[checked]:bg-[var(--task-check-hue)]")
     expect(mark.className).toContain("text-[color:var(--task-cat-on)]")
 
     rerender(<TaskCheck checked onCheckedChange={() => {}} hue="business" aria-label="Ship the repin" />)
@@ -72,7 +72,7 @@ describe("TaskCheck", () => {
     // and the transition itself is dropped there, so the check is simply on.
     expect(path.getAttribute("class")).toContain("duration-[var(--task-hold)]")
     expect(path.getAttribute("class")).toContain("motion-reduce:transition-none")
-    expect(path.getAttribute("class")).toContain("group-data-[state=checked]:[stroke-dashoffset:0]")
+    expect(path.getAttribute("class")).toContain("group-data-[checked]:[stroke-dashoffset:0]")
   })
 
   it("is the row's tab stop with the touch floor as its target, and keeps a caller's class", () => {

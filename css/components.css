@@ -2582,6 +2582,7 @@ html:has(.ud-dialog:modal, .ud-sheet:modal) { overflow: hidden; }
 .ud-link-tabs-item:disabled::before,
 .ud-link-tabs-item[aria-disabled="true"]::before { background: none; }
 .ud-link-tabs-item:disabled[aria-selected="true"],
+.ud-link-tabs-item[aria-disabled="true"][aria-selected="true"],
 .ud-link-tabs-item[aria-disabled="true"][aria-current="page"] { background-image: linear-gradient(var(--interactive-disabled-foreground), var(--interactive-disabled-foreground)); }
 
 /* Forced colours (Windows high contrast): the browser paints every background Canvas and drops every
@@ -2649,7 +2650,7 @@ html:has(.ud-dialog:modal, .ud-sheet:modal) { overflow: hidden; }
   .ud-pagination > a[aria-current="page"],
   .ud-pagination > button[aria-current="page"],
   .ud-link-tabs-item[aria-current="page"]:not([aria-disabled="true"]),
-  .ud-link-tabs-item[aria-selected="true"]:not(:disabled) {
+  .ud-link-tabs-item[aria-selected="true"]:not(:disabled):not([aria-disabled="true"]) {
     forced-color-adjust: none;
     border-color: Highlight !important;
     background: Highlight !important;
@@ -2666,6 +2667,7 @@ html:has(.ud-dialog:modal, .ud-sheet:modal) { overflow: hidden; }
   .ud-filter-chip > :disabled,
   .ud-filter-chip > [data-disabled] { border-color: GrayText; color: GrayText; cursor: not-allowed; }
   .ud-link-tabs-item:disabled[aria-selected="true"],
+  .ud-link-tabs-item[aria-disabled="true"][aria-selected="true"],
   .ud-link-tabs-item[aria-disabled="true"][aria-current="page"] { text-decoration: underline; }
 }
 
@@ -3285,3 +3287,15 @@ html:has(.ud-dialog:modal, .ud-sheet:modal) { overflow: hidden; }
 .ud-gallery-thumbs > .ud-gallery-thumb:active { transform: scale(var(--motion-press-scale)); background: var(--interactive-pressed); }
 .ud-gallery-thumbs > .ud-gallery-thumb:focus-visible { outline: var(--focus-ring-width, 2px) solid var(--interactive-focus); outline-offset: var(--focus-ring-offset, 2px); }
 .ud-gallery-thumbs > .ud-gallery-thumb[aria-pressed="true"] { border: 2px solid var(--interactive-selected-border); }
+
+/* Wave 5 slice 1 (W5-04 to W5-07, D-109): no new class. The parts that moved to Base UI keep their
+   ud-* twins; ud-link-tabs takes a disabled current tab by aria-disabled too, as Base UI's tabs mark it. */
+
+/* Wave 5 slice 2 (overlays on Base UI): its rules here. */
+
+/* Wave 5 slice 3 (the board, D-111): ud-board here. It reads --board-column, --board-card,
+   --board-card-hover and --board-column-width (W5-03, Δ-224). */
+
+/* Wave 5 slice 4 (the edit grid, D-112): its rules here. */
+
+/* Wave 5 slice 5 (integration): its rules here. */

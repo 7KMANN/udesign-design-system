@@ -1,5 +1,6 @@
 import { Save } from 'lucide-react';
 import { Button, type ButtonProps } from '@/components/ui/button';
+import { renderBlock } from '../example-kit';
 import type { ComponentSpec, MatrixCell } from '../types';
 
 const VARIANTS = ['default', 'secondary', 'outline', 'ghost', 'destructive', 'link'] as const satisfies readonly NonNullable<
@@ -102,4 +103,13 @@ export default {
     ),
   },
   measure: ':scope > button',
+  // W5-04 (D-109, Δ-220): a Button drawn as a link through render, an element and a function.
+  blocks: [
+    renderBlock('Button', () => [
+      { label: '<Button>', node: <><Button>Open the quote</Button><Button variant="secondary">Open the quote</Button></> },
+      { label: 'render={<a href />}', node: <><Button render={<a href="#quote" />}>Open the quote</Button><Button variant="secondary" render={<a href="#quote" />}>Open the quote</Button></> },
+      { label: 'render={(props) => <a {...props} />}', node: <Button variant="outline" render={(props) => <a {...props} href="#quote" />}>Open the quote</Button> },
+      { label: 'render, pending', node: <Button pending render={<a href="#quote" />}>Open the quote</Button> },
+    ]),
+  ],
 } satisfies ComponentSpec;

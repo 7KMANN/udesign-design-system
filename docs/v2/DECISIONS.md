@@ -5069,3 +5069,155 @@ Tests: `tests/components/nav-and-appearance.test.tsx` (the fold by mode and widt
 - The showcase: the record's cleared next step says "Next step cleared"; the workbench wraps a static row's class list inside its header cell.
 
 The next derived ID is Δ-219.
+
+## Round 31 - 2026-12-15 (wave 5, consolidate)
+
+**Numbers:** round 30 ends at D-108 and Δ-218 (Δ-218, "Wave 4 after the skeptic", came after `wave-5-plan.md` was written), so the plan's D-109 to D-112 keep their numbers and slice 1's derived entries move up by one: plan Δ-218 is Δ-219 (the cost), Δ-219 Δ-220 (`render` and the shim), Δ-220 Δ-221 (the compare harness), Δ-221 Δ-222 (Checkbox, TaskCheck, Switch and Slider), Δ-222 Δ-223 (Tabs), Δ-223 Δ-224 (the board tokens). The parallel slices' entries carry placeholders (Δ-S2a to Δ-S5g) that the lead numbers on the merge, in slice order from Δ-225. Presence, which the plan left without a number, takes D-113.
+
+**Evidence:** wave 5 of `docs/research/2026-12-components/roadmap.md` section 5 (ECH-527, v5.0.0, a major), built on the branch `feat/v4-waves` on top of v4.3.0 (round 30), unreleased. The plan: `docs/research/2026-12-components/wave-5-plan.md`, five slices (W5-01 onward): slice 1 first, slices 2, 3 and 4 at once, slice 5 last.
+
+**Kaleb's answers:** on the move "Look first, then Base UI (Recommended)" (D-76); on `asChild`, 2026-12-15, "Remove it; the codemod converts (Recommended)"; on presence, 2026-12-15, "Build it in v5.1.0"; on cards "No border ever, tone in content (Recommended)"; on labels "E. Show less (Recommended)"; on undo "Apply now, 8s Annuler toast (Recommended)"; on row lines "Lists none, tables light (Recommended)"; on controls "32 everywhere on a mouse (Recommended)". Each is quoted again in the entry it builds. "Planner's reading" marks a point the plan interpreted, "lead's reading" one the workflow lead interpreted, "slice's reading" one a slice decided while building.
+
+**Status:** every entry in this round is `PROPOSED`, pending Kaleb's approval of the built pages in the browser, both themes and 375px. Nothing here is released. An entry whose slice has not run yet says "Filled by slice N".
+
+### D-109 · Every component on Base UI; `render` replaces `asChild` · `PROPOSED` · supersedes D-76's "Dialog, Sheet, Select and Tooltip stay on Radix until v5.0.0" and AGENTS.md rule 2's split
+
+**Kaleb, Q1 (D-76):** "Look first, then Base UI (Recommended)". The look shipped first (v4.0.0, on Radix), new menus and pickers on Base UI from v4.1.0, and the rest moves in v5.0.0, a major, so its breaking changes are listed with a codemod or exact steps.
+
+**Kaleb, `asChild` (2026-12-15):** "Remove it; the codemod converts (Recommended)". v5.0.0 removes `asChild` outright (the plan's option a); the codemod (Δ-S3d) rewrites it to `render`.
+
+**Rule (planner's reading, built by slice 1 for the parts below; slices 2 and 5 finish it):**
+
+- Every registry part composes through Base UI. A part that renders one element takes `render`, an element or a function `(props, state) => element`, built on Base UI's `useRender` and `mergeProps`. There is no `asChild` and no `@radix-ui/react-slot` in v5.0.0.
+- With `render` as an element, the part's props merge under the element's own: the classes join, both handlers run (the element's first), both refs land, and the part's `data-slot` stays. Without `render` each part draws its v4 element: Button and Pressable a `<button>`, Badge a `<span>`, Skeleton a `<div>`, `LinkTab` an `<a>`, NavItem a `<button type="button">`.
+- Slice 1 moved Button, Badge, Pressable, Skeleton, `LinkTab` and NavItem's own element to `render` (Δ-220), Checkbox, TaskCheck, Switch and Slider to Base UI (Δ-222), and Tabs (Δ-223). Dialog, Sheet, ConfirmDialog, Select and Tooltip, and NavItem's tooltip trigger, follow in slice 2.
+- **The shim, temporary.** `as-child-shim.ts` (in `core`, no Base UI import): a part that took `asChild` in v4 still accepts it until slice 5 and turns `asChild` plus its one element child into `render` plus that child's children, so the parallel slices and the showcase compile while they move. The prop is marked deprecated. Slice 5 deletes the file; the codemod is the way off it.
+- **`core`, slice 1's part (plan 3.10):** gains `@base-ui/react@~1.9.0` and `as-child-shim.ts`; loses `@radix-ui/react-slot`, `-checkbox`, `-switch`, `-slider` and `-tabs`. Radix Dialog, Select and Tooltip stay until slice 2 moves them: `scripts/test-registry.mjs` lists them in `RADIX_LEFT`, slice 2 empties it and slice 5 asserts it empty. Outside that list, `@radix-ui/*` may be imported only by the frozen v4 copies (Δ-221) and the `host=radix` fixture (slice 2). `core` stays free of sonner, `@tanstack`, `react-day-picker` and Swiper.
+- **Cost (W5-02):** Δ-219's figures. Moving the last Radix parts costs a product that already ships Base UI's menus and pickers (GlobalVision since v4.1.0) about 29.6 KB gzip of Base UI parts, against 39.8 KB gzip of Radix packages that leave once slice 5 removes them; `core` alone grows by 17.6 KB gzip at slice 1, while Base UI and the three Radix overlays sit side by side.
+- Slice 5 fills here: the shim's removal, `core` after the move with its measured cost, and the `ResponsiveCollection` default (Δ-S5b, Δ-S5c).
+
+### D-110 · D-43 and D-45 under Base UI · `PROPOSED`
+
+Filled by slice 2: the figures measured again, what changes in "Choosing a select" and the scroll lock (only with Kaleb's yes), and R69's check.
+
+### D-111 · The Board · `PROPOSED`
+
+**Kaleb, cards:** "No border ever, tone in content (Recommended)". A's card rule holds on the board, so no exception is needed: a card is told from its column by its tone alone.
+
+**Kaleb, labels:** "E. Show less (Recommended)". A card shows what a list row shows; the code goes to the peek (plan section 10, planner's reading).
+
+**Slice 1's part (W5-03, Δ-224):** the tokens, published before the Board. `--board-column` (the stone column), `--board-card` (white in light, one step above the column in dark), `--board-card-hover`, and `--board-column-width` (18rem, the board's page reads it until the Board does).
+
+Filled by slice 3: the Board (spec 24), the keyboard moves (planner's reading of WCAG 2.1.1 and 2.5.7), the advisory limits, `ud-board` and `?page=ops-board` (Δ-S3a to Δ-S3c).
+
+### D-112 · The edit grid · `PROPOSED`
+
+**Kaleb, undo:** "Apply now, 8s Annuler toast (Recommended)".
+
+Filled by slice 4: the edit grid for cost tables (spec 26), its choice cells on NativeSelect (D-43), the light row line (D-70), its place beside DataTable (D-89), and `?page=ops-costs` (Δ-S4a to Δ-S4c).
+
+### D-113 · Presence, in v5.1.0 · `PROPOSED` · amends D-64 (from v5.1.0)
+
+**Kaleb, presence (2026-12-15):** "Build it in v5.1.0".
+
+Presence (roadmap spec 25) is a dot or a stack of who is viewing a record. Under D-64 an avatar never stands alone, since the person's name is always written beside it; a presence stack shows avatars without their names, so it amends D-64 for that one use (lead's reading). Nothing is built in v5.0.0: no part, token or test. The amendment's terms (how the stack is named for a screen reader, how many show, what the overflow says) are written with the v5.1.0 plan and shown to Kaleb then.
+
+**Δ-219 · The cost of the move (W5-02).** `PROPOSED` (slice 1's measure) No package was installed: Base UI 1.9.0 is the latest release and already a dependency. D-76's method: a Vite 8 library build (Rolldown), production, minified, ESM, React and React DOM external, gzip level 9, 1 KB = 1,024 bytes, measured 2026-12-15 on the installed packages; each set is a bundle of its own, every part imported.
+
+| Set | Minified | Gzip |
+|---|---|---|
+| The v4.3.0 wrappers (Dialog, Sheet, Select, Tooltip, Tabs, Checkbox, Switch, Slider, with `cn` and `use-overlay`) and Radix Slot | 220.8 KB | 58.3 KB |
+| Those Radix packages alone (eight, Slot included) | 144.0 KB | 39.8 KB |
+| Their Base UI equivalents plus `useRender` and `mergeProps` | 291.2 KB | 82.0 KB |
+| The same with `cn` | 331.9 KB | 91.8 KB |
+| Base UI as v4.3.0 already ships it (Autocomplete, Combobox, ContextMenu, Drawer, Menu, Popover, Toggle, ToggleGroup) | 407.1 KB | 111.1 KB |
+| That plus the equivalents above | 516.9 KB | 140.7 KB (+29.6) |
+| Slice 1's eleven files at v4.3.0 (Tabs, Checkbox, Switch, Slider, TaskCheck, Button, Badge, Pressable, Skeleton, LinkTabs, NavItem) | 183.8 KB | 49.7 KB |
+| The same eleven after slice 1 | 234.6 KB | 66.0 KB (+16.3) |
+| `core` at v4.3.0 | 372.8 KB | 97.4 KB |
+| `core` after slice 1 | 424.2 KB | 115.0 KB (+17.6) |
+| The Radix packages slice 2 removes (Dialog, Select, Tooltip) | 115.7 KB | 33.2 KB |
+| `cn` alone, in every set that names it | 40.7 KB | 10.3 KB |
+
+Read (slice's reading): alone, Base UI's parts weigh about twice Radix's; in a product that already ships Base UI's menus and pickers they share its runtime, so the move adds about 29.6 KB gzip and takes away 39.8 KB gzip once no Radix package is left. `core` is heavier between slices 1 and 5 because both libraries sit in it; slice 5 measures the built wrappers and `core` again.
+
+**Δ-220 · `render` and the shim (W5-04).** `PROPOSED` (slice 1's own) · within D-109.
+- Button, Badge, Pressable, Skeleton, `LinkTab` and NavItem build their element with `useRender({ render, ref, defaultTagName, props: mergeProps(own, props) })`. NavItem keeps its `TooltipTrigger asChild` for slice 2.
+- Button: `pending` now holds with `render` too (v4 ignored it under `asChild`): the element takes `aria-busy`, `aria-disabled` and the spinner, and a press does nothing while it is pending (slice's reading). A Button with `render` passes no `disabled` attribute, as v4's `asChild` did not: the element given decides.
+- Button and Pressable write no `type` of their own, as in v4: Base UI's `type="button"` default is held off by passing the caller's `type` through, so a Button in a form still submits unless it says otherwise (slice's reading; the plan wrote `<button type="button">`).
+- `asChildToRender` in `as-child-shim.ts`: with `asChild` and one valid element child it returns `render` as that child without its children (its key kept) and the child's children as the part's own; anything else passes through with `asChild` dropped. The parts call it first, so `asChild` and `render` give the same element (`tests/components/render.test.tsx`).
+- `scripts/test-registry.mjs` reads the object form of the parts' own props (`"data-slot": "badge"`), as well as the JSX form.
+
+**Δ-221 · The v4 compare harness (W5-05).** `PROPOSED` (slice 1's own)
+- `showcase/src/workbench/v4/` holds the nine v4.3.0 Radix wrappers (Dialog, Sheet, Select, Tooltip, Tabs, Checkbox, TaskCheck, Switch, Slider), taken with `git show HEAD:registry/new-york/ui/<name>.tsx` at slice 1's start, each with a header that says so. They are never edited and go after Kaleb's approval in v5.1.0, with the Radix devDependencies.
+- `V4Compare` in `showcase/src/workbench/example-kit.tsx` draws the v4 part and the v5 part side by side, labelled, in each quadrant; the workbench pages of the moved parts carry one.
+
+**Δ-222 · Checkbox, TaskCheck, Switch and Slider on Base UI (W5-06, W5-07).** `PROPOSED` (slice 1's own) · within D-109.
+- Checkbox, TaskCheck and Switch render Base UI's Root as a native `<button type="button">` (`nativeButton`), so `:disabled`, `<label htmlFor>` and Space work as in v4 and the DOM keeps its shape; Base UI's hidden `<input>` sits beside it for a form post (`name`, `value`, `required`).
+- Checkbox: `checked="indeterminate"` maps to Base UI's `indeterminate`; `onCheckedChange` receives a boolean (and Base UI's details second). An uncontrolled box that starts at `defaultChecked="indeterminate"` leaves it on its first press, as Radix's did (Base UI's `indeterminate` is controlled only, so the part holds that one flag itself). State attributes: `data-checked`, `data-unchecked`, `data-indeterminate`, `data-disabled` in place of `data-state`; every selector on the old attribute in `registry/` and `css/` moved. The values that are ours stay: TableRow's `selected`, `ud-copy`'s `copied`, NavGroup, the DatePicker's live line, the Matrix.
+- Switch: the same attributes; Space and Enter toggle it.
+- Slider: values stay arrays; `onValueCommit` is now `onValueCommitted`; `largeStep` defaults to ten steps, as Radix's Page keys moved; the thumb stays inside the track's ends (`thumbAlignment="edge"`). The fill runs from min (or the first thumb of a range) to the value itself, as Radix's Range did: Base UI's own fill under an edge-aligned thumb runs between the thumbs' centres, which showed a stub of fill at min and a gap at max, so the part sets the fill's start and width from the values (seen on the v4 compare block and the slider matrix baseline, which stays unchanged). The thumb holds a native range input that takes the focus and the name, so the thumb's ring shows when that input has a keyboard focus (`has-[:focus-visible]`). A new part, `slider-control`, wraps the track. Base UI hides an edge-aligned thumb until it has measured it, so in jsdom a test finds the input by its label, not by role (slice's reading).
+- The MIRROR reasons for TaskCheck, Switch and Slider say "Base UI behaviour".
+- The tests read the new DOM: a Base UI box's hidden form input is `aria-hidden`, so the workbench counts and the 375 target check skip it; the slider's control is its range input and its target and press are the thumb (`tests/e2e/workbench-controls.spec.ts`, `press.spec.ts`, `workbench-boundaries.spec.ts`); a ticked row is read by `aria-checked="true"` and a selected tab by `data-active` (`list-row`, `peek`, `ops-actions`, `forced-colours.ts`). `tests/motion-adoption.test.mjs` takes `has-[:focus-visible]:` as a focus ring and lists the Tabs root, a `<div>` that is never pressed, in its press exemptions.
+
+**Δ-223 · Tabs on Base UI (W5-07).** `PROPOSED` (slice 1's own) · within D-109.
+- Automatic activation stays the default: `TabsList` sets Base UI's `activateOnFocus`; `activationMode="manual"` turns it off. `loop` maps to `loopFocus`. `TabsContent` takes Base UI's `keepMounted` in place of Radix's `forceMount` (a Breaking line; the codemod renames it).
+- The selected tab carries `data-active` and `aria-selected="true"`; both looks (the track and `variant="underline"`, ud-link-tabs' classes) and `keepInView` read those.
+- A disabled tab stays focusable, as Base UI and the ARIA practices for a tab list do: the arrows stop on it and it never activates. It carries `aria-disabled="true"` and `data-disabled`, not the `disabled` attribute; v4 on Radix skipped it (slice's reading; a Breaking line). `ud-link-tabs` draws a disabled current tab by `aria-disabled` too.
+
+**Δ-224 · The board tokens (W5-03).** `PROPOSED` (slice 1's own) · within D-111.
+
+| Token | Presentation light | Presentation dark | Operations light | Operations dark |
+|---|---|---|---|---|
+| `--board-column` | `--muted` `#f4f1ea` | `--muted` `#2b2722` | `--muted` `#f4f1ea` | `--muted` `#1e1b18` |
+| `--board-card` | `--card` `#ffffff` | `#322d26` | `--card` `#ffffff` | `#27231f` |
+| `--board-card-hover` | `#faf8f5` | `#38322a` | `#faf8f5` | `#2b2722` |
+| `--board-column-width` | 18rem | 18rem | 18rem | 18rem |
+
+- Light: the column is the muted fill and the card white on it (1.13:1); the hover is halfway between the two (#faf8f5, 1.06:1 from each). Dark: the card is one step above its column on the ladder (operations' pressed tone #27231f, presentation's hover tone #322d26), its hover one more (operations' rim tone #2b2722; presentation's #38322a, operations' secondary-pressed, since presentation's next step, #3e382f, is its pressed tone and a card will need one) (slice's reading).
+- `--board-column-width` is a screen hook (`SCREEN_HOOKS`, "the board, wave 5 slice 3"): the board's stub page reads it, clamped to 280 to 320, until the Board does.
+- `tests/contrast.test.mjs`, every profile and theme: ink and quiet text on the card and on its hover at 4.5:1; the focus ring on the card and on the column, and the selected outline on the column, at 3:1; the warning text ("Plein") on the column at 4.5:1; each step at least 1.03:1 from the one under it. `tests/token-contract.test.mjs` holds the table above.
+
+**Δ-S2a · Dialog and Sheet on Base UI.** `PROPOSED` Filled by slice 2.
+
+**Δ-S2b · ConfirmDialog.** `PROPOSED` Filled by slice 2.
+
+**Δ-S2c · `use-overlay` under Base UI hosts.** `PROPOSED` Filled by slice 2.
+
+**Δ-S2d · Select on Base UI.** `PROPOSED` Filled by slice 2.
+
+**Δ-S2e · Tooltip on Base UI.** `PROPOSED` Filled by slice 2.
+
+**Δ-S2f · Nesting, Escape, R69 and the traces.** `PROPOSED` Filled by slice 2.
+
+**Δ-S3a · `board-core` and the keyboard grab.** `PROPOSED` Filled by slice 3.
+
+**Δ-S3b · `ud-board`.** `PROPOSED` Filled by slice 3.
+
+**Δ-S3c · `ops-board`.** `PROPOSED` Filled by slice 3.
+
+**Δ-S3d · The codemod.** `PROPOSED` Filled by slice 3.
+
+**Δ-S4a · `grid-core`.** `PROPOSED` Filled by slice 4.
+
+**Δ-S4b · The grid under 768.** `PROPOSED` Filled by slice 4.
+
+**Δ-S4c · `ops-costs`.** `PROPOSED` Filled by slice 4.
+
+**Δ-S4d · Redo.** `PROPOSED` · amends D-77 through D-88. Filled by slice 4.
+
+**Δ-S5a · The repository on `render`.** `PROPOSED` Filled by slice 5.
+
+**Δ-S5b · Radix out, and `core`.** `PROPOSED` Filled by slice 5.
+
+**Δ-S5c · The `ResponsiveCollection` default.** `PROPOSED` Filled by slice 5.
+
+**Δ-S5d · "More (n)".** `PROPOSED` Filled by slice 5.
+
+**Δ-S5e · Virtual ListRows.** `PROPOSED` Filled by slice 5.
+
+**Δ-S5f · `static-admin.html` and the Python helpers.** `PROPOSED` Filled by slice 5.
+
+**Δ-S5g · Tests, forced colours, engines and open issues.** `PROPOSED` Filled by slice 5.
+
+The next derived ID is Δ-225: the lead gives the placeholders above their numbers from there.

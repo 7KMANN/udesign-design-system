@@ -298,7 +298,7 @@ test.describe("Row menus on touch (W2-24)", () => {
       document.addEventListener("contextmenu", () => ((window as unknown as { contextmenus: number }).contextmenus += 1), true)
     })
     await longPress(page, { x: title.x + Math.min(title.width / 2, 40), y: title.y + title.height / 2 })
-    await expect(row.locator('[role="checkbox"]')).toHaveAttribute("data-state", "checked")
+    await expect(row.locator('[role="checkbox"]')).toHaveAttribute("aria-checked", "true")
     await expect(page.locator("#queue-list")).toHaveAttribute("data-selecting", "")
     await expect(page.getByTestId("queue-row-menu")).toHaveCount(0)
     expect(await page.evaluate(() => (window as unknown as { contextmenus: number }).contextmenus)).toBe(0)

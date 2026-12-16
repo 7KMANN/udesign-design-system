@@ -92,6 +92,11 @@ const ROLE_VAR = {
   'row-divider': '--row-divider',
   'header-divider': '--header-divider',
   'card-border': '--card-border',
+  // Wave 5 slice 1 (W5-03, D-111, Δ-224): the board's column and card, read by the Board and ud-board
+  // (slice 3).
+  'board-column': '--board-column',
+  'board-card': '--board-card',
+  'board-card-hover': '--board-card-hover',
 };
 
 const TONES = ['neutral', 'info', 'success', 'warning', 'danger', 'progress', 'brand'];
@@ -166,6 +171,8 @@ const HOOK_VAR = {
   'z-tooltip': '--z-tooltip',
   // Wave 4 slice 1 (W4-04): the record page's property column, read by screens until RecordLayout.
   'record-side-width': '--record-side-width',
+  // Wave 5 slice 1 (W5-03, Δ-224): a board column's width, read by the Board and ud-board (slice 3).
+  'board-column-width': '--board-column-width',
 };
 
 const RADIUS_VAR = { sm: '--radius-sm', base: '--radius', lg: '--radius-lg', pill: '--radius-pill' };

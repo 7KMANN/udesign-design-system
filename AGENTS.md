@@ -26,8 +26,9 @@ or list item is `Pressable`, never a `div` with `onClick`. A row that holds cont
 its title is the one press, stretched over the row; its controls sit on top and work in place (D-86,
 proposed). A `TableRow` has no press state.
 To put a `Button` inside an overlay's trigger, pass it through `render` on a Base UI item (`Popover`,
-`Menu`, `ContextMenu`, `Drawer`) and `asChild` on a Radix one (`Dialog`, `Sheet`, `Select`,
-`Tooltip`, `Tabs`); the Button keeps its own press (D-76, proposed). `Picker` draws its own trigger
+`Menu`, `ContextMenu`, `Drawer`, and `Tabs` since v5.0.0) and `asChild` on a Radix one (`Dialog`,
+`Sheet`, `Select`, `Tooltip`) until wave 5 moves them (D-109, proposed); the Button keeps its own
+press (D-76). `Picker` draws its own trigger
 (`trigger` prop); `ComboboxInput`'s `render` takes an `Input`.
 
 **3. Pending.** `Button`'s `pending` prop sets `aria-busy` and `aria-disabled="true"`, not

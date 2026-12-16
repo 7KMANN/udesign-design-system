@@ -1,6 +1,6 @@
 import { Avatar } from '@/components/ui/avatar';
 import { Skeleton } from '@/components/ui/skeleton';
-import { examplePage, Note } from '../example-kit';
+import { examplePage, Note, renderBlock } from '../example-kit';
 import type { ComponentSpec } from '../types';
 
 export default examplePage({
@@ -91,4 +91,11 @@ export default examplePage({
   notInMatrix: {
     'Hover, pressed, focus, disabled': 'Skeleton is a placeholder, not a control: it has no interactive state.',
   },
+  // W5-04 (D-109, Δ-220): a Skeleton inside a line of text, drawn as a <span> through render.
+  blocks: [
+    renderBlock('Skeleton', () => [
+      { label: '<Skeleton>', node: <Skeleton className="h-4 w-16" /> },
+      { label: 'render={<span />}', node: <p style={{ margin: 0, fontSize: 'var(--text-sm)' }}>Total: <Skeleton render={<span className="inline-block h-4 w-16 align-middle" />} /> pièces</p> },
+    ]),
+  ],
 }) satisfies ComponentSpec;

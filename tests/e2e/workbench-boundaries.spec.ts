@@ -85,7 +85,7 @@ const PAGES: { component: string; probes: Probe[] }[] = [
     component: "slider",
     probes: [
       { name: "slider range on track", cell: rest("react", { value: "middle" }), part: '[data-slot="slider-range"]', kind: "fill", against: '[data-slot="slider-track"]' },
-      { name: "slider thumb on track", cell: rest("react", { value: "middle" }), part: '[role="slider"] > span', kind: "border", against: '[data-slot="slider-track"]' },
+      { name: "slider thumb on track", cell: rest("react", { value: "middle" }), part: '[data-slot="slider-thumb"] > span', kind: "border", against: '[data-slot="slider-track"]' },
       { name: "slider range on surface", cell: rest("react", { value: "middle" }), part: '[data-slot="slider-range"]', kind: "fill", against: '[data-slot="slider"]' },
     ],
   },

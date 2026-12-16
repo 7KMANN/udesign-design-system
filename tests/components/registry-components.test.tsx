@@ -228,27 +228,31 @@ describe("UDesign registry accessibility contracts", () => {
     const toggle = screen.getByRole("switch", { name: "Live updates" })
     await user.click(checkbox)
     await user.click(toggle)
-    expect(checkbox).toHaveAttribute("data-state", "checked")
-    expect(toggle).toHaveAttribute("data-state", "checked")
+    // v5 (W5-06, W5-07): Base UI's state attributes.
+    expect(checkbox).toHaveAttribute("data-checked")
+    expect(toggle).toHaveAttribute("data-checked")
 
     const firstTab = screen.getByRole("tab", { name: "One" })
     const secondTab = screen.getByRole("tab", { name: "Two" })
     firstTab.focus()
     await user.keyboard("{ArrowRight}")
     expect(secondTab).toHaveFocus()
-    expect(secondTab).toHaveAttribute("data-state", "active")
+    expect(secondTab).toHaveAttribute("data-active")
   })
 
   it("gives the slider thumb a keyboard-operable 44px touch target", async () => {
     const user = userEvent.setup()
     render(<Slider aria-label="Volume" defaultValue={[20]} />)
 
-    const thumb = screen.getByRole("slider", { name: "Volume" })
+    // v5 (W5-07): the range input inside Base UI's thumb takes the focus and the keys; the thumb
+    // around it is the 44px target. jsdom has no layout, so the thumb stays hidden until measured.
+    const input = screen.getByLabelText("Volume", { selector: 'input[type="range"]' })
+    const thumb = input.closest('[data-slot="slider-thumb"]')
     expect(thumb).toHaveClass("size-[var(--touch-target-min)]")
 
-    thumb.focus()
+    input.focus()
     await user.keyboard("{ArrowRight}")
-    expect(thumb).toHaveAttribute("aria-valuenow", "21")
+    expect(input).toHaveAttribute("aria-valuenow", "21")
   })
 
   // W0-07: an open overlay can be drawn inside a given element, such as a preview's frame, in
@@ -331,9 +335,9 @@ describe("UDesign registry accessibility contracts", () => {
     expect(checkbox.querySelector('[data-slot="checkbox-box"] [data-slot="checkbox-indicator"]')).not.toBeNull()
     expect(screen.getByRole("switch", { name: "Live updates" })).toHaveAttribute("data-slot", "switch")
     expect(screen.getByRole("switch", { name: "Live updates" }).querySelector('[data-slot="switch-thumb"]')).not.toBeNull()
-    const slider = screen.getByRole("slider", { name: "Volume" })
-    expect(slider).toHaveAttribute("data-slot", "slider-thumb")
-    expect(slider.closest('[data-slot="slider"]')?.querySelector('[data-slot="slider-track"] > [data-slot="slider-range"]')).not.toBeNull()
+    const slider = screen.getByLabelText("Volume", { selector: 'input[type="range"]' }).closest('[data-slot="slider-thumb"]')
+    expect(slider).not.toBeNull()
+    expect(slider!.closest('[data-slot="slider"]')?.querySelector('[data-slot="slider-control"] > [data-slot="slider-track"] > [data-slot="slider-range"]')).not.toBeNull()
     expect(screen.getByRole("textbox", { name: "Notes" })).toHaveAttribute("data-slot", "textarea")
     expect(screen.getByRole("button", { name: "Order UD-1042" })).toHaveAttribute("data-slot", "pressable")
     expect(document.querySelector('[data-slot="skeleton"]')).not.toBeNull()

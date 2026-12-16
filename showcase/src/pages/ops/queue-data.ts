@@ -233,7 +233,7 @@ export const clearPendingView = () => { pendingView = null; };
  * frame (?embed=1) there is no select: the frame reloads on the other page instead. A product
  * replaces this with its router's navigation (ban 17). Returns false where neither exists.
  */
-function goToShowcasePage(page: 'ops-queue' | 'ops-record') {
+function goToShowcasePage(page: 'ops-queue' | 'ops-record' | OpsPageId) {
   const select = document.querySelector<HTMLOptionElement>(`select option[value="${page}"]`)?.closest('select');
   const setValue = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value')?.set;
   if (select && setValue) {
@@ -261,4 +261,10 @@ export function openRecord(code: string) {
 export function openQueue(view: ViewId = 'queue') {
   pendingView = view;
   return goToShowcasePage('ops-queue');
+}
+
+/** Wave 5 (W5-01): the board and the cost tables are pages of their own, opened from the nav. */
+export type OpsPageId = 'ops-board' | 'ops-costs';
+export function openOpsPage(page: OpsPageId) {
+  return goToShowcasePage(page);
 }

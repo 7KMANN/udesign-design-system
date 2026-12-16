@@ -57,9 +57,10 @@ const MIRROR = {
   "description-list": ["ud-description-list", "ud-description-list-dense"],
   // ud-checkbox-tile: the large check tile (wave 2 open issue 10), a label around ud-checkbox.
   checkbox: ["ud-checkbox", "ud-checkbox-field", "ud-checkbox-tile", "ud-checkbox-tile-label", "ud-checkbox-tile-detail"],
-  "task-check": "Radix behaviour, and a native checkbox is ban 9; scenario-only (D-65), no static use",
-  switch: "Radix behaviour; no generator wrote one",
-  slider: "Radix behaviour, and a native range is ban 9",
+  // Wave 5 slice 1 (W5-06, W5-07, Δ-222): TaskCheck, Switch and Slider moved to Base UI.
+  "task-check": "Base UI behaviour, and a native checkbox is ban 9; scenario-only (D-65), no static use",
+  switch: "Base UI behaviour; no generator wrote one",
+  slider: "Base UI behaviour, and a native range is ban 9",
   field: "no generator wrote a label, hint and error group; .ud-label covers the label",
   dialog: ["ud-dialog", "ud-dialog-header", "ud-dialog-title", "ud-dialog-description", "ud-dialog-footer", "ud-dialog-close"],
   sheet: ["ud-sheet", "ud-dialog-header", "ud-dialog-title", "ud-dialog-description", "ud-dialog-footer", "ud-dialog-close"],
@@ -121,6 +122,11 @@ const MIRROR = {
   "property-list": "a value edited in place needs script (the pickers, the edit model, the search); a static page shows a record's facts read-only in ud-description-list (dense in operations, D-98), and its times as a <time datetime title>",
   "editable-text": "editing in place needs script (the keys, the save and its refusal, the undo toast); a static page edits in a form with ud-input",
   // Wave 4 slice 5 (W4-28 to W4-33): its entries here.
+  // Wave 5 slice 1 (W5-04 to W5-07): no new item; the reasons above say Base UI where a part moved.
+  // Wave 5 slice 2 (overlays on Base UI): its entries here.
+  // Wave 5 slice 3 (the board, D-111): its entries here.
+  // Wave 5 slice 4 (the edit grid, D-112): its entries here.
+  // Wave 5 slice 5 (integration): its entries here.
   core: "a bundle, not a component",
 }
 

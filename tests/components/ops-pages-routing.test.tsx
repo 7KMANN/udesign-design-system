@@ -1,0 +1,59 @@
+import { render, screen, within } from "@testing-library/react"
+import userEvent from "@testing-library/user-event"
+import { afterEach, beforeAll, describe, expect, it } from "vitest"
+
+import App from "../../showcase/src/App"
+
+// Wave 5 slice 1 (W5-01): the showcase routes the board's and the cost tables' pages, stubs that
+// slices 3 and 4 build. Each opens from its address, from the Page select, and from the job queue's
+// navigation ("Board", "Costs").
+
+const open = (search: string) => window.history.replaceState(null, "", `/${search}`)
+
+// jsdom has no matchMedia; the queue asks it for the pointer and the width. A desk with a mouse.
+beforeAll(() => {
+  window.matchMedia ??= ((query: string) => ({
+    matches: query.includes("min-width") || query.includes("fine") || query.includes("hover: hover"),
+    media: query,
+    onchange: null,
+    addEventListener() {},
+    removeEventListener() {},
+    addListener() {},
+    removeListener() {},
+    dispatchEvent: () => false,
+  })) as unknown as typeof window.matchMedia
+})
+
+describe("the ops-board and ops-costs pages", () => {
+  afterEach(() => open(""))
+
+  it.each([
+    ["ops-board", "Board"],
+    ["ops-costs", "Costs"],
+  ])("?page=%s opens its stub, in the operations profile", async (page, heading) => {
+    open(`?page=${page}`)
+    render(<App />)
+    expect(await screen.findByRole("heading", { level: 1, name: heading })).toBeInTheDocument()
+    expect(document.documentElement).toHaveAttribute("data-design", "operations")
+    const select = screen.getAllByRole("combobox").find((element) => element.querySelector(`option[value="${page}"]`))
+    expect(select).toHaveValue(page)
+  })
+
+  it("the board stub reads the board's column tokens", async () => {
+    open("?page=ops-board")
+    const { container } = render(<App />)
+    await screen.findByRole("heading", { level: 1, name: "Board" })
+    expect(container.innerHTML).toContain("w-[clamp(17.5rem,var(--board-column-width,18rem),20rem)]")
+    expect(container.innerHTML).toContain("bg-[var(--board-column,var(--muted))]")
+  })
+
+  it("the job queue's navigation opens Board and Costs", async () => {
+    const user = userEvent.setup()
+    open("?page=ops-queue")
+    render(<App />)
+    const nav = await screen.findByRole("navigation", { name: "Main" })
+    await user.click(within(nav).getByRole("button", { name: "Board" }))
+    expect(await screen.findByRole("heading", { level: 1, name: "Board" })).toBeInTheDocument()
+    open("?page=ops-queue")
+  })
+})

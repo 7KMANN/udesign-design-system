@@ -8,7 +8,8 @@ import { expect, test, type Locator, type Page } from "@playwright/test"
 // :active by attribute, never by a press.
 
 const PAGES = ["button", "icon-button", "tabs", "choice-group", "nav-item", "pressable", "select", "native-select", "checkbox", "switch", "task-check", "slider", "table", "pagination", "disclosure"]
-const CONTROL = "button, a[href], a[aria-disabled], [role=tab], [role=radio], [role=checkbox], [role=switch], [role=slider], select, summary"
+// A Base UI slider (W5-07) is pressed on its thumb, which holds the range input that takes the role.
+const CONTROL = "button, a[href], a[aria-disabled], [role=tab], [role=radio], [role=checkbox], [role=switch], [role=slider], [data-slot=slider-thumb], select, summary"
 const QUADRANTS = ["presentation-light", "presentation-dark", "operations-light", "operations-dark"]
 
 /** The pixels two PNGs of the same size differ in, counted in a page's canvas. */

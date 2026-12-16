@@ -1,15 +1,21 @@
 import * as React from "react"
-import { Slot, Slottable } from "@radix-ui/react-slot"
+import { mergeProps } from "@base-ui/react/merge-props"
+import { useRender } from "@base-ui/react/use-render"
 import { Circle, CircleCheck, Contrast, Info, OctagonAlert, Star, TriangleAlert, type LucideIcon } from "lucide-react"
 
+import { asChildToRender, type AsChildProp } from "@/components/ui/as-child-shim"
 import { Spinner } from "@/components/ui/spinner"
 import { cn } from "@/lib/utils"
 
 export type UDesignTone = "neutral" | "info" | "success" | "warning" | "danger" | "progress" | "brand"
 export type BadgeVariant = "subtle" | "solid" | "icon"
 
-export interface BadgeProps extends React.HTMLAttributes<HTMLSpanElement> {
-  asChild?: boolean
+export interface BadgeProps extends React.HTMLAttributes<HTMLSpanElement>, AsChildProp {
+  /**
+   * Renders another element in the badge's place (D-109), an element or a function, such as
+   * render={<time dateTime="2026-12-09" />}. The badge's mark comes first inside it, then its children.
+   */
+  render?: useRender.RenderProp
   /**
    * The status is still working (W0-09): sets aria-busy and draws a Spinner, before the word in
    * the tag, in place of the tone's icon in the icon variant. The word stays.
@@ -93,42 +99,42 @@ const iconClasses =
   "min-h-[var(--badge-height,24px)] gap-1.5 text-[length:var(--text-sm,0.875rem)] leading-[var(--text-sm-leading,1.25rem)] text-[var(--foreground)]"
 const iconSize = "size-[calc(var(--text-sm-leading,1.25rem)_-_4px)] shrink-0"
 
-const Badge = React.forwardRef<HTMLSpanElement, BadgeProps>(
-  ({ asChild = false, busy = false, children, className, tone = "neutral", variant = "subtle", wrap = false, ...props }, ref) => {
-    const Comp = asChild ? Slot : "span"
-    // outline was removed in v4.0.0 (D-72): a caller that still passes it gets the tag.
-    const look: BadgeVariant = variant === "solid" || variant === "icon" ? variant : "subtle"
-    const ToneIcon = toneIcons[tone] ?? Circle
-    const mark =
-      look === "icon" ? (
-        busy ? (
-          <Spinner className={cn(iconSize, toneClasses[tone].icon)} />
-        ) : (
-          <ToneIcon aria-hidden="true" data-slot="badge-icon" className={cn(iconSize, toneClasses[tone].icon)} />
-        )
-      ) : busy ? (
-        <Spinner size="sm" />
-      ) : null
-    return (
-      <Comp
-        ref={ref}
-        data-slot="badge"
-        data-variant={look}
-        aria-busy={busy || undefined}
-        className={cn(
-          "inline-flex items-center font-[number:var(--badge-weight,600)] [font-variant-numeric:var(--font-numeric-variant)]",
-          look === "icon" ? iconClasses : cn(tagClasses, toneClasses[tone][look]),
-          wrap ? "max-w-full whitespace-normal text-left [overflow-wrap:anywhere]" : "whitespace-nowrap",
-          className,
-        )}
-        {...props}
-      >
+const Badge = React.forwardRef<HTMLSpanElement, BadgeProps>((input, ref) => {
+  const { busy = false, children, className, render, tone = "neutral", variant = "subtle", wrap = false, ...props } = asChildToRender(input)
+  // outline was removed in v4.0.0 (D-72): a caller that still passes it gets the tag.
+  const look: BadgeVariant = variant === "solid" || variant === "icon" ? variant : "subtle"
+  const ToneIcon = toneIcons[tone] ?? Circle
+  const mark =
+    look === "icon" ? (
+      busy ? (
+        <Spinner className={cn(iconSize, toneClasses[tone].icon)} />
+      ) : (
+        <ToneIcon aria-hidden="true" data-slot="badge-icon" className={cn(iconSize, toneClasses[tone].icon)} />
+      )
+    ) : busy ? (
+      <Spinner size="sm" />
+    ) : null
+  const own = {
+    "data-slot": "badge",
+    "data-variant": look,
+    "aria-busy": busy || undefined,
+    className: cn(
+      "inline-flex items-center font-[number:var(--badge-weight,600)] [font-variant-numeric:var(--font-numeric-variant)]",
+      look === "icon" ? iconClasses : cn(tagClasses, toneClasses[tone][look]),
+      wrap ? "max-w-full whitespace-normal text-left [overflow-wrap:anywhere]" : "whitespace-nowrap",
+      className,
+    ),
+    // The mark first, then the words: with render they go inside the rendered element, as v4's
+    // Slottable put them inside the child.
+    children: (
+      <>
         {mark}
-        {asChild ? <Slottable>{children}</Slottable> : children}
-      </Comp>
-    )
-  },
-)
+        {children}
+      </>
+    ),
+  }
+  return useRender({ render, ref, defaultTagName: "span", props: mergeProps<"span">(own, props) })
+})
 Badge.displayName = "Badge"
 
 export { Badge, toneClasses, toneIcons }

@@ -1,4 +1,5 @@
 import { Badge, type BadgeVariant, type UDesignTone } from '@/components/ui/badge';
+import { renderBlock } from '../example-kit';
 import { TONES, toneWord as word } from '../tones';
 import type { ComponentSpec } from '../types';
 
@@ -52,4 +53,12 @@ export default {
     render: (cell) => <span className={badgeClasses(cell.values.tone, cell.values.variant)}>{word(cell.values.tone)}</span>,
   },
   measure: '[data-slot="badge"], .ud-badge',
+  // W5-04 (D-109, Δ-220): a Badge drawn as a <time> or a link through render; the mark stays first.
+  blocks: [
+    renderBlock('Badge', () => [
+      { label: '<Badge>', node: <><Badge tone="warning" variant="icon">Overdue</Badge><Badge tone="success">Paid</Badge></> },
+      { label: 'render={<time dateTime />}', node: <Badge tone="warning" variant="icon" render={<time dateTime="2026-12-09" />}>Overdue</Badge> },
+      { label: 'render={(props) => <a {...props} />}', node: <Badge tone="success" render={(props) => <a {...props} href="#invoice" />}>Paid</Badge> },
+    ]),
+  ],
 } satisfies ComponentSpec;

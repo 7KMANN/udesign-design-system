@@ -108,7 +108,7 @@ describe("TabsList variant=underline (W3-21)", () => {
     render(<Sections />)
     expect(screen.getByRole("tablist")).not.toHaveClass("ud-link-tabs")
     expect(screen.getByRole("tab", { name: "Overview" })).not.toHaveClass("ud-link-tabs-item")
-    expect(screen.getByRole("tab", { name: "Overview" })).toHaveClass("data-[state=active]:bg-[var(--interactive-selected)]")
+    expect(screen.getByRole("tab", { name: "Overview" })).toHaveClass("data-[active]:bg-[var(--interactive-selected)]")
   })
 
   it("wears the link tabs' classes, with each label in data-text for the held width", () => {
@@ -120,12 +120,17 @@ describe("TabsList variant=underline (W3-21)", () => {
     expect(overview).toHaveClass("ud-link-tabs-item")
     expect(overview).toHaveAttribute("data-text", "Overview")
     expect(overview).toHaveAttribute("aria-selected", "true")
-    expect(screen.getByRole("tab", { name: "History" })).toBeDisabled()
+    // v5 (W5-07): Base UI keeps a disabled tab focusable, as the ARIA practices advise for a tab
+    // list, so it is marked aria-disabled and data-disabled, not with the disabled attribute.
+    expect(screen.getByRole("tab", { name: "History" })).toHaveAttribute("aria-disabled", "true")
+    expect(screen.getByRole("tab", { name: "History" })).toHaveAttribute("data-disabled")
     // Never the accent.
     expect(list.outerHTML).not.toMatch(/--primary\b/)
   })
 
-  it("moves and activates with Left and Right, skipping a disabled tab", async () => {
+  // v5 (W5-07): the arrows now stop on a disabled tab, which never activates (Base UI and the ARIA
+  // practices); v4 on Radix skipped it.
+  it("moves and activates with Left and Right, stopping on a disabled tab without opening it", async () => {
     const user = userEvent.setup()
     render(<Sections variant="underline" />)
     await user.click(screen.getByRole("tab", { name: "Overview" }))
@@ -134,9 +139,13 @@ describe("TabsList variant=underline (W3-21)", () => {
     expect(screen.getByRole("tab", { name: "Files" })).toHaveAttribute("aria-selected", "true")
     expect(screen.getByRole("tabpanel")).toHaveTextContent("Proofs")
     await user.keyboard("{ArrowRight}")
+    expect(screen.getByRole("tab", { name: "History" })).toHaveFocus()
+    expect(screen.getByRole("tab", { name: "History" })).toHaveAttribute("aria-selected", "false")
+    expect(screen.getByRole("tabpanel")).toHaveTextContent("Proofs")
+    await user.keyboard("{ArrowRight}")
     expect(screen.getByRole("tab", { name: "Overview" })).toHaveFocus()
     await user.keyboard("{ArrowLeft}")
-    expect(screen.getByRole("tab", { name: "Files" })).toHaveFocus()
+    expect(screen.getByRole("tab", { name: "History" })).toHaveFocus()
   })
 
   it("scrolls a bar sideways to keep an item in view, never down", () => {
