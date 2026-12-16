@@ -126,6 +126,7 @@ const MIRROR = {
   // Wave 5 slice 2 (overlays on Base UI): its entries here.
   // Wave 5 slice 3 (the board, D-111): its entries here.
   // Wave 5 slice 4 (the edit grid, D-112): its entries here.
+  "edit-grid": "needs script (the keys, the cursor, the commit and its refusal, the undo toast); a static page edits through a form of ud-table rows with ud-input cells that posts to the server",
   // Wave 5 slice 5 (integration): its entries here.
   core: "a bundle, not a component",
 }

@@ -15,7 +15,8 @@
                          back to the opener. A confirm's form sends "ud-confirm" with detail.waitUntil.
    ud-toast-region       udStatic.toast(title, options), .success, .info, .warning, .error, .dismiss;
                          udStatic.toast.undo(title, onUndo, { hold, onCommit }): "Annuler" for 8s and
-                         Ctrl or Cmd+Z after; udStatic.undo() undoes the newest change.
+                         Ctrl or Cmd+Z after; udStatic.undo() undoes the newest change. With
+                         { redo }, Ctrl or Cmd+Shift+Z or Ctrl+Y redoes it; udStatic.redo() too.
    ud-choice-group       one Tab stop, the arrow keys, Home and End, a bubbling "change" event with
                          { value }; the variants button, swatch and rows.
    ud-copy               copies data-ud-copy (or the text of data-ud-copy-from), says "Copié".
@@ -39,7 +40,7 @@ import { markup as copyMarkup, mount as mountCopy } from "./copy"
 import { close, confirmMarkup, markup as dialogMarkup, mount as mountDialogs, open, sheetMarkup } from "./dialog"
 import { markup as kbdMarkup, mount as mountKbd } from "./kbd"
 import { markup as productTileMarkup } from "./product-tile"
-import { mount as mountToasts, toast, markup as toastRegionMarkup, undoLast } from "./toast"
+import { mount as mountToasts, redoLast, toast, markup as toastRegionMarkup, undoLast } from "./toast"
 import { undoStack } from "../../registry/new-york/ui/undo-core"
 
 /** Mounts every static part inside root (the document by default). Safe to call again: a part mounts once. */
@@ -60,6 +61,8 @@ const udStatic = {
   toast,
   /** Undoes the newest change on the stack, as Ctrl or Cmd+Z does. */
   undo: undoLast,
+  /** Redoes the newest undone change, as Ctrl or Cmd+Shift+Z and Ctrl+Y do (wave 5 slice 4, W3-36). */
+  redo: redoLast,
   undoStack,
   markup: {
     dialog: dialogMarkup,

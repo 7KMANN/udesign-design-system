@@ -18,6 +18,7 @@ const PAGES = [
   "ops-floor",
   // w5 slice 3
   // w5 slice 4
+  "ops-costs",
 ] as const
 type PageName = (typeof PAGES)[number]
 const QUADRANTS = [

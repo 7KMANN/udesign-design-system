@@ -13,6 +13,8 @@ import {
   TOAST_WORDS,
   createPausableTimer,
   readDurationMs,
+  redoneTitle,
+  shouldHandleRedoKey,
   shouldHandleUndoKey,
   toastLanguage,
   undoStack,
@@ -40,6 +42,10 @@ import { cn } from "@/lib/utils"
 // - toast.undo(title, onUndo, options) applies nothing itself: the change has already applied. It
 //   pushes an entry on the document's undo stack and shows the toast with "Annuler". Ctrl or Cmd+Z
 //   undoes the newest entry while the toast is open and after it closed, outside a text field.
+// - Redo (wave 5 slice 4, W3-36): toast.undo's `redo` makes the entry redoable. Ctrl or Cmd+Shift+Z,
+//   or Ctrl+Y, outside a text field, re-applies the newest undone entry and says "Rétabli : <titre>"
+//   for --toast-duration (5s); a new change empties the redo stack (undo-core.ts). `group` lets edits
+//   share one toast, each its own entry: the edit grid's cells, so Ctrl+Z walks back one at a time.
 // - While a Dialog, a Sheet or a Drawer is open, everything outside it is inert, so the Toaster moves
 //   into that host's toast slot (use-overlay.tsx) and the toast stays reachable.
 // - sonner's own toast() calls keep working: they take this look through the Toaster's classes.
@@ -321,6 +327,13 @@ function show(tone: ToastTone, title: React.ReactNode, options: ToastOptions = {
 export interface UndoOptions {
   /** A toast.undo with the id of an open one replaces it and starts its window again (a batch). */
   id?: string
+  /**
+   * Changes that share one toast: a new one replaces the open toast of its group, and each stays its
+   * own entry on the stack, so Ctrl or Cmd+Z walks them back one at a time (an edit grid's cells).
+   */
+  group?: string
+  /** Applies the change again after an undo: Ctrl or Cmd+Shift+Z, or Ctrl+Y. Not with hold. */
+  redo?: () => void | Promise<void>
   /** The action's label. Defaults to "Annuler" / "Undo". */
   label?: React.ReactNode
   /** The muted line under the title. */
@@ -357,6 +370,8 @@ interface UndoRecord {
 
 const records = new Map<string, UndoRecord>()
 let nextUndoId = 1
+/** The entry each group's toast shows now. */
+const groupShown = new Map<string, string>()
 
 function commit(record: UndoRecord) {
   if (record.undone || record.committed) return
@@ -364,20 +379,39 @@ function commit(record: UndoRecord) {
   record.onCommit?.()
 }
 
-/** Undoes one entry: closes its toast, runs it, then says so; a failure says so and stays. */
+/**
+ * Undoes one entry: closes its toast, runs it, then says so; a failure says so and stays. A redoable
+ * entry moves to the redo stack (undo-core.ts) and keeps its record, for the words of its redo.
+ */
 async function runUndo(entry: UndoEntry): Promise<void> {
   const record = records.get(entry.id)
-  undoStack.remove(entry.id)
   const words = record?.words ?? wordsFor().words
   // In the undo toast's language, not the page's: "Succès : Annulé", never "Success : Annulé".
   const said = { description: entry.title, words, lang: record?.lang, from: record?.from }
   try {
-    await entry.undo()
+    await undoStack.undo(entry)
     show("success", words.undone, said)
   } catch {
     show("danger", words.undoFailed, said)
   } finally {
+    if (!entry.redo) records.delete(entry.id)
+  }
+}
+
+/** Redoes the newest undone entry, then says "Rétabli : <titre>" for --toast-duration; a failure stays. */
+async function runRedo(): Promise<void> {
+  const entry = undoStack.peekRedo()
+  if (!entry) return
+  const record = records.get(entry.id)
+  const { lang, words } = record ? { lang: record.lang, words: record.words } : wordsFor()
+  const said = { words, lang, from: record?.from }
+  try {
+    await undoStack.redo()
+    if (record) record.undone = false
+    show("success", redoneTitle(words, lang, entry.title), said)
+  } catch {
     records.delete(entry.id)
+    show("danger", words.redoFailed, { ...said, description: entry.title })
   }
 }
 
@@ -434,9 +468,19 @@ function UndoWindow({ entryId, revision, ...view }: ToastProps & { entryId: stri
  * "Impossible d'annuler" stays when onUndo throws or rejects.
  */
 function undo(title: string, onUndo: () => void | Promise<void>, options: UndoOptions = {}): string {
-  const id = options.id ?? `undo-${nextUndoId++}`
-  const toastId = `undo-toast-${id}`
+  const id = options.id ?? (options.group ? `${options.group}-${nextUndoId++}` : `undo-${nextUndoId++}`)
+  const toastId = options.group ? `undo-toast-group-${options.group}` : `undo-toast-${id}`
   const { lang, words } = wordsFor(options.from, options.lang, options.words)
+  // A group's earlier change keeps its entry, but its toast is now this one's.
+  if (options.group) {
+    const shown = records.get(groupShown.get(options.group) ?? "")
+    if (shown && groupShown.get(options.group) !== id) {
+      shown.open = false
+      shown.timer?.cancel()
+      shown.timer = null
+    }
+    groupShown.set(options.group, id)
+  }
   const previous = records.get(id)
   const record: UndoRecord = {
     toastId,
@@ -452,6 +496,7 @@ function undo(title: string, onUndo: () => void | Promise<void>, options: UndoOp
     from: options.from,
   }
   records.set(id, record)
+  const redo = options.redo && !options.hold ? options.redo : undefined
   const entry: UndoEntry = {
     id,
     title,
@@ -459,8 +504,10 @@ function undo(title: string, onUndo: () => void | Promise<void>, options: UndoOp
       record.undone = true
       record.timer?.cancel()
       if (record.open) sonner.dismiss(toastId)
+      record.open = false
       await onUndo()
     },
+    redo: redo ? async () => void (await redo()) : undefined,
   }
   undoStack.push(entry)
   sonner.custom(
@@ -503,11 +550,18 @@ const toast = Object.assign(((title, options) => show("plain", title, options)) 
 // ---------------------------------------------------------------------------------------------
 // The Toaster
 
-// One Ctrl+Z listener for the document, whatever number of Toasters is mounted.
+// One Ctrl+Z listener for the document, whatever number of Toasters is mounted. It redoes too:
+// Ctrl or Cmd+Shift+Z, or Ctrl+Y, through the same guard (W3-36).
 let keyListeners = 0
 function onUndoKey(event: KeyboardEvent) {
+  if (shouldHandleRedoKey(event)) {
+    if (!undoStack.canRedo) return
+    event.preventDefault()
+    void runRedo()
+    return
+  }
   if (!shouldHandleUndoKey(event)) return
-  const entry = undoStack.pop()
+  const entry = undoStack.peek()
   if (!entry) return
   event.preventDefault()
   void runUndo(entry)

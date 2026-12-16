@@ -97,6 +97,8 @@ const requiredItems = [
   "editable-text",
   "timeline",
   // Wave 4 slice 5 (W4-28 to W4-33): its items here.
+  // Wave 5 slice 4 (W5-21; D-112 proposed): EditGrid, not in core, with grid-core.ts.
+  "edit-grid",
   "core",
 ]
 
@@ -725,6 +727,8 @@ const SLOTS = {
   "editable-text.tsx": ["editable-text", "editable-text-field", "editable-text-control", "editable-text-error"],
   "timeline.tsx": ["timeline", "timeline-day", "timeline-item", "timeline-hidden", "timeline-comment"],
   // Wave 4 slice 5 (W4-28 to W4-33): its files here.
+  // Wave 5 slice 4 (W5-21, W5-22; D-112 proposed).
+  "edit-grid.tsx": ["edit-grid", "edit-grid-resize", "edit-grid-message", "edit-grid-list", "edit-grid-totals"],
 }
 // An item that renders another item is that part and keeps its slot (wave-0-plan.md section 4).
 // MetricCard keeps "card", so a rule for cards still reaches it, and names its tone.
@@ -1182,5 +1186,25 @@ assert.match(files["editable-text.tsx"], /toast\.undo\(/, "EditableText offers A
 assert.match(files["editable-text.tsx"], /toast\.error\(/, "EditableText says a refusal in an error toast")
 assert.match(files["property-list.tsx"], /aria-label=\{words\.locked\}/, "a read-only value's lock is named")
 assert.match(staticCss, /\.ud-record \{[\s\S]*?var\(--content-max, none\)[\s\S]*?var\(--record-side-width, 18\.5rem\)/, "ud-record reads --content-max and --record-side-width")
+
+// Wave 5 slice 4 (W5-20 to W5-24; D-112, Δ-S4a to Δ-S4d proposed). The edit grid fires toasts and
+// adds TanStack Table, so it is installed by name; grid-core.ts installs beside it, plain. Undo has a
+// redo stack, and the Toaster takes Ctrl or Cmd+Shift+Z and Ctrl+Y.
+assert.match(files["edit-grid.tsx"], /^"use client"\r?\n/, "edit-grid.tsx must preserve its App Router client boundary")
+assert.ok(!core.files.some((file) => file.path.endsWith("/edit-grid.tsx")), "edit-grid is not in core")
+assert.ok(!core.files.some((file) => file.path.endsWith("/grid-core.ts")), "grid-core.ts installs with edit-grid, not core")
+const gridItem = registry.items.find((item) => item.name === "edit-grid")
+assert.ok(gridItem.files.some((file) => file.path.endsWith("/grid-core.ts") && file.type === "registry:lib"), "edit-grid installs grid-core.ts as a lib")
+assert.ok(gridItem.dependencies.some((dependency) => dependency.startsWith("@tanstack/react-table@")), "edit-grid declares TanStack Table")
+assert.ok(gridItem.files.some((file) => file.path.endsWith("/edit-core.ts") && file.type === "registry:lib"), "edit-grid installs edit-core.ts beside it, as editable-text does")
+assert.doesNotMatch(files["grid-core.ts"], /from "|import\(/, "grid-core.ts imports nothing: no React, no other item")
+assert.match(files["edit-grid.tsx"], /from "@\/components\/ui\/edit-core"/, "EditGrid reuses edit-core, never a fork")
+assert.match(files["edit-grid.tsx"], /role="grid"/, "EditGrid is a grid")
+assert.match(files["edit-grid.tsx"], /toast\.undo\(/, "EditGrid offers Annuler (Kaleb, Q3)")
+assert.match(files["edit-grid.tsx"], /redo: async/, "each grid change is redoable")
+assert.match(files["edit-grid.tsx"], /<ConfirmDialog/, "a deleted line confirms first")
+assert.match(files["edit-grid.tsx"], /<ResponsiveCollection mount="one"/, "under 768px only the list mounts")
+assert.match(files["undo-core.ts"], /export function shouldHandleRedoKey/, "undo-core has the redo key's guard")
+assert.match(files["toaster.tsx"], /shouldHandleRedoKey\(event\)/, "the Toaster takes the redo keys")
 
 console.log(`registry contract passed for ${registry.items.length} items`)

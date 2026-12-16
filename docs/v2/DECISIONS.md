@@ -5114,7 +5114,19 @@ Filled by slice 3: the Board (spec 24), the keyboard moves (planner's reading of
 
 **Kaleb, undo:** "Apply now, 8s Annuler toast (Recommended)".
 
-Filled by slice 4: the edit grid for cost tables (spec 26), its choice cells on NativeSelect (D-43), the light row line (D-70), its place beside DataTable (D-89), and `?page=ops-costs` (Δ-S4a to Δ-S4c).
+**Kaleb, row lines:** "Lists none, tables light (Recommended)". A grid is a table, so its rows keep the light divider.
+
+**Kaleb, controls:** "32 everywhere on a mouse (Recommended)". The cells' controls (the header menus, the checkbox, the lock, "•••") are 32 on a mouse, 44 on touch and under 768px; the rows follow the density, 44 or 36.
+
+**Slice 4's part (W5-20 to W5-24):**
+- `EditGrid` (`edit-grid`, not in `core`: it adds `@tanstack/react-table` ~9.3.1 and fires toasts) is lines a person enters and corrects from the keyboard, spec 26, for cost tables. It stays separate from `DataTable` (D-89), which people read and act on and which keeps the browser's own keyboard (wave 3 approval item 50), and draws with `Table`'s cells, so its header, fills and light row line are Table's (D-70).
+- A `<table role="grid">`, one Tab stop with a roving `tabindex`, the keys of plan 3.6, the first column's cells as row headers and a `<tfoot>` of sums; the header and the first column stick.
+- Choice cells are `NativeSelect` (D-43: a short list in a dense row is the native one). Toggle cells are a `Checkbox`, not the plan's Switch: a Switch's 44px track does not fit a 104px column with its padding, and a box reads as "billable or not" in a row of figures (slice's reading). The phone drawer keeps the Switch, where there is room.
+- The edit model is the record's (D-97): each change applies at once, `toast.undo` offers "Annuler" for 8s, Ctrl or Cmd+Z walks back; a delete confirms first (`ConfirmDialog`). It reuses `edit-core.ts` (the language, the refusal's words) and does not fork it; `edit-core.ts` installs beside the grid.
+- A line whose `locked(row)` returns a reason is read only, with the lock and its reason in the row header (a 24px ghost button, 44 on touch, and a Tooltip), as a read-only Property is.
+- The header menu sorts, groups and hides; the widths drag or move by Alt+arrows and are kept in `localStorage` (`ud-grid-widths:<id>`). The grid announces a width in its live region; the drag handle is `aria-hidden`, since a focusable separator would add a Tab stop to a one-stop grid (slice's reading).
+- No static twin: a static page edits through a form of `ud-table` rows with `ud-input` cells that posts to the server (MIRROR).
+- Details: Δ-S4a (`grid-core`), Δ-S4b (under 768), Δ-S4c (`?page=ops-costs`), Δ-S4d (redo).
 
 ### D-113 · Presence, in v5.1.0 · `PROPOSED` · amends D-64 (from v5.1.0)
 
@@ -5198,7 +5210,27 @@ Read (slice's reading): alone, Base UI's parts weigh about twice Radix's; in a p
 
 **Δ-S3d · The codemod.** `PROPOSED` Filled by slice 3.
 
-**Δ-S4a · `grid-core`.** `PROPOSED` Filled by slice 4.
+**Δ-S4a · `grid-core`.** `PROPOSED` (slice 4's own) · within D-112.
+- `grid-core.ts` installs with `edit-grid` as a lib and imports nothing (no React, no other item), so a server or a test reads the grid's rules alone: `move` (the cursor, clamped at the edges, never wrapping), `nextEditable` (Tab's next editable cell, wrapping rows), the mode machine (`nextMode`: navigating, editing, pending), `cellKey` (a key, the cell's place and kind and the mode in, one action out), `parseNumber` (French and English marks: "1 234,50", "1,234.50", "12,50 $", "$12.50", a true minus; null on a value it cannot read), `formatMoney` and `formatNumber` (fr-CA or en-CA, CAD by default), `sum` (in cents, so 0.1 + 0.2 sums to 0.3), `clampWidth` and the storage key, and the words in French and English.
+- Slice's readings, for the keys the plan leaves open: a second click on the active cell edits, as a double click does; Shift+arrows are not taken (one cursor, no range); Alt+arrows in the body are not taken (only a header resizes); a typed key on a choice opens it without picking; Enter on a header opens its menu and Space there does nothing; a blur with a value that does not validate keeps the editor open and marked; Ctrl or Cmd+Z, Shift+Z and Y go to the Toaster's guard, so a field's own undo wins while editing.
+- `tests/components/grid-core.test.ts` (50 tests).
+
+**Δ-S4b · The grid under 768.** `PROPOSED` (slice 4's own) · within D-112.
+- Under 768px only the list mounts (`ResponsiveCollection mount="one"`): `ListRow`s, the line's name as the title, the last summed column as the meta (Kaleb, labels: "E. Show less (Recommended)"), the row's "•••" menu; 25 a page with the phone `Pagination` (Kaleb: "Previous, Page 5 of 12, Next (Recommended)"); the totals under the list in a `<dl>`; grouping is not shown. A locked line's lock is the row's leading icon and its reason the row's description, for a screen reader.
+- A row opens a `Drawer` (`size="full"`) holding a `PropertyList`: `EditableText` for text, number and money, `NativeSelect` for a choice, `Switch` for a toggle, and a read-only `Property` with its lock for a locked, computed or not editable value. The commit, the refusal and the undo are the grid's; a refusal is said once, by `EditableText`'s error toast.
+- Nothing scrolls sideways at 375.
+
+**Δ-S4c · `ops-costs`.** `PROPOSED` (slice 4's own) · within D-112.
+- `?page=ops-costs` (the stub slice 1 routed, W5-01) is job J-2431's ten cost lines (Boréal Café, "Staff kit: tees, caps and aprons"): Line, Method (choice), Supplier (choice), Qty, Unit cost (money), Total (computed, summed), Billable (toggle). English, as the other operations pages. Placeholder suppliers (In house, Blank wholesaler, Digitizer, Freight), no real company.
+- "Setup and proof" is on invoice F-1042 and locked. The fake server takes `FAKE_DELAY` (800ms) for every save and refuses a unit cost change on "Digitizing, cap logo", which it says was invoiced on F-1043 after the page opened (slice's reading: the plan's "the invoiced line" is already locked, so the refusal needs a line that still looks editable).
+- The header's Display (`DisplayOptions`) hides and shows the columns, kept in the page's saved view; a column hidden from its header menu comes back there.
+- `tests/e2e/pages.spec.ts` lists it (both widths, four quadrants); `tests/e2e/edit-grid.spec.ts` runs its keys, refusal, lock, undo and redo, widths, hidden columns and the 375 list.
+
+**Δ-S4d · Redo.** `PROPOSED` (slice 4's own) · amends D-77 through D-88. Closes W3-36 (wave 3 approval: "The redo keys, Ctrl or Cmd+Shift+Z and Ctrl+Y").
+- `undo-core.ts` keeps a redo stack beside the undo stack (the last 20 each). An undo moves its entry to the redo stack when the entry has a `redo`; a new change empties the redo stack, as every editor does. `isRedoShortcut`: Ctrl or Cmd+Shift+Z, or Ctrl+Y (never Cmd+Y, which is the browser's history on a Mac; never with Alt). `shouldHandleRedoKey` has Ctrl+Z's guard: never in a text field, a select or an editable region, whose own redo wins.
+- The Toaster (`toast.undo(title, onUndo, { redo, group })`) and the static twin (`udStatic.toast.undo`, `udStatic.redo`) take the keys. A redo shows "Rétabli : <title>" ("Redone: <title>") for 5s, a success toast; a redo that fails shows "Impossible de rétablir" ("Couldn't redo") until closed.
+- `group` is new: a new undo toast of the same group replaces the open one (the earlier closes at once), and every change stays its own entry on the stack, so Ctrl+Z walks back one at a time. The edit grid uses it with its id. Additive: a call with neither option works as in v4.
+- "Toasts and undo" in DESIGN.md loses "There is no redo" and gains the Redo line.
 
 **Δ-S4b · The grid under 768.** `PROPOSED` Filled by slice 4.
 

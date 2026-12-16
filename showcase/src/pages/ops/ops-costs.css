@@ -1,0 +1,9 @@
+/* The cost tables (wave 5 slice 4, W5-23): the grid is EditGrid (registry/new-york/ui/edit-grid.tsx),
+   so this file only places it in the pane. */
+
+/* The pane's one inset, as the record's. The grid scrolls sideways inside its own region, so the
+   page never does. */
+.oc-costs {
+  min-inline-size: 0;
+  padding: var(--surface-padding, 1rem);
+}

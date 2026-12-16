@@ -440,7 +440,7 @@
       "type": "registry:ui",
       "title": "Toaster",
       "description": "The toast region and the undo model: sonner once, in the system's look; toast.undo applies at once and offers Annuler for 8s, and Ctrl or Cmd+Z undoes after the toast closed.",
-      "docs": "Mount <Toaster /> once in the app root. toast.success/info/warning(title, { description }) stay --toast-duration (5s); toast.error stays until closed. toast.undo(title, onUndo, { label, description, hold, onCommit }) pushes the change on the document's undo stack (undo-core.ts, the last 20) and shows Annuler with a Ctrl Z hint for --undo-window (8s); hold uses --task-undo-window (3s) with the task scenario's countdown bar, and an undo inside it sends nothing. Ctrl or Cmd+Z works anywhere but in a text field. Timers wait on hover and on focus. While a Dialog, a Sheet or a Drawer is open the toasts render in its slot. sonner's own toast() keeps working in the same look. Deletes, invoices and money never go on the stack: they confirm first (ConfirmDialog). Not in core in v4.1.0: it adds sonner. See DESIGN.md \"Toasts and undo\".",
+      "docs": "Mount <Toaster /> once in the app root. toast.success/info/warning(title, { description }) stay --toast-duration (5s); toast.error stays until closed. toast.undo(title, onUndo, { label, description, hold, onCommit }) pushes the change on the document's undo stack (undo-core.ts, the last 20) and shows Annuler with a Ctrl Z hint for --undo-window (8s); hold uses --task-undo-window (3s) with the task scenario's countdown bar, and an undo inside it sends nothing. Ctrl or Cmd+Z works anywhere but in a text field; from v5.0.0 Ctrl or Cmd+Shift+Z, or Ctrl+Y, redoes a change given { redo }, and { group } makes a new toast of the group replace the open one (Δ-S4d proposed). Timers wait on hover and on focus. While a Dialog, a Sheet or a Drawer is open the toasts render in its slot. sonner's own toast() keeps working in the same look. Deletes, invoices and money never go on the stack: they confirm first (ConfirmDialog). Not in core in v4.1.0: it adds sonner. See DESIGN.md \"Toasts and undo\".",
       "dependencies": ["sonner@^2.0.8", "lucide-react@~1.91.0"],
       "registryDependencies": ["utils", "@udesign/use-overlay", "@udesign/badge", "@udesign/button", "@udesign/kbd"],
       "files": [
@@ -773,6 +773,55 @@
       "docs": "<Timeline><TimelineDay label={timelineDayLabel(day, today)}><TimelineItem icon={<UserRound />} who=\"Maya\" what=\"a changé le statut à Prêt\" at={instant} /><TimelineHidden>{older}</TimelineHidden></TimelineDay><TimelineComment>…</TimelineComment></Timeline>. Each day an <h3> over an <ol>; each event a 32px round badge (16 with condensed) holding the icon in its tone (aria-hidden) on a 2px --border thread, then who, what and a RelativeTime at 14/20, then the actions. The words carry the meaning (ban 11); no card, no line between events. TimelineHidden: \"4 événements masqués\", aria-expanded, shows them in place and moves the focus to the first. In a container under 28rem the actions drop under the text. It renders the ud-timeline classes, so a static feed reads the same stylesheet. Not in core. See DESIGN.md \"Every other item\" (D-101 proposed).",
       "registryDependencies": ["utils", "@udesign/relative-time"],
       "files": [{ "path": "registry/new-york/ui/timeline.tsx", "type": "registry:ui", "target": "components/ui/timeline.tsx" }]
+    },
+    {
+      "name": "edit-grid",
+      "type": "registry:ui",
+      "title": "EditGrid",
+      "description": "A table whose cells a person edits from the keyboard, for cost tables: one Tab stop, the spreadsheet keys, commit with Annuler and redo, refusal, sums, widths, and a list with a Drawer under 768px.",
+      "docs": "const col = editGridColumns<Line>(); <EditGrid id=\"job-2431-costs\" aria-label=\"Coûts du travail J-2431\" data={lines} columns={columns} getRowId={(l) => l.id} onCommit={save} locked={(l) => l.invoice && `Facturée sur ${l.invoice}`} onDuplicateRow={duplicate} onDeleteRow={remove} onAddRow={add} />. Column meta: label, kind (text, number, money, choice with options, toggle, computed with format), width, minWidth, sticky, sum, required, validate(value, row), editable(row), groupable, hideable, align. A table role=\"grid\": columnheaders with aria-sort, the first column's cells rowheaders, the rest gridcells (aria-readonly where read only), a tfoot of sums; the header and the first column stick; rows at --row-height with the light --row-divider (D-70). One Tab stop (a roving tabindex). Navigating: the arrows, Home and End, Ctrl+Home and Ctrl+End, Page Up and Page Down; Enter or F2 edits (a header: its menu; a toggle: toggles, a Checkbox in the cell); a typed key replaces; Space toggles; Delete clears; Ctrl or Cmd+C and +V copy and paste a cell; Alt+Left and Alt+Right on a header narrow or widen it by 16px; Shift+F10 opens the row's menu. Editing: Enter and Shift+Enter commit and move down or up; Tab and Shift+Tab commit and move to the next or previous editable cell; Escape puts the value back; a choice commits on its pick. onCommit(change) may return a promise: the value shows at once with a Spinner and aria-busy; a rejection puts it back and says why in toast.error. Each commit offers Annuler for 8s (Kaleb: \"Apply now, 8s Annuler toast (Recommended)\"), Ctrl or Cmd+Z undoes and Ctrl or Cmd+Shift+Z or Ctrl+Y redoes. A delete confirms first. The header's menu sorts, groups (groupable) and hides (back through DisplayOptions); widths are kept in localStorage as ud-grid-widths:<id>. Under 768px the rows are ListRows that open a full Drawer of Properties, the totals under them, 25 a page. grid-core.ts, installed beside it, holds the keys, the cursor, the figures and the sums with no React; edit-core.ts, EditableText's, installs beside it too (the language and the refusal's words). Not in core: it adds @tanstack/react-table ~9.3.1 and fires toasts. See DESIGN.md \"Edit grid\" (D-112 proposed).",
+      "dependencies": [
+        "@tanstack/react-table@~9.3.1",
+        "@base-ui/react@~1.9.0",
+        "lucide-react@~1.91.0"
+      ],
+      "registryDependencies": [
+        "utils",
+        "@udesign/button",
+        "@udesign/checkbox",
+        "@udesign/confirm-dialog",
+        "@udesign/drawer",
+        "@udesign/editable-text",
+        "@udesign/icon-button",
+        "@udesign/input",
+        "@udesign/list-row",
+        "@udesign/menu",
+        "@udesign/native-select",
+        "@udesign/pagination",
+        "@udesign/property-list",
+        "@udesign/responsive-collection",
+        "@udesign/spinner",
+        "@udesign/switch",
+        "@udesign/table",
+        "@udesign/toaster"
+      ],
+      "files": [
+        {
+          "path": "registry/new-york/ui/edit-grid.tsx",
+          "type": "registry:ui",
+          "target": "components/ui/edit-grid.tsx"
+        },
+        {
+          "path": "registry/new-york/ui/grid-core.ts",
+          "type": "registry:lib",
+          "target": "components/ui/grid-core.ts"
+        },
+        {
+          "path": "registry/new-york/ui/edit-core.ts",
+          "type": "registry:lib",
+          "target": "components/ui/edit-core.ts"
+        }
+      ]
     },
     {
       "name": "core",
