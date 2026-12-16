@@ -21,3 +21,5 @@ __pycache__/
 
 # The approval tool demo set writes its answers here; never commit them.
 approvals/fixture-demo.answers.json
+# The approval tool keeps its before and after images in the repo.
+!approvals/**/*.png
