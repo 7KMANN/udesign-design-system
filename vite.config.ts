@@ -3,6 +3,7 @@ import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import path from 'path';
 import fs from 'fs';
+import { approvalsMiddleware } from './showcase/src/approvals/server';
 
 const CONTENT_TYPES: Record<string, string> = {
   '.css': 'text/css',
@@ -76,6 +77,12 @@ const serveRepoFiles: Connect.NextHandleFunction = (req, res, next) => {
   next();
 };
 
+// The approval tool (ECH-527, approvals/README.md): its sets, answers and pictures under /approvals/.
+// The sets are always the repository's approvals/. The dev server saves answers there, or in
+// UD_APPROVALS_DIR when set; `vite preview` saves only in UD_APPROVALS_DIR and refuses otherwise.
+const approvalsDir = path.resolve(__dirname, 'approvals');
+const approvalsEnv = () => process.env.UD_APPROVALS_DIR;
+
 export default defineConfig({
   resolve: {
     alias: {
@@ -92,9 +99,11 @@ export default defineConfig({
       name: 'serve-tokens',
       configureServer(server) {
         server.middlewares.use(serveRepoFiles);
+        server.middlewares.use(approvalsMiddleware({ setsDir: approvalsDir, mode: 'dev', answersDirEnv: approvalsEnv }));
       },
       configurePreviewServer(server) {
         server.middlewares.use(serveRepoFiles);
+        server.middlewares.use(approvalsMiddleware({ setsDir: approvalsDir, mode: 'preview', answersDirEnv: approvalsEnv }));
       },
     }
   ],

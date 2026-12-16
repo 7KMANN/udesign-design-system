@@ -1,0 +1,953 @@
+{
+  "id": "wave-4",
+  "title": "Wave 4: Records",
+  "version": "v4.3.0",
+  "created": "2026-12-15",
+  "source": "docs/research/2026-12-components/wave-4-approval.md",
+  "intro": "Wave 4 adds what you need to work on one job at a time: a side panel beside a list, dates and times you can type, a record page whose properties you change in place, a page header with a trail, and a sidebar that folds to icons. Nothing is released; your answers here decide what ships in v4.3.0.",
+  "groups": [
+    { "id": "peek", "title": "The side panel and the lists" },
+    { "id": "dates", "title": "Dates and times" },
+    { "id": "top", "title": "The top of the page and the rail" },
+    { "id": "record", "title": "The record page" },
+    { "id": "buttons", "title": "Buttons, cards and type" },
+    { "id": "static", "title": "Static pages" },
+    { "id": "dashboard", "title": "Dashboard and Analytics" },
+    { "id": "invisible", "title": "Nothing to see" },
+    { "id": "skeptic", "title": "Fixes after the skeptic" },
+    { "id": "defaults", "title": "Defaults taken without asking" },
+    { "id": "questions", "title": "Questions for you" }
+  ],
+  "items": [
+    {
+      "id": "w4-peek-panel",
+      "group": "peek",
+      "kind": "change",
+      "title": "The side panel opens beside a list",
+      "what": "Click a row and its details open in a panel beside the list, never covering it: in its own column on a wide screen, floating over the end of the list on a tablet, full screen on a phone. Its top bar holds the position, Previous and Next, Open the page, Copy link, \"•••\" and Close.",
+      "try": "Click a row, press J and K to move, then Escape to close.",
+      "records": ["D-96", "Δ-196", "Δ-197", "Δ-198"],
+      "page": "?component=peek&quadrants=1",
+      "views": ["light", "phone"]
+    },
+    {
+      "id": "w4-peek-resize",
+      "group": "peek",
+      "kind": "change",
+      "title": "Drag the panel's edge to resize it",
+      "what": "On a desk the panel's left edge drags from 360 to 720 pixels, and each person's width is kept. In the presentation look the panel is never narrower than 360, so Close always fits (question 118).",
+      "try": "Drag the line between the list and the panel, then reload the page.",
+      "records": ["D-96", "Δ-196"],
+      "page": "?page=ops-queue&design=operations",
+      "views": ["light", "dark"]
+    },
+    {
+      "id": "w4-peek-address",
+      "group": "peek",
+      "kind": "change",
+      "title": "A link opens the panel on a job, and Back closes it",
+      "what": "The open job is in the address, so a shared link opens the panel on that job. Opening the panel adds a step to the browser's history, moving to the next job does not, and Back closes it.",
+      "try": "Open the page in its own tab, click a row, then press the browser's Back.",
+      "records": ["Δ-197"],
+      "page": "?page=ops-queue&design=operations&item=J-2423",
+      "views": ["light", "dark", "phone"]
+    },
+    {
+      "id": "w4-peek-queue",
+      "group": "peek",
+      "kind": "change",
+      "title": "The job queue's panel holds what left the row",
+      "what": "The job queue now uses the shared panel: code, client, methods, quantity, sizes and payment in a compact list, status and owner you change in place, the due date as a date chip, the next step and the last four activity lines. Archive and Delete sit in its \"•••\" menu.",
+      "try": "Click a job, change its status, then press Annuler in the message.",
+      "records": ["Δ-200", "Δ-210"],
+      "page": "?page=ops-queue&design=operations",
+      "views": ["light", "dark", "phone"],
+      "images": [
+        { "src": "wave-4/peek-before.png", "label": "Before" },
+        { "src": "wave-4/peek-after.png", "label": "After" }
+      ]
+    },
+    {
+      "id": "w4-row-check",
+      "group": "peek",
+      "kind": "change",
+      "title": "Checkboxes stay hidden until you select",
+      "what": "No checkbox shows or takes room at rest: on a desk it appears on the row under the mouse, and on a phone a long press ticks a row and starts selecting, where a tap ticks more (Clear, Escape or Back ends it). Phone rows are 70 pixels high instead of 84, with or without the checkboxes.",
+      "try": "In the phone frame, press and hold a row for half a second, then tap two more rows.",
+      "records": ["Δ-215"],
+      "page": "?page=ops-queue&design=operations",
+      "views": ["phone", "light", "dark"],
+      "images": [
+        { "src": "wave-4/row-check-phone-before.png", "label": "Before" },
+        { "src": "wave-4/row-check-phone-after.png", "label": "After" }
+      ]
+    },
+    {
+      "id": "w4-row-long-press",
+      "group": "peek",
+      "kind": "change",
+      "title": "On the phone queue, a long press selects instead of opening the menu",
+      "what": "A long press on a phone row now ticks it instead of opening the row's menu. The menu still opens with a right click or Shift+F10, and on the production table a long press still opens it.",
+      "try": "In the phone frame, press and hold a row.",
+      "records": ["Δ-215"],
+      "page": "?page=ops-queue&design=operations",
+      "views": ["phone"]
+    },
+    {
+      "id": "w4-menu-keys",
+      "group": "peek",
+      "kind": "change",
+      "title": "A menu opened from the keyboard starts on its first item",
+      "what": "A row's menu opened with Shift+F10 or the menu key highlights its first item, and the row it acts on stays shaded while the menu is open.",
+      "try": "Click inside a frame on a row, press Shift+F10, then the arrows.",
+      "records": ["Δ-201"],
+      "page": "?component=context-menu&quadrants=1",
+      "views": ["light"]
+    },
+    {
+      "id": "w4-dense-list",
+      "group": "peek",
+      "kind": "change",
+      "title": "A compact list of facts",
+      "what": "A compact form of the label and value list: small grey labels beside the values, stacked over them when space is tight. The side panel uses it.",
+      "records": ["D-98"],
+      "page": "?component=description-list&quadrants=1",
+      "views": ["light", "phone"]
+    },
+    {
+      "id": "w4-avatar-small",
+      "group": "peek",
+      "kind": "change",
+      "title": "A 24 pixel avatar for rows",
+      "what": "A smaller avatar for people on a row, where 32 pixels looked crowded. The job queue's owners use it.",
+      "records": ["D-104"],
+      "page": "?component=avatar&quadrants=1",
+      "views": ["light", "phone"]
+    },
+    {
+      "id": "w4-drawer-full",
+      "group": "peek",
+      "kind": "change",
+      "title": "A full-height drawer for phones",
+      "what": "The bottom drawer gains a full-height size. The side panel uses it on a phone.",
+      "try": "Open the \"Full height, phone\" example.",
+      "records": ["Δ-199"],
+      "page": "?component=drawer&quadrants=1",
+      "views": ["phone", "light"]
+    },
+    {
+      "id": "w4-due-date",
+      "group": "dates",
+      "kind": "change",
+      "title": "One due mark for lists, panels and records",
+      "what": "A row shows a plain grey date, or a word alone: \"Bientôt\" (in 1 or 2 days), \"Aujourd'hui\" or \"En retard\". Only overdue takes the warning icon and colour, and the full form adds the date after the word.",
+      "records": ["D-99"],
+      "page": "?component=due-date&quadrants=1",
+      "views": ["light", "phone"]
+    },
+    {
+      "id": "w4-relative-time",
+      "group": "dates",
+      "kind": "change",
+      "title": "Recent times in words",
+      "what": "Recent times read \"il y a 3 heures\" or \"hier\", then the date after 7 days. The full date shows when you point at it.",
+      "records": ["D-99"],
+      "page": "?component=relative-time&quadrants=1",
+      "views": ["light", "phone"]
+    },
+    {
+      "id": "w4-date-picker",
+      "group": "dates",
+      "kind": "change",
+      "title": "A date picker you can type into",
+      "what": "A date opens a small window where you type \"demain\", \"ven.\" or \"19 déc.\" and see what it reads, pick one of four presets, or pick a day in a month that starts on Monday, today ringed. On a phone it opens from the bottom of the screen.",
+      "try": "Open a date, type demain, then press Enter.",
+      "records": ["D-100", "Δ-203"],
+      "page": "?component=date-picker&quadrants=1",
+      "views": ["light", "phone"]
+    },
+    {
+      "id": "w4-time-field",
+      "group": "dates",
+      "kind": "change",
+      "title": "A time field that reads times as people write them",
+      "what": "Type \"14h30\", \"1430\", \"2:30 pm\" or \"midi\" and it shows \"14 h 30\"; the down arrow opens a list in 15 minute steps on the nearest one. A time it cannot read keeps its text and says why.",
+      "try": "Type 14h30 and press Enter, then type 25h.",
+      "records": ["D-100", "Δ-204"],
+      "page": "?component=time-field&quadrants=1",
+      "views": ["light", "phone"]
+    },
+    {
+      "id": "w4-due-in-pages",
+      "group": "dates",
+      "kind": "change",
+      "title": "The queue and the record use the shared due mark",
+      "what": "The job queue and the record now show \"Overdue\", \"Today\", \"Soon\" or the date, where they read \"Due Dec 12\" or \"Overdue, Dec 9\". A date in another year shows its year, \"Wed, Jan 13, 2027\" (question 117).",
+      "records": ["Δ-195"],
+      "page": "?page=ops-queue&design=operations",
+      "views": ["light", "dark", "phone"],
+      "images": [
+        { "src": "wave-4/due-words-before.png", "label": "Before" },
+        { "src": "wave-4/due-words-after.png", "label": "After" }
+      ]
+    },
+    {
+      "id": "w4-breadcrumbs",
+      "group": "top",
+      "kind": "change",
+      "title": "A trail of the pages above this one",
+      "what": "The pages above the current one show as grey links and the current page in dark text, on one line. On a phone only the parent shows, as \"← Commandes\"; a crumb may carry a small menu of related views.",
+      "records": ["D-102", "Δ-205"],
+      "page": "?component=breadcrumbs&quadrants=1",
+      "views": ["light", "phone"]
+    },
+    {
+      "id": "w4-page-header",
+      "group": "top",
+      "kind": "change",
+      "title": "A shared header for list and record pages",
+      "what": "The top of an app page: the trail, then the actions and the one main button; the title with its status; a grey description; the tabs. On a phone the main button goes full width under the title.",
+      "records": ["D-102"],
+      "page": "?component=app-shell-header&quadrants=1",
+      "views": ["light", "phone"]
+    },
+    {
+      "id": "w4-record-top",
+      "group": "top",
+      "kind": "change",
+      "title": "The record's top uses the new header",
+      "what": "The record now starts with \"Production / Job queue / J-2431\" (\"← Job queue\" on a phone), the \"•••\" menu and the next action as the main button, then the title, its status, the client and the due date.",
+      "records": ["Δ-210"],
+      "page": "?page=ops-record&design=operations",
+      "views": ["light", "dark", "phone"],
+      "images": [
+        { "src": "wave-4/record-header-before.png", "label": "Before" },
+        { "src": "wave-4/record-header-after.png", "label": "After" },
+        { "src": "wave-4/record-header-phone-before.png", "label": "Before" },
+        { "src": "wave-4/record-header-phone-after.png", "label": "After" }
+      ]
+    },
+    {
+      "id": "w4-queue-top",
+      "group": "top",
+      "kind": "change",
+      "title": "The queue's top uses the new header",
+      "what": "The job queue's top reads \"Production / Job queue\", with the search and \"+ Filter\" on the same row. On a phone the title \"Job queue\" shows as before.",
+      "records": ["Δ-210"],
+      "page": "?page=ops-queue&design=operations",
+      "views": ["light", "dark", "phone"],
+      "images": [
+        { "src": "wave-4/queue-header-before.png", "label": "Before" },
+        { "src": "wave-4/queue-header-after.png", "label": "After" }
+      ]
+    },
+    {
+      "id": "w4-rail",
+      "group": "top",
+      "kind": "change",
+      "title": "The sidebar folds to a strip of icons",
+      "what": "A button at the start of the header, or Ctrl+\\ (Cmd+\\ on a Mac), folds the sidebar to a 64 pixel strip of icons, and pointing at an icon shows its name and count. It stays folded after a reload; only the job queue and the record have it, and nothing changes on a phone.",
+      "try": "Click the first button in the header, point at an icon, then reload.",
+      "records": ["D-103", "Δ-210"],
+      "page": "?page=ops-queue&design=operations",
+      "views": ["light", "dark"],
+      "images": [
+        { "src": "wave-4/rail-before.png", "label": "Before" },
+        { "src": "wave-4/rail-after.png", "label": "After" }
+      ]
+    },
+    {
+      "id": "w4-rail-reference",
+      "group": "top",
+      "kind": "change",
+      "title": "The folded sidebar on the reference pages, React and static",
+      "what": "The app shell page shows a \"Rail, 1280px\" example in React and in static HTML, and the nav item page gains two folded rows. In the static version each icon's name shows in the browser's own tooltip.",
+      "try": "Find \"Rail, 1280px\", then open the nav item page for the two new rows.",
+      "records": ["D-103"],
+      "page": "?component=app-shell&quadrants=1",
+      "views": ["light"],
+      "images": [
+        { "src": "wave-4/nav-rail-rows-before.png", "label": "Before" },
+        { "src": "wave-4/nav-rail-rows-after.png", "label": "After" }
+      ]
+    },
+    {
+      "id": "w4-record-layout",
+      "group": "record",
+      "kind": "change",
+      "title": "Record layout: a main column and a properties sidebar",
+      "what": "On a wide screen the record's main column sits beside a 296 pixel properties sidebar on a thin line, with no card around it. On smaller screens the sidebar folds behind \"Details\", open on a tablet and closed on a phone.",
+      "records": ["D-97", "Δ-207"],
+      "page": "?component=record-layout&quadrants=1",
+      "views": ["light", "phone"],
+      "images": [
+        { "src": "wave-4/record-phone-before.png", "label": "Before" },
+        { "src": "wave-4/record-phone-after.png", "label": "After" }
+      ]
+    },
+    {
+      "id": "w4-property-list",
+      "group": "record",
+      "kind": "change",
+      "title": "The properties list",
+      "what": "Each property is a small grey label over its value, and the value is the control you click to change it. An empty value says what to do (\"Add a pickup time\") instead of a dash, a locked value shows a lock and why, a search appears past 12 properties, and the foot says who made and changed it.",
+      "records": ["D-97", "Δ-216", "Δ-217"],
+      "page": "?component=property-list&quadrants=1",
+      "views": ["light", "phone"]
+    },
+    {
+      "id": "w4-editable-text",
+      "group": "record",
+      "kind": "change",
+      "title": "Text you edit in place",
+      "what": "Click a text, or press Enter or F2, to edit it; Enter saves and Escape puts it back. A save shows a spinner, a refused save puts the old value back with an error message, and Annuler undoes for 8 seconds.",
+      "try": "Click a title, change it, press Enter, then press Annuler.",
+      "records": ["D-97"],
+      "page": "?component=editable-text&quadrants=1",
+      "views": ["light", "phone"]
+    },
+    {
+      "id": "w4-record-page",
+      "group": "record",
+      "kind": "change",
+      "title": "The record page on the new parts",
+      "what": "Status, owner, payment, the due date and a new \"Pickup time\" change in place, each at once with Annuler and a line in the activity; the invoice is locked with its reason. Activity has its own tab with a comment box, and the old Details card, the files card and the empty History tab are gone.",
+      "try": "Set the owner to Rosalie (it is refused and goes back), then type 14h30 in Pickup time.",
+      "records": ["D-97", "Δ-210"],
+      "page": "?page=ops-record&design=operations",
+      "views": ["light", "dark", "phone"],
+      "images": [
+        { "src": "wave-4/record-page-before.png", "label": "Before" },
+        { "src": "wave-4/record-page-after.png", "label": "After" }
+      ]
+    },
+    {
+      "id": "w4-timeline",
+      "group": "record",
+      "kind": "change",
+      "title": "The activity timeline",
+      "what": "Activity grouped by day on a thin line, with a round icon for each event (smaller in the side panel). Older events fold behind a button.",
+      "records": ["D-101"],
+      "page": "?component=timeline&quadrants=1",
+      "views": ["light", "phone"]
+    },
+    {
+      "id": "w4-steps",
+      "group": "record",
+      "kind": "change",
+      "title": "Steps and folds in React; the press screen's step bar",
+      "what": "The step bar and the fold now exist in React with the same look as the static ones. The press screen's step bar uses them: a check for a done step, a filled number for the current one, and the \"Done\", \"Now\" and \"To do\" words are gone.",
+      "try": "Also open the steps and disclosure pages.",
+      "records": ["Δ-208"],
+      "page": "?page=ops-floor&design=operations",
+      "views": ["light", "dark", "phone"],
+      "images": [
+        { "src": "wave-4/floor-steps-before.png", "label": "Before" },
+        { "src": "wave-4/floor-steps-after.png", "label": "After" }
+      ]
+    },
+    {
+      "id": "w4-button-wrap",
+      "group": "buttons",
+      "kind": "change",
+      "title": "A button label that wraps to two lines",
+      "what": "A button option lets a long label wrap onto two balanced, centred lines, for narrow cards such as Boutique's French labels.",
+      "try": "Find the \"wrap\" block.",
+      "records": ["D-105"],
+      "page": "?component=button&quadrants=1",
+      "views": ["light", "phone"]
+    },
+    {
+      "id": "w4-button-icon",
+      "group": "buttons",
+      "kind": "change",
+      "title": "Button icons are 16 pixels",
+      "what": "An icon inside a button is 16 pixels unless it sets its own size, as GlobalVision's copy already does.",
+      "try": "Find the \"icon and label\" block.",
+      "records": ["D-105"],
+      "page": "?component=button&quadrants=1",
+      "views": ["light"]
+    },
+    {
+      "id": "w4-card-description",
+      "group": "buttons",
+      "kind": "change",
+      "title": "A card's description can hold a list",
+      "what": "A card's description may now hold a list or a second paragraph, as GlobalVision's cards need.",
+      "records": ["D-105"],
+      "page": "?component=card&quadrants=1",
+      "views": ["light", "phone"]
+    },
+    {
+      "id": "w4-body-font",
+      "group": "buttons",
+      "kind": "change",
+      "title": "Body text in Geist on the showcase's presentation pages",
+      "what": "In the presentation look the showcase's running text is now Geist, the interface font, where it was Montserrat; the page headings keep Montserrat.",
+      "records": ["Δ-194"],
+      "page": "?page=print&design=presentation",
+      "views": ["light", "dark", "phone"],
+      "images": [
+        { "src": "wave-4/body-font-before.png", "label": "Before" },
+        { "src": "wave-4/body-font-after.png", "label": "After" }
+      ]
+    },
+    {
+      "id": "w4-task-density",
+      "group": "buttons",
+      "kind": "change",
+      "title": "Task rows follow the compact density",
+      "what": "The task tool's rows follow the app's density: 36 pixels in compact on a mouse, 44 on touch and on phones.",
+      "records": ["D-108"],
+      "page": "?page=task&density=compact",
+      "views": ["light", "dark"]
+    },
+    {
+      "id": "w4-static-catalog",
+      "group": "static",
+      "kind": "change",
+      "title": "Three new sections in the static catalog",
+      "what": "The static catalog, which runs no script, gains \"Suivi des commandes\" (a list with one order beside it), \"Suivi de votre commande\" (an order and its activity) and \"Où se trouve une page\" (the trail, same markup as the app).",
+      "try": "Scroll to the three sections named above.",
+      "records": ["Δ-202", "Δ-209", "Δ-205"],
+      "page": "?component=page-canvas&design=presentation",
+      "views": ["light", "dark", "phone"]
+    },
+    {
+      "id": "w4-static-product",
+      "group": "static",
+      "kind": "change",
+      "title": "A static product page for the Selection System",
+      "what": "A product page in French built only from shipped static parts: the gallery, colour and size choices, the size guide, a \"Retiré de la sélection\" message with Annuler, the measures table, and other products with a filter panel.",
+      "try": "Open localhost:3000/static-product.html, and add ?theme=dark for dark.",
+      "records": ["Δ-206"],
+      "images": [
+        { "src": "wave-4/static-product-desk.png", "label": "After" },
+        { "src": "wave-4/static-product-phone.png", "label": "After" }
+      ]
+    },
+    {
+      "id": "w4-dashboard",
+      "group": "dashboard",
+      "kind": "change",
+      "title": "Dashboard: plain client names, no component label",
+      "what": "The Dashboard's client names are plain text, so the status stays the only box on a row, and the \"Responsive collection\" label above the heading is gone.",
+      "records": ["Δ-212"],
+      "page": "?page=dashboard",
+      "views": ["light", "dark", "phone"]
+    },
+    {
+      "id": "w4-analytics",
+      "group": "dashboard",
+      "kind": "change",
+      "title": "Analytics: the chart's own tooltip, labelled",
+      "what": "The \"Tooltip surface\" on Analytics is now labelled as the chart's own tooltip, with a caption. The tooltip page shows the standard tooltip beside it, and the responsive collection page shows the desk table beside the phone cards.",
+      "try": "Also open the tooltip and responsive collection pages.",
+      "records": ["Δ-212"],
+      "page": "?page=analytics",
+      "views": ["light", "dark", "phone"]
+    },
+    {
+      "id": "w4-batch-code",
+      "group": "invisible",
+      "kind": "batch",
+      "title": "Code, packages and tests",
+      "what": "Work with no visible effect. Approve as a batch, or mark Needs a change and name the line.",
+      "lines": [
+        "40. The date rules, the side panel's state and the edit keys live in plain code with no React (date-core.ts, peek-core.ts, edit-core.ts).",
+        "41. The date picker's library, react-day-picker 10.0.3, is added for building only and kept out of the core set: 24.7 KB compressed, with French dates and time zones.",
+        "44. A message with Annuler already on screen moves into a confirm window when one opens, where Tab reaches Annuler. This already worked; a test now holds it.",
+        "45. New tests: the panel, its phone drawer, the date picker and the time field in the Chrome, Firefox and Safari engines at desk and phone widths; high contrast mode; reduced motion; accessibility checks on every new page; the known gaps written down as named tests."
+      ],
+      "records": ["Δ-193", "Δ-192", "D-100", "Δ-211", "Δ-213"]
+    },
+    {
+      "id": "w4-batch-rules",
+      "group": "invisible",
+      "kind": "batch",
+      "title": "Rules written into DESIGN.md and AGENTS.md",
+      "what": "Your answers of 2026-12-13, written down as rules. Approve as a batch, or mark Needs a change and name the line.",
+      "lines": [
+        "42. When a product's own rule conflicts with an approved design system rule, the product's rule is revised. A tool's quirk may stay as a small, contained exception, marked DS-GAP: <what> (<why>).",
+        "43. Show less is a strong default, not a hard rule, and no data is lost: what leaves a row stays one click away in the panel or the record."
+      ],
+      "records": ["D-106", "D-107"]
+    },
+    {
+      "id": "w4-batch-skeptic",
+      "group": "skeptic",
+      "kind": "batch",
+      "title": "Fixes after the skeptic's review",
+      "what": "Seven fixes from a last review of the wave. Approve as a batch, or mark Needs a change and name the line.",
+      "lines": [
+        "1. Time field: typing no longer opens the list. The down arrow or a click opens it on the step nearest the typed time, so typing 10:10 then Enter saves 10:10, never the first step (Pickup time on the record).",
+        "2. Phone queue: a long press on a row's status or owner ticks the row and opens nothing; while selecting, a tap anywhere on a row, its status included, ticks it.",
+        "3. The panel's due chip shows the word and the date, \"Overdue · Wed, Dec 9\" (job J-2423 in the queue).",
+        "4. The panel's \"•••\" menu: after Archive the focus goes to the next row, after Delete then Cancel to the job's row, after Escape back to \"•••\".",
+        "5. High contrast mode on Windows: the row the panel shows keeps a visible frame.",
+        "6. In the properties list, the labels inside a group line up with the ones outside it.",
+        "7. The record says \"Next step cleared\" when the next step is cleared; the reference pages wrap a static row's long class list instead of letting it run over the examples."
+      ],
+      "records": ["Δ-218"]
+    },
+    {
+      "id": "w4-defaults-panel",
+      "group": "defaults",
+      "kind": "batch",
+      "title": "Defaults: the side panel",
+      "what": "Choices the team made without asking you. Approve as a batch; a no on one line reverts that default only, so name it in a Needs a change note.",
+      "lines": [
+        "46. The panel holds every fact that left the row, and the due date shows once there, as the date chip, not again in the facts list.",
+        "51. Space still ticks a row; Enter on the row the panel already shows opens the full page.",
+        "52. A click moves the focus into the panel; Enter and O leave it on the row.",
+        "53. Opening the panel adds a step to the browser's history, moving to another job replaces it, and Close goes back.",
+        "54. The showcase queue opens job J-2418 in the panel on a wide screen when the address names no job.",
+        "81. When the panel is narrower than 26rem, its top bar keeps the count whole and hides the list's name."
+      ],
+      "records": ["D-96", "D-107", "Δ-197", "Δ-198", "Δ-210"]
+    },
+    {
+      "id": "w4-defaults-rows",
+      "group": "defaults",
+      "kind": "batch",
+      "title": "Defaults: rows and selecting",
+      "what": "Choices the team made without asking you, from your note \"long click to select then checkboxes appear\". Approve as a batch; a no on one line reverts that default only.",
+      "lines": [
+        "49. On a mouse the checkbox also shows on the row under the pointer, since a mouse has no long press.",
+        "76. A mouse in a window narrower than 768 pixels also gets the long press.",
+        "77. Starting to select adds a step to the browser's history, so a phone's Back ends it.",
+        "78. A static list on a touch screen always shows its checkboxes, since it has no long press.",
+        "79. In a list that selects by long press, a touch long press ticks the row and the row's menu steps aside; a right click and the keys still open it.",
+        "82. On a stacked row with an icon or an avatar, the second line sits under the title's text, so a checkbox that appears covers no text."
+      ],
+      "records": ["Δ-215"]
+    },
+    {
+      "id": "w4-defaults-dates",
+      "group": "defaults",
+      "kind": "batch",
+      "title": "Defaults: dates and times",
+      "what": "Choices the team made without asking you. Approve as a batch; a no on one line reverts that default only.",
+      "lines": [
+        "58. In the month, the plan's \"Shift and arrows by week\" is read as the plain Up and Down keys, which move by week.",
+        "59. On a phone the date picker puts the focus on the month, not the typing field, so the keyboard does not cover the month.",
+        "60. A date typed without a year takes the nearest one.",
+        "61. \"Bientôt\" and \"Aujourd'hui\" stay in normal dark text; only overdue takes the warning colour.",
+        "62. A relative time (\"il y a 3 heures\") is a Tab stop only where a page asks for it.",
+        "73. Where a relative time is a Tab stop, its full date shows in a proper tooltip, not the browser's.",
+        "84. On a phone the date picker opens as the same bottom sheet the other pickers use, not the drawer.",
+        "85. The date picker darkens the page behind it, as the other pickers do, so a click outside never lands on the row under it.",
+        "86. Its typing field opens empty, the current date shown as a hint; Effacer shows unless a date is required.",
+        "87. The time field is built on the part whose list can open on the nearest step.",
+        "88. The time field has no label of its own; the page gives it one.",
+        "89. In the time field, Enter picks a step only after the arrows or the mouse moved to one; otherwise it saves the typed time."
+      ],
+      "records": ["D-99", "Δ-193", "Δ-203", "Δ-204"]
+    },
+    {
+      "id": "w4-defaults-record",
+      "group": "defaults",
+      "kind": "batch",
+      "title": "Defaults: the record page",
+      "what": "Choices the team made without asking you, from your answer \"Apply now, 8s Annuler toast\". Approve as a batch; a no on one line reverts that default only.",
+      "lines": [
+        "47. Every edit on the record and in the panel applies at once with Annuler, the pickup time and the due date included; Delete and the invoice stay behind a confirm or a lock.",
+        "55. The record's sidebar folds into \"Details\": open on a tablet (768 to 1023 pixels), closed on a phone.",
+        "56. A locked value's lock is a small button whose tooltip gives the reason.",
+        "57. A text of several lines saves with Ctrl or Cmd+Enter.",
+        "72. The record's properties column is 8 pixels wider than before (296).",
+        "93. The showcase's ops pages are in English (\"Details\", \"Properties\", \"Why it is locked\"); the parts themselves default to French.",
+        "94. The empty History tab is gone and the Activity tab holds the timeline; the old Details card, the files card and the Overview's activity card went (show less).",
+        "95. Pressing the lock shows the reason under the value, since a tooltip never opens on touch.",
+        "96. The times in the record's foot are a Tab stop only with a mouse on a desk.",
+        "97. A neutral timeline icon has a thin edge, since its fill matches the page in operations.",
+        "98. A day with more than 4 activity lines folds its middle lines behind \"3 hidden events\".",
+        "99. If a person opened or closed \"Details\", it resets when the window crosses 768 or 1024 pixels.",
+        "105. Copy link stays inside the record's \"•••\" menu, not as a second button in the header (show less).",
+        "106. The record's tabs stay in its main column beside the properties, not in the header, where their line would run over the sidebar.",
+        "107. The pickup time runs 09:00 to 17:00 by 30 minutes: sample hours for the preview, not the shop's.",
+        "113. An edited text may be 1rem wider than its box (its margins), so the record's title no longer wraps a word early."
+      ],
+      "records": ["D-97", "D-101", "Δ-210", "Δ-214", "Δ-216", "Δ-217"]
+    },
+    {
+      "id": "w4-defaults-top",
+      "group": "defaults",
+      "kind": "batch",
+      "title": "Defaults: the header and the folded sidebar",
+      "what": "Choices the team made without asking you. Approve as a batch; a no on one line reverts that default only.",
+      "lines": [
+        "64. On a phone the header's main button sits full width under the title.",
+        "66. Ctrl or Cmd+\\ folds and unfolds the sidebar.",
+        "91. A trail of one crumb shows nothing on a phone.",
+        "103. The queue's title is hidden on a desk, where the trail names the page, and shows on a phone, where the trail would point to \"Production\", a page that does not exist.",
+        "104. The queue's search and \"+ Filter\" sit in the header's main slot so the desk keeps one row; the search is narrower from 768 to 1023 pixels so \"Job queue\" stays whole.",
+        "108. Only the queue and the record fold the sidebar; the table and the press screen keep the full one.",
+        "109. The fold button sets full or folded, so a person's choice replaces the automatic mode; if the width folded it, the button opens it full.",
+        "110. An icon's name tooltip opens only while the sidebar is folded, and closes when it unfolds.",
+        "111. A folded group shows its items, open or closed, since no heading is there to open it.",
+        "112. The folded look applies under any folded container, so a reference page can show one folded item."
+      ],
+      "records": ["D-102", "D-103", "Δ-205", "Δ-210"]
+    },
+    {
+      "id": "w4-defaults-other",
+      "group": "defaults",
+      "kind": "batch",
+      "title": "Defaults: other pages, code and records",
+      "what": "Choices the team made without asking you. Approve as a batch; a no on one line reverts that default only.",
+      "lines": [
+        "48. A DS-GAP: comment is the mark of a contained exception in a product's code.",
+        "63. The timeline and the record layout get static versions that run no script.",
+        "67. Wrapping is a button option, not a separate size.",
+        "68. The card description's change of type is a fix, not a breaking change: no product passes it a ref.",
+        "69. On Analytics the chart's tooltip stays the chart's own, labelled as such.",
+        "74. The print page's own headings keep Montserrat through their own rule, since one rule on every heading would change the reference pages.",
+        "83. The side panel is not in the core set, since its phone form needs Base UI.",
+        "100. The press screen's \"Done\", \"Now\" and \"To do\" words went with the switch to Steps.",
+        "101. The added row checkbox item is numbered W4-34, after the plan's last item.",
+        "102. timeInZone moved into date-core.ts and takes any moment in time.",
+        "114. Every message moves into an open dialog, not only those with Annuler: one left behind the dialog could be neither read nor closed.",
+        "115. The Dashboard's \"Responsive collection\" label is removed, not renamed; the heading names the work."
+      ],
+      "records": ["D-96", "D-100", "D-105", "D-106", "Δ-194", "Δ-208", "Δ-209", "Δ-211", "Δ-212"]
+    },
+    {
+      "id": "w4-q116",
+      "group": "questions",
+      "kind": "question",
+      "title": "A clock beside \"Bientôt\" and \"Aujourd'hui\"?",
+      "what": "Today only \"En retard\" has an icon; due soon and due today are words alone. The plan first asked for a clock beside those two words.",
+      "page": "?component=due-date&quadrants=1",
+      "views": ["light"],
+      "options": [
+        { "value": "a", "label": "Words alone", "description": "As built. Recommended: your approved rule D-75 says a date that is not late is plain text with no icon, and the words already say it.", "recommended": true, "asBuilt": true },
+        { "value": "b", "label": "A clock icon beside both", "description": "A clock before \"Bientôt\" and \"Aujourd'hui\", as the plan first wrote; D-75 would be amended." }
+      ],
+      "records": ["D-99", "D-75"]
+    },
+    {
+      "id": "w4-q117",
+      "group": "questions",
+      "kind": "question",
+      "title": "The year on a date early next year",
+      "what": "A date in another year shows its year, so in December \"Fri, Jan 15, 2027\" is long enough to push the status onto a second line in one queue row on a phone.",
+      "page": "?page=ops-queue&design=operations",
+      "views": ["phone", "light"],
+      "options": [
+        { "value": "b", "label": "The year only past 6 months ahead", "description": "Recommended: \"Fri, Jan 15\" is clear in December, phone rows stay on one line, and it shows less, as you asked.", "recommended": true },
+        { "value": "a", "label": "Always show the year", "description": "As built. Every date in another year carries it, next month's included.", "asBuilt": true }
+      ],
+      "records": ["D-99"]
+    },
+    {
+      "id": "w4-q118",
+      "group": "questions",
+      "kind": "question",
+      "title": "The side panel's width in the presentation look",
+      "what": "In the presentation look the panel's width token (20rem, 320 pixels) left no room for Close, so the panel holds itself at 360 pixels. The other way is to raise the token itself to 22.5rem (360).",
+      "page": "?page=ops-queue&design=presentation",
+      "views": ["light"],
+      "options": [
+        { "value": "a", "label": "Held to 360 by the panel", "description": "As built. Recommended: the width on screen is the same either way, and no token changes for the presentation products.", "recommended": true, "asBuilt": true },
+        { "value": "b", "label": "Raise the presentation token to 22.5rem", "description": "The token says what is drawn; a token change in the presentation look." }
+      ],
+      "records": ["D-96", "Δ-196"]
+    },
+    {
+      "id": "w4-q119",
+      "group": "questions",
+      "kind": "question",
+      "title": "Titles shift 30 pixels when the mouse enters a list",
+      "what": "On a desk the room for the checkbox opens on the whole list while the mouse is in it, so every title moves right once, then never moves from row to row.",
+      "try": "Move the mouse onto the list, then down the rows.",
+      "page": "?page=ops-queue&design=operations",
+      "views": ["light"],
+      "options": [
+        { "value": "a", "label": "Keep it: one shift, then still", "description": "As built. Recommended: you asked that the checkboxes not break the view, and titles jumping row by row as the mouse moves would be busier.", "recommended": true, "asBuilt": true },
+        { "value": "b", "label": "Room on the hovered row only", "description": "Only the row under the mouse makes room, so that row's title moves as the mouse passes." }
+      ],
+      "records": ["Δ-215"]
+    },
+    {
+      "id": "w4-q120",
+      "group": "questions",
+      "kind": "question",
+      "title": "The grey due date in the panel's facts",
+      "what": "The due date in the panel's facts read in a quieter grey than the other values, and a static due mark took its surrounding colour. The due date has since moved out of the facts into the date chip.",
+      "page": "?page=ops-queue&design=operations",
+      "views": ["light"],
+      "options": [
+        { "value": "a", "label": "Leave it as built", "description": "As built. Recommended: the panel no longer shows the grey date, the static gap is small, and the plan ruled out a new class.", "recommended": true, "asBuilt": true },
+        { "value": "b", "label": "A ud-due-date class for static pages", "description": "Static due marks get the same colours as the app's; a new class the plan ruled out." }
+      ],
+      "records": ["D-99", "Δ-210"]
+    },
+    {
+      "id": "w4-q121",
+      "group": "questions",
+      "kind": "question",
+      "title": "The date chip in the panel has a border",
+      "what": "In the panel the due date is a chip with a border, so it looks heavier than the borderless status and owner beside it. In the record the due date has no border.",
+      "page": "?page=ops-queue&design=operations",
+      "views": ["light", "dark"],
+      "options": [
+        { "value": "b", "label": "Borderless, as in the record", "description": "Recommended: the three values on that line look alike, as in the record, and it is quieter, in line with your answer on cards (no border).", "recommended": true },
+        { "value": "a", "label": "Keep the chip with its border", "description": "As built. The border marks it as a date you can change.", "asBuilt": true }
+      ],
+      "records": ["D-100", "Δ-210"]
+    },
+    {
+      "id": "w4-q122",
+      "group": "questions",
+      "kind": "question",
+      "title": "How a product passes its links to the trail",
+      "what": "A developer's choice: the trail takes a product's router link through renderLink, while the data table and the pagination take linkAs. One name or two across the library.",
+      "page": "?component=breadcrumbs&quadrants=1",
+      "views": ["light"],
+      "options": [
+        { "value": "b", "label": "linkAs, as the data table", "description": "Recommended: one way to pass links across the library, and renaming is free now, before the release; after it, it would be a breaking change.", "recommended": true },
+        { "value": "a", "label": "renderLink", "description": "As built. A function gives the product full control of the link.", "asBuilt": true }
+      ],
+      "records": ["D-102", "Δ-205"]
+    },
+    {
+      "id": "w4-q123",
+      "group": "questions",
+      "kind": "question",
+      "title": "A small script of its own on the static product page",
+      "what": "The static product page carries a short script for the \"Retirer\" undo message, since the shared static script cannot declare an undo in the page's markup.",
+      "try": "Open localhost:3000/static-product.html and press \"Retirer de la sélection\".",
+      "options": [
+        { "value": "a", "label": "Acceptable", "description": "As built. Recommended: the static catalog wires its undo the same way, and a declarative undo is worth building when a second page needs it.", "recommended": true, "asBuilt": true },
+        { "value": "b", "label": "Add a declarative undo to ud-static.js", "description": "The page needs no script of its own; a new decision and more work in this wave." }
+      ],
+      "records": ["Δ-206"]
+    },
+    {
+      "id": "w4-q124",
+      "group": "questions",
+      "kind": "question",
+      "title": "What a screen reader hears for the record's title",
+      "what": "The record's title is a heading holding an editable button, so a screen reader reads it as \"Title Staff kit: ...\", with the word Title in front.",
+      "page": "?page=ops-record&design=operations",
+      "views": ["light"],
+      "options": [
+        { "value": "b", "label": "Move \"Title\" to the button's hint", "description": "Recommended: the heading then reads the job's name alone, which matters to someone moving through the page by headings; \"Title\" is still said as a hint.", "recommended": true },
+        { "value": "a", "label": "Leave it", "description": "As built. The heading reads \"Title\" before the name.", "asBuilt": true }
+      ],
+      "records": ["D-97"]
+    },
+    {
+      "id": "w4-q125",
+      "group": "questions",
+      "kind": "question",
+      "title": "The properties at tablet width",
+      "what": "Between 768 and 1023 pixels the record's properties are open in one long column before the tabs and the body.",
+      "try": "Narrow the window to about 800 pixels.",
+      "page": "?page=ops-record&design=operations",
+      "views": ["light"],
+      "options": [
+        { "value": "a", "label": "One column", "description": "As built. Recommended: a width the shop rarely uses, \"Details\" closes in one tap, and two columns would add a third layout to keep up.", "recommended": true, "asBuilt": true },
+        { "value": "b", "label": "Two columns from 768 to 1023", "description": "The properties take half the height there; one more layout to build and test." }
+      ],
+      "records": ["D-97", "Δ-207"]
+    },
+    {
+      "id": "w4-q126",
+      "group": "questions",
+      "kind": "question",
+      "title": "Effacer on a phone needs a scroll",
+      "what": "On a phone the date picker's Effacer (clear) button sits below the bottom of the sheet, so you scroll the sheet to reach it.",
+      "try": "In the phone frame, open a date and look for Effacer.",
+      "page": "?component=date-picker&quadrants=1",
+      "views": ["phone"],
+      "options": [
+        { "value": "b", "label": "Move Effacer next to the presets", "description": "Recommended: clearing a date should not need a scroll, and the tests already list it as a known gap.", "recommended": true },
+        { "value": "a", "label": "Leave it", "description": "As built. Effacer is reached by scrolling the sheet.", "asBuilt": true }
+      ],
+      "records": ["D-100", "Δ-213"]
+    },
+    {
+      "id": "w4-q127",
+      "group": "questions",
+      "kind": "question",
+      "title": "The floating side panel on a tablet",
+      "what": "From 768 to 1023 pixels the panel floats over the end of the list instead of opening as a sheet that blocks the page.",
+      "try": "Narrow the window to about 1000 pixels and click a row.",
+      "page": "?page=ops-queue&design=operations",
+      "views": ["light"],
+      "options": [
+        { "value": "a", "label": "Floating", "description": "As built. Recommended: J and K keep moving through the list behind it, which a blocking sheet would stop.", "recommended": true, "asBuilt": true },
+        { "value": "b", "label": "A sheet that blocks the page", "description": "The rest of the page waits until the sheet closes, as on a phone." }
+      ],
+      "records": ["Δ-196"]
+    },
+    {
+      "id": "w4-q128",
+      "group": "questions",
+      "kind": "question",
+      "title": "The time field's list steps",
+      "what": "The time field's list steps by 15 minutes unless a page sets its own; the record sets 30.",
+      "page": "?component=time-field&quadrants=1",
+      "views": ["light"],
+      "options": [
+        { "value": "a", "label": "15 minutes by default", "description": "As built. Recommended: a finer default suits most uses, and each page sets its own, as the record does.", "recommended": true, "asBuilt": true },
+        { "value": "b", "label": "30 minutes by default", "description": "A shorter list; a page that needs 15 minutes asks for it." }
+      ],
+      "records": ["D-100"]
+    },
+    {
+      "id": "w4-q129",
+      "group": "questions",
+      "kind": "question",
+      "title": "Should the sidebar fold by itself by default?",
+      "what": "Today the sidebar stays full unless a person folds it; a product may choose an automatic mode that folds it at 880 pixels or less.",
+      "page": "?page=ops-queue&design=operations",
+      "views": ["light"],
+      "options": [
+        { "value": "a", "label": "Full by default; automatic is a product's choice", "description": "As built. Recommended: no product changes width without choosing to, and the full sidebar keeps the names in view.", "recommended": true, "asBuilt": true },
+        { "value": "b", "label": "Automatic by default", "description": "Every product's sidebar folds at 880 pixels or less unless it opts out." }
+      ],
+      "records": ["D-103"]
+    }
+  ],
+  "coverage": [
+    { "line": "1", "item": "w4-peek-panel" },
+    { "line": "2", "item": "w4-peek-resize" },
+    { "line": "3", "item": "w4-peek-address" },
+    { "line": "4", "item": "w4-peek-queue" },
+    { "line": "5", "item": "w4-row-check" },
+    { "line": "6", "item": "w4-row-long-press" },
+    { "line": "7", "item": "w4-menu-keys" },
+    { "line": "8", "item": "w4-dense-list" },
+    { "line": "9", "item": "w4-avatar-small" },
+    { "line": "10", "item": "w4-drawer-full" },
+    { "line": "11", "item": "w4-due-date" },
+    { "line": "12", "item": "w4-relative-time" },
+    { "line": "13", "item": "w4-date-picker" },
+    { "line": "14", "item": "w4-time-field" },
+    { "line": "15", "item": "w4-due-in-pages" },
+    { "line": "16", "item": "w4-breadcrumbs" },
+    { "line": "17", "item": "w4-page-header" },
+    { "line": "18", "item": "w4-record-top" },
+    { "line": "19", "item": "w4-queue-top" },
+    { "line": "20", "item": "w4-rail" },
+    { "line": "21", "item": "w4-rail-reference" },
+    { "line": "22", "item": "w4-record-layout" },
+    { "line": "23", "item": "w4-property-list" },
+    { "line": "24", "item": "w4-editable-text" },
+    { "line": "25", "item": "w4-record-page" },
+    { "line": "26", "item": "w4-timeline" },
+    { "line": "27", "item": "w4-steps" },
+    { "line": "28", "item": "w4-button-wrap" },
+    { "line": "29", "item": "w4-button-icon" },
+    { "line": "30", "item": "w4-card-description" },
+    { "line": "31", "item": "w4-body-font" },
+    { "line": "32", "item": "w4-task-density" },
+    { "line": "33", "item": "w4-static-catalog" },
+    { "line": "34", "item": "w4-static-catalog" },
+    { "line": "35", "item": "w4-static-catalog" },
+    { "line": "36", "item": "w4-static-product" },
+    { "line": "37", "item": "w4-rail-reference" },
+    { "line": "38", "item": "w4-dashboard" },
+    { "line": "39", "item": "w4-analytics" },
+    { "line": "40", "item": "w4-batch-code" },
+    { "line": "41", "item": "w4-batch-code" },
+    { "line": "42", "item": "w4-batch-rules" },
+    { "line": "43", "item": "w4-batch-rules" },
+    { "line": "44", "item": "w4-batch-code" },
+    { "line": "45", "item": "w4-batch-code" },
+    { "line": "skeptic-1", "item": "w4-batch-skeptic" },
+    { "line": "skeptic-2", "item": "w4-batch-skeptic" },
+    { "line": "skeptic-3", "item": "w4-batch-skeptic" },
+    { "line": "skeptic-4", "item": "w4-batch-skeptic" },
+    { "line": "skeptic-5", "item": "w4-batch-skeptic" },
+    { "line": "skeptic-6", "item": "w4-batch-skeptic" },
+    { "line": "skeptic-7", "item": "w4-batch-skeptic" },
+    { "line": "46", "item": "w4-defaults-panel" },
+    { "line": "47", "item": "w4-defaults-record" },
+    { "line": "48", "item": "w4-defaults-other" },
+    { "line": "49", "item": "w4-defaults-rows" },
+    { "line": "50", "item": "w4-q127" },
+    { "line": "51", "item": "w4-defaults-panel" },
+    { "line": "52", "item": "w4-defaults-panel" },
+    { "line": "53", "item": "w4-defaults-panel" },
+    { "line": "54", "item": "w4-defaults-panel" },
+    { "line": "55", "item": "w4-defaults-record" },
+    { "line": "56", "item": "w4-defaults-record" },
+    { "line": "57", "item": "w4-defaults-record" },
+    { "line": "58", "item": "w4-defaults-dates" },
+    { "line": "59", "item": "w4-defaults-dates" },
+    { "line": "60", "item": "w4-defaults-dates" },
+    { "line": "61", "item": "w4-defaults-dates" },
+    { "line": "62", "item": "w4-defaults-dates" },
+    { "line": "63", "item": "w4-defaults-other" },
+    { "line": "64", "item": "w4-defaults-top" },
+    { "line": "65", "item": "w4-q129" },
+    { "line": "66", "item": "w4-defaults-top" },
+    { "line": "67", "item": "w4-defaults-other" },
+    { "line": "68", "item": "w4-defaults-other" },
+    { "line": "69", "item": "w4-defaults-other" },
+    { "line": "70", "item": "w4-q116" },
+    { "line": "71", "item": "w4-q117" },
+    { "line": "72", "item": "w4-defaults-record" },
+    { "line": "73", "item": "w4-defaults-dates" },
+    { "line": "74", "item": "w4-defaults-other" },
+    { "line": "75", "item": "w4-q119" },
+    { "line": "76", "item": "w4-defaults-rows" },
+    { "line": "77", "item": "w4-defaults-rows" },
+    { "line": "78", "item": "w4-defaults-rows" },
+    { "line": "79", "item": "w4-defaults-rows" },
+    { "line": "80", "item": "w4-q118" },
+    { "line": "81", "item": "w4-defaults-panel" },
+    { "line": "82", "item": "w4-defaults-rows" },
+    { "line": "83", "item": "w4-defaults-other" },
+    { "line": "84", "item": "w4-defaults-dates" },
+    { "line": "85", "item": "w4-defaults-dates" },
+    { "line": "86", "item": "w4-defaults-dates" },
+    { "line": "87", "item": "w4-defaults-dates" },
+    { "line": "88", "item": "w4-defaults-dates" },
+    { "line": "89", "item": "w4-defaults-dates" },
+    { "line": "90", "item": "w4-q122" },
+    { "line": "91", "item": "w4-defaults-top" },
+    { "line": "92", "item": "w4-q123" },
+    { "line": "93", "item": "w4-defaults-record" },
+    { "line": "94", "item": "w4-defaults-record" },
+    { "line": "95", "item": "w4-defaults-record" },
+    { "line": "96", "item": "w4-defaults-record" },
+    { "line": "97", "item": "w4-defaults-record" },
+    { "line": "98", "item": "w4-defaults-record" },
+    { "line": "99", "item": "w4-defaults-record" },
+    { "line": "100", "item": "w4-defaults-other" },
+    { "line": "101", "item": "w4-defaults-other" },
+    { "line": "102", "item": "w4-defaults-other" },
+    { "line": "103", "item": "w4-defaults-top" },
+    { "line": "104", "item": "w4-defaults-top" },
+    { "line": "105", "item": "w4-defaults-record" },
+    { "line": "106", "item": "w4-defaults-record" },
+    { "line": "107", "item": "w4-defaults-record" },
+    { "line": "108", "item": "w4-defaults-top" },
+    { "line": "109", "item": "w4-defaults-top" },
+    { "line": "110", "item": "w4-defaults-top" },
+    { "line": "111", "item": "w4-defaults-top" },
+    { "line": "112", "item": "w4-defaults-top" },
+    { "line": "113", "item": "w4-defaults-record" },
+    { "line": "114", "item": "w4-defaults-other" },
+    { "line": "115", "item": "w4-defaults-other" },
+    { "line": "116", "item": "w4-q116" },
+    { "line": "117", "item": "w4-q117" },
+    { "line": "118", "item": "w4-q118" },
+    { "line": "119", "item": "w4-q119" },
+    { "line": "120", "item": "w4-q120" },
+    { "line": "121", "item": "w4-q121" },
+    { "line": "122", "item": "w4-q122" },
+    { "line": "123", "item": "w4-q123" },
+    { "line": "124", "item": "w4-q124" },
+    { "line": "125", "item": "w4-q125" },
+    { "line": "126", "item": "w4-q126" },
+    { "line": "127", "item": "w4-q127" },
+    { "line": "128", "item": "w4-q128" },
+    { "line": "129", "item": "w4-q129" }
+  ]
+}

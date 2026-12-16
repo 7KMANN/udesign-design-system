@@ -18,3 +18,6 @@ test-results/
 # Python bytecode from the print kit and the static helpers (py/udstatic)
 __pycache__/
 *.pyc
+
+# The approval tool demo set writes its answers here; never commit them.
+approvals/fixture-demo.answers.json

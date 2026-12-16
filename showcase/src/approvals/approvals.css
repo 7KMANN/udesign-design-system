@@ -1,0 +1,65 @@
+/* The approval tool (ECH-527). Its frames are the showcase's DeviceFrame (index.css, .showcase-device),
+   which takes its height from --frame-height; its bar puts the buttons in thumb reach on a phone. */
+
+/* On a desk the frames sit side by side; under 768px one shows at a time, a little taller. */
+.approve-frames {
+  --frame-height: clamp(20rem, 52svh, 34rem);
+  align-items: start;
+}
+
+.approve-frames--one {
+  --frame-height: min(30rem, 56svh);
+}
+
+/* The bar. A phone: where it stands, the two quieter answers, then Previous, Approve and Next on the
+   bottom row, where a thumb rests. A desk: one row, Approve last. The note box, when open, sits on top. */
+.approve-bar {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-areas:
+    "meta meta meta"
+    "more more more"
+    "prev main next";
+  gap: var(--space-2);
+  align-items: center;
+}
+
+.approve-bar--note {
+  grid-template-areas:
+    "note note note"
+    "meta meta meta"
+    "more more more"
+    "prev main next";
+}
+
+.approve-bar-note { grid-area: note; }
+.approve-bar-prev { grid-area: prev; }
+.approve-bar-next { grid-area: next; }
+.approve-bar-meta { grid-area: meta; }
+.approve-bar-main { grid-area: main; }
+
+.approve-bar-more {
+  grid-area: more;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+
+@media (min-width: 768px) {
+  .approve-bar {
+    grid-template-columns: auto auto minmax(0, 1fr) auto auto;
+    grid-template-areas: "prev next meta more main";
+    gap: var(--space-3);
+  }
+
+  .approve-bar--note {
+    grid-template-areas:
+      "note note note note note"
+      "prev next meta more main";
+  }
+
+  .approve-bar-more {
+    display: flex;
+    gap: var(--space-2);
+  }
+}
