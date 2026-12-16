@@ -295,6 +295,20 @@ confirmed list that the fix pass built (its item number).
 45. The tests: the board and the grid in three engines, forced colours, the restyle traces in three
     engines, the nesting checks for every host. (W5-13, W5-28, Δ-230, Δ-245)
 
+### Added after the final check (d9b7f1c)
+
+79. ConfirmDialog's neutral tone: the accent confirm for a step that cannot be taken back or sends
+    something outside the app and deletes nothing, such as placing an order; deletes stay red, and a step
+    that can be undone uses the 8s Annuler toast instead, with no confirm. You chose the rule in chat on
+    2026-12-16 ("Neutral confirm, only when it can't be undone (Recommended)"); this checks how it looks.
+    (D-115) http://localhost:3000/?component=confirm-dialog&quadrants=1 , example "Open, neutral",
+    pictures `approvals/wave-5/confirm-neutral-*.png`
+80. Field's grouping parts: `FieldSet`, `FieldLegend`, `FieldGroup` and `FieldTitle`, with shadcn's names
+    and props; the workbench page gains four examples. (Δ-246)
+    http://localhost:3000/?component=field&quadrants=1
+81. No change on screen (in the batch with 37 to 45): `udesign-check` no longer flags the registry's own
+    `pagination.tsx`; `ud-pagination`'s press now counts for its plain buttons. (Δ-246)
+
 ## 2. Defaults taken without asking
 
 Answer yes or no. A no reverts that default only.

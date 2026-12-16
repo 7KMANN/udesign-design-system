@@ -31,6 +31,10 @@
       "title": "Nothing to see"
     },
     {
+      "id": "after-check",
+      "title": "Added after the final check"
+    },
+    {
       "id": "defaults",
       "title": "Defaults taken without asking"
     },
@@ -920,7 +924,8 @@
         "42. The static board names each card's owner for a screen reader, as the React card does.",
         "43. The records and release notes the skeptic corrected: no more --overwrite step, the Boutique and GlobalVision notes, the approved rules each change names, the tooltip's old prop names renamed by hand, the release notes trimmed.",
         "44. Your answers to questions 122 and 124 (b): the trail takes a product's own link component, and a screen reader hears the record title's label as a hint.",
-        "45. New tests: the board and the grid in the Chrome, Firefox and Safari engines, high contrast mode, the restyle traces in three engines, the menus inside every kind of dialog."
+        "45. New tests: the board and the grid in the Chrome, Firefox and Safari engines, high contrast mode, the restyle traces in three engines, the menus inside every kind of dialog.",
+        "81. The design checker no longer flags the registry's own pagination: its page buttons get their press from the pagination's own style, and the checker now reads it there, so the registry's files check clean (one finding before)."
       ],
       "records": [
         "W5-19",
@@ -935,7 +940,54 @@
         "Δ-239",
         "Δ-240",
         "Δ-241",
-        "Δ-245"
+        "Δ-245",
+        "Δ-246"
+      ]
+    },
+    {
+      "id": "w5-confirm-neutral",
+      "group": "after-check",
+      "kind": "change",
+      "title": "A neutral confirm for a step that cannot be taken back",
+      "what": "ConfirmDialog gains a neutral tone, the accent confirm for a step that cannot be taken back or sends something outside the app and deletes nothing, such as placing an order; deletes stay red, and a step that can be undone uses the 8s Annuler toast instead, with no confirm. You already chose this rule in chat on 2026-12-16 (\"Neutral confirm, only when it can't be undone (Recommended)\"), so this checks only how it looks.",
+      "try": "Find the example \"Open, neutral\", just under \"Open, destructive\"; in the Live row, Commander opens it for real.",
+      "records": [
+        "D-115"
+      ],
+      "page": "?component=confirm-dialog&quadrants=1",
+      "views": [
+        "light",
+        "phone"
+      ],
+      "images": [
+        {
+          "src": "wave-5/confirm-neutral-before.png",
+          "label": "Before: the red confirm, now kept for deletes"
+        },
+        {
+          "src": "wave-5/confirm-neutral-light.png",
+          "label": "After: neutral, light, 1280"
+        },
+        {
+          "src": "wave-5/confirm-neutral-dark.png",
+          "label": "After: neutral, dark, 1280"
+        }
+      ]
+    },
+    {
+      "id": "w5-field-parts",
+      "group": "after-check",
+      "kind": "change",
+      "title": "Field gains the parts that group fields",
+      "what": "Field gains FieldSet, FieldLegend, FieldGroup and FieldTitle, with shadcn's names: a set of fields named by its legend, fields stacked 16px apart, and a title that names a group of choices one label cannot. Its reference page gains four examples.",
+      "try": "Scroll to \"A set under a legend\", \"A legend as a label\", \"A disabled set\" and \"A title for a group of controls\".",
+      "records": [
+        "Δ-246"
+      ],
+      "page": "?component=field&quadrants=1",
+      "views": [
+        "light",
+        "phone"
       ]
     },
     {
@@ -1627,6 +1679,18 @@
     {
       "line": "78",
       "item": "w5-q-held"
+    },
+    {
+      "line": "79",
+      "item": "w5-confirm-neutral"
+    },
+    {
+      "line": "80",
+      "item": "w5-field-parts"
+    },
+    {
+      "line": "81",
+      "item": "w5-batch-code"
     }
   ]
 }
