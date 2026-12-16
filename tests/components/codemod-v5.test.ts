@@ -1,0 +1,130 @@
+// @vitest-environment node
+import { spawnSync } from "node:child_process"
+import fs from "node:fs"
+import os from "node:os"
+import path from "node:path"
+import { afterEach, beforeEach, describe, expect, it } from "vitest"
+
+// The v5 codemod (W5-19, Δ-S3d proposed; plan 3.8). Kaleb, on asChild: "Remove it; the codemod
+// converts (Recommended)". It runs on a temp copy of tests/fixtures/codemod-v5/input, placeholder
+// code shaped like GlobalVision and Boutique, and the result must equal expected/.
+
+const root = path.resolve(__dirname, "../..")
+const script = path.join(root, "scripts/codemod-v5.mjs")
+const fixtures = path.join(root, "tests/fixtures/codemod-v5")
+
+function snapshot(dir: string): Record<string, string> {
+  const out: Record<string, string> = {}
+  const walk = (current: string) => {
+    for (const name of fs.readdirSync(current).sort()) {
+      const full = path.join(current, name)
+      if (fs.statSync(full).isDirectory()) walk(full)
+      else out[path.relative(dir, full).replace(/\\/g, "/")] = fs.readFileSync(full, "utf8")
+    }
+  }
+  walk(dir)
+  return out
+}
+
+function codemod(cwd: string, ...args: string[]) {
+  const result = spawnSync(process.execPath, [script, ...args], { cwd, encoding: "utf8" })
+  return { code: result.status, out: result.stdout, err: result.stderr }
+}
+
+let work = ""
+beforeEach(() => {
+  work = fs.mkdtempSync(path.join(os.tmpdir(), "codemod-v5-"))
+  fs.cpSync(path.join(fixtures, "input"), path.join(work, "input"), { recursive: true })
+})
+afterEach(() => {
+  fs.rmSync(work, { recursive: true, force: true })
+})
+
+describe("codemod-v5", () => {
+  it("changes nothing on a dry run, and prints the diff and what it would change", () => {
+    const before = snapshot(path.join(work, "input"))
+    const result = codemod(work, "input")
+    expect(result.code).toBe(0)
+    expect(snapshot(path.join(work, "input"))).toEqual(before)
+    expect(result.out).toContain("6 files read, 4 would change (a dry run: run again with --write)")
+    expect(result.out).toContain("--- input/globalvision/components/jobs/job-actions.tsx")
+    expect(result.out).toContain('+    <Button variant="ghost" render={<Link href={`/jobs/${code}`} />}>Open {code}</Button>')
+  })
+
+  it("writes what expected/ holds with --write, and a second run changes nothing", () => {
+    const write = codemod(work, "input", "--write")
+    expect(write.code).toBe(0)
+    expect(write.out).toContain("4 changed")
+    expect(snapshot(path.join(work, "input"))).toEqual(snapshot(path.join(fixtures, "expected")))
+    const again = codemod(work, "input", "--write")
+    expect(again.code).toBe(0)
+    expect(again.out).toContain("0 changed")
+    expect(snapshot(path.join(work, "input"))).toEqual(snapshot(path.join(fixtures, "expected")))
+  })
+
+  it("leaves the ui folder alone unless --include-ui", () => {
+    codemod(work, "input", "--write")
+    const ui = path.join(work, "input/globalvision/components/ui/button.tsx")
+    expect(fs.readFileSync(ui, "utf8")).toBe(fs.readFileSync(path.join(fixtures, "input/globalvision/components/ui/button.tsx"), "utf8"))
+    const result = codemod(work, "input/globalvision", "--write", "--include-ui")
+    expect(result.out).toContain("changed input/globalvision/components/ui/button.tsx")
+    expect(fs.readFileSync(ui, "utf8")).toContain('<Base render={<a href="/" />}>Home</Base>')
+  })
+
+  it("reports every hand edit with its file, line and step, and writes the report file", () => {
+    const result = codemod(work, "input", "--report", "report.md")
+    const report = fs.readFileSync(path.join(work, "report.md"), "utf8")
+    const steps = [
+      ["input/boutique/src/OrderCard.tsx:27:", "forceMount on SheetContent"],
+      ["input/boutique/src/OrderCard.tsx:35:", "asChild on Pressable with a conditional child"],
+      ["input/boutique/src/theme.css:2:", "[data-state=…] in CSS"],
+      ["input/boutique/src/theme.css:6:", "Radix's scroll lock is gone"],
+      ["input/boutique/tests/order-card.test.tsx:8:", "data-state in a test"],
+      ["input/globalvision/app/settings/settings-tabs.tsx:22:", "onValueCommit on Slider: rename it onValueCommitted"],
+      ["input/globalvision/components/jobs/job-actions.tsx:38:", "onEscapeKeyDown on DialogContent"],
+      ["input/globalvision/components/jobs/job-actions.tsx:39:", "onOpenAutoFocus on DialogContent: use initialFocus"],
+      ["input/globalvision/components/jobs/job-actions.tsx:54:", "a dynamic asChild on Button"],
+      ["input/globalvision/components/jobs/job-actions.tsx:68:", "a data-state selector on Button the codemod cannot map"],
+      ["input/globalvision/components/jobs/job-actions.tsx:83:", 'asChild on DropdownMenuTrigger from "@/components/ui/dropdown-menu": not a registry part yet; it moves to render when dropdown-menu moves to the registry\'s Menu'],
+      ["input/globalvision/components/jobs/job-actions.tsx:85:", "group-data-[state=…] or peer-data-[state=…]"],
+      ["input/globalvision/components/jobs/status-select.tsx:27:", "a Select whose items it cannot see (<StatusOption>, line 33)"],
+      ["input/globalvision/components/jobs/status-select.tsx:31:", "onCloseAutoFocus on SelectContent: use finalFocus"],
+    ]
+    for (const [where, step] of steps) {
+      expect(result.out).toContain(`${where} ${step}`)
+      expect(report).toContain(`- ${where} ${step}`)
+    }
+    expect(result.out).toContain(`By hand (${steps.length + 1}):`)
+    // The Select whose items are a map of SelectItem is not reported.
+    expect(result.out).not.toContain("status-select.tsx:7:")
+  })
+
+  it("exits 2 on a file it cannot parse, and leaves that file alone", () => {
+    const broken = path.join(work, "input/broken.tsx")
+    fs.writeFileSync(broken, "export const Broken = () => <Button asChild><a href='/'>x</a>\n")
+    const result = codemod(work, "input", "--write")
+    expect(result.code).toBe(2)
+    expect(result.err).toContain("codemod-v5: cannot parse input/broken.tsx")
+    expect(fs.readFileSync(broken, "utf8")).toBe("export const Broken = () => <Button asChild><a href='/'>x</a>\n")
+  })
+
+  it("holds its table equal to the registry's exports", async () => {
+    const { V5_TABLE } = (await import(script)) as { V5_TABLE: Record<string, Record<string, string>> }
+    for (const [item, parts] of Object.entries(V5_TABLE)) {
+      const source = fs.readFileSync(path.join(root, "registry/new-york/ui", `${item}.tsx`), "utf8")
+      const exported = new Set<string>()
+      for (const match of source.matchAll(/^export \{([^}]*)\}/gm)) for (const name of match[1].split(",")) exported.add(name.trim().split(/\s+as\s+/).pop()!)
+      for (const match of source.matchAll(/^export (?:function|const) (\w+)/gm)) exported.add(match[1])
+      const components = [...exported].filter((name) => /^[A-Z][a-z]/.test(name)).sort()
+      expect(Object.keys(parts).sort(), `${item}.tsx`).toEqual(components)
+    }
+  })
+
+  it("maps the state classes, and on a trigger open to data-[popup-open]", async () => {
+    const { mapStateClasses } = (await import(script)) as { mapStateClasses: (value: string, trigger?: boolean) => string }
+    expect(mapStateClasses("p-2 data-[state=open]:bg-x hover:data-[state=checked]:ring-1 data-[state=inactive]:hidden")).toBe("p-2 data-[open]:bg-x hover:data-[checked]:ring-1 not-data-[active]:hidden")
+    expect(mapStateClasses("data-[state=open]:bg-x data-[state=closed]:opacity-0", true)).toBe("data-[popup-open]:bg-x not-data-[popup-open]:opacity-0")
+    // group- and peer- point at another element: left alone, reported.
+    expect(mapStateClasses("group-data-[state=open]:rotate-180 peer-data-[state=checked]:block")).toBe("group-data-[state=open]:rotate-180 peer-data-[state=checked]:block")
+  })
+})

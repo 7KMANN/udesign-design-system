@@ -1,0 +1,18 @@
+/* Layout glue for the job board (W5-18, Δ-S3c proposed). Tokens only. The board, its columns, its
+ * cards, the snap under 768px and the moves are the registry's Board and ud-board in dist/tokens.css;
+ * this file only gives it the pane's height. The shell's preview height is the queue's (.oq-shell). */
+
+/* The pane's content: the board with room around it. From 768px the shell is the window, so the board
+ * takes the pane's height and each column's list scrolls under its header; under 768px the page
+ * scrolls and the columns are as tall as the tallest. */
+.ob-content {
+  display: flex;
+  flex-direction: column;
+  min-block-size: 100%;
+  padding: var(--space-3) var(--space-4) var(--space-2);
+}
+@media (min-width: 768px) {
+  .ob-pane.ob-pane { overflow: hidden; }
+  .ob-content { block-size: 100%; }
+  .ob-board { flex: 1 1 auto; min-block-size: 0; }
+}

@@ -39,12 +39,14 @@ describe("the ops-board and ops-costs pages", () => {
     expect(select).toHaveValue(page)
   })
 
-  it("the board stub reads the board's column tokens", async () => {
+  // Wave 5 slice 3 (W5-18, Δ-S3b): the stub became the job board; its columns are ud-board-column,
+  // whose rule in css/components.css reads --board-column and --board-column-width.
+  it("the board page draws the Board's columns", async () => {
     open("?page=ops-board")
     const { container } = render(<App />)
     await screen.findByRole("heading", { level: 1, name: "Board" })
-    expect(container.innerHTML).toContain("w-[clamp(17.5rem,var(--board-column-width,18rem),20rem)]")
-    expect(container.innerHTML).toContain("bg-[var(--board-column,var(--muted))]")
+    expect(screen.getByRole("region", { name: "Jobs by status" })).toHaveAttribute("data-slot", "board")
+    expect(container.querySelectorAll("section.ud-board-column")).toHaveLength(7)
   })
 
   it("the job queue's navigation opens Board and Costs", async () => {

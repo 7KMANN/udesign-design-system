@@ -1,0 +1,112 @@
+import AxeBuilder from "@axe-core/playwright"
+import { expect, test, type Locator, type Page } from "@playwright/test"
+import { board, card, codesIn, defineBoard, openBoard, title } from "./board"
+import { goto } from "./navigate"
+
+// Wave 5 slice 3 (W5-16 to W5-18; D-111, Δ-S3a and Δ-S3c proposed): the Board in Chromium. The
+// shared checks (the mouse drag, the keys, S, the menu, the limit, the folded column, 375) run in
+// every engine from board.ts; here what Chromium alone can drive or what needs one engine: a touch
+// drag with Chromium's own touch events, axe on the page while a card is lifted, and the matrix.
+
+test.use({ browserName: "chromium" })
+defineBoard("chromium")
+
+/** Chromium's own touches, so the pointer is "touch": a press held, then moved in steps, then lifted. */
+async function touchDrag(page: Page, from: Locator, to: { x: number; y: number }, hold: number) {
+  const box = (await from.boundingBox())!
+  const start = { x: box.x + 24, y: box.y + 14 }
+  const cdp = await page.context().newCDPSession(page)
+  await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [start] })
+  await page.waitForTimeout(hold)
+  for (let step = 1; step <= 10; step += 1) {
+    const point = { x: start.x + ((to.x - start.x) * step) / 10, y: start.y + ((to.y - start.y) * step) / 10 }
+    await cdp.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [point] })
+    await page.waitForTimeout(16)
+  }
+  await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] })
+  await cdp.detach()
+}
+
+test.describe("the job board on touch", () => {
+  test.use({ hasTouch: true, isMobile: true })
+
+  test("375: a long press lifts the card and the finger drags it; a quick swipe does not", async ({ page }) => {
+    await openBoard(page, 375)
+    const below = (await card(page, "J-2431").boundingBox())!
+    // A swipe that moves before the 500ms press is a scroll: nothing lifts.
+    await touchDrag(page, card(page, "J-2427"), { x: below.x + 40, y: below.y + below.height - 4 }, 50)
+    expect(await codesIn(page, "draft")).toEqual(["J-2427", "J-2431"])
+    await expect(page.locator("[data-drag-copy]")).toHaveCount(0)
+    // Held 650ms within 8px, it lifts; the finger takes it below J-2431.
+    await touchDrag(page, card(page, "J-2427"), { x: below.x + 40, y: below.y + below.height - 4 }, 650)
+    await expect.poll(() => codesIn(page, "draft")).toEqual(["J-2431", "J-2427"])
+    await expect(page.getByText("Moved J-2427 to position 2")).toBeVisible()
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
+  })
+})
+
+test.describe("the job board's axe", () => {
+  for (const width of [1280, 375]) {
+    for (const theme of ["light", "dark"] as const) {
+      test(`${width}, ${theme}: no axe finding at rest or with a card lifted`, async ({ page }) => {
+        await openBoard(page, width, theme)
+        const scan = async () => {
+          const result = await new AxeBuilder({ page }).include('[data-testid="ops-board"]').analyze()
+          return result.violations.map((violation) => `${violation.id} ${violation.nodes.map((node) => node.target.join(" ")).join(", ")}`)
+        }
+        expect(await scan()).toEqual([])
+        await title(page, "J-2421").focus()
+        await page.keyboard.press("Space")
+        await page.keyboard.press("ArrowDown")
+        await expect(board(page)).toHaveAttribute("data-lifted", "")
+        expect(await scan()).toEqual([])
+        await page.keyboard.press("Escape")
+      })
+    }
+  }
+})
+
+test.describe("the board on the workbench", () => {
+  async function openWorkbench(page: Page, query: string) {
+    await goto(page, `/?${query}`)
+    const bench = page.getByTestId("workbench")
+    await expect(bench).toBeVisible({ timeout: 30_000 })
+    let last = -1
+    await expect
+      .poll(
+        async () => {
+          const count = Number(await bench.getAttribute("data-forced-rules"))
+          const held = count > 0 && count === last
+          last = count
+          return held
+        },
+        { intervals: [300], timeout: 30_000 },
+      )
+      .toBe(true)
+    await page.evaluate(() => document.fonts.ready)
+    await page.mouse.move(0, 0)
+    return bench
+  }
+  const settle = (page: Page) =>
+    page.evaluate(() =>
+      Promise.all(
+        document
+          .getAnimations()
+          .filter((animation) => animation instanceof CSSTransition)
+          .map((animation) => animation.finished.catch(() => undefined)),
+      ),
+    )
+
+  test("the board matrix matches its baseline", async ({ page }) => {
+    // As the other matrix baselines: 1280, four quadrants.
+    await page.setViewportSize({ width: 1280, height: 900 })
+    const bench = await openWorkbench(page, "embed=1&component=board&quadrants=1&viewport=desktop")
+    await settle(page)
+    await expect(bench.locator(".wb-quadrants")).toHaveScreenshot("board-matrix.png", {
+      animations: "disabled",
+      threshold: 0,
+      maxDiffPixels: 100,
+      timeout: 30_000,
+    })
+  })
+})

@@ -397,6 +397,28 @@ const peek = usePeek({ ids: jobs.map((job) => job.id), onOpenPage: (id) => route
 
 `Drawer` gains `size="full"` (the whole height less the top safe area). `DescriptionList` gains `variant="dense"` for a record's facts in operations (static `ud-description-list-dense`), `Avatar` the 24px `size="sm"` for rows (static `ud-avatar-sm`). `ListRow` shows no check at rest: a mouse shows it on the row pointed at, a long press on touch enters selection mode; its `onOpen` receives the click. The static list and detail layout is `ud-list-detail`.
 
+The board, in v5.0.0 (unreleased), installed by name (not in `core`: its menus and its status Picker add `@base-ui/react`):
+
+- `board`: `Board`, `BoardColumn` and `BoardCard`, work in stages as columns of cards. The page owns the data: `onMove({ value, from, to, index, via })` gives each move (by the pointer, the keys or the card's menu), the page applies it at once and calls `toast.undo`, and the focus follows the card. `limit` is advisory ("4 / 6", "Plein" over it), `collapsed` folds a column to a strip that takes drops, `loading` shows three skeleton cards. Pass `owner` as a function, `({ open, onOpenChange }) => <Picker trigger="ghost" open={open} onOpenChange={onOpenChange} … />`, so A opens it. It installs `board-core.ts`: `step`, `lift`, `moveGrab`, `dropIndex`, `autoScroll`, `limitState`, `moveValue` and `BOARD_WORDS`, with no React, for a server or a test. A static board writes the `ud-board` classes.
+
+```tsx
+<Board label="Production" onMove={(move) => { apply(move); toast.undo(`${move.value} moved`, () => restore(move)) }} onOpen={(value) => peek.show(value)} onEscape={peek.escape}>
+  <BoardColumn value="in-production" label="In production" icon={<Factory />} limit={6} sum="38 pieces">
+    {jobs.map((job) => <BoardCard key={job.code} value={job.code} title={job.title} meta={<DueDate value={job.due} />} owner={(control) => <OwnerPicker job={job} {...control} />} />)}
+  </BoardColumn>
+</Board>
+```
+
+Moving a product to v5.0.0 (unreleased): `scripts/codemod-v5.mjs` rewrites its use of the registry's parts, from `asChild` to `render` and from Radix's `data-state` classes to Base UI's (Δ-S3d). Run it from the product's folder against a checkout of this repository, dry first, then with `--write`, then `tsc`, the checker and the tests; fix by hand what it lists. It reads only the elements imported from this registry's items, leaves the ui folder alone (those files come again from the registry) and changes nothing on a second run. CHANGELOG.md "Unreleased: v5.0.0", Breaking, gives each rule and each step.
+
+```bash
+node ../udesign-design-system/scripts/codemod-v5.mjs src            # a dry run: the diff and the hand edits, nothing written
+node ../udesign-design-system/scripts/codemod-v5.mjs src --write    # applies it
+# --ui @/components/ui   the alias of the ui folder (the default)
+# --include-ui           also converts the files in the ui folder
+# --report codemod.md    writes the list of hand edits to a file
+```
+
 The toasts and the undo model, installed by name (not in `core` in v4.1.0: it adds `sonner` ^2.0.8):
 
 - `toaster`: `<Toaster />`, mounted once in the app root, and `toast`. `toast.success("Lien copié")` stays 5s (`--toast-duration`); `toast.error(...)` stays until closed. `toast.undo("Commande archivée", restore)` is for a change that has already applied: it shows "Annuler" for 8s (`--undo-window`) and puts the change on the document's undo stack, so Ctrl or Cmd+Z undoes it after the toast closed, anywhere but in a text field. `{ hold: true, onCommit: send }` is a tick's hold (3s, `--task-undo-window`, the task scenario's bar): nothing is sent until the hold ends, and an undo inside it sends nothing. While a Dialog, a Sheet or a Drawer is open the toasts render inside it, those already on screen too, so an Undo's Annuler is a Tab stop of an open `ConfirmDialog` (v4.3.0, Δ-211). sonner's own `toast()` calls keep working, in the same look. It installs `undo-core.ts`, the stack with no React, beside it.

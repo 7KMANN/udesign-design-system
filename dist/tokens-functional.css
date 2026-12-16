@@ -3832,7 +3832,281 @@ html:has(.ud-dialog:modal, .ud-sheet:modal) { overflow: hidden; }
 /* Wave 5 slice 2 (overlays on Base UI): its rules here. */
 
 /* Wave 5 slice 3 (the board, D-111): ud-board here. It reads --board-column, --board-card,
-   --board-card-hover and --board-column-width (W5-03, Δ-224). */
+   --board-card-hover and --board-column-width (W5-03, Δ-224).
+   Board (W5-16) and its static twin (W5-17, Δ-S3b): kanban columns of cards. A column is a
+   --board-column well, a card a --board-card on it, with no border (Kaleb: "No border ever, tone in
+   content (Recommended)"). The board scrolls sideways on its own, never the page; each column's list
+   scrolls under its 36px header. Under 768px it snaps by column, each column the width less 3rem, so
+   the next one's edge shows. The React Board adds the moves: data-drop-target on the column a card
+   is held over, data-moving-origin on the card that is held, the slot it lands in, and the copy that
+   follows the pointer (data-drag-copy, on <body>). A static board shows the columns, no moves. */
+.ud-board {
+  display: flex;
+  align-items: stretch;
+  gap: var(--space-3);
+  max-inline-size: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  padding-block-end: var(--space-2);
+}
+.ud-board-column {
+  position: relative;
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  inline-size: clamp(17.5rem, var(--board-column-width, 18rem), 20rem);
+  min-block-size: 0;
+  max-block-size: 100%;
+  border-radius: var(--radius-lg);
+  background: var(--board-column, var(--muted));
+  color: var(--foreground);
+}
+/* The column a held card would land in: a 2px inset line in the selected border, no fill. */
+.ud-board-column[data-drop-target] { box-shadow: inset 0 0 0 2px var(--interactive-selected-border); }
+.ud-board-column-header {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  column-gap: var(--space-2);
+  min-block-size: 2.25rem;
+  padding-block: var(--space-1);
+  padding-inline: var(--space-3) var(--space-1);
+  border-start-start-radius: var(--radius-lg);
+  border-start-end-radius: var(--radius-lg);
+  background: var(--board-column, var(--muted));
+  font-size: var(--text-body, 1rem);
+  line-height: var(--text-body-leading, 1.5rem);
+}
+/* One line: in a tight header the sum gives way first, then the column's name, each with an ellipsis;
+   the count, the limit and the buttons keep their room. */
+.ud-board-column-header > :is(h2, h3, h4) {
+  display: inline-flex;
+  flex: 0 1 auto;
+  align-items: center;
+  gap: var(--space-2);
+  min-inline-size: 0;
+  margin: 0;
+  font: inherit;
+  font-weight: var(--fw-medium);
+  white-space: nowrap;
+}
+.ud-board-column-header [data-slot="board-column-name"] { min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; }
+.ud-board-column-header svg { flex: none; inline-size: 1rem; block-size: 1rem; }
+.ud-board-column-header [data-slot="board-column-icon"] { display: inline-flex; color: var(--muted-foreground); }
+/* The count in words, for a screen reader: the heading says "4 commandes sur 6", the eye reads "4 / 6". */
+.ud-board-column-header [data-slot="board-column-count"] {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+/* The count against the advisory limit: quiet under it, in ink at it, the warning tone and "Plein" over it. */
+.ud-board-limit {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-1);
+  color: var(--muted-foreground);
+  font-size: var(--text-sm, 0.875rem);
+  line-height: var(--text-sm-leading, 1.25rem);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.ud-board-limit[data-at] { color: var(--foreground); }
+.ud-board-limit[data-over] { color: var(--tone-warning-foreground); font-weight: var(--fw-medium); }
+.ud-board-column-header [data-slot="board-column-sum"] { min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; color: var(--muted-foreground); font-size: var(--text-sm, 0.875rem); line-height: var(--text-sm-leading, 1.25rem); white-space: nowrap; }
+.ud-board-column-header [data-slot="board-column-actions"] { display: inline-flex; flex: none; align-items: center; margin-inline-start: auto; }
+/* An open column's header is a grid: the name, its count or limit, then the buttons at the end, on
+   one line; a sum ("38 pièces") takes a second line under the name, so the name and the limit never
+   give way to it. The name is cut with an ellipsis only when the column is too narrow for all three. */
+.ud-board-column:not([data-collapsed]) .ud-board-column-header {
+  display: grid;
+  grid-template-columns: minmax(0, max-content) max-content minmax(0, 1fr) max-content;
+  grid-template-areas: "name limit . actions" "sum sum sum sum";
+  row-gap: 0;
+}
+.ud-board-column:not([data-collapsed]) .ud-board-column-header > :is(h2, h3, h4) { grid-area: name; }
+.ud-board-column:not([data-collapsed]) .ud-board-column-header > .ud-board-limit { grid-area: limit; }
+.ud-board-column:not([data-collapsed]) .ud-board-column-header > [data-slot="board-column-sum"] { grid-area: sum; margin-block-start: calc(var(--space-1) * -1); padding-block-end: var(--space-1); }
+.ud-board-column:not([data-collapsed]) .ud-board-column-header:has([data-slot="board-column-icon"]) > [data-slot="board-column-sum"] { padding-inline-start: calc(1rem + var(--space-2)); }
+.ud-board-column:not([data-collapsed]) .ud-board-column-header > [data-slot="board-column-actions"] { grid-area: actions; }
+.ud-board-cards {
+  position: relative;
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-block-size: 0;
+  margin: 0;
+  padding: 0 var(--space-2) var(--space-2);
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  list-style: none;
+}
+.ud-board-column [data-slot="board-empty"] {
+  margin: 0;
+  padding: var(--space-1) var(--space-3) var(--space-2);
+  color: var(--muted-foreground);
+  font-size: var(--text-sm, 0.875rem);
+  line-height: var(--text-sm-leading, 1.25rem);
+}
+/* A card: 12px inside (8 compact, from --row-height: 44 gives 12, 36 gives 8), --radius-lg, 8px
+   apart. The title, two lines at most, is its one press, stretched over it; the meta line under it
+   holds the due date and the owner; the "•••" sits at the meta line's end. */
+.ud-board-card {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  row-gap: var(--space-1);
+  column-gap: var(--space-2);
+  padding: max(var(--space-2), calc(var(--row-height, 2.75rem) / 2 - 0.625rem));
+  border-radius: var(--radius-lg);
+  background: var(--board-card, var(--card));
+  color: var(--foreground);
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+  user-select: none;
+  transition: background-color var(--motion-duration-instant) var(--motion-easing-standard);
+}
+@media (hover: hover) {
+  .ud-board-card:hover { background: var(--board-card-hover, var(--board-card, var(--card))); }
+}
+/* Its peek is open, or its menu: the hover tone stays, so the open card is the one pointed at. */
+.ud-board-card[data-current],
+.ud-board-card:has(> [data-slot="board-card-actions"] :is([data-popup-open], [aria-expanded="true"])) { background: var(--board-card-hover, var(--board-card, var(--card))); }
+.ud-board-card-title {
+  grid-column: 1 / -1;
+  display: -webkit-box;
+  overflow: hidden;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: var(--text-body, 1rem);
+  line-height: var(--text-body-leading, 1.5rem);
+  font-weight: var(--fw-medium);
+  text-align: start;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  cursor: pointer;
+}
+/* The stretched press: over the whole card, under its owner and its "•••". */
+.ud-board-card-title::after { content: ""; position: absolute; inset: 0; border-radius: var(--radius-lg); }
+/* The press is a layer of its own under the words, over the card's fill (Chromium does not restyle a
+   :has() with :active on a real press, as on ud-list-row). */
+.ud-board-card-title::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: var(--radius-lg);
+  pointer-events: none;
+  transition: background-color var(--motion-duration-instant) var(--motion-easing-standard);
+}
+.ud-board-card-title:active::before { background: var(--interactive-pressed); }
+/* The ring is drawn inside the card, so no list that scrolls cuts it off. */
+.ud-board-card-title:focus-visible { outline-style: none; }
+.ud-board-card-title:focus-visible::after,
+.ud-board[data-keyboard] .ud-board-card[data-highlighted] > .ud-board-card-title::after {
+  outline: var(--focus-ring-width, 2px) solid var(--interactive-focus);
+  outline-offset: calc(var(--focus-ring-width, 2px) * -1);
+}
+.ud-board-card-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  min-inline-size: 0;
+  min-block-size: var(--text-sm-leading, 1.25rem);
+  color: var(--muted-foreground);
+  font-size: var(--text-sm, 0.875rem);
+  line-height: var(--text-sm-leading, 1.25rem);
+}
+.ud-board-card-meta svg { flex: none; inline-size: 1rem; block-size: 1rem; }
+.ud-board-card-meta > [data-slot="board-card-owner"] { position: relative; z-index: 1; display: inline-flex; margin-inline-start: auto; }
+.ud-board-card > [data-slot="board-card-actions"] { position: relative; z-index: 1; display: inline-flex; grid-column: 2; }
+/* The "•••" shows on a mouse when the card is pointed at, focused or its menu is open; on touch and
+   under 768px it always shows: it is the phone's way to move a card (WCAG 2.5.7). */
+@media (hover: hover) and (pointer: fine) and (min-width: 768px) {
+  .ud-board-card > [data-slot="board-card-actions"] { opacity: 0; transition: opacity var(--motion-duration-fast) var(--motion-easing-standard); }
+  .ud-board-card:hover > [data-slot="board-card-actions"] { opacity: 1; }
+}
+.ud-board-card:focus-within > [data-slot="board-card-actions"],
+.ud-board-card > [data-slot="board-card-actions"]:has([data-popup-open], [aria-expanded="true"]) { opacity: 1; }
+.ud-board-card[aria-busy="true"] .ud-board-card-title { color: var(--muted-foreground); }
+/* Moving. The held card keeps its place empty; the others slide on standard to open the slot (none
+   under reduced motion, whose durations are 0); the slot holds the keyboard's lifted copy or, for the
+   pointer, stays empty. */
+.ud-board-card[data-shifted] { transition: transform var(--motion-duration-standard) var(--motion-easing-standard), background-color var(--motion-duration-instant) var(--motion-easing-standard); }
+.ud-board-card[data-moving-origin] { opacity: 0; }
+.ud-board-cards > [data-slot="board-drop-slot"] {
+  position: absolute;
+  inset-inline: var(--space-2);
+  border-radius: var(--radius-lg);
+  pointer-events: none;
+}
+.ud-board-cards > [data-slot="board-drop-slot"]:not([data-copy]) { box-sizing: border-box; border: var(--border-width, 1px) dashed var(--muted-foreground); }
+.ud-board-cards > [data-slot="board-drop-slot"] > .ud-board-card { block-size: 100%; }
+/* Lifted by the keys, or following the pointer: raised on --shadow-3 with the focus ring. */
+.ud-board-card:is([data-lifted], [data-drag-copy]) { box-shadow: var(--shadow-3); outline: var(--focus-ring-width, 2px) solid var(--interactive-focus); outline-offset: calc(var(--focus-ring-width, 2px) * -1); }
+.ud-board-card[data-drag-copy] { position: fixed; z-index: var(--z-popover, 60); margin: 0; pointer-events: none; list-style: none; }
+.ud-board-card:is([data-lifted], [data-drag-copy]) [data-slot="board-card-actions"] { opacity: 1; }
+:root[data-board-dragging],
+:root[data-board-dragging] * { cursor: grabbing; }
+:root[data-board-dragging] .ud-board { scroll-snap-type: none; }
+/* A folded column: a 44px strip, its name set vertically with its count; it takes drops at its top. */
+.ud-board-column[data-collapsed] { inline-size: 2.75rem; }
+.ud-board-column[data-collapsed] .ud-board-column-header { flex: 1 1 auto; align-items: stretch; padding: 0; background: none; }
+.ud-board-column[data-collapsed] .ud-board-column-header > :is(h2, h3, h4) { flex: 1 1 auto; align-items: stretch; }
+.ud-board-column[data-collapsed] .ud-board-column-header > :is(h2, h3, h4),
+.ud-board-column[data-collapsed] [data-slot="board-column-toggle"] { writing-mode: vertical-rl; }
+.ud-board-column[data-collapsed] [data-slot="board-column-toggle"] {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  justify-content: flex-start;
+  gap: var(--space-2);
+  min-inline-size: var(--touch-target-min, 2.75rem);
+  padding: var(--space-3) 0;
+  border: 0;
+  border-radius: var(--radius-lg);
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  transition: background-color var(--motion-duration-instant) var(--motion-easing-standard);
+}
+@media (hover: hover) {
+  .ud-board-column[data-collapsed] [data-slot="board-column-toggle"]:hover { background: var(--interactive-hover); }
+}
+.ud-board-column[data-collapsed] [data-slot="board-column-toggle"]:active { background: var(--interactive-pressed); }
+.ud-board-column[data-collapsed] [data-slot="board-column-toggle"]:focus-visible { outline: var(--focus-ring-width, 2px) solid var(--interactive-focus); outline-offset: calc(var(--focus-ring-width, 2px) * -1); }
+.ud-board-column[data-collapsed] .ud-board-column-header > :is(h2, h3, h4):not(:has(> [data-slot="board-column-toggle"])) { padding-block: var(--space-3); padding-inline: var(--space-2); }
+/* Under 768px: one column a screen, snapped, the next one's edge in sight. */
+@media (max-width: 767.98px) {
+  .ud-board { scroll-snap-type: x mandatory; scroll-padding-inline: 0; }
+  .ud-board-column { inline-size: calc(100% - 3rem); scroll-snap-align: start; }
+  .ud-board-column[data-collapsed] { inline-size: 2.75rem; scroll-snap-align: end; }
+}
+/* Forced colours: the tones and the shadows are gone, so a card takes a 1px line of the text colour,
+   the target column a ring (the system colours it), and the held card the highlight. */
+@media (forced-colors: active) {
+  .ud-board-card { border: 1px solid CanvasText; }
+  .ud-board-column[data-drop-target] { outline: var(--focus-ring-width, 2px) solid var(--interactive-focus); outline-offset: calc(var(--focus-ring-width, 2px) * -1); }
+  .ud-board-card:is([data-lifted], [data-drag-copy]) { outline-color: Highlight; }
+}
 
 /* Wave 5 slice 4 (the edit grid, D-112): its rules here. */
 

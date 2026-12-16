@@ -1,0 +1,8 @@
+/* Placeholder styles shaped like Boutique's. */
+.cart-trigger[data-state="open"] {
+  font-weight: 600;
+}
+
+body[data-scroll-locked] {
+  padding-right: var(--removed-body-scroll-bar-size);
+}

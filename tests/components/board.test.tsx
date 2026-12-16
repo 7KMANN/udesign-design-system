@@ -1,0 +1,419 @@
+import * as React from "react"
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react"
+import userEvent from "@testing-library/user-event"
+import axe from "axe-core"
+import { afterEach, describe, expect, it, vi } from "vitest"
+
+import { Board, BoardCard, BoardColumn, type BoardMove } from "@/components/ui/board"
+import { moveValue, type BoardColumnLayout } from "@/components/ui/board-core"
+import { Picker } from "@/components/ui/picker"
+
+// Board (W5-16; D-111 and Δ-S3a proposed). Roles and names, the counts, one Tab stop, the keyboard
+// move with its words and onMove, the focus after a move, S, A, the menu path and a locked card.
+// The pointer drag, the snap at 375 and the engines are measured in a browser: tests/e2e/board.spec.ts.
+
+const TITLES: Record<string, string> = {
+  "J-1": "24 casquettes brodées",
+  "J-2": "48 t-shirts DTF",
+  "J-3": "60 tuques",
+  "J-4": "36 cotons ouatés",
+  "J-5": "12 polos",
+}
+const START: BoardColumnLayout[] = [
+  { column: "todo", values: ["J-1", "J-2"] },
+  { column: "doing", values: ["J-3", "J-4", "J-5"] },
+  { column: "done", values: [] },
+]
+const LABELS: Record<string, string> = { todo: "À faire", doing: "En production", done: "Prêt" }
+
+function Production({
+  onMove = () => undefined,
+  onOpen = () => undefined,
+  locked = [],
+  start = START,
+  ownerOpen,
+  limit = 2,
+}: {
+  onMove?: (move: BoardMove) => void
+  onOpen?: (value: string) => void
+  locked?: string[]
+  start?: BoardColumnLayout[]
+  ownerOpen?: (value: string, open: boolean) => void
+  limit?: number
+}) {
+  const [layout, setLayout] = React.useState(start)
+  return (
+    <div lang="fr">
+      <Board
+        label="Production"
+        onMove={(move) => {
+          onMove(move)
+          setLayout((current) => moveValue(current, { value: move.value, to: move.to, index: move.index }))
+        }}
+        onOpen={(value) => onOpen(value)}
+      >
+        {layout.map((column) => (
+          <BoardColumn key={column.column} value={column.column} label={LABELS[column.column]} limit={column.column === "doing" ? limit : undefined}>
+            {column.values.map((value) => (
+              <BoardCard
+                key={value}
+                value={value}
+                title={TITLES[value]}
+                locked={locked.includes(value)}
+                meta={<span>ven. 18 déc.</span>}
+                owner={(control) => (
+                  <Picker
+                    label="Responsable"
+                    trigger="ghost"
+                    items={[{ value: "Maya", label: "Maya" }, { value: "Léo", label: "Léo" }]}
+                    value="Maya"
+                    open={control.open}
+                    onOpenChange={(next) => {
+                      ownerOpen?.(value, next)
+                      control.onOpenChange(next)
+                    }}
+                  />
+                )}
+              />
+            ))}
+          </BoardColumn>
+        ))}
+      </Board>
+    </div>
+  )
+}
+
+const titleOf = (value: string) => screen.getByRole("button", { name: TITLES[value] })
+const said = () => document.querySelector('[data-slot="board-announcer"]')?.textContent?.replace(/ $/, "") ?? ""
+const columnOf = (value: string) => titleOf(value).closest<HTMLElement>('[data-slot="board-column"]')?.dataset.value
+
+afterEach(() => {
+  document.documentElement.removeAttribute("data-single-keys")
+  document.documentElement.removeAttribute("data-theme")
+})
+
+describe("Board: what it says", () => {
+  it("is a region; each column a section named by its heading, with its count in words; the cards a list", () => {
+    render(<Production />)
+    expect(screen.getByRole("region", { name: "Production" })).toBeInTheDocument()
+    expect(screen.getByRole("heading", { level: 2, name: "À faire, 2 commandes" })).toBeInTheDocument()
+    // Over the advisory limit: the words say it full, the eye reads "3 / 2" and "Plein".
+    const doing = screen.getByRole("heading", { level: 2, name: "En production, 3 commandes sur 2, plein" })
+    const column = doing.closest("section")!
+    expect(column).toHaveAttribute("aria-labelledby", doing.id)
+    const limit = column.querySelector(".ud-board-limit")!
+    expect(limit).toHaveAttribute("aria-hidden", "true")
+    expect(limit).toHaveAttribute("data-over")
+    expect(limit.textContent).toBe("3 / 2Plein")
+    expect(within(column).getByRole("list")).toBeInTheDocument()
+    expect(within(column).getAllByRole("listitem")).toHaveLength(3)
+    // The empty column says so.
+    expect(screen.getByText("Aucune commande")).toBeInTheDocument()
+  })
+
+  it("marks the limit in ink when the column is at it", () => {
+    render(<Production limit={3} />)
+    const limit = screen.getByRole("heading", { name: "En production, 3 commandes sur 3" }).closest("section")!.querySelector(".ud-board-limit")!
+    expect(limit).toHaveAttribute("data-at")
+    expect(limit).not.toHaveAttribute("data-over")
+  })
+
+  it("points every title at the one instruction", () => {
+    render(<Production />)
+    const instruction = screen.getByText("Espace pour soulever, flèches pour déplacer, Espace pour déposer, Échap pour annuler. S pour changer de colonne.")
+    for (const value of Object.keys(TITLES)) expect(titleOf(value).getAttribute("aria-describedby")).toContain(instruction.id)
+    expect(document.querySelectorAll('[role="status"][data-slot="board-announcer"]')).toHaveLength(1)
+  })
+
+  it("speaks English under an English lang", () => {
+    render(
+      <div lang="en">
+        <Board label="Jobs">
+          <BoardColumn value="a" label="To do" limit={1}>
+            <BoardCard value="x" title="One" />
+            <BoardCard value="y" title="Two" />
+          </BoardColumn>
+        </Board>
+      </div>,
+    )
+    expect(screen.getByRole("heading", { name: "To do, 2 of 1 jobs, full" })).toBeInTheDocument()
+    expect(screen.getByText("Space to lift, arrows to move, Space to drop, Escape to cancel. S to change column.")).toBeInTheDocument()
+  })
+
+  it("passes axe in both themes", async () => {
+    const { container } = render(<Production />)
+    for (const theme of ["light", "dark"]) {
+      document.documentElement.setAttribute("data-theme", theme)
+      const result = await axe.run(container, { rules: { region: { enabled: false } } })
+      expect(result.violations.map((violation) => `${theme} ${violation.id}`)).toEqual([])
+    }
+  })
+})
+
+describe("Board: one Tab stop and the highlight", () => {
+  it("gives the cards one Tab stop, which follows the keys", async () => {
+    const user = userEvent.setup()
+    render(<Production />)
+    const stops = () => Object.keys(TITLES).filter((value) => titleOf(value).tabIndex === 0)
+    expect(stops()).toEqual(["J-1"])
+    // A column's own buttons keep their Tab stops (slice's reading of WCAG 2.1.1): the first column's
+    // "•••" comes before its cards.
+    await user.tab()
+    expect(screen.getByRole("button", { name: "Actions pour la colonne À faire" })).toHaveFocus()
+    await user.tab()
+    expect(titleOf("J-1")).toHaveFocus()
+    await user.keyboard("j")
+    expect(titleOf("J-2")).toHaveFocus()
+    expect(stops()).toEqual(["J-2"])
+    await user.keyboard("{ArrowRight}")
+    expect(titleOf("J-4")).toHaveFocus()
+    await user.keyboard("{End}")
+    expect(titleOf("J-5")).toHaveFocus()
+    await user.keyboard("k")
+    expect(titleOf("J-4")).toHaveFocus()
+    await user.keyboard("{Home}")
+    expect(titleOf("J-3")).toHaveFocus()
+    await user.keyboard("{ArrowLeft}")
+    expect(titleOf("J-1")).toHaveFocus()
+    await user.keyboard("{Control>}{End}{/Control}")
+    expect(titleOf("J-5")).toHaveFocus()
+    await user.keyboard("{Control>}{Home}{/Control}")
+    expect(titleOf("J-1")).toHaveFocus()
+    // The card's own controls are reached by keys, never by Tab.
+    expect(screen.getAllByRole("button", { name: /Plus d'actions pour/ }).every((button) => button.tabIndex === -1)).toBe(true)
+  })
+
+  it("opens with Enter, O and a click", async () => {
+    const user = userEvent.setup()
+    const onOpen = vi.fn()
+    render(<Production onOpen={onOpen} />)
+    await user.click(titleOf("J-2"))
+    expect(onOpen).toHaveBeenLastCalledWith("J-2")
+    titleOf("J-1").focus()
+    await user.keyboard("{Enter}")
+    expect(onOpen).toHaveBeenLastCalledWith("J-1")
+    await user.keyboard("j")
+    await user.keyboard("o")
+    expect(onOpen).toHaveBeenLastCalledWith("J-2")
+  })
+
+  it("turns J, K, O and S off with single keys off; the arrows stay", async () => {
+    const user = userEvent.setup()
+    document.documentElement.setAttribute("data-single-keys", "off")
+    render(<Production />)
+    titleOf("J-1").focus()
+    await user.keyboard("j")
+    expect(titleOf("J-1")).toHaveFocus()
+    await user.keyboard("{ArrowDown}")
+    expect(titleOf("J-2")).toHaveFocus()
+  })
+})
+
+describe("Board: the keyboard move", () => {
+  it("lifts with Space, moves the slot with the arrows, drops with Space and says each step", async () => {
+    const user = userEvent.setup()
+    const onMove = vi.fn()
+    const onOpen = vi.fn()
+    render(<Production onMove={onMove} onOpen={onOpen} />)
+    titleOf("J-2").focus()
+    await user.keyboard(" ")
+    expect(said()).toBe("48 t-shirts DTF soulevée. À faire, position 2 sur 2.")
+    expect(screen.getByRole("region", { name: "Production" })).toHaveAttribute("data-lifted")
+    await user.keyboard("{ArrowUp}")
+    expect(said()).toBe("À faire, position 1 sur 2.")
+    await user.keyboard("{ArrowRight}")
+    expect(said()).toBe("En production, position 1 sur 4.")
+    await user.keyboard("{ArrowDown}")
+    expect(said()).toBe("En production, position 2 sur 4.")
+    await user.keyboard(" ")
+    expect(onMove).toHaveBeenCalledWith({ value: "J-2", from: "todo", to: "doing", index: 1, via: "keyboard" })
+    expect(said()).toBe("Déplacée vers En production, position 2.")
+    // The card is drawn at its new place, and the focus followed it there; Space did not open it.
+    await waitFor(() => expect(columnOf("J-2")).toBe("doing"))
+    expect(titleOf("J-2")).toHaveFocus()
+    expect(onOpen).not.toHaveBeenCalled()
+    expect(screen.getByRole("region", { name: "Production" })).not.toHaveAttribute("data-lifted")
+  })
+
+  it("drops with Enter, and takes a folded or empty column at its top", async () => {
+    const user = userEvent.setup()
+    const onMove = vi.fn()
+    render(<Production onMove={onMove} />)
+    titleOf("J-5").focus()
+    await user.keyboard(" {ArrowRight}")
+    expect(said()).toBe("Prêt, position 1 sur 1.")
+    await user.keyboard("{Enter}")
+    expect(onMove).toHaveBeenCalledWith({ value: "J-5", from: "doing", to: "done", index: 0, via: "keyboard" })
+    await waitFor(() => expect(columnOf("J-5")).toBe("done"))
+  })
+
+  it("cancels with Escape, Tab or a press: nothing moves", async () => {
+    const user = userEvent.setup()
+    const onMove = vi.fn()
+    render(<Production onMove={onMove} />)
+    titleOf("J-1").focus()
+    await user.keyboard(" {ArrowRight}{Escape}")
+    expect(said()).toBe("Déplacement annulé.")
+    expect(screen.getByRole("region", { name: "Production" })).not.toHaveAttribute("data-lifted")
+    await user.keyboard(" {ArrowDown}")
+    await user.tab()
+    expect(said()).toBe("Déplacement annulé.")
+    titleOf("J-1").focus()
+    await user.keyboard(" ")
+    fireEvent.pointerDown(document.body)
+    expect(said()).toBe("Déplacement annulé.")
+    expect(onMove).not.toHaveBeenCalled()
+    expect(columnOf("J-1")).toBe("todo")
+  })
+
+  it("says a drop at the same place is cancelled and calls nothing", async () => {
+    const user = userEvent.setup()
+    const onMove = vi.fn()
+    render(<Production onMove={onMove} />)
+    titleOf("J-3").focus()
+    await user.keyboard("  ")
+    expect(said()).toBe("Déplacement annulé.")
+    expect(onMove).not.toHaveBeenCalled()
+  })
+
+  it("does not lift a locked card, and says why", async () => {
+    const user = userEvent.setup()
+    const onMove = vi.fn()
+    render(<Production onMove={onMove} locked={["J-1"]} />)
+    expect(screen.getByRole("img", { name: "Verrouillée" })).toBeInTheDocument()
+    titleOf("J-1").focus()
+    await user.keyboard(" ")
+    expect(said()).toBe("24 casquettes brodées est verrouillée.")
+    expect(screen.getByRole("region", { name: "Production" })).not.toHaveAttribute("data-lifted")
+    expect(onMove).not.toHaveBeenCalled()
+    await user.keyboard("s")
+    expect(said()).toBe("24 casquettes brodées est verrouillée.")
+    expect(screen.queryByRole("listbox")).not.toBeInTheDocument()
+  })
+})
+
+describe("Board: S, A and the menu", () => {
+  it("S picks a column, and the card lands at its top", async () => {
+    const user = userEvent.setup()
+    const onMove = vi.fn()
+    render(<Production onMove={onMove} />)
+    titleOf("J-1").focus()
+    await user.keyboard("s")
+    const list = await screen.findByRole("listbox")
+    await user.click(within(list).getByRole("option", { name: "Prêt" }))
+    expect(onMove).toHaveBeenCalledWith({ value: "J-1", from: "todo", to: "done", index: 0, via: "keyboard" })
+    await waitFor(() => expect(columnOf("J-1")).toBe("done"))
+    await waitFor(() => expect(titleOf("J-1")).toHaveFocus())
+  })
+
+  it("A opens the card's owner", async () => {
+    const user = userEvent.setup()
+    const ownerOpen = vi.fn()
+    render(<Production ownerOpen={ownerOpen} />)
+    titleOf("J-1").focus()
+    await user.keyboard("j")
+    await user.keyboard("a")
+    expect(await screen.findByRole("listbox")).toBeInTheDocument()
+    expect(document.querySelector('[data-value="J-2"] [data-slot="picker"]')).toHaveAttribute("aria-expanded", "true")
+  })
+
+  it("Shift+F10 opens the card's menu; En bas de la colonne reorders it", async () => {
+    const user = userEvent.setup()
+    const onMove = vi.fn()
+    render(<Production onMove={onMove} />)
+    titleOf("J-3").focus()
+    await user.keyboard("{Shift>}{F10}{/Shift}")
+    const menu = await screen.findByRole("menu", { name: "Plus d'actions pour 60 tuques" })
+    expect(within(menu).getByRole("menuitem", { name: "En haut de la colonne" })).toHaveAttribute("aria-disabled", "true")
+    await user.click(within(menu).getByRole("menuitem", { name: "En bas de la colonne" }))
+    expect(onMove).toHaveBeenLastCalledWith({ value: "J-3", from: "doing", to: "doing", index: 2, via: "menu" })
+    await waitFor(() => expect(document.querySelectorAll('[data-value="doing"] [data-slot="board-card"]')[2]).toHaveAttribute("data-value", "J-3"))
+  })
+
+  it("the card's \"•••\" opens the same menu with a press: Déplacer vers… lists the columns", async () => {
+    const user = userEvent.setup()
+    const onMove = vi.fn()
+    render(<Production onMove={onMove} />)
+    await user.click(screen.getByRole("button", { name: "Plus d'actions pour 24 casquettes brodées" }))
+    const next = await screen.findByRole("menu", { name: "Plus d'actions pour 24 casquettes brodées" })
+    await user.click(within(next).getByRole("menuitem", { name: "Déplacer vers…" }))
+    const columns = await screen.findByRole("menu", { name: "Déplacer vers…" })
+    expect(within(columns).getByRole("menuitem", { name: "À faire" })).toHaveAttribute("aria-disabled", "true")
+    // The parent menu takes no pointer while its submenu is open (Base UI's hover guard): a click, not a pointer path.
+    fireEvent.click(within(columns).getByRole("menuitem", { name: "En production" }))
+    expect(onMove).toHaveBeenLastCalledWith({ value: "J-1", from: "todo", to: "doing", index: 0, via: "menu" })
+    await waitFor(() => expect(columnOf("J-1")).toBe("doing"))
+  })
+
+  it("disables the moves of a locked card in its menu", async () => {
+    const user = userEvent.setup()
+    render(<Production locked={["J-4"]} />)
+    await user.click(screen.getByRole("button", { name: "Plus d'actions pour 36 cotons ouatés" }))
+    const menu = await screen.findByRole("menu")
+    for (const name of ["Déplacer vers…", "En haut de la colonne", "En bas de la colonne"]) {
+      expect(within(menu).getByRole("menuitem", { name })).toHaveAttribute("aria-disabled", "true")
+    }
+  })
+})
+
+describe("Board: the columns", () => {
+  it("folds a column to a strip that says its count and opens again", async () => {
+    const user = userEvent.setup()
+    const onCollapsedChange = vi.fn()
+    function Folding() {
+      const [collapsed, setCollapsed] = React.useState(false)
+      return (
+        <div lang="fr">
+          <Board label="Production">
+            <BoardColumn
+              value="done"
+              label="Livrées"
+              collapsed={collapsed}
+              onCollapsedChange={(next) => {
+                onCollapsedChange(next)
+                setCollapsed(next)
+              }}
+            >
+              <BoardCard value="x" title="Une" />
+              <BoardCard value="y" title="Deux" />
+            </BoardColumn>
+          </Board>
+        </div>
+      )
+    }
+    render(<Folding />)
+    await user.click(screen.getByRole("button", { name: "Actions pour la colonne Livrées" }))
+    await user.click(await screen.findByRole("menuitem", { name: "Replier" }))
+    expect(onCollapsedChange).toHaveBeenLastCalledWith(true)
+    const strip = await screen.findByRole("button", { name: "Livrées, 2 commandes, déplier" })
+    expect(strip).toHaveAttribute("aria-expanded", "false")
+    expect(strip.closest("section")).toHaveAttribute("data-collapsed")
+    await user.click(strip)
+    expect(onCollapsedChange).toHaveBeenLastCalledWith(false)
+    expect(screen.getByRole("button", { name: "Une" })).toBeInTheDocument()
+  })
+
+  it("shows three skeleton cards while loading, and the page's header buttons", () => {
+    render(
+      <Board label="Production">
+        <BoardColumn value="a" label="Expédition" loading actions={<button type="button">Nouvelle commande</button>} sum="38 pièces" />
+      </Board>,
+    )
+    const column = screen.getByRole("heading", { name: /Expédition/ }).closest("section")!
+    expect(column).toHaveAttribute("aria-busy", "true")
+    expect(column.querySelectorAll('[data-slot="board-card-loading"]')).toHaveLength(3)
+    expect(within(column).getByRole("button", { name: "Nouvelle commande" })).toBeInTheDocument()
+    expect(within(column).getByText("38 pièces")).toBeInTheDocument()
+  })
+
+  it("keeps a column's buttons out of the card keys", async () => {
+    const user = userEvent.setup()
+    render(<Production />)
+    const more = screen.getByRole("button", { name: "Actions pour la colonne À faire" })
+    more.focus()
+    await user.keyboard("{ArrowDown}")
+    // The arrows on a column's own button do not jump into the cards.
+    expect(titleOf("J-1")).not.toHaveFocus()
+    await act(async () => undefined)
+  })
+})

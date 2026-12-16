@@ -27,6 +27,11 @@ Each entry is `PROPOSED` in `docs/v2/DECISIONS.md` round 31, pending Kaleb's app
 - **Tooltip** (Δ-S2e; W5-12): hover opens it on a mouse only, and focus only when it is a keyboard's (`:focus-visible`): a focus moved by script after a click no longer opens it. `delayDuration`, `skipDelayDuration` and `disableHoverableContent` still work and map to Base UI's `delay`, `timeout` and `disableHoverablePopup`, which the codemod writes; the delay is still read from `--motion-delay-tooltip`. The popup is drawn once (Radix drew a hidden copy for the description); it keeps `role="tooltip"` and describes its trigger while it is open.
 - **`core`, slice 2's part** (D-109): drops `@radix-ui/react-dialog`, `-select` and `-tooltip`, so `core` imports no Radix package. `confirm-dialog` names `@base-ui/react`.
 <!-- w5 slice 3 -->
+- **The codemod rewrites Breaking 1, 2 and 9** (W5-19, Δ-S3d; Kaleb: "Remove it; the codemod converts (Recommended)"). `node <checkout of udesign-design-system>/scripts/codemod-v5.mjs src` prints a diff per file and the list of hand edits and writes nothing; `--write` applies it; `--ui <alias>` names the ui folder (default `@/components/ui`), `--include-ui` also converts the files in it (they are normally added again from the registry), `--report <file>` writes the list. It reads TypeScript from your project, splices the text by node positions so nothing else moves, and a second run changes nothing. It touches only the elements imported from this registry's items:
+  - `asChild` becomes `render` on Button, Badge, Pressable, Skeleton, `LinkTab`, NavItem and the Dialog, Sheet, Select, Tooltip and Tabs parts, inside out when they nest: `<DialogTrigger asChild><Button>Annuler</Button></DialogTrigger>` becomes `<DialogTrigger render={<Button />}>Annuler</DialogTrigger>`, `<Skeleton asChild><li /></Skeleton>` becomes `<Skeleton render={<li />} />`, `<Pressable asChild>{link}</Pressable>` becomes `<Pressable render={link} />`. A Dialog or Sheet trigger or close, a Select trigger or a tab whose element is not `button`, `Button` or `IconButton` gains `nativeButton={false}`.
+  - `data-[state=checked]:`, `unchecked`, `indeterminate`, `open`, `closed` and `active` become `data-[checked]:`, `data-[unchecked]:`, `data-[indeterminate]:`, `data-[open]:`, `data-[closed]:` and `data-[active]:`, `inactive` becomes `not-data-[active]:`, and on a trigger `open` and `closed` become `data-[popup-open]:` and `not-data-[popup-open]:`, in a string `className` or a string argument of `cn()` on those parts and on the element their `asChild` hands them. `TabsContent forceMount` becomes `keepMounted`.
+  - `<ResponsiveCollection>` with no `mount` gains `mount="both"`, so nothing changes when slice 5 makes `"one"` the default.
+  - It reports, with the file, the line and the step, what it leaves to you: a dynamic or conditional `asChild`, several children, `group-data-[state=…]` and `peer-data-[state=…]`, `[data-state=…]` in CSS and in tests, `data-scroll-locked`, Radix's `onEscapeKeyDown`, `onPointerDownOutside`, `onInteractOutside`, `onOpenAutoFocus`, `onCloseAutoFocus` and `forceMount`, Slider's `onValueCommit` and `inverted`, a Select whose items it cannot see, and `asChild` on the stock shadcn parts (DropdownMenu, Popover, Collapsible, Sidebar, Breadcrumb, AlertDialog), which keep it until those files move to the registry.
 <!-- w5 slice 4 -->
 <!-- w5 slice 5 -->
 
@@ -45,6 +50,11 @@ Each entry is `PROPOSED` in `docs/v2/DECISIONS.md` round 31, pending Kaleb's app
 - `?fixture=overlay-nesting&host=radix` (W5-10, Δ-S2c): a consumer's own Radix dialog, the foreign host whose popups still portal into it, in the nesting checks with the Dialog, the Sheet and the Drawer.
 - `tests/e2e/restyle-trace.spec.ts` (W5-14, D-110) traces one open and one Escape of each overlay, three runs, and `tests/e2e/select-outside-press.spec.ts` (W5-13, R69, Δ-S2f) holds that the press closing an open Select never reaches the button under it, with a mouse and on touch.
 <!-- w5 slice 3 -->
+- `board` (W5-16, D-111, Δ-S3a; not in `core`; it adds `@base-ui/react`): `Board`, `BoardColumn` and `BoardCard`, work that moves through stages as columns of white cards in a stone column, no border (Kaleb, cards: "No border ever, tone in content (Recommended)"). A card shows its title (two lines at most), its due date and its owner (Kaleb, labels: "E. Show less (Recommended)"). Columns 280 to 320 wide under a sticky 36px header: icon, name, count, an advisory `limit` ("4 / 6", "Plein" in the warning tone over it), a `sum`, the page's `actions` and a "•••" `menu`; `collapsed` folds a column to a 44px strip that still takes drops; `empty` and `loading` (three skeleton cards). A card moves three ways: a pointer drag (4px on a mouse, a 500ms long press on touch, the board and the lists scrolling at their edges), the keys (Space, the arrows, Space; S picks a column) and its "•••" ("Déplacer vers…", "En haut de la colonne", "En bas de la colonne"). `onMove({ value, from, to, index, via })` gives each move; the page applies it with its 8s Annuler (Kaleb, undo: "Apply now, 8s Annuler toast (Recommended)"). One Tab stop for the cards, J and K, Home and End, Enter and O, A for the owner, Shift+F10 for the menu; one polite region says each step, in French or English after the nearest `lang`. Under 768px it snaps by column, each `calc(100% - 3rem)` wide.
+- `board-core.ts` (W5-15, Δ-S3a), installed with `board`, no React: the layout, the keys' steps, the keyboard grab, the drop index, the edge scroll, the limit state and the words.
+- `ud-board` (W5-17, Δ-S3b): the static twin, `ud-board-column`, `ud-board-column-header`, `ud-board-limit` (`data-at`, `data-over`), `ud-board-cards`, `ud-board-card`, `ud-board-card-title` and `ud-board-card-meta`; `data-collapsed` folds a column. `examples/static-catalog.html` "Où en sont les commandes".
+- `?page=ops-board` (W5-18, Δ-S3c): the job board, the queue's jobs in their status columns ("In production" limited to 6 with its pieces summed, "Picked up" folded), the peek on a press, Undo after each move. Workbench page `?component=board`.
+- `scripts/codemod-v5.mjs` (W5-19, Δ-S3d): the v5 codemod, under Breaking.
 <!-- w5 slice 4 -->
 <!-- w5 slice 5 -->
 
@@ -71,6 +81,7 @@ Each entry is `PROPOSED` in `docs/v2/DECISIONS.md` round 31, pending Kaleb's app
 - A dialog of GlobalVision's own on Radix that opens the command menu or a registry Dialog over itself keeps its focus trap: the registry dialog, portalled to `<body>`, reads as outside it (Δ-S2c). Move such a dialog to the registry's `Dialog` with the rest; popups inside it keep working meanwhile.
 - The cost of a modal overlay on a desk (D-110): on a page that scrolls, with Windows' classic scrollbar, Base UI's lock restyles the whole page as it opens and as it closes, more than v4.3.0's Radix parts did (a Select on a 4,800-element page: about 10,400 elements a cycle against 2,160). An operations screen whose document does not scroll (its panes do) pays none of it: the command menu on `ops-queue` restyles about 250. Kaleb chooses between accepting it and `scrollbar-gutter: stable` on `<html>` in operations (D-110, options a and b); NativeSelect stays the choice for dense grids either way (D-43).
 <!-- w5 slice 3 -->
+- The codemod (Δ-S3d) also lists the stock shadcn parts' `asChild` (DropdownMenu, Popover, Collapsible, Sidebar, Breadcrumb, AlertDialog) and leaves them: they move with those files. The SHOP board (`shop/board/board-view.tsx`) can become `Board` (D-111): its stages as columns, limits per stage, the peek on a press; ECHELON Projects stays grouped ListRows.
 <!-- w5 slice 4 -->
 <!-- w5 slice 5 -->
 
@@ -81,6 +92,7 @@ Each entry is `PROPOSED` in `docs/v2/DECISIONS.md` round 31, pending Kaleb's app
 <!-- w5 slice 2 -->
 - Slice 2: the same steps for its registry Dialog, Sheet, Select and Tooltip (Breaking 2 to 7). CSS keyed on `body[data-scroll-locked]` no longer matches a registry overlay; Boutique's own `@property` registration stays harmless. Its dense grids keep NativeSelect (D-43, measured again in D-110).
 <!-- w5 slice 3 -->
+- The codemod (Δ-S3d) turns `DialogDescription asChild` into `render={<div />}`, and it follows a part imported under another name (`Badge as Tag`).
 <!-- w5 slice 4 -->
 <!-- w5 slice 5 -->
 
@@ -91,6 +103,7 @@ Each entry is `PROPOSED` in `docs/v2/DECISIONS.md` round 31, pending Kaleb's app
 <!-- w5 slice 2 -->
 - Nothing to change from slice 2: `ud-dialog`, `ud-sheet` and `ud-toast` keep their markup and already move on `@starting-style` with nothing at rest, as the Base UI parts now do. `dist/ud-gallery.js` also skips a gallery under `[data-base-ui-inert]` (Δ-S2a), which a page without Base UI never sets: a drop-in, same API.
 <!-- w5 slice 3 -->
+- `ud-board` (W5-17, Δ-S3b) for any stage or capacity board: a region of `ud-board-column` sections, each named by its heading with a hidden count (`data-slot="board-column-count"`), `ud-board-limit` with `data-at` or `data-over` and "Plein", a `ud-board-cards` list of `ud-board-card` links, `data-collapsed` for a folded column. It snaps by column under 768px and needs no script; it shows the columns as they stand (no drag). See `examples/static-catalog.html`.
 <!-- w5 slice 4 -->
 <!-- w5 slice 5 -->
 
@@ -101,6 +114,7 @@ Each entry is `PROPOSED` in `docs/v2/DECISIONS.md` round 31, pending Kaleb's app
 <!-- w5 slice 2 -->
 - Overlays (slice 2): a delete confirms in ConfirmDialog (an alertdialog, never closed by a stray tap); a choice on a phone is NativeSelect (D-43); a tooltip never opens on touch, so nothing a worker needs lives only in one (D-82).
 <!-- w5 slice 3 -->
+- Press capacity (D-111, Δ-S3b): `ud-board` on a static page or `Board` in React, one column per press, "4 / 6" and "Plein" over the limit, jobs as cards with their title, due date and owner. On touch a 500ms long press drags and the card's "•••" "Déplacer vers…" is the one-tap way; 44 targets and regular density (Kaleb: "operations keep regular density but its for mobile so take that in context"); at 375 it scrolls by column.
 <!-- w5 slice 4 -->
 <!-- w5 slice 5 -->
 

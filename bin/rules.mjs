@@ -43,6 +43,8 @@ export const PRESSED_CLASSES = [
   // Wave 4 slice 4 (W4-26): the timeline's hidden-events button.
   'ud-timeline-toggle',
   // Wave 4 slice 5 (W4-28 to W4-33): its pressed classes here.
+  // Wave 5 slice 3 (W5-17): the board card's stretched title.
+  'ud-board-card-title',
 ];
 // The parts that take a press in a primitive file (ban 16, press-missing). Radix and Base UI name
 // them alike: Trigger, Item, Close, Thumb; Base UI adds CheckboxItem, RadioItem, SubmenuTrigger and

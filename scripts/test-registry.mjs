@@ -97,6 +97,8 @@ const requiredItems = [
   "editable-text",
   "timeline",
   // Wave 4 slice 5 (W4-28 to W4-33): its items here.
+  // Wave 5 slice 3 (W5-15, W5-16; D-111 proposed): the Board, not in core, with board-core.ts.
+  "board",
   "core",
 ]
 
@@ -359,8 +361,8 @@ for (const hook of HOOKS) {
 // part lands, its hook leaves this list.
 const SCREEN_HOOKS = {
   // --peek-width found its reader in Peek (wave 4 slice 2), --content-max and --record-side-width
-  // theirs in RecordLayout and ud-record (wave 4 slice 4).
-  "board-column-width": "the board, wave 5 slice 3",
+  // theirs in RecordLayout and ud-record (wave 4 slice 4), --board-column-width in ud-board (wave 5
+  // slice 3, W5-17).
 }
 // Wave 1 (W1-05): hooks published before their readers, each named with the item that adds one.
 // While a hook is listed it must have no reader; the item that adds the reader takes it out.
@@ -726,6 +728,8 @@ const SLOTS = {
   "editable-text.tsx": ["editable-text", "editable-text-field", "editable-text-control", "editable-text-error"],
   "timeline.tsx": ["timeline", "timeline-day", "timeline-item", "timeline-hidden", "timeline-comment"],
   // Wave 4 slice 5 (W4-28 to W4-33): its files here.
+  // Wave 5 slice 3 (W5-16): the Board.
+  "board.tsx": ["board", "board-announcer", "board-column", "board-column-icon", "board-column-name", "board-column-count", "board-column-toggle", "board-limit-icon", "board-column-sum", "board-column-actions", "board-column-more", "board-cards", "board-card-loading", "board-drop-slot", "board-empty", "board-card", "board-card-title", "board-card-lock", "board-card-owner", "board-card-actions", "board-card-status"],
 }
 // An item that renders another item is that part and keeps its slot (wave-0-plan.md section 4).
 // MetricCard keeps "card", so a rule for cards still reaches it, and names its tone.
