@@ -43,6 +43,17 @@ const expectedFiles = [
   "spinner",
   "skeleton",
   "pressable",
+  // In core from v5.0.0 (D-109, Δ-240): the items that stayed out only because they added Base UI or
+  // sonner.
+  "popover",
+  "menu",
+  "picker",
+  "drawer",
+  "toaster",
+  "command-menu",
+  "peek",
+  "time-field",
+  "editable-text",
 ]
 
 const shadcn = (args, env = {}) =>
@@ -182,11 +193,12 @@ try {
   }
 
   const installedPackage = JSON.parse(fs.readFileSync(path.join(fixture, "package.json"), "utf8"))
-  // Wave 5 (D-109): core installs Base UI and no Radix package (slice 2 moved the Dialog, the Select
-  // and the Tooltip).
+  // Wave 5 (D-109): core installs Base UI and sonner and no Radix package (slice 2 moved the Dialog,
+  // the Select and the Tooltip; slice 5 brought the Toaster in, Δ-240).
   for (const dependency of [
     "@base-ui/react",
     "lucide-react",
+    "sonner",
   ]) {
     assert.ok(installedPackage.dependencies?.[dependency], `clean install omitted ${dependency}`)
     const peer = JSON.parse(fs.readFileSync(path.join(fixture, "node_modules", dependency, "package.json"), "utf8")).peerDependencies?.react ?? ""
@@ -195,6 +207,11 @@ try {
   assert.equal(major(installedPackage.dependencies?.react), "19", "the install must keep the application on React 19")
   const radix = Object.keys(installedPackage.dependencies ?? {}).filter((name) => name.startsWith("@radix-ui/"))
   assert.deepEqual(radix, [], `core must install no Radix package, got ${radix.join(", ")}`)
+  // v5.0.0 (W5-25, Δ-239): the asChild shim is gone, and core's heavy neighbours stay out of it (Δ-240).
+  assert.ok(!fs.existsSync(path.join(fixture, "components", "ui", "as-child-shim.ts")), "core must not install the v4 asChild shim")
+  for (const heavy of ["@tanstack/react-table", "@tanstack/react-virtual", "react-day-picker", "swiper"]) {
+    assert.equal(installedPackage.dependencies?.[heavy], undefined, `core must not install ${heavy}`)
+  }
 
   // Items that use another item, added one by one over the badge, button and card core just wrote.
   // Each dependency resolves through this application's @udesign namespace, so every file on disk

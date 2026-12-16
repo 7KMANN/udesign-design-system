@@ -72,7 +72,7 @@ describe("UDesign registry accessibility contracts", () => {
   })
 
   it("keeps mobile and desktop collection renderings explicit", () => {
-    render(<ResponsiveCollection desktop={<span>Desktop table</span>} mobile={<span>Mobile cards</span>} />)
+    render(<ResponsiveCollection mount="both" desktop={<span>Desktop table</span>} mobile={<span>Mobile cards</span>} />)
 
     expect(screen.getByText("Mobile cards").parentElement).toHaveClass("md:hidden")
     expect(screen.getByText("Desktop table").parentElement).toHaveClass("hidden", "md:block")
@@ -597,9 +597,7 @@ describe("UDesign registry accessibility contracts", () => {
     render(
       <Pressable>
         <span>Heavy Tee</span>
-        <Skeleton asChild ref={ref}>
-          <span data-testid="price" className="inline-block h-4 w-16" />
-        </Skeleton>
+        <Skeleton ref={ref} render={<span data-testid="price" className="inline-block h-4 w-16" />} />
       </Pressable>,
     )
     const button = screen.getByRole("button", { name: "Heavy Tee" })

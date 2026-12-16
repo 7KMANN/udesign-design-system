@@ -181,6 +181,36 @@ export function defineEditGrid(engine: BrowserName) {
       await expect.poll(() => focused(page)).not.toBe("body")
     })
 
+    // The skeptic's pass (fix list items 8 and 21): what a cell that cannot change, or a required one
+    // left empty, shows on screen, not only to a screen reader.
+    test("1280: a key on the locked line shows its reason under the cell until the next move", async ({ page }) => {
+      await openCosts(page)
+      await focusCell(page, 9, 3)
+      await page.keyboard.type("5")
+      const notice = cell(page, 9, 3).locator('[data-slot="edit-grid-notice"]')
+      await expect(notice).toBeVisible()
+      await expect(notice).toHaveText(/^Read only: On invoice F-1042/)
+      await expect(cell(page, 9, 3)).not.toHaveAttribute("aria-invalid", "true")
+      await page.keyboard.press("ArrowLeft")
+      await expect(page.locator('[data-slot="edit-grid-notice"]')).toHaveCount(0)
+      // The lock's press shows it too: a tooltip never opens on touch.
+      await cell(page, 9, 0).getByRole("button", { name: /On invoice F-1042/ }).click()
+      await expect(cell(page, 9, 0).locator('[data-slot="edit-grid-notice"]')).toBeVisible()
+    })
+
+    test("1280: Add a line, then Escape, leaves the new line marked Required", async ({ page }) => {
+      await openCosts(page)
+      await page.getByRole("button", { name: "Add a line" }).click()
+      await expect.poll(() => focused(page)).toBe("11,0 editing")
+      await page.keyboard.press("Escape")
+      await expect.poll(() => focused(page)).toBe("11,0")
+      await expect(cell(page, 11, 0)).toHaveAttribute("aria-invalid", "true")
+      await expect(cell(page, 11, 0).locator('[data-slot="edit-grid-message"]')).toHaveText("Required")
+      // A danger outline, as a refused value has.
+      const ring = await cell(page, 11, 0).evaluate((node) => getComputedStyle(node).outlineStyle)
+      expect(ring).toBe("solid")
+    })
+
     test.describe("at 375 on touch", () => {
       test.use({ hasTouch: true })
 
@@ -208,6 +238,31 @@ export function defineEditGrid(engine: BrowserName) {
         await toast.getByRole("button", { name: /^Undo/ }).tap()
         await expect(drawer.getByRole("button", { name: /Qty/ })).toContainText("18", { timeout: 10_000 })
         expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
+      })
+
+      // The skeptic's pass (fix list items 6 and 7): the drawer's figure fields.
+      test("375: the drawer's Qty is 16px and decimal; -3 keeps it open with its message, and no toast", async ({ page }) => {
+        await openCosts(page, 375)
+        const list = page.getByRole("list", { name: "Cost lines for J-2431" })
+        const drawer = page.getByRole("dialog")
+        await expect(async () => {
+          await list.getByRole("button", { name: "Caps, structured, sand", exact: true }).tap()
+          await expect(drawer).toBeVisible({ timeout: 2_000 })
+        }).toPass({ timeout: 15_000 })
+        await drawer.getByRole("button", { name: /Qty/ }).tap()
+        const field = drawer.getByRole("textbox")
+        await expect(field).toHaveAttribute("inputmode", "decimal")
+        expect(await field.evaluate((node) => parseFloat(getComputedStyle(node).fontSize))).toBeGreaterThanOrEqual(16)
+        await field.fill("-3")
+        await field.press("Enter")
+        await expect(field).toBeVisible()
+        await expect(field).toHaveValue("-3")
+        await expect(field).toHaveAttribute("aria-invalid", "true")
+        await expect(drawer.getByText("A whole number, 0 or more")).toBeVisible()
+        await expect(toastNamed(page, "Qty: not saved")).toHaveCount(0)
+        await field.fill("20")
+        await field.press("Enter")
+        await expect(toastNamed(page, "Qty: 20")).toBeVisible({ timeout: 10_000 })
       })
     })
   })

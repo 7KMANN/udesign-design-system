@@ -109,6 +109,14 @@ const DueDate = React.forwardRef<HTMLElement, DueDateProps>(
     const long = formatDayLong(value, language)
     const shown = word ? (form === "full" ? `${word} · ${short}` : word) : short
 
+    const label = (
+      <>
+        <span aria-hidden="true">{shown}</span>
+        <span className="sr-only">{words.label(long, word)}</span>
+      </>
+    )
+    // The <time> element with no children of its own: overdue, it is Badge B's element (render), and
+    // the Badge puts its warning icon before the label inside it.
     const time = (
       <time
         ref={setRefs}
@@ -123,15 +131,12 @@ const DueDate = React.forwardRef<HTMLElement, DueDateProps>(
           className,
         )}
         {...props}
-      >
-        <span aria-hidden="true">{shown}</span>
-        <span className="sr-only">{words.label(long, word)}</span>
-      </time>
+      />
     )
-    if (status !== "overdue") return time
+    if (status !== "overdue") return React.cloneElement(time, undefined, label)
     return (
-      <Badge asChild variant="icon" tone="warning">
-        {time}
+      <Badge render={time} variant="icon" tone="warning">
+        {label}
       </Badge>
     )
   },

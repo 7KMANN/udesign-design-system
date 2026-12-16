@@ -387,8 +387,10 @@ for (const [width, query] of [
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), "no sideways scroll").toBe(true)
     // 44px is the touch floor (ban 20). A fine pointer may go below it (D-33): the pick draws 32px controls.
     if (width !== 375) return
+    // Base UI's hidden form input beside a checkbox (W5-06) is aria-hidden and out of the Tab order:
+    // no target; its box is the [role="checkbox"] beside it.
     const small = await bench
-      .locator('td[data-wb-cell]:not([data-wb-na]) :is(button, input, select, [role="tab"], [role="radio"], [role="switch"], [role="checkbox"]), .wb-rail-item, .wb-segment button')
+      .locator('td[data-wb-cell]:not([data-wb-na]) :is(button, input:not([aria-hidden="true"]), select, [role="tab"], [role="radio"], [role="switch"], [role="checkbox"]), .wb-rail-item, .wb-segment button')
       .evaluateAll((els) =>
         els
           .map((el) => {

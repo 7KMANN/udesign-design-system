@@ -17,7 +17,7 @@ import { type OverlayContainer, type StateClassName, isolateEvent, overlayPhoneS
 //   does not scroll.
 // - Below 768px it opens as a sheet on the bottom edge (D-80, use-overlay's overlayPhoneSheet).
 //
-// Compose with render, not asChild (base-ui-spike.md section 10):
+// Compose with render (base-ui-spike.md section 10):
 //
 //   <Menu>
 //     <MenuTrigger render={<Button variant="ghost" size="icon" aria-label="Plus d'actions" />}>

@@ -5,12 +5,12 @@ import * as React from "react"
 import { cn } from "@/lib/utils"
 
 // ResponsiveCollection: one collection with its desk and phone layouts given separately, switched at
-// 768px. mount="both" (the default) renders both trees and hides one with CSS, as it always did.
-// mount="one" (W3-11, D-89 proposed) mounts only the tree that fits once the page has hydrated, so a
-// long table is never built twice: it reads (min-width: 768px) through useSyncExternalStore, and the
-// server snapshot renders both, hidden by the same CSS, so the first client render matches the
-// server's and nothing mismatches on hydration. The default stays "both" in v4.2.0 (planner's
-// reading: no consumer's behaviour changes).
+// 768px. mount="one" (W3-11, D-89 approved; the default from v5.0.0 is Δ-241, proposed) mounts only the
+// tree that fits once the page has hydrated, so a long table is never built twice: it reads
+// (min-width: 768px) through useSyncExternalStore, and the server snapshot renders both, hidden by the
+// same CSS, so the first client render matches the server's and nothing mismatches on hydration.
+// mount="both" renders both trees and hides one with CSS, v4's default: the codemod writes it on every
+// v4 call site (scripts/codemod-v5.mjs), so no consumer's behaviour changes until it drops the prop.
 
 const DESK = "(min-width: 768px)"
 
@@ -39,12 +39,12 @@ export function useCollectionFit(enabled = true): Fits {
 export interface ResponsiveCollectionProps extends React.HTMLAttributes<HTMLDivElement> {
   desktop: React.ReactNode
   mobile: React.ReactNode
-  /** "both" renders both layouts and hides one with CSS; "one" mounts only the one that fits after hydration. */
+  /** "one" (the default from v5.0.0) mounts only the layout that fits after hydration; "both" renders both and hides one with CSS. */
   mount?: "both" | "one"
 }
 
 const ResponsiveCollection = React.forwardRef<HTMLDivElement, ResponsiveCollectionProps>(
-  ({ className, desktop, mobile, mount = "both", ...props }, ref) => {
+  ({ className, desktop, mobile, mount = "one", ...props }, ref) => {
     const fits = useCollectionFit(mount === "one")
     return (
       <div ref={ref} data-slot="responsive-collection" data-mount={mount} className={cn("w-full", className)} {...props}>

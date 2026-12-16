@@ -97,6 +97,7 @@ export const V5_TABLE = {
   tooltip: { TooltipProvider: "plain", Tooltip: "root", TooltipTrigger: "trigger", TooltipContent: "popup" },
   tabs: { Tabs: "root", TabsList: "part", TabsTrigger: "button", TabsContent: "part" },
   checkbox: { Checkbox: "part" },
+  "task-check": { TaskCheck: "part" },
   switch: { Switch: "part" },
   slider: { Slider: "part" },
   "confirm-dialog": { ConfirmDialog: "root" },
@@ -107,6 +108,9 @@ const BASE_UI = new Set(["trigger-button", "button", "trigger", "part", "popup",
 const TAKES_RENDER = new Set(["slot", "trigger-button", "button", "trigger", "part", "popup"])
 const NATIVE_BUTTON = new Set(["trigger-button", "button"])
 const TRIGGERS = new Set(["trigger-button", "trigger"])
+// The slot parts that put content of their own inside the element (Button its spinner, Badge its icon,
+// NavItem its icon and count): under render an element's own children replace it (Δ-239).
+const OWN_CONTENT = new Set(["Button", "Badge", "NavItem"])
 const SKIPPED_DIRS = new Set(["node_modules", ".next", "dist", "build", "out", ".git"])
 const CODE = /\.(tsx|jsx|ts|js|mjs|cjs)$/
 const STYLES = /\.(css|scss)$/
@@ -302,6 +306,20 @@ export function transformSource(ts, text, fileName, options) {
   textReport(/data-scroll-locked|--removed-body-scroll-bar-size/, "Radix's scroll lock is gone (data-scroll-locked, --removed-body-scroll-bar-size): Base UI locks the scroll itself; delete this or point it at the dialog's own state")
   textReport(/(group|peer)-data-\[state=/, "group-data-[state=…] or peer-data-[state=…]: the codemod does not follow it to the part; if that part migrated, write group-data-[checked]: (or its new attribute) by hand")
 
+  // data-state read in a string outside a test (a selector a page's key handler or a query reads):
+  // reported on every line that no other step names (fix list item 11). A test file's lines are
+  // reported above already.
+  const stateStrings = []
+  if (!TESTS.test(posix)) {
+    const findStrings = (node) => {
+      if ((ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node) || ts.isTemplateHead(node) || ts.isTemplateMiddle(node) || ts.isTemplateTail(node)) && /data-state\b/.test(node.text)) {
+        if (!ts.isImportDeclaration(node.parent) && !ts.isExportDeclaration(node.parent)) stateStrings.push(lineOf(sf, node.getStart(sf)))
+      }
+      ts.forEachChild(node, findStrings)
+    }
+    findStrings(sf)
+  }
+
   // The names this file imports from the ui folder, the table's and the others'.
   const imports = (source) => {
     const map = new Map()
@@ -457,6 +475,10 @@ export function transformSource(ts, text, fileName, options) {
         const { why, child, expression } = childOf(node)
         if (why) report.push({ file: rel, line, step: `asChild on ${tag} with ${why}: choose the element for render={…} by hand` })
         else if (expression && NATIVE_BUTTON.has(own) && !attribute(node, "nativeButton")) report.push({ file: rel, line, step: `render on ${tag} is an expression: add nativeButton={false} if it does not render a <button>` })
+        // Rule 3 keeps the expression whole, its children too, and an element's own children win over
+        // the part's under render: a Badge's icon, a Button's spinner, a NavItem's icon and count
+        // would be dropped (slice 5, Δ-239). Found on this repository's DueDate.
+        else if (expression && own === "slot" && OWN_CONTENT.has(entry.exported)) report.push({ file: rel, line, step: `render on ${tag} is an expression: if that element has children of its own, move them inside ${tag} (render={<a … />}>{children}</${tag}>), or ${tag}'s own icon, spinner or count is replaced by them` })
         void child
       }
 
@@ -527,6 +549,16 @@ export function transformSource(ts, text, fileName, options) {
     })
     out = applyEdits(out, roundEdits)
   }
+
+  for (const line of new Set(stateStrings)) {
+    if (report.some((entry) => entry.file === rel && entry.line === line)) continue
+    report.push({
+      file: rel,
+      line,
+      step: 'data-state in a string (a selector): if it reads a migrated part, read its new attribute. A closed Select keeps its list box mounted and hidden, so :not([data-state="closed"]) becomes :not([hidden]) or [data-open]; a tab\'s [data-state="active"] becomes [data-active]; a box\'s [data-state="checked"] becomes [data-checked]',
+    })
+  }
+  report.sort((a, b) => a.line - b.line)
 
   return { text: out, report, parseError: null }
 }

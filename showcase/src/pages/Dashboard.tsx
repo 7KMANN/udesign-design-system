@@ -89,7 +89,7 @@ export function Dashboard() {
         </div>
 
         {filteredOrders.length > 0 ? (
-          <ResponsiveCollection
+          <ResponsiveCollection mount="both"
             desktop={
               <Card>
                 <Table scrollLabel="Work order table">

@@ -11,7 +11,7 @@ import { type OverlayContainer, type StateClassName, useEscapeGuard, useHostCont
 // of values is a Picker. Non-modal, Base UI's default: the page stays usable while it is open, and
 // a press outside closes it.
 //
-// Compose with render, not asChild (base-ui-spike.md section 10):
+// Compose with render (base-ui-spike.md section 10):
 //
 //   <Popover>
 //     <PopoverTrigger render={<Button variant="secondary" />}>Détails</PopoverTrigger>

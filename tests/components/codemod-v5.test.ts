@@ -89,6 +89,10 @@ describe("codemod-v5", () => {
       ["input/globalvision/components/jobs/job-actions.tsx:85:", "group-data-[state=…] or peer-data-[state=…]"],
       ["input/globalvision/components/jobs/status-select.tsx:27:", "a Select whose items it cannot see (<StatusOption>, line 33)"],
       ["input/globalvision/components/jobs/status-select.tsx:31:", "onCloseAutoFocus on SelectContent: use finalFocus"],
+      // A selector string outside a test (fix list item 11): GlobalVision's ECHELON capture key and its
+      // triage tabs read Radix's data-state this way.
+      ["input/globalvision/components/jobs/status-select.tsx:42:", 'data-state in a string (a selector): if it reads a migrated part, read its new attribute. A closed Select keeps its list box mounted and hidden, so :not([data-state="closed"]) becomes :not([hidden]) or [data-open]'],
+      ["input/globalvision/components/jobs/status-select.tsx:43:", "data-state in a string (a selector)"],
     ]
     for (const [where, step] of steps) {
       expect(result.out).toContain(`${where} ${step}`)
@@ -120,6 +124,22 @@ describe("codemod-v5", () => {
     }
   })
 
+  // Fix list item 12: every registry part that moved from Radix to Base UI is in the table, so its
+  // state classes are rewritten. bcb1576 is the v4.3.0 registry, the last on Radix.
+  it("holds every registry file that moved from Radix to Base UI in its table", async () => {
+    const { V5_TABLE } = (await import(script)) as { V5_TABLE: Record<string, Record<string, string>> }
+    const folder = path.join(root, "registry/new-york/ui")
+    const moved: string[] = []
+    for (const name of fs.readdirSync(folder).filter((file) => file.endsWith(".tsx"))) {
+      if (!/from "@base-ui\/react/.test(fs.readFileSync(path.join(folder, name), "utf8"))) continue
+      const before = spawnSync("git", ["show", `bcb1576:registry/new-york/ui/${name}`], { cwd: root, encoding: "utf8" })
+      if (before.status === 0 && /from "@radix-ui\//.test(before.stdout)) moved.push(name.replace(/\.tsx$/, ""))
+    }
+    expect(moved.length).toBeGreaterThan(5)
+    expect(moved).toContain("task-check")
+    expect(moved.filter((item) => !(item in V5_TABLE))).toEqual([])
+  })
+
   it("maps the state classes, and on a trigger open to data-[popup-open]", async () => {
     const { mapStateClasses } = (await import(script)) as { mapStateClasses: (value: string, trigger?: boolean, selectItem?: boolean) => string }
     expect(mapStateClasses("p-2 data-[state=open]:bg-x hover:data-[state=checked]:ring-1 data-[state=inactive]:hidden")).toBe("p-2 data-[open]:bg-x hover:data-[checked]:ring-1 not-data-[active]:hidden")
@@ -129,5 +149,29 @@ describe("codemod-v5", () => {
     expect(mapStateClasses("data-[state=checked]:font-semibold data-[state=unchecked]:opacity-80", false, true)).toBe("data-[selected]:font-semibold not-data-[selected]:opacity-80")
     // group- and peer- point at another element: left alone, reported.
     expect(mapStateClasses("group-data-[state=open]:rotate-180 peer-data-[state=checked]:block")).toBe("group-data-[state=open]:rotate-180 peer-data-[state=checked]:block")
+  })
+
+  it("reports an expression in render on a part that puts content of its own inside it (slice 5, Δ-239)", () => {
+    // Under render an element's own children win over the part's: <Badge asChild>{time}</Badge>
+    // became <Badge render={time} /> and lost the overdue icon on this repository's DueDate.
+    const file = path.join(work, "input/due.tsx")
+    fs.writeFileSync(
+      file,
+      [
+        'import { Badge } from "@/components/ui/badge"',
+        'import { Pressable } from "@/components/ui/pressable"',
+        "export const Due = ({ time, link }: { time: React.ReactElement; link: React.ReactElement }) => (",
+        "  <>",
+        "    <Badge asChild variant=\"icon\">{time}</Badge>",
+        "    <Pressable asChild>{link}</Pressable>",
+        "  </>",
+        ")",
+        "",
+      ].join("\n"),
+    )
+    const result = codemod(work, "input/due.tsx")
+    expect(result.out).toContain("input/due.tsx:5: render on Badge is an expression: if that element has children of its own, move them inside Badge")
+    // Pressable puts nothing of its own inside the element, so it is not reported.
+    expect(result.out).not.toContain("input/due.tsx:6:")
   })
 })

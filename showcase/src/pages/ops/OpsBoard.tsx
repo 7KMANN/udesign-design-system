@@ -6,6 +6,8 @@
 //   the rest is in the peek, docked beside the board from 1024px (the W4 Peek, JobPeekBody).
 // - A move applies at once with an 8s Annuler that puts the card back where it was (Kaleb, Q3: "Apply
 //   now, 8s Annuler toast (Recommended)"). The order in a column is the job's priority.
+// - J and K listen on the page (keys="page"), so they keep moving the highlight from inside the peek,
+//   which follows it; the peek's Previous and Next move the highlight with it.
 // - The words are English, as the other ops pages.
 import * as React from 'react';
 import { CircleCheck, Factory, FilePen, Hourglass, Package, PackageCheck, Plus, Send, SquareArrowOutUpRight } from 'lucide-react';
@@ -79,6 +81,15 @@ export function OpsBoard() {
   const shown = columns.filter((column) => !folded[column.status]).flatMap((column) => column.jobs.map((job) => job.code));
   const peek = usePeek({ ids: shown, onOpenPage: (code) => openRecord(code), rowTitle: titleOf });
   const peekJob = peek.item ? (jobs.find((job) => job.code === peek.item) ?? null) : null;
+
+  // The highlight (J and K); the peek follows it while it shows, and it follows the peek's Previous,
+  // Next, Back and Forward.
+  const [highlight, setHighlight] = React.useState<string | null>(null);
+  React.useEffect(() => {
+    if (peek.item && peek.item !== highlight && shown.includes(peek.item)) setHighlight(peek.item);
+    // Only the peek's item moves it here; the keys move it through onHighlightChange.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [peek.item]);
 
   const owners: PickerOption[] = Array.from(new Set(jobs.map((job) => job.assignee)))
     .sort((a, b) => a.localeCompare(b))
@@ -193,7 +204,12 @@ export function OpsBoard() {
                 className="ob-board"
                 onMove={move}
                 onOpen={(value, event) => peek.openFromRow(value, event)}
-                onHighlightChange={peek.follow}
+                keys="page"
+                highlight={highlight}
+                onHighlightChange={(value) => {
+                  setHighlight(value);
+                  peek.follow(value);
+                }}
                 onEscape={peek.escape}
                 data-testid="ops-board"
               >
@@ -229,6 +245,7 @@ export function OpsBoard() {
                               value={job.assignee}
                               open={control.open}
                               onOpenChange={control.onOpenChange}
+                              finalFocus={control.finalFocus}
                               onValueChange={(next) => (next && next !== job.assignee ? change(job, { assignee: next }) : undefined)}
                               renderValue={(chosen) => (chosen[0] ? <Avatar name={chosen[0].label} size="sm" /> : null)}
                               className="w-auto min-w-[var(--touch-target-min)] justify-center"

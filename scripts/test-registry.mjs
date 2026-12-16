@@ -733,7 +733,7 @@ const SLOTS = {
   // Wave 5 slice 3 (W5-16): the Board.
   "board.tsx": ["board", "board-announcer", "board-column", "board-column-icon", "board-column-name", "board-column-count", "board-column-toggle", "board-limit-icon", "board-column-sum", "board-column-actions", "board-column-more", "board-cards", "board-card-loading", "board-drop-slot", "board-empty", "board-card", "board-card-title", "board-card-lock", "board-card-owner", "board-card-actions", "board-card-status"],
   // Wave 5 slice 4 (W5-21, W5-22; D-112 proposed).
-  "edit-grid.tsx": ["edit-grid", "edit-grid-resize", "edit-grid-message", "edit-grid-list", "edit-grid-totals"],
+  "edit-grid.tsx": ["edit-grid", "edit-grid-resize", "edit-grid-message", "edit-grid-notice", "edit-grid-list", "edit-grid-totals"],
 }
 // An item that renders another item is that part and keeps its slot (wave-0-plan.md section 4).
 // MetricCard keeps "card", so a rule for cards still reaches it, and names its tone.
@@ -834,12 +834,18 @@ const CORE_FILES = [
   // Wave 4 slice 4 (W4-23 to W4-25; D-97, Δ-207, Δ-208): the record's layout and properties, Steps and Disclosure.
   "steps.tsx", "disclosure.tsx", "property-list.tsx", "record-layout.tsx",
   // Wave 4 slice 5 (W4-28 to W4-33): its core files here.
-  // Wave 5 slice 1 (W5-04; D-109, Δ-220): the temporary asChild shim, until slice 5 deletes it.
-  "as-child-shim.ts",
+  // Wave 5 slice 1 (W5-04; D-109, Δ-220): the temporary asChild shim, deleted by slice 5 (Δ-239).
   // Wave 5 slice 2 (W5-08 to W5-14): its core files here.
   // Wave 5 slice 3 (W5-15 to W5-19): its core files here (none planned: the Board is not in core).
   // Wave 5 slice 4 (W5-20 to W5-24): its core files here (none planned: the edit grid is not in core).
-  // Wave 5 slice 5 (W5-25 to W5-32): the Base UI items and the Toaster join core here (wave 2 approval 61).
+  // Wave 5 slice 5 (W5-26; D-109, Δ-240): the items that stayed out of core only because they added
+  // @base-ui/react or sonner join it (wave 2 approval 61). Out for their own weight or use: data-table,
+  // edit-grid (TanStack), date-picker (react-day-picker), gallery (Swiper), board (one screen's part),
+  // task-check (the task scenario), timeline (a product's feed), avatar, the motion primitives.
+  "popover.tsx", "menu.tsx", "context-menu.tsx", "combobox.tsx", "picker.tsx", "drawer.tsx", "toaster.tsx", "bulk-bar.tsx",
+  "filter-bar.tsx", "view-state.ts", "toggle-group.tsx", "use-view-state.ts", "saved-views-core.ts", "saved-views.tsx",
+  "display-options.tsx", "command-menu.tsx", "command-core.ts", "peek.tsx", "peek-core.ts", "time-field.tsx",
+  "editable-text.tsx", "edit-core.ts",
 ]
 assert.deepEqual(core.files.map((file) => path.basename(file.path)).sort(), [...CORE_FILES].sort(), "core must install the complete supported source set, and only it")
 // W2-28, W2-29: ChoiceGroup's core and CopyButton with its core are in core (D-83).
@@ -851,21 +857,48 @@ assert.match(files["copy-button.tsx"], /variant = "outline"/, "a copy is outline
 assert.match(files["copy-button.tsx"], /role="status"/, "a copy is said in a polite region")
 // D-76 (W2-01) kept Base UI out of core through v4.3.0. v5.0.0 moves every part to Base UI (D-109,
 // wave 5): from wave 5 slice 1 core installs @base-ui/react and no longer the Radix packages of
-// Checkbox, Switch, Slider, Tabs and Slot. The Toaster still adds sonner and stays out until slice 5.
-// use-overlay, which Dialog, Sheet, Select and Tooltip read, is in core and imports no Base UI.
+// Checkbox, Switch, Slider, Tabs and Slot; slice 5 (W5-26, Δ-240) adds sonner with the Toaster and
+// the Base UI items. use-overlay, which every overlay reads, is in core and imports no Base UI.
 const coreSources = core.files.map((file) => fs.readFileSync(path.join(root, file.path), "utf8")).join("\n")
-assert.doesNotMatch(coreSources, /from "sonner"/, "core stays free of sonner until wave 5 slice 5")
-assert.ok(!(core.dependencies ?? []).some((dependency) => /^sonner/.test(dependency)), "core installs no sonner until wave 5 slice 5")
+assert.match(coreSources, /from "sonner"/, "core installs the Toaster, which wraps sonner (Δ-240)")
+assert.ok((core.dependencies ?? []).includes("sonner@^2.0.8"), "core installs sonner at the Toaster's range (Δ-240)")
+// After the move (plan 3.10): core names no Radix package, no TanStack, no date library and no Swiper,
+// and imports none of them.
+for (const pattern of [/^@radix-ui\//, /^@tanstack\//, /^react-day-picker(?:@|$)/, /^swiper(?:@|$)/]) {
+  assert.ok(!(core.dependencies ?? []).some((dependency) => pattern.test(dependency)), `core installs no package matching ${pattern} (Δ-240)`)
+}
+assert.doesNotMatch(coreSources, /from "(?:@radix-ui\/|@tanstack\/|react-day-picker|swiper)/, "core imports no Radix, TanStack, react-day-picker or Swiper (Δ-240)")
+// Every item a core item installs is in core too, so a clean add of core is whole.
+const coreFileSet = new Set(core.files.map((file) => file.path))
+for (const item of registry.items) {
+  if (item.name === "core" || !item.files.every((file) => coreFileSet.has(file.path))) continue
+  for (const dependency of item.registryDependencies ?? []) {
+    if (dependency === "utils") continue
+    const needed = registry.items.find((entry) => `@udesign/${entry.name}` === dependency)
+    assert.ok(needed && needed.files.every((file) => coreFileSet.has(file.path)), `${item.name} is in core but ${dependency} is not`)
+  }
+  for (const dependency of item.dependencies ?? []) {
+    assert.ok((core.dependencies ?? []).includes(dependency), `${item.name} is in core and needs ${dependency}, which core does not install`)
+  }
+}
+for (const name of ["data-table", "date-picker", "gallery", "board", "edit-grid", "task-check", "timeline", "avatar"]) {
+  const item = registry.items.find((entry) => entry.name === name)
+  assert.ok(item && !item.files.some((file) => file.path.endsWith(`/${name}.tsx`) && coreFileSet.has(file.path)), `${name} stays out of core (Δ-240)`)
+}
 assert.ok((core.dependencies ?? []).includes("@base-ui/react@~1.9.0"), "core installs @base-ui/react at the minor the spike measured (D-109)")
 for (const name of ["@radix-ui/react-slot", "@radix-ui/react-checkbox", "@radix-ui/react-switch", "@radix-ui/react-slider", "@radix-ui/react-tabs"]) {
   assert.ok(!(core.dependencies ?? []).includes(name), `core no longer installs ${name} (W5-04, D-109)`)
 }
 // The Radix parts left in v5.0.0's build until their slice moves them (wave 5, W5-04, W5-05). Slice 2
-// emptied this list as it moved each overlay to Base UI; slice 5 asserts it empty. No other registry
-// file imports @radix-ui/*, and no other item, core aside, names a Radix package.
+// emptied this list as it moved each overlay to Base UI; slice 5 asserts it empty (Δ-240). No registry
+// file imports @radix-ui/*, and no item names a Radix package.
 const RADIX_LEFT = [
   // w5 slice 2 (W5-08 to W5-12): Dialog, Sheet, Select and Tooltip moved to Base UI; none is left.
 ]
+assert.deepEqual(RADIX_LEFT, [], "no registry part is left on Radix in v5.0.0 (W5-26, Δ-240)")
+for (const item of registry.items) {
+  assert.ok(!(item.dependencies ?? []).some((dependency) => dependency.startsWith("@radix-ui/")), `${item.name} names no @radix-ui/* package (Δ-240)`)
+}
 // Outside the registry, @radix-ui/* may be imported only by the frozen v4.3.0 copies of the compare
 // harness (W5-05, Δ-221) and by the host=radix overlay fixture (slice 2, W5-08), which keeps the
 // foreign-dialog fallback tested.
@@ -895,16 +928,43 @@ for (const file of ["registry", "showcase/src", "examples", "tests"].flatMap(wal
   const leftFile = RADIX_LEFT.some((name) => file === `registry/new-york/ui/${name}.tsx`)
   assert.ok(leftFile || RADIX_ALLOWED.some((pattern) => pattern.test(file)), `${file} imports @radix-ui/*: only ${RADIX_LEFT.join(", ")}, the v4 compare copies and the host=radix fixture may (D-109)`)
 }
-// The temporary asChild shim (W5-04, Δ-220): in core and installed with every part that reads it,
-// as a lib with no other item. Slice 5 deletes it, with every asChild.
-const shimFile = fs.readFileSync(path.join(root, "registry/new-york/ui/as-child-shim.ts"), "utf8")
-assert.doesNotMatch(shimFile, /from "@\/components\/ui\/|@base-ui|@radix-ui/, "the shim imports React only")
-assert.ok(core.files.some((file) => file.path.endsWith("/as-child-shim.ts")), "core installs the asChild shim until slice 5")
+// The asChild shim is gone (W5-25, Δ-239; Kaleb: "Remove it; the codemod converts (Recommended)"):
+// no file, no item installs it, and asChild is named in no code of the registry, the showcase, the
+// examples or the tests, except the frozen v4 copies, the codemod with its fixtures and test, and a
+// Radix part's own asChild (the host=radix fixture and the v4 triggers of the overlay compare blocks).
+assert.ok(!fs.existsSync(path.join(root, "registry/new-york/ui/as-child-shim.ts")), "the asChild shim is deleted (Δ-239)")
+for (const item of registry.items) {
+  assert.ok(!item.files.some((file) => file.path.endsWith("/as-child-shim.ts")), `${item.name} installs no asChild shim (Δ-239)`)
+}
 for (const name of ["button", "badge", "pressable", "skeleton", "link-tabs", "nav-item", "tabs"]) {
   const item = registry.items.find((entry) => entry.name === name)
-  assert.ok(item.files.some((file) => file.path.endsWith("/as-child-shim.ts") && file.type === "registry:lib"), `${name} installs the asChild shim as a lib`)
   assert.ok(item.dependencies.includes("@base-ui/react@~1.9.0"), `${name} renders through Base UI's useRender (D-109)`)
-  assert.match(files[`${name}.tsx`], /asChildToRender\(/, `${name} reads asChild through the shim until slice 5`)
+}
+const ASCHILD_ALLOWED = [
+  /^showcase\/src\/workbench\/v4\//,
+  /^tests\/fixtures\/codemod-v5\//,
+  /^tests\/components\/codemod-v5\.test\.ts$/,
+  // The test that holds asChild gone from the parts' types and the registry, and the type check it holds
+  // in place (each line there fails `tsc` if asChild comes back).
+  /^tests\/components\/render\.test\.tsx$/,
+  /^registry\/test-support\/no-as-child\.ts$/,
+]
+// A Radix part's own asChild: the line names a Radix namespace (RadixDialog.) or a v4 copy (P.).
+// The two files that draw a Radix part next to a v5 one keep asChild on that Radix part only: the
+// host=radix fixture's own Radix dialog, and the compare blocks' frozen v4 copies (named V4<Part>.<part>,
+// never through an alias the v5 side shares, where asChild would reach a Base UI part).
+const RADIX_ASCHILD_FILES = {
+  "showcase/src/fixtures-main.tsx": /<RadixDialog\.[A-Za-z]+ asChild>/,
+  "showcase/src/workbench/overlay-compare.tsx": /<V4[A-Za-z]+\.[A-Za-z]+ asChild>|^\s*(?:\/\/|\{\/\*).*asChild \(Radix\)/,
+}
+for (const file of ["registry", "showcase/src", "examples", "tests"].flatMap(walk)) {
+  if (ASCHILD_ALLOWED.some((pattern) => pattern.test(file))) continue
+  const lines = fs.readFileSync(path.join(root, file), "utf8").split("\n")
+  lines.forEach((line, index) => {
+    if (!/\basChild\b/.test(line)) return
+    const radix = RADIX_ASCHILD_FILES[file]
+    assert.ok(radix && radix.test(line), `${file}:${index + 1} names asChild; v5.0.0 composes with render (W5-25, Δ-239)`)
+  })
 }
 for (const name of ["button", "badge", "pressable", "skeleton", "link-tabs", "nav-item"]) {
   assert.match(files[`${name}.tsx`], /useRender\(\{\s*render,/, `${name} renders through useRender (D-109)`)
@@ -918,17 +978,12 @@ for (const name of ["checkbox", "task-check", "switch"]) {
   assert.match(files[`${name}.tsx`], /render=\{<button type="button" \/>\}\n\s+nativeButton/, `${name} renders a native button, so :disabled and a <label htmlFor> keep working`)
 }
 // Wave 5 slice 2 (W5-08 to W5-12; D-109, Δ-225 to Δ-229): the overlays are on Base UI. Each reads
-// Base UI's state attributes, the trigger and close parts read asChild through the shim, and the
+// Base UI's state attributes, the trigger and close parts compose with render, and the
 // hosts give their children a context with no element, so a popup inside portals to <body>.
 for (const name of ["dialog", "sheet", "select", "tooltip", "confirm-dialog"]) {
   assert.match(files[`${name}.tsx`], /from "@base-ui\/react\//, `${name} is on Base UI (D-109)`)
   assert.doesNotMatch(files[`${name}.tsx`], /@radix-ui|data-\[state=|data-state/, `${name} reads Base UI's state attributes, not Radix's`)
   assert.ok(registry.items.find((entry) => entry.name === name).dependencies.includes("@base-ui/react@~1.9.0"), `${name} pins the Base UI minor the spike measured`)
-}
-for (const name of ["dialog", "sheet", "tooltip"]) {
-  const item = registry.items.find((entry) => entry.name === name)
-  assert.ok(item.files.some((file) => file.path.endsWith("/as-child-shim.ts") && file.type === "registry:lib"), `${name} installs the asChild shim as a lib`)
-  assert.match(files[`${name}.tsx`], /asChildToRender\(/, `${name} reads asChild through the shim until slice 5`)
 }
 for (const name of ["dialog", "sheet"]) {
   assert.match(files[`${name}.tsx`], /useOverlayHost\(\)/, `${name} is an overlay host`)
@@ -950,7 +1005,7 @@ for (const name of ["icon-button", "nav-item", "peek", "property-list", "relativ
 assert.ok(core.files.some((file) => file.path.endsWith("/use-overlay.tsx")), "core installs use-overlay, which its Dialog, Sheet, Select and Tooltip read")
 const popoverItem = registry.items.find((item) => item.name === "popover")
 assert.deepEqual(popoverItem.dependencies, ["@base-ui/react@~1.9.0"], "a Base UI item pins the Base UI minor the spike measured")
-assert.ok(!core.files.some((file) => file.path.endsWith("/popover.tsx")), "popover is not in core in v4.1.0")
+assert.ok(core.files.some((file) => file.path.endsWith("/popover.tsx")), "popover is in core from v5.0.0 (Δ-240); it was not in v4.1.0")
 // Wave 2 slice 2 (W2-10 to W2-15, D-78, D-79, D-80): Kbd is in core; Menu, ContextMenu, Combobox
 // and Picker add Base UI and stay out. Each follows the wrapper rule, composes with render, and
 // keeps a popup's events in the popup (Q2).
@@ -962,7 +1017,7 @@ assert.match(files["kbd.tsx"], /mod: "⌘"/, "a Mac shows its command symbol")
 for (const name of ["menu", "context-menu", "combobox", "picker"]) {
   const item = registry.items.find((entry) => entry.name === name)
   assert.ok(item.dependencies.includes("@base-ui/react@~1.9.0"), `${name} pins the Base UI minor the spike measured`)
-  assert.ok(!core.files.some((file) => file.path.endsWith(`/${name}.tsx`)), `${name} is not in core in v4.1.0`)
+  assert.ok(core.files.some((file) => file.path.endsWith(`/${name}.tsx`)), `${name} is in core from v5.0.0 (Δ-240); it was not in v4.1.0`)
   const source = files[`${name}.tsx`]
   assert.match(source, /Portal container=\{host\}>/, `${name} portals into its host`)
   assert.match(source, /positionMethod(?: = |=)"fixed"/, `${name} positions fixed by default`)
@@ -1003,7 +1058,7 @@ assert.doesNotMatch(dialogContentClasses, /(?:^|[\s":])-?(?:translate|scale|rota
 const toasterItem = registry.items.find((item) => item.name === "toaster")
 assert.ok(toasterItem.dependencies.includes("sonner@^2.0.8"), "the Toaster wraps sonner")
 assert.ok(toasterItem.files.some((file) => file.path.endsWith("/undo-core.ts")), "undo-core.ts ships with the Toaster")
-assert.ok(!core.files.some((file) => /\/(?:toaster\.tsx|drawer\.tsx)$/.test(file.path)), "the Toaster and the Drawer are not in core in v4.1.0")
+assert.ok(["toaster.tsx", "drawer.tsx"].every((name) => core.files.some((file) => file.path.endsWith(`/${name}`))), "the Toaster and the Drawer are in core from v5.0.0 (Δ-240); they were not in v4.1.0")
 assert.ok(core.files.some((file) => file.path.endsWith("/confirm-dialog.tsx")), "ConfirmDialog is in core")
 assert.ok(registry.items.find((item) => item.name === "drawer").dependencies.includes("@base-ui/react@~1.9.0"), "the Drawer pins the Base UI minor the spike measured")
 const undoCore = fs.readFileSync(path.join(root, "registry/new-york/ui/undo-core.ts"), "utf8")
@@ -1089,7 +1144,7 @@ assert.match(files["list-row.tsx"], /useShortcut\(/, "ListRow binds its keys thr
 assert.doesNotMatch(files["list-row.tsx"], /Pressable/, "a row's title is its own button or link, not a Pressable (plan 3.1)")
 const bulkBarItem = registry.items.find((item) => item.name === "bulk-bar")
 assert.ok(bulkBarItem.dependencies.includes("@base-ui/react@~1.9.0"), "the bulk bar pins the Base UI minor the spike measured")
-assert.ok(!core.files.some((file) => file.path.endsWith("/bulk-bar.tsx")), "the bulk bar is not in core")
+assert.ok(core.files.some((file) => file.path.endsWith("/bulk-bar.tsx")), "the bulk bar is in core from v5.0.0 (Δ-240)")
 assert.match(files["bulk-bar.tsx"], /role="group"/, "the bulk bar is a named group")
 assert.doesNotMatch(files["bulk-bar.tsx"], /variant="default"|bg-\[var\(--primary\)\]/, "the bulk bar never uses the accent")
 assert.match(files["bulk-bar.tsx"], /--toaster-inset-bottom/, "the floating bar keeps the toasts above it on a phone")
@@ -1103,7 +1158,7 @@ for (const name of ["search.tsx", "link-tabs.tsx"]) {
 const filterBarItem = registry.items.find((item) => item.name === "filter-bar")
 assert.ok(filterBarItem.dependencies.includes("@base-ui/react@~1.9.0"), "the filter bar pins the Base UI minor the spike measured")
 assert.ok(filterBarItem.files.some((file) => file.path.endsWith("/view-state.ts") && file.type === "registry:lib"), "the filter bar installs view-state.ts as a lib")
-assert.ok(!core.files.some((file) => /\/(?:filter-bar\.tsx|view-state\.ts)$/.test(file.path)), "the filter bar and its address model are not in core")
+assert.ok(["filter-bar.tsx", "view-state.ts"].every((name) => core.files.some((file) => file.path.endsWith(`/${name}`))), "the filter bar and its address model are in core from v5.0.0 (Δ-240)")
 assert.match(files["search.tsx"], /className="ud-search-clear"/, "Search wears the static twin's clear button")
 assert.match(files["search.tsx"], /cn\("ud-search"/, "Search wears the static twin's wrapper")
 assert.match(files["link-tabs.tsx"], /cn\("ud-link-tabs-item"/, "LinkTabs wears the static twin's item")
@@ -1123,7 +1178,7 @@ assert.match(files["empty-state.tsx"], /cn\("ud-empty-state"/, "EmptyState wears
 const commandItem = registry.items.find((item) => item.name === "command-menu")
 assert.ok(commandItem.dependencies.includes("@base-ui/react@~1.9.0"), "the command menu pins the Base UI minor the spike measured")
 assert.ok(commandItem.files.some((file) => file.path.endsWith("/command-core.ts") && file.type === "registry:lib"), "the command menu installs command-core.ts as a lib")
-assert.ok(!core.files.some((file) => /\/(?:command-menu\.tsx|command-core\.ts)$/.test(file.path)), "the command menu and its model are not in core")
+assert.ok(["command-menu.tsx", "command-core.ts"].every((name) => core.files.some((file) => file.path.endsWith(`/${name}`))), "the command menu and its model are in core from v5.0.0 (Δ-240)")
 assert.doesNotMatch(files["command-core.ts"], /from "react"|@base-ui/, "command-core.ts imports no React and no Base UI")
 assert.doesNotMatch(files["command-menu.tsx"], /variant="default"|bg-\[var\(--primary\)\]/, "the command menu never uses the accent")
 
@@ -1140,7 +1195,7 @@ for (const name of ["due-date", "relative-time"]) {
 }
 assert.doesNotMatch(files["date-core.ts"], /from "|import\(/, "date-core.ts imports nothing: Intl only")
 assert.match(files["due-date.tsx"], /<time\b/, "DueDate is a <time>")
-assert.match(files["due-date.tsx"], /<Badge asChild variant="icon" tone="warning">/, "overdue is Badge B in the warning tone (D-65, D-72)")
+assert.match(files["due-date.tsx"], /<Badge render=\{time\} variant="icon" tone="warning">/, "overdue is Badge B in the warning tone, rendering the time element (D-65, D-72)")
 assert.match(files["relative-time.tsx"], /\[font-variant-numeric:tabular-nums\]/, "RelativeTime sets its figures tabular")
 // D-105 (W4-07): Button wrap and GlobalVision's icon sizing; CardDescription a block.
 assert.match(files["button.tsx"], /data-wrap(?:=|": )/, "Button names its wrap for the stylesheet and a test")
@@ -1153,7 +1208,7 @@ assert.match(files["card.tsx"], /const CardDescription = React\.forwardRef<HTMLD
 const peekItem = registry.items.find((item) => item.name === "peek")
 assert.ok(peekItem.dependencies.includes("@base-ui/react@~1.9.0"), "the Peek pins the Base UI minor the spike measured")
 assert.ok(peekItem.files.some((file) => file.path.endsWith("/peek-core.ts") && file.type === "registry:lib"), "the Peek installs peek-core.ts as a lib")
-assert.ok(!core.files.some((file) => /\/(?:peek\.tsx|peek-core\.ts)$/.test(file.path)), "the Peek and its core are not in core")
+assert.ok(["peek.tsx", "peek-core.ts"].every((name) => core.files.some((file) => file.path.endsWith(`/${name}`))), "the Peek and its core are in core from v5.0.0 (Δ-240)")
 assert.match(files["peek.tsx"], /^"use client"\r?\n/, "peek.tsx must preserve its App Router client boundary")
 assert.doesNotMatch(files["peek-core.ts"], /from "react"|@base-ui/, "peek-core.ts imports no React and no Base UI")
 assert.match(files["peek.tsx"], /<aside\b[\s\S]*?aria-labelledby=\{titleId\}[\s\S]*?data-slot="peek"/, "a docked or floating peek is an aside named by its title")
@@ -1182,7 +1237,8 @@ assert.ok(datePickerItem.files.some((file) => file.path.endsWith("/date-core.ts"
 for (const name of ["date-picker", "time-field"]) {
   const item = registry.items.find((entry) => entry.name === name)
   assert.ok(item.dependencies.includes("@base-ui/react@~1.9.0"), `${name} pins the Base UI minor the spike measured`)
-  assert.ok(!core.files.some((file) => file.path.endsWith(`/${name}.tsx`)), `${name} is not in core`)
+  // v5.0.0 (Δ-240): the TimeField joins core; the DatePicker stays out for react-day-picker.
+  assert.equal(core.files.some((file) => file.path.endsWith(`/${name}.tsx`)), name === "time-field", `${name} is ${name === "time-field" ? "" : "not "}in core`)
   const source = files[`${name}.tsx`]
   assert.match(source, /^"use client"\r?\n/, `${name}.tsx keeps its client boundary`)
   assert.match(source, /Portal container=\{host\}>/, `${name} portals into its host`)
@@ -1221,10 +1277,10 @@ for (const name of ["property-list.tsx", "record-layout.tsx", "disclosure.tsx", 
   assert.match(files[name], /^"use client"\r?\n/, `${name} must preserve its App Router client boundary`)
 }
 assert.doesNotMatch(files["steps.tsx"], /"use client"|useState|useEffect/, "Steps holds no state: it renders on a server, as ud-steps does")
-for (const name of ["editable-text", "timeline"]) {
-  assert.ok(!core.files.some((file) => file.path.endsWith(`/${name}.tsx`)), `${name} is not in core`)
-}
-assert.ok(!core.files.some((file) => file.path.endsWith("/edit-core.ts")), "edit-core.ts installs with editable-text, not core")
+// v5.0.0 (Δ-240): EditableText joins core with sonner; Timeline stays out, a product's feed.
+assert.ok(core.files.some((file) => file.path.endsWith("/editable-text.tsx")), "editable-text is in core from v5.0.0")
+assert.ok(!core.files.some((file) => file.path.endsWith("/timeline.tsx")), "timeline is not in core")
+assert.ok(core.files.some((file) => file.path.endsWith("/edit-core.ts")), "edit-core.ts installs with editable-text, in core from v5.0.0")
 const editableItem = registry.items.find((item) => item.name === "editable-text")
 assert.ok(editableItem.files.some((file) => file.path.endsWith("/edit-core.ts") && file.type === "registry:lib"), "editable-text installs edit-core.ts as a lib")
 assert.doesNotMatch(files["edit-core.ts"], /from "|import\(/, "edit-core.ts imports nothing: no React, no other item")

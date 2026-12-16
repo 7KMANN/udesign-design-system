@@ -60,14 +60,15 @@ describe("Breadcrumbs (W4-19)", () => {
   })
 
   it("renders the product's router link (ban 17)", () => {
-    const renderLink = vi.fn(({ href, className, children }: { href: string; className?: string; children: React.ReactNode }) => (
+    // linkAs, as DataTable's (Kaleb, question 122, option b).
+    const RouterLink = vi.fn(({ href, className, children }: { href: string; className?: string; children: React.ReactNode }) => (
       <a href={href} className={className} data-router="">
         {children}
       </a>
     ))
-    render(<Breadcrumbs items={ITEMS} renderLink={renderLink} lang="fr" />)
-    expect(renderLink).toHaveBeenCalledTimes(2)
-    expect(renderLink.mock.calls[0][0]).toMatchObject({ href: "/commandes", children: "Commandes" })
+    render(<Breadcrumbs items={ITEMS} linkAs={RouterLink} lang="fr" />)
+    expect(RouterLink).toHaveBeenCalledTimes(2)
+    expect(RouterLink.mock.calls[0][0]).toMatchObject({ href: "/commandes", children: "Commandes" })
     expect(screen.getByRole("link", { name: "Commandes" })).toHaveAttribute("data-router")
   })
 

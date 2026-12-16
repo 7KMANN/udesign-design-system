@@ -1,0 +1,268 @@
+{
+  "id": "wave-4",
+  "updated": "2026-12-16T08:04:08-05:00",
+  "answers": {
+    "w4-peek-panel": {
+      "verdict": "approved",
+      "at": "2026-12-16T05:41:03-05:00"
+    },
+    "w4-peek-resize": {
+      "verdict": "approved",
+      "at": "2026-12-16T05:41:31-05:00"
+    },
+    "w4-peek-address": {
+      "verdict": "approved",
+      "at": "2026-12-16T05:41:35-05:00"
+    },
+    "w4-peek-queue": {
+      "verdict": "approved",
+      "at": "2026-12-16T05:42:27-05:00"
+    },
+    "w4-row-check": {
+      "verdict": "approved",
+      "at": "2026-12-16T05:43:38-05:00"
+    },
+    "w4-row-long-press": {
+      "verdict": "approved",
+      "at": "2026-12-16T05:43:56-05:00"
+    },
+    "w4-menu-keys": {
+      "verdict": "approved",
+      "at": "2026-12-16T05:44:22-05:00"
+    },
+    "w4-dense-list": {
+      "verdict": "approved",
+      "at": "2026-12-16T05:44:28-05:00"
+    },
+    "w4-avatar-small": {
+      "verdict": "approved",
+      "at": "2026-12-16T05:44:35-05:00"
+    },
+    "w4-drawer-full": {
+      "verdict": "approved",
+      "at": "2026-12-16T05:44:57-05:00"
+    },
+    "w4-due-date": {
+      "verdict": "approved",
+      "at": "2026-12-16T05:45:18-05:00"
+    },
+    "w4-relative-time": {
+      "verdict": "approved",
+      "at": "2026-12-16T05:45:46-05:00"
+    },
+    "w4-date-picker": {
+      "verdict": "approved",
+      "at": "2026-12-16T05:46:04-05:00"
+    },
+    "w4-time-field": {
+      "verdict": "approved",
+      "at": "2026-12-16T05:46:25-05:00"
+    },
+    "w4-due-in-pages": {
+      "verdict": "approved",
+      "at": "2026-12-16T05:46:47-05:00"
+    },
+    "w4-breadcrumbs": {
+      "verdict": "approved",
+      "at": "2026-12-16T05:46:55-05:00"
+    },
+    "w4-page-header": {
+      "verdict": "approved",
+      "at": "2026-12-16T05:47:03-05:00"
+    },
+    "w4-record-top": {
+      "verdict": "change",
+      "note": "Yes but the arrow icon is not a propre i on it doesnt look good",
+      "at": "2026-12-16T05:47:48-05:00"
+    },
+    "w4-queue-top": {
+      "verdict": "approved",
+      "at": "2026-12-16T05:56:43-05:00"
+    },
+    "w4-rail": {
+      "verdict": "approved",
+      "at": "2026-12-16T05:48:28-05:00"
+    },
+    "w4-rail-reference": {
+      "verdict": "approved",
+      "at": "2026-12-16T05:48:40-05:00"
+    },
+    "w4-record-layout": {
+      "verdict": "approved",
+      "at": "2026-12-16T05:49:08-05:00"
+    },
+    "w4-property-list": {
+      "verdict": "approved",
+      "at": "2026-12-16T05:49:15-05:00"
+    },
+    "w4-editable-text": {
+      "verdict": "approved",
+      "at": "2026-12-16T05:49:34-05:00"
+    },
+    "w4-record-page": {
+      "verdict": "approved",
+      "at": "2026-12-16T05:50:19-05:00"
+    },
+    "w4-timeline": {
+      "verdict": "approved",
+      "at": "2026-12-16T05:50:25-05:00"
+    },
+    "w4-steps": {
+      "verdict": "approved",
+      "at": "2026-12-16T05:50:39-05:00"
+    },
+    "w4-button-wrap": {
+      "verdict": "approved",
+      "at": "2026-12-16T05:50:45-05:00"
+    },
+    "w4-button-icon": {
+      "verdict": "approved",
+      "at": "2026-12-16T05:50:48-05:00"
+    },
+    "w4-card-description": {
+      "verdict": "approved",
+      "at": "2026-12-16T05:51:02-05:00"
+    },
+    "w4-body-font": {
+      "verdict": "approved",
+      "at": "2026-12-16T05:51:34-05:00"
+    },
+    "w4-task-density": {
+      "verdict": "approved",
+      "at": "2026-12-16T05:51:39-05:00"
+    },
+    "w4-static-catalog": {
+      "verdict": "approved",
+      "at": "2026-12-16T05:51:54-05:00"
+    },
+    "w4-static-product": {
+      "verdict": "approved",
+      "at": "2026-12-16T05:52:32-05:00"
+    },
+    "w4-dashboard": {
+      "verdict": "approved",
+      "at": "2026-12-16T05:52:40-05:00"
+    },
+    "w4-analytics": {
+      "verdict": "approved",
+      "at": "2026-12-16T05:52:48-05:00"
+    },
+    "w4-batch-code": {
+      "verdict": "approved",
+      "at": "2026-12-16T05:52:52-05:00"
+    },
+    "w4-batch-rules": {
+      "verdict": "approved",
+      "at": "2026-12-16T05:52:58-05:00"
+    },
+    "w4-batch-skeptic": {
+      "verdict": "approved",
+      "at": "2026-12-16T05:53:02-05:00"
+    },
+    "w4-defaults-panel": {
+      "verdict": "approved",
+      "at": "2026-12-16T05:53:07-05:00"
+    },
+    "w4-defaults-rows": {
+      "verdict": "approved",
+      "at": "2026-12-16T05:53:14-05:00"
+    },
+    "w4-defaults-dates": {
+      "verdict": "approved",
+      "at": "2026-12-16T05:53:16-05:00"
+    },
+    "w4-defaults-record": {
+      "verdict": "approved",
+      "at": "2026-12-16T05:53:21-05:00"
+    },
+    "w4-defaults-top": {
+      "verdict": "approved",
+      "at": "2026-12-16T05:53:26-05:00"
+    },
+    "w4-defaults-other": {
+      "verdict": "approved",
+      "at": "2026-12-16T05:53:32-05:00"
+    },
+    "w4-q116": {
+      "verdict": "approved",
+      "option": "a",
+      "at": "2026-12-16T05:53:58-05:00"
+    },
+    "w4-q117": {
+      "verdict": "approved",
+      "option": "b",
+      "at": "2026-12-16T05:54:16-05:00"
+    },
+    "w4-q118": {
+      "verdict": "approved",
+      "option": "a",
+      "at": "2026-12-16T05:54:23-05:00"
+    },
+    "w4-q119": {
+      "verdict": "approved",
+      "option": "a",
+      "at": "2026-12-16T05:54:38-05:00"
+    },
+    "w4-q120": {
+      "verdict": "approved",
+      "option": "a",
+      "at": "2026-12-16T05:54:51-05:00"
+    },
+    "w4-q121": {
+      "verdict": "approved",
+      "option": "b",
+      "at": "2026-12-16T05:54:56-05:00"
+    },
+    "w4-q122": {
+      "verdict": "approved",
+      "option": "b",
+      "at": "2026-12-16T05:55:13-05:00"
+    },
+    "w4-q123": {
+      "verdict": "approved",
+      "option": "a",
+      "at": "2026-12-16T05:55:22-05:00"
+    },
+    "w4-q124": {
+      "verdict": "approved",
+      "option": "b",
+      "at": "2026-12-16T05:55:25-05:00"
+    },
+    "w4-q125": {
+      "verdict": "approved",
+      "option": "a",
+      "at": "2026-12-16T05:55:46-05:00"
+    },
+    "w4-q126": {
+      "verdict": "approved",
+      "option": "b",
+      "at": "2026-12-16T05:55:53-05:00"
+    },
+    "w4-q127": {
+      "verdict": "approved",
+      "option": "a",
+      "at": "2026-12-16T05:55:58-05:00"
+    },
+    "w4-q128": {
+      "verdict": "approved",
+      "option": "a",
+      "at": "2026-12-16T05:56:04-05:00"
+    },
+    "w4-q129": {
+      "verdict": "approved",
+      "option": "a",
+      "at": "2026-12-16T05:56:07-05:00"
+    },
+    "w4-q130": {
+      "verdict": "approved",
+      "option": "a",
+      "at": "2026-12-16T05:56:13-05:00"
+    },
+    "w4-q131": {
+      "verdict": "approved",
+      "option": "b",
+      "note": "Kaleb, 2026-12-16, correcting his Later on this question: \"The date picker was a mistake it was approuved ony thhe record header needs the change.\"",
+      "at": "2026-12-16T08:04:08-05:00"
+    }
+  }
+}

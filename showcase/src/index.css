@@ -166,6 +166,46 @@
   font-size: 0.78rem;
 }
 
+/* The Approvals entry (D-114 proposed): a small link beside the name, so the toolbar keeps its width. */
+.showcase-lockup-title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.showcase-link {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.1rem 0.45rem;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  color: inherit;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.showcase-link:hover {
+  background: var(--secondary);
+}
+
+.showcase-link:active {
+  background: var(--interactive-pressed, var(--secondary));
+}
+
+.showcase-link:focus-visible {
+  outline: var(--focus-ring-width, 2px) solid var(--interactive-focus, currentColor);
+  outline-offset: 2px;
+}
+
+@media (max-width: 767px) {
+  /* On a phone the toolbar stacks, so the link can take a whole touch target. */
+  .showcase-link {
+    min-block-size: var(--touch-target-min, 2.75rem);
+    padding-inline: 0.75rem;
+  }
+}
+
 .showcase-field > span {
   display: block;
   margin-block-end: 0.25rem;

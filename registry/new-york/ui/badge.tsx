@@ -3,14 +3,13 @@ import { mergeProps } from "@base-ui/react/merge-props"
 import { useRender } from "@base-ui/react/use-render"
 import { Circle, CircleCheck, Contrast, Info, OctagonAlert, Star, TriangleAlert, type LucideIcon } from "lucide-react"
 
-import { asChildToRender, type AsChildProp } from "@/components/ui/as-child-shim"
 import { Spinner } from "@/components/ui/spinner"
 import { cn } from "@/lib/utils"
 
 export type UDesignTone = "neutral" | "info" | "success" | "warning" | "danger" | "progress" | "brand"
 export type BadgeVariant = "subtle" | "solid" | "icon"
 
-export interface BadgeProps extends React.HTMLAttributes<HTMLSpanElement>, AsChildProp {
+export interface BadgeProps extends React.HTMLAttributes<HTMLSpanElement> {
   /**
    * Renders another element in the badge's place (D-109), an element or a function, such as
    * render={<time dateTime="2026-12-09" />}. The badge's mark comes first inside it, then its children.
@@ -100,7 +99,7 @@ const iconClasses =
 const iconSize = "size-[calc(var(--text-sm-leading,1.25rem)_-_4px)] shrink-0"
 
 const Badge = React.forwardRef<HTMLSpanElement, BadgeProps>((input, ref) => {
-  const { busy = false, children, className, render, tone = "neutral", variant = "subtle", wrap = false, ...props } = asChildToRender(input)
+  const { busy = false, children, className, render, tone = "neutral", variant = "subtle", wrap = false, ...props } = input
   // outline was removed in v4.0.0 (D-72): a caller that still passes it gets the tag.
   const look: BadgeVariant = variant === "solid" || variant === "icon" ? variant : "subtle"
   const ToneIcon = toneIcons[tone] ?? Circle

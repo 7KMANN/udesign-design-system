@@ -53,7 +53,7 @@ test.describe("DatePicker by the keyboard (W4-17)", () => {
     await page.keyboard.press("Enter")
     await expect(popup(page)).toBeVisible()
     await expect(field(page)).toBeFocused()
-    await expect(popup(page).locator('[data-slot="date-picker-parsed"]')).toHaveText("Par exemple demain, ven., 19 déc.")
+    await expect(popup(page).locator('[data-slot="date-picker-parsed"]')).toHaveText("Essayez\u00a0: demain, ven., 19 déc.")
     await page.keyboard.type("demain")
     await expect(popup(page).locator('[data-slot="date-picker-parsed"]')).toHaveText("samedi 12 décembre 2026")
     await page.keyboard.press("Enter")
@@ -208,6 +208,11 @@ test.describe("DatePicker on a phone (Δ-203)", () => {
     }).toBe(812)
     const box = (await popup.boundingBox())!
     expect(box.width).toBe(375)
+    // Effacer sits with the presets, above the month, so it is on screen with no scroll (question 126, b).
+    const clear = popup.getByRole("button", { name: "Effacer" })
+    await expect(clear).toBeVisible()
+    await expect(clear).toBeInViewport({ ratio: 1 })
+    expect(await clear.evaluate((node) => Boolean(node.closest('[data-slot="date-picker-presets"]')))).toBe(true)
     for (const day of await popup.locator('[data-slot="date-picker-calendar"] td button').all()) {
       const size = (await day.boundingBox())!
       expect(size.height).toBeGreaterThanOrEqual(44)
@@ -315,7 +320,14 @@ test.describe("Breadcrumbs (W4-19)", () => {
     expect(await visible(nav)).toEqual(["En production"])
     const back = nav.getByRole("link", { name: "En production" })
     await expect(back).toBeVisible()
-    expect(await back.evaluate((a) => getComputedStyle(a, "::before").content)).toMatch(/"←"/)
+    // The back mark is lucide's ChevronLeft as a 1rem mask, never a text arrow (Kaleb, w4-record-top).
+    const backMark = await back.evaluate((a) => {
+      const mark = getComputedStyle(a, "::before")
+      return { content: mark.content, width: mark.width, height: mark.height, mask: mark.maskImage || mark.getPropertyValue("-webkit-mask-image") }
+    })
+    expect(backMark.content).toBe('""')
+    expect(backMark).toMatchObject({ width: "16px", height: "16px" })
+    expect(backMark.mask).toContain("m15 18-6-6 6-6")
     expect((await back.boundingBox())!.height).toBeGreaterThanOrEqual(44)
     await expect(nav.getByRole("button", { name: "Autres vues : En production" })).toBeHidden()
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)

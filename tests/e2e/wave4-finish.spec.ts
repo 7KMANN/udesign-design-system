@@ -266,7 +266,6 @@ test.describe("known gaps, left open (W4-32, Δ-213)", () => {
   test.fixme("a static rail with a closed <details> group keeps its items folded, with no heading to open it (write the groups open)", async () => {})
   test.fixme("the static rail's tooltip is the browser's title: it shows after the browser's own delay, never on a keyboard focus", async () => {})
   test.fixme("DatePicker and TimeField have no static twin: a static form uses <input type=date> and <input type=time> in ud-input", async () => {})
-  test.fixme("on a phone the DatePicker's Clear sits below the fold of the 812px sheet; the sheet scrolls to it", async () => {})
   test.fixme("dark presentation: today's ring on a hovered day measures 2.82:1, under 3:1; its bold weight still marks it", async () => {})
   test.fixme("WebKit paints nothing with the forced palette under emulation, so the forced colours checks run in Chromium and Firefox only", async () => {})
   test.fixme("Firefox under Playwright's touch emulation can send a fresh page's first tap on a queue row with no click after it; wave4-engines taps again (not seen on a device)", async () => {})

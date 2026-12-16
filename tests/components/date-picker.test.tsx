@@ -5,6 +5,7 @@ import axe from "axe-core"
 import { afterEach, describe, expect, it, vi } from "vitest"
 
 import { DATE_PICKER_WORDS, DatePicker, type DatePickerProps } from "@/components/ui/date-picker"
+import { parseDay } from "@/components/ui/date-core"
 
 // Wave 4 slice 3 (W4-17, D-100 and Δ-203 proposed): the DatePicker's trigger words, the typed field
 // and its live line, the presets, the Monday-first month, both value kinds, Effacer, a refused save,
@@ -125,11 +126,11 @@ describe("DatePicker popup (W4-17)", () => {
     expect(popup()).toHaveAccessibleName("Choisir une date")
     expect(field()).toHaveFocus()
     expect(field()).toHaveAccessibleName("Saisir une date")
-    expect(field()).toHaveAccessibleDescription("Par exemple demain, ven., 19 déc.")
+    expect(field()).toHaveAccessibleDescription("Essayez\u00a0: demain, ven., 19 déc.")
     expect(line()).toHaveAttribute("data-state", "hint")
     expect(line()).toHaveAttribute("aria-live", "polite")
     const presets = within(popup()).getByRole("group", { name: "Raccourcis" })
-    expect(within(presets).getAllByRole("button").map((button) => button.textContent)).toEqual(["Aujourd'hui", "Demain", "Lundi prochain", "Dans 1 semaine"])
+    expect(within(presets).getAllByRole("button").map((button) => button.textContent)).toEqual(["Aujourd'hui", "Demain", "Lundi prochain", "Dans 1 semaine", "Effacer"])
     const grid = within(popup()).getByRole("grid")
     // The weekday heads are hidden from assistive technology (each day's name says its weekday).
     const heads = [...grid.querySelectorAll("thead th")]
@@ -142,7 +143,7 @@ describe("DatePicker popup (W4-17)", () => {
     expect(chosen).toHaveAttribute("tabindex", "0")
     expect(grid.querySelectorAll('button[tabindex="0"]')).toHaveLength(1)
     expect(chosen.closest("td")).toHaveAttribute("data-selected", "true")
-    expect(within(popup()).getByRole("button", { name: "Effacer" })).toBeEnabled()
+    for (const clear of within(popup()).getAllByRole("button", { name: "Effacer" })) expect(clear).toBeEnabled()
   })
 
   it("reads a typed date on the live line, and Enter takes it, closes and gives the focus back", async () => {
@@ -241,15 +242,31 @@ describe("DatePicker popup (W4-17)", () => {
     const change = vi.fn()
     const { unmount } = render(<Live start="2026-12-19" onChange={change} />)
     await user.click(trigger())
-    await user.click(within(popup()).getByRole("button", { name: "Effacer" }))
+    // The desk's Effacer, under the month; the phone's sits with the presets (question 126, b).
+    const [phoneClear, deskClear] = within(popup()).getAllByRole("button", { name: "Effacer" })
+    expect(phoneClear.closest('[data-slot="date-picker-presets"]')).not.toBeNull()
+    expect(phoneClear).toHaveClass("md:hidden")
+    expect(deskClear.closest('[data-slot="date-picker-presets"]')).toBeNull()
+    expect(deskClear.parentElement).toHaveClass("max-md:hidden")
+    await user.click(deskClear)
     expect(change).toHaveBeenCalledWith(null)
     expect(trigger()).toHaveTextContent("Ajouter une date")
     await user.click(trigger())
-    expect(within(popup()).getByRole("button", { name: "Effacer" })).toBeDisabled()
+    for (const clear of within(popup()).getAllByRole("button", { name: "Effacer" })) expect(clear).toBeDisabled()
     unmount()
     render(<Live start="2026-12-19" required />)
     await user.click(trigger())
     expect(within(popup()).queryByRole("button", { name: "Effacer" })).toBeNull()
+  })
+
+  it("on a phone Effacer sits with the presets and empties the value too (question 126, b)", async () => {
+    const user = userEvent.setup({ delay: null })
+    const change = vi.fn()
+    render(<Live start="2026-12-19" onChange={change} />)
+    await user.click(trigger())
+    const presets = popup().querySelector('[data-slot="date-picker-presets"]') as HTMLElement
+    await user.click(within(presets).getByRole("button", { name: "Effacer" }))
+    expect(change).toHaveBeenCalledWith(null)
   })
 
   it("Escape closes and gives the focus back to the trigger", async () => {
@@ -331,12 +348,24 @@ describe("DatePicker words (W4-17)", () => {
     expect(popup()).toHaveAccessibleName("Choose a date")
     expect(within(popup()).getByRole("button", { name: "Next Monday" })).toBeInTheDocument()
     expect(popup().querySelector("thead th")).toHaveAttribute("aria-label", expect.stringMatching(/^monday$/i))
-    expect(within(popup()).getByRole("button", { name: "Clear" })).toBeInTheDocument()
+    expect(within(popup()).getAllByRole("button", { name: "Clear" })).toHaveLength(2)
     unmount()
     render(<DatePicker label="Échéance" today={TODAY} lang="fr" value={null} words={{ placeholder: "Sans date" }} />)
     expect(trigger()).toHaveTextContent("Sans date")
     expect(DATE_PICKER_WORDS.fr.clear).toBe("Effacer")
     expect(DATE_PICKER_WORDS.en.nextMonday).toBe("Next Monday")
+  })
+
+  // Kaleb, question 131, option b (2026-12-16): the example line starts with "Essayez :" ("Try:"), so
+  // it reads as forms to type, not as one date; and each form it names is one the field reads.
+  it("starts the example line with Essayez : (Try:), and the field reads every form it lists", () => {
+    expect(DATE_PICKER_WORDS.fr.hint).toBe("Essayez\u00a0: demain, ven., 19 déc.")
+    expect(DATE_PICKER_WORDS.en.hint).toBe("Try: tomorrow, fri, dec 19")
+    for (const lang of ["fr", "en"] as const) {
+      const forms = DATE_PICKER_WORDS[lang].hint.replace(/^[^:]*:\s*/, "").split(/,\s+/)
+      expect(forms).toHaveLength(3)
+      for (const form of forms) expect(parseDay(form, TODAY, lang), `${lang}: ${form}`).not.toBeNull()
+    }
   })
 })
 

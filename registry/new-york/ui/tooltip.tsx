@@ -3,7 +3,6 @@
 import * as React from "react"
 import { Tooltip as TooltipPrimitive } from "@base-ui/react/tooltip"
 
-import { asChildToRender, type AsChildProp } from "@/components/ui/as-child-shim"
 import { KbdGroup } from "@/components/ui/kbd"
 import { cn } from "@/lib/utils"
 import { type OverlayContainer, type StateClassName, useEscapeGuard, useHostContainer, useMergedRefs, usePortalAnchor, useRegionAttributes, withBaseClassName } from "@/components/ui/use-overlay"
@@ -15,8 +14,7 @@ import { type OverlayContainer, type StateClassName, useEscapeGuard, useHostCont
 // mouse's hover and on a keyboard's focus only, so a tap does neither. A shortcut slot shows the keys
 // as a KbdGroup, and the trigger names them in aria-keyshortcuts.
 //
-// The trigger composes with render, not asChild (asChild still works through the shim until wave 5
-// slice 5):
+// The trigger composes with render:
 //
 //   <Tooltip shortcut="mod+k">
 //     <TooltipTrigger render={<IconButton icon={<Search />} label="Rechercher" />} />
@@ -113,12 +111,12 @@ function Tooltip({ defaultOpen, delay, delayDuration, disableHoverableContent, d
   return above ? root : <TooltipProvider>{root}</TooltipProvider>
 }
 
-export interface TooltipTriggerProps extends React.ComponentPropsWithoutRef<typeof TooltipPrimitive.Trigger>, AsChildProp {}
+export interface TooltipTriggerProps extends React.ComponentPropsWithoutRef<typeof TooltipPrimitive.Trigger> {}
 
 // Never on touch (tests/e2e/overlays-slice3.spec.ts): Base UI's hover is a mouse's only, and its
 // focus opens on a keyboard's focus only, so the focus a tap gives the trigger does not open it.
 const TooltipTrigger = React.forwardRef<HTMLButtonElement, TooltipTriggerProps>((input, ref) => {
-  const { delay, ...props } = asChildToRender(input)
+  const { delay, ...props } = input
   const root = React.useContext(TooltipRootContext)
   return (
     <TooltipPrimitive.Trigger

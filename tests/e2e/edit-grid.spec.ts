@@ -105,6 +105,45 @@ test.describe("the edit grid, Chromium only", () => {
     await expect.poll(() => focused(page)).not.toBe("body")
   })
 
+  // The skeptic's pass (fix list item 5): the sticky "Line" header paints over the headers that scroll
+  // under it.
+  test("scrolled sideways, the sticky Line header stays over the headers under it", async ({ page }) => {
+    await openCosts(page, 1280)
+    await page.setViewportSize({ width: 820, height: 900 })
+    const region = grid(page).locator("xpath=..")
+    await region.evaluate((node) => node.scrollTo({ left: 200 }))
+    await expect.poll(() => region.evaluate((node) => node.scrollLeft)).toBeGreaterThan(0)
+    const z = await grid(page).evaluate((table) => {
+      const head = [...table.querySelectorAll<HTMLElement>('thead th[data-grid-row="0"]')]
+      return head.map((th) => Number(getComputedStyle(th).zIndex))
+    })
+    expect(z[0]).toBeGreaterThan(Math.max(...z.slice(1)))
+    const corner = (await cell(page, 0, 0).boundingBox())!
+    const hit = await page.evaluate(({ x, y }) => document.elementFromPoint(x, y)?.closest("th")?.getAttribute("data-grid-col"), { x: corner.x + corner.width - 6, y: corner.y + corner.height / 2 })
+    expect(hit).toBe("0")
+  })
+
+  // The skeptic's pass (fix list item 22): ops-costs' columns fit the showcase's 1200 preview with its
+  // sidebar open, so no header is cut ("Billable" was cut mid-word).
+  test("in the 1200 preview with the sidebar open, every header is whole and the grid does not scroll", async ({ page }) => {
+    // A screen-reader-only label (the actions column's) is 1px wide on purpose, so it is left out.
+    await page.setViewportSize({ width: 1440, height: 900 })
+    await page.goto("/?page=ops-costs&design=operations&theme=light&viewport=desktop")
+    // The inline preview: the page drawn in a 1200 box beside the showcase's sidebar.
+    const costs = page.getByRole("grid", { name: "Cost lines for J-2431" })
+    await expect(costs.first()).toBeVisible({ timeout: 30_000 })
+    const headers = await costs.first().locator("thead th").evaluateAll((cells) =>
+      cells.map((th) => ({ text: (th.textContent ?? "").trim(), cut: [th, ...th.querySelectorAll("*")].some((node) => node.clientWidth > 1 && node.scrollWidth > node.clientWidth + 1 && getComputedStyle(node).overflow !== "visible") })),
+    )
+    expect(headers.filter((header) => header.cut).map((header) => header.text)).toEqual([])
+    expect(headers.map((header) => header.text)).toEqual(expect.arrayContaining(["Line", "Method", "Supplier", "Qty", "Unit cost", "Total", "Billable"]))
+    const scroll = await costs.first().evaluate((table) => {
+      const box = table.closest('[data-slot="table-container"]') as HTMLElement
+      return box.scrollWidth - box.clientWidth
+    })
+    expect(scroll).toBeLessThanOrEqual(0)
+  })
+
   test("Alt+Right widens a column by 16px, said aloud, and the width is kept over a reload", async ({ page }) => {
     await openCosts(page)
     const header = cell(page, 0, 4)

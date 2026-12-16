@@ -165,6 +165,11 @@ interface PickerCommon {
   "data-testid"?: string
   /** Stops a press on the trigger from reaching the row or the cell around it (Q2). On by default. */
   isolate?: boolean
+  /**
+   * Where the focus goes when the popup closes; its trigger by default. A part whose trigger takes no
+   * Tab stop names its own (Board's owner: the card's title). Returning null falls back to the trigger.
+   */
+  finalFocus?: () => HTMLElement | null | undefined
 }
 
 export interface PickerSingleProps extends PickerCommon {
@@ -192,9 +197,13 @@ const toList = (value: string | null | undefined | readonly string[]): string[] 
 export const pickerTriggerBase =
   "relative inline-flex min-w-0 cursor-pointer select-none items-center gap-1.5 whitespace-nowrap rounded-[var(--radius)] text-[length:var(--text-body,1rem)] leading-[var(--text-body-leading,1.5rem)] text-[var(--foreground)] transition-[background-color,color] duration-[var(--motion-duration-instant)] ease-[var(--motion-easing-standard)] hover:bg-[var(--interactive-hover)] active:bg-[var(--interactive-pressed)] data-[popup-open]:bg-[var(--interactive-pressed)] focus-visible:outline focus-visible:outline-[length:var(--focus-ring-width,2px)] focus-visible:outline-offset-[calc(var(--focus-ring-width,2px)*-1)] focus-visible:outline-[color:var(--interactive-focus)] disabled:cursor-not-allowed disabled:bg-transparent disabled:text-[var(--interactive-disabled-foreground)] [&_svg]:size-4 [&_svg]:shrink-0"
 
+// The ghost look reaches 8px out on both sides (-mx-2 and 1rem wider than its column), so its words
+// line up on the column's start and its hover and pressed fill end 8px past both edges, the same on
+// the right as on the left (wave 4 open issue 4, W5-28, Δ-245: w-full ended it 8px short on the right).
+// A caller in a row of controls sets w-auto mx-0, which tailwind-merge keeps.
 export const pickerTriggerLooks = {
   chip: "h-[var(--control-height)] min-h-[var(--touch-target-min)] max-w-full border border-[var(--input)] px-2.5 font-medium",
-  ghost: "h-auto min-h-[var(--control-height)] w-full justify-start px-2 -mx-2 py-1 text-left",
+  ghost: "h-auto min-h-[var(--control-height)] w-[calc(100%+1rem)] max-w-none justify-start px-2 -mx-2 py-1 text-left",
   field:
     "h-[var(--control-height)] min-h-[var(--touch-target-min)] w-full justify-between border border-[var(--input)] bg-[var(--background)] pl-[var(--field-padding-x,0.75rem)] pr-2 text-left [--interactive-hover:var(--canvas-hover)] [--interactive-pressed:var(--canvas-pressed)] md:text-[length:var(--text-sm,0.875rem)] md:leading-[var(--text-sm-leading,1.25rem)]",
 } as const
@@ -206,6 +215,7 @@ function Picker(props: PickerProps) {
     container,
     contentClassName,
     disabled,
+    finalFocus,
     isolate = true,
     items,
     label,
@@ -466,7 +476,7 @@ function Picker(props: PickerProps) {
             aria-label={label}
             tabIndex={-1}
             initialFocus={(openType: string) => (openType === "touch" ? popupNode.current : true)}
-            finalFocus={triggerNode}
+            finalFocus={finalFocus ? () => finalFocus() ?? triggerNode.current ?? true : triggerNode}
             onClick={isolateEvent()}
             onPointerDown={isolateEvent()}
             onKeyDown={isolateEvent()}

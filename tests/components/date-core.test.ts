@@ -11,6 +11,7 @@ import {
   daysBetween,
   dueStatus,
   formatDay,
+  showsYear,
   formatDayLong,
   formatInstant,
   formatTime,
@@ -148,10 +149,16 @@ describe("date-core: typed days", () => {
 })
 
 describe("date-core: days in words", () => {
-  it("writes the short day, with the year only when it is not this year", () => {
+  it("writes the short day, with the year only in another year more than 6 months away (question 117, b)", () => {
     expect(formatDay("2026-12-18", TODAY, "fr")).toBe("ven. 18 déc.")
     expect(formatDay("2026-12-18", TODAY, "en")).toBe("Fri, Dec 18")
-    expect(formatDay("2027-01-05", TODAY, "fr")).toBe("mar. 5 janv. 2027")
+    expect(formatDay("2027-01-05", TODAY, "fr")).toBe("mar. 5 janv.")
+    expect(formatDay("2027-01-15", TODAY, "en")).toBe("Fri, Jan 15")
+    expect(formatDay("2027-08-20", TODAY, "fr")).toBe("ven. 20 août 2027")
+    expect(formatDay("2025-11-20", TODAY, "en")).toBe("Thu, Nov 20, 2025")
+    expect(showsYear("2027-06-01", TODAY)).toBe(false)
+    expect(showsYear("2027-07-01", TODAY)).toBe(true)
+    expect(showsYear("2026-01-02", TODAY)).toBe(false)
     expect(formatDay("not a day", TODAY)).toBe("")
   })
 

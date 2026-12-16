@@ -5,7 +5,6 @@ import { mergeProps } from "@base-ui/react/merge-props"
 import { useRender } from "@base-ui/react/use-render"
 import { ChevronDown, PanelLeftClose, PanelLeftOpen } from "lucide-react"
 
-import { asChildToRender, type AsChildProp } from "@/components/ui/as-child-shim"
 import { Counter } from "@/components/ui/counter"
 import { IconButton } from "@/components/ui/icon-button"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
@@ -240,7 +239,7 @@ const SidebarToggle = React.forwardRef<HTMLButtonElement, SidebarToggleProps>(
 )
 SidebarToggle.displayName = "SidebarToggle"
 
-export interface NavItemProps extends React.ButtonHTMLAttributes<HTMLButtonElement>, AsChildProp {
+export interface NavItemProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   /**
    * Render your router's link instead of a button (D-109): <NavItem render={<Link href="/jobs" />}>Jobs</NavItem>,
    * or a function, render={(props) => <Link href="/jobs" {...props} />}.
@@ -289,7 +288,7 @@ function useComposedRef<T>(ref: React.ForwardedRef<T>) {
  */
 const NavItem = React.forwardRef<HTMLButtonElement, NavItemProps>(
   (input, ref) => {
-    const { current = false, icon, count, className, children, render, type, ...props } = asChildToRender(input)
+    const { current = false, icon, count, className, children, render, type, ...props } = input
     const [node, setRefs] = useComposedRef<HTMLButtonElement>(ref)
     const [tip, setTip] = React.useState(false)
     // The rail unfolding (the toggle, Ctrl+\, a wider window) closes a tooltip that was open.

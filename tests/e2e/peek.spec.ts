@@ -219,6 +219,12 @@ test.describe("The peek on the job queue, docked at 1440 (W4-15)", () => {
     const chip = peek(page).getByTestId("peek-due")
     const popup = page.getByRole("dialog", { name: "Choose a due date" })
     await expect(chip).toHaveAccessibleName(/^Due: Friday, December 18, 2026/)
+    // Borderless, as the status and the owner beside it and as in the record (question 121, b).
+    await expect(chip).toHaveAttribute("data-variant", "ghost")
+    expect(await chip.evaluate((node) => getComputedStyle(node).borderTopWidth)).toBe("0px")
+    // On the status and the owner's line, as in the record.
+    const top = async (testId: string) => (await peek(page).getByTestId(testId).boundingBox())?.y ?? -1
+    expect(Math.abs((await top("peek-due")) - (await top("peek-owner")))).toBeLessThan(6)
     // A press opens it with the focus in the field; "demain" reads in English too.
     await chip.click()
     await expect(popup).toBeVisible()

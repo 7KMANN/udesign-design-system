@@ -130,13 +130,13 @@ AppShellPane.displayName = "AppShellPane"
 // one accent). A record page adds the title rows: an h1 at 20/600 (title takes a node, so an
 // editable title is the product's own), a status icon before it, a trailing badge, a description,
 // and tabs (underline Tabs or LinkTabs) whose own line replaces the bottom rule.
-// Under 768px the breadcrumbs show the parent alone ("← Commandes"), and the accent moves under the
+// Under 768px the breadcrumbs show the parent alone, after a back chevron, and the accent moves under the
 // title at full width, the same element placed by the grid, never a copy. The product folds its other
 // actions into its "•••" there: its copy button wears max-md:hidden and its Menu lists the copy
 // under md:hidden. It sets no state, so it stays a server component.
 //
 //   <AppShellHeader
-//     breadcrumbs={<Breadcrumbs items={crumbs} renderLink={link} />}
+//     breadcrumbs={<Breadcrumbs items={crumbs} linkAs={Link} />}
 //     actions={<><CopyButton className="max-md:hidden" ... /><RecordMenu /></>}
 //     accent={<Button>Lancer la production</Button>}
 //     status={<StatusIcon status="production" />}

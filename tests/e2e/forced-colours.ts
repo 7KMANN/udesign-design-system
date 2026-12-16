@@ -1,4 +1,6 @@
 import { expect, test, type BrowserName, type Locator, type Page } from "@playwright/test"
+import { card, column, openBoard, title } from "./board"
+import { cell, focusCell, focused, openCosts } from "./edit-grid"
 import { openCatalog } from "./static-batch2"
 
 // Forced colours in the browser (wave 2 open issue 3): the checks of W2-36 and Δ-118 (wave 2's last
@@ -357,6 +359,87 @@ export function defineForcedColours(engine: BrowserName) {
           return value
         })
         expect([text, await systemColour(page, "ButtonText"), await systemColour(page, "GrayText")]).toContain(stroke)
+      })
+    })
+
+    // Wave 5 slice 5 (W5-28, Δ-245 proposed): the board and the edit grid under forced colours. Their
+    // tones, fills and shadows are dropped by the palette, so each state keeps a line of a system
+    // colour: a card its 1px edge, the column a move would land in its ring, the lifted card the
+    // Highlight; the grid's active cell, its editor and an invalid figure an outline.
+    test.describe("forced colours: the board and the edit grid (W5-28, Δ-245)", () => {
+      test.beforeEach(async ({ page }) => {
+        await page.emulateMedia({ forcedColors: "active" })
+      })
+
+      const outline = (element: Locator, pseudo?: "::after") =>
+        element.evaluate((node, pseudoElement) => {
+          const style = getComputedStyle(node, pseudoElement ?? null)
+          return { style: style.outlineStyle, width: parseFloat(style.outlineWidth), colour: style.outlineColor }
+        }, pseudo)
+
+      test("the board: every card keeps a 1px edge, the target column a ring and the lifted card the Highlight", async ({ page }) => {
+        await openBoard(page, 1280)
+        expect(await page.evaluate(() => matchMedia("(forced-colors: active)").matches)).toBe(true)
+        const canvas = await systemColour(page, "Canvas")
+        const edge = await paint(card(page, "J-2427"))
+        expect(edge.borderWidth).toBe("1px")
+        expect(edge.border).not.toBe("rgba(0, 0, 0, 0)")
+        expect(edge.border).not.toBe(canvas)
+        // Lifted by the keyboard and carried to the next column.
+        await title(page, "J-2427").focus()
+        await page.keyboard.press("Space")
+        await page.keyboard.press("ArrowRight")
+        const target = column(page, "quote-sent")
+        await expect(target).toHaveAttribute("data-drop-target", "")
+        // The ring is drawn on the column's ::after, over its sticky header too (fix list item 19).
+        const ring = await outline(target, "::after")
+        expect(ring.style).toBe("solid")
+        expect(ring.width).toBeGreaterThanOrEqual(1)
+        expect(ring.colour).not.toBe(canvas)
+        const lifted = page.getByTestId("ops-board").locator(".ud-board-card[data-lifted]").first()
+        await expect(lifted).toBeVisible()
+        const held = await outline(lifted)
+        expect(held.style).toBe("solid")
+        expect(held.width).toBeGreaterThanOrEqual(1)
+        expect(held.colour).toBe(await systemColour(page, "Highlight"))
+        await page.keyboard.press("Escape")
+        await expect(target).not.toHaveAttribute("data-drop-target", "")
+      })
+
+      test("the edit grid: the active cell, the editor and an invalid figure each keep an outline", async ({ page }) => {
+        await openCosts(page, 1280)
+        expect(await page.evaluate(() => matchMedia("(forced-colors: active)").matches)).toBe(true)
+        const canvas = await systemColour(page, "Canvas")
+        // The active cell, moved to by the keys, as a keyboard user reaches it.
+        await focusCell(page, 1, 2)
+        await page.keyboard.press("ArrowRight")
+        await expect.poll(() => focused(page)).toBe("1,3")
+        const active = await outline(cell(page, 1, 3))
+        expect(active.style).toBe("solid")
+        expect(active.width).toBeGreaterThanOrEqual(1)
+        expect(active.colour).not.toBe(canvas)
+        // The cells at rest draw no outline, so the active one stands apart: a transparent outline at rest
+        // turned CanvasText here and boxed every cell (Δ-245).
+        const idle = await outline(cell(page, 2, 3))
+        expect(idle.style === "none" || idle.width === 0, `an idle cell has no outline, got ${JSON.stringify(idle)}`).toBe(true)
+        // The editor.
+        await page.keyboard.press("Enter")
+        const input = cell(page, 1, 3).locator("input")
+        await expect(input).toBeFocused()
+        const editing = await outline(input)
+        expect(editing.style).toBe("solid")
+        expect(editing.width).toBeGreaterThanOrEqual(1)
+        expect(editing.colour).not.toBe(canvas)
+        // A figure it cannot read stays in the editor, marked.
+        await page.keyboard.press("Control+A")
+        await page.keyboard.type("lots")
+        await page.keyboard.press("Enter")
+        await expect(input).toHaveAttribute("aria-invalid", "true")
+        const invalid = await outline(input)
+        expect(invalid.style).toBe("solid")
+        expect(invalid.width).toBeGreaterThanOrEqual(1)
+        expect(invalid.colour).not.toBe(canvas)
+        await page.keyboard.press("Escape")
       })
     })
   })

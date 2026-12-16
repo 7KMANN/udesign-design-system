@@ -30,9 +30,7 @@ function Nav({ inSheet = false }: { inSheet?: boolean }) {
           </NavItem>
         );
         return inSheet ? (
-          <SheetClose key={section} asChild>
-            {item}
-          </SheetClose>
+          <SheetClose key={section} render={item} />
         ) : (
           item
         );
@@ -53,10 +51,8 @@ function Parts() {
       {/* Wraps on phones only: from md the toolbar holds one row (ban 30). */}
       <AppShellToolbar className="max-md:flex-wrap">
         <Sheet>
-          <SheetTrigger asChild>
-            <Button variant="ghost" size="icon" className="md:hidden" aria-label="Menu">
+          <SheetTrigger render={<Button variant="ghost" size="icon" className="md:hidden" aria-label="Menu" />}>
               <Menu className="size-5" aria-hidden="true" />
-            </Button>
           </SheetTrigger>
           <SheetContent side="left" closeLabel="Fermer" aria-describedby={undefined} className="w-[min(20rem,85vw)] bg-[var(--sidebar)] text-[var(--sidebar-foreground)]">
             <SheetHeader>

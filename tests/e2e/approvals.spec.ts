@@ -68,6 +68,18 @@ async function framesReady(page: Page) {
 test.describe("on a desk, 1440, light", () => {
   test.use({ viewport: { width: 1440, height: 1000 } })
 
+  // D-114 (proposed, lead's addition): the showcase's toolbar links to the tool, so it is reached
+  // without typing the address.
+  test("the showcase's toolbar has an Approvals link that opens the list of sets", async ({ page, approvalsBase }) => {
+    await goto(page, `${approvalsBase}/?page=system`)
+    const link = page.getByRole("link", { name: /Approvals/ })
+    await expect(link).toBeVisible({ timeout: 30_000 })
+    await expect(link).toHaveAttribute("href", "?approve")
+    await link.click()
+    await expect(page).toHaveURL(/\?approve$/)
+    await expect(page.getByRole("link", { name: /Demo: how the approval tool works/ }).or(page.getByText("Demo: how the approval tool works")).first()).toBeVisible({ timeout: 30_000 })
+  })
+
   test("the item in three live frames; A approves, the answers file holds it, the next item opens", async ({ page, approvalsBase, answersDir }, testInfo) => {
     await open(page, `${approvalsBase}/?approve=${SET}`)
     await expect(page.locator("html")).toHaveAttribute("data-design", "operations")

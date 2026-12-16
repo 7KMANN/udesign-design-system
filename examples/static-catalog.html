@@ -415,7 +415,7 @@
             <!-- ud-breadcrumbs: a nav named "Fil d'Ariane" around an ol. The ancestors are links, muted; the
                  last item is the page itself, a span with aria-current="page", in ink. The stylesheet draws
                  the separators, so the markup has none. One line, each label cut at 16rem. Under 768px
-                 only the parent shows, as "← Casquettes". The React Breadcrumbs writes the same markup. -->
+                 only the parent shows, after a back chevron (ChevronLeft). The React Breadcrumbs writes the same markup. -->
             <nav class="ud-breadcrumbs" aria-label="Fil d'Ariane" style="margin-top: var(--space-6);">
                 <ol>
                     <li><a href="#accueil">Catalogue</a></li>
@@ -491,10 +491,12 @@
                  named by its heading, which holds a hidden count (data-slot="board-column-count") while the
                  visible ud-board-limit is aria-hidden; data-at at the limit, data-over and "Plein" over it.
                  Then ud-board-cards, a list of ud-board-card, each a ud-board-card-title link over its
-                 ud-board-card-meta line. data-collapsed folds a column to its 44px strip. A static board
-                 moves nothing: the drag, the keys and the menu need script. Under 768px it snaps by column.
-                 Placeholder orders. -->
-            <div class="ud-board" role="region" aria-label="Commandes par étape" style="margin-top: var(--space-6);">
+                 ud-board-card-meta line; the owner's avatar is an aria-hidden initial, so its name follows in
+                 data-slot="board-card-owner-name", which the stylesheet hides. data-collapsed folds a column
+                 to its 44px strip. A static board moves nothing: the drag, the keys and the menu need script.
+                 It scrolls sideways, so it takes a Tab stop (tabindex="0") for the keys to scroll it. Under
+                 768px it snaps by column. Placeholder orders. -->
+            <div class="ud-board" role="region" aria-label="Commandes par étape" tabindex="0" style="margin-top: var(--space-6);">
                 <section class="ud-board-column" aria-labelledby="tableau-epreuve">
                     <div class="ud-board-column-header">
                         <h3 id="tableau-epreuve">Épreuve à approuver<span data-slot="board-column-count">, 1 commande</span></h3>
@@ -503,7 +505,7 @@
                     <ul class="ud-board-cards" role="list">
                         <li class="ud-board-card">
                             <a class="ud-board-card-title" href="#commande-1055">36 casquettes, devant brodé</a>
-                            <div class="ud-board-card-meta"><time datetime="2026-12-21" title="lundi 21 décembre 2026">lun. 21 déc.</time><span class="ud-avatar ud-avatar-sm" aria-hidden="true" style="margin-inline-start: auto;">J</span></div>
+                            <div class="ud-board-card-meta"><time datetime="2026-12-21" title="lundi 21 décembre 2026">lun. 21 déc.</time><span class="ud-avatar ud-avatar-sm" aria-hidden="true" style="margin-inline-start: auto;">J</span><span data-slot="board-card-owner-name">Jade</span></div>
                         </li>
                     </ul>
                 </section>
@@ -515,15 +517,15 @@
                     <ul class="ud-board-cards" role="list">
                         <li class="ud-board-card">
                             <a class="ud-board-card-title" href="#commande-1050">40 polos brodés, poitrine gauche</a>
-                            <div class="ud-board-card-meta"><time datetime="2026-12-18" title="vendredi 18 décembre 2026">ven. 18 déc.</time><span class="ud-avatar ud-avatar-sm" aria-hidden="true" style="margin-inline-start: auto;">M</span></div>
+                            <div class="ud-board-card-meta"><time datetime="2026-12-18" title="vendredi 18 décembre 2026">ven. 18 déc.</time><span class="ud-avatar ud-avatar-sm" aria-hidden="true" style="margin-inline-start: auto;">M</span><span data-slot="board-card-owner-name">Maya</span></div>
                         </li>
                         <li class="ud-board-card">
                             <a class="ud-board-card-title" href="#commande-1053">18 casquettes, logo en relief</a>
-                            <div class="ud-board-card-meta"><time class="ud-badge ud-badge-warning ud-badge-icon" datetime="2026-12-09" title="mercredi 9 décembre 2026">En retard</time><span class="ud-avatar ud-avatar-sm" aria-hidden="true" style="margin-inline-start: auto;">T</span></div>
+                            <div class="ud-board-card-meta"><time class="ud-badge ud-badge-warning ud-badge-icon" datetime="2026-12-09" title="mercredi 9 décembre 2026">En retard</time><span class="ud-avatar ud-avatar-sm" aria-hidden="true" style="margin-inline-start: auto;">T</span><span data-slot="board-card-owner-name">Théo</span></div>
                         </li>
                         <li class="ud-board-card">
                             <a class="ud-board-card-title" href="#commande-1054">60 cotons ouatés, écusson et numéros</a>
-                            <div class="ud-board-card-meta"><time datetime="2026-12-16" title="mercredi 16 décembre 2026">mer. 16 déc.</time><span class="ud-avatar ud-avatar-sm" aria-hidden="true" style="margin-inline-start: auto;">M</span></div>
+                            <div class="ud-board-card-meta"><time datetime="2026-12-16" title="mercredi 16 décembre 2026">mer. 16 déc.</time><span class="ud-avatar ud-avatar-sm" aria-hidden="true" style="margin-inline-start: auto;">M</span><span data-slot="board-card-owner-name">Maya</span></div>
                         </li>
                     </ul>
                 </section>

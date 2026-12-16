@@ -58,7 +58,7 @@ import { useShortcut } from "@/components/ui/use-shortcut"
 //   <Board label="Production" onMove={(move) => apply(move)} onOpen={(value) => peek.show(value)}>
 //     <BoardColumn value="in-production" label="En production" icon={<Factory />} limit={6} sum="38 pièces">
 //       <BoardCard value="J-2419" title="120 t-shirts DTF" meta={<DueDate value={job.due} />}
-//         owner={({ open, onOpenChange }) => <Picker trigger="ghost" open={open} onOpenChange={onOpenChange} … />} />
+//         owner={({ open, onOpenChange, finalFocus }) => <Picker trigger="ghost" open={open} onOpenChange={onOpenChange} finalFocus={finalFocus} … />} />
 //     </BoardColumn>
 //   </Board>
 
@@ -75,6 +75,12 @@ export interface BoardMove {
 export interface BoardOwnerControl {
   open: boolean
   onOpenChange: (open: boolean) => void
+  /**
+   * Where the focus goes when the owner's popup closes: the card's title. Pass it to the Picker's
+   * finalFocus, so Escape or a pick hands the focus back to the card, not to the owner's trigger
+   * (which takes no Tab stop).
+   */
+  finalFocus: () => HTMLElement | null
 }
 
 const useIsomorphicLayoutEffect = typeof window === "undefined" ? React.useEffect : React.useLayoutEffect
@@ -267,6 +273,12 @@ export interface BoardProps extends Omit<React.HTMLAttributes<HTMLDivElement>, "
   lang?: BoardLanguage
   /** The columns' heading level. 2 by default. */
   headingLevel?: 2 | 3 | 4
+  /**
+   * Where J and K listen. "board" (the default): on the board, from a card. "page": on the whole page
+   * as well (the board is the screen's subject, as ListRow's keys="page"), so J and K keep moving the
+   * highlight from the page's peek; from there only the highlight moves, the focus stays.
+   */
+  keys?: "board" | "page"
 }
 
 const Board = React.forwardRef<HTMLDivElement, BoardProps>(
@@ -282,8 +294,11 @@ const Board = React.forwardRef<HTMLDivElement, BoardProps>(
       words: wordProps,
       lang,
       headingLevel = 2,
+      keys = "board",
       className,
       children,
+      onFocusCapture,
+      onBlurCapture,
       ...props
     },
     ref,
@@ -381,6 +396,18 @@ const Board = React.forwardRef<HTMLDivElement, BoardProps>(
       title.focus({ preventScroll: true })
       card?.scrollIntoView?.({ block: "nearest", inline: "nearest" })
     }, [])
+
+    // A card's title had the focus, and nothing outside the board took it since: when that title is
+    // drawn again as a new element (Ctrl+Z puts the card back in its column, the page moves it), the
+    // browser drops the focus to <body>, and the board hands it to the highlighted card's title.
+    const hadCardFocus = React.useRef(false)
+    useIsomorphicLayoutEffect(() => {
+      if (!hadCardFocus.current || typeof document === "undefined") return
+      const active = document.activeElement
+      if (active && active !== document.body) return
+      const value = highlightRef.current
+      if (value !== null) focusCard(value)
+    })
 
     // After a move the card is drawn at its new place, perhaps as a new element: the focus follows it,
     // found by its value once it sits in the column it went to.
@@ -748,13 +775,24 @@ const Board = React.forwardRef<HTMLDivElement, BoardProps>(
       const node = event.target as Element | null
       return node === rootRef.current || Boolean(node?.closest?.('[data-slot="board-card"]'))
     }
-    const go = (key: BoardKey) => {
+    const go = (key: BoardKey, moveFocus = true) => {
       const next = step(boardRef.current.layout, highlightRef.current !== null && allValues.includes(highlightRef.current) ? highlightRef.current : null, key)
       if (next === null) return false
       setHighlight(next)
       setKeyed(true)
-      focusCard(next)
+      if (moveFocus) focusCard(next)
       return true
+    }
+    // J and K. keys="page" listens on the document too: from the page outside the board (its peek)
+    // only the highlight moves, as ListRow's do; from nowhere (<body>) the focus follows.
+    const pageKeys = keys === "page"
+    const jk = (key: "j" | "k") => (event: KeyboardEvent) => {
+      if (lifted()) return false
+      const node = event.target as Node | null
+      const inBoard = node instanceof Node && Boolean(rootRef.current?.contains(node))
+      if (inBoard || !pageKeys) return fromCards(event) && go(key)
+      const nowhere = node === document.body || node === document.documentElement
+      return go(key, nowhere)
     }
     const cardLocked = (value: string | null) => Boolean(value && cardsIn(rootRef.current).find((node) => node.dataset.value === value)?.hasAttribute("data-locked"))
 
@@ -762,8 +800,8 @@ const Board = React.forwardRef<HTMLDivElement, BoardProps>(
     useShortcut("ArrowUp", (event) => (lifted() ? (stepGrab("ArrowUp"), true) : fromCards(event) && go("ArrowUp")), { target })
     useShortcut("ArrowLeft", (event) => (lifted() ? (stepGrab("ArrowLeft"), true) : fromCards(event) && go("ArrowLeft")), { target })
     useShortcut("ArrowRight", (event) => (lifted() ? (stepGrab("ArrowRight"), true) : fromCards(event) && go("ArrowRight")), { target })
-    useShortcut("j", (event) => !lifted() && fromCards(event) && go("j"), { target })
-    useShortcut("k", (event) => !lifted() && fromCards(event) && go("k"), { target })
+    useShortcut("j", jk("j"), { target: pageKeys ? "document" : target })
+    useShortcut("k", jk("k"), { target: pageKeys ? "document" : target })
     useShortcut("Home", (event) => (lifted() ? (stepGrab("Home"), true) : fromCards(event) && go("Home")), { target })
     useShortcut("End", (event) => (lifted() ? (stepGrab("End"), true) : fromCards(event) && go("End")), { target })
     useShortcut("ctrl+Home", (event) => !lifted() && fromCards(event) && go("ctrl+Home"), { target })
@@ -887,9 +925,24 @@ const Board = React.forwardRef<HTMLDivElement, BoardProps>(
             // Tab while a card is lifted cancels the move; the focus goes on as usual.
             if (event.key === "Tab" && lifted()) cancelKeyboard()
           }}
+          onFocusCapture={(event) => {
+            onFocusCapture?.(event)
+            hadCardFocus.current = (event.target as Element).matches?.('[data-slot="board-card-title"]') ?? false
+          }}
           onBlurCapture={(event) => {
+            onBlurCapture?.(event)
             const next = event.relatedTarget as Node | null
             if (lifted() && next && !rootRef.current?.contains(next)) cancelKeyboard()
+            // The focus left the board for something else: the board no longer brings it back. A blur
+            // with nowhere to go is a press on the page's blank, unless the title was taken out of the
+            // page (a remount), which the next render sees: its element is no longer connected.
+            if (next && !rootRef.current?.contains(next)) hadCardFocus.current = false
+            else if (!next) {
+              const left = event.target as Node
+              queueMicrotask(() => {
+                if (left.isConnected) hadCardFocus.current = false
+              })
+            }
           }}
           {...props}
         >
@@ -945,10 +998,33 @@ const BoardColumn = React.forwardRef<HTMLElement, BoardColumnProps>(
     const id = React.useId()
     const [inner, setInner] = React.useState(defaultCollapsed)
     const collapsed = collapsedProp ?? inner
+    const sectionRef = React.useRef<HTMLElement | null>(null)
+    const setSection = React.useCallback(
+      (node: HTMLElement | null) => {
+        sectionRef.current = node
+        if (typeof ref === "function") ref(node)
+        else if (ref) ref.current = node
+      },
+      [ref],
+    )
+    // A person folded or opened the column: the button they pressed is gone with the header it sat in,
+    // so the focus goes to the button that took its place, the strip when folded and the column's
+    // "•••" when open, never to <body>.
+    const toggling = React.useRef(false)
+    // Replier was picked in the column's "•••": its menu must not hand the focus back to that trigger.
+    const folding = React.useRef(false)
     const setCollapsed = (next: boolean) => {
+      toggling.current = true
       if (collapsedProp === undefined) setInner(next)
       onCollapsedChange?.(next)
     }
+    useIsomorphicLayoutEffect(() => {
+      if (!collapsed) folding.current = false
+      if (!toggling.current) return
+      toggling.current = false
+      const node = sectionRef.current?.querySelector<HTMLElement>(collapsed ? '[data-slot="board-column-toggle"]' : '[data-slot="board-column-more"]')
+      node?.focus({ preventScroll: true })
+    }, [collapsed])
     const cards = React.Children.toArray(children).filter(React.isValidElement)
     const count = countProp ?? cards.length
     const state = limitState(count, limit)
@@ -962,7 +1038,7 @@ const BoardColumn = React.forwardRef<HTMLElement, BoardColumnProps>(
     if (collapsed) {
       return (
         <section
-          ref={ref}
+          ref={setSection}
           data-slot="board-column"
           data-value={value}
           data-label={label}
@@ -991,7 +1067,7 @@ const BoardColumn = React.forwardRef<HTMLElement, BoardColumnProps>(
 
     return (
       <section
-        ref={ref}
+        ref={setSection}
         data-slot="board-column"
         data-value={value}
         data-label={label}
@@ -1025,8 +1101,16 @@ const BoardColumn = React.forwardRef<HTMLElement, BoardColumnProps>(
               <MenuTrigger render={<Button variant="ghost" size="icon" aria-label={words.columnMore(label)} data-slot="board-column-more" />}>
                 <Ellipsis aria-hidden="true" />
               </MenuTrigger>
-              <MenuContent aria-label={words.columnMore(label)} align="end">
-                <MenuItem onClick={() => setCollapsed(true)}>{words.collapse}</MenuItem>
+              {/* Replier takes the trigger away: the column moves the focus to its strip itself. */}
+              <MenuContent aria-label={words.columnMore(label)} align="end" finalFocus={() => !folding.current}>
+                <MenuItem
+                  onClick={() => {
+                    folding.current = true
+                    setCollapsed(true)
+                  }}
+                >
+                  {words.collapse}
+                </MenuItem>
                 {menu ? (
                   <>
                     <MenuSeparator />
@@ -1197,10 +1281,9 @@ const BoardCard = React.forwardRef<HTMLLIElement, BoardCardProps>(
                 {typeof owner === "function"
                   ? owner({
                       open: ownerOpen,
-                      onOpenChange: (next) => {
-                        context.setOwnerFor(next ? value : null)
-                        if (!next) window.requestAnimationFrame(() => titleSelector()?.focus({ preventScroll: true }))
-                      },
+                      onOpenChange: (next) => context.setOwnerFor(next ? value : null),
+                      // The popup hands the focus back to the card's title, after Base UI's own return.
+                      finalFocus: titleSelector,
                     })
                   : owner}
               </span>

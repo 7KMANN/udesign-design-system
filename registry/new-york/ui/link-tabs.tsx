@@ -4,7 +4,6 @@ import * as React from "react"
 import { mergeProps } from "@base-ui/react/merge-props"
 import { useRender } from "@base-ui/react/use-render"
 
-import { asChildToRender, type AsChildProp } from "@/components/ui/as-child-shim"
 import { cn } from "@/lib/utils"
 
 // LinkTabs (wave 3, W3-22, D-92 proposed): the sections of a page, or the saved views of a list, as
@@ -52,7 +51,7 @@ const LinkTabs = React.forwardRef<HTMLElement, React.HTMLAttributes<HTMLElement>
 })
 LinkTabs.displayName = "LinkTabs"
 
-export interface LinkTabProps extends React.AnchorHTMLAttributes<HTMLAnchorElement>, AsChildProp {
+export interface LinkTabProps extends React.AnchorHTMLAttributes<HTMLAnchorElement> {
   /** The page this link opens is the one shown: aria-current="page". */
   current?: boolean
   /**
@@ -67,7 +66,7 @@ export interface LinkTabProps extends React.AnchorHTMLAttributes<HTMLAnchorEleme
 }
 
 const LinkTab = React.forwardRef<HTMLAnchorElement, LinkTabProps>((input, ref) => {
-  const { children, className, current = false, disabled = false, onClick, render, text, ...props } = asChildToRender(input)
+  const { children, className, current = false, disabled = false, onClick, render, text, ...props } = input
   const label = text ?? (typeof children === "string" || typeof children === "number" ? String(children) : undefined)
   const own = {
     "data-slot": "link-tab",

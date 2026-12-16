@@ -38,7 +38,7 @@ export function PresentationOrder() {
     <PageCanvas>
       {/* The lockup at left, at most one action at right, one row whoever is on the page (D-52). The
           lockup is the logo (D-62), the one signature, so the action beside it stays quiet: ghost. */}
-      <PageHeader action={<Button asChild variant="ghost"><Link href="/commandes">Mes commandes</Link></Button>}>
+      <PageHeader action={<Button variant="ghost" render={<Link href="/commandes" />}>Mes commandes</Button>}>
         <Lockup />
       </PageHeader>
 

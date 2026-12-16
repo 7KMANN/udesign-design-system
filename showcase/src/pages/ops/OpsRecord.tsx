@@ -7,7 +7,7 @@
 // value put back; the activity is a Timeline in its own tab; the foot says who made the record and
 // when it last changed.
 // Wave 4 slice 5 (W4-28, W4-29, Δ-210 proposed): the top is AppShellHeader, its breadcrumbs
-// "Production / Job queue / J-2431" ("← Job queue" on a phone), the title, the status and the facts
+// "Production / Job queue / J-2431" (a back chevron and "Job queue" on a phone), the title, the status and the facts
 // under it, the "•••" menu and the one accent; the due date is the DatePicker and the pickup time a
 // TimeField in the properties; the sidebar folds to the rail by its toggle or Ctrl+\.
 // Geometry reads the token hooks: --content-max and --record-side-width through RecordLayout,
@@ -348,7 +348,7 @@ export function OpsRecord() {
         <OpsSidebar {...nav} folded={sidebar.folded} />
 
         {/* The page's head (W4-29, D-102 proposed): where it sits, its "•••" and its one accent, then the
-            title, its status and its facts. On a phone the trail is "← Job queue" and the accent
+            title, its status and its facts. On a phone the trail is a back chevron and "Job queue", and the accent
             takes the width under the title. */}
         <AppShellHeader
           breadcrumbs={
@@ -359,7 +359,7 @@ export function OpsRecord() {
                 lang="en"
                 className="min-w-0"
                 items={[{ label: 'Production' }, { label: 'Job queue', href: queueHref() }, { label: <span className={DATA}>{job.code}</span> }]}
-                renderLink={(link) => <OpsCrumbLink {...link} />}
+                linkAs={OpsCrumbLink}
               />
             </div>
           }
@@ -408,6 +408,7 @@ export function OpsRecord() {
           title={
             <EditableText
               label="Title"
+              labelAs="hint"
               value={job.title}
               required
               onCommit={(next) => rename(next)}
@@ -545,7 +546,7 @@ export function OpsRecord() {
                           <CardTitle as="h2">Line items</CardTitle>
                         </CardHeader>
                         {/* A phone gets the lines as a list, so the totals are never off screen. */}
-                        <ResponsiveCollection desktop={<LineTable job={job} />} mobile={<LineList job={job} />} />
+                        <ResponsiveCollection mount="both" desktop={<LineTable job={job} />} mobile={<LineList job={job} />} />
                         <p className={`m-0 p-[var(--surface-padding,1.5rem)] ${SMALL} ${MUTED}`}>Prices before taxes (TPS and TVQ). Digitizing is included in the unit price.</p>
                       </Card>
 

@@ -290,8 +290,11 @@ function checkValue(meta: EditGridColumnMeta, value: unknown, row: unknown, word
 // The cells. Each is a --row-height box with no block padding, so an editor and a Switch sit inside
 // it without moving the row. A cell takes focus with the focus ring inside its edge. The first column
 // sticks (W3-09's rule): it takes its row's fill and draws its end line once the grid scrolls sideways.
+// No outline at rest: a transparent one turns CanvasText in forced colours, which drew a 2px box round
+// every cell and left the active one looking like the rest. In forced colours the active cell's ring is
+// Highlight and an invalid one's CanvasText, so the two stay apart (W5-28, Δ-245).
 const cellBase =
-  "relative h-[var(--row-height,var(--touch-target-min))] px-[var(--cell-padding-x,1rem)] py-0 align-middle [outline:2px_solid_transparent] focus-visible:outline focus-visible:outline-[length:var(--focus-ring-width,2px)] focus-visible:outline-offset-[calc(var(--focus-ring-width,2px)*-1)] focus-visible:outline-[color:var(--interactive-focus)] aria-[invalid=true]:outline aria-[invalid=true]:outline-[length:var(--focus-ring-width,2px)] aria-[invalid=true]:outline-offset-[calc(var(--focus-ring-width,2px)*-1)] aria-[invalid=true]:outline-[color:var(--tone-danger-foreground)]"
+  "relative h-[var(--row-height,var(--touch-target-min))] px-[var(--cell-padding-x,1rem)] py-0 align-middle focus-visible:outline focus-visible:outline-[length:var(--focus-ring-width,2px)] focus-visible:outline-offset-[calc(var(--focus-ring-width,2px)*-1)] focus-visible:outline-[color:var(--interactive-focus)] forced-colors:focus-visible:outline-[color:Highlight] aria-[invalid=true]:outline aria-[invalid=true]:outline-[length:var(--focus-ring-width,2px)] aria-[invalid=true]:outline-offset-[calc(var(--focus-ring-width,2px)*-1)] aria-[invalid=true]:outline-[color:var(--tone-danger-foreground)]"
 const stickyCell =
   "sticky z-[1] [background-color:inherit] after:pointer-events-none after:absolute after:inset-y-0 after:right-0 after:w-[var(--border-width,1px)] after:content-[''] [[data-scrolled]_&]:after:bg-[var(--border)]"
 const figureCell = "text-right [font-family:var(--font-numeric)] [font-variant-numeric:var(--font-numeric-variant)]"
@@ -524,6 +527,10 @@ function EditGridInner<TData extends RowData>(
   const cellAt = (row: number, col: number) => tableRef.current?.querySelector<HTMLElement>(`[data-grid-row="${row}"][data-grid-col="${col}"]`) ?? null
   const targetIn = (cell: HTMLElement | null) => cell?.querySelector<HTMLElement>("[data-grid-target]") ?? cell
   const focusQueue = React.useRef<Target | null>(null)
+  // Whether the last move came from a key. Firefox does not show a focus ring on a cell the script
+  // focuses after a key when the grid was first clicked, so a move by key asks for it (focusVisible);
+  // a click still shows none, as in Chromium (W5-28, Δ-245).
+  const byKey = React.useRef(false)
 
   const focusTarget = React.useCallback(
     (target: Target) => {
@@ -540,7 +547,7 @@ function EditGridInner<TData extends RowData>(
     const col = colKeys.indexOf(target.col)
     if (row < 0 || col < 0) return
     focusQueue.current = null
-    targetIn(cellAt(row, col))?.focus()
+    targetIn(cellAt(row, col))?.focus(byKey.current ? ({ focusVisible: true } as FocusOptions) : undefined)
   })
   const focusAt = (at: GridCursor) => focusTarget({ row: rowKeys[at.row], col: colKeys[at.col] })
 
@@ -564,6 +571,9 @@ function EditGridInner<TData extends RowData>(
   const [pending, setPending] = React.useState<Record<string, unknown>>({})
   // A refusal said in place (a required cell cleared, a bad paste), until the cursor moves.
   const [problem, setProblem] = React.useState<{ row: string; col: string; message: string } | null>(null)
+  // A key or a press on a cell that cannot change: the same words the live region says, drawn under
+  // the cell in the quiet tone (it refuses nothing), until the next key or move (AGENTS.md rule 1).
+  const [notice, setNotice] = React.useState<{ row: string; col: string; message: string } | null>(null)
   const keyOf = (row: string, col: string) => `${row}\u0000${col}`
 
   const alive = React.useRef(true)
@@ -817,15 +827,24 @@ function EditGridInner<TData extends RowData>(
 
   const readOnlySay = (row: AnyRow<TData> | undefined, column: AnyColumn<TData> | undefined) => {
     const reason = row ? lockedReason(row) : null
-    if (reason) say(language === "fr" ? `${words.readOnly}\u00a0: ${reason}` : `${words.readOnly}: ${reason}`)
-    else if (column && metaOf(column).kind === "computed") say(words.computed)
-    else say(words.readOnly)
+    const message = reason
+      ? language === "fr"
+        ? `${words.readOnly}\u00a0: ${reason}`
+        : `${words.readOnly}: ${reason}`
+      : column && metaOf(column).kind === "computed"
+        ? words.computed
+        : words.readOnly
+    say(message)
+    if (row && column) setNotice({ row: row.id, col: column.id, message })
   }
 
   // ---------------------------------------------------------------------------------------------
   // The keys
 
   const onKeyDownCapture = (event: React.KeyboardEvent<HTMLTableElement>) => {
+    byKey.current = true
+    // The read-only notice lasts until the next key; a key on a read-only cell draws it again.
+    if (notice && !["Shift", "Control", "Alt", "Meta"].includes(event.key)) setNotice(null)
     const element = event.target as HTMLElement
     const cell = element.closest<HTMLElement>("[data-grid-row]")
     if (!cell || !tableRef.current?.contains(cell)) return
@@ -958,6 +977,7 @@ function EditGridInner<TData extends RowData>(
       setActive({ row, col })
       if (problem && (problem.row !== row || problem.col !== col)) setProblem(null)
     }
+    if (notice && (notice.row !== row || notice.col !== col)) setNotice(null)
   }
 
   // A press on the cell that already had the cursor edits it, as a second click does in a sheet.
@@ -1023,7 +1043,9 @@ function EditGridInner<TData extends RowData>(
         className={cn(
           headCell,
           "sticky top-0 z-[var(--z-sticky,10)] bg-[var(--table-surface,var(--card-fill,var(--card)))]",
-          offset !== undefined && "z-[calc(var(--z-sticky,10)+1)] after:pointer-events-none after:absolute after:inset-y-0 after:right-0 after:w-[var(--border-width,1px)] after:content-['']",
+          // Table's [&>thead>tr>th]:z-[…] rule outranks a plain class, so the sticky corner says it
+          // with !: it paints over the headers that scroll under it (fix list item 5).
+          offset !== undefined && "z-[calc(var(--z-sticky,10)+1)]! after:pointer-events-none after:absolute after:inset-y-0 after:right-0 after:w-[var(--border-width,1px)] after:content-['']",
           offset !== undefined && column.id === lastSticky && "[[data-scrolled]_&]:after:bg-[var(--border)]",
           isFigure(meta) && meta.align !== "start" && "text-right",
         )}
@@ -1188,7 +1210,12 @@ function EditGridInner<TData extends RowData>(
     const isPending = key in pending
     const state = editing && editing.row === row.id && editing.col === column.id ? editing : null
     const place = problem && problem.row === row.id && problem.col === column.id ? problem.message : null
-    const message = state?.error ?? place
+    // A required cell left empty (a line added, then Escape) is drawn invalid, as Delete there refuses:
+    // its words show while it is the active cell.
+    const missing = !state && Boolean(meta.required) && isEmptyValue(value)
+    const isActive = current.row === row.id && current.col === column.id
+    const message = state?.error ?? place ?? (missing && isActive ? words.required : null)
+    const noted = !message && notice && notice.row === row.id && notice.col === column.id ? notice.message : null
     const messageId = `${uid}-${rowAt}-${colIndex}-message`
     const editable = editableAt(row, column)
     const reason = first ? lockedReason(row) : null
@@ -1211,7 +1238,7 @@ function EditGridInner<TData extends RowData>(
         tabIndex={ownTarget ? tab(row.id, column.id) : undefined}
         aria-readonly={!editable || undefined}
         aria-busy={isPending || undefined}
-        aria-invalid={message && !state ? true : undefined}
+        aria-invalid={(message || missing) && !state ? true : undefined}
         aria-describedby={describedBy}
         className={cn(
           cellBase,
@@ -1223,7 +1250,7 @@ function EditGridInner<TData extends RowData>(
           toggle && "py-0",
           // The cell that holds a message rises over its neighbours, so the message under it shows over
           // the next row's cells, the sticky first column's included.
-          message && "z-[3]",
+          (message || noted) && "z-[3]",
         )}
         style={offset !== undefined ? { insetInlineStart: `${offset}px` } : undefined}
         {...(toggle || state ? {} : cellPointer(row, column))}
@@ -1255,7 +1282,8 @@ function EditGridInner<TData extends RowData>(
                 icon={<Lock className="size-3.5" aria-hidden="true" />}
                 label={reason}
                 className="-ml-2 text-[var(--muted-foreground)] md:pointer-fine:size-6 md:pointer-fine:min-h-6 md:pointer-fine:min-w-6"
-                onClick={() => say(reason)}
+                // A Tooltip never opens on touch: a press shows the reason under the cell too.
+                onClick={() => readOnlySay(row, column)}
               />
             ) : null}
             <span data-grid-value="" className="min-w-0 truncate">
@@ -1272,6 +1300,11 @@ function EditGridInner<TData extends RowData>(
         {message ? (
           <span id={messageId} data-slot="edit-grid-message" className={messageClass}>
             {message}
+          </span>
+        ) : noted ? (
+          // The live region says it; this is the same words for the eye.
+          <span aria-hidden="true" data-slot="edit-grid-notice" className={cn(messageClass, "text-[var(--muted-foreground)]")}>
+            {noted}
           </span>
         ) : null}
       </Cell>
@@ -1379,6 +1412,9 @@ function EditGridInner<TData extends RowData>(
           },
         }}
         onKeyDownCapture={onKeyDownCapture}
+        onPointerDownCapture={() => {
+          byKey.current = false
+        }}
         onFocusCapture={onFocusCapture}
       >
         <colgroup>
@@ -1508,11 +1544,17 @@ function EditGridInner<TData extends RowData>(
           value={shown}
           required={meta.required}
           lang={language}
+          inputMode={meta.kind === "number" || meta.kind === "money" ? "decimal" : undefined}
+          // A figure the grid cannot read, or its column refuses, keeps the field open with its
+          // message, as the desk's editor does; the typing stays.
+          validate={(next) => {
+            const parsed = parseValue(meta, next, language, words)
+            if (!parsed.ok) return parsed.message
+            return checkValue(meta, parsed.value, row.original, words)
+          }}
           onCommit={(next) => {
             const parsed = parseValue(meta, next, language, words)
             if (!parsed.ok) return Promise.reject(new Error(parsed.message))
-            const message = checkValue(meta, parsed.value, row.original, words)
-            if (message) return Promise.reject(new Error(message))
             // EditableText says its own refusal; the grid's save offers Annuler and Rétablir.
             return phoneSave(row, column, parsed.value, false)
           }}

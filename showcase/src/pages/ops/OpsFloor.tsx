@@ -97,16 +97,21 @@ function Nav({ current, onNavigate }: { current: string; onNavigate: (name: stri
     <nav aria-label="Stations" className="flex flex-col gap-px p-2">
       {STATIONS.map((s) => (
         // Navigation is chrome, never the accent: NavItem marks the current station as a tab of the work panel.
-        <NavItem key={s.name} asChild current={s.name === current} count={s.count}>
-          <Link
-            href={`#${s.name.toLowerCase().replace(/ /g, '-')}`}
-            onClick={(event) => {
-              event.preventDefault();
-              onNavigate(s.name);
-            }}
-          >
-            {s.name}
-          </Link>
+        <NavItem
+          key={s.name}
+          current={s.name === current}
+          count={s.count}
+          render={
+            <Link
+              href={`#${s.name.toLowerCase().replace(/ /g, '-')}`}
+              onClick={(event) => {
+                event.preventDefault();
+                onNavigate(s.name);
+              }}
+            />
+          }
+        >
+          {s.name}
         </NavItem>
       ))}
     </nav>
@@ -335,9 +340,7 @@ export function OpsFloor() {
 
         <AppShellToolbar>
           <Sheet open={navOpen} onOpenChange={setNavOpen}>
-            <SheetTrigger asChild>
-              <IconButton variant="ghost" className="lg:hidden" icon={<Menu className="size-5" aria-hidden="true" />} label="Menu" />
-            </SheetTrigger>
+            <SheetTrigger render={<IconButton variant="ghost" className="lg:hidden" icon={<Menu className="size-5" aria-hidden="true" />} label="Menu" />} />
             <SheetContent side="left" className="w-[min(20rem,85vw)] bg-[var(--sidebar)] text-[var(--sidebar-foreground)]">
               <SheetHeader>
                 <SheetTitle>

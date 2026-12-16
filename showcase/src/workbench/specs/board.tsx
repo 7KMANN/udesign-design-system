@@ -30,6 +30,7 @@ function Owner({ name, control }: { name: string; control: BoardOwnerControl }) 
       value={owner}
       open={control.open}
       onOpenChange={control.onOpenChange}
+      finalFocus={control.finalFocus}
       onValueChange={(next) => (next ? setOwner(next) : undefined)}
       renderValue={(chosen) => (chosen[0] ? <Avatar name={chosen[0].label} size="sm" /> : null)}
       className="w-auto min-w-[var(--touch-target-min)] justify-center"
@@ -226,7 +227,8 @@ const StaticHeader = ({ id, name, count, over }: { id: string; name: string; cou
     </span>
   </div>
 );
-const StaticCard = ({ title, due }: { title: string; due: string }) => (
+// The owner's avatar is an aria-hidden initial, so the name follows it, hidden by the stylesheet.
+const StaticCard = ({ title, due, owner = 'Maya' }: { title: string; due: string; owner?: string }) => (
   <li className="ud-board-card">
     <a className="ud-board-card-title" href="#commande">
       {title}
@@ -234,15 +236,16 @@ const StaticCard = ({ title, due }: { title: string; due: string }) => (
     <div className="ud-board-card-meta">
       <time dateTime="2026-12-18">{due}</time>
       <span className="ud-avatar ud-avatar-sm" aria-hidden="true" style={{ marginInlineStart: 'auto' }}>
-        M
+        {owner.charAt(0)}
       </span>
+      <span data-slot="board-card-owner-name">{owner}</span>
     </div>
   </li>
 );
 
 const STATIC_LIMITS = (
   <Cell>
-    <div className="ud-board" role="region" aria-label="Tableau statique, limites">
+    <div className="ud-board" role="region" aria-label="Tableau statique, limites" tabIndex={0}>
       <section className="ud-board-column" aria-labelledby="wb-static-cut">
         <StaticHeader id="wb-static-cut" name="À couper" count="2 commandes" />
         <ul className="ud-board-cards" role="list">
@@ -263,7 +266,7 @@ const STATIC_LIMITS = (
 
 const STATIC_COLUMNS = (
   <Cell>
-    <div className="ud-board" role="region" aria-label="Tableau statique, colonnes">
+    <div className="ud-board" role="region" aria-label="Tableau statique, colonnes" tabIndex={0}>
       <section className="ud-board-column" aria-labelledby="wb-static-empty">
         <StaticHeader id="wb-static-empty" name="Retouches" count="0 commande" />
         <p data-slot="board-empty">Aucune commande</p>

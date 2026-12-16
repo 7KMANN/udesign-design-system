@@ -113,8 +113,7 @@ function SetList() {
         <ul className="m-0 grid list-none gap-2 p-0" aria-label="Approvals">
           {state.sets.map((set) => (
             <li key={set.id}>
-              <Pressable asChild className="grid gap-2 rounded-[var(--radius-lg)] bg-[var(--card)] p-4 text-[var(--card-foreground)]">
-                <a href={`?approve=${encodeURIComponent(set.id)}`} data-testid="approve-set">
+              <Pressable className="grid gap-2 rounded-[var(--radius-lg)] bg-[var(--card)] p-4 text-[var(--card-foreground)]" render={<a href={`?approve=${encodeURIComponent(set.id)}`} data-testid="approve-set" />}>
                   <span className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
                     <span className="ud-h3">{set.title}</span>
                     <span className="text-[length:var(--text-sm)] text-[var(--muted-foreground)]">{[set.version, set.created].filter(Boolean).join(', ')}</span>
@@ -134,7 +133,6 @@ function SetList() {
                       </span>
                     </span>
                   )}
-                </a>
               </Pressable>
             </li>
           ))}
@@ -199,9 +197,7 @@ function SetLoader({ id }: { id: string }) {
 
 function AllApprovalsLink() {
   return (
-    <Button asChild variant="link" size="compact" className="justify-self-start px-0">
-      <a href="?approve">All approvals</a>
-    </Button>
+    <Button variant="link" size="compact" className="justify-self-start px-0" render={<a href="?approve" />}>All approvals</Button>
   );
 }
 
@@ -477,10 +473,8 @@ function SetView({ set, initialAnswers }: { set: ApprovalSet; initialAnswers: Re
                       <img src={`/approvals/${image.src}`} alt={`${item.title}: ${image.label}`} className="block h-auto w-full rounded-[var(--radius)] border border-[var(--border)]" />
                       <figcaption className="flex items-center gap-3 text-[length:var(--text-sm)]">
                         <span>{image.label}</span>
-                        <Button asChild variant="link" size="compact" className="px-0">
-                          <a href={`/approvals/${image.src}`} target="_blank" rel="noreferrer">
+                        <Button variant="link" size="compact" className="px-0" render={<a href={`/approvals/${image.src}`} target="_blank" rel="noreferrer" />}>
                             Full size
-                          </a>
                         </Button>
                       </figcaption>
                     </figure>
@@ -665,10 +659,8 @@ function GroupDialog({
   const confirmRef = useRef<HTMLButtonElement>(null);
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogTrigger asChild>
-        <Button variant="secondary" size="compact">
+      <DialogTrigger render={<Button variant="secondary" size="compact" />}>
           Approve this group
-        </Button>
       </DialogTrigger>
       {/* The dialog is the check: Enter on open approves, Escape or Cancel goes back. */}
       <DialogContent
@@ -766,10 +758,8 @@ function Frames({ item, narrow, view, onView }: { item: ApprovalItem; narrow: bo
 function OpenPage({ page, theme }: { page: string; theme: 'light' | 'dark' }) {
   const href = theme === 'dark' ? (/(^|[?&])theme=/.test(page) ? page.replace(/((?:^|[?&])theme=)[^&]*/, '$1dark') : `${page}&theme=dark`) : page;
   return (
-    <Button asChild variant="link" size="compact" className="justify-self-start px-0">
-      <a href={`/${href}`} target="_blank" rel="noreferrer">
+    <Button variant="link" size="compact" className="justify-self-start px-0" render={<a href={`/${href}`} target="_blank" rel="noreferrer" />}>
         Open the page
-      </a>
     </Button>
   );
 }

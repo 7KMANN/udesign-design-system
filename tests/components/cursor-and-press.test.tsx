@@ -45,9 +45,7 @@ describe("the pointer over every interactive part", () => {
         <Button variant="link">Details</Button>
         <IconButton icon={<svg aria-hidden="true" />} label="Save" variant="ghost" />
         <IconButton icon={<svg aria-hidden="true" />} label="Delete" variant="ghost" disabled />
-        <Button asChild>
-          <a href="/jobs">Jobs</a>
-        </Button>
+        <Button render={<a href="/jobs" />}>Jobs</Button>
       </>,
     )
     expect(await cursorOf(screen.getByRole("button", { name: "Send" }))).toBe("pointer")

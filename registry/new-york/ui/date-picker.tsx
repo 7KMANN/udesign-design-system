@@ -82,7 +82,11 @@ export interface DatePickerWords {
   dialog: string
   /** The typed field's name. */
   field: string
-  /** The live line before anything is typed. */
+  /**
+   * The live line before anything is typed: forms a person may type, after "Essayez :" ("Try:") so
+   * the line reads as several things to type, not as one date (Kaleb, question 131, option b,
+   * 2026-12-16).
+   */
   hint: string
   /** The live line when the text is not a date. */
   unknown: string
@@ -118,7 +122,8 @@ export const DATE_PICKER_WORDS: Record<DateLanguage, DatePickerWords> = {
     placeholder: "Ajouter une date",
     dialog: "Choisir une date",
     field: "Saisir une date",
-    hint: "Par exemple demain, ven., 19 déc.",
+    // A no-break space before the colon, as French sets it, so the colon never starts a line.
+    hint: "Essayez : demain, ven., 19 déc.",
     unknown: "Date non reconnue",
     unavailable: (date) => `${date} : date non permise`,
     today: "Aujourd'hui",
@@ -142,7 +147,7 @@ export const DATE_PICKER_WORDS: Record<DateLanguage, DatePickerWords> = {
     placeholder: "Add a date",
     dialog: "Choose a date",
     field: "Type a date",
-    hint: "For example tomorrow, Fri, Dec 19",
+    hint: "Try: tomorrow, fri, dec 19",
     unknown: "Date not recognized",
     unavailable: (date) => `${date}: not available`,
     today: "Today",
@@ -594,6 +599,22 @@ function DatePicker(props: DatePickerProps) {
                   {preset.label}
                 </Button>
               ))}
+              {/* Under 768px Effacer sits with the presets, above the month, so the sheet needs no
+                  scroll to reach it (Kaleb, question 126, option b, 2026-12-16); from md it stays
+                  under the month. One of the two is display:none, so neither a screen reader nor
+                  Tab meets it twice. */}
+              {required ? null : (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="compact"
+                  disabled={shown == null}
+                  className="justify-start px-2 font-normal md:hidden"
+                  onClick={() => apply(null)}
+                >
+                  {words.clear}
+                </Button>
+              )}
             </div>
             <div data-slot="date-picker-calendar" className="border-t border-[var(--border)] pt-1">
               <DayPicker
@@ -620,7 +641,7 @@ function DatePicker(props: DatePickerProps) {
               />
             </div>
             {required ? null : (
-              <div className="flex border-t border-[var(--border)] pt-1">
+              <div className="flex border-t border-[var(--border)] pt-1 max-md:hidden">
                 <Button
                   type="button"
                   variant="ghost"

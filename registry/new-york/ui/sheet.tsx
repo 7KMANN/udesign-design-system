@@ -4,7 +4,6 @@ import * as React from "react"
 import { Dialog as SheetPrimitive } from "@base-ui/react/dialog"
 import { X } from "lucide-react"
 
-import { asChildToRender, type AsChildProp } from "@/components/ui/as-child-shim"
 import { cn } from "@/lib/utils"
 import {
   type OverlayContainer,
@@ -23,8 +22,8 @@ import {
 // Sheet on Base UI's Dialog since v5.0.0 (W5-08; D-109, Δ-225 proposed), not on its Drawer: a sheet
 // is a desk's side panel and takes no swipe (the Drawer is the phone's bottom sheet, D-80). Its API
 // is Dialog's (dialog.tsx): onOpenChange(open, details) with details.reason and details.cancel(),
-// initialFocus and finalFocus on SheetContent, keepMounted, and render on the trigger and the close
-// (asChild through the shim until wave 5 slice 5). It is an overlay host, as Dialog is.
+// initialFocus and finalFocus on SheetContent, keepMounted, and render on the trigger and the close.
+// It is an overlay host, as Dialog is.
 
 /** Whether the root is modal, for aria-modal on the content. Base UI's default, true. */
 const SheetModal = React.createContext<boolean | "trap-focus">(true)
@@ -48,18 +47,18 @@ function Sheet({ modal = true, onOpenChange, ...props }: SheetProps) {
 
 const SheetPortal = SheetPrimitive.Portal
 
-export interface SheetTriggerProps extends React.ComponentPropsWithoutRef<typeof SheetPrimitive.Trigger>, AsChildProp {}
+export interface SheetTriggerProps extends React.ComponentPropsWithoutRef<typeof SheetPrimitive.Trigger> {}
 
 const SheetTrigger = React.forwardRef<HTMLButtonElement, SheetTriggerProps>((input, ref) => {
-  const { nativeButton, render, ...props } = asChildToRender(input)
+  const { nativeButton, render, ...props } = input
   return <SheetPrimitive.Trigger ref={ref} data-slot="sheet-trigger" render={render} nativeButton={nativeButton ?? rendersNativeButton(render)} {...props} />
 })
 SheetTrigger.displayName = "SheetTrigger"
 
-export interface SheetCloseProps extends React.ComponentPropsWithoutRef<typeof SheetPrimitive.Close>, AsChildProp {}
+export interface SheetCloseProps extends React.ComponentPropsWithoutRef<typeof SheetPrimitive.Close> {}
 
 const SheetClose = React.forwardRef<HTMLButtonElement, SheetCloseProps>((input, ref) => {
-  const { nativeButton, render, ...props } = asChildToRender(input)
+  const { nativeButton, render, ...props } = input
   return <SheetPrimitive.Close ref={ref} data-slot="sheet-close" render={render} nativeButton={nativeButton ?? rendersNativeButton(render)} {...props} />
 })
 SheetClose.displayName = "SheetClose"
@@ -199,10 +198,10 @@ SheetFooter.displayName = "SheetFooter"
 const closeRoom =
   "min-h-[calc(var(--control-height)_/_2_+_0.75rem_-_var(--surface-padding,var(--surface-padding-default)))] pr-[calc(var(--control-height)_+_0.75rem_-_var(--surface-padding,var(--surface-padding-default)))]"
 
-export interface SheetTitleProps extends React.ComponentPropsWithoutRef<typeof SheetPrimitive.Title>, AsChildProp {}
+export interface SheetTitleProps extends React.ComponentPropsWithoutRef<typeof SheetPrimitive.Title> {}
 
 const SheetTitle = React.forwardRef<HTMLHeadingElement, SheetTitleProps>((input, ref) => {
-  const { className, ...props } = asChildToRender(input)
+  const { className, ...props } = input
   const room = React.useContext(SheetCloseRoom)
   return (
     <SheetPrimitive.Title
@@ -215,10 +214,10 @@ const SheetTitle = React.forwardRef<HTMLHeadingElement, SheetTitleProps>((input,
 })
 SheetTitle.displayName = "SheetTitle"
 
-export interface SheetDescriptionProps extends React.ComponentPropsWithoutRef<typeof SheetPrimitive.Description>, AsChildProp {}
+export interface SheetDescriptionProps extends React.ComponentPropsWithoutRef<typeof SheetPrimitive.Description> {}
 
 const SheetDescription = React.forwardRef<HTMLParagraphElement, SheetDescriptionProps>((input, ref) => {
-  const { className, ...props } = asChildToRender(input)
+  const { className, ...props } = input
   return (
     <SheetPrimitive.Description
       ref={ref}

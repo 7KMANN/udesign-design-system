@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { AnchorHTMLAttributes, CSSProperties, ReactNode, RefObject } from 'react';
 import { createPortal } from 'react-dom';
+import { Button } from '@/components/ui/button';
 import staticCatalog from '../../../examples/static-catalog.html?raw';
 import type { ComponentSpec, MatrixCell, MatrixState, SpecBlock } from './types';
 import './example-kit.css';
@@ -163,7 +164,7 @@ export function renderBlock(name: string, examples: (where: string) => readonly 
   return {
     id: 'render',
     title: `${name} through render`,
-    note: note ?? `v5.0.0 composes ${name} through render, which replaces asChild (D-109). Each row must look as the default element does.`,
+    note: note ?? `v5.0.0 composes ${name} through render (D-109). Each row must look as the default element does.`,
     render: (where) => <RenderExamples examples={examples(where)} />,
   };
 }
@@ -236,6 +237,88 @@ export function useHostView(ref: RefObject<Element | null>, pin?: Design): HostV
     return () => observer.disconnect();
   }, [ref, pin]);
   return view;
+}
+
+// At most three frames load at once. Each frame is the whole showcase; on the dev server, one request a
+// module, a page of 28 frames sent them all at once and Chromium refused hundreds of them
+// (net::ERR_INSUFFICIENT_RESOURCES), leaving frames on "Loading frame" for good. A frame lets go of
+// its turn on its load, its error or its ready message; the next turn goes to the waiting frame
+// nearest the viewport, so what is in sight loads first. Every frame still loads in the end, which the
+// tests that wait for every frame rely on, so the browser's loading="lazy" is not used: a lazy frame
+// far below would hold its turn without loading and stop the frames after it.
+const FRAME_LOADS_AT_ONCE = 3;
+/** A frame still not ready this long after its turn came gets a Reload frame button. */
+export const FRAME_STUCK_MS = 15_000;
+interface FrameTurn {
+  node: () => Element | null;
+  start: () => void;
+}
+const frameWaiting: FrameTurn[] = [];
+let framesLoading = 0;
+let framePumpQueued = false;
+
+function distanceFromView(node: Element | null): number {
+  if (!node) return Number.POSITIVE_INFINITY;
+  const box = node.getBoundingClientRect();
+  if (box.bottom < 0) return -box.bottom;
+  if (box.top > window.innerHeight) return box.top - window.innerHeight;
+  return 0;
+}
+
+/** The count, on <html data-wbx-frames-loading>, for the tests that hold the limit. */
+function markFramesLoading() {
+  document.documentElement.dataset.wbxFramesLoading = String(framesLoading);
+}
+
+function pumpFrames() {
+  framePumpQueued = false;
+  while (framesLoading < FRAME_LOADS_AT_ONCE && frameWaiting.length > 0) {
+    let best = 0;
+    let nearest = Number.POSITIVE_INFINITY;
+    frameWaiting.forEach((turn, index) => {
+      const distance = distanceFromView(turn.node());
+      if (distance < nearest) {
+        nearest = distance;
+        best = index;
+      }
+    });
+    const [turn] = frameWaiting.splice(best, 1);
+    framesLoading += 1;
+    markFramesLoading();
+    turn.start();
+  }
+}
+
+/** Every frame of one render queues before the first turn is given, so the nearest is chosen among all. */
+function schedulePump() {
+  if (framePumpQueued) return;
+  framePumpQueued = true;
+  queueMicrotask(pumpFrames);
+}
+
+/** Waits for a turn to load a frame; the function returned gives the turn back (idempotent), or leaves the queue. */
+export function queueFrame(node: () => Element | null, start: () => void): () => void {
+  let state: 'waiting' | 'loading' | 'done' = 'waiting';
+  const turn: FrameTurn = {
+    node,
+    start: () => {
+      state = 'loading';
+      start();
+    },
+  };
+  frameWaiting.push(turn);
+  schedulePump();
+  return () => {
+    if (state === 'waiting') {
+      const at = frameWaiting.indexOf(turn);
+      if (at >= 0) frameWaiting.splice(at, 1);
+    } else if (state === 'loading') {
+      framesLoading -= 1;
+      markFramesLoading();
+      schedulePump();
+    }
+    state = 'done';
+  };
 }
 
 function frameSrc(component: string, key: string, view: HostView): string {
@@ -366,6 +449,12 @@ export function FramedExample({ component, example, title, pin, width: fixedWidt
   const view = useHostView(boxRef, pin);
   const [src, setSrc] = useState<string | null>(null);
   const [ready, setReady] = useState(false);
+  // Its turn in the queue (queueFrame): the iframe is in the page from the start, its src only once its
+  // turn came. A Reload frame press starts it again (attempt).
+  const [granted, setGranted] = useState(false);
+  const [attempt, setAttempt] = useState(0);
+  const [stuck, setStuck] = useState(false);
+  const letGo = useRef<(() => void) | null>(null);
   const [holder, setHolder] = useState<HTMLDivElement | null>(null);
   const rowFloor = useRowFloor(holder, fixedWidth);
   const width = fixedWidth ?? rowFloor;
@@ -375,6 +464,31 @@ export function FramedExample({ component, example, title, pin, width: fixedWidt
   useEffect(() => {
     if (view && src === null) setSrc(frameSrc(component, key, view));
   }, [view, src, component, key]);
+
+  useEffect(() => {
+    if (src === null || FRAME_KEY) return;
+    setGranted(false);
+    const done = queueFrame(
+      () => boxRef.current,
+      () => setGranted(true),
+    );
+    letGo.current = done;
+    return () => {
+      done();
+      letGo.current = null;
+    };
+  }, [src, attempt]);
+
+  useEffect(() => {
+    if (ready) letGo.current?.();
+  }, [ready]);
+
+  useEffect(() => {
+    setStuck(false);
+    if (!granted || ready) return;
+    const timer = window.setTimeout(() => setStuck(true), FRAME_STUCK_MS);
+    return () => window.clearTimeout(timer);
+  }, [granted, ready, attempt]);
 
   useEffect(() => {
     if (!view || !frame) return;
@@ -415,16 +529,43 @@ export function FramedExample({ component, example, title, pin, width: fixedWidt
   return (
     <div className="wbx-frame-box" ref={boxRef}>
       <div className="wbx-frame-holder" ref={setHolder} style={holderStyle(width, fit)}>
-        {!ready && <p className="wbx-frame-loading">Loading frame</p>}
+        {!ready && (
+          <p className="wbx-frame-loading">
+            {granted ? 'Loading frame' : 'Waiting to load the frame'}
+            {stuck && (
+              <Button
+                type="button"
+                variant="secondary"
+                size="compact"
+                className="wbx-frame-reload"
+                onClick={() => {
+                  setReady(false);
+                  setAttempt((count) => count + 1);
+                }}
+              >
+                Reload frame
+              </Button>
+            )}
+          </p>
+        )}
         {src && (
           <iframe
+            key={attempt}
             ref={setFrame}
             name={`${FRAME_PREFIX}${key}`}
-            src={src}
+            src={granted ? src : undefined}
             title={title}
             className="wbx-frame"
             data-wbx-frame={key}
             data-ready={ready ? '' : undefined}
+            data-queued={granted ? undefined : ''}
+            onLoad={(event) => {
+              // The about:blank an iframe with no src loads first is not the frame's own load.
+              if (granted && event.currentTarget.contentWindow?.location.href !== 'about:blank') letGo.current?.();
+            }}
+            onError={() => {
+              if (granted) letGo.current?.();
+            }}
             style={frameStyle(width, height, fit)}
           />
         )}

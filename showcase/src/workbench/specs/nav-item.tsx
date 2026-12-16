@@ -33,14 +33,14 @@ export default {
   title: 'NavItem',
   group: 'Navigation',
   useWhen:
-    'One entry of the AppShell sidebar or its phone sheet, as a button or, with asChild, your router\'s link. current marks the page the person is on. NavGroup gives a few items a heading that folds them away. Navigation is chrome: never the accent.',
+    'One entry of the AppShell sidebar or its phone sheet, as a button or, through render, your router\'s link. current marks the page the person is on. NavGroup gives a few items a heading that folds them away. Navigation is chrome: never the accent.',
   source: 'registry/new-york/ui/nav-item.tsx',
   rules: [
     'D-69 (proposed): the sidebar sits on the canvas; the current item is a tab of the work panel, --sidebar-accent and a 600 label',
     'D-69 (proposed): --nav-item-height, 32px on a mouse from md, 44px on touch and below md',
     'Rule 5: in operations the accent never appears in navigation',
     'Ban 16: no control without a pressed state',
-    'Ban 17: internal navigation goes through the framework\'s link (asChild)',
+    'Ban 17: internal navigation goes through the framework\'s link (render)',
     'Ban 20: 44px targets on touch',
     'D-72 (proposed): a count is a Counter, and nothing shows at 0',
     'D-103 (proposed): in the rail the item is its icon; the label and count stay its name and show in a Tooltip on its right',

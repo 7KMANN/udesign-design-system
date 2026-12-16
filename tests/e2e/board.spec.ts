@@ -97,6 +97,27 @@ test.describe("the board on the workbench", () => {
       ),
     )
 
+  // Fix list items 10 and 20: a static board takes a Tab stop, so a keyboard scrolls it, and names
+  // each card's owner, hidden but read beside the aria-hidden initial.
+  test("375: the static boards take a Tab stop, name each owner, and axe finds no scrollable region it cannot reach", async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 })
+    const bench = await openWorkbench(page, "embed=1&component=board")
+    // The static twins: a region named "Tableau statique, …" with no Board script (the React Board's
+    // root carries data-slot="board").
+    const boards = bench.locator('.ud-board[role="region"]:not([data-slot="board"])')
+    expect(await boards.count()).toBe(2)
+    for (const region of await boards.all()) await expect(region).toHaveAttribute("tabindex", "0")
+    const metas = boards.locator(".ud-board-card-meta")
+    expect(await metas.count()).toBeGreaterThan(0)
+    for (const meta of await metas.all()) {
+      const name = meta.locator('[data-slot="board-card-owner-name"]')
+      await expect(name).toHaveText(/\S/)
+      expect(await name.evaluate((node) => node.getBoundingClientRect().width)).toBeLessThanOrEqual(1)
+    }
+    const result = await new AxeBuilder({ page }).include('.ud-board[role="region"]:not([data-slot="board"])').withRules(["scrollable-region-focusable"]).analyze()
+    expect(result.violations).toEqual([])
+  })
+
   test("the board matrix matches its baseline", async ({ page }) => {
     // As the other matrix baselines: 1280, four quadrants.
     await page.setViewportSize({ width: 1280, height: 900 })

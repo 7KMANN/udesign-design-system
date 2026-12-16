@@ -20,9 +20,7 @@ function HeldDialogDemo() {
   };
   return (
     <Dialog open={open} onOpenChange={(next) => !sending && setOpen(next)}>
-      <DialogTrigger asChild>
-        <Button variant="outline">Open held dialog</Button>
-      </DialogTrigger>
+      <DialogTrigger render={<Button variant="outline" />}>Open held dialog</DialogTrigger>
       <HeldContent sending={sending} onCancel={() => setOpen(false)} onSend={send} />
     </Dialog>
   );
@@ -33,15 +31,13 @@ function HeldContent({ sending, onCancel, onSend }: { sending: boolean; onCancel
     <DialogContent closeLabel="Close order" closeDisabled={sending} initialFocus={onSend !== undefined}>
       <DialogHeader>
         <DialogTitle>Send the order</DialogTitle>
-        <DialogDescription asChild>
-          <div className="grid gap-3">
+        <DialogDescription render={<div className="grid gap-3" />}>
             <p>While it sends, the close button, Escape and a press outside wait.</p>
             {/* Only the title row leaves room for the X, so a block here runs out to the footer's edge (D-41). */}
             <Alert tone="warning">
               <AlertTitle>Review before sending</AlertTitle>
               <AlertDescription>A block in the description lines up with the buttons below.</AlertDescription>
             </Alert>
-          </div>
         </DialogDescription>
       </DialogHeader>
       <DialogFooter>
@@ -117,9 +113,7 @@ export default examplePage({
       render: () => (
         <div className="flex flex-wrap gap-2">
           <Dialog>
-            <DialogTrigger asChild>
-              <Button variant="outline">Open dialog</Button>
-            </DialogTrigger>
+            <DialogTrigger render={<Button variant="outline" />}>Open dialog</DialogTrigger>
             <DialogContent closeLabel="Close dialog">
               <DialogTitle>Mobile-safe dialog</DialogTitle>
               <DialogDescription>Width, viewport height, focus, and close controls follow the shared contract.</DialogDescription>

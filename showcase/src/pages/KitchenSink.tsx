@@ -152,19 +152,17 @@ function HeldDialogDemo() {
   };
   return (
     <Dialog open={open} onOpenChange={(next) => { if (!sending) setOpen(next); }}>
-      <DialogTrigger asChild><RegistryButton variant="outline">Open held dialog</RegistryButton></DialogTrigger>
+      <DialogTrigger render={<RegistryButton variant="outline" />}>Open held dialog</DialogTrigger>
       <DialogContent closeLabel="Close order" closeDisabled={sending}>
         <DialogHeader>
           <DialogTitle>Send the order</DialogTitle>
-          <DialogDescription asChild>
-            <div className="grid gap-3">
+          <DialogDescription render={<div className="grid gap-3" />}>
               <p>While it sends, the close button, Escape and a press outside wait.</p>
               {/* Only the title row leaves room for the X, so a block here runs out to the footer's edge. */}
               <Alert tone="warning">
                 <AlertTitle>Review before sending</AlertTitle>
                 <AlertDescription>A block in the description lines up with the buttons below.</AlertDescription>
               </Alert>
-            </div>
           </DialogDescription>
         </DialogHeader>
         <DialogFooter>
@@ -283,7 +281,7 @@ export function KitchenSink() {
               </div>
               <TooltipProvider>
                 <Tooltip>
-                  <TooltipTrigger asChild><RegistryButton variant="secondary">Focus for help</RegistryButton></TooltipTrigger>
+                  <TooltipTrigger render={<RegistryButton variant="secondary" />}>Focus for help</TooltipTrigger>
                   <TooltipContent>Tooltip content uses semantic popover roles.</TooltipContent>
                 </Tooltip>
               </TooltipProvider>
@@ -374,7 +372,7 @@ export function KitchenSink() {
             <CardContent className="grid gap-4">
               <div className="flex flex-wrap gap-2">
                 <Dialog>
-                  <DialogTrigger asChild><RegistryButton variant="outline">Open dialog</RegistryButton></DialogTrigger>
+                  <DialogTrigger render={<RegistryButton variant="outline" />}>Open dialog</DialogTrigger>
                   <DialogContent closeLabel="Close dialog">
                     <DialogTitle>Mobile-safe dialog</DialogTitle>
                     <DialogDescription>Width, viewport height, focus, and close controls follow the shared contract.</DialogDescription>
@@ -382,7 +380,7 @@ export function KitchenSink() {
                 </Dialog>
                 <HeldDialogDemo />
                 <Sheet>
-                  <SheetTrigger asChild><RegistryButton variant="outline">Open sheet</RegistryButton></SheetTrigger>
+                  <SheetTrigger render={<RegistryButton variant="outline" />}>Open sheet</SheetTrigger>
                   <SheetContent closeLabel="Close sheet">
                     <SheetTitle>Responsive sheet</SheetTitle>
                     <SheetDescription>The panel is full width on mobile and bounded on larger screens.</SheetDescription>
@@ -412,7 +410,7 @@ export function KitchenSink() {
           </div>
         </div>
 
-        <ResponsiveCollection
+        <ResponsiveCollection mount="both"
           desktop={(
             <Table scrollLabel="Registry collection example">
               <TableHeader><TableRow><TableHead>Name</TableHead><TableHead>State</TableHead></TableRow></TableHeader>

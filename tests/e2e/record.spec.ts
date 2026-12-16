@@ -42,8 +42,10 @@ test.describe("the record's edit model (W4-22, W4-27)", () => {
   test("the title: a click edits, Enter saves, Annuler stays 8s, and Ctrl+Z puts it back", async ({ page }) => {
     await openRecord(page)
     const before = (await heading(page).innerText()).trim()
-    await expect(title(page)).toHaveAccessibleName(`Title ${before}`)
-    await expect(title(page)).toHaveAccessibleDescription("Press Enter to edit")
+    // The heading reads the job's name alone; "Title" is said as the button's hint (question 124, b).
+    await expect(title(page)).toHaveAccessibleName(before)
+    await expect(heading(page)).toHaveAccessibleName(before)
+    await expect(title(page)).toHaveAccessibleDescription("Title Press Enter to edit")
     await title(page).click()
     const field = page.getByRole("textbox", { name: "Title" })
     await expect(field).toBeFocused()
@@ -246,7 +248,7 @@ test.describe("the record's layout (W4-24, Δ-207)", () => {
 // date the DatePicker (ghost, due) and the pickup time a TimeField. Today is Friday 11 December 2026;
 // J-2431 is due Wednesday 13 January 2027.
 test.describe("the record's head, due date and pickup time (W4-29)", () => {
-  test("the trail is Production / Job queue / J-2431, a link back to the queue; at 375 it reads ← Job queue", async ({ page }) => {
+  test("the trail is Production / Job queue / J-2431, a link back to the queue; at 375 it reads Job queue after a back chevron", async ({ page }) => {
     await openRecord(page)
     const trail = page.getByRole("navigation", { name: "Breadcrumb" })
     await expect(trail.getByRole("listitem")).toHaveText(["Production", "Job queue", "J-2431"])
@@ -261,8 +263,25 @@ test.describe("the record's head, due date and pickup time (W4-29)", () => {
     const back = page.getByRole("navigation", { name: "Breadcrumb" }).getByRole("link", { name: "Job queue" })
     await expect(back).toBeVisible()
     await expect(back).toHaveText("Job queue")
-    // The arrow is the stylesheet's, with no alternative text, so a screen reader hears the page alone.
-    expect(await back.evaluate((link) => getComputedStyle(link, "::before").content)).toMatch(/^"←/)
+    // The back mark is the stylesheet's, lucide's ChevronLeft as a mask with no text, so a screen
+    // reader hears the page alone; never a text arrow (Kaleb, w4-record-top: "the arrow icon is not a
+    // propre i on it doesnt look good").
+    const backMark = await back.evaluate((link) => {
+      const mark = getComputedStyle(link, "::before")
+      return { content: mark.content, width: mark.width, mask: mark.maskImage || mark.getPropertyValue("-webkit-mask-image") }
+    })
+    expect(backMark.content).toBe('""')
+    expect(backMark.width).toBe("16px")
+    expect(backMark.mask).toContain("m15 18-6-6 6-6")
+    // Centred on the words beside it.
+    const align = await back.evaluate((link) => {
+      const range = document.createRange()
+      range.selectNodeContents(link)
+      const text = range.getBoundingClientRect()
+      const box = link.getBoundingClientRect()
+      return Math.abs((text.top + text.bottom) / 2 - (box.top + box.bottom) / 2)
+    })
+    expect(align).toBeLessThan(3)
     expect((await back.boundingBox())!.height).toBeGreaterThanOrEqual(44)
     await expect(page.getByRole("navigation", { name: "Breadcrumb" }).getByText("Production")).toBeHidden()
     await back.click()

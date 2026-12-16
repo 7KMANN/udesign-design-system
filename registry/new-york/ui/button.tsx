@@ -2,11 +2,10 @@ import * as React from "react"
 import { mergeProps } from "@base-ui/react/merge-props"
 import { useRender } from "@base-ui/react/use-render"
 
-import { asChildToRender, type AsChildProp } from "@/components/ui/as-child-shim"
 import { Spinner } from "@/components/ui/spinner"
 import { cn } from "@/lib/utils"
 
-export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement>, AsChildProp {
+export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   /**
    * Renders another element in the button's place (D-109): an element, render={<a href="/x" />},
    * or a function, render={(props) => <Link {...props} />}. The button's children, classes, ref
@@ -82,7 +81,7 @@ const restOnly = (classes: string) =>
     .join(" ")
 
 const Button = React.forwardRef<HTMLButtonElement, ButtonProps>((input, ref) => {
-  const { "aria-disabled": ariaDisabled, children, className, disabled, onClick, pending = false, render, size = "default", type, variant = "default", wrap = false, ...props } = asChildToRender(input)
+  const { "aria-disabled": ariaDisabled, children, className, disabled, onClick, pending = false, render, size = "default", type, variant = "default", wrap = false, ...props } = input
   const busy = pending
   const wraps = wrap && size !== "icon"
   const own = {

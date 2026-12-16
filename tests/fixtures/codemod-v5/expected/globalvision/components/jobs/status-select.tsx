@@ -36,3 +36,8 @@ export function StatusPicker({ value, onChange }: { value: string; onChange: (va
     </Select>
   )
 }
+
+// A key handler that reads a Radix state in a selector string: left alone, reported. A closed Base
+// UI Select keeps its list box mounted and hidden, so this one would match it for good.
+export const listboxOpen = () => document.querySelector('[role="listbox"]:not([data-state="closed"])') !== null
+export const activeTab = (root: Element) => root.querySelector(`[role="tab"][data-state="active"]`)

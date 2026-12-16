@@ -27,6 +27,10 @@ import { cn } from "@/lib/utils"
 //   value; Tab saves on the blur and moves on; Escape puts the value back and returns the focus. An
 //   unchanged value saves nothing. An empty required value stays in edit, aria-invalid, its message
 //   under it; a blur keeps the text. The keys and the commit live in edit-core.ts, with no React.
+// - validate(next) checks a changed value before it saves (a figure the page cannot read): its message
+//   keeps the field open, aria-invalid, the message under it, as an empty required one does, and the
+//   typing stays. inputMode passes to the field ("decimal" for a figure). Under 768px the field's text
+//   is at least 16px, so iOS does not zoom it (D-43); a title's larger size stays.
 // - onCommit(next, previous) may return a promise: the new value shows at once, with a Spinner and
 //   aria-busy until it settles (ban 15). A refusal puts the old value back, calls toast.error with
 //   the reason and moves the focus to the value. undo={{ label }} fires toast.undo(label(next), () =>
@@ -34,10 +38,12 @@ import { cn } from "@/lib/utils"
 // - The page keeps the value (controlled): it changes `value` once the change saved, or at once.
 // - Names: the value button is named by the property's label and the value (aria-labelledby), with a
 //   hidden hint, "Entrée pour modifier" (aria-describedby); the field is labelled by the label. Inside
-//   a Property the label is its <dt>; elsewhere pass `label`.
+//   a Property the label is its <dt>; elsewhere pass `label`. Inside a heading pass labelAs="hint":
+//   the button is named by the value alone and the label joins the hint, so the heading reads the
+//   record's name alone (Kaleb, question 124, option b).
 // - Not in core: it fires toasts (sonner).
 //
-//   <h1 className="ud-h1"><EditableText label="Titre" value={job.title} required onCommit={saveTitle} undo={{ label: (next) => `Titre : ${next}` }} /></h1>
+//   <h1 className="ud-h1"><EditableText label="Titre" labelAs="hint" value={job.title} required onCommit={saveTitle} undo={{ label: (next) => `Titre : ${next}` }} /></h1>
 //   <Property label="Prochaine étape"><EditableText value={job.next} placeholder="Ajouter une étape" onCommit={saveNext} /></Property>
 
 export interface EditableTextWords {
@@ -84,10 +90,23 @@ export interface EditableTextProps {
   onCommit: (next: string, previous: string) => void | Promise<unknown>
   /** The property's name, when it is not inside a Property. */
   label?: string
+  /**
+   * Where the label goes on the value button: "name" (the default) names it "Titre Staff kit";
+   * "hint" names it by the value alone and says the label in its hint, for a value inside a
+   * heading, so the heading reads the record's name alone (Kaleb, question 124, option b).
+   */
+  labelAs?: "name" | "hint"
   /** Several lines: a Textarea; Ctrl or Cmd+Enter saves. */
   multiline?: boolean
   /** An empty value may not save. */
   required?: boolean
+  /**
+   * The page's own check of a changed value, before it saves: a message keeps the field open and
+   * marked, with that message under it; null lets it save.
+   */
+  validate?: (next: string) => string | null | undefined
+  /** The field's inputmode: "decimal" for a figure, so a phone shows its number keys. */
+  inputMode?: React.HTMLAttributes<HTMLInputElement>["inputMode"]
   /** What an empty value says, naming its action ("Ajouter une étape"). Never a dash. */
   placeholder?: string
   /** Offers Annuler for 8s once a change saved; the title names the change. */
@@ -129,7 +148,9 @@ const EditableText = React.forwardRef<HTMLButtonElement, EditableTextProps>(
       defaultEditing = false,
       disabled = false,
       inputClassName,
+      inputMode,
       label: labelProp,
+      labelAs = "name",
       lang,
       maxLength,
       multiline = false,
@@ -138,6 +159,7 @@ const EditableText = React.forwardRef<HTMLButtonElement, EditableTextProps>(
       required = false,
       rows,
       undo,
+      validate,
       value,
       words: wordProps,
       ...props
@@ -169,7 +191,8 @@ const EditableText = React.forwardRef<HTMLButtonElement, EditableTextProps>(
     const [editing, setEditing] = React.useState(defaultEditing)
     const editingRef = React.useRef(defaultEditing)
     const [draft, setDraft] = React.useState(defaultEditing ? value : "")
-    const [invalid, setInvalid] = React.useState(false)
+    // True for an empty required value (words.required), or the message validate gave.
+    const [invalid, setInvalid] = React.useState<boolean | string>(false)
     // The change not yet saved, shown at once; cleared when the page's value moves or on a refusal.
     const [optimistic, setOptimistic] = React.useState<string | null>(null)
     const [pending, setPending] = React.useState(false)
@@ -245,6 +268,11 @@ const EditableText = React.forwardRef<HTMLButtonElement, EditableTextProps>(
         setInvalid(true)
         return
       }
+      const refused = plan.kind === "save" ? validate?.(plan.next) : null
+      if (refused) {
+        setInvalid(refused)
+        return
+      }
       setInvalid(false)
       returnFocus.current = how === "key"
       setMode(false)
@@ -284,11 +312,12 @@ const EditableText = React.forwardRef<HTMLButtonElement, EditableTextProps>(
             value={draft}
             rows={multiline ? (rows ?? 3) : undefined}
             maxLength={maxLength}
+            inputMode={inputMode}
             // Inside a Property its <dt> names the field; alone, the label does.
             aria-labelledby={field ? labelId : undefined}
             aria-label={field ? undefined : label || undefined}
             aria-describedby={invalid ? `${errorId} ${hintId}` : hintId}
-            aria-invalid={invalid || undefined}
+            aria-invalid={invalid ? true : undefined}
             aria-required={required || undefined}
             onChange={(event: React.ChangeEvent<HTMLInputElement & HTMLTextAreaElement>) => {
               setDraft(event.target.value)
@@ -310,7 +339,7 @@ const EditableText = React.forwardRef<HTMLButtonElement, EditableTextProps>(
             onBlur={() => commit("blur")}
             className={cn(
               box,
-              "h-auto min-h-[var(--control-height)] w-full border-[var(--input)] py-1 text-[length:inherit] leading-[inherit] [font-family:inherit] [font-weight:inherit] md:text-[length:inherit] md:leading-[inherit]",
+              "h-auto min-h-[var(--control-height)] w-full border-[var(--input)] py-1 text-[length:inherit] leading-[inherit] [font-family:inherit] [font-weight:inherit] max-md:[font-size:max(1rem,1em)] md:text-[length:inherit] md:leading-[inherit]",
               multiline && "[field-sizing:content]",
               inputClassName,
             )}
@@ -321,7 +350,7 @@ const EditableText = React.forwardRef<HTMLButtonElement, EditableTextProps>(
               data-slot="editable-text-error"
               className="text-[length:var(--text-xs,0.75rem)] leading-[var(--text-xs-leading,1rem)] [font-weight:var(--fw-regular,400)] text-[var(--tone-danger-foreground)]"
             >
-              {words.required}
+              {typeof invalid === "string" ? invalid : words.required}
             </span>
           ) : null}
           <span id={hintId} hidden>
@@ -341,8 +370,8 @@ const EditableText = React.forwardRef<HTMLButtonElement, EditableTextProps>(
           id={props.id}
           data-pending={pending || undefined}
           data-empty={blank || undefined}
-          aria-labelledby={`${labelId} ${valueId}`}
-          aria-describedby={hintId}
+          aria-labelledby={labelAs === "hint" ? valueId : `${labelId} ${valueId}`}
+          aria-describedby={labelAs === "hint" ? `${labelId} ${hintId}` : hintId}
           aria-busy={pending || undefined}
           disabled={disabled}
           onClick={start}

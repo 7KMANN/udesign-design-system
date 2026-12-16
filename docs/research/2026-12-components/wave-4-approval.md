@@ -477,6 +477,12 @@ Answer yes or no. A no reverts that default only.
 
 ## 3. Questions for you
 
+Answered 2026-12-16 in the approval tool (`approvals/wave-4.answers.json`): Kaleb took the recommended
+option on every question. 117, 121, 122, 124, 126 and 131 are option b and are built since (DECISIONS.md
+round 30, "Approved, 2026-12-16"); the others are option a, as built. He first marked 131 Later in the
+tool, then corrected it the same day: "The date picker was a mistake it was approuved ony thhe record
+header needs the change."
+
 Each with its options; "as built" marks what the pages show today.
 
 The plan's (section 9) and the slices':

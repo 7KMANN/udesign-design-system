@@ -3,7 +3,6 @@
 import * as React from "react"
 import { Tabs as TabsPrimitive } from "@base-ui/react/tabs"
 
-import { asChildToRender, type AsChildProp } from "@/components/ui/as-child-shim"
 import { cn } from "@/lib/utils"
 
 // On Base UI's Tabs since v5.0.0 (W5-07, D-109, Δ-223). The v4 props are kept and mapped here:
@@ -111,7 +110,7 @@ const TabsList = React.forwardRef<HTMLDivElement, TabsListProps>(({ className, l
 })
 TabsList.displayName = "TabsList"
 
-export interface TabsTriggerProps extends Omit<React.ComponentPropsWithoutRef<typeof TabsPrimitive.Tab>, "className" | "render">, AsChildProp {
+export interface TabsTriggerProps extends Omit<React.ComponentPropsWithoutRef<typeof TabsPrimitive.Tab>, "className" | "render"> {
   className?: string
   /**
    * Renders another element in the tab's place (D-109). One that is not a <button> needs
@@ -126,7 +125,7 @@ const trackTrigger =
   "inline-flex min-h-[var(--touch-target-min)] cursor-pointer items-center justify-center whitespace-nowrap rounded-[var(--radius-sm)] border border-transparent px-3 py-1.5 text-[length:var(--text-sm,0.875rem)] leading-[var(--text-sm-leading,1.25rem)] font-medium transition-[transform,scale,background-color,color] duration-[var(--motion-duration-instant)] ease-[var(--motion-easing-standard)] hover:bg-[var(--interactive-hover)] hover:text-[var(--foreground)] active:scale-[var(--motion-press-scale)] active:bg-[var(--interactive-pressed)] active:text-[var(--foreground)] focus-visible:outline focus-visible:outline-[length:var(--focus-ring-width,2px)] focus-visible:outline-offset-[length:var(--focus-ring-offset,2px)] focus-visible:outline-[color:var(--interactive-focus)] data-[disabled]:cursor-not-allowed data-[disabled]:active:scale-100 data-[disabled]:bg-transparent data-[disabled]:text-[var(--interactive-disabled-foreground)] data-[active]:border-[var(--interactive-selected-border)] data-[active]:bg-[var(--interactive-selected)] data-[active]:text-[var(--interactive-selected-foreground)] [&[data-active]:not([data-disabled]):active]:bg-[var(--interactive-pressed)] [&[data-disabled][data-active]]:bg-[var(--interactive-disabled)] [&[data-disabled][data-active]]:text-[var(--interactive-disabled-foreground)] forced-colors:[&[data-active]:not([data-disabled])]:[forced-color-adjust:none] forced-colors:[&[data-active]:not([data-disabled])]:border-[color:Highlight]! forced-colors:[&[data-active]:not([data-disabled])]:bg-[color:Highlight]! forced-colors:[&[data-active]:not([data-disabled])]:text-[color:HighlightText]! forced-colors:[&[data-disabled][data-active]]:underline forced-colors:[&[data-disabled][data-active]]:underline-offset-4"
 
 const TabsTrigger = React.forwardRef<HTMLButtonElement, TabsTriggerProps>((input, ref) => {
-  const { children, className, nativeButton, render, text, ...props } = asChildToRender(input)
+  const { children, className, nativeButton, render, text, ...props } = input
   const variant = React.useContext(TabsVariantContext)
   const label = text ?? (typeof children === "string" || typeof children === "number" ? String(children) : undefined)
   return (

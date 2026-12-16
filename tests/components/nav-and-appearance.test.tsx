@@ -93,12 +93,10 @@ describe("NavItem and NavGroup (W1-11, D-69)", () => {
     }
   })
 
-  it("renders the router's link with asChild, keeping its href and wrapping its label", async () => {
+  it("renders the router's link through render, keeping its href and wrapping its label", async () => {
     const { container } = render(
       <nav aria-label="Main">
-        <NavItem asChild current count={12}>
-          <a href="/jobs">Jobs</a>
-        </NavItem>
+        <NavItem current count={12} render={<a href="/jobs" />}>Jobs</NavItem>
       </nav>,
     )
     const link = screen.getByRole("link", { name: /Jobs/ })

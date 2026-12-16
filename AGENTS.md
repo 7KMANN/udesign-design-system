@@ -25,10 +25,11 @@ on an element a keyboard can reach, with a `:focus-visible` ring (never `:focus`
 or list item is `Pressable`, never a `div` with `onClick`. A row that holds controls is a `ListRow`:
 its title is the one press, stretched over the row; its controls sit on top and work in place (D-86,
 proposed). A `TableRow` has no press state.
-To put a `Button` inside an overlay's trigger, pass it through `render`: every registry overlay is on
-Base UI since v5.0.0 (`Dialog`, `Sheet`, `Select` and `Tooltip` moved in wave 5; D-109, proposed), and
-`asChild` works only through the deprecated shim until slice 5 removes it; the Button keeps its own
-press (D-76). `Picker` draws its own trigger
+To put a link or another element into any registry part, or a `Button` into an overlay's trigger,
+pass it through `render` (`<Button render={<a href="/devis" />}>Voir</Button>`): every registry part
+is on Base UI since v5.0.0 and none takes `asChild` (D-109, proposed; `scripts/codemod-v5.mjs`
+converts v4 code). The `render` element stays childless: its own children would replace the part's
+icon, spinner or count. The Button keeps its own press (D-76). `Picker` draws its own trigger
 (`trigger` prop); `ComboboxInput`'s `render` takes an `Input`.
 
 **3. Pending.** `Button`'s `pending` prop sets `aria-busy` and `aria-disabled="true"`, not
@@ -94,6 +95,8 @@ styled like a settings panel.
   Kaleb in a browser in both themes and at 375px, and approved by him there. A written description
   is not approval. Only then is it recorded as `APPROVED D-nn` and released. How: `DESIGN.md`
   "Scenarios".
+- Every release that changes what people see ships `approvals/<release-id>.json`, and Kaleb
+  approves it in the showcase at `?approve=<id>` (D-114, proposed): [`approvals/README.md`](approvals/README.md).
 
 ## Auditing ("fix drifted stuff")
 

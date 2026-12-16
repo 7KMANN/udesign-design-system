@@ -1,9 +1,10 @@
+import fs from "node:fs"
+import path from "node:path"
 import * as React from "react"
 import { render, screen } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { describe, expect, it, vi } from "vitest"
 
-import { asChildToRender } from "@/components/ui/as-child-shim"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { LinkTab } from "@/components/ui/link-tabs"
@@ -15,8 +16,9 @@ import { TooltipProvider } from "@/components/ui/tooltip"
 // Wave 5 slice 1 (W5-04, D-109, Δ-220): the six parts that took asChild in v4 compose through Base
 // UI's useRender and mergeProps. With render as an element, the part's own props go under the
 // element's: the classes join, both handlers run, both refs land. With render as a function, the
-// function gets the merged props. Without render, each draws its v4 element. The temporary shim turns
-// asChild and one element child into exactly what render gives.
+// function gets the merged props. Without render, each draws its v4 element. Slice 5 (W5-25, Δ-239)
+// deleted the asChild shim: v5.0.0 takes no asChild (Kaleb: "Remove it; the codemod converts
+// (Recommended)").
 
 type Part = {
   name: string
@@ -81,23 +83,6 @@ describe.each(PARTS)("$name renders through render (W5-04)", ({ slot, tag, draw 
     expect(partRef.current).toBe(element)
     expect(elementRef.current).toBe(element)
   })
-
-  it("gives asChild, through the shim, the element render gives", () => {
-    const viaRender = host(draw({ render: <a href="/meme" className="lien" />, children: "Même" })).container.innerHTML
-    const viaAsChild = host(
-      draw({
-        asChild: true,
-        children: (
-          <a href="/meme" className="lien">
-            Même
-          </a>
-        ),
-      }),
-    ).container.innerHTML
-    // Base UI's generated ids (a NavItem's Tooltip trigger) differ between two renders.
-    const noIds = (html: string) => html.replace(/ id="base-ui-[^"]*"/g, "")
-    expect(noIds(viaAsChild)).toBe(noIds(viaRender))
-  })
 })
 
 describe("the parts' own behaviour under render (W5-04)", () => {
@@ -158,26 +143,29 @@ describe("the parts' own behaviour under render (W5-04)", () => {
   })
 })
 
-describe("asChildToRender (the shim, W5-04)", () => {
-  it("passes props through, without asChild, when there is no asChild", () => {
-    expect(asChildToRender({ children: "x", title: "t" })).toEqual({ children: "x", title: "t" })
-    expect(asChildToRender({ asChild: false, children: "x" })).toEqual({ children: "x" })
+describe("no asChild in v5.0.0 (W5-25, Δ-239)", () => {
+  const ui = path.resolve(__dirname, "../../registry/new-york/ui")
+  it("leaves asChild out of every part's props, so a v4 call site fails to type-check", () => {
+    // The type check itself is registry/test-support/no-as-child.ts, which typecheck:registry and
+    // `tsc --noEmit -p .` read (no tsconfig reads tests/). This holds that file and its two lines in place.
+    const check = fs.readFileSync(path.resolve(__dirname, "../../registry/test-support/no-as-child.ts"), "utf8")
+    expect(check.match(/^\/\/ @ts-expect-error/gm)).toHaveLength(2)
+    expect(check).toContain("React.ComponentProps<typeof Button> = { asChild: true }")
+    expect(check).toContain("React.ComponentProps<typeof Pressable> = { asChild: true }")
+    for (const config of ["../../tsconfig.json", "../../registry/tsconfig.json"]) {
+      expect(fs.readFileSync(path.resolve(__dirname, config), "utf8"), config).toMatch(/test-support/)
+    }
   })
 
-  it("turns asChild and one element child into render and that child's children, its key kept", () => {
-    const child = <a key="k" href="/a" className="c">Texte</a>
-    const out = asChildToRender({ asChild: true, children: child, title: "t" }) as { render: React.ReactElement<{ href: string; className: string; children?: unknown }>; children: unknown; title: string }
-    expect(out.title).toBe("t")
-    expect(out.children).toBe("Texte")
-    expect(out.render.type).toBe("a")
-    expect(out.render.key).toBe("k")
-    expect(out.render.props.href).toBe("/a")
-    expect(out.render.props.className).toBe("c")
-    expect(out.render.props.children).toBeUndefined()
-    expect("asChild" in out).toBe(false)
+  it("ships no shim file", () => {
+    expect(fs.existsSync(path.join(ui, "as-child-shim.ts"))).toBe(false)
   })
 
-  it("leaves a text child alone under asChild", () => {
-    expect(asChildToRender({ asChild: true, children: "seul" })).toEqual({ children: "seul" })
+  it("names asChild nowhere in the registry's code", () => {
+    const named = fs
+      .readdirSync(ui)
+      .filter((file) => /\.tsx?$/.test(file))
+      .filter((file) => /\basChild\b/.test(fs.readFileSync(path.join(ui, file), "utf8")))
+    expect(named).toEqual([])
   })
 })

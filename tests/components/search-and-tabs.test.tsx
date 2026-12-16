@@ -182,14 +182,12 @@ describe("LinkTabs (W3-22)", () => {
     expect(screen.getByRole("link", { name: "Fichiers" })).not.toHaveAttribute("aria-current")
   })
 
-  it("renders a router's link with asChild, and a disabled section does nothing on press", () => {
+  it("renders a router's link through render, and a disabled section does nothing on press", () => {
     const onClick = vi.fn()
     render(
       <LinkTabs aria-label="Sections">
-        <LinkTab asChild current>
-          <a href="/fichiers" data-router="">
+        <LinkTab current render={<a href="/fichiers" data-router="" />}>
             Fichiers
-          </a>
         </LinkTab>
         <LinkTab href="/historique" disabled onClick={onClick}>
           Historique

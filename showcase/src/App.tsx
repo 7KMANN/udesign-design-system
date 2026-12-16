@@ -774,7 +774,16 @@ function Showcase() {
         <div className="showcase-lockup">
           <span className="showcase-mark" aria-hidden="true">U</span>
           <span>
-            <strong>UDesign</strong>
+            <span className="showcase-lockup-title">
+              <strong>UDesign</strong>
+              {/* The approval tool (D-114 proposed, approvals/README.md): the list of sets, so it is
+                  reached without typing ?approve. A link, so it also opens in a new tab or on a phone.
+                  It sits beside the name, not among the controls: a control more made the toolbar wrap
+                  at 1280, and the taller page then scrolled behind every dialog. */}
+              <a className="showcase-link" href="?approve" data-testid="approvals-link">
+                Approvals
+              </a>
+            </span>
             <small>Semantic system preview</small>
           </span>
         </div>

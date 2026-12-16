@@ -277,7 +277,7 @@
   --z-popover: 60; /* Stacking order (W2-03): Popover, Menu, Picker and SelectContent, above a modal so a menu in a drawer shows. */
   --z-tooltip: 70; /* Stacking order (W2-03): Tooltip, above every other layer. */
   --record-side-width: 18.5rem; /* The record's property column, as in presentation (W4-04). */
-  --board-column-width: 18rem; /* A board column's width, 288px, clamped to 280 to 320 by its reader (D-111, W5-03, Δ-224). The board page reads it now, the Board and ud-board from wave 5 slice 3. */
+  --board-column-width: 18rem; /* A board column's width, 288px (D-111, W5-03, Δ-224): read by Board and ud-board, clamped 280 to 320 (Δ-232). */
 }
 
 :root[data-theme="dark"], .dark {
@@ -2824,8 +2824,12 @@ html:has(.ud-dialog:modal, .ud-sheet:modal) { overflow: hidden; }
   .ud-list-row-actions { opacity: 0; transition: opacity var(--motion-duration-fast) var(--motion-easing-standard); }
   .ud-list-row:hover > .ud-list-row-actions { opacity: 1; }
 }
+/* An open menu inside holds it, read from aria-expanded, which every menu, picker, popover and select
+   trigger sets. Never [data-popup-open] inside :has(): Base UI writes it on a tooltip's trigger too, and
+   Chromium then restyles the whole page each time it is written (wave 5, W5-28, Δ-245: about 1,400
+   elements of the IconButton page for one write and its removal, 26 to 74 without it). */
 .ud-list-row:focus-within > .ud-list-row-actions,
-.ud-list-row-actions:has([data-popup-open], [aria-expanded="true"]) { opacity: 1; }
+.ud-list-row-actions:has([aria-expanded="true"]) { opacity: 1; }
 /* States: never the accent. Hover, the highlighted row (J and K) and the open one take the hover tone;
    a press the pressed tone; a ticked row the selected fill with its bar, kept under the pointer. */
 @media (hover: hover) {
@@ -2837,7 +2841,7 @@ html:has(.ud-dialog:modal, .ud-sheet:modal) { overflow: hidden; }
 /* Its menu is open (the row's ContextMenu sets data-menu-open, or its "•••"): the row keeps the hover
    tone it was pointed at with, so the menu says which row it acts on (wave 4, W4-16). */
 .ud-list-row[data-menu-open],
-.ud-list-row:has(> .ud-list-row-actions :is([data-popup-open], [aria-expanded="true"])) { background: var(--interactive-hover); }
+.ud-list-row:has(> .ud-list-row-actions [aria-expanded="true"]) { background: var(--interactive-hover); }
 .ud-list-row[data-ticked],
 .ud-list-row:has(> .ud-list-row-check :checked) { background: var(--interactive-selected); color: var(--interactive-selected-foreground); }
 /* A ticked row keeps its fill when it is also highlighted, open or focused (Δ-148: the fill means
@@ -3137,6 +3141,8 @@ html:has(.ud-dialog:modal, .ud-sheet:modal) { overflow: hidden; }
   .ud-pagination-prev::before,
   .ud-pagination-next::after,
   .ud-breadcrumbs-menu::before,
+  .ud-breadcrumbs li:nth-last-child(2) > a::before,
+  .ud-breadcrumbs li:nth-last-child(2) > span::before,
   .ud-disclosure > summary::after,
   .ud-dialog-close::before,
   .ud-toast-close::before,
@@ -3305,7 +3311,7 @@ html:has(.ud-dialog:modal, .ud-sheet:modal) { overflow: hidden; }
    <li><span aria-current="page">J-2418</span></li></ol></nav>.
    The separators are drawn here, with empty alternative text, so a screen reader hears the links
    alone. One line: a long label is cut with an ellipsis, the page's own last. Under 768px only the
-   parent shows, as "← Commandes", 44 high: the title under it names the page. The chevron opens the
+   parent shows, after a back chevron (ChevronLeft), 44 high: the title under it names the page. The chevron opens the
    product's own menu of sibling views (a static page links them instead and leaves it out). */
 .ud-breadcrumbs { min-inline-size: 0; }
 .ud-breadcrumbs > ol {
@@ -3396,7 +3402,22 @@ html:has(.ud-dialog:modal, .ud-sheet:modal) { overflow: hidden; }
   .ud-breadcrumbs li:nth-last-child(2) > a,
   .ud-breadcrumbs li:nth-last-child(2) > span { min-inline-size: var(--touch-target-min); max-inline-size: none; padding-inline-end: var(--space-2); }
   .ud-breadcrumbs li:nth-last-child(2) > a::before,
-  .ud-breadcrumbs li:nth-last-child(2) > span::before { content: "←"; content: "←" / ""; flex-shrink: 0; margin-inline-end: var(--space-1); }
+  .ud-breadcrumbs li:nth-last-child(2) > span::before {
+    /* The back mark is lucide's ChevronLeft, the icon set's own back and previous mark (the date
+       picker's, the approval tool's), drawn as a mask in currentColor at the icons' 1rem: not a
+       text arrow, which sat on the text's baseline and looked off (Kaleb, w4-record-top, 2026-12-16).
+       The link is an inline block (for its ellipsis), so the mark is too, centred on the words. */
+    content: "";
+    display: inline-block;
+    inline-size: 1rem;
+    block-size: 1rem;
+    vertical-align: middle;
+    flex-shrink: 0;
+    margin-inline-end: var(--space-1);
+    background: currentColor;
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m15 18-6-6 6-6'/%3E%3C/svg%3E") center / contain no-repeat;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m15 18-6-6 6-6'/%3E%3C/svg%3E") center / contain no-repeat;
+  }
   .ud-breadcrumbs-menu { display: none; }
 }
 @media (forced-colors: active) {
@@ -3850,6 +3871,9 @@ html:has(.ud-dialog:modal, .ud-sheet:modal) { overflow: hidden; }
   overscroll-behavior-x: contain;
   padding-block-end: var(--space-2);
 }
+/* A static board scrolls sideways and holds links only in its cards: it takes a Tab stop of its own
+   (tabindex="0"), so the keys can scroll it, with the ring inside its edge. */
+.ud-board:focus-visible { outline: var(--focus-ring-width, 2px) solid var(--interactive-focus); outline-offset: calc(var(--focus-ring-width, 2px) * -1); }
 .ud-board-column {
   position: relative;
   display: flex;
@@ -3862,8 +3886,18 @@ html:has(.ud-dialog:modal, .ud-sheet:modal) { overflow: hidden; }
   background: var(--board-column, var(--muted));
   color: var(--foreground);
 }
-/* The column a held card would land in: a 2px inset line in the selected border, no fill. */
-.ud-board-column[data-drop-target] { box-shadow: inset 0 0 0 2px var(--interactive-selected-border); }
+/* The column a held card would land in: a 2px inset line in the selected border, no fill. It is drawn
+   on a layer over the whole column, the sticky header's opaque fill included, so the line runs round
+   the top as well. */
+.ud-board-column[data-drop-target]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 2px var(--interactive-selected-border);
+  pointer-events: none;
+}
 .ud-board-column-header {
   position: sticky;
   inset-block-start: 0;
@@ -3896,8 +3930,10 @@ html:has(.ud-dialog:modal, .ud-sheet:modal) { overflow: hidden; }
 .ud-board-column-header [data-slot="board-column-name"] { min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; }
 .ud-board-column-header svg { flex: none; inline-size: 1rem; block-size: 1rem; }
 .ud-board-column-header [data-slot="board-column-icon"] { display: inline-flex; color: var(--muted-foreground); }
-/* The count in words, for a screen reader: the heading says "4 commandes sur 6", the eye reads "4 / 6". */
-.ud-board-column-header [data-slot="board-column-count"] {
+/* The count in words, for a screen reader: the heading says "4 commandes sur 6", the eye reads "4 / 6".
+   A static card's owner, whose avatar is an initial alone and aria-hidden, says the name the same way. */
+.ud-board-column-header [data-slot="board-column-count"],
+.ud-board-card-meta [data-slot="board-card-owner-name"] {
   position: absolute;
   inline-size: 1px;
   block-size: 1px;
@@ -3980,7 +4016,7 @@ html:has(.ud-dialog:modal, .ud-sheet:modal) { overflow: hidden; }
 }
 /* Its peek is open, or its menu: the hover tone stays, so the open card is the one pointed at. */
 .ud-board-card[data-current],
-.ud-board-card:has(> [data-slot="board-card-actions"] :is([data-popup-open], [aria-expanded="true"])) { background: var(--board-card-hover, var(--board-card, var(--card))); }
+.ud-board-card:has(> [data-slot="board-card-actions"] [aria-expanded="true"]) { background: var(--board-card-hover, var(--board-card, var(--card))); }
 .ud-board-card-title {
   grid-column: 1 / -1;
   display: -webkit-box;
@@ -4044,7 +4080,7 @@ html:has(.ud-dialog:modal, .ud-sheet:modal) { overflow: hidden; }
   .ud-board-card:hover > [data-slot="board-card-actions"] { opacity: 1; }
 }
 .ud-board-card:focus-within > [data-slot="board-card-actions"],
-.ud-board-card > [data-slot="board-card-actions"]:has([data-popup-open], [aria-expanded="true"]) { opacity: 1; }
+.ud-board-card > [data-slot="board-card-actions"]:has([aria-expanded="true"]) { opacity: 1; }
 .ud-board-card[aria-busy="true"] .ud-board-card-title { color: var(--muted-foreground); }
 /* Moving. The held card keeps its place empty; the others slide on standard to open the slot (none
    under reduced motion, whose durations are 0); the slot holds the keyboard's lifted copy or, for the
@@ -4104,7 +4140,7 @@ html:has(.ud-dialog:modal, .ud-sheet:modal) { overflow: hidden; }
    the target column a ring (the system colours it), and the held card the highlight. */
 @media (forced-colors: active) {
   .ud-board-card { border: 1px solid CanvasText; }
-  .ud-board-column[data-drop-target] { outline: var(--focus-ring-width, 2px) solid var(--interactive-focus); outline-offset: calc(var(--focus-ring-width, 2px) * -1); }
+  .ud-board-column[data-drop-target]::after { box-shadow: none; outline: var(--focus-ring-width, 2px) solid var(--interactive-focus); outline-offset: calc(var(--focus-ring-width, 2px) * -1); }
   .ud-board-card:is([data-lifted], [data-drag-copy]) { outline-color: Highlight; }
 }
 

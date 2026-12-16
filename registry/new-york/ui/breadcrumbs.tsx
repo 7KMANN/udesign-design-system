@@ -14,17 +14,15 @@ import { cn } from "@/lib/utils"
 //   Commandes") that opens the product's own Menu of sibling views; core imports no Base UI, so the
 //   product wraps the trigger it is given: menu: (trigger) => <Menu><MenuTrigger render={trigger} />
 //   <MenuContent>...</MenuContent></Menu>.
-// - Under 768px only the parent shows, as "← Commandes", 44 high; the page's title under it names
-//   the page. The chevron hides there.
-// - Links through renderLink, the product's router link (ban 17); a plain <a> without it.
+// - Under 768px only the parent shows, after a back chevron (lucide ChevronLeft, drawn by the
+//   stylesheet), 44 high; the page's title under it names the page. The menu chevron hides there.
+// - Links through linkAs, the product's router link (ban 17), as DataTable and Pagination take it;
+//   a plain <a> without it (Kaleb, question 122, option b, 2026-12-16).
 // - A client component (it reads the page's language), so a server page or layout cannot pass it a
-//   function (renderLink, menu): write the trail in a small "use client" component that supplies
-//   renderLink, and render that from the server page.
+//   component or a function (linkAs, menu): write the trail in a small "use client" component that
+//   supplies linkAs, and render that from the server page.
 //
-//   <Breadcrumbs
-//     items={[{ label: "Commandes", href: "/commandes" }, { label: "J-2418" }]}
-//     renderLink={({ href, ...link }) => <Link href={href} {...link} />}
-//   />
+//   <Breadcrumbs items={[{ label: "Commandes", href: "/commandes" }, { label: "J-2418" }]} linkAs={Link} />
 
 export interface BreadcrumbItem {
   label: React.ReactNode
@@ -56,8 +54,9 @@ export interface BreadcrumbLinkProps {
 
 export interface BreadcrumbsProps extends Omit<React.HTMLAttributes<HTMLElement>, "children"> {
   items: readonly BreadcrumbItem[]
-  /** The product's router link (ban 17): ({ href, ...link }) => <Link href={href} {...link} />. */
-  renderLink?: (link: BreadcrumbLinkProps) => React.ReactNode
+  /** The product's router link (ban 17), as DataTable's linkAs: linkAs={Link}. It gets href,
+   *  className and children (BreadcrumbLinkProps). A plain <a> without it. */
+  linkAs?: React.ElementType<BreadcrumbLinkProps>
   /** The words' language; by default the nearest lang, else <html lang>. */
   lang?: "fr" | "en"
   words?: Partial<BreadcrumbsWords>
@@ -71,14 +70,8 @@ function languageOf(element: Element | null): "fr" | "en" {
 
 const useIsomorphicLayoutEffect = typeof window === "undefined" ? React.useEffect : React.useLayoutEffect
 
-const plainLink = ({ href, className, children }: BreadcrumbLinkProps) => (
-  <a href={href} className={className}>
-    {children}
-  </a>
-)
-
 const Breadcrumbs = React.forwardRef<HTMLElement, BreadcrumbsProps>(
-  ({ items, renderLink = plainLink, lang, words: wordProps, className, "aria-label": ariaLabel, ...props }, ref) => {
+  ({ items, linkAs: LinkAs = "a", lang, words: wordProps, className, "aria-label": ariaLabel, ...props }, ref) => {
     const own = React.useRef<HTMLElement | null>(null)
     const setRefs = React.useCallback(
       (node: HTMLElement | null) => {
@@ -106,7 +99,7 @@ const Breadcrumbs = React.forwardRef<HTMLElement, BreadcrumbsProps>(
                 {current ? (
                   <span aria-current="page">{item.label}</span>
                 ) : item.href ? (
-                  renderLink({ href: item.href, children: item.label })
+                  <LinkAs href={item.href}>{item.label}</LinkAs>
                 ) : (
                   <span>{item.label}</span>
                 )}

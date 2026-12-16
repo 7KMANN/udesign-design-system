@@ -94,6 +94,16 @@ export function defineBoard(engine: BrowserName) {
 
       await mouseDrag(page, card(page, "J-2425"), await footOf(page, "quote-sent"), { release: false })
       await expect(column(page, "quote-sent")).toHaveAttribute("data-drop-target", "")
+      // The target's ring is a layer over the whole column, the sticky header included, so it runs
+      // round the top too (fix list item 19).
+      const ring = await column(page, "quote-sent").evaluate((node) => {
+        const after = getComputedStyle(node, "::after")
+        const header = node.querySelector<HTMLElement>(".ud-board-column-header")!
+        return { shadow: after.boxShadow, z: Number(after.zIndex), header: Number(getComputedStyle(header).zIndex), top: after.top }
+      })
+      expect(ring.shadow).toMatch(/inset/)
+      expect(ring.z).toBeGreaterThan(ring.header)
+      expect(ring.top).toBe("0px")
       await page.keyboard.press("Escape")
       await expect(page.locator("[data-drag-copy]")).toHaveCount(0)
       await page.mouse.up()
@@ -147,6 +157,70 @@ export function defineBoard(engine: BrowserName) {
       await expect(said(page)).toContainText("Move cancelled.")
       expect(await codesIn(page, "quote-sent")).toEqual(["J-2422", "J-2427", "J-2430"])
       await expect(title(page, "J-2427")).toBeFocused()
+    })
+
+    // The skeptic's pass (fix list items 2, 3, 4 and 23): the focus never drops to <body>.
+    test("1280: Ctrl+Z after a keyboard move puts the card back with the focus on it; J then moves", async ({ page }) => {
+      await openBoard(page, 1280)
+      await title(page, "J-2427").focus()
+      await page.keyboard.press("Space")
+      await page.keyboard.press("ArrowRight")
+      await page.keyboard.press("Space")
+      await expect.poll(() => codesIn(page, "quote-sent")).toEqual(["J-2427", "J-2422", "J-2430"])
+      await expect(title(page, "J-2427")).toBeFocused()
+      await page.keyboard.press("Control+z")
+      await expect.poll(() => codesIn(page, "draft")).toEqual(["J-2427", "J-2431"])
+      await expect(title(page, "J-2427")).toBeFocused()
+      await page.keyboard.press("j")
+      await expect(title(page, "J-2431")).toBeFocused()
+    })
+
+    test("1280: folding a column by its menu and opening its strip keep the focus on the board", async ({ page }) => {
+      await openBoard(page, 1280)
+      await board(page).evaluate((node) => node.scrollTo({ left: node.scrollWidth }))
+      const strip = column(page, "picked-up").locator('[data-slot="board-column-toggle"]')
+      await strip.focus()
+      await page.keyboard.press("Enter")
+      const more = column(page, "picked-up").locator('[data-slot="board-column-more"]')
+      await expect(more).toBeFocused()
+      await page.keyboard.press("Enter")
+      const collapse = page.getByRole("menuitem", { name: "Collapse" })
+      await expect(collapse).toBeVisible()
+      await collapse.press("Enter")
+      await expect(strip).toBeFocused()
+      // The menu's own close ran after: the focus stayed.
+      await page.waitForTimeout(300)
+      await expect(strip).toBeFocused()
+    })
+
+    test("1280: J and K move the highlight from inside the peek, which follows; Next moves the highlight", async ({ page }) => {
+      await openBoard(page, 1280)
+      await title(page, "J-2418").click()
+      const peek = page.getByTestId("board-peek")
+      await expect(peek.locator('[data-slot="peek-title"]')).toHaveText(await title(page, "J-2418").innerText())
+      await expect.poll(() => peek.evaluate((node) => node.contains(document.activeElement))).toBe(true)
+      await page.keyboard.press("j")
+      await expect(card(page, "J-2426")).toHaveAttribute("data-highlighted", "")
+      await expect(peek.locator('[data-slot="peek-title"]')).toHaveText(await title(page, "J-2426").innerText())
+      expect(await peek.evaluate((node) => node.contains(document.activeElement))).toBe(true)
+      await page.keyboard.press("k")
+      await expect(card(page, "J-2418")).toHaveAttribute("data-highlighted", "")
+      await expect(peek.locator('[data-slot="peek-title"]')).toHaveText(await title(page, "J-2418").innerText())
+      await peek.getByRole("button", { name: /^Next item/ }).click()
+      await expect(peek.locator('[data-slot="peek-title"]')).toHaveText(await title(page, "J-2426").innerText())
+      await expect(card(page, "J-2426")).toHaveAttribute("data-highlighted", "")
+    })
+
+    test("1280: A, then Escape, gives the focus back to the card's title", async ({ page }) => {
+      await openBoard(page, 1280)
+      await title(page, "J-2418").focus()
+      await page.keyboard.press("a")
+      await expect(page.getByRole("listbox")).toBeVisible()
+      await page.keyboard.press("Escape")
+      await expect(page.getByRole("listbox")).toBeHidden()
+      await expect(title(page, "J-2418")).toBeFocused()
+      await page.waitForTimeout(300)
+      await expect(title(page, "J-2418")).toBeFocused()
     })
 
     test("1280: S moves the highlighted card to a column's top", async ({ page }) => {

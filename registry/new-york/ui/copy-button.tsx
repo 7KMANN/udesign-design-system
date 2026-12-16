@@ -20,7 +20,7 @@ import { COPY_WORDS, copyLanguage, copyText, selectText, type CopyLanguage, type
 // - outline by default, secondary or ghost: never the accent, a copy is not the screen's one action.
 // - Words follow <html lang> (French first); every word is also a prop. It wears Button's slot.
 
-export interface CopyButtonProps extends Omit<ButtonProps, "value" | "children" | "asChild" | "pending"> {
+export interface CopyButtonProps extends Omit<ButtonProps, "value" | "children" | "pending"> {
   /** The text to copy, or a function that reads it at the press. */
   value: string | (() => string)
   /** The element that shows the text: selected when the copy fails. */

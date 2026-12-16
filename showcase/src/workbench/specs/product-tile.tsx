@@ -3,11 +3,11 @@ import { examplePage, Note } from '../example-kit';
 import type { ComponentSpec } from '../types';
 
 // Static batch 2 (W2-28, D-83 proposed, roadmap spec 23): ud-product-tile ships as a static pattern
-// for the generators' product grids. Its React form is Pressable (asChild, around a link) and a Card,
+// for the generators' product grids. Its React form is Pressable (render, a link) and a Card,
 // so it has no component of its own; the page keeps the name a twin would take. The photo is a
 // showcase placeholder (showcase/public/gallery).
 // Short, because it repeats in each state's cell; the page header says the rest.
-const REACT_FORM = () => <Note>No React component: Pressable asChild around the link, a Card inside.</Note>;
+const REACT_FORM = () => <Note>No React component: Pressable with render={<a />}, a Card inside.</Note>;
 const PHOTO = 'gallery/photo-1.svg?w=640';
 const TILE = { inlineSize: '12rem' };
 

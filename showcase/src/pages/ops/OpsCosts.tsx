@@ -22,24 +22,26 @@ import './ops-costs.css';
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 const col = editGridColumns<CostLine>();
+// 912px with the row's "•••": the grid fits the 1200 preview with the sidebar open, every header whole
+// (fix list item 22; the widths were 1032 in all).
 const COLUMNS = col.columns([
-  col.accessor('line', { meta: { label: 'Line', kind: 'text', required: true, width: 240, minWidth: 160 } }),
-  col.accessor('method', { meta: { label: 'Method', kind: 'choice', options: METHODS, width: 136, groupable: true } }),
-  col.accessor('supplier', { meta: { label: 'Supplier', kind: 'choice', options: SUPPLIERS, width: 168, groupable: true } }),
+  col.accessor('line', { meta: { label: 'Line', kind: 'text', required: true, width: 192, minWidth: 160 } }),
+  col.accessor('method', { meta: { label: 'Method', kind: 'choice', options: METHODS, width: 120, groupable: true } }),
+  col.accessor('supplier', { meta: { label: 'Supplier', kind: 'choice', options: SUPPLIERS, width: 152, groupable: true } }),
   col.accessor('qty', {
     meta: {
       label: 'Qty',
       kind: 'number',
-      width: 88,
+      width: 80,
       minWidth: 72,
       validate: (value) => (typeof value === 'number' && (value < 0 || !Number.isInteger(value)) ? 'A whole number, 0 or more' : null),
     },
   }),
   col.accessor('unit', {
-    meta: { label: 'Unit cost', kind: 'money', width: 120, minWidth: 96, validate: (value) => (typeof value === 'number' && value < 0 ? 'A cost of 0 or more' : null) },
+    meta: { label: 'Unit cost', kind: 'money', width: 104, minWidth: 96, validate: (value) => (typeof value === 'number' && value < 0 ? 'A cost of 0 or more' : null) },
   }),
-  col.accessor((line) => Math.round((line.qty ?? 0) * (line.unit ?? 0) * 100) / 100, { id: 'total', meta: { label: 'Total', kind: 'computed', format: 'money', sum: true, width: 120 } }),
-  col.accessor('billable', { meta: { label: 'Billable', kind: 'toggle', width: 104 } }),
+  col.accessor((line) => Math.round((line.qty ?? 0) * (line.unit ?? 0) * 100) / 100, { id: 'total', meta: { label: 'Total', kind: 'computed', format: 'money', sum: true, width: 112 } }),
+  col.accessor('billable', { meta: { label: 'Billable', kind: 'toggle', width: 96 } }),
 ]);
 
 export function OpsCosts() {

@@ -31,21 +31,15 @@ export default examplePage({
         <TooltipProvider>
           <div className="flex flex-wrap items-center gap-2">
             <Tooltip>
-              <TooltipTrigger asChild>
-                <Button variant="secondary">Focus for help</Button>
-              </TooltipTrigger>
+              <TooltipTrigger render={<Button variant="secondary" />}>Focus for help</TooltipTrigger>
               <TooltipContent>Tooltip content uses semantic popover roles.</TooltipContent>
             </Tooltip>
             <Tooltip>
-              <TooltipTrigger asChild>
-                <IconButton tooltip={false} variant="ghost" icon={<Info className="size-4" aria-hidden="true" />} label="About this order" />
-              </TooltipTrigger>
+              <TooltipTrigger render={<IconButton tooltip={false} variant="ghost" icon={<Info className="size-4" aria-hidden="true" />} label="About this order" />} />
               <TooltipContent>About this order</TooltipContent>
             </Tooltip>
             <Tooltip shortcut="mod+k">
-              <TooltipTrigger asChild>
-                <IconButton tooltip={false} variant="ghost" icon={<Search className="size-4" aria-hidden="true" />} label="Search the jobs" />
-              </TooltipTrigger>
+              <TooltipTrigger render={<IconButton tooltip={false} variant="ghost" icon={<Search className="size-4" aria-hidden="true" />} label="Search the jobs" />} />
               <TooltipContent>Search the jobs</TooltipContent>
             </Tooltip>
           </div>
@@ -58,9 +52,7 @@ export default examplePage({
         <FramedExample component="tooltip" example="Open, with a shortcut" title="Tooltip, open with its shortcut" height="14rem">
           <div className="wbx-stage-center">
             <Tooltip open onOpenChange={keep} shortcut="mod+k">
-              <TooltipTrigger asChild>
-                <IconButton tooltip={false} variant="ghost" icon={<Search className="size-4" aria-hidden="true" />} label="Search the jobs" />
-              </TooltipTrigger>
+              <TooltipTrigger render={<IconButton tooltip={false} variant="ghost" icon={<Search className="size-4" aria-hidden="true" />} label="Search the jobs" />} />
               <TooltipContent>Search the jobs</TooltipContent>
             </Tooltip>
           </div>
@@ -74,9 +66,7 @@ export default examplePage({
           <div className="wbx-stage-center">
             <TooltipProvider>
               <Tooltip open onOpenChange={keep}>
-                <TooltipTrigger asChild>
-                  <Button variant="secondary">Focus for help</Button>
-                </TooltipTrigger>
+                <TooltipTrigger render={<Button variant="secondary" />}>Focus for help</TooltipTrigger>
                 <TooltipContent>Tooltip content uses semantic popover roles.</TooltipContent>
               </Tooltip>
             </TooltipProvider>
@@ -91,9 +81,7 @@ export default examplePage({
           <div className="wbx-stage-center">
             <TooltipProvider>
               <Tooltip open onOpenChange={keep}>
-                <TooltipTrigger asChild>
-                  <Button variant="secondary">Voir le détail</Button>
-                </TooltipTrigger>
+                <TooltipTrigger render={<Button variant="secondary" />}>Voir le détail</TooltipTrigger>
                 <TooltipContent>
                   A longer hint wraps at the tooltip's maximum width instead of running off the screen, so it stays readable on a phone.
                 </TooltipContent>
@@ -113,9 +101,7 @@ export default examplePage({
             <figure className="chart-tooltip-figure" style={{ minInlineSize: '14rem', justifyItems: 'center' }}>
               <TooltipProvider>
                 <Tooltip open onOpenChange={keep}>
-                  <TooltipTrigger asChild>
-                    <Button variant="secondary">Exporter</Button>
-                  </TooltipTrigger>
+                  <TooltipTrigger render={<Button variant="secondary" />}>Exporter</TooltipTrigger>
                   <TooltipContent side="bottom">Exporter le rapport</TooltipContent>
                 </Tooltip>
               </TooltipProvider>

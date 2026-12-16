@@ -67,6 +67,18 @@ describe("EditableText at rest", () => {
     await noViolations(container)
   })
 
+  it('labelAs="hint" in a heading: the heading reads the value alone, the label is in the hint (question 124, b)', async () => {
+    const { container } = render(
+      <h1>
+        <EditableText label="Titre" labelAs="hint" value="Tuques brodées" onCommit={() => {}} />
+      </h1>,
+    )
+    const value = screen.getByRole("button", { name: "Tuques brodées" })
+    expect(value).toHaveAccessibleDescription("Titre Entrée pour modifier")
+    expect(screen.getByRole("heading", { level: 1 })).toHaveAccessibleName("Tuques brodées")
+    await noViolations(container)
+  })
+
   it("inside a Property, takes the property's label as its name, full width", () => {
     render(
       <PropertyList>
@@ -338,5 +350,49 @@ describe("EditableText's save, refusal and undo", () => {
     await user.type(screen.getByRole("textbox"), " brodés{Enter}")
     await screen.findByText("Titre : non enregistré")
     expect(undoStack.size).toBe(0)
+  })
+})
+
+// The skeptic's pass on wave 5 (fix list items 6 and 7): the page's own check, and a figure's field.
+describe("EditableText: validate and inputMode", () => {
+  it("validate's message keeps the field open, marked, with that message; the typing stays; nothing saves", async () => {
+    const user = userEvent.setup()
+    const onCommit = vi.fn()
+    render(<EditableText label="Quantité" value="24" onCommit={onCommit} validate={(next) => (Number(next) < 0 ? "Pas de quantité négative" : null)} />)
+    await user.click(screen.getByRole("button", { name: /Quantité/ }))
+    const field = screen.getByRole("textbox", { name: "Quantité" })
+    await user.clear(field)
+    await user.type(field, "-3{Enter}")
+    expect(screen.getByRole("textbox", { name: "Quantité" })).toHaveValue("-3")
+    expect(screen.getByRole("textbox", { name: "Quantité" })).toHaveAttribute("aria-invalid", "true")
+    expect(screen.getByRole("textbox", { name: "Quantité" })).toHaveAccessibleDescription(/Pas de quantité négative/)
+    expect(onCommit).not.toHaveBeenCalled()
+    // A blur keeps it too.
+    await user.tab()
+    expect(screen.getByRole("textbox", { name: "Quantité" })).toHaveValue("-3")
+    // Typing clears the mark; a value it takes saves.
+    await user.clear(screen.getByRole("textbox", { name: "Quantité" }))
+    expect(screen.getByRole("textbox", { name: "Quantité" })).not.toHaveAttribute("aria-invalid")
+    await user.type(screen.getByRole("textbox", { name: "Quantité" }), "30{Enter}")
+    expect(onCommit).toHaveBeenCalledWith("30", "24")
+  })
+
+  it("an unchanged value is not checked", async () => {
+    const user = userEvent.setup()
+    const validate = vi.fn(() => "Jamais")
+    render(<EditableText label="Quantité" value="24" onCommit={() => undefined} validate={validate} />)
+    await user.click(screen.getByRole("button", { name: /Quantité/ }))
+    await user.keyboard("{Enter}")
+    expect(validate).not.toHaveBeenCalled()
+    expect(screen.queryByRole("textbox")).toBeNull()
+  })
+
+  it("passes inputMode to the field, and lifts the field's text to 16px under 768px", async () => {
+    const user = userEvent.setup()
+    render(<EditableText label="Coût" value="4,50" inputMode="decimal" onCommit={() => undefined} />)
+    await user.click(screen.getByRole("button", { name: /Coût/ }))
+    const field = screen.getByRole("textbox", { name: "Coût" })
+    expect(field).toHaveAttribute("inputmode", "decimal")
+    expect(field.className).toContain("max-md:[font-size:max(1rem,1em)]")
   })
 })

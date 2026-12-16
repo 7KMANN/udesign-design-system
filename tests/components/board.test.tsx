@@ -72,6 +72,7 @@ function Production({
                       ownerOpen?.(value, next)
                       control.onOpenChange(next)
                     }}
+                    finalFocus={control.finalFocus}
                   />
                 )}
               />
@@ -415,5 +416,164 @@ describe("Board: the columns", () => {
     // The arrows on a column's own button do not jump into the cards.
     expect(titleOf("J-1")).not.toHaveFocus()
     await act(async () => undefined)
+  })
+})
+
+// The skeptic's pass on wave 5 (fix list items 2, 3, 4 and 23): where the focus goes when the card or
+// the button that had it is drawn again, and J and K from outside the board.
+describe("Board: the focus stays on the board", () => {
+  it("hands the focus to the highlighted card's title when the page draws that card again (Ctrl+Z put it back)", async () => {
+    let setLayout: React.Dispatch<React.SetStateAction<BoardColumnLayout[]>> = () => undefined
+    function Remount() {
+      const [layout, set] = React.useState(START)
+      setLayout = set
+      return (
+        <div lang="fr">
+          <Board label="Production">
+            {layout.map((column) => (
+              <BoardColumn key={column.column} value={column.column} label={LABELS[column.column]}>
+                {column.values.map((value) => (
+                  <BoardCard key={value} value={value} title={TITLES[value]} />
+                ))}
+              </BoardColumn>
+            ))}
+          </Board>
+        </div>
+      )
+    }
+    render(<Remount />)
+    titleOf("J-1").focus()
+    expect(titleOf("J-1")).toHaveFocus()
+    // The page moves it (an undo): a new element in another column.
+    act(() => setLayout((current) => moveValue(current, { value: "J-1", to: "done", index: 0 })))
+    await waitFor(() => expect(columnOf("J-1")).toBe("done"))
+    expect(titleOf("J-1")).toHaveFocus()
+  })
+
+  it("leaves the focus where the person put it outside the board", async () => {
+    let setLayout: React.Dispatch<React.SetStateAction<BoardColumnLayout[]>> = () => undefined
+    function Outside() {
+      const [layout, set] = React.useState(START)
+      setLayout = set
+      return (
+        <div lang="fr">
+          <button type="button">Ailleurs</button>
+          <Board label="Production">
+            {layout.map((column) => (
+              <BoardColumn key={column.column} value={column.column} label={LABELS[column.column]}>
+                {column.values.map((value) => (
+                  <BoardCard key={value} value={value} title={TITLES[value]} />
+                ))}
+              </BoardColumn>
+            ))}
+          </Board>
+        </div>
+      )
+    }
+    const user = userEvent.setup()
+    render(<Outside />)
+    titleOf("J-1").focus()
+    await user.click(screen.getByRole("button", { name: "Ailleurs" }))
+    act(() => setLayout((current) => moveValue(current, { value: "J-1", to: "done", index: 0 })))
+    await waitFor(() => expect(columnOf("J-1")).toBe("done"))
+    expect(screen.getByRole("button", { name: "Ailleurs" })).toHaveFocus()
+  })
+
+  it("Replier gives the focus to the strip; the strip gives it to the column's \"•••\"", async () => {
+    const user = userEvent.setup()
+    function Folding() {
+      const [collapsed, setCollapsed] = React.useState(false)
+      return (
+        <div lang="fr">
+          <Board label="Production">
+            <BoardColumn value="done" label="Livrées" collapsed={collapsed} onCollapsedChange={setCollapsed}>
+              <BoardCard value="x" title="Une" />
+            </BoardColumn>
+          </Board>
+        </div>
+      )
+    }
+    render(<Folding />)
+    screen.getByRole("button", { name: "Actions pour la colonne Livrées" }).focus()
+    await user.keyboard("{Enter}")
+    const replier = await screen.findByRole("menuitem", { name: "Replier" })
+    await waitFor(() => expect(replier).toHaveFocus())
+    await user.keyboard("{Enter}")
+    const strip = await screen.findByRole("button", { name: "Livrées, 1 commande, déplier" })
+    await waitFor(() => expect(strip).toHaveFocus())
+    // A frame later the menu's own close has run: the focus is still on the strip.
+    await act(() => new Promise((resolve) => setTimeout(resolve, 50)))
+    expect(strip).toHaveFocus()
+    await user.keyboard("{Enter}")
+    await waitFor(() => expect(screen.getByRole("button", { name: "Actions pour la colonne Livrées" })).toHaveFocus())
+  })
+
+  it("Escape in the column's \"•••\" still gives the focus back to it", async () => {
+    const user = userEvent.setup()
+    render(<Production />)
+    const more = screen.getByRole("button", { name: "Actions pour la colonne À faire" })
+    await user.click(more)
+    await screen.findByRole("menuitem", { name: "Replier" })
+    await user.keyboard("{Escape}")
+    await waitFor(() => expect(more).toHaveFocus())
+  })
+
+  it("A, then Escape, gives the focus back to the card's title, not the owner's trigger", async () => {
+    const user = userEvent.setup()
+    render(<Production />)
+    titleOf("J-1").focus()
+    await user.keyboard("a")
+    expect(await screen.findByRole("listbox")).toBeInTheDocument()
+    await user.keyboard("{Escape}")
+    await waitFor(() => expect(titleOf("J-1")).toHaveFocus())
+    await act(() => new Promise((resolve) => setTimeout(resolve, 50)))
+    expect(titleOf("J-1")).toHaveFocus()
+  })
+
+  it("keys=\"page\": J and K move the highlight from outside the board and leave the focus there", async () => {
+    const user = userEvent.setup()
+    const highlights: (string | null)[] = []
+    render(
+      <div lang="fr">
+        <aside aria-label="Aperçu">
+          <button type="button">Dans l’aperçu</button>
+        </aside>
+        <Board label="Production" keys="page" onHighlightChange={(value) => highlights.push(value)}>
+          <BoardColumn value="todo" label="À faire">
+            <BoardCard value="J-1" title={TITLES["J-1"]} />
+            <BoardCard value="J-2" title={TITLES["J-2"]} />
+          </BoardColumn>
+        </Board>
+      </div>,
+    )
+    titleOf("J-1").focus()
+    const inPeek = screen.getByRole("button", { name: "Dans l’aperçu" })
+    inPeek.focus()
+    await user.keyboard("j")
+    expect(highlights.at(-1)).toBe("J-2")
+    expect(document.querySelector('[data-value="J-2"]')).toHaveAttribute("data-highlighted")
+    expect(inPeek).toHaveFocus()
+    await user.keyboard("k")
+    expect(highlights.at(-1)).toBe("J-1")
+    expect(inPeek).toHaveFocus()
+  })
+
+  it("keys=\"board\", the default: J outside the board does nothing", async () => {
+    const user = userEvent.setup()
+    const onHighlightChange = vi.fn()
+    render(
+      <div lang="fr">
+        <button type="button">Ailleurs</button>
+        <Board label="Production" onHighlightChange={onHighlightChange}>
+          <BoardColumn value="todo" label="À faire">
+            <BoardCard value="J-1" title={TITLES["J-1"]} />
+            <BoardCard value="J-2" title={TITLES["J-2"]} />
+          </BoardColumn>
+        </Board>
+      </div>,
+    )
+    screen.getByRole("button", { name: "Ailleurs" }).focus()
+    await user.keyboard("j")
+    expect(onHighlightChange).not.toHaveBeenCalled()
   })
 })

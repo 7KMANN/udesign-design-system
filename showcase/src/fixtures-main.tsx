@@ -531,10 +531,8 @@ function TooltipWidget() {
   return (
     <div className="grid justify-items-start gap-2">
       <Tooltip shortcut="mod+k">
-        <TooltipTrigger asChild>
-          <Button variant="secondary" data-testid="widget-trigger">
+        <TooltipTrigger render={<Button variant="secondary" data-testid="widget-trigger" />}>
             Search
-          </Button>
         </TooltipTrigger>
         <TooltipContent data-testid="widget-popup">Search the jobs</TooltipContent>
       </Tooltip>
@@ -632,13 +630,11 @@ function OverlayNesting() {
       </p>
       {host === 'dialog' && (
         <Dialog>
-          <DialogTrigger asChild>
-            <Button data-testid="open-host">Open the dialog</Button>
-          </DialogTrigger>
+          <DialogTrigger render={<Button data-testid="open-host" />}>Open the dialog</DialogTrigger>
           <DialogContent closeLabel="Close the dialog" data-testid="host">
             <DialogHeader>
               <DialogTitle>Review the order</DialogTitle>
-              <DialogDescription>A Base UI popup inside a Radix dialog.</DialogDescription>
+              <DialogDescription>A popup inside a Base UI dialog.</DialogDescription>
             </DialogHeader>
             {inside}
           </DialogContent>
@@ -646,13 +642,11 @@ function OverlayNesting() {
       )}
       {host === 'sheet' && (
         <Sheet>
-          <SheetTrigger asChild>
-            <Button data-testid="open-host">Open the sheet</Button>
-          </SheetTrigger>
+          <SheetTrigger render={<Button data-testid="open-host" />}>Open the sheet</SheetTrigger>
           <SheetContent closeLabel="Close the sheet" data-testid="host">
             <SheetHeader>
               <SheetTitle>Review the order</SheetTitle>
-              <SheetDescription>A Base UI popup inside a Radix sheet.</SheetDescription>
+              <SheetDescription>A popup inside a Base UI sheet.</SheetDescription>
             </SheetHeader>
             {inside}
           </SheetContent>
@@ -791,10 +785,8 @@ function Toasts() {
         Changes <output data-testid="ran">{ran}</output>, sent <output data-testid="sent">{sent}</output>
       </p>
       <Dialog>
-        <DialogTrigger asChild>
-          <Button variant="outline" data-testid="open-dialog">
+        <DialogTrigger render={<Button variant="outline" data-testid="open-dialog" />}>
             Partager
-          </Button>
         </DialogTrigger>
         <DialogContent closeLabel="Fermer" data-testid="dialog">
           <DialogHeader>
@@ -821,10 +813,8 @@ function Dialogs() {
       <div className="flex flex-wrap gap-2">
         {(['sm', 'md', 'lg'] as const).map((size) => (
           <Dialog key={size}>
-            <DialogTrigger asChild>
-              <Button variant="secondary" data-testid={`open-${size}`}>
+            <DialogTrigger render={<Button variant="secondary" data-testid={`open-${size}`} />}>
                 Dialog {size}
-              </Button>
             </DialogTrigger>
             <DialogContent size={size} closeLabel="Fermer" data-testid={`dialog-${size}`}>
               <DialogHeader>
@@ -839,10 +829,8 @@ function Dialogs() {
       <div className="flex flex-wrap gap-2">
         {(['bottom', 'top', 'right'] as const).map((side) => (
           <Sheet key={side}>
-            <SheetTrigger asChild>
-              <Button variant="secondary" data-testid={`open-sheet-${side}`}>
+            <SheetTrigger render={<Button variant="secondary" data-testid={`open-sheet-${side}`} />}>
                 Sheet {side}
-              </Button>
             </SheetTrigger>
             <SheetContent side={side} closeLabel="Fermer" data-testid={`sheet-${side}`}>
               <SheetHeader>
@@ -853,10 +841,8 @@ function Dialogs() {
           </Sheet>
         ))}
         <Sheet>
-          <SheetTrigger asChild>
-            <Button variant="secondary" data-testid="open-sheet-nav">
+          <SheetTrigger render={<Button variant="secondary" data-testid="open-sheet-nav" />}>
               Menu
-            </Button>
           </SheetTrigger>
           <SheetContent side="left" closeLabel="Fermer" aria-describedby={undefined} data-testid="sheet-nav">
             <SheetHeader>
@@ -933,10 +919,8 @@ function Dialogs() {
         <output data-testid="snap">{String(snap)}</output>
       </div>
       <Tooltip shortcut="mod+k">
-        <TooltipTrigger asChild>
-          <Button variant="outline" data-testid="tooltip-trigger">
+        <TooltipTrigger render={<Button variant="outline" data-testid="tooltip-trigger" />}>
             Rechercher
-          </Button>
         </TooltipTrigger>
         <TooltipContent data-testid="tooltip">Chercher une commande</TooltipContent>
       </Tooltip>

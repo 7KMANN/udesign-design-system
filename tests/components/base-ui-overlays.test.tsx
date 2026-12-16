@@ -222,25 +222,19 @@ describe("Dialog on Base UI (W5-08, Δ-225)", () => {
     expect(onOpenChange).not.toHaveBeenCalled()
   })
 
-  it("composes its trigger and close with render, and asChild through the shim, with no console error", async () => {
+  it("composes its trigger and close with render, with no console error", async () => {
     const user = userEvent.setup()
     render(
       <Dialog>
-        <DialogTrigger asChild>
-          <Button variant="outline">Par asChild</Button>
-        </DialogTrigger>
+        <DialogTrigger render={<Button variant="outline" />}>Par render</DialogTrigger>
         <DialogContent closeLabel="Fermer">
           <DialogTitle>Envoi</DialogTitle>
-          <DialogDescription asChild>
-            <div>Un bloc.</div>
-          </DialogDescription>
-          <DialogClose asChild>
-            <Button variant="outline">Retour</Button>
-          </DialogClose>
+          <DialogDescription render={<div />}>Un bloc.</DialogDescription>
+          <DialogClose render={<Button variant="outline" />}>Retour</DialogClose>
         </DialogContent>
       </Dialog>,
     )
-    const trigger = screen.getByRole("button", { name: "Par asChild" })
+    const trigger = screen.getByRole("button", { name: "Par render" })
     expect(trigger).toHaveAttribute("data-slot", "dialog-trigger")
     expect(trigger).toHaveAttribute("data-variant", "outline")
     await user.click(trigger)
@@ -297,9 +291,7 @@ describe("Sheet on Base UI's Dialog (W5-08, Δ-225)", () => {
     const user = userEvent.setup()
     render(
       <Sheet>
-        <SheetTrigger asChild>
-          <Button>Filtres</Button>
-        </SheetTrigger>
+        <SheetTrigger render={<Button />}>Filtres</SheetTrigger>
         <SheetContent side="left" closeLabel="Fermer les filtres">
           <SheetTitle>Filtres</SheetTitle>
           <SheetClose render={<Button variant="outline" />}>Terminé</SheetClose>
@@ -669,7 +661,7 @@ describe("Tooltip on Base UI (W5-12, Δ-229)", () => {
     expect(screen.queryByRole("tooltip")).toBeNull()
   })
 
-  it("composes its trigger with render and with asChild through the shim", () => {
+  it("composes its trigger with render", () => {
     render(
       <>
         <Tooltip open>
@@ -677,15 +669,13 @@ describe("Tooltip on Base UI (W5-12, Δ-229)", () => {
           <TooltipContent>Un</TooltipContent>
         </Tooltip>
         <Tooltip>
-          <TooltipTrigger asChild>
-            <Button variant="secondary">Par asChild</Button>
-          </TooltipTrigger>
+          <TooltipTrigger render={<Button variant="secondary" />}>Le deuxième</TooltipTrigger>
           <TooltipContent>Deux</TooltipContent>
         </Tooltip>
       </>,
     )
-    expect(screen.getByRole("button", { name: "Par render" })).toHaveAttribute("data-variant", "secondary")
-    expect(screen.getByRole("button", { name: "Par asChild" })).toHaveAttribute("data-slot", "tooltip-trigger")
+    expect(screen.getByRole("button", { name: "Le deuxième" })).toHaveAttribute("data-variant", "secondary")
+    expect(screen.getByRole("button", { name: "Le deuxième" })).toHaveAttribute("data-slot", "tooltip-trigger")
     expect(screen.getByRole("tooltip")).toHaveTextContent("Un")
     expect(errors).toEqual([])
   })

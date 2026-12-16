@@ -155,9 +155,11 @@ test("DECISIONS.md round 31 holds wave 5's entries, all proposed", () => {
   assert.doesNotMatch(round, /\u2014/, "no em dash")
   for (const id of ["D-109", "D-110", "D-111", "D-112", "D-113"]) assert.match(round, new RegExp(`^### ${id} · .+ · \`PROPOSED\``, "m"), id)
   // Slice 1's Δ-219 to Δ-224; slices 2 to 4 numbered on the merge, Δ-225 to Δ-238 (Δ-S2a to Δ-S4d
-  // before it); slice 5's placeholders until it runs.
-  const numbered = Array.from({ length: 238 - 219 + 1 }, (_, i) => `Δ-${219 + i}`)
-  const derived = [...numbered, ..."abcdefg".split("").map((x) => `Δ-S5${x}`)]
+  // before it); slice 5's Δ-239 to Δ-245 (Δ-S5a to Δ-S5g before it ran). No placeholder is left.
+  const derived = Array.from({ length: 245 - 219 + 1 }, (_, i) => `Δ-${219 + i}`)
+  assert.doesNotMatch(round, /^\*\*Δ-S\d[a-z] /m, "every placeholder is numbered (the round's first line keeps the mapping)")
+  assert.match(round, /^### D-114 · .+ · `PROPOSED`/m, "the approval tool")
+  assert.match(round, /The next derived ID is Δ-246\./)
   for (const id of derived) assert.match(round, new RegExp(`^\\*\\*${id} · [^\\n]+\`PROPOSED\``, "m"), id)
   assert.match(round, /"Look first, then Base UI \(Recommended\)"/)
   assert.match(round, /"Remove it; the codemod converts \(Recommended\)"/)

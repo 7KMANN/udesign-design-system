@@ -894,3 +894,100 @@ test("every static mask icon paints in the system's text colour under forced col
   assert.match(doneStep, /forced-color-adjust:\s*none/)
   assert.match(doneStep, /color:\s*transparent/)
 })
+
+// Wave 5 slice 5 (W5-28, Δ-245): Base UI writes data-popup-open on a tooltip's trigger as well as a
+// menu's. Inside any :has(), in this file or a registry part's classes, Chromium then restyles the whole
+// page each time it is written (about 1,400 elements of the IconButton page for one write and its
+// removal, 26 to 74 without it).
+// An open menu is read from aria-expanded, which every menu, picker, popover and select trigger sets.
+// Each :has( argument, read by its balanced parentheses, comments taken out first: so a :has() followed
+// by a combinator or a pseudo-class (".a:has(x) > .b", ".a:has(x):hover") is read too (fix list item 18).
+function hasArguments(source) {
+  const text = source.replace(/\/\*[\s\S]*?\*\//g, "")
+  const found = []
+  let from = 0
+  for (;;) {
+    const at = text.indexOf(":has(", from)
+    if (at < 0) break
+    let depth = 0
+    let end = -1
+    for (let i = at + 4; i < text.length; i += 1) {
+      if (text[i] === "(") depth += 1
+      else if (text[i] === ")") {
+        depth -= 1
+        if (depth === 0) {
+          end = i
+          break
+        }
+      }
+    }
+    if (end < 0) break
+    found.push(text.slice(at + 5, end))
+    from = at + 5
+  }
+  return found
+}
+
+test("the :has() reader takes every argument, whatever follows it", () => {
+  const sample = [
+    ".a:has([data-popup-open]) > .b { color: red }",
+    ".d:has([data-popup-open]):hover { color: red }",
+    ".e:has(> .f:not(:has([data-popup-open]))) + .g { color: red }",
+    "/* .h:has([data-in-a-comment]) */ .i { color: red }",
+    ".j:has(.k), .l { color: red }",
+  ].join("\n")
+  const args = hasArguments(sample)
+  assert.deepEqual(args, ["[data-popup-open]", "[data-popup-open]", "> .f:not(:has([data-popup-open]))", "[data-popup-open]", ".k"])
+  assert.equal(args.filter((arg) => /data-popup-open/.test(arg)).length, 4)
+})
+
+test("no :has() reads data-popup-open (W5-28, Δ-245)", () => {
+  const hasArgs = hasArguments(css)
+  assert.ok(hasArgs.length > 10, "the :has() rules were found")
+  for (const arg of hasArgs) assert.doesNotMatch(arg, /data-popup-open/, `:has(${arg}) reads data-popup-open`)
+  const ui = path.join(root, "registry", "new-york", "ui")
+  for (const file of fs.readdirSync(ui)) {
+    const source = fs.readFileSync(path.join(ui, file), "utf8")
+    assert.doesNotMatch(source, /has-\[[^\]\s]*popup-open|has-data-\[popup-open\]/, `${file} has a has-[] class that reads data-popup-open`)
+  }
+})
+
+// The static board (fix list items 10 and 20): a card's owner is an aria-hidden initial, so its name
+// follows in data-slot="board-card-owner-name", which the stylesheet hides as it hides the column's
+// count; and the board, which scrolls sideways, takes a Tab stop. In the static reference and in the
+// workbench's static rows alike.
+test("a static board names each card's owner and takes a Tab stop (Δ-232)", () => {
+  const hidden = css.match(/([^{}]*\[data-slot="board-card-owner-name"\][^{}]*)\{([^{}]*)\}/)
+  assert.ok(hidden, "the owner's name is hidden by the stylesheet")
+  assert.match(hidden[1], /\[data-slot="board-column-count"\]/, "with the column's count, by the same rule")
+  assert.match(hidden[2], /clip-path:\s*inset\(50%\)/)
+  assert.match(css, /\.ud-board:focus-visible\s*\{[^}]*outline:/, "the board's own Tab stop shows its ring")
+  const sources = {
+    "examples/static-catalog.html": fs.readFileSync(path.join(root, "examples/static-catalog.html"), "utf8"),
+    "showcase/src/workbench/specs/board.tsx": fs.readFileSync(path.join(root, "showcase/src/workbench/specs/board.tsx"), "utf8"),
+  }
+  for (const [file, source] of Object.entries(sources)) {
+    const boards = [...source.matchAll(/<div class(?:Name)?="ud-board"([^>]*)>/g)]
+    assert.ok(boards.length > 0, `${file} has a static board`)
+    for (const board of boards) assert.match(board[1], /tab[iI]ndex=(?:"0"|\{0\})/, `${file}: a static board takes a Tab stop`)
+    const metas = [...source.matchAll(/class(?:Name)?="ud-board-card-meta">([\s\S]*?)<\/div>/g)].map((m) => m[1])
+    assert.ok(metas.length > 0, `${file} has static cards`)
+    for (const meta of metas) {
+      if (!/ud-avatar/.test(meta)) continue
+      assert.match(meta, /ud-avatar[^>]*aria-hidden="true"[\s\S]*?data-slot="board-card-owner-name">[^<]+</, `${file}: an owner's initial is followed by the name`)
+    }
+  }
+})
+
+test("no text arrow stands in for an icon: the phone trail's back mark is the ChevronLeft mask (w4-record-top)", () => {
+  // Kaleb, 2026-12-16: "the arrow icon is not a propre i on it doesnt look good". A "←" in
+  // generated content sat on the text's baseline; the back mark is lucide's ChevronLeft, as a mask.
+  const bare = css.replace(/\/\*[\s\S]*?\*\//g, "")
+  assert.doesNotMatch(bare, /content:\s*"[←→]/)
+  const rule = bare.match(/\.ud-breadcrumbs li:nth-last-child\(2\) > span::before \{([^}]*)\}/)
+  assert.ok(rule, "the phone trail's back mark rule")
+  assert.match(rule[1], /mask:[^;]*m15 18-6-6 6-6/)
+  assert.match(rule[1], /inline-size: 1rem/)
+  assert.match(rule[1], /display: inline-block/)
+  assert.match(rule[1], /vertical-align: middle/)
+})

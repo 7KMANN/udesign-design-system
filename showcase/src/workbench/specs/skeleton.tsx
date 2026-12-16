@@ -71,9 +71,7 @@ export default examplePage({
       render: () => (
         <p className="m-0 text-[length:var(--text-sm)]">
           Total:{' '}
-          <Skeleton asChild>
-            <span className="inline-block h-4 w-16 align-middle" />
-          </Skeleton>{' '}
+          <Skeleton render={<span className="inline-block h-4 w-16 align-middle" />} />{' '}
           pièces
         </p>
       ),

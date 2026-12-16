@@ -184,7 +184,7 @@ function OpsNav({ current, jobs, onNavigate, inSheet = false }: NavProps & { inS
                 {label}
               </NavItem>
             );
-            return inSheet ? <SheetClose key={view} asChild>{item}</SheetClose> : item;
+            return inSheet ? <SheetClose key={view} render={item} /> : item;
           })}
         </NavGroup>
       ))}
@@ -246,10 +246,8 @@ export function OpsCrumbLink({ href, className, children }: BreadcrumbLinkProps)
 export function OpsPhoneNav(props: NavProps) {
   return (
     <Sheet>
-      <SheetTrigger asChild>
-        <Button variant="ghost" size="icon" className="shrink-0 md:hidden" aria-label="Menu">
+      <SheetTrigger render={<Button variant="ghost" size="icon" className="shrink-0 md:hidden" aria-label="Menu" />}>
           <Menu className="size-5" aria-hidden="true" />
-        </Button>
       </SheetTrigger>
       <SheetContent side="left" closeLabel="Close menu" className="oq-nav-sheet" aria-describedby={undefined}>
         <SheetHeader>
@@ -349,7 +347,7 @@ function ShortcutHint() {
 // ---------------------------------------------------------------------------
 // The peek's body (W4-15): the registry Peek draws the header (the position, Previous and Next, Open
 // the page, Copy link, Close), its three modes and ?item= in the address. Here: the code and the
-// title, the hot properties (the status and the owner as ghost Pickers, the due date as a DatePicker
+// title, the hot properties (the status and the owner as ghost Pickers, the due date as a ghost DatePicker
 // chip, W4-29), the next step and its one accent, the facts in a dense list (what left the row,
 // D-75), and the activity as the condensed Timeline (W4-29, D-101).
 
@@ -398,11 +396,12 @@ export function JobPeekBody({ job, pending, owners, onAdvance, onChange }: PeekB
             className={`w-auto ${SMALL}`}
             data-testid="peek-owner"
           />
-          {/* The due date (W4-29, D-100): the DueDate words and the date on a chip (the full form,
-              Δ-195: the peek is where the date shows); a typed day, a preset or the month. */}
+          {/* The due date (W4-29, D-100): the DueDate words and the date (the full form, Δ-195: the
+              peek is where the date shows); a typed day, a preset or the month. Ghost, as the
+              status and the owner beside it and as in the record (Kaleb, question 121, option b). */}
           <DatePicker
             label="Due"
-            trigger="chip"
+            trigger="ghost"
             due
             dueForm="full"
             done={isDone(job)}
@@ -411,6 +410,7 @@ export function JobPeekBody({ job, pending, owners, onAdvance, onChange }: PeekB
             today={TODAY}
             lang="en"
             onValueChange={(next) => (next && next !== job.due ? onChange({ due: next }) : undefined)}
+            className={`w-auto ${SMALL}`}
             data-testid="peek-due"
           />
         </div>

@@ -1,0 +1,1632 @@
+{
+  "id": "wave-5",
+  "title": "Wave 5: Consolidate",
+  "version": "v5.0.0",
+  "created": "2026-12-16",
+  "source": "docs/research/2026-12-components/wave-5-approval.md",
+  "intro": "Wave 5 moves every remaining part to Base UI, adds a job board you drag cards across, and a cost grid you edit from the keyboard, with redo. Nothing is released; your answers here decide what ships in v5.0.0.",
+  "groups": [
+    {
+      "id": "base-ui",
+      "title": "The parts on Base UI"
+    },
+    {
+      "id": "board",
+      "title": "The job board"
+    },
+    {
+      "id": "costs",
+      "title": "The cost lines"
+    },
+    {
+      "id": "fixes",
+      "title": "Fixes and the showcase"
+    },
+    {
+      "id": "wave4",
+      "title": "Your wave 4 answers, built"
+    },
+    {
+      "id": "invisible",
+      "title": "Nothing to see"
+    },
+    {
+      "id": "defaults",
+      "title": "Defaults taken without asking"
+    },
+    {
+      "id": "questions",
+      "title": "Questions for you"
+    }
+  ],
+  "items": [
+    {
+      "id": "w5-checkbox",
+      "group": "base-ui",
+      "kind": "change",
+      "title": "Checkbox on Base UI looks as it did",
+      "what": "The checkbox now runs on Base UI and must look and work as in v4.3.0. A box that starts half-ticked leaves that state on its first press, as before.",
+      "try": "Find the block \"v4 beside v5\": press, Tab, Escape and click outside on each side; they must behave the same.",
+      "records": [
+        "W5-06",
+        "D-109",
+        "Δ-222"
+      ],
+      "page": "?component=checkbox&quadrants=1",
+      "views": [
+        "light",
+        "phone"
+      ],
+      "images": [
+        {
+          "src": "wave-5/compare-checkbox.png",
+          "label": "v4.3.0 (left) beside v5.0.0 (right)"
+        }
+      ]
+    },
+    {
+      "id": "w5-task-check",
+      "group": "base-ui",
+      "kind": "change",
+      "title": "TaskCheck on Base UI looks as it did",
+      "what": "The task tick now runs on Base UI and must look and work as in v4.3.0.",
+      "try": "Find the block \"v4 beside v5\": press, Tab, Escape and click outside on each side; they must behave the same.",
+      "records": [
+        "W5-06",
+        "Δ-222"
+      ],
+      "page": "?component=task-check&quadrants=1",
+      "views": [
+        "light",
+        "phone"
+      ],
+      "images": [
+        {
+          "src": "wave-5/compare-task-check.png",
+          "label": "v4.3.0 (left) beside v5.0.0 (right)"
+        }
+      ]
+    },
+    {
+      "id": "w5-switch",
+      "group": "base-ui",
+      "kind": "change",
+      "title": "Switch on Base UI looks as it did",
+      "what": "The switch now runs on Base UI and must look and work as in v4.3.0.",
+      "try": "Find the block \"v4 beside v5\": press, Tab, Escape and click outside on each side; they must behave the same.",
+      "records": [
+        "W5-07",
+        "Δ-222"
+      ],
+      "page": "?component=switch&quadrants=1",
+      "views": [
+        "light",
+        "phone"
+      ],
+      "images": [
+        {
+          "src": "wave-5/compare-switch.png",
+          "label": "v4.3.0 (left) beside v5.0.0 (right)"
+        }
+      ]
+    },
+    {
+      "id": "w5-slider",
+      "group": "base-ui",
+      "kind": "change",
+      "title": "Slider on Base UI looks as it did",
+      "what": "The slider now runs on Base UI and must look as in v4.3.0: its fill runs from the start to the value, as before.",
+      "try": "Find the block \"v4 beside v5\": press, Tab, Escape and click outside on each side; they must behave the same.",
+      "records": [
+        "W5-07",
+        "Δ-222"
+      ],
+      "page": "?component=slider&quadrants=1",
+      "views": [
+        "light",
+        "phone"
+      ],
+      "images": [
+        {
+          "src": "wave-5/compare-slider.png",
+          "label": "v4.3.0 (left) beside v5.0.0 (right)"
+        }
+      ]
+    },
+    {
+      "id": "w5-tabs",
+      "group": "base-ui",
+      "kind": "change",
+      "title": "Tabs on Base UI looks as it did",
+      "what": "Tabs now run on Base UI and must look as in v4.3.0. One difference: a disabled tab now takes the focus (the arrow keys stop on it) but never opens.",
+      "try": "Find the block \"v4 beside v5\": press, Tab, Escape and click outside on each side; they must behave the same.",
+      "records": [
+        "W5-07",
+        "Δ-223"
+      ],
+      "page": "?component=tabs&quadrants=1",
+      "views": [
+        "light",
+        "phone"
+      ],
+      "images": [
+        {
+          "src": "wave-5/compare-tabs.png",
+          "label": "v4.3.0 (left) beside v5.0.0 (right)"
+        }
+      ]
+    },
+    {
+      "id": "w5-dialog",
+      "group": "base-ui",
+      "kind": "change",
+      "title": "Dialog on Base UI looks as it did",
+      "what": "The dialog now runs on Base UI and must look as in v4.3.0, sliding and fading the same.",
+      "try": "Find the block \"v4 beside v5\": press, Tab, Escape and click outside on each side; they must behave the same.",
+      "records": [
+        "W5-08",
+        "Δ-225"
+      ],
+      "page": "?component=dialog&quadrants=1",
+      "views": [
+        "light",
+        "phone"
+      ],
+      "images": [
+        {
+          "src": "wave-5/compare-dialog.png",
+          "label": "v4.3.0 (left) beside v5.0.0 (right)"
+        }
+      ]
+    },
+    {
+      "id": "w5-sheet",
+      "group": "base-ui",
+      "kind": "change",
+      "title": "Sheet on Base UI looks as it did",
+      "what": "The side sheet now runs on Base UI and must look as in v4.3.0, sliding the same.",
+      "try": "Find the block \"v4 beside v5\": press, Tab, Escape and click outside on each side; they must behave the same.",
+      "records": [
+        "W5-08",
+        "Δ-225"
+      ],
+      "page": "?component=sheet&quadrants=1",
+      "views": [
+        "light",
+        "phone"
+      ],
+      "images": [
+        {
+          "src": "wave-5/compare-sheet.png",
+          "label": "v4.3.0 (left) beside v5.0.0 (right)"
+        }
+      ]
+    },
+    {
+      "id": "w5-confirm-dialog",
+      "group": "base-ui",
+      "kind": "change",
+      "title": "ConfirmDialog on Base UI looks as it did",
+      "what": "The confirm window now runs on Base UI, looks as in v4.3.0 and never closes on a press outside. Its page gains the v4 beside v5 block; its note says why only the v5 frame rings Annuler (the frame opens with no press).",
+      "try": "Find the block \"v4 beside v5\": press, Tab, Escape and click outside on each side; they must behave the same.",
+      "records": [
+        "W5-09",
+        "W5-28",
+        "Δ-226",
+        "Δ-245"
+      ],
+      "page": "?component=confirm-dialog&quadrants=1",
+      "views": [
+        "light",
+        "phone"
+      ],
+      "images": [
+        {
+          "src": "wave-5/compare-confirm-dialog.png",
+          "label": "v4.3.0 (left) beside v5.0.0 (right)"
+        }
+      ]
+    },
+    {
+      "id": "w5-select",
+      "group": "base-ui",
+      "kind": "change",
+      "title": "Select on Base UI looks as it did",
+      "what": "The select now runs on Base UI and must look as in v4.3.0. One difference: the chosen item is highlighted when its list opens.",
+      "try": "Find the block \"v4 beside v5\": press, Tab, Escape and click outside on each side; they must behave the same.",
+      "records": [
+        "W5-11",
+        "Δ-228"
+      ],
+      "page": "?component=select&quadrants=1",
+      "views": [
+        "light",
+        "phone"
+      ],
+      "images": [
+        {
+          "src": "wave-5/compare-select.png",
+          "label": "v4.3.0 (left) beside v5.0.0 (right)"
+        }
+      ]
+    },
+    {
+      "id": "w5-tooltip",
+      "group": "base-ui",
+      "kind": "change",
+      "title": "Tooltip on Base UI looks as it did",
+      "what": "The tooltip now runs on Base UI: it waits 400ms on a mouse hover and opens at once on a keyboard focus; a focus after a click no longer opens it.",
+      "try": "Find the block \"v4 beside v5\": press, Tab, Escape and click outside on each side; they must behave the same.",
+      "records": [
+        "W5-12",
+        "Δ-229"
+      ],
+      "page": "?component=tooltip&quadrants=1",
+      "views": [
+        "light",
+        "phone"
+      ],
+      "images": [
+        {
+          "src": "wave-5/compare-tooltip.png",
+          "label": "v4.3.0 (left) beside v5.0.0 (right)"
+        }
+      ]
+    },
+    {
+      "id": "w5-render",
+      "group": "base-ui",
+      "kind": "change",
+      "title": "Parts drawn as a link or another element",
+      "what": "Button, Badge, Pressable, Skeleton, NavItem and LinkTabs each gain a row showing the part drawn as a link or another element. A waiting Button drawn as a link now shows its spinner too.",
+      "try": "Find the \"render\" row; the same row is on the badge, pressable, skeleton, nav-item and link-tabs pages.",
+      "records": [
+        "W5-04",
+        "Δ-220"
+      ],
+      "page": "?component=button&quadrants=1",
+      "views": [
+        "light",
+        "phone"
+      ],
+      "images": [
+        {
+          "src": "wave-5/render-button.png",
+          "label": "Button: the render row"
+        },
+        {
+          "src": "wave-5/render-nav-item.png",
+          "label": "NavItem: the render row"
+        }
+      ]
+    },
+    {
+      "id": "w5-nav",
+      "group": "base-ui",
+      "kind": "change",
+      "title": "Board and Costs in the navigation",
+      "what": "The job queue's and the record's sidebar gain Board and Costs, and the command menu (Ctrl+K) goes to both.",
+      "try": "Look at the sidebar; press Ctrl+K and type board.",
+      "records": [
+        "W5-01"
+      ],
+      "page": "?page=ops-queue&design=operations",
+      "views": [
+        "light",
+        "dark",
+        "phone"
+      ],
+      "images": [
+        {
+          "src": "wave-5/nav-before.png",
+          "label": "Before"
+        },
+        {
+          "src": "wave-5/nav-after.png",
+          "label": "After"
+        }
+      ]
+    },
+    {
+      "id": "w5-board-page",
+      "group": "board",
+      "kind": "change",
+      "title": "The job board",
+      "what": "The queue's jobs as white cards in stone columns, one column per status, with no border. A card shows its title, its due date or Overdue, and its owner.",
+      "try": "Look at the columns in light and dark.",
+      "records": [
+        "W5-18",
+        "D-111",
+        "Δ-233"
+      ],
+      "page": "?page=ops-board&design=operations",
+      "views": [
+        "light",
+        "dark",
+        "phone"
+      ],
+      "images": [
+        {
+          "src": "wave-5/board-1280-light.png",
+          "label": "Light, 1280"
+        },
+        {
+          "src": "wave-5/board-1280-dark.png",
+          "label": "Dark, 1280"
+        }
+      ]
+    },
+    {
+      "id": "w5-board-drag",
+      "group": "board",
+      "kind": "change",
+      "title": "Drag a card with the mouse, with Annuler",
+      "what": "A press that moves 4px lifts a copy of the card, the cards make room and the board scrolls at its edges. A drop applies at once with the 8s Annuler toast; a drop outside the board or Escape cancels.",
+      "try": "Drag J-2427 (40 beanies) to Quote sent, then press Annuler on the toast.",
+      "records": [
+        "W5-16",
+        "D-111",
+        "Δ-231"
+      ],
+      "page": "?page=ops-board&design=operations",
+      "views": [
+        "light",
+        "dark"
+      ],
+      "images": [
+        {
+          "src": "wave-5/board-drag.png",
+          "label": "Held over Quote sent"
+        },
+        {
+          "src": "wave-5/board-dropped.png",
+          "label": "Dropped, with the Undo toast"
+        }
+      ]
+    },
+    {
+      "id": "w5-board-keys",
+      "group": "board",
+      "kind": "change",
+      "title": "Move a card with the keyboard",
+      "what": "One Tab stop for the cards; J, K and the arrows move. Space lifts a card, the arrows carry it, Space drops it, Escape cancels; S picks a column, A the owner. The focus stays on the card after Ctrl+Z, a fold, or A then Escape, and J and K work from inside the side panel.",
+      "try": "Click a card's title, press Escape, then Space, Right arrow, Space, then Ctrl+Z.",
+      "records": [
+        "W5-16",
+        "Δ-231"
+      ],
+      "page": "?page=ops-board&design=operations",
+      "views": [
+        "light",
+        "dark"
+      ],
+      "images": [
+        {
+          "src": "wave-5/board-lifted.png",
+          "label": "Lifted by Space and carried right"
+        },
+        {
+          "src": "wave-5/board-key-dropped.png",
+          "label": "Dropped by Space"
+        }
+      ]
+    },
+    {
+      "id": "w5-board-columns",
+      "group": "board",
+      "kind": "change",
+      "title": "Column limits, sums and folding",
+      "what": "In production has a limit of 6: past it the count reads 7 / 6 and Full in the warning tone, with its pieces summed on a second line. Picked up starts folded to a strip and still takes a drop. The ring on the column a card will land in now closes over its header.",
+      "try": "Press S on three more cards and pick In production; click the Picked up strip.",
+      "records": [
+        "W5-16",
+        "W5-18",
+        "D-111",
+        "Δ-233"
+      ],
+      "page": "?page=ops-board&design=operations",
+      "views": [
+        "light",
+        "dark"
+      ]
+    },
+    {
+      "id": "w5-board-phone",
+      "group": "board",
+      "kind": "change",
+      "title": "The board on a phone",
+      "what": "One column a screen, snapping to the next as you swipe. A long press drags a card; the card's menu has Move to.",
+      "try": "Swipe left; open a card's menu and choose Move to, then a column.",
+      "records": [
+        "W5-16",
+        "W5-18",
+        "Δ-233"
+      ],
+      "page": "?page=ops-board&design=operations",
+      "views": [
+        "phone"
+      ],
+      "images": [
+        {
+          "src": "wave-5/board-375.png",
+          "label": "First column"
+        },
+        {
+          "src": "wave-5/board-375-next.png",
+          "label": "Swiped to the next column"
+        },
+        {
+          "src": "wave-5/board-375-move-to.png",
+          "label": "Move to"
+        }
+      ]
+    },
+    {
+      "id": "w5-board-workbench",
+      "group": "board",
+      "kind": "change",
+      "title": "The board's reference page",
+      "what": "The Board's workbench page: every state of a column and a card, in both looks and both themes.",
+      "records": [
+        "W5-16",
+        "D-111"
+      ],
+      "page": "?component=board&quadrants=1",
+      "views": [
+        "light",
+        "phone"
+      ]
+    },
+    {
+      "id": "w5-board-static",
+      "group": "board",
+      "kind": "change",
+      "title": "A static board for pages with no script",
+      "what": "The static catalog gains \"Où en sont les commandes\", the board in plain HTML and CSS. It takes a Tab stop so the arrow keys can scroll it.",
+      "try": "Scroll to \"Où en sont les commandes\".",
+      "records": [
+        "W5-17",
+        "Δ-232"
+      ],
+      "page": "?component=page-canvas&design=presentation",
+      "views": [
+        "light",
+        "dark",
+        "phone"
+      ],
+      "images": [
+        {
+          "src": "wave-5/static-board.png",
+          "label": "The static board, light"
+        }
+      ]
+    },
+    {
+      "id": "w5-costs-page",
+      "group": "costs",
+      "kind": "change",
+      "title": "The cost lines of a job",
+      "what": "Job J-2431's 10 cost lines in an edit grid, with the sums at the foot and a lock on the line already on an invoice. The columns are narrower so every header fits.",
+      "records": [
+        "W5-23",
+        "D-112",
+        "Δ-237"
+      ],
+      "page": "?page=ops-costs&design=operations",
+      "views": [
+        "light",
+        "dark",
+        "phone"
+      ],
+      "images": [
+        {
+          "src": "wave-5/costs-1280-light.png",
+          "label": "Light, 1280"
+        },
+        {
+          "src": "wave-5/costs-1280-dark.png",
+          "label": "Dark, 1280"
+        }
+      ]
+    },
+    {
+      "id": "w5-grid-keys",
+      "group": "costs",
+      "kind": "change",
+      "title": "Edit a cost line from the keyboard",
+      "what": "The arrows move between cells; Enter or F2 or a typed key edits in the cell; Enter saves and moves down, Tab moves right, Escape puts the value back. The save shows at once with the 8s Annuler toast. Scrolled sideways, the Line header stays on top.",
+      "try": "Click a Qty, type 30, press Enter, then Annuler on the toast.",
+      "records": [
+        "W5-21",
+        "D-112",
+        "Δ-235"
+      ],
+      "page": "?page=ops-costs&design=operations",
+      "views": [
+        "light",
+        "dark"
+      ],
+      "images": [
+        {
+          "src": "wave-5/grid-editing.png",
+          "label": "Typing in the cell"
+        },
+        {
+          "src": "wave-5/grid-saved.png",
+          "label": "Saved, with the Undo toast"
+        }
+      ]
+    },
+    {
+      "id": "w5-grid-refused",
+      "group": "costs",
+      "kind": "change",
+      "title": "Refused, locked and required lines",
+      "what": "A save the server refuses puts the value back and says why. A key or a press on the locked line shows its reason under the cell. Add a line, then Escape, marks the new line Required.",
+      "try": "Change the Unit cost of Digitizing, cap logo; type a figure on Setup and proof.",
+      "records": [
+        "W5-21",
+        "D-112",
+        "Δ-237"
+      ],
+      "page": "?page=ops-costs&design=operations",
+      "views": [
+        "light",
+        "dark"
+      ],
+      "images": [
+        {
+          "src": "wave-5/grid-refused.png",
+          "label": "Refused: the value goes back"
+        },
+        {
+          "src": "wave-5/grid-locked.png",
+          "label": "The locked line's reason"
+        }
+      ]
+    },
+    {
+      "id": "w5-grid-columns",
+      "group": "costs",
+      "kind": "change",
+      "title": "Sort, group, hide and widen columns",
+      "what": "Each header has a menu to sort, group or hide its column; Display brings a column back. Drag a header's edge, or press Alt and an arrow on it, to change its width, which is kept after a reload.",
+      "try": "Open the Qty header's menu; drag a column wider and reload.",
+      "records": [
+        "W5-21",
+        "D-112"
+      ],
+      "page": "?page=ops-costs&design=operations",
+      "views": [
+        "light",
+        "dark"
+      ],
+      "images": [
+        {
+          "src": "wave-5/grid-header-menu.png",
+          "label": "The header menu"
+        }
+      ]
+    },
+    {
+      "id": "w5-grid-phone",
+      "group": "costs",
+      "kind": "change",
+      "title": "The cost lines on a phone",
+      "what": "Under 768px the grid becomes a list of lines with its totals, 25 a page. A line opens a full drawer that edits as the grid does; its figure fields are 16px with the number keyboard, and a bad figure keeps the field open with its message.",
+      "try": "Tap a line, change its Qty, then type -3.",
+      "records": [
+        "W5-22",
+        "Δ-236"
+      ],
+      "page": "?page=ops-costs&design=operations",
+      "views": [
+        "phone"
+      ],
+      "images": [
+        {
+          "src": "wave-5/grid-375.png",
+          "label": "The list"
+        },
+        {
+          "src": "wave-5/grid-375-drawer.png",
+          "label": "A line's drawer"
+        }
+      ]
+    },
+    {
+      "id": "w5-grid-workbench",
+      "group": "costs",
+      "kind": "change",
+      "title": "The edit grid's reference page",
+      "what": "The edit grid's workbench page: its states, in both looks and both themes, and its phone list.",
+      "records": [
+        "W5-21",
+        "D-112"
+      ],
+      "page": "?component=edit-grid&quadrants=1",
+      "views": [
+        "light",
+        "phone"
+      ]
+    },
+    {
+      "id": "w5-redo",
+      "group": "costs",
+      "kind": "change",
+      "title": "Redo",
+      "what": "Ctrl or Cmd+Shift+Z, or Ctrl+Y, outside a field, redoes the last change you undid, and says \"Rétabli\".",
+      "try": "Change a Qty, press Ctrl+Z, then Ctrl+Shift+Z.",
+      "records": [
+        "W5-24",
+        "Δ-238"
+      ],
+      "page": "?page=ops-costs&design=operations",
+      "views": [
+        "light"
+      ]
+    },
+    {
+      "id": "w5-drawer-toast",
+      "group": "fixes",
+      "kind": "change",
+      "title": "A toast above a phone drawer's buttons",
+      "what": "On a phone, a toast shown in a drawer now sits above the drawer's own footer buttons, so its Annuler can be pressed.",
+      "records": [
+        "Δ-227"
+      ],
+      "images": [
+        {
+          "src": "wave-5/drawer-toast-before.png",
+          "label": "Before: the footer covers Undo"
+        },
+        {
+          "src": "wave-5/drawer-toast-after.png",
+          "label": "After"
+        }
+      ]
+    },
+    {
+      "id": "w5-ghost-picker",
+      "group": "fixes",
+      "kind": "change",
+      "title": "The record's hover fill is even",
+      "what": "On the record, the hover fill of a property's picker now reaches 8px past the column on the right too, as it does on the left.",
+      "try": "Hover a property's value in the sidebar.",
+      "records": [
+        "W5-28",
+        "Δ-245"
+      ],
+      "page": "?page=ops-record&design=operations",
+      "views": [
+        "light",
+        "dark"
+      ],
+      "images": [
+        {
+          "src": "wave-5/ghost-picker.png",
+          "label": "Hover on a property"
+        }
+      ]
+    },
+    {
+      "id": "w5-forced-colours",
+      "group": "fixes",
+      "kind": "change",
+      "title": "High contrast mode on the grid and the board",
+      "what": "In Windows high contrast mode the grid no longer draws a box round every cell, and the active cell's ring is the system highlight; the board's cards and the column a card will land in keep a system colour.",
+      "records": [
+        "W5-28",
+        "Δ-245"
+      ],
+      "images": [
+        {
+          "src": "wave-5/forced-grid-before.png",
+          "label": "Grid before"
+        },
+        {
+          "src": "wave-5/forced-grid-after.png",
+          "label": "Grid after"
+        },
+        {
+          "src": "wave-5/forced-board.png",
+          "label": "Board"
+        }
+      ]
+    },
+    {
+      "id": "w5-approvals-link",
+      "group": "fixes",
+      "kind": "change",
+      "title": "An Approvals link in the showcase",
+      "what": "The showcase's top bar gains \"Approvals\" beside the UDesign name; it opens the list of approval sets.",
+      "records": [
+        "D-114"
+      ],
+      "page": "?page=system",
+      "views": [
+        "light",
+        "dark"
+      ],
+      "images": [
+        {
+          "src": "wave-5/toolbar-1280.png",
+          "label": "Top bar, 1280"
+        },
+        {
+          "src": "wave-5/toolbar-375.png",
+          "label": "Top bar, 375"
+        }
+      ]
+    },
+    {
+      "id": "w5-frames",
+      "group": "fixes",
+      "kind": "change",
+      "title": "Reference pages load their frames on the dev server",
+      "what": "A reference page's frames now load three at a time, nearest first, and a frame still loading after 15 seconds shows a Reload frame button, so a page of 28 frames loads.",
+      "try": "Open the page and scroll: every frame fills.",
+      "records": [
+        "W5-28"
+      ],
+      "page": "?component=dialog&quadrants=1",
+      "views": [
+        "light"
+      ]
+    },
+    {
+      "id": "w5-w4-back-icon",
+      "group": "wave4",
+      "kind": "change",
+      "title": "The record's back link on a phone has a proper icon",
+      "what": "Your wave 4 note on the record's top: \"Yes but the arrow icon is not a propre i on it doesnt look good\". The text arrow before Job queue is now a chevron icon.",
+      "try": "Look at the top left of the phone frame.",
+      "records": [
+        "Δ-210"
+      ],
+      "page": "?page=ops-record&design=operations",
+      "views": [
+        "phone",
+        "light",
+        "dark"
+      ],
+      "images": [
+        {
+          "src": "wave-5/record-back-before.png",
+          "label": "Before"
+        },
+        {
+          "src": "wave-5/record-back-after.png",
+          "label": "After"
+        }
+      ]
+    },
+    {
+      "id": "w5-w4-q117",
+      "group": "wave4",
+      "kind": "change",
+      "title": "No year on dates within 6 months",
+      "what": "Your answer to question 117 (b): a date within 6 months shows no year, so January dates read \"Wed, Jan 20\" and the status stays on its line on a phone.",
+      "records": [
+        "D-99"
+      ],
+      "page": "?page=ops-queue&design=operations",
+      "views": [
+        "phone",
+        "light"
+      ],
+      "images": [
+        {
+          "src": "wave-5/queue-375-before.png",
+          "label": "Before"
+        },
+        {
+          "src": "wave-5/queue-375-after.png",
+          "label": "After"
+        }
+      ]
+    },
+    {
+      "id": "w5-w4-q121",
+      "group": "wave4",
+      "kind": "change",
+      "title": "The side panel's due date has no border",
+      "what": "Your answer to question 121 (b): the due date in the side panel is a borderless date picker, like the other values.",
+      "records": [
+        "D-100",
+        "Δ-210"
+      ],
+      "page": "?page=ops-queue&design=operations&item=J-2418",
+      "views": [
+        "light",
+        "dark"
+      ],
+      "images": [
+        {
+          "src": "wave-5/peek-due-before.png",
+          "label": "Before"
+        },
+        {
+          "src": "wave-5/peek-due-after.png",
+          "label": "After"
+        }
+      ]
+    },
+    {
+      "id": "w5-w4-q126",
+      "group": "wave4",
+      "kind": "change",
+      "title": "Effacer beside the presets on a phone",
+      "what": "Your answer to question 126 (b): under 768px the date picker's Effacer (clear) sits beside the presets, so it needs no scroll.",
+      "try": "In the phone frame, open a date and look for Effacer.",
+      "records": [
+        "D-100",
+        "Δ-213"
+      ],
+      "page": "?component=date-picker&quadrants=1",
+      "views": [
+        "phone",
+        "light"
+      ],
+      "images": [
+        {
+          "src": "wave-5/date-picker-phone-before.png",
+          "label": "Before"
+        },
+        {
+          "src": "wave-5/date-picker-phone-after.png",
+          "label": "After"
+        }
+      ]
+    },
+    {
+      "id": "w5-w4-q131",
+      "group": "wave4",
+      "kind": "change",
+      "title": "The date picker's example line starts with Essayez",
+      "what": "Your answer to question 131 (b): the line under the typing field reads \"Essayez : demain, ven., 19 déc.\" (\"Try: tomorrow, fri, dec 19\").",
+      "try": "Open a date and read the line under the typing field.",
+      "records": [
+        "D-100",
+        "Δ-203"
+      ],
+      "page": "?component=date-picker&quadrants=1",
+      "views": [
+        "light"
+      ],
+      "images": [
+        {
+          "src": "wave-5/date-picker-line-before.png",
+          "label": "Before"
+        },
+        {
+          "src": "wave-5/date-picker-line-after.png",
+          "label": "After"
+        }
+      ]
+    },
+    {
+      "id": "w5-batch-code",
+      "group": "invisible",
+      "kind": "batch",
+      "title": "Code, packages, records and tests",
+      "what": "Work with no visible effect. Approve as a batch, or mark Needs a change and name the line.",
+      "lines": [
+        "37. No part takes asChild any more; the codemod converts a product's code, and now also reports data-state written in a string in any file and rewrites the task tick's state classes.",
+        "38. The core set installs Base UI and sonner and no Radix, and now holds the menus, the pickers, the toasts, the command menu, the side panel, the time field and the in-place text.",
+        "39. A responsive collection keeps only the layout that fits in the page, by default.",
+        "40. A menu or picker opened inside a dialog or side sheet now sits beside it in the page, not inside it; nothing changes on screen.",
+        "41. Showing a tooltip no longer makes the browser restyle a whole list page, and the test that guards it now reads every form of the rule.",
+        "42. The static board names each card's owner for a screen reader, as the React card does.",
+        "43. The records and release notes the skeptic corrected: no more --overwrite step, the Boutique and GlobalVision notes, the approved rules each change names, the tooltip's old prop names renamed by hand, the release notes trimmed.",
+        "44. Your answers to questions 122 and 124 (b): the trail takes a product's own link component, and a screen reader hears the record title's label as a hint.",
+        "45. New tests: the board and the grid in the Chrome, Firefox and Safari engines, high contrast mode, the restyle traces in three engines, the menus inside every kind of dialog."
+      ],
+      "records": [
+        "W5-19",
+        "W5-25",
+        "W5-26",
+        "W5-27",
+        "W5-28",
+        "D-109",
+        "Δ-227",
+        "Δ-232",
+        "Δ-234",
+        "Δ-239",
+        "Δ-240",
+        "Δ-241",
+        "Δ-245"
+      ]
+    },
+    {
+      "id": "w5-defaults-lead",
+      "group": "defaults",
+      "kind": "batch",
+      "title": "Defaults: the lead's readings",
+      "what": "Choices the team made without asking you. Approve as a batch; a no on one line reverts that default only, so name it in a Needs a change note.",
+      "lines": [
+        "46. The core set takes the parts whose only reason to stay out was Base UI or sonner; the board stays out as one screen's part, as the data table does.",
+        "47. The approval tool's page is showcase tooling, so the rule that every app screen sits in AppShell does not apply to it.",
+        "48. Until you answer question 70, nothing changes for overlays on a page with a classic scrollbar."
+      ],
+      "records": [
+        "D-109",
+        "D-110",
+        "D-114",
+        "Δ-240"
+      ]
+    },
+    {
+      "id": "w5-defaults-planner",
+      "group": "defaults",
+      "kind": "batch",
+      "title": "Defaults: the planner's readings",
+      "what": "Choices the team made without asking you. Approve as a batch; a no on one line reverts that default only, so name it in a Needs a change note.",
+      "lines": [
+        "49. Space lifts a card for a keyboard move, and S moves it by picking a column.",
+        "50. Column limits are advice: a drop past the limit is allowed and shows Full.",
+        "51. A press that moves 4px drags; a click opens the side panel; the order in a column is priority.",
+        "52. The static board is CSS only, against the roadmap's No, for the Shop Floor's press capacity.",
+        "53. One toast per grid edit, replacing the last one; every edit can still be undone with Ctrl+Z.",
+        "54. Choice cells use the plain select; column widths change by Alt and an arrow on a header, or by dragging.",
+        "55. The old Radix packages and the frozen v4 copies used by the v4 beside v5 blocks leave after your approval, in v5.1.0."
+      ],
+      "records": [
+        "D-111",
+        "D-112",
+        "Δ-221",
+        "Δ-232"
+      ]
+    },
+    {
+      "id": "w5-defaults-slices",
+      "group": "defaults",
+      "kind": "batch",
+      "title": "Defaults: each slice's readings",
+      "what": "Choices the team made without asking you. Approve as a batch; a no on one line reverts that default only, so name it in a Needs a change note.",
+      "lines": [
+        "56. Slice 1: a waiting Button drawn as a link shows its wait; Button and Pressable add no button type of their own; the dark card hover #38322a in presentation; keepMounted for forceMount; a disabled tab takes the focus; the slider fills from its start; a half-ticked box leaves that state on its first press; Board after Queue and Costs after Invoices in the nav.",
+        "57. Slice 2: menus in a dialog sit in the page; the select opens below its trigger as before and keeps its value type; the tooltip's role and its old prop names mapped; Tab closes a right-click menu in a dialog; the select's trigger marks its own press; DialogModal is no longer exported.",
+        "58. Slice 3: card corners are the large radius; a column's + and ••• keep their own Tab stops; the count is said inside the column's heading; S puts the card at the top; Picked up starts folded; only Draft quote has +; the pieces sum on its own line; an empty column says Aucune commande under its header; the board's words follow the page's language; the codemod's choices.",
+        "59. Slice 4: a yes or no cell is a checkbox; the phone drawer's Close sits in its header; the grid's scroll area is not a Tab stop; the refused line is Digitizing, cap logo; widths 160 by default, 64 to 640; a redo pressed while an undo still saves does nothing; the grid binds no J and K.",
+        "60. Slice 5: the three cut items move to v5.1.0; the codemod reports render={expression}; the v4 side of each block is written with asChild; the hover fill's width; the Firefox and Safari restyle checks test what they can; the Approvals link beside the name, not among the controls; the confirm block names Cancel Annuler; grid cells draw no outline at rest."
+      ],
+      "records": [
+        "Δ-220",
+        "Δ-224",
+        "Δ-225",
+        "Δ-230",
+        "D-111",
+        "Δ-231",
+        "Δ-234",
+        "D-112",
+        "Δ-235",
+        "Δ-238",
+        "Δ-239",
+        "Δ-245"
+      ]
+    },
+    {
+      "id": "w5-defaults-fixes",
+      "group": "defaults",
+      "kind": "batch",
+      "title": "Defaults: the merge and the fixes after the skeptic",
+      "what": "Choices the team made without asking you. Approve as a batch; a no on one line reverts that default only, so name it in a Needs a change note.",
+      "lines": [
+        "61. The merge: the edit grid's rules sit with the board's in DESIGN.md; every dialog's toast area sits above its buttons; the codemod writes data-[selected]: on a select item; the reference page's own accessibility check skips its frames; one toggle test waits for its fade.",
+        "62. Frames load through a queue, 3 at once, nearest first, without lazy loading, since a lazy frame far down would hold its turn and block the ones after it.",
+        "63. On the board, J and K pressed with nothing focused also move the focus to the card; a column's menu gives the focus back to its button unless Collapse was picked.",
+        "64. In the grid, the note under a locked cell is not read twice by a screen reader, and an empty required cell says Required only while it is the active cell.",
+        "65. The year also hides on a date up to 6 months behind, not only ahead.",
+        "66. Essayez keeps the French space before its colon; the English line keeps the lowercase fri, dec 19.",
+        "67. The approved records of the date picker, the trail and the ops pages now describe what is built, each saying what it was before; your answer to question 131 was saved through the tool, stamped when it was saved."
+      ],
+      "records": [
+        "D-99",
+        "D-100",
+        "D-102",
+        "Δ-203",
+        "Δ-205",
+        "Δ-210",
+        "Δ-227",
+        "Δ-234"
+      ]
+    },
+    {
+      "id": "w5-defaults-verify",
+      "group": "defaults",
+      "kind": "batch",
+      "title": "Defaults: the verify pass",
+      "what": "Choices the team made without asking you. Approve as a batch; a no on one line reverts that default only, so name it in a Needs a change note.",
+      "lines": [
+        "68. Your wave 4 answers built in this pass (the back icon and questions 117, 121, 126 and 131) are approved here, in wave 5's set, since wave 4's set is already answered."
+      ],
+      "records": [
+        "Δ-210"
+      ]
+    },
+    {
+      "id": "w5-q-totals",
+      "group": "questions",
+      "kind": "question",
+      "title": "Totals while a figure saves",
+      "what": "While a changed figure saves (about a second), the line's Total and the footer keep the saved figures: Qty 24 to 30 shows 30 while the Total stays $153.60 until the save returns.",
+      "try": "Change a Qty and watch its Total and the footer.",
+      "page": "?page=ops-costs&design=operations",
+      "views": [
+        "light"
+      ],
+      "options": [
+        {
+          "value": "a",
+          "label": "Count it at once",
+          "description": "Recommended: the Total and the footer change with the figure and go back if the save is refused, as a spreadsheet does.",
+          "recommended": true
+        },
+        {
+          "value": "b",
+          "label": "Wait for the save",
+          "description": "As built. The Total and the footer change only once the save returns.",
+          "asBuilt": true
+        }
+      ],
+      "records": [
+        "D-112"
+      ]
+    },
+    {
+      "id": "w5-q-d110",
+      "group": "questions",
+      "kind": "question",
+      "title": "Overlays on a long page with a classic scrollbar",
+      "what": "On a Windows desk with a classic scrollbar, a dialog, side sheet or select on a page that scrolls makes the browser restyle the whole page as it opens and closes: about 10,400 elements a cycle on a long page, against 2,190 in v4.3.0.",
+      "options": [
+        {
+          "value": "a",
+          "label": "Accept it",
+          "description": "As built. Recommended by the lead: no visible change; the plain select stays the choice for dense grids and phones.",
+          "recommended": true,
+          "asBuilt": true
+        },
+        {
+          "value": "b",
+          "label": "Reserve the scrollbar's room",
+          "description": "Reserve the scrollbar's room on every operations page: under 115 elements a cycle, but a 15px empty band on the right when a page does not scroll. Amends D-85."
+        }
+      ],
+      "records": [
+        "D-110",
+        "D-85"
+      ]
+    },
+    {
+      "id": "w5-q-aschild",
+      "group": "questions",
+      "kind": "question",
+      "title": "asChild removed outright",
+      "what": "The records quote you on 2026-12-15: \"Remove it; the codemod converts (Recommended)\", but no answers file holds it. As built, no part takes asChild and the codemod converts a product's code.",
+      "options": [
+        {
+          "value": "a",
+          "label": "Yes, removed outright",
+          "description": "As built. Recommended: the codemod converts it, and a v5.0.0 major is the place to break it.",
+          "recommended": true,
+          "asBuilt": true
+        },
+        {
+          "value": "b",
+          "label": "Keep an old alias until v6",
+          "description": "asChild keeps working, marked as going away, until v6."
+        }
+      ],
+      "records": [
+        "D-109",
+        "Δ-239"
+      ]
+    },
+    {
+      "id": "w5-q-presence",
+      "group": "questions",
+      "kind": "question",
+      "title": "Presence: who else is viewing a record",
+      "what": "A dot or a stack of avatars showing who else has a record open. It departs from D-64 (an avatar never stands alone). The records quote you on 2026-12-15: \"Build it in v5.1.0\", but no answers file holds it, and nothing is built.",
+      "options": [
+        {
+          "value": "a",
+          "label": "Build it in v5.1.0",
+          "description": "Recommended: what the records say you chose. Built in v5.1.0 under D-113, its terms in the v5.1.0 plan, and shown to you first.",
+          "recommended": true
+        },
+        {
+          "value": "b",
+          "label": "Leave it out",
+          "description": "No presence; D-113 is withdrawn."
+        }
+      ],
+      "records": [
+        "D-113",
+        "D-64"
+      ]
+    },
+    {
+      "id": "w5-q-owner-name",
+      "group": "questions",
+      "kind": "question",
+      "title": "The owner on a board card",
+      "what": "A board card shows its owner as an initial alone. Your approved rules D-64 and D-104 say the name always stands beside an avatar.",
+      "page": "?page=ops-board&design=operations",
+      "views": [
+        "light"
+      ],
+      "options": [
+        {
+          "value": "a",
+          "label": "Show the first name beside it",
+          "description": "Recommended: it follows the approved rule, as the queue row's owner does.",
+          "recommended": true
+        },
+        {
+          "value": "b",
+          "label": "Keep the initial alone",
+          "description": "As built, on board cards only; D-64 is amended for them.",
+          "asBuilt": true
+        }
+      ],
+      "records": [
+        "D-111",
+        "D-64",
+        "D-104"
+      ]
+    },
+    {
+      "id": "w5-q-core",
+      "group": "questions",
+      "kind": "question",
+      "title": "The core set grows",
+      "what": "The core set now holds the Base UI parts and the toasts: 231.3 KB compressed with every part imported, about what GlobalVision ships once those parts are installed by name (233.4 KB).",
+      "options": [
+        {
+          "value": "a",
+          "label": "As built",
+          "description": "Recommended: a product gets the menus, pickers and toasts with the core set.",
+          "recommended": true,
+          "asBuilt": true
+        },
+        {
+          "value": "b",
+          "label": "Keep the v4 list",
+          "description": "Those parts stay out of the core set and are installed by name."
+        }
+      ],
+      "records": [
+        "D-109",
+        "Δ-240",
+        "Δ-241"
+      ]
+    },
+    {
+      "id": "w5-q-mount",
+      "group": "questions",
+      "kind": "question",
+      "title": "One layout in the page by default",
+      "what": "A responsive collection now keeps only the layout that fits in the page by default, and the codemod keeps older pages on both layouts.",
+      "options": [
+        {
+          "value": "a",
+          "label": "As built",
+          "description": "Recommended: half the page to draw on a phone or a desk.",
+          "recommended": true,
+          "asBuilt": true
+        },
+        {
+          "value": "b",
+          "label": "Keep both by default",
+          "description": "Both layouts stay in the page, one hidden, as in v4."
+        }
+      ],
+      "records": [
+        "Δ-241",
+        "D-89"
+      ]
+    },
+    {
+      "id": "w5-q-card-code",
+      "group": "questions",
+      "kind": "question",
+      "title": "No job code on a board card",
+      "what": "Show less (E) sends the job code to the side panel; the spec had put the code on the card.",
+      "page": "?page=ops-board&design=operations",
+      "views": [
+        "light"
+      ],
+      "options": [
+        {
+          "value": "a",
+          "label": "As built",
+          "description": "Recommended: no code on the card; it shows in the side panel.",
+          "recommended": true,
+          "asBuilt": true
+        },
+        {
+          "value": "b",
+          "label": "The code on the card",
+          "description": "The job code in small mono type on each card."
+        }
+      ],
+      "records": [
+        "D-111"
+      ]
+    },
+    {
+      "id": "w5-q-hover",
+      "group": "questions",
+      "kind": "question",
+      "title": "The card's hover tone",
+      "what": "A board card's hover tone: #faf8f5 in light; in dark #2b2722 in operations and #38322a in presentation.",
+      "try": "Point at a card.",
+      "page": "?page=ops-board&design=operations",
+      "views": [
+        "light",
+        "dark"
+      ],
+      "options": [
+        {
+          "value": "a",
+          "label": "As built",
+          "description": "Recommended: one step up the existing tones, no new colour.",
+          "recommended": true,
+          "asBuilt": true
+        },
+        {
+          "value": "b",
+          "label": "Another step",
+          "description": "A stronger or lighter hover; say which in a note."
+        }
+      ],
+      "records": [
+        "D-111",
+        "Δ-224"
+      ]
+    },
+    {
+      "id": "w5-q-held",
+      "group": "questions",
+      "kind": "question",
+      "title": "The held items ride v5.1.0",
+      "what": "Three items were cut to v5.1.0: More (n) for saved views at 375, virtual rows for long lists, and the static admin page with its Python helpers.",
+      "options": [
+        {
+          "value": "a",
+          "label": "Yes, in v5.1.0",
+          "description": "As cut. Recommended: none of them blocks GlobalVision.",
+          "recommended": true,
+          "asBuilt": true
+        },
+        {
+          "value": "b",
+          "label": "Build them before v5.0.0",
+          "description": "v5.0.0 waits for the three items."
+        }
+      ],
+      "records": [
+        "Δ-242",
+        "Δ-243",
+        "Δ-244"
+      ]
+    }
+  ],
+  "coverage": [
+    {
+      "line": "1",
+      "item": "w5-checkbox"
+    },
+    {
+      "line": "2",
+      "item": "w5-task-check"
+    },
+    {
+      "line": "3",
+      "item": "w5-switch"
+    },
+    {
+      "line": "4",
+      "item": "w5-slider"
+    },
+    {
+      "line": "5",
+      "item": "w5-tabs"
+    },
+    {
+      "line": "6",
+      "item": "w5-dialog"
+    },
+    {
+      "line": "7",
+      "item": "w5-sheet"
+    },
+    {
+      "line": "8",
+      "item": "w5-confirm-dialog"
+    },
+    {
+      "line": "9",
+      "item": "w5-select"
+    },
+    {
+      "line": "10",
+      "item": "w5-tooltip"
+    },
+    {
+      "line": "11",
+      "item": "w5-render"
+    },
+    {
+      "line": "12",
+      "item": "w5-nav"
+    },
+    {
+      "line": "13",
+      "item": "w5-board-page"
+    },
+    {
+      "line": "14",
+      "item": "w5-board-drag"
+    },
+    {
+      "line": "15",
+      "item": "w5-board-keys"
+    },
+    {
+      "line": "16",
+      "item": "w5-board-columns"
+    },
+    {
+      "line": "17",
+      "item": "w5-board-phone"
+    },
+    {
+      "line": "18",
+      "item": "w5-board-workbench"
+    },
+    {
+      "line": "19",
+      "item": "w5-board-static"
+    },
+    {
+      "line": "20",
+      "item": "w5-costs-page"
+    },
+    {
+      "line": "21",
+      "item": "w5-grid-keys"
+    },
+    {
+      "line": "22",
+      "item": "w5-grid-refused"
+    },
+    {
+      "line": "23",
+      "item": "w5-grid-columns"
+    },
+    {
+      "line": "24",
+      "item": "w5-grid-phone"
+    },
+    {
+      "line": "25",
+      "item": "w5-grid-workbench"
+    },
+    {
+      "line": "26",
+      "item": "w5-redo"
+    },
+    {
+      "line": "27",
+      "item": "w5-drawer-toast"
+    },
+    {
+      "line": "28",
+      "item": "w5-ghost-picker"
+    },
+    {
+      "line": "29",
+      "item": "w5-forced-colours"
+    },
+    {
+      "line": "30",
+      "item": "w5-approvals-link"
+    },
+    {
+      "line": "31",
+      "item": "w5-frames"
+    },
+    {
+      "line": "32",
+      "item": "w5-w4-back-icon"
+    },
+    {
+      "line": "33",
+      "item": "w5-w4-q117"
+    },
+    {
+      "line": "34",
+      "item": "w5-w4-q121"
+    },
+    {
+      "line": "35",
+      "item": "w5-w4-q126"
+    },
+    {
+      "line": "36",
+      "item": "w5-w4-q131"
+    },
+    {
+      "line": "37",
+      "item": "w5-batch-code"
+    },
+    {
+      "line": "38",
+      "item": "w5-batch-code"
+    },
+    {
+      "line": "39",
+      "item": "w5-batch-code"
+    },
+    {
+      "line": "40",
+      "item": "w5-batch-code"
+    },
+    {
+      "line": "41",
+      "item": "w5-batch-code"
+    },
+    {
+      "line": "42",
+      "item": "w5-batch-code"
+    },
+    {
+      "line": "43",
+      "item": "w5-batch-code"
+    },
+    {
+      "line": "44",
+      "item": "w5-batch-code"
+    },
+    {
+      "line": "45",
+      "item": "w5-batch-code"
+    },
+    {
+      "line": "46",
+      "item": "w5-defaults-lead"
+    },
+    {
+      "line": "47",
+      "item": "w5-defaults-lead"
+    },
+    {
+      "line": "48",
+      "item": "w5-defaults-lead"
+    },
+    {
+      "line": "49",
+      "item": "w5-defaults-planner"
+    },
+    {
+      "line": "50",
+      "item": "w5-defaults-planner"
+    },
+    {
+      "line": "51",
+      "item": "w5-defaults-planner"
+    },
+    {
+      "line": "52",
+      "item": "w5-defaults-planner"
+    },
+    {
+      "line": "53",
+      "item": "w5-defaults-planner"
+    },
+    {
+      "line": "54",
+      "item": "w5-defaults-planner"
+    },
+    {
+      "line": "55",
+      "item": "w5-defaults-planner"
+    },
+    {
+      "line": "56",
+      "item": "w5-defaults-slices"
+    },
+    {
+      "line": "57",
+      "item": "w5-defaults-slices"
+    },
+    {
+      "line": "58",
+      "item": "w5-defaults-slices"
+    },
+    {
+      "line": "59",
+      "item": "w5-defaults-slices"
+    },
+    {
+      "line": "60",
+      "item": "w5-defaults-slices"
+    },
+    {
+      "line": "61",
+      "item": "w5-defaults-fixes"
+    },
+    {
+      "line": "62",
+      "item": "w5-defaults-fixes"
+    },
+    {
+      "line": "63",
+      "item": "w5-defaults-fixes"
+    },
+    {
+      "line": "64",
+      "item": "w5-defaults-fixes"
+    },
+    {
+      "line": "65",
+      "item": "w5-defaults-fixes"
+    },
+    {
+      "line": "66",
+      "item": "w5-defaults-fixes"
+    },
+    {
+      "line": "67",
+      "item": "w5-defaults-fixes"
+    },
+    {
+      "line": "68",
+      "item": "w5-defaults-verify"
+    },
+    {
+      "line": "69",
+      "item": "w5-q-totals"
+    },
+    {
+      "line": "70",
+      "item": "w5-q-d110"
+    },
+    {
+      "line": "71",
+      "item": "w5-q-aschild"
+    },
+    {
+      "line": "72",
+      "item": "w5-q-presence"
+    },
+    {
+      "line": "73",
+      "item": "w5-q-owner-name"
+    },
+    {
+      "line": "74",
+      "item": "w5-q-core"
+    },
+    {
+      "line": "75",
+      "item": "w5-q-mount"
+    },
+    {
+      "line": "76",
+      "item": "w5-q-card-code"
+    },
+    {
+      "line": "77",
+      "item": "w5-q-hover"
+    },
+    {
+      "line": "78",
+      "item": "w5-q-held"
+    }
+  ]
+}

@@ -71,18 +71,14 @@ export default examplePage({
       render: () => (
         <div className="flex flex-wrap gap-2">
           <Sheet>
-            <SheetTrigger asChild>
-              <Button variant="outline">Open sheet</Button>
-            </SheetTrigger>
+            <SheetTrigger render={<Button variant="outline" />}>Open sheet</SheetTrigger>
             <SheetContent closeLabel="Close sheet">
               <SheetTitle>Responsive sheet</SheetTitle>
               <SheetDescription>The panel is full width on mobile and bounded on larger screens.</SheetDescription>
             </SheetContent>
           </Sheet>
           <Sheet>
-            <SheetTrigger asChild>
-              <Button variant="outline">Open the navigation</Button>
-            </SheetTrigger>
+            <SheetTrigger render={<Button variant="outline" />}>Open the navigation</SheetTrigger>
             <SheetContent side="left" closeLabel="Fermer" aria-describedby={undefined} className="w-[min(20rem,85vw)] bg-[var(--sidebar)] text-[var(--sidebar-foreground)]">
               <SheetHeader>
                 <SheetTitle>

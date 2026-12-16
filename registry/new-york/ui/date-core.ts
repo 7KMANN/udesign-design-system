@@ -202,11 +202,19 @@ function dayFormat(lang: DateLanguage, kind: "short" | "short-year" | "long"): I
   return format
 }
 
-/** "ven. 18 déc." ("Fri, Dec 18"), with the year when it is not today's year. */
+/** "ven. 18 déc." ("Fri, Dec 18"). The year shows only on a date in another year that is more than
+ *  6 months from today: in December, "Fri, Jan 15" is clear and keeps a phone row on one line
+ *  (Kaleb, question 117, option b, 2026-12-16; a date as far behind reads the same way, the lead's
+ *  reading). */
 export function formatDay(day: PlainDay, today: PlainDay = todayIn(), lang: DateLanguage = "fr"): string {
   if (!isDay(day)) return ""
-  const sameYear = day.slice(0, 4) === today.slice(0, 4)
-  return dayFormat(lang, sameYear ? "short" : "short-year").format(new Date(dayTime(day)))
+  return dayFormat(lang, showsYear(day, today) ? "short-year" : "short").format(new Date(dayTime(day)))
+}
+
+/** Whether a short date carries its year: another year than today's, and more than 6 months away. */
+export function showsYear(day: PlainDay, today: PlainDay = todayIn()): boolean {
+  if (!isDay(day) || !isDay(today) || day.slice(0, 4) === today.slice(0, 4)) return false
+  return day > addMonths(today, 6) || day < addMonths(today, -6)
 }
 
 /** "vendredi 18 décembre 2026" ("Friday, December 18, 2026"): for the accessible text and a title. */

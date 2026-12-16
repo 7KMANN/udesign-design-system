@@ -51,14 +51,14 @@ async function mainFrame(page: Page): Promise<string> {
   return tree.frameTree.frame.id
 }
 
-/** One cycle: open, wait until it is open and its entrance has run, Escape, wait until it is gone. */
-async function cycle(browser: Browser, page: Page, frame: string, open: () => Promise<void>, opened: Locator): Promise<Cycle> {
+/** One cycle: open, wait until it is open and its entrance has run, Escape (or close), wait until it is gone. */
+async function cycle(browser: Browser, page: Page, frame: string, open: () => Promise<void>, opened: Locator, close: () => Promise<void> = () => page.keyboard.press("Escape")): Promise<Cycle> {
   await page.waitForTimeout(300)
   await browser.startTracing(page, { categories: ["devtools.timeline"] })
   await open()
   await expect(opened).toBeVisible()
   await page.waitForTimeout(400)
-  await page.keyboard.press("Escape")
+  await close()
   await expect(opened).toHaveCount(0)
   await page.waitForTimeout(400)
   const events = (JSON.parse((await browser.stopTracing()).toString()) as { traceEvents: TraceEvent[] }).traceEvents
@@ -152,11 +152,16 @@ async function measureLong(browser: Browser, page: Page, part: Part, variant: Va
 // As built on 2026-12-16 (the build machine, Chromium 149, three runs): the most restyled in one cycle,
 // plus a tenth, rounded. D-110 holds the table.
 const AS_BUILT: Record<Part, number> = { dialog: 2800, sheet: 2750, select: 11_500, tooltip: 30 }
-// The IconButton page: Base UI writes data-popup-open on the trigger while the tooltip is open, and
-// css/components.css's ud-list-row rules that read it inside :has() make Chromium restyle about 660
-// elements of this page each time it is written (measured by setting the attribute alone; a hover alone
-// restyles about 40). Radix wrote data-state, which no :has() rule reads. D-110 lists it as an open
-// issue. No v4 IconButton sits on that page; the tooltip page holds the comparison.
+// The IconButton page: Base UI writes data-popup-open on the trigger while the tooltip is open. Slice 2
+// found that css/components.css's ud-list-row and ud-board-card rules read it inside :has(), so Chromium
+// restyled the whole page each time it was written. Slice 5 (W5-28, Δ-245) reads an open menu from
+// aria-expanded instead: the write and its removal alone now restyle 26 to 74 elements (about 1,400
+// before). A tooltip's open and close still restyle about 665 elements each on this page: in the same
+// style pass, another cause, which a bisection of the page's :has() rules ties to the non-subject and
+// state forms (.ud-filter-chip:has(:disabled) > * alone reproduces it, and others do too). A plain
+// focus and blur costs the same there. Open issue for v5.1.0 (Δ-245). The cycle closes the tooltip by
+// moving the pointer away, as a person does. No v4 IconButton sits on that page; the tooltip page holds
+// the comparison. As built on 2026-12-16 (1,794 to 1,906), plus a tenth: see D-110 and Δ-245.
 const ICON_BUTTONS = 2100
 
 test.describe("restyle trace (W5-14, D-110)", () => {
@@ -196,8 +201,9 @@ test.describe("restyle trace (W5-14, D-110)", () => {
       // Opened by a mouse's hover, which waits the tooltip delay: a focus would also restyle the
       // workbench's own :has(:focus-visible) rules, which are not the tooltip's cost.
       const box = (await trigger.boundingBox())!
-      runs.push(await cycle(browser, page, frame, () => page.mouse.move(box.x + box.width / 2, box.y + box.height / 2, { steps: 2 }), page.getByRole("tooltip")))
-      await page.mouse.move(0, 0)
+      runs.push(
+        await cycle(browser, page, frame, () => page.mouse.move(box.x + box.width / 2, box.y + box.height / 2, { steps: 2 }), page.getByRole("tooltip"), () => page.mouse.move(0, 0, { steps: 2 })),
+      )
     }
     report("tooltip, IconButton page, v5", runs)
     expect(most(runs)).toBeLessThanOrEqual(ICON_BUTTONS)

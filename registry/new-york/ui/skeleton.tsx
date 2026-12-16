@@ -2,10 +2,9 @@ import * as React from "react"
 import { mergeProps } from "@base-ui/react/merge-props"
 import { useRender } from "@base-ui/react/use-render"
 
-import { asChildToRender, type AsChildProp } from "@/components/ui/as-child-shim"
 import { cn } from "@/lib/utils"
 
-export interface SkeletonProps extends React.HTMLAttributes<HTMLDivElement>, AsChildProp {
+export interface SkeletonProps extends React.HTMLAttributes<HTMLDivElement> {
   /**
    * Draws the placeholder on another element instead of a div (D-58, D-109), such as a span where
    * only phrasing content may go, inside a button, a link or a line of text:
@@ -24,7 +23,7 @@ export interface SkeletonProps extends React.HTMLAttributes<HTMLDivElement>, AsC
  * motion-safe variant loses to animate-pulse's shorthand, and the pulse ran at 2s.
  */
 const Skeleton = React.forwardRef<HTMLDivElement, SkeletonProps>((input, ref) => {
-  const { className, render, ...props } = asChildToRender(input)
+  const { className, render, ...props } = input
   const own = {
     "data-slot": "skeleton",
     "aria-hidden": true,

@@ -20,6 +20,6 @@
       "target": "components/ui/combobox.tsx"
     }
   ],
-  "docs": "ComboboxInput renders the registry Input; label it with a Field or aria-label. Non-modal and anchored under the field, on a phone too. A value picked in a row, a cell or a peek is a Picker, which puts the search inside the popup. A tap on an option selects it in Chromium, Firefox and Playwright's WebKit at 375px with touch (tapSelects, wave 2 open issue 1); a real iPhone is unconfirmed. Not in core in v4.1.0: it adds @base-ui/react. See DESIGN.md \"Overlays\".",
+  "docs": "ComboboxInput renders the registry Input; label it with a Field or aria-label. Non-modal and anchored under the field, on a phone too. A value picked in a row, a cell or a peek is a Picker, which puts the search inside the popup. A tap on an option selects it in Chromium, Firefox and Playwright's WebKit at 375px with touch (tapSelects, wave 2 open issue 1); a real iPhone is unconfirmed. In core since v5.0.0 (D-109, Δ-240); in v4 it stayed out because it added @base-ui/react. See DESIGN.md \"Overlays\".",
   "type": "registry:ui"
 }

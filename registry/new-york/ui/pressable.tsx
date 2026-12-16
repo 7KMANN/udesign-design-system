@@ -2,10 +2,9 @@ import * as React from "react"
 import { mergeProps } from "@base-ui/react/merge-props"
 import { useRender } from "@base-ui/react/use-render"
 
-import { asChildToRender, type AsChildProp } from "@/components/ui/as-child-shim"
 import { cn } from "@/lib/utils"
 
-export interface PressableProps extends React.ButtonHTMLAttributes<HTMLButtonElement>, AsChildProp {
+export interface PressableProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   /**
    * Renders another element in the surface's place (D-109), such as a link to the record:
    * render={<a href="/jobs/J-2419" />} or render={(props) => <Link href="/jobs/J-2419" {...props} />}.
@@ -22,7 +21,7 @@ export interface PressableProps extends React.ButtonHTMLAttributes<HTMLButtonEle
  * a full-width surface.
  */
 const Pressable = React.forwardRef<HTMLButtonElement, PressableProps>((input, ref) => {
-  const { className, render, type, ...props } = asChildToRender(input)
+  const { className, render, type, ...props } = input
   const own = {
     "data-slot": "pressable",
     // The default element is the v4 one: a <button> with the type the caller gives, none by default.

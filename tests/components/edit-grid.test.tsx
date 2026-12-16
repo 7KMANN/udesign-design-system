@@ -142,6 +142,9 @@ describe("EditGrid's structure", () => {
     expect(cell(1, 0).className).toContain("sticky")
     expect(cell(1, 1).className).toContain("h-[var(--row-height")
     expect(cell(1, 1).className).not.toContain("sticky")
+    // The sticky corner outranks Table's header rule, so it paints over the headers scrolled under it.
+    expect(cell(0, 0).className).toContain("z-[calc(var(--z-sticky,10)+1)]!")
+    expect(cell(0, 1).className).not.toContain("z-[calc(var(--z-sticky,10)+1)]")
   })
 
   it("has no axe violation", async () => {
@@ -304,11 +307,58 @@ describe("editing a cell", () => {
     act(() => cell(3, 3).focus())
     await user.keyboard("9{Enter}{Delete}")
     expect(within(cell(3, 3)).queryByRole("textbox")).toBeNull()
-    expect(screen.getByText(/Lecture seule\s: Facturée sur F-1042/)).toBeInTheDocument()
+    expect(screen.getAllByRole("status").some((region) => /Lecture seule\s: Facturée sur F-1042/.test(region.textContent ?? ""))).toBe(true)
+    // The same words show under the cell, in the quiet tone: nothing was refused, so no aria-invalid
+    // (fix list item 8).
+    const notice = cell(3, 3).querySelector('[data-slot="edit-grid-notice"]')
+    expect(notice).toHaveTextContent(/Lecture seule\s: Facturée sur F-1042/)
+    expect(notice).toHaveAttribute("aria-hidden", "true")
+    expect(notice?.className).toContain("text-[var(--muted-foreground)]")
+    expect(cell(3, 3)).not.toHaveAttribute("aria-invalid")
+    // The next move takes it away.
+    await user.keyboard("{ArrowUp}")
+    expect(document.querySelector('[data-slot="edit-grid-notice"]')).toBeNull()
     act(() => cell(1, 4).focus())
     await user.keyboard("{Enter}")
     expect(screen.getAllByRole("status").some((region) => region.textContent?.startsWith("Calculé"))).toBe(true)
     expect(onCommit).not.toHaveBeenCalled()
+  })
+})
+
+describe("what a read-only or an empty required cell shows (the skeptic's pass)", () => {
+  it("a press on the lock shows its reason under the cell, as a tooltip cannot on touch", async () => {
+    const user = userEvent.setup()
+    render(<Kept />)
+    await user.click(within(cell(3, 0)).getByRole("button", { name: "Facturée sur F-1042" }))
+    expect(cell(3, 0).querySelector('[data-slot="edit-grid-notice"]')).toHaveTextContent(/Lecture seule\s: Facturée sur F-1042/)
+  })
+
+  it("a calculated cell says so under itself when a key would change it", async () => {
+    const user = userEvent.setup()
+    render(<Kept />)
+    act(() => cell(1, 4).focus())
+    await user.keyboard("5")
+    expect(cell(1, 4).querySelector('[data-slot="edit-grid-notice"]')).toHaveTextContent("Calculé")
+    await user.keyboard("{ArrowLeft}")
+    expect(document.querySelector('[data-slot="edit-grid-notice"]')).toBeNull()
+  })
+
+  it("a line added, then Escape, is drawn invalid: Obligatoire while it is the active cell", async () => {
+    const user = userEvent.setup()
+    render(<Kept />)
+    await user.click(screen.getByRole("button", { name: "Ajouter une ligne" }))
+    await waitFor(() => expect(within(cell(4, 0)).getByRole("textbox")).toHaveFocus())
+    await user.keyboard("{Escape}")
+    await waitFor(() => expect(within(cell(4, 0)).queryByRole("textbox")).toBeNull())
+    expect(cell(4, 0)).toHaveAttribute("aria-invalid", "true")
+    expect(cell(4, 0)).toHaveAccessibleDescription("Obligatoire")
+    expect(cell(4, 0).querySelector('[data-slot="edit-grid-message"]')).toHaveTextContent("Obligatoire")
+    // Moved off, it stays marked; its words show again when the cursor comes back.
+    await user.keyboard("{ArrowUp}")
+    expect(cell(4, 0)).toHaveAttribute("aria-invalid", "true")
+    expect(cell(4, 0).querySelector('[data-slot="edit-grid-message"]')).toBeNull()
+    // A line with its name is not marked.
+    expect(cell(1, 0)).not.toHaveAttribute("aria-invalid")
   })
 })
 
@@ -685,6 +735,53 @@ describe("under 768px", () => {
     render(<Kept initial={many} />)
     expect(within(screen.getByRole("list", { name: "Coûts" })).getAllByRole("listitem")).toHaveLength(25)
     expect(screen.getByRole("navigation", { name: "Pagination" }).querySelector(".ud-pagination-page")).toHaveTextContent("Page 1 sur 2")
+  })
+})
+
+describe("a figure on the phone (the skeptic's pass)", () => {
+  it("an invalid figure keeps the drawer's field open with its message; nothing saves; the field is 16px and decimal", async () => {
+    vi.stubGlobal("matchMedia", (query: string) => ({ matches: false, media: query, addEventListener() {}, removeEventListener() {} }))
+    const user = userEvent.setup()
+    const onCommit = vi.fn()
+    render(
+      <>
+        <Toaster />
+        <Kept onCommit={onCommit} />
+      </>,
+    )
+    await user.click(screen.getByRole("button", { name: "Impression dos" }))
+    const drawer = await screen.findByRole("dialog")
+    await user.click(within(drawer).getByRole("button", { name: /Qté/ }))
+    const field = within(drawer).getByRole("textbox")
+    expect(field).toHaveAttribute("inputmode", "decimal")
+    expect(field.className).toContain("max-md:[font-size:max(1rem,1em)]")
+    await user.clear(field)
+    await user.type(field, "-3{Enter}")
+    // The field stays, marked, with the column's own words; the typing stays.
+    expect(within(drawer).getByRole("textbox")).toHaveValue("-3")
+    expect(within(drawer).getByRole("textbox")).toHaveAttribute("aria-invalid", "true")
+    expect(within(drawer).getByText("Pas de quantité négative")).toBeInTheDocument()
+    expect(onCommit).not.toHaveBeenCalled()
+    expect(screen.queryByText("Qté : non enregistré")).toBeNull()
+    // A figure it cannot read, the same.
+    await user.clear(within(drawer).getByRole("textbox"))
+    await user.type(within(drawer).getByRole("textbox"), "beaucoup{Enter}")
+    expect(within(drawer).getByRole("textbox")).toHaveAttribute("aria-invalid", "true")
+    expect(within(drawer).getByText("Nombre invalide")).toBeInTheDocument()
+    // Corrected, it saves.
+    await user.clear(within(drawer).getByRole("textbox"))
+    await user.type(within(drawer).getByRole("textbox"), "30{Enter}")
+    await waitFor(() => expect(onCommit).toHaveBeenCalledWith(expect.objectContaining({ rowId: "b", columnId: "qty", value: 30 })))
+  })
+
+  it("gives a text field no inputmode", async () => {
+    vi.stubGlobal("matchMedia", (query: string) => ({ matches: false, media: query, addEventListener() {}, removeEventListener() {} }))
+    const user = userEvent.setup()
+    render(<Kept />)
+    await user.click(screen.getByRole("button", { name: "Impression dos" }))
+    const drawer = await screen.findByRole("dialog")
+    await user.click(within(drawer).getByRole("button", { name: /Ligne/ }))
+    expect(within(drawer).getByRole("textbox")).not.toHaveAttribute("inputmode")
   })
 })
 

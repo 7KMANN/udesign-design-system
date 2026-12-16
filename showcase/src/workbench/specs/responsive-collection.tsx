@@ -10,7 +10,7 @@ const ORDERS = [
   { id: 'UD-1042', item: 'T-shirt coton épais, broderie poitrine', pieces: 48 },
 ];
 
-const collection = (mount: 'both' | 'one' = 'both', label = 'Orders, table') => (
+const collection = (mount: 'both' | 'one' = 'one', label = 'Orders, table') => (
   <ResponsiveCollection
     mount={mount}
     desktop={
@@ -58,13 +58,13 @@ export default examplePage({
   title: 'ResponsiveCollection',
   group: 'Content',
   useWhen:
-    'One collection, two renderings: a table from md, cards or ListRows below it. Use it for a dense table a phone cannot hold. It answers the window (a media query), not its container, so the phone frame below is the honest view of a phone. mount="one" builds only the layout that fits.',
+    'One collection, two renderings: a table from md, cards or ListRows below it. Use it for a dense table a phone cannot hold. It answers the window (a media query), not its container, so the phone frame below is the honest view of a phone. It builds only the layout that fits (mount="one", the default from v5.0.0); mount="both" builds both and hides one with CSS, as v4 did.',
   source: 'registry/new-york/ui/responsive-collection.tsx',
   rules: [
     'DESIGN.md "Layout and responsive behavior": "Dense tables switch to a card collection or use deliberate horizontal scrolling with useful sticky context."',
     'DESIGN.md: "Validate at 375px, not only at a desktop browser narrowed by eye."',
     'Rule 5: a control repeated per card is secondary',
-    'W3-11 (D-89, proposed): mount="one" mounts only the layout that fits after hydration; the server renders both, so nothing mismatches. The default stays "both".',
+    'W3-11 (D-89, proposed): mount="one" mounts only the layout that fits after hydration; the server renders both, so nothing mismatches. It is the default from v5.0.0 (D-109, Δ-241); the codemod writes mount="both" on v4 call sites.',
   ],
   examples: [
     {
@@ -81,7 +81,7 @@ export default examplePage({
       name: 'Desk, 1024px',
       render: () => (
         <FramedExample component="responsive-collection" example="Desk, 1024px" title="ResponsiveCollection at 1024px" width={1024} height="14rem">
-          <div className="p-4">{collection('both', 'Orders, table, at 1024px')}</div>
+          <div className="p-4">{collection('one', 'Orders, table, at 1024px')}</div>
         </FramedExample>
       ),
     },
@@ -94,11 +94,11 @@ export default examplePage({
       ),
     },
     {
-      name: 'Mount one',
+      name: 'Mount both',
       render: () => (
         <div className="grid gap-2">
-          {collection('one', 'Orders, table, mounted alone')}
-          <Note>mount="one": only the layout that fits is in the page (the other is not hidden, it is not built), so a long table is never built twice. DataTable passes it.</Note>
+          {collection('both', 'Orders, table, both built')}
+          <Note>mount="both", v4's default: both layouts are in the page and CSS hides one. The codemod writes it on a v4 call site so nothing changes; drop it to build only the layout that fits.</Note>
         </div>
       ),
     },

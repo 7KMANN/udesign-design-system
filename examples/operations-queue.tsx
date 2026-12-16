@@ -16,7 +16,7 @@ import { Input } from "@/components/ui/input"
 import { Lockup } from "@/components/ui/lockup"
 import { MetricCard } from "@/components/ui/metric-card"
 import { NavItem } from "@/components/ui/nav-item"
-import { Sheet, SheetClose, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet"
+import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet"
 import { StatusBadge } from "@/components/ui/status-badge"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 
@@ -61,19 +61,17 @@ const sections = [["Tableau", ""], ["Commandes", "14"], ["Production", "10"], ["
 const counts = [["En attente", 4], ["En production", 3], ["Prêt", 2], ["En retard", 1]] as const
 
 // One nav, rendered in the sidebar from md and in the phone sheet below it, so the two never drift.
-// In the sheet each link also closes it; your router's navigation does the rest.
-function Nav({ inSheet = false }: { inSheet?: boolean }) {
-  const Item = inSheet ? SheetClose : React.Fragment
+// In the sheet each link also closes it (onNavigate); your router's navigation does the rest. Not
+// SheetClose: rendering a link through it makes the link a role="button".
+function Nav({ onNavigate }: { onNavigate?: () => void }) {
   return (
     <nav aria-label="Principal" className="flex flex-col gap-px p-2">
       {sections.map(([name, count]) => (
-        <Item key={name} {...(inSheet ? { asChild: true } : {})}>
-          {/* Navigation is chrome, never the accent: NavItem marks the current page as a tab of the
-              work panel. The count is a Counter, and an empty count renders nothing. */}
-          <NavItem asChild current={name === "Production"} count={Number(count) || null}>
-            <Link href={`/${name.toLowerCase()}`}>{name}</Link>
-          </NavItem>
-        </Item>
+        // Navigation is chrome, never the accent: NavItem marks the current page as a tab of the work
+        // panel. The count is a Counter, and an empty count renders nothing.
+        <NavItem key={name} current={name === "Production"} count={Number(count) || null} render={<Link href={`/${name.toLowerCase()}`} />} onClick={onNavigate}>
+          {name}
+        </NavItem>
       ))}
     </nav>
   )
@@ -81,6 +79,7 @@ function Nav({ inSheet = false }: { inSheet?: boolean }) {
 
 export function OperationsQueue() {
   const [method, setMethod] = React.useState<string | null>(null)
+  const [navOpen, setNavOpen] = React.useState(false)
   const visible = method ? orders.filter((o) => o.method.includes(method)) : orders
 
   return (
@@ -97,13 +96,11 @@ export function OperationsQueue() {
       {/* Wraps on phones only: from md the toolbar holds one row (ban 30). */}
       <AppShellToolbar className="max-md:flex-wrap">
         {/* Phones: the sidebar hides and the same nav opens from here, off canvas. */}
-        <Sheet>
-          <SheetTrigger asChild>
-            <Button variant="ghost" size="icon" className="md:hidden" aria-label="Menu"><Menu className="size-5" aria-hidden="true" /></Button>
-          </SheetTrigger>
+        <Sheet open={navOpen} onOpenChange={setNavOpen}>
+          <SheetTrigger render={<Button variant="ghost" size="icon" className="md:hidden" aria-label="Menu" />}><Menu className="size-5" aria-hidden="true" /></SheetTrigger>
           <SheetContent side="left" closeLabel="Fermer" aria-describedby={undefined} className="w-[min(20rem,85vw)] bg-[var(--sidebar)] text-[var(--sidebar-foreground)]">
             <SheetHeader><SheetTitle><Lockup className="h-6" /></SheetTitle></SheetHeader>
-            <Nav inSheet />
+            <Nav onNavigate={() => setNavOpen(false)} />
           </SheetContent>
         </Sheet>
         <h1 className="ud-h1 mr-auto">File de production</h1>

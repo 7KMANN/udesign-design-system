@@ -4,7 +4,6 @@ import * as React from "react"
 import { Dialog as DialogPrimitive } from "@base-ui/react/dialog"
 import { X } from "lucide-react"
 
-import { asChildToRender, type AsChildProp } from "@/components/ui/as-child-shim"
 import { cn } from "@/lib/utils"
 import {
   type OverlayContainer,
@@ -29,7 +28,7 @@ import {
 // - DialogContent's initialFocus replaces onOpenAutoFocus (false keeps the focus where it is; a ref or
 //   a function names the element), finalFocus replaces onCloseAutoFocus, and keepMounted forceMount.
 // - The trigger, the close, the title and the description compose with render (render={<Button />});
-//   asChild still works through the shim until wave 5 slice 5.
+//   scripts/codemod-v5.mjs rewrites a v4 call site to it.
 // - State attributes: the popup and the backdrop carry data-open or data-closed, with
 //   data-starting-style and data-ending-style while they move; the trigger data-popup-open; a dialog
 //   opened inside another data-nested.
@@ -72,19 +71,19 @@ function Dialog({ modal = true, onOpenChange, ...props }: DialogProps) {
 
 const DialogPortal = DialogPrimitive.Portal
 
-export interface DialogTriggerProps extends React.ComponentPropsWithoutRef<typeof DialogPrimitive.Trigger>, AsChildProp {}
+export interface DialogTriggerProps extends React.ComponentPropsWithoutRef<typeof DialogPrimitive.Trigger> {}
 
 // The trigger keeps the look of what it renders (a Button). nativeButton follows what it renders.
 const DialogTrigger = React.forwardRef<HTMLButtonElement, DialogTriggerProps>((input, ref) => {
-  const { nativeButton, render, ...props } = asChildToRender(input)
+  const { nativeButton, render, ...props } = input
   return <DialogPrimitive.Trigger ref={ref} data-slot="dialog-trigger" render={render} nativeButton={nativeButton ?? rendersNativeButton(render)} {...props} />
 })
 DialogTrigger.displayName = "DialogTrigger"
 
-export interface DialogCloseProps extends React.ComponentPropsWithoutRef<typeof DialogPrimitive.Close>, AsChildProp {}
+export interface DialogCloseProps extends React.ComponentPropsWithoutRef<typeof DialogPrimitive.Close> {}
 
 const DialogClose = React.forwardRef<HTMLButtonElement, DialogCloseProps>((input, ref) => {
-  const { nativeButton, render, ...props } = asChildToRender(input)
+  const { nativeButton, render, ...props } = input
   return <DialogPrimitive.Close ref={ref} data-slot="dialog-close" render={render} nativeButton={nativeButton ?? rendersNativeButton(render)} {...props} />
 })
 DialogClose.displayName = "DialogClose"
@@ -226,10 +225,10 @@ DialogFooter.displayName = "DialogFooter"
 const closeRoom =
   "min-h-[calc(var(--control-height)_/_2_+_0.75rem_-_var(--surface-padding,var(--surface-padding-default)))] pr-[calc(var(--control-height)_+_0.75rem_-_var(--surface-padding,var(--surface-padding-default)))]"
 
-export interface DialogTitleProps extends React.ComponentPropsWithoutRef<typeof DialogPrimitive.Title>, AsChildProp {}
+export interface DialogTitleProps extends React.ComponentPropsWithoutRef<typeof DialogPrimitive.Title> {}
 
 const DialogTitle = React.forwardRef<HTMLHeadingElement, DialogTitleProps>((input, ref) => {
-  const { className, ...props } = asChildToRender(input)
+  const { className, ...props } = input
   const room = React.useContext(DialogCloseRoom)
   return (
     <DialogPrimitive.Title
@@ -242,11 +241,11 @@ const DialogTitle = React.forwardRef<HTMLHeadingElement, DialogTitleProps>((inpu
 })
 DialogTitle.displayName = "DialogTitle"
 
-export interface DialogDescriptionProps extends React.ComponentPropsWithoutRef<typeof DialogPrimitive.Description>, AsChildProp {}
+export interface DialogDescriptionProps extends React.ComponentPropsWithoutRef<typeof DialogPrimitive.Description> {}
 
-// A <p> by default; render={<div />} holds blocks (v4's asChild around a <div>).
+// A <p> by default; render={<div />} holds blocks.
 const DialogDescription = React.forwardRef<HTMLParagraphElement, DialogDescriptionProps>((input, ref) => {
-  const { className, ...props } = asChildToRender(input)
+  const { className, ...props } = input
   return (
     <DialogPrimitive.Description
       ref={ref}

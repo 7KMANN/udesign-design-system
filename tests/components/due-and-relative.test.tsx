@@ -68,7 +68,8 @@ describe("DueDate", () => {
     expect(shown(due(render(<DueDate value="2026-12-09" today={TODAY} lang="fr" form="full" />).container))).toBe("En retard · mer. 9 déc.")
     expect(shown(due(render(<DueDate value="2026-12-12" today={TODAY} lang="fr" form="full" />).container))).toBe("Bientôt · sam. 12 déc.")
     expect(shown(due(render(<DueDate value="2026-12-18" today={TODAY} lang="fr" form="full" />).container))).toBe("ven. 18 déc.")
-    expect(shown(due(render(<DueDate value="2027-01-05" today={TODAY} lang="fr" form="full" />).container))).toBe("mar. 5 janv. 2027")
+    expect(shown(due(render(<DueDate value="2027-01-05" today={TODAY} lang="fr" form="full" />).container))).toBe("mar. 5 janv.")
+    expect(shown(due(render(<DueDate value="2027-08-20" today={TODAY} lang="fr" form="full" />).container))).toBe("ven. 20 août 2027")
   })
 
   it("drops the status once done, the date muted", () => {

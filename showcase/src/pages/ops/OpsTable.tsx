@@ -166,16 +166,21 @@ function Nav({ current, onNavigate }: { current: string; onNavigate: (name: stri
     <nav aria-label="Main" className="flex flex-col gap-px p-2">
       {SECTIONS.map((s) => (
         // Navigation is chrome, never the accent: NavItem marks the current page as a tab of the work panel.
-        <NavItem key={s.name} asChild current={s.name === current} count={s.count}>
-          <Link
-            href={`#${s.name.toLowerCase()}`}
-            onClick={(event) => {
-              event.preventDefault();
-              onNavigate(s.name);
-            }}
-          >
-            {s.name}
-          </Link>
+        <NavItem
+          key={s.name}
+          current={s.name === current}
+          count={s.count}
+          render={
+            <Link
+              href={`#${s.name.toLowerCase()}`}
+              onClick={(event) => {
+                event.preventDefault();
+                onNavigate(s.name);
+              }}
+            />
+          }
+        >
+          {s.name}
         </NavItem>
       ))}
     </nav>
@@ -538,9 +543,7 @@ export function OpsTable() {
         {/* Wraps on phones only: from md the toolbar holds one row (ban 30), and what does not fit there moves into the view sheet. */}
         <AppShellToolbar className="max-md:flex-wrap max-md:py-2">
           <Sheet open={navOpen} onOpenChange={setNavOpen}>
-            <SheetTrigger asChild>
-              <IconButton variant="ghost" className="md:hidden" icon={<MenuIcon className="size-5" aria-hidden="true" />} label="Menu" />
-            </SheetTrigger>
+            <SheetTrigger render={<IconButton variant="ghost" className="md:hidden" icon={<MenuIcon className="size-5" aria-hidden="true" />} label="Menu" />} />
             <SheetContent side="left" className="w-[min(20rem,85vw)] bg-[var(--sidebar)] text-[var(--sidebar-foreground)]">
               <SheetHeader>
                 <SheetTitle>
@@ -579,12 +582,10 @@ export function OpsTable() {
               <ViewTabs views={views} lang="en" className="min-w-0 flex-1" />
               {display(false)}
               <Sheet>
-                <SheetTrigger asChild>
-                  {/* A toolbar is a group of peers: ghost. */}
-                  <Button variant="ghost" className="shrink-0 md:hidden" data-testid="display-sheet">
-                    <SlidersHorizontal className="size-4" aria-hidden="true" />
-                    Display
-                  </Button>
+                {/* A toolbar is a group of peers: ghost. */}
+                <SheetTrigger render={<Button variant="ghost" className="shrink-0 md:hidden" data-testid="display-sheet" />}>
+                  <SlidersHorizontal className="size-4" aria-hidden="true" />
+                  Display
                 </SheetTrigger>
                 <SheetContent side="right" className="w-full sm:max-w-sm">
                   <SheetHeader>
