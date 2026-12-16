@@ -6,6 +6,7 @@ import {
   assertPackageLockVersion,
   assertReleaseTags,
   assertTaggedPackageVersion,
+  explicitVersion,
   nextVersion,
   pinReadme,
   prependChangelog,
@@ -15,14 +16,23 @@ const ROOT = new URL('../', import.meta.url);
 const bumpType = process.argv[2];
 const description = process.argv.slice(3).join(' ');
 
-if (!['patch', 'minor', 'major'].includes(bumpType) || !description) {
-  console.error('Usage: npm run release -- <patch|minor|major> "one-line description of what changed"');
+const named = /^\d+\.\d+\.\d+$/.test(bumpType ?? '');
+if ((!['patch', 'minor', 'major'].includes(bumpType) && !named) || !description) {
+  console.error('Usage: npm run release -- <patch|minor|major|X.Y.Z> "one-line description of what changed"');
   process.exit(1);
 }
 
 const pkgPath = new URL('package.json', ROOT);
 const pkg = JSON.parse(readFileSync(pkgPath, 'utf8'));
-const next = nextVersion(pkg.version, bumpType);
+// A named version skips ahead, as 3.9.0 to 5.0.0 did: waves 0 to 4 were built and approved as
+// steps but released together in 5.0.0.
+let next;
+try {
+  next = named ? explicitVersion(bumpType, pkg.version) : nextVersion(pkg.version, bumpType);
+} catch (error) {
+  console.error(`Release pre-flight FAILED: ${error.message}`);
+  process.exit(1);
+}
 const tags = execSync('git tag --list', { cwd: ROOT, encoding: 'utf8' })
   .split(/\r?\n/)
   .filter(Boolean);

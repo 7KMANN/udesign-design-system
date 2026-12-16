@@ -9,6 +9,22 @@ export function nextVersion(version, bumpType) {
   throw new Error(`Invalid bump type: ${bumpType}`)
 }
 
+/** A release named by its version ("5.0.0") instead of a bump: it must come after the current one. */
+export function explicitVersion(version, currentVersion) {
+  const parse = (v) => {
+    const parts = v.split(".").map(Number)
+    if (!/^\d+\.\d+\.\d+$/.test(v) || parts.some(Number.isNaN)) throw new Error(`Invalid version: ${v}`)
+    return parts
+  }
+  const next = parse(version)
+  const current = parse(currentVersion)
+  for (let i = 0; i < 3; i++) {
+    if (next[i] > current[i]) return version
+    if (next[i] < current[i]) break
+  }
+  throw new Error(`${version} does not come after ${currentVersion}.`)
+}
+
 export function assertReleaseTags({ currentVersion, nextVersion: upcomingVersion, tags }) {
   const currentTag = `v${currentVersion}`
   const nextTag = `v${upcomingVersion}`

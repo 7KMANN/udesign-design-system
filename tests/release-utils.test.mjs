@@ -11,6 +11,7 @@ import {
   pinReadme,
   prependChangelog,
   readmePins,
+  explicitVersion,
 } from "../scripts/release-utils.mjs"
 
 test("calculates an additive minor release", () => {
@@ -187,4 +188,12 @@ test("DECISIONS.md round 31 holds wave 5's entries, approved by Kaleb with his c
   assert.match(round, /Question 69 \(`w5-q-totals`\), option a, "Count it at once"[^\n]*is built since, on 2026-12-16/)
   assert.match(round, /Question 73 \(`w5-q-owner-name`\), option a, "Show the first name beside it"[^\n]*is built since, on 2026-12-16/)
   assert.doesNotMatch(round, /not built yet/, "no answer waits for its build")
+})
+
+test("a named version must come after the current one", () => {
+  assert.equal(explicitVersion("5.0.0", "3.9.0"), "5.0.0")
+  assert.equal(explicitVersion("3.10.0", "3.9.0"), "3.10.0")
+  assert.throws(() => explicitVersion("3.9.0", "3.9.0"), /does not come after/)
+  assert.throws(() => explicitVersion("3.8.9", "3.9.0"), /does not come after/)
+  assert.throws(() => explicitVersion("5.0", "3.9.0"), /Invalid version/)
 })
