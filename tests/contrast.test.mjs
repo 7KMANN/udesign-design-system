@@ -660,5 +660,17 @@ for (const [themeName, tree] of profiles) {
 
 // Wave 5 slice 2 (overlays on Base UI): its pairs here.
 // Wave 5 slice 3 (the board, D-111): its pairs here.
+// W5-16, W5-17 (Δ-S3b proposed): the pairs the Board adds over slice 1's. The column header writes
+// the name and "6 / 6" in ink and the count, the sum and the empty line in quiet text on the column;
+// a pressed card's title sits on the pressed step, a folded column's strip on the hover and pressed
+// steps; the ring reads on a hovered card, and the pointer's dashed slot (quiet text) on the column.
+for (const [themeName, tree] of profiles) {
+  test(`${themeName} the board's header, its pressed card and its folded strip`, () => {
+    assertPair(tree, 'role.foreground', 'role.board-column');
+    assertPair(tree, 'role.muted-foreground', 'role.board-column');
+    for (const surface of ['interactive.hover', 'interactive.pressed']) assertPair(tree, 'role.foreground', surface);
+    assertOrPending(themeName, tree, 'interactive.focus', 'role.board-card-hover', 3, []);
+  });
+}
 // Wave 5 slice 4 (the edit grid, D-112): its pairs here.
 // Wave 5 slice 5 (integration): its pairs here.

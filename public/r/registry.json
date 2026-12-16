@@ -775,6 +775,19 @@
       "files": [{ "path": "registry/new-york/ui/timeline.tsx", "type": "registry:ui", "target": "components/ui/timeline.tsx" }]
     },
     {
+      "name": "board",
+      "type": "registry:ui",
+      "title": "Board",
+      "description": "Kanban columns of cards for work that moves through stages: white cards in a stone column, moved by the pointer, the keyboard or the card's menu; the React twin of ud-board.",
+      "docs": "<Board label=\"Production\" onMove={(move) => apply(move)} onOpen={(value) => peek.show(value)}><BoardColumn value=\"in-production\" label=\"En production\" icon={<Factory />} limit={6} sum=\"38 pièces\" actions={<IconButton …/>}><BoardCard value=\"J-2419\" title=\"120 t-shirts DTF\" meta={<DueDate …/>} owner={({ open, onOpenChange }) => <Picker trigger=\"ghost\" open={open} onOpenChange={onOpenChange} …/>} /></BoardColumn></Board>. Kaleb, cards: \"No border ever, tone in content (Recommended)\"; labels: \"E. Show less (Recommended)\": a card shows its title (two lines at most), the due date and the owner, no code and no description. onMove({ value, from, to, index, via }) gives the move; the page applies it at once and fires toast.undo (Q3), and the focus follows the card by data-value. Columns are 280 to 320 wide (--board-column-width), a sticky 36px header with the icon, the name, the count against an advisory limit (\"4 / 6\", \"Plein\" over it), the sum, the page's buttons and \"•••\" (Replier); a folded column is a 44px strip that takes drops; three skeleton cards while loading. Pointer events only: a mouse drags after 4px, a touch after a 500ms long press; within 48px of an edge the board or the list scrolls. Keys: one Tab stop for the cards (roving), J, K and the arrows, Home, End, Ctrl+Home and Ctrl+End; Enter or O opens; Space lifts, the arrows move the slot, Space or Enter drops, Escape cancels; S picks a column (the card lands at its top); A the owner; Shift+F10 the menu (Déplacer vers…, En haut de la colonne, En bas de la colonne). One polite region says each step, in French or English from the nearest lang. Under 768px it snaps by column. Its look is ud-board in dist/tokens.css, the static twin. Not in core: it adds @base-ui/react (Menu, Picker). See DESIGN.md \"Boards\" (D-111 proposed).",
+      "dependencies": ["@base-ui/react@~1.9.0", "lucide-react@~1.91.0"],
+      "registryDependencies": ["utils", "@udesign/button", "@udesign/list-row", "@udesign/menu", "@udesign/picker", "@udesign/skeleton", "@udesign/spinner", "@udesign/use-shortcut"],
+      "files": [
+        { "path": "registry/new-york/ui/board.tsx", "type": "registry:ui", "target": "components/ui/board.tsx" },
+        { "path": "registry/new-york/ui/board-core.ts", "type": "registry:lib", "target": "components/ui/board-core.ts" }
+      ]
+    },
+    {
       "name": "core",
       "type": "registry:item",
       "title": "UDesign Core",

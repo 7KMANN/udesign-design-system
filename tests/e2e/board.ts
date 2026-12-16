@@ -1,0 +1,235 @@
+import { expect, test, type BrowserName, type Locator, type Page } from "@playwright/test"
+import { goto } from "./navigate"
+
+// Wave 5 slice 3 (W5-16, W5-18; D-111, Δ-S3a and Δ-S3c proposed): the job board in one engine, at
+// 1280 and at 375. One engine per spec file (board.spec.ts for Chromium, board-firefox.spec.ts,
+// board-webkit.spec.ts), each with a top-level test.use({ browserName }), as wave4-engines.ts does.
+// The words are English (the ops pages). A move applies at once with an 8s Undo (Kaleb, Q3: "Apply
+// now, 8s Annuler toast (Recommended)"). Chromium alone adds the touch drag (Chromium's own touch
+// events), the axe scans and the matrix baseline: board.spec.ts.
+//
+// The columns at the start (queue-data.ts): Draft quote J-2427, J-2431; Quote sent J-2422, J-2430;
+// Waiting on payment J-2421, J-2425, J-2428; Blanks ordered J-2418, J-2426; In production J-2419,
+// J-2423, J-2429 (limit 6); Ready for pickup J-2424, J-2432; Picked up folded, empty.
+
+export async function openBoard(page: Page, width: number, theme: "light" | "dark" = "light") {
+  await page.setViewportSize({ width, height: width < 768 ? 812 : 900 })
+  const viewport = width < 768 ? "mobile" : "desktop"
+  await goto(page, `/?embed=1&page=ops-board&design=operations&theme=${theme}&viewport=${viewport}&tokens=current`)
+  await expect(page.locator(".showcase-embed")).toBeVisible({ timeout: 30_000 })
+  await expect(page.getByTestId("ops-board").locator('[data-slot="board-card"]').first()).toBeVisible({ timeout: 30_000 })
+  await page.evaluate(() => document.fonts.ready)
+  await page.mouse.move(0, 0)
+}
+
+export const board = (page: Page) => page.getByTestId("ops-board")
+export const column = (page: Page, status: string) => page.getByTestId(`column-${status}`)
+export const card = (page: Page, code: string) => board(page).locator(`[data-slot="board-card"][data-value="${code}"]`)
+export const title = (page: Page, code: string) => card(page, code).locator('[data-slot="board-card-title"]')
+export const said = (page: Page) => board(page).locator('[data-slot="board-announcer"]')
+export const codesIn = (page: Page, status: string) =>
+  column(page, status)
+    .locator('[data-slot="board-card"]')
+    .evaluateAll((nodes) => nodes.map((node) => (node as HTMLElement).dataset.value))
+const undoButton = (page: Page) => page.locator('[data-slot="toast"]').getByRole("button", { name: /Undo/ }).first()
+
+/** The point on a card's title, clear of its owner and its "•••". */
+async function grip(locator: Locator) {
+  const box = (await locator.boundingBox())!
+  return { x: box.x + 24, y: box.y + 14 }
+}
+
+/** A mouse drag: down on the card, past the 4px threshold, then in steps to the point, and up. */
+export async function mouseDrag(page: Page, from: Locator, to: { x: number; y: number }, { release = true } = {}) {
+  const start = await grip(from)
+  await page.mouse.move(start.x, start.y)
+  await page.mouse.down()
+  await page.mouse.move(start.x + 6, start.y + 6, { steps: 2 })
+  await expect(page.locator("[data-drag-copy]")).toHaveCount(1)
+  await page.mouse.move(to.x, to.y, { steps: 12 })
+  if (release) await page.mouse.up()
+}
+
+/** The point at the foot of a column's list: a drop there lands the card last. */
+async function footOf(page: Page, status: string) {
+  const box = (await column(page, status).locator('[data-slot="board-cards"]').boundingBox())!
+  return { x: box.x + box.width / 2, y: box.y + box.height - 12 }
+}
+
+export function defineBoard(engine: BrowserName) {
+  test.describe(`the job board in ${engine}`, () => {
+    test("1280: a mouse drag moves a card to another column; Undo puts it back where it was", async ({ page }) => {
+      await openBoard(page, 1280)
+      await mouseDrag(page, card(page, "J-2427"), await footOf(page, "quote-sent"))
+      await expect.poll(() => codesIn(page, "quote-sent")).toEqual(["J-2422", "J-2430", "J-2427"])
+      expect(await codesIn(page, "draft")).toEqual(["J-2431"])
+      await expect(page.locator("[data-drag-copy]")).toHaveCount(0)
+      await expect(page.getByText("Moved J-2427 to Quote sent")).toBeVisible()
+      // The drag's press opened nothing.
+      await expect(page.getByTestId("board-peek")).toHaveCount(0)
+      await undoButton(page).click()
+      await expect.poll(() => codesIn(page, "draft")).toEqual(["J-2427", "J-2431"])
+      expect(await codesIn(page, "quote-sent")).toEqual(["J-2422", "J-2430"])
+    })
+
+    test("1280: a drag within a column reorders it, and the column's cards slide aside while it does", async ({ page }) => {
+      await openBoard(page, 1280)
+      const last = (await card(page, "J-2428").boundingBox())!
+      await mouseDrag(page, card(page, "J-2421"), { x: last.x + last.width / 2, y: last.y + last.height - 4 }, { release: false })
+      // The origin slot is kept empty; the cards above the pointer moved up into it.
+      await expect(card(page, "J-2421")).toHaveAttribute("data-moving-origin", "")
+      await expect(card(page, "J-2428")).toHaveAttribute("data-shifted", "")
+      await page.mouse.up()
+      await expect.poll(() => codesIn(page, "waiting-payment")).toEqual(["J-2425", "J-2428", "J-2421"])
+      await expect(page.getByText("Moved J-2421 to position 3")).toBeVisible()
+    })
+
+    test("1280: a drop outside the board cancels; Escape cancels a drag; nothing moved", async ({ page }) => {
+      await openBoard(page, 1280)
+      const header = (await page.locator('[data-slot="app-shell-header"]').boundingBox())!
+      await mouseDrag(page, card(page, "J-2421"), { x: header.x + header.width / 2, y: header.y + header.height / 2 })
+      await expect(said(page)).toHaveText(/^Move cancelled\.\s?$/)
+      await expect(page.locator("[data-drag-copy]")).toHaveCount(0)
+      expect(await codesIn(page, "waiting-payment")).toEqual(["J-2421", "J-2425", "J-2428"])
+
+      await mouseDrag(page, card(page, "J-2425"), await footOf(page, "quote-sent"), { release: false })
+      await expect(column(page, "quote-sent")).toHaveAttribute("data-drop-target", "")
+      await page.keyboard.press("Escape")
+      await expect(page.locator("[data-drag-copy]")).toHaveCount(0)
+      await page.mouse.up()
+      expect(await codesIn(page, "waiting-payment")).toEqual(["J-2421", "J-2425", "J-2428"])
+      expect(await codesIn(page, "quote-sent")).toEqual(["J-2422", "J-2430"])
+      await expect(page.locator('[data-slot="toast"]')).toHaveCount(0)
+    })
+
+    test("1280: the board scrolls sideways when a dragged card nears its edge", async ({ page }) => {
+      await openBoard(page, 1280)
+      const area = (await board(page).boundingBox())!
+      expect(await board(page).evaluate((node) => node.scrollLeft)).toBe(0)
+      await mouseDrag(page, card(page, "J-2427"), { x: area.x + area.width - 16, y: area.y + area.height / 2 }, { release: false })
+      await expect.poll(() => board(page).evaluate((node) => node.scrollLeft), { timeout: 5_000 }).toBeGreaterThan(40)
+      await page.keyboard.press("Escape")
+      await page.mouse.up()
+    })
+
+    test("1280: a press under 4px opens the card in the peek", async ({ page }) => {
+      await openBoard(page, 1280)
+      const start = await grip(card(page, "J-2418"))
+      await page.mouse.move(start.x, start.y)
+      await page.mouse.down()
+      await page.mouse.move(start.x + 2, start.y + 1)
+      await page.mouse.up()
+      await expect(page.locator("[data-drag-copy]")).toHaveCount(0)
+      const peek = page.getByTestId("board-peek")
+      await expect(peek).toBeVisible()
+      await expect(peek.locator('[data-slot="peek-title"]')).toHaveText(await title(page, "J-2418").innerText())
+      await expect(card(page, "J-2418")).toHaveAttribute("data-current", "")
+    })
+
+    test("1280: the keys: Space lifts, the arrows move, Space drops, focus stays on the card; Escape cancels", async ({ page }) => {
+      await openBoard(page, 1280)
+      await title(page, "J-2427").focus()
+      await page.keyboard.press("Space")
+      await expect(said(page)).toContainText("lifted. Draft quote, position 1 of 2.")
+      await page.keyboard.press("ArrowRight")
+      await expect(said(page)).toContainText("Quote sent, position 1 of 3.")
+      await page.keyboard.press("ArrowDown")
+      await expect(said(page)).toContainText("Quote sent, position 2 of 3.")
+      await page.keyboard.press("Space")
+      await expect.poll(() => codesIn(page, "quote-sent")).toEqual(["J-2422", "J-2427", "J-2430"])
+      await expect(said(page)).toContainText("Moved to Quote sent, position 2.")
+      await expect(title(page, "J-2427")).toBeFocused()
+      await expect(page.getByTestId("board-peek")).toHaveCount(0)
+
+      await page.keyboard.press("Space")
+      await page.keyboard.press("ArrowRight")
+      await page.keyboard.press("Escape")
+      await expect(said(page)).toContainText("Move cancelled.")
+      expect(await codesIn(page, "quote-sent")).toEqual(["J-2422", "J-2427", "J-2430"])
+      await expect(title(page, "J-2427")).toBeFocused()
+    })
+
+    test("1280: S moves the highlighted card to a column's top", async ({ page }) => {
+      await openBoard(page, 1280)
+      await title(page, "J-2418").focus()
+      await page.keyboard.press("s")
+      await page.getByRole("option", { name: "In production" }).click()
+      await expect.poll(() => codesIn(page, "in-production")).toEqual(["J-2418", "J-2419", "J-2423", "J-2429"])
+      await expect(title(page, "J-2418")).toBeFocused()
+      await expect(page.getByText("Moved J-2418 to In production")).toBeVisible()
+    })
+
+    test("1280: the card's menu: Move to… a column", async ({ page }) => {
+      await openBoard(page, 1280)
+      await card(page, "J-2422").hover()
+      await card(page, "J-2422").getByRole("button", { name: /^More actions for / }).click()
+      await page.getByRole("menuitem", { name: "Move to…" }).click()
+      await page.getByRole("menuitem", { name: "Waiting on payment" }).click()
+      await expect.poll(() => codesIn(page, "waiting-payment")).toEqual(["J-2422", "J-2421", "J-2425", "J-2428"])
+      await expect(page.getByText("Moved J-2422 to Waiting on payment")).toBeVisible()
+    })
+
+    test("1280: In production says Full over its limit of 6", async ({ page }) => {
+      await openBoard(page, 1280)
+      const limit = column(page, "in-production").locator(".ud-board-limit")
+      await expect(limit).toHaveText(/^3 \/ 6/)
+      for (const code of ["J-2418", "J-2426", "J-2424", "J-2432"]) {
+        await title(page, code).focus()
+        await page.keyboard.press("s")
+        await page.getByRole("option", { name: "In production" }).click()
+        await expect(card(page, code)).toHaveCount(1)
+        await expect.poll(async () => (await codesIn(page, "in-production"))[0]).toBe(code)
+      }
+      await expect(limit).toHaveAttribute("data-over", "")
+      await expect(limit).toHaveText(/^7 \/ 6\s*Full$/)
+      // Chromium puts a space before the hidden count's comma in the name; a screen reader reads the same.
+      await expect(column(page, "in-production").getByRole("heading", { name: /^In production ?, 7 of 6 jobs, full$/ })).toBeVisible()
+      // Advisory: the column took the seventh.
+      expect(await codesIn(page, "in-production")).toHaveLength(7)
+    })
+
+    test("1280: the folded Picked up column takes a drop at its top, and opens", async ({ page }) => {
+      await openBoard(page, 1280)
+      await board(page).evaluate((node) => node.scrollTo({ left: node.scrollWidth }))
+      // Picked up holds J-2412 and J-2415, folded.
+      const strip = column(page, "picked-up").locator('[data-slot="board-column-toggle"]')
+      await expect(strip).toHaveAccessibleName(/^Picked up ?, 2 jobs, expand$/)
+      await expect(strip).toHaveAttribute("aria-expanded", "false")
+      const box = (await strip.boundingBox())!
+      await mouseDrag(page, card(page, "J-2424"), { x: box.x + box.width / 2, y: box.y + 80 })
+      await expect(strip).toHaveAccessibleName(/^Picked up ?, 3 jobs, expand$/)
+      await expect(card(page, "J-2424")).toHaveCount(0)
+      await expect(page.getByText("Moved J-2424 to Picked up")).toBeVisible()
+      await strip.click()
+      await expect.poll(() => codesIn(page, "picked-up")).toEqual(["J-2424", "J-2412", "J-2415"])
+    })
+
+    test("375: a column a screen, snapped; Move to… works; no sideways scroll; 44px targets", async ({ page }) => {
+      await openBoard(page, 375)
+      const layout = await board(page).evaluate((node) => {
+        const style = getComputedStyle(node)
+        const first = node.querySelector<HTMLElement>('[data-slot="board-column"]')!
+        return {
+          snap: style.scrollSnapType,
+          align: getComputedStyle(first).scrollSnapAlign,
+          width: Math.round(first.getBoundingClientRect().width),
+          expected: Math.round(node.clientWidth - 48),
+          page: document.documentElement.scrollWidth <= window.innerWidth,
+        }
+      })
+      expect(layout.snap).toMatch(/^x mandatory$/)
+      expect(layout.align).toMatch(/start/)
+      expect(Math.abs(layout.width - layout.expected)).toBeLessThanOrEqual(1)
+      expect(layout.page).toBe(true)
+      const more = card(page, "J-2427").getByRole("button", { name: /^More actions for / })
+      await expect(more).toBeVisible()
+      const target = (await more.boundingBox())!
+      expect(Math.min(target.width, target.height)).toBeGreaterThanOrEqual(44)
+      await more.click()
+      await page.getByRole("menuitem", { name: "Move to…" }).click()
+      await page.getByRole("menuitem", { name: "Quote sent" }).click()
+      await expect.poll(() => codesIn(page, "quote-sent")).toEqual(["J-2427", "J-2422", "J-2430"])
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
+    })
+  })
+}

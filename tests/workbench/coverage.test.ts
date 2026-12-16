@@ -118,6 +118,7 @@ const PAGES_BY_BUILDER: Record<string, readonly string[]> = {
   // Wave 5 slice 1 (W5-01 to W5-07) adds no page: its parts keep theirs.
   // Wave 5 slice 2 (overlays on Base UI): its pages here.
   // Wave 5 slice 3 (the board, D-111): its pages here.
+  "wave 5 slice 3 (W5-16)": ["board"],
   // Wave 5 slice 4 (the edit grid, D-112): its pages here.
   // Wave 5 slice 5 (integration): its pages here.
 }

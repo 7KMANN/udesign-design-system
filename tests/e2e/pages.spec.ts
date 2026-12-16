@@ -17,6 +17,7 @@ const PAGES = [
   "ops-table",
   "ops-floor",
   // w5 slice 3
+  "ops-board",
   // w5 slice 4
 ] as const
 type PageName = (typeof PAGES)[number]
@@ -133,7 +134,12 @@ const smallTargets = (page: Page) =>
         if (element.getAttribute("aria-hidden") === "true" && element.getAttribute("tabindex") === "-1") return false
         // A ListRow's title is pressed through its ::after, which covers its row (D-86): the row is
         // its target, as a pointer finds it.
-        const target = element.matches(".ud-list-row-title") ? (element.closest(".ud-list-row") ?? element) : element
+        // A board card's title is pressed the same way over its card (W5-16, D-111).
+        const target = element.matches(".ud-list-row-title")
+          ? (element.closest(".ud-list-row") ?? element)
+          : element.matches(".ud-board-card-title")
+            ? (element.closest(".ud-board-card") ?? element)
+            : element
         const { offsetWidth, offsetHeight } = target as HTMLElement
         return offsetWidth < 44 || offsetHeight < 44
       })

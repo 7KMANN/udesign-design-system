@@ -484,6 +484,64 @@
         </section>
         <!-- Wave 4 slice 5 (W4-28 to W4-33): its static parts here. -->
         <!-- Wave 5 slice 3 (the board, D-111): ud-board here. -->
+        <section class="ud-page-section" aria-labelledby="tableau">
+            <h2 id="tableau" class="ud-h2">Où en sont les commandes</h2>
+            <p class="ud-label" style="max-width: 52ch; margin-top: var(--space-4);">Chaque colonne est une étape, chaque carte une commande. Sur un téléphone, une colonne par écran : glissez vers la gauche pour la suivante.</p>
+            <!-- ud-board (W5-17, Δ-S3b): the Board's static twin. A region of ud-board-column sections, each
+                 named by its heading, which holds a hidden count (data-slot="board-column-count") while the
+                 visible ud-board-limit is aria-hidden; data-at at the limit, data-over and "Plein" over it.
+                 Then ud-board-cards, a list of ud-board-card, each a ud-board-card-title link over its
+                 ud-board-card-meta line. data-collapsed folds a column to its 44px strip. A static board
+                 moves nothing: the drag, the keys and the menu need script. Under 768px it snaps by column.
+                 Placeholder orders. -->
+            <div class="ud-board" role="region" aria-label="Commandes par étape" style="margin-top: var(--space-6);">
+                <section class="ud-board-column" aria-labelledby="tableau-epreuve">
+                    <div class="ud-board-column-header">
+                        <h3 id="tableau-epreuve">Épreuve à approuver<span data-slot="board-column-count">, 1 commande</span></h3>
+                        <span class="ud-board-limit" aria-hidden="true">1</span>
+                    </div>
+                    <ul class="ud-board-cards" role="list">
+                        <li class="ud-board-card">
+                            <a class="ud-board-card-title" href="#commande-1055">36 casquettes, devant brodé</a>
+                            <div class="ud-board-card-meta"><time datetime="2026-12-21" title="lundi 21 décembre 2026">lun. 21 déc.</time><span class="ud-avatar ud-avatar-sm" aria-hidden="true" style="margin-inline-start: auto;">J</span></div>
+                        </li>
+                    </ul>
+                </section>
+                <section class="ud-board-column" aria-labelledby="tableau-production">
+                    <div class="ud-board-column-header">
+                        <h3 id="tableau-production">En production<span data-slot="board-column-count">, 3 commandes sur 2, plein</span></h3>
+                        <span class="ud-board-limit" data-over="" aria-hidden="true">3 / 2 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg> Plein</span>
+                    </div>
+                    <ul class="ud-board-cards" role="list">
+                        <li class="ud-board-card">
+                            <a class="ud-board-card-title" href="#commande-1050">40 polos brodés, poitrine gauche</a>
+                            <div class="ud-board-card-meta"><time datetime="2026-12-18" title="vendredi 18 décembre 2026">ven. 18 déc.</time><span class="ud-avatar ud-avatar-sm" aria-hidden="true" style="margin-inline-start: auto;">M</span></div>
+                        </li>
+                        <li class="ud-board-card">
+                            <a class="ud-board-card-title" href="#commande-1053">18 casquettes, logo en relief</a>
+                            <div class="ud-board-card-meta"><time class="ud-badge ud-badge-warning ud-badge-icon" datetime="2026-12-09" title="mercredi 9 décembre 2026">En retard</time><span class="ud-avatar ud-avatar-sm" aria-hidden="true" style="margin-inline-start: auto;">T</span></div>
+                        </li>
+                        <li class="ud-board-card">
+                            <a class="ud-board-card-title" href="#commande-1054">60 cotons ouatés, écusson et numéros</a>
+                            <div class="ud-board-card-meta"><time datetime="2026-12-16" title="mercredi 16 décembre 2026">mer. 16 déc.</time><span class="ud-avatar ud-avatar-sm" aria-hidden="true" style="margin-inline-start: auto;">M</span></div>
+                        </li>
+                    </ul>
+                </section>
+                <section class="ud-board-column" aria-labelledby="tableau-prete">
+                    <div class="ud-board-column-header">
+                        <h3 id="tableau-prete">Prête à récupérer<span data-slot="board-column-count">, 0 commande</span></h3>
+                        <span class="ud-board-limit" aria-hidden="true">0</span>
+                    </div>
+                    <p data-slot="board-empty">Aucune commande</p>
+                    <ul class="ud-board-cards" role="list"></ul>
+                </section>
+                <section class="ud-board-column" data-collapsed="" aria-labelledby="tableau-recuperees">
+                    <div class="ud-board-column-header">
+                        <h3 id="tableau-recuperees">Récupérées <span class="ud-board-limit" aria-hidden="true">12</span><span data-slot="board-column-count">, 12 commandes</span></h3>
+                    </div>
+                </section>
+            </div>
+        </section>
         <!-- Wave 5 slice 4 (the edit grid, D-112): its static parts here. -->
         <!-- Wave 5 slice 5 (integration): its static parts here. -->
     </main>

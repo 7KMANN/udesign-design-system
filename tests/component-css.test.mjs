@@ -125,6 +125,9 @@ const MIRROR = {
   // Wave 5 slice 1 (W5-04 to W5-07): no new item; the reasons above say Base UI where a part moved.
   // Wave 5 slice 2 (overlays on Base UI): its entries here.
   // Wave 5 slice 3 (the board, D-111): its entries here.
+  // W5-16, W5-17 (Δ-S3b): the Board and its static twin. The moves (the slot, the held copy, the
+  // folded column's button) are data-slot parts of these classes, not classes of their own.
+  board: ["ud-board", "ud-board-column", "ud-board-column-header", "ud-board-limit", "ud-board-cards", "ud-board-card", "ud-board-card-title", "ud-board-card-meta"],
   // Wave 5 slice 4 (the edit grid, D-112): its entries here.
   // Wave 5 slice 5 (integration): its entries here.
   core: "a bundle, not a component",

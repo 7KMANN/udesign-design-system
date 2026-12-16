@@ -115,6 +115,9 @@ const PRESS_EXEMPT = {
   "tooltip.tsx#1": "TooltipTrigger passes through to the consumer's element (asChild, the registry Button or IconButton), whose press is its own; it adds only aria-keyshortcuts for the shortcut slot (W2-23, D-82 proposed)",
   // Wave 5 slice 1.
   "tabs.tsx#1": "Tabs is the root, a <div> holding the list and the panels (Base UI's Tabs.Root inside the activation context), never pressed itself; each tab is TabsTrigger, which carries the press (W5-07, D-109 proposed)",
+  // Wave 5 slice 3.
+  "board.tsx#2": "BoardColumn's folded strip is a button that wears the static skin, .ud-board-column[data-collapsed] [data-slot=\"board-column-toggle\"], whose press is its :active rule on --interactive-pressed in css/components.css, held by tests/component-css.test.mjs; its \"•••\" is the registry Button (W5-16, D-111 proposed)",
+  "board.tsx#3": "BoardCard's title wears the static skin, ud-board-card-title, stretched over the card: its press is .ud-board-card-title:active::before on --interactive-pressed in css/components.css, held by tests/component-css.test.mjs and bin/rules.mjs PRESSED_CLASSES (W5-16, D-111 proposed)",
   // Wave 4 slice 3.
   "breadcrumbs.tsx#1": "Breadcrumbs writes the static skin's markup inside ud-breadcrumbs: its chevron's press is .ud-breadcrumbs-menu:active and its links' .ud-breadcrumbs a[href]:active in css/components.css, held by tests/component-css.test.mjs and bin/rules.mjs PRESSED_CLASSES: one press for the React and the static breadcrumbs (W4-19, D-102 proposed)",
 }
