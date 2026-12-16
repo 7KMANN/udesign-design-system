@@ -979,6 +979,30 @@ test("a static board names each card's owner and takes a Tab stop (Δ-232)", () 
   }
 })
 
+// Kaleb's change on w5-board-drag (2026-12-16, Δ-247): "as soon as the click is long enough to be a
+// move then it appears". A card a mouse or pen held still for the hold (data-armed) wears the lifted
+// look where it sits: the same rule as the keyboard's lifted card and the pointer's copy. Its ring is
+// an outline, so forced colours keep it (in Highlight, as theirs); only its shadow is eased, and only
+// under prefers-reduced-motion: no-preference.
+test("an armed board card wears the lifted ring, kept under forced colours, eased only with motion (Δ-247)", () => {
+  const plain = css.replace(/\/\*[\s\S]*?\*\//g, "")
+  const ring = plain.match(/\.ud-board-card:is\(\[data-lifted\], \[data-drag-copy\], \[data-armed\]\) \{([^}]*)\}/)
+  assert.ok(ring, "the lifted rule names the armed card")
+  assert.match(ring[1], /box-shadow:\s*var\(--shadow-3\)/)
+  assert.match(ring[1], /outline:\s*var\(--focus-ring-width, 2px\) solid var\(--interactive-focus\)/)
+  assert.match(plain, /\.ud-board-card:is\(\[data-lifted\], \[data-drag-copy\], \[data-armed\]\) \[data-slot="board-card-actions"\] \{ opacity: 1; \}/)
+  const forced = plain.slice(plain.lastIndexOf("@media (forced-colors: active) {", plain.indexOf(".ud-board-card { border: 1px solid CanvasText; }")))
+  assert.match(forced.slice(0, forced.indexOf("\n}")), /\.ud-board-card:is\(\[data-lifted\], \[data-drag-copy\], \[data-armed\]\) \{ outline-color: Highlight; \}/)
+  const eased = plain.match(/@media \(prefers-reduced-motion: no-preference\) \{\s*\.ud-board-card\[data-armed\] \{ transition: ([^}]*); \}\s*\}/)
+  assert.ok(eased, "the armed card's transition sits inside prefers-reduced-motion: no-preference")
+  assert.match(eased[1], /box-shadow var\(--motion-duration-fast\)/)
+  assert.doesNotMatch(eased[1], /outline|\ball\b/, "the ring itself shows at once")
+  const outside = plain.replace(eased[0], "")
+  assert.doesNotMatch(outside, /\[data-armed\][^{]*\{[^}]*transition/, "no other rule eases the armed card")
+  // The hold is no longer a press: the pressed layer gives way to the copy's look.
+  assert.match(plain, /\.ud-board-card\[data-armed\] > \.ud-board-card-title::before \{ background: none; \}/)
+})
+
 test("no text arrow stands in for an icon: the phone trail's back mark is the ChevronLeft mask (w4-record-top)", () => {
   // Kaleb, 2026-12-16: "the arrow icon is not a propre i on it doesnt look good". A "←" in
   // generated content sat on the text's baseline; the back mark is lucide's ChevronLeft, as a mask.

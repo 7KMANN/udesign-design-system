@@ -50,6 +50,40 @@ export async function mouseDrag(page: Page, from: Locator, to: { x: number; y: n
   if (release) await page.mouse.up()
 }
 
+/** DRAG_HOLD_MS in board.tsx: a mouse press held still this long arms the card (Δ-247). */
+export const HOLD = 200
+
+/** Records, in the page, the press, the release, the moves in between and when a card first armed. */
+export async function watchArming(page: Page) {
+  await page.evaluate(() => {
+    const log = { down: null as number | null, up: null as number | null, armed: null as number | null, moves: 0 }
+    ;(window as unknown as { __arming: typeof log }).__arming = log
+    window.addEventListener("pointerdown", (event) => {
+      log.down = event.timeStamp
+      log.moves = 0
+    }, true)
+    window.addEventListener("pointerup", (event) => (log.up = event.timeStamp), true)
+    window.addEventListener("pointermove", () => {
+      if (log.down !== null && log.armed === null) log.moves += 1
+    }, true)
+    new MutationObserver(() => {
+      if (log.armed === null && document.querySelector("[data-armed]")) log.armed = performance.now()
+    }).observe(document.body, { subtree: true, attributes: true, attributeFilter: ["data-armed"] })
+  })
+}
+
+/** What watchArming saw: how long after the press a card armed, how long the press was held, the moves. */
+export async function armedTiming(page: Page) {
+  return page.evaluate(() => {
+    const log = (window as unknown as { __arming: { down: number | null; up: number | null; armed: number | null; moves: number } }).__arming
+    return {
+      armedAfter: log.armed !== null && log.down !== null ? log.armed - log.down : null,
+      held: log.up !== null && log.down !== null ? log.up - log.down : null,
+      moves: log.moves,
+    }
+  })
+}
+
 /** The point at the foot of a column's list: a drop there lands the card last. */
 async function footOf(page: Page, status: string) {
   const box = (await column(page, status).locator('[data-slot="board-cards"]').boundingBox())!
@@ -134,6 +168,83 @@ export function defineBoard(engine: BrowserName) {
       await expect(peek).toBeVisible()
       await expect(peek.locator('[data-slot="peek-title"]')).toHaveText(await title(page, "J-2418").innerText())
       await expect(card(page, "J-2418")).toHaveAttribute("data-current", "")
+    })
+
+    // Kaleb's change on w5-board-drag (2026-12-16, Δ-247): "the selection ring should appear when you
+    // long press so as soon as the click is long enough to be a move then it appears not when yo ustart
+    // moing". A mouse held still for the hold (DRAG_HOLD_MS, 200ms) arms the card: the lifted ring on
+    // the card where it sits, before any move and with no copy; moving then lifts it as before.
+    test("1280: a mouse press held still shows the lifted ring on the card before it moves; a move lifts it", async ({ page }) => {
+      await openBoard(page, 1280)
+      await watchArming(page)
+      const start = await grip(card(page, "J-2421"))
+      await page.mouse.move(start.x, start.y)
+      await page.mouse.down()
+      await expect(card(page, "J-2421")).toHaveAttribute("data-armed", "")
+      await expect(page.locator("[data-drag-copy]")).toHaveCount(0)
+      const timing = await armedTiming(page)
+      // Shown once the hold passed, with no pointer move since the press.
+      expect(timing.armedAfter).toBeGreaterThanOrEqual(HOLD - 20)
+      expect(timing.moves).toBe(0)
+      const ring = await card(page, "J-2421").evaluate((node) => {
+        const style = getComputedStyle(node)
+        return { style: style.outlineStyle, width: parseFloat(style.outlineWidth), offset: parseFloat(style.outlineOffset), shadow: style.boxShadow }
+      })
+      expect(ring.style).toBe("solid")
+      expect(ring.width).toBeGreaterThanOrEqual(2)
+      expect(ring.offset).toBeLessThan(0)
+      expect(ring.shadow).not.toBe("none")
+      // The hold is no longer a press: the pressed layer under the title gives way, as on the copy.
+      await expect
+        .poll(() => title(page, "J-2421").evaluate((node) => getComputedStyle(node, "::before").backgroundColor))
+        .toBe("rgba(0, 0, 0, 0)")
+      // Past 4px it lifts as before: the copy carries the ring, the card's place stays empty.
+      await page.mouse.move(start.x + 6, start.y + 6, { steps: 2 })
+      await expect(page.locator("[data-drag-copy]")).toHaveCount(1)
+      await expect(card(page, "J-2421")).toHaveAttribute("data-moving-origin", "")
+      await expect(card(page, "J-2421")).not.toHaveAttribute("data-armed", "")
+      await page.keyboard.press("Escape")
+      await page.mouse.up()
+      await expect(page.locator("[data-drag-copy]")).toHaveCount(0)
+      expect(await codesIn(page, "waiting-payment")).toEqual(["J-2421", "J-2425", "J-2428"])
+      await expect(page.getByTestId("board-peek")).toHaveCount(0)
+    })
+
+    test("1280: held still, then released where it was, the press is still a click that opens the card", async ({ page }) => {
+      await openBoard(page, 1280)
+      const start = await grip(card(page, "J-2418"))
+      await page.mouse.move(start.x, start.y)
+      await page.mouse.down()
+      await expect(card(page, "J-2418")).toHaveAttribute("data-armed", "")
+      await page.mouse.up()
+      await expect(card(page, "J-2418")).not.toHaveAttribute("data-armed", "")
+      const peek = page.getByTestId("board-peek")
+      await expect(peek).toBeVisible()
+      await expect(peek.locator('[data-slot="peek-title"]')).toHaveText(await title(page, "J-2418").innerText())
+      await expect(page.locator("[data-drag-copy]")).toHaveCount(0)
+    })
+
+    test("1280: a quick click shows no ring and opens the card", async ({ page }) => {
+      await openBoard(page, 1280)
+      // A press that moves the focus to a card highlights it, and the page draws the board again: in
+      // this development build that held the page for about 200ms, so Playwright's mouse up, which
+      // waits for the down to be handled, came after the hold. The title takes the focus first, so
+      // the press itself draws nothing and the click is as quick as a hand's.
+      await title(page, "J-2418").focus()
+      await expect(card(page, "J-2418")).toHaveAttribute("data-highlighted", "")
+      await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))))
+      await watchArming(page)
+      const start = await grip(card(page, "J-2418"))
+      await page.mouse.move(start.x, start.y)
+      await page.mouse.down()
+      await page.mouse.up()
+      await expect(page.getByTestId("board-peek")).toBeVisible()
+      // Past the hold too: nothing armed late.
+      await page.waitForTimeout(HOLD + 150)
+      const timing = await armedTiming(page)
+      expect(timing.held, "the click was quicker than the hold").toBeLessThan(HOLD)
+      expect(timing.armedAfter).toBeNull()
+      await expect(page.locator("[data-armed], [data-drag-copy]")).toHaveCount(0)
     })
 
     test("1280: the keys: Space lifts, the arrows move, Space drops, focus stays on the card; Escape cancels", async ({ page }) => {

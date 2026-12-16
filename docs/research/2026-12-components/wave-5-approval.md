@@ -1,12 +1,33 @@
 # Wave 5 approval list
 
-Status: for Kaleb's review, nothing approved. Written 2026-12-16 for ECH-527 after the build of wave 5,
+## Kaleb's approval, 2026-12-16
+
+Kaleb went through every item in the approval tool (`approvals/wave-5.answers.json`) and wrote "Ok
+done.". Of the 54 items, 53 are approved and one needed a change. Every record of round 31 in
+`docs/v2/DECISIONS.md` is now `APPROVED`. Releasing v5.0.0 still waits for his go-ahead.
+
+- **The change, built in this change (Δ-247):** on `w5-board-drag` he wrote "Ok feels good but when
+  selecting the around ring only appears when you move the card this shows a little delay the selection
+  ring should appear when you long press so as soon as the click is long enough to be a move then it
+  appears not when yo ustart moing otherwise the functions work". Now a mouse or pen press held still
+  for 200ms shows the lifted ring on the card before it moves. Moving it then lifts it as before; letting
+  go without moving still opens the card; a quick click shows nothing new. A touch already showed the
+  ring at its long press, before any move, and is unchanged. D-111 and Δ-231 are approved with this
+  change.
+- **The ten questions (69 to 78):** he took option a, the recommended one, on all of them, including
+  question 70, "Accept it". Eight match what is built. Two do not and are **not built yet**: question 69,
+  "Count it at once" (the grid's totals change while a figure saves, not after), and question 73, "Show
+  the first name beside it" (a board card's owner).
+- **The five wave 4 items** (`w5-w4-...`) approve what wave 5's verify pass built from his wave 4
+  answers. Their round 30 records were already approved.
+
+Status: approved by Kaleb on 2026-12-16, with one change (see the section above). Written 2026-12-16 for ECH-527 after the build of wave 5,
 "Consolidate" (v5.0.0, a major), on `feat/v4-waves`: slice 1 is committed there (`73ce1c4`), slices 2,
 3 and 4 too (their merges and the integration commit `4b7ea21`); slice 5, the fixes after the skeptic
 and the verify pass are the uncommitted working tree on top. Waves 4 to 0 (v4.3.0, v4.2.0, v4.1.0,
 v4.0.0, v3.10.0) are unreleased below it. Nothing is released, versioned, tagged or pushed. Every
-record of round 31 is `PROPOSED` in `docs/v2/DECISIONS.md` (D-109 to D-114, Δ-219 to Δ-245) until you
-approve the pages in the browser, both themes and 375px. The plan is [`wave-5-plan.md`](wave-5-plan.md);
+record of round 31 was `PROPOSED` in `docs/v2/DECISIONS.md` (D-109 to D-114, Δ-219 to Δ-245) until you
+approved the pages in the browser, both themes and 375px. The plan is [`wave-5-plan.md`](wave-5-plan.md);
 the changelog is `CHANGELOG.md` "Unreleased: v5.0.0". Wave 4's list is
 [`wave-4-approval.md`](wave-4-approval.md). Releasing waits for your go-ahead: "v3.10.0 before v4.0.0
 is fine. Releasing itself still waits for my go-ahead."

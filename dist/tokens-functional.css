@@ -3858,9 +3858,10 @@ html:has(.ud-dialog:modal, .ud-sheet:modal) { overflow: hidden; }
    --board-column well, a card a --board-card on it, with no border (Kaleb: "No border ever, tone in
    content (Recommended)"). The board scrolls sideways on its own, never the page; each column's list
    scrolls under its 36px header. Under 768px it snaps by column, each column the width less 3rem, so
-   the next one's edge shows. The React Board adds the moves: data-drop-target on the column a card
-   is held over, data-moving-origin on the card that is held, the slot it lands in, and the copy that
-   follows the pointer (data-drag-copy, on <body>). A static board shows the columns, no moves. */
+   the next one's edge shows. The React Board adds the moves: data-armed on a card a mouse or pen has
+   held still long enough to move, data-drop-target on the column a card is held over,
+   data-moving-origin on the card that is held, the slot it lands in, and the copy that follows the
+   pointer (data-drag-copy, on <body>). A static board shows the columns, no moves. */
 .ud-board {
   display: flex;
   align-items: stretch;
@@ -4095,10 +4096,19 @@ html:has(.ud-dialog:modal, .ud-sheet:modal) { overflow: hidden; }
 }
 .ud-board-cards > [data-slot="board-drop-slot"]:not([data-copy]) { box-sizing: border-box; border: var(--border-width, 1px) dashed var(--muted-foreground); }
 .ud-board-cards > [data-slot="board-drop-slot"] > .ud-board-card { block-size: 100%; }
-/* Lifted by the keys, or following the pointer: raised on --shadow-3 with the focus ring. */
-.ud-board-card:is([data-lifted], [data-drag-copy]) { box-shadow: var(--shadow-3); outline: var(--focus-ring-width, 2px) solid var(--interactive-focus); outline-offset: calc(var(--focus-ring-width, 2px) * -1); }
+/* Lifted by the keys, or following the pointer: raised on --shadow-3 with the focus ring. Armed (a
+   mouse or pen press held still for the hold, Δ-247; Kaleb: "as soon as the click is long enough to be
+   a move then it appears"): the same look on the card where it sits, before it moves. The ring shows at
+   once; the shadow rises on fast, and not at all under reduced motion. */
+.ud-board-card:is([data-lifted], [data-drag-copy], [data-armed]) { box-shadow: var(--shadow-3); outline: var(--focus-ring-width, 2px) solid var(--interactive-focus); outline-offset: calc(var(--focus-ring-width, 2px) * -1); }
+@media (prefers-reduced-motion: no-preference) {
+  .ud-board-card[data-armed] { transition: background-color var(--motion-duration-instant) var(--motion-easing-standard), box-shadow var(--motion-duration-fast) var(--motion-easing-standard); }
+}
+/* Held that long, the press is a hold: its pressed layer gives way, so the card looks as the copy that
+   will follow the pointer. */
+.ud-board-card[data-armed] > .ud-board-card-title::before { background: none; }
 .ud-board-card[data-drag-copy] { position: fixed; z-index: var(--z-popover, 60); margin: 0; pointer-events: none; list-style: none; }
-.ud-board-card:is([data-lifted], [data-drag-copy]) [data-slot="board-card-actions"] { opacity: 1; }
+.ud-board-card:is([data-lifted], [data-drag-copy], [data-armed]) [data-slot="board-card-actions"] { opacity: 1; }
 :root[data-board-dragging],
 :root[data-board-dragging] * { cursor: grabbing; }
 :root[data-board-dragging] .ud-board { scroll-snap-type: none; }
@@ -4137,11 +4147,11 @@ html:has(.ud-dialog:modal, .ud-sheet:modal) { overflow: hidden; }
   .ud-board-column[data-collapsed] { inline-size: 2.75rem; scroll-snap-align: end; }
 }
 /* Forced colours: the tones and the shadows are gone, so a card takes a 1px line of the text colour,
-   the target column a ring (the system colours it), and the held card the highlight. */
+   the target column a ring (the system colours it), and the held card, armed or lifted, the highlight. */
 @media (forced-colors: active) {
   .ud-board-card { border: 1px solid CanvasText; }
   .ud-board-column[data-drop-target]::after { box-shadow: none; outline: var(--focus-ring-width, 2px) solid var(--interactive-focus); outline-offset: calc(var(--focus-ring-width, 2px) * -1); }
-  .ud-board-card:is([data-lifted], [data-drag-copy]) { outline-color: Highlight; }
+  .ud-board-card:is([data-lifted], [data-drag-copy], [data-armed]) { outline-color: Highlight; }
 }
 
 /* Wave 5 slice 4 (the edit grid, D-112): its rules here. */

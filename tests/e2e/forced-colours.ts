@@ -377,7 +377,7 @@ export function defineForcedColours(engine: BrowserName) {
           return { style: style.outlineStyle, width: parseFloat(style.outlineWidth), colour: style.outlineColor }
         }, pseudo)
 
-      test("the board: every card keeps a 1px edge, the target column a ring and the lifted card the Highlight", async ({ page }) => {
+      test("the board: every card keeps a 1px edge, the target column a ring, and the lifted and the armed card the Highlight", async ({ page }) => {
         await openBoard(page, 1280)
         expect(await page.evaluate(() => matchMedia("(forced-colors: active)").matches)).toBe(true)
         const canvas = await systemColour(page, "Canvas")
@@ -404,6 +404,18 @@ export function defineForcedColours(engine: BrowserName) {
         expect(held.colour).toBe(await systemColour(page, "Highlight"))
         await page.keyboard.press("Escape")
         await expect(target).not.toHaveAttribute("data-drop-target", "")
+        // Held still by a mouse, before it moves (Kaleb's change, Δ-247): the armed card's ring is an
+        // outline, so it stays when the palette drops the shadow, in the Highlight as a lifted card's.
+        const box = (await card(page, "J-2422").boundingBox())!
+        await page.mouse.move(box.x + 24, box.y + 14)
+        await page.mouse.down()
+        await expect(card(page, "J-2422")).toHaveAttribute("data-armed", "")
+        const armed = await outline(card(page, "J-2422"))
+        expect(armed.style).toBe("solid")
+        expect(armed.width).toBeGreaterThanOrEqual(1)
+        expect(armed.colour).toBe(await systemColour(page, "Highlight"))
+        await page.mouse.up()
+        await expect(card(page, "J-2422")).not.toHaveAttribute("data-armed", "")
       })
 
       test("the edit grid: the active cell, the editor and an invalid figure each keep an outline", async ({ page }) => {

@@ -45,9 +45,10 @@ import { useShortcut } from "@/components/ui/use-shortcut"
 // - Limits are advisory: "4 / 6", "6 / 6" in ink at the limit, the warning icon and "Plein" over it; a
 //   drop is still allowed (planner's reading, as GitHub's are).
 // - A card moves three ways (WCAG 2.1.1 and 2.5.7, planner's reading): the pointer (a mouse drags after
-//   4px, a touch after a 500ms long press within 8px), the keyboard (Space lifts, the arrows move the
-//   slot, Space or Enter drops, Escape cancels; S picks a column and lands at its top) and the card's
-//   "•••" menu ("Déplacer vers…", "En haut de la colonne", "En bas de la colonne"), one tap each.
+//   4px, a touch after a 500ms long press within 8px; a mouse or pen held still 200ms shows the lifted
+//   ring on the card before it moves, Kaleb's change, Δ-247), the keyboard (Space lifts, the arrows
+//   move the slot, Space or Enter drops, Escape cancels; S picks a column and lands at its top) and the
+//   card's "•••" menu ("Déplacer vers…", "En haut de la colonne", "En bas de la colonne"), one tap each.
 // - Pointer events only: no HTML draggable and no library (roadmap 7.1).
 // - One Tab stop for the cards: the highlighted card's title (roving tabindex). The owner and the "•••"
 //   are reached by A and Shift+F10. A column's own buttons (its "+", its "•••", a folded column's
@@ -87,6 +88,18 @@ const useIsomorphicLayoutEffect = typeof window === "undefined" ? React.useEffec
 
 /** A press that moves this far with a mouse or a pen is a drag; less is a click that opens the card. */
 export const DRAG_THRESHOLD = 4
+
+/**
+ * A mouse or pen press held still this long is long enough to be a move: the card takes the lifted
+ * ring where it sits (`data-armed`), before the pointer moves, and moving it past DRAG_THRESHOLD then
+ * lifts it. A release with no move is still a click that opens the card. Kaleb's change on the drag
+ * (2026-12-16): "as soon as the click is long enough to be a move then it appears".
+ * Why 200ms: it is the drag delay Windows itself uses (OLE's DD_DEFDRAGDELAY, 200ms), after which a
+ * held button counts as a drag there too. An ordinary click is released before it, so a quick click
+ * shows nothing new, and 200ms still reads as at once to a hand that holds. A touch keeps
+ * LONG_PRESS_MS: before it, a finger that moves scrolls.
+ */
+export const DRAG_HOLD_MS = 200
 
 const CONTROLS = '[data-slot="board-card-owner"], [data-slot="board-card-actions"]'
 const FOCUSABLE = 'button, a[href], input, select, textarea, [tabindex]:not([tabindex="-1"]), [role="button"], [role="combobox"]'
@@ -243,6 +256,7 @@ interface DragRecord {
   x: number
   y: number
   started: boolean
+  /** A touch's long press, or a mouse or pen's hold (DRAG_HOLD_MS) that arms the card. */
   timer: ReturnType<typeof setTimeout> | null
   offsetX: number
   offsetY: number
@@ -610,6 +624,8 @@ const Board = React.forwardRef<HTMLDivElement, BoardProps>(
         if (!held || held.started) return
         held.started = true
         if (held.timer) clearTimeout(held.timer)
+        // The copy takes the ring over from the card, whose place stays empty.
+        card.removeAttribute("data-armed")
         swallowClick.current = true
         const now = card.getBoundingClientRect()
         const place = placeOf(boardRef.current.layout, value)
@@ -736,10 +752,20 @@ const Board = React.forwardRef<HTMLDivElement, BoardProps>(
           window.removeEventListener("contextmenu", onMenu, true)
           if (record.timer) clearTimeout(record.timer)
           if (record.frame) window.cancelAnimationFrame(record.frame)
+          card.removeAttribute("data-armed")
         },
       }
-      // A touch lifts after a 500ms long press that stays within 8px (ListRow's numbers).
+      // A touch lifts after a 500ms long press that stays within 8px (ListRow's numbers): the copy and
+      // its ring show then, before the finger moves. A mouse or pen held still for DRAG_HOLD_MS arms
+      // the card: the ring shows on it in place, and the drag itself still starts at DRAG_THRESHOLD.
+      // The mark is written on the card itself, not through state, so the ring waits for no render of
+      // the board (React does not manage the attribute, so a render leaves it alone).
       if (touch) record.timer = setTimeout(() => begin(record.lastX, record.lastY), LONG_PRESS_MS)
+      else
+        record.timer = setTimeout(() => {
+          record.timer = null
+          if (drag.current === record && !record.started) card.setAttribute("data-armed", "")
+        }, DRAG_HOLD_MS)
       drag.current = record
     }
     // Chromium decides at the touch's start whether its moves may be cancelled: a listener that is

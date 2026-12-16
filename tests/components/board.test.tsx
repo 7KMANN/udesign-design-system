@@ -2,10 +2,11 @@ import * as React from "react"
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import axe from "axe-core"
-import { afterEach, describe, expect, it, vi } from "vitest"
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
-import { Board, BoardCard, BoardColumn, type BoardMove } from "@/components/ui/board"
+import { Board, BoardCard, BoardColumn, DRAG_HOLD_MS, DRAG_THRESHOLD, type BoardMove } from "@/components/ui/board"
 import { moveValue, type BoardColumnLayout } from "@/components/ui/board-core"
+import { LONG_PRESS_MS } from "@/components/ui/list-row"
 import { Picker } from "@/components/ui/picker"
 
 // Board (W5-16; D-111 and Δ-231 proposed). Roles and names, the counts, one Tab stop, the keyboard
@@ -290,6 +291,153 @@ describe("Board: the keyboard move", () => {
     await user.keyboard("s")
     expect(said()).toBe("24 casquettes brodées est verrouillée.")
     expect(screen.queryByRole("listbox")).not.toBeInTheDocument()
+  })
+})
+
+// Kaleb's change on w5-board-drag (2026-12-16, Δ-247): "the selection ring should appear when you long
+// press so as soon as the click is long enough to be a move then it appears not when yo ustart moing".
+// A mouse or pen held still for DRAG_HOLD_MS arms the card (data-armed, the lifted ring in place) with
+// no copy yet; a touch shows the copy and its ring at the long press. Neither waits for a move. The
+// look itself (the ring, forced colours, reduced motion) is measured in a browser: tests/e2e/board.ts.
+describe("Board: the ring shows once a press is long enough to be a move", () => {
+  /** A primary pointer event (jsdom has no PointerEvent), sent from the target up to the window. */
+  const pointer = (type: string, target: Element, { pointerType = "mouse", x = 20, y = 20 } = {}) => {
+    const event = new MouseEvent(type, { bubbles: true, cancelable: true, button: 0, clientX: x, clientY: y })
+    Object.defineProperty(event, "pointerType", { value: pointerType })
+    Object.defineProperty(event, "isPrimary", { value: true })
+    Object.defineProperty(event, "pointerId", { value: 1 })
+    act(() => {
+      target.dispatchEvent(event)
+    })
+  }
+  const wait = (ms: number) =>
+    act(() => {
+      vi.advanceTimersByTime(ms)
+    })
+  const cardOf = (value: string) => titleOf(value).closest<HTMLElement>('[data-slot="board-card"]')!
+  const copy = () => document.querySelector("[data-drag-copy]")
+  const elementFromPoint = document.elementFromPoint
+
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] })
+    // jsdom draws nothing: no point is over a column, so a lifted card aims at none.
+    document.elementFromPoint = () => null
+  })
+  afterEach(() => {
+    vi.useRealTimers()
+    document.elementFromPoint = elementFromPoint
+    document.querySelectorAll("[data-drag-copy]").forEach((node) => node.remove())
+  })
+
+  it("holds the hold near 200ms, above the 4px threshold's click and under the touch's long press", () => {
+    expect(DRAG_THRESHOLD).toBe(4)
+    expect(DRAG_HOLD_MS).toBeGreaterThanOrEqual(150)
+    expect(DRAG_HOLD_MS).toBeLessThanOrEqual(200)
+    expect(DRAG_HOLD_MS).toBeLessThan(LONG_PRESS_MS)
+  })
+
+  for (const pointerType of ["mouse", "pen"]) {
+    it(`${pointerType}: held still for DRAG_HOLD_MS, the card wears the ring with no copy; released, it opens`, () => {
+      const onOpen = vi.fn()
+      render(<Production onOpen={onOpen} />)
+      pointer("pointerdown", titleOf("J-1"), { pointerType })
+      wait(DRAG_HOLD_MS - 1)
+      expect(cardOf("J-1")).not.toHaveAttribute("data-armed")
+      wait(1)
+      expect(cardOf("J-1")).toHaveAttribute("data-armed", "")
+      expect(document.querySelectorAll("[data-armed]")).toHaveLength(1)
+      expect(copy()).toBeNull()
+      expect(cardOf("J-1")).not.toHaveAttribute("data-moving-origin")
+      // The mark is the card's own, not React's: a render of the board while it is held leaves it.
+      act(() => titleOf("J-2").focus())
+      expect(cardOf("J-2")).toHaveAttribute("data-highlighted", "")
+      expect(cardOf("J-1")).toHaveAttribute("data-armed", "")
+      // Released where it was: still a click, which opens the card.
+      pointer("pointerup", titleOf("J-1"), { pointerType })
+      expect(cardOf("J-1")).not.toHaveAttribute("data-armed")
+      fireEvent.click(titleOf("J-1"), { detail: 1 })
+      expect(onOpen).toHaveBeenCalledWith("J-1")
+    })
+  }
+
+  it("a quick click shows nothing new and opens the card", () => {
+    const onOpen = vi.fn()
+    render(<Production onOpen={onOpen} />)
+    pointer("pointerdown", titleOf("J-2"))
+    wait(DRAG_HOLD_MS / 2)
+    expect(document.querySelector("[data-armed]")).toBeNull()
+    pointer("pointerup", titleOf("J-2"))
+    fireEvent.click(titleOf("J-2"), { detail: 1 })
+    expect(onOpen).toHaveBeenCalledWith("J-2")
+    wait(LONG_PRESS_MS)
+    expect(document.querySelector("[data-armed]")).toBeNull()
+    expect(copy()).toBeNull()
+  })
+
+  it("armed, a move past 4px lifts it as before: the copy takes the ring, the card's place stays empty", () => {
+    const onOpen = vi.fn()
+    const onMove = vi.fn()
+    render(<Production onOpen={onOpen} onMove={onMove} />)
+    pointer("pointerdown", titleOf("J-3"))
+    wait(DRAG_HOLD_MS)
+    expect(cardOf("J-3")).toHaveAttribute("data-armed", "")
+    pointer("pointermove", titleOf("J-3"), { x: 20 + DRAG_THRESHOLD - 1, y: 20 })
+    expect(copy()).toBeNull()
+    pointer("pointermove", titleOf("J-3"), { x: 20 + DRAG_THRESHOLD + 2, y: 20 })
+    expect(copy()).not.toBeNull()
+    expect(cardOf("J-3")).toHaveAttribute("data-moving-origin", "")
+    expect(cardOf("J-3")).not.toHaveAttribute("data-armed")
+    // Dropped over no column: cancelled, and the drag's click opens nothing.
+    pointer("pointerup", titleOf("J-3"))
+    fireEvent.click(titleOf("J-3"), { detail: 1 })
+    expect(onMove).not.toHaveBeenCalled()
+    expect(onOpen).not.toHaveBeenCalled()
+    expect(copy()).toBeNull()
+  })
+
+  it("a move past 4px before the hold lifts at once, as before, and never arms the card", () => {
+    render(<Production />)
+    pointer("pointerdown", titleOf("J-4"))
+    wait(DRAG_HOLD_MS / 2)
+    pointer("pointermove", titleOf("J-4"), { x: 30, y: 20 })
+    expect(copy()).not.toBeNull()
+    wait(DRAG_HOLD_MS)
+    expect(document.querySelector("[data-armed]")).toBeNull()
+    pointer("pointerup", titleOf("J-4"))
+  })
+
+  it("touch: nothing at the mouse's hold; at the long press the copy and its ring, with no move", () => {
+    const onMove = vi.fn()
+    const onOpen = vi.fn()
+    render(<Production onMove={onMove} onOpen={onOpen} />)
+    pointer("pointerdown", titleOf("J-1"), { pointerType: "touch" })
+    wait(DRAG_HOLD_MS)
+    expect(document.querySelector("[data-armed]")).toBeNull()
+    expect(copy()).toBeNull()
+    wait(LONG_PRESS_MS - DRAG_HOLD_MS - 1)
+    expect(copy()).toBeNull()
+    wait(1)
+    expect(copy()).not.toBeNull()
+    expect(cardOf("J-1")).toHaveAttribute("data-moving-origin", "")
+    // Lifted where it was: nothing moves and nothing opens.
+    pointer("pointerup", titleOf("J-1"), { pointerType: "touch" })
+    fireEvent.click(titleOf("J-1"), { detail: 1 })
+    expect(copy()).toBeNull()
+    expect(onMove).not.toHaveBeenCalled()
+    expect(onOpen).not.toHaveBeenCalled()
+  })
+
+  it("never arms a locked card, nor a press on a card's owner or its \"•••\"", () => {
+    render(<Production locked={["J-1"]} />)
+    pointer("pointerdown", titleOf("J-1"))
+    wait(DRAG_HOLD_MS)
+    expect(document.querySelector("[data-armed]")).toBeNull()
+    pointer("pointerup", titleOf("J-1"))
+    const more = within(cardOf("J-2")).getByRole("button", { name: /Plus d'actions pour/ })
+    pointer("pointerdown", more)
+    wait(DRAG_HOLD_MS)
+    expect(document.querySelector("[data-armed]")).toBeNull()
+    pointer("pointerup", more)
   })
 })
 

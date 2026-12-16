@@ -43,6 +43,73 @@ test.describe("the job board on touch", () => {
     await expect(page.getByText("Moved J-2427 to position 2")).toBeVisible()
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
   })
+
+  // Kaleb's change on w5-board-drag (2026-12-16, Δ-247): "the selection ring should appear when you
+  // long press". A finger held still: nothing before the 500ms long press (a touch that moves then is
+  // a scroll), the lifted copy with its ring at the long press, before the finger moves at all.
+  test("375: a long press shows the lifted ring before the finger moves; lifted where it was, nothing moves", async ({ page }) => {
+    await openBoard(page, 375)
+    const box = (await card(page, "J-2427").boundingBox())!
+    const start = { x: box.x + 24, y: box.y + 14 }
+    const copy = page.locator("[data-drag-copy]")
+    const cdp = await page.context().newCDPSession(page)
+    await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [start] })
+    await page.waitForTimeout(250)
+    await expect(copy).toHaveCount(0)
+    await expect(card(page, "J-2427")).not.toHaveAttribute("data-armed", "")
+    // No touchMove was sent: the ring shows at the long press alone.
+    await expect(copy).toHaveCount(1, { timeout: 2_000 })
+    const ring = await copy.evaluate((node) => {
+      const style = getComputedStyle(node)
+      const at = node.getBoundingClientRect()
+      return { style: style.outlineStyle, width: parseFloat(style.outlineWidth), shadow: style.boxShadow, left: at.left, top: at.top }
+    })
+    expect(ring.style).toBe("solid")
+    expect(ring.width).toBeGreaterThanOrEqual(2)
+    expect(ring.shadow).not.toBe("none")
+    // Drawn over the card's own place, which stays empty under it.
+    expect(Math.abs(ring.left - box.x)).toBeLessThanOrEqual(1)
+    expect(Math.abs(ring.top - box.y)).toBeLessThanOrEqual(1)
+    await expect(card(page, "J-2427")).toHaveAttribute("data-moving-origin", "")
+    await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] })
+    await cdp.detach()
+    await expect(copy).toHaveCount(0)
+    expect(await codesIn(page, "draft")).toEqual(["J-2427", "J-2431"])
+    await expect(page.getByTestId("board-peek")).toHaveCount(0)
+  })
+})
+
+// Kaleb's change on w5-board-drag (Δ-247): the armed card's shadow rises on --motion-duration-fast
+// while its ring shows at once; under reduced motion nothing animates as it arms.
+test.describe("the armed ring and reduced motion", () => {
+  for (const motion of ["no-preference", "reduce"] as const) {
+    test(`1280, ${motion}: the ring shows at once${motion === "reduce" ? " and nothing animates" : ", the shadow rises on fast"}`, async ({ page }) => {
+      await page.emulateMedia({ reducedMotion: motion })
+      await openBoard(page, 1280)
+      const box = (await card(page, "J-2421").boundingBox())!
+      await page.mouse.move(box.x + 24, box.y + 14)
+      await page.mouse.down()
+      await expect(card(page, "J-2421")).toHaveAttribute("data-armed", "")
+      const look = await card(page, "J-2421").evaluate((node) => {
+        const style = getComputedStyle(node)
+        const durations = style.transitionDuration.split(",").map((value) => parseFloat(value))
+        const properties = style.transitionProperty.split(",").map((value) => value.trim())
+        return {
+          outline: style.outlineStyle,
+          shadowDuration: durations[properties.indexOf("box-shadow")] ?? 0,
+          outlineAnimated: properties.some((property) => property === "all" || property.startsWith("outline")),
+          running: node.getAnimations().filter((animation) => animation.playState === "running").length,
+        }
+      })
+      expect(look.outline).toBe("solid")
+      expect(look.outlineAnimated).toBe(false)
+      if (motion === "reduce") {
+        expect(look.shadowDuration).toBe(0)
+        expect(look.running).toBe(0)
+      } else expect(look.shadowDuration).toBeCloseTo(0.15, 2)
+      await page.mouse.up()
+    })
+  }
 })
 
 test.describe("the job board's axe", () => {
