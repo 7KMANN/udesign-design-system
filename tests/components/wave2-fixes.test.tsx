@@ -19,6 +19,14 @@ afterEach(() => {
   document.documentElement.lang = "fr-CA"
 })
 
+// A mouse comes over the trigger: Base UI's tooltip reads the pointer's type on pointerenter and
+// waits its delay from the mouse's last move over it (wave 5, W5-12).
+function hoverWithMouse(element: HTMLElement) {
+  fireEvent.pointerEnter(element, { pointerType: "mouse" })
+  fireEvent.mouseEnter(element)
+  fireEvent.mouseMove(element)
+}
+
 describe("Tooltip's delay comes from its provider (fix 2)", () => {
   beforeEach(() => {
     vi.useFakeTimers()
@@ -37,7 +45,7 @@ describe("Tooltip's delay comes from its provider (fix 2)", () => {
       </TooltipProvider>,
     )
     act(() => {
-      fireEvent.pointerMove(screen.getByRole("button", { name: "Explain status" }), { pointerType: "mouse" })
+      hoverWithMouse(screen.getByRole("button", { name: "Explain status" }))
     })
     act(() => {
       vi.advanceTimersByTime(0)
@@ -53,7 +61,7 @@ describe("Tooltip's delay comes from its provider (fix 2)", () => {
       </Tooltip>,
     )
     act(() => {
-      fireEvent.pointerMove(screen.getByRole("button", { name: "Explain status" }), { pointerType: "mouse" })
+      hoverWithMouse(screen.getByRole("button", { name: "Explain status" }))
     })
     act(() => {
       vi.advanceTimersByTime(399)
@@ -75,7 +83,7 @@ describe("Tooltip's delay comes from its provider (fix 2)", () => {
       </TooltipProvider>,
     )
     act(() => {
-      fireEvent.pointerMove(screen.getByRole("button", { name: "Explain status" }), { pointerType: "mouse" })
+      hoverWithMouse(screen.getByRole("button", { name: "Explain status" }))
     })
     act(() => {
       vi.advanceTimersByTime(699)

@@ -165,7 +165,7 @@ export default examplePage({
             <h1 className="ud-h2">Order UD-1042</h1>
           </div>
           <Dialog open onOpenChange={none}>
-            <DialogContent closeLabel="Fermer" onOpenAutoFocus={(event) => event.preventDefault()}>
+            <DialogContent closeLabel="Fermer" initialFocus={false}>
               <DialogHeader>
                 <DialogTitle>Partager la commande</DialogTitle>
                 <DialogDescription>The page under the dialog is inert, so the toast renders in the dialog's toast slot.</DialogDescription>

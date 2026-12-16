@@ -26,8 +26,16 @@ import { NO_TOUCH_DRAG, NO_TOUCH_HOLD } from "./touch-reach"
 //   7. No console error.
 
 // Slice 3 (W2-22) adds the bottom Drawer, a Base UI host: the Popover, the Menu and the Picker run
-// inside it, and the Radix Select and Tooltip have checks of their own below.
-const HOSTS = ["dialog", "sheet", "drawer", "none"] as const
+// inside it, and the Select and Tooltip have checks of their own below.
+//
+// Wave 5 slice 2 (W5-10, W5-13; Δ-S2c, Δ-S2f proposed): the Dialog and the Sheet are Base UI's now,
+// so a popup inside them portals to <body> (as in the Drawer) and nothing hides it. "radix" is a
+// consumer's own Radix dialog (@radix-ui/react-dialog used directly in the fixture): the foreign host,
+// whose popups still portal into it. Check 3 also asks that the focus goes back to the button that
+// opened the host, and the Select and the Tooltip (Base UI's since v5.0.0) run in every host.
+const HOSTS = ["dialog", "sheet", "drawer", "radix", "none"] as const
+/** The hosts the registry draws on Base UI: a popup inside them portals to <body>, beside them. */
+const BASE_UI_HOSTS: readonly Host[] = ["dialog", "sheet", "drawer"]
 const SIZES = [
   { name: "1280", viewport: { width: 1280, height: 800 }, touch: false },
   { name: "375 touch", viewport: { width: 375, height: 812 }, touch: true },
@@ -127,7 +135,7 @@ const WIDGETS: readonly Widget[] = [
   },
   {
     name: "menu",
-    hosts: ["dialog", "sheet", "drawer"],
+    hosts: ["dialog", "sheet", "drawer", "radix"],
     closesOnItem: true,
     popup: '[data-testid="widget-popup"]',
     scroller: '[data-testid="widget-popup"]',
@@ -166,7 +174,7 @@ const WIDGETS: readonly Widget[] = [
   },
   {
     name: "picker",
-    hosts: ["dialog", "sheet", "drawer"],
+    hosts: ["dialog", "sheet", "drawer", "radix"],
     closesOnItem: true,
     popup: '[data-slot="picker-content"]',
     scroller: '[data-slot="picker-list"]',
@@ -315,6 +323,16 @@ async function expectGone(target: Locator, what = "it") {
   await expect(target, `${what} unmounts once its exit has run`).toHaveCount(0)
 }
 
+/**
+ * Waits until a Select's list is closed and hidden. Base UI's Select mounts its list once its trigger
+ * has the focus and keeps it, hidden, while it is closed (W5-11), so it never unmounts.
+ */
+async function expectListClosed(target: Locator) {
+  await expect(target.and(target.page().locator(STILL_OPEN)), "the list closes").toHaveCount(0)
+  await expect.poll(() => animationsRunning(target), { message: "the list's exit runs to its end" }).toBe(0)
+  await expect(target, "the list is hidden once its exit has run").toBeHidden()
+}
+
 /** Waits until the popup is gone (expectGone). */
 async function expectClosed(page: Page, widget: Widget = POPOVER) {
   await expectGone(popup(page, widget), "the popup")
@@ -399,9 +417,10 @@ export function defineOverlayNesting(engine: BrowserName) {
               // popup closes once focus leaves it (plan 3.5: "Tab moves through its content"); a
               // modal menu closes on Tab and the focus moves on from its trigger.
               await openWidget(page, w, size.touch, engine)
-              // In the Drawer a Base UI child popup portals to <body> as a child of the Drawer's own
-              // tree (D-80, Δ-129), so the focus may sit in the popup or in the host.
-              const inScope = hostName === "drawer" ? `[data-testid="host"], ${w.popup}` : '[data-testid="host"]'
+              // In a Base UI host (the Drawer, and since v5.0.0 the Dialog and the Sheet) a child popup
+              // portals to <body> as a child of the host's own tree (D-80, Δ-129, Δ-S2c), so the focus
+              // may sit in the popup or in the host. In a Radix host the popup sits inside it.
+              const inScope = BASE_UI_HOSTS.includes(hostName) ? `[data-testid="host"], ${w.popup}` : '[data-testid="host"]'
               // Polled, not read once: at the host's last control Tab lands on the Drawer's focus guard,
               // which moves the focus back to the first control on the next animation frame (Base UI's
               // enqueueFocus). Read in the same frame the focus was still on the guard, and a second
@@ -466,6 +485,8 @@ export function defineOverlayNesting(engine: BrowserName) {
               await page.keyboard.press("Escape")
               // The host leaves on fast (W2-21) and unmounts when that ends.
               await expectGone(host(page), "the host")
+              // And the focus goes back to the button that opened it (W5-13).
+              await expect.poll(() => page.evaluate(() => document.activeElement?.getAttribute("data-testid")), { message: "the focus returns to the host's trigger" }).toBe("open-host")
             }
             expect(errors, "no console error (check 7)").toEqual([])
           })
@@ -512,12 +533,14 @@ export function defineOverlayNesting(engine: BrowserName) {
             await openWidget(page, w, size.touch, engine)
             await expect(w.popupName ? page.getByRole(w.popupRole, { name: w.popupName }) : page.getByRole(w.popupRole)).toBeVisible()
             await expect(page.getByRole(w.itemRole, { name: w.itemName })).toBeVisible()
-            if (hostName === "drawer") {
-              // The Drawer is Base UI's: its child popups portal to <body> as children of its tree, so
-              // nothing hides them (Δ-129). Neither aria-hidden nor inert reaches the popup.
+            if (BASE_UI_HOSTS.includes(hostName)) {
+              // A Base UI host's child popups portal to <body> as children of its tree, so nothing
+              // hides them (Δ-129; the Dialog and the Sheet since v5.0.0, Δ-S2c). Neither aria-hidden
+              // nor inert reaches the popup, and it is not inside the host's box.
               expect(await popup(page, w).evaluate((el) => Boolean(el.closest('[aria-hidden="true"], [inert]')))).toBe(false)
-            } else if (hostName !== "none") {
-              // Portalled into the host, so Radix does not hide it: it sits inside the host's tree.
+              expect(await popup(page, w).evaluate((el) => Boolean(el.closest('[data-testid="host"]')))).toBe(false)
+            } else if (hostName === "radix") {
+              // Portalled into the foreign host, so Radix does not hide it: it sits inside the host's tree.
               expect(await popup(page, w).evaluate((el) => Boolean(el.closest('[data-testid="host"]')))).toBe(true)
             }
             await atRest(page, w)
@@ -529,10 +552,12 @@ export function defineOverlayNesting(engine: BrowserName) {
         }
       }
 
-      // Plan section 2.2: a submenu, and a picker inside a popover, inside each host.
-      for (const hostName of ["dialog", "sheet"] as const) {
+      // Plan section 2.2: a submenu, and a picker inside a popover, inside each host (and a Radix
+      // one since v5.0.0, W5-13).
+      for (const hostName of ["dialog", "sheet", "radix"] as const) {
         for (const name of ["menu", "context-menu"] as const) {
           const w = WIDGETS.find((entry) => entry.name === name)!
+          if (!w.hosts.includes(hostName)) continue
           test(`${name} inside a ${hostName}: a submenu opens, its item runs, and Escape or Left steps back one level`, async ({ page }) => {
             const errors = watchErrors(page)
             await goto(page, fixture(hostName, name))
@@ -583,8 +608,10 @@ export function defineOverlayNesting(engine: BrowserName) {
           const outer = page.getByTestId("outer-popup")
           await expect(outer).toBeVisible()
           await openWidget(page, picker, size.touch, engine)
-          // The picker's popup portals to the host, above the popover, never clipped by it.
-          expect(await popup(page, picker).evaluate((el) => Boolean(el.closest('[data-testid="host"]')))).toBe(true)
+          // The picker's popup portals to <body> beside a Base UI host, or into a Radix one, above the
+          // popover either way, never clipped by it (Δ-S2c).
+          expect(await popup(page, picker).evaluate((el) => Boolean(el.closest('[data-testid="host"]')))).toBe(hostName === "radix")
+          expect(await popup(page, picker).evaluate((el) => Boolean(el.closest('[data-testid="outer-popup"]')))).toBe(false)
           const option = picker.item(page)
           if (size.touch) await tap(option)
           else await option.click()
@@ -604,75 +631,90 @@ export function defineOverlayNesting(engine: BrowserName) {
         })
       }
 
-      // W2-22: Radix overlays inside the Base UI Drawer. The Select picks and Escape closes one layer
-      // at a time; the Tooltip opens on focus, Escape closes the tooltip only, and a tap never
-      // shows one (D-82). Both pass, so a drawer needs neither NativeSelect nor a rule against tooltips.
-      test("a Radix Select inside the drawer: it picks, then Escape closes the list, then the drawer", async ({ page }) => {
-        const errors = watchErrors(page)
-        await goto(page, fixture("drawer", "select"))
-        await press(page, "open-host", size.touch)
-        await expect(host(page)).toBeVisible()
-        await press(page, "widget-trigger", size.touch)
-        await expect(page.getByTestId("widget-popup")).toBeVisible()
-        if (size.touch) await tap(page.getByTestId("widget-item"))
-        else await page.getByTestId("widget-item").click()
-        await expect(page.getByTestId("widget-ran")).toHaveText("1")
-        await expectGone(page.getByTestId("widget-popup"), "the list")
-        await expect(host(page)).toBeVisible()
-        await expect(page.getByTestId("widget-trigger")).toContainText("In production")
-        await page.getByTestId("widget-trigger").focus()
-        await page.keyboard.press("Enter")
-        await expect(page.getByTestId("widget-popup")).toBeVisible()
-        await page.keyboard.press("Escape")
-        await expectGone(page.getByTestId("widget-popup"), "the list")
-        await expect(host(page), "the first Escape closes the list only").toBeVisible()
-        await page.keyboard.press("Escape")
-        await expectGone(host(page), "the host")
-        expect(errors, "no console error (check 7)").toEqual([])
-      })
+      // W2-22: the Select and the Tooltip inside the Drawer, and since v5.0.0 (both on Base UI, W5-11,
+      // W5-12) inside every host. The Select picks and Escape closes one layer at a time; the Tooltip
+      // opens on focus, Escape closes the tooltip only, and a tap never shows one (D-82). A toast fired
+      // inside a registry host shows in its slot (W2-19); a Radix host has no slot.
+      for (const hostName of ["dialog", "sheet", "drawer", "radix"] as const) {
+        test(`a Select inside a ${hostName}: it picks, then Escape closes the list, then the host`, async ({ page }) => {
+          // Base UI's Select picks an option on its pointerup after a pointerdown on the trigger; a tap
+          // in Playwright's WebKit at 375 sends no click after it (wave 2 open issue 1, as the
+          // Combobox's options before tapSelects), so the tap is a named fixme there.
+          test.fixme(engine === "webkit" && size.touch, "Base UI Select: a tap on an option in Playwright's WebKit at 375 does not pick it (W5-13, Δ-S2f); a real iPhone is unconfirmed")
+          const errors = watchErrors(page)
+          await goto(page, fixture(hostName, "select"))
+          await press(page, "open-host", size.touch)
+          await expect(host(page)).toBeVisible()
+          await press(page, "widget-trigger", size.touch)
+          await expect(page.getByTestId("widget-popup")).toBeVisible()
+          if (BASE_UI_HOSTS.includes(hostName)) expect(await page.getByTestId("widget-popup").evaluate((el) => Boolean(el.closest('[data-testid="host"], [aria-hidden="true"], [inert]')))).toBe(false)
+          else expect(await page.getByTestId("widget-popup").evaluate((el) => Boolean(el.closest('[data-testid="host"]')))).toBe(true)
+          if (size.touch) await tap(page.getByTestId("widget-item"))
+          else await page.getByTestId("widget-item").click()
+          await expect(page.getByTestId("widget-ran")).toHaveText("1")
+          await expectListClosed(page.getByTestId("widget-popup"))
+          await expect(host(page)).toBeVisible()
+          await expect(page.getByTestId("widget-trigger")).toContainText("In production")
+          await page.getByTestId("widget-trigger").focus()
+          await page.keyboard.press("Enter")
+          await expect(page.getByTestId("widget-popup")).toBeVisible()
+          await page.keyboard.press("Escape")
+          await expectListClosed(page.getByTestId("widget-popup"))
+          await expect(host(page), "the first Escape closes the list only").toBeVisible()
+          await expect.poll(() => page.evaluate(() => document.activeElement?.getAttribute("data-testid")), { message: "the focus returns to the select" }).toBe("widget-trigger")
+          await page.keyboard.press("Escape")
+          await expectGone(host(page), "the host")
+          expect(errors, "no console error (check 7)").toEqual([])
+        })
 
-      test("a Radix Tooltip inside the drawer: focus shows it at once with its shortcut, Escape closes it only", async ({ page }) => {
-        const errors = watchErrors(page)
-        await goto(page, fixture("drawer", "tooltip"))
-        await press(page, "open-host", size.touch)
-        await expect(host(page)).toBeVisible()
-        if (size.touch) {
-          await tap(page.getByTestId("widget-trigger"))
-          await page.waitForTimeout(700)
-          await expect(page.getByTestId("widget-popup"), "a tap never shows a tooltip").toHaveCount(0)
-          expect(errors).toEqual([])
-          return
-        }
-        await page.getByTestId("widget-trigger").focus()
-        await expect(page.getByTestId("widget-popup")).toBeVisible({ timeout: 300 })
-        await expect(page.getByTestId("widget-trigger")).toHaveAttribute("aria-keyshortcuts", "Control+K Meta+K")
-        // Radix draws the content twice (the second copy is the hidden label): the first holds 2 keycaps.
-        await expect(page.locator('[data-slot="tooltip-shortcut"]').first().locator('[data-slot="kbd"]')).toHaveCount(2)
-        await page.keyboard.press("Escape")
-        await expectGone(page.getByTestId("widget-popup"), "the tooltip")
-        await expect(host(page), "the first Escape closes the tooltip only").toBeVisible()
-        await page.keyboard.press("Escape")
-        await expectGone(host(page), "the host")
-        expect(errors, "no console error (check 7)").toEqual([])
-      })
+        test(`a Tooltip inside a ${hostName}: focus shows it at once with its shortcut, Escape closes it only`, async ({ page }) => {
+          const errors = watchErrors(page)
+          await goto(page, fixture(hostName, "tooltip"))
+          await press(page, "open-host", size.touch)
+          await expect(host(page)).toBeVisible()
+          if (size.touch) {
+            await tap(page.getByTestId("widget-trigger"))
+            await page.waitForTimeout(700)
+            await expect(page.getByTestId("widget-popup"), "a tap never shows a tooltip").toHaveCount(0)
+            expect(errors).toEqual([])
+            return
+          }
+          // A host opened by a click puts the focus in it without a focus ring; Tab to the trigger,
+          // as a keyboard does, so it shows the ring and opens the tooltip at once.
+          await page.getByTestId("before").focus()
+          await page.keyboard.press("Tab")
+          await expect(page.getByTestId("widget-trigger")).toBeFocused()
+          await expect(page.getByTestId("widget-popup")).toBeVisible({ timeout: 300 })
+          await expect(page.getByTestId("widget-popup")).toHaveRole("tooltip")
+          await expect(page.getByTestId("widget-trigger")).toHaveAttribute("aria-keyshortcuts", "Control+K Meta+K")
+          await expect(page.locator('[data-slot="tooltip-shortcut"]').first().locator('[data-slot="kbd"]')).toHaveCount(2)
+          await page.keyboard.press("Escape")
+          await expectGone(page.getByTestId("widget-popup"), "the tooltip")
+          await expect(host(page), "the first Escape closes the tooltip only").toBeVisible()
+          await page.keyboard.press("Escape")
+          await expectGone(host(page), "the host")
+          expect(errors, "no console error (check 7)").toEqual([])
+        })
 
-      test("an undo toast fired inside the drawer shows in the drawer's slot and its action works", async ({ page }) => {
-        const errors = watchErrors(page)
-        await goto(page, fixture("drawer", "toast"))
-        await press(page, "open-host", size.touch)
-        await expect(host(page)).toBeVisible()
-        await press(page, "widget-trigger", size.touch)
-        await expect(page.getByTestId("widget-ran")).toHaveText("1")
-        const toast = page.locator('[data-slot="toast"]', { hasText: "Job archived" })
-        await expect(toast).toBeVisible()
-        expect(await toast.evaluate((el) => Boolean(el.closest('[data-slot="overlay-toast-slot"]'))), "inline in the host's slot").toBe(true)
-        const action = toast.locator('[data-slot="toast-action"]')
-        if (size.touch) await tap(action)
-        else await action.click()
-        await expect(page.getByTestId("widget-ran")).toHaveText("0")
-        await expect(host(page)).toBeVisible()
-        expect(errors, "no console error (check 7)").toEqual([])
-      })
+        if (hostName === "radix") continue
+        test(`an undo toast fired inside the ${hostName} shows in its slot and its action works`, async ({ page }) => {
+          const errors = watchErrors(page)
+          await goto(page, fixture(hostName, "toast"))
+          await press(page, "open-host", size.touch)
+          await expect(host(page)).toBeVisible()
+          await press(page, "widget-trigger", size.touch)
+          await expect(page.getByTestId("widget-ran")).toHaveText("1")
+          const toast = page.locator('[data-slot="toast"]', { hasText: "Job archived" })
+          await expect(toast).toBeVisible()
+          expect(await toast.evaluate((el) => Boolean(el.closest('[data-testid="host"] [data-slot="overlay-toast-slot"]'))), "inline in the host's slot").toBe(true)
+          const action = toast.locator('[data-slot="toast-action"]')
+          if (size.touch) await tap(action)
+          else await action.click()
+          await expect(page.getByTestId("widget-ran")).toHaveText("0")
+          await expect(host(page)).toBeVisible()
+          expect(errors, "no console error (check 7)").toEqual([])
+        })
+      }
 
       if (engine === "webkit" && !size.touch) {
         // Spike section 13: under load WebKit at 1280 once closed a popup right after it was reopened,
@@ -719,6 +761,26 @@ export function defineOverlayNesting(engine: BrowserName) {
           await expect(host(page)).toBeVisible()
         })
 
+        // W5-08 (Δ-S2a): under reduced motion the Dialog and the Sheet only fade (no scale, no slide),
+        // at once, and open with no transform.
+        for (const hostName of ["dialog", "sheet"] as const) {
+          test(`reduced motion: the ${hostName} opens with no transform and leaves at once`, async ({ page }) => {
+            await page.emulateMedia({ reducedMotion: "reduce" })
+            await goto(page, fixture(hostName, "popover"))
+            await page.getByTestId("open-host").click()
+            await expect(host(page)).toBeVisible()
+            const style = await host(page).evaluate((el) => {
+              const computed = getComputedStyle(el)
+              return { duration: computed.transitionDuration, transform: [computed.transform, computed.translate, computed.scale].join(" ") }
+            })
+            expect(style.duration).toMatch(/^0s(, 0s)*$/)
+            expect(style.transform, "no scale and no slide").toBe("none none none")
+            await page.keyboard.press("Escape")
+            await expect(host(page)).toHaveCount(0, { timeout: 500 })
+            await expect.poll(() => page.evaluate(() => document.activeElement?.getAttribute("data-testid"))).toBe("open-host")
+          })
+        }
+
         // Spike 3.5: DialogContent centred by inset-0, m-auto and h-fit lays out the box today's
         // translate classes did, at the spike's five sizes (WebKit at 375 was 0.1px off in the spike).
         for (const viewport of [
@@ -756,7 +818,10 @@ export function defineOverlayNesting(engine: BrowserName) {
       // own. It opens over each host from a field by Ctrl+K and from its button; an action runs after it
       // closes and the focus goes back; Tab stays in it; Escape closes it, then the host; its list
       // scrolls and the page does not; axe adds nothing; no console error. Full screen at 375.
-      for (const hostName of HOSTS) {
+      // A consumer's own Radix dialog is left out: its focus trap and outside press treat the command
+      // menu (a registry Dialog on Base UI since v5.0.0, portalled to <body>) as outside it. A consumer
+      // moves its dialogs to the registry's (CHANGELOG v5.0.0, For GlobalVision; Δ-S2c).
+      for (const hostName of HOSTS.filter((name) => name !== "radix")) {
         const where = hostName === "none" ? "on a bare page" : `over a ${hostName}`
         const menu = (page: Page) => page.locator("[data-command-menu]")
         const field = (page: Page) => page.getByRole("combobox", { name: "Search commands" })
@@ -820,6 +885,9 @@ export function defineOverlayNesting(engine: BrowserName) {
           const before = await new AxeBuilder({ page }).include(scope).analyze()
           await press(page, "widget-trigger", size.touch)
           await expect(menu(page)).toBeVisible()
+          // Axe reads the colours once the menu has entered: Base UI's Dialog (W5-08) fades it in on a
+          // transition from data-starting-style, and a contrast read mid-fade fails.
+          await menu(page).evaluate((el) => Promise.all(el.getAnimations({ subtree: true }).map((animation) => animation.finished.catch(() => undefined))))
           const list = page.locator('[data-slot="command-menu-list"]')
           const room = await list.evaluate((el) => ({ scrollHeight: el.scrollHeight, clientHeight: el.clientHeight }))
           expect(room.scrollHeight, "the long list is taller than its room").toBeGreaterThan(room.clientHeight)
@@ -860,8 +928,9 @@ export function defineOverlayNesting(engine: BrowserName) {
           const positioner = page.locator('[data-slot="popover-positioner"]')
           await expect(positioner).toHaveAttribute("data-scenario", "task")
           await expect(positioner).toHaveAttribute("data-density", "compact")
-          // The popup portals into the dialog, the host the context gives it.
-          expect(await positioner.evaluate((el) => Boolean(el.closest('[data-slot="dialog-content"]')))).toBe(true)
+          // The popup portals to <body>, beside the dialog (a Base UI host since v5.0.0, Δ-S2c), and
+          // still copies the region it was opened from.
+          expect(await positioner.evaluate((el) => Boolean(el.closest('[data-slot="dialog-content"]')))).toBe(false)
         })
       }
     })

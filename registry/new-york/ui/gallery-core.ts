@@ -299,9 +299,12 @@ function typing(el: EventTarget | undefined): boolean {
   return Boolean(node && (node.isContentEditable || /^(input|textarea|select)$/i.test(node.nodeName ?? "")))
 }
 
-// A gallery the page has set aside: in an inert or aria-hidden subtree, as a modal hides its siblings.
+// A gallery the page has set aside: in an inert or aria-hidden subtree, as a modal hides its siblings,
+// or under the mark Base UI puts on the page behind an open modal (data-base-ui-inert). Base UI sets
+// it in the task the modal opens in and moves the focus in a frame later, so until then the key
+// reaches the page, not the dialog (wave 5, Δ-S2a proposed).
 function setAside(root: HTMLElement): boolean {
-  return root.closest('[inert], [aria-hidden="true"]') !== null
+  return root.closest('[inert], [aria-hidden="true"], [data-base-ui-inert]') !== null
 }
 
 // The dialog that holds the focus, if any: an aria-modal element, a role of dialog or alertdialog,

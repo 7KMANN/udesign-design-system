@@ -116,7 +116,7 @@ const PAGES_BY_BUILDER: Record<string, readonly string[]> = {
   "wave 4 slice 4 (W4-22 to W4-26)": ["editable-text", "property-list", "record-layout", "timeline", "steps", "disclosure"],
   // Wave 4 slice 5 (W4-28 to W4-33): its pages here.
   // Wave 5 slice 1 (W5-01 to W5-07) adds no page: its parts keep theirs.
-  // Wave 5 slice 2 (overlays on Base UI): its pages here.
+  // Wave 5 slice 2 (W5-08 to W5-12) adds no page: dialog, sheet, select and tooltip gain a compare block.
   // Wave 5 slice 3 (the board, D-111): its pages here.
   // Wave 5 slice 4 (the edit grid, D-112): its pages here.
   // Wave 5 slice 5 (integration): its pages here.

@@ -49,7 +49,7 @@ const MIRROR = {
   drawer: "needs script for the swipe, the snap points and the keyboard inset (Base UI); a static page uses the bottom ud-sheet (W2-26)",
   "copy-button": ["ud-copy", "ud-copy-status"],
   alert: ["ud-alert", "ud-alert-neutral", "ud-alert-info", "ud-alert-success", "ud-alert-warning", "ud-alert-danger", "ud-alert-progress", "ud-alert-brand", "ud-alert-title", "ud-alert-description", "ud-alert-icon", "ud-alert-actions", "ud-alert-dismiss", "ud-alert-flush"],
-  select: "Radix behaviour, and a native <select> is ban 9",
+  select: "Base UI behaviour, and a native <select> is ban 9",
   "native-select": ["ud-native-select"],
   "choice-group": ["ud-choice-group", "ud-choice-group-items", "ud-choice", "ud-choice-label", "ud-choice-swatch", "ud-choice-mark", "ud-choice-detail", "ud-choice-group-note"],
   gallery: ["ud-gallery", "ud-gallery-main", "ud-gallery-thumbs", "ud-gallery-thumb", "ud-gallery-whole", "ud-gallery-view", "ud-gallery-view-close"],
@@ -64,7 +64,7 @@ const MIRROR = {
   field: "no generator wrote a label, hint and error group; .ud-label covers the label",
   dialog: ["ud-dialog", "ud-dialog-header", "ud-dialog-title", "ud-dialog-description", "ud-dialog-footer", "ud-dialog-close"],
   sheet: ["ud-sheet", "ud-dialog-header", "ud-dialog-title", "ud-dialog-description", "ud-dialog-footer", "ud-dialog-close"],
-  tooltip: "needs script for positioning; no generator wrote one",
+  tooltip: "needs script for positioning (Base UI); no generator wrote one",
   tabs: "needs script for roving focus; the underline look ships as ud-link-tabs, LinkTabs' twin, links rather than tabs",
   "icon-button": ["ud-btn-icon"],
   "progress-ring": "motion primitive, renders computed values; no static use",
@@ -123,7 +123,9 @@ const MIRROR = {
   "editable-text": "editing in place needs script (the keys, the save and its refusal, the undo toast); a static page edits in a form with ud-input",
   // Wave 4 slice 5 (W4-28 to W4-33): its entries here.
   // Wave 5 slice 1 (W5-04 to W5-07): no new item; the reasons above say Base UI where a part moved.
-  // Wave 5 slice 2 (overlays on Base UI): its entries here.
+  // Wave 5 slice 2 (W5-08 to W5-12): no new item; Select's and Tooltip's reasons above say Base UI.
+  // Dialog, Sheet and ConfirmDialog keep their twins (ud-dialog, ud-sheet), which already move on
+  // @starting-style and nothing at rest, as the Base UI parts now do.
   // Wave 5 slice 3 (the board, D-111): its entries here.
   // Wave 5 slice 4 (the edit grid, D-112): its entries here.
   // Wave 5 slice 5 (integration): its entries here.

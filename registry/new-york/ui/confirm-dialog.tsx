@@ -1,10 +1,12 @@
 "use client"
 
 import * as React from "react"
+import { AlertDialog } from "@base-ui/react/alert-dialog"
 
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
+import { DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
+import { escapeHandledInside, type OverlayContainer } from "@/components/ui/use-overlay"
 
 // ConfirmDialog (wave 2, W2-20; roadmap spec 11; D-81 proposed). The last of the tiers, after undo:
 // a change that applies at once gets the undo toast (Toaster); a thing that goes to a trash gets a
@@ -12,7 +14,9 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 // payment or a refund, anything sent outside the app, and every NocoDB delete get the destructive
 // confirm. A confirmed action is not on the undo stack.
 //
-// - role="alertdialog". A press outside does nothing: the choice is made with a button or Escape.
+// - On Base UI's AlertDialog since v5.0.0 (W5-09; D-109, Δ-S2b proposed), with the registry's
+//   DialogContent: role="alertdialog", modal, and a press outside does nothing (Base UI's own rule
+//   for an alert dialog): the choice is made with a button or Escape. Its API is unchanged.
 // - The title is a statement ("Supprimer 3 commandes") and the confirm label repeats it, never "OK".
 // - The confirm is destructive (or secondary for the trash tier) with pending; never the accent.
 //   Cancel is outline and takes the focus, so Enter on open does nothing it cannot take back.
@@ -33,8 +37,9 @@ const confirmLanguage = (): ConfirmLanguage => (typeof document !== "undefined" 
 export interface ConfirmDialogProps {
   open?: boolean
   defaultOpen?: boolean
-  onOpenChange?: (open: boolean) => void
-  /** The control that opens it, rendered through DialogTrigger asChild. Leave it out for a controlled dialog. */
+  /** Called as it opens or closes; Base UI's details come second (why it closes: details.reason). */
+  onOpenChange?: (open: boolean, details?: AlertDialog.Root.ChangeEventDetails) => void
+  /** The control that opens it, rendered as DialogTrigger's render (a Button). Leave it out for a controlled dialog. */
   trigger?: React.ReactElement
   /** A statement of what happens: "Supprimer 3 commandes". */
   title: string
@@ -58,7 +63,7 @@ export interface ConfirmDialogProps {
   /** The width: sm (the default here, 320) or md (480). */
   size?: "sm" | "md"
   /** Where it renders, in place of <body>, as DialogContent's. */
-  container?: HTMLElement | null
+  container?: OverlayContainer
   /**
    * Where the focus goes once it closes, read at that moment. A confirm opened from a menu item needs
    * it: the item is gone by then. Leave it out to return to the trigger, or to what had the focus.
@@ -90,15 +95,18 @@ function ConfirmDialog({
   const cancelRef = React.useRef<HTMLButtonElement>(null)
   const words = CONFIRM_WORDS[confirmLanguage()]
 
-  const setOpen = (next: boolean) => {
+  const setOpen = (next: boolean, details?: AlertDialog.Root.ChangeEventDetails) => {
     if (openProp === undefined) setUncontrolled(next)
-    onOpenChange?.(next)
+    onOpenChange?.(next, details)
   }
   // Every way out (Escape, Cancel, the close) waits while the action runs (D-40).
-  const requestOpen = (next: boolean) => {
-    if (!next && pending) return
+  const requestOpen = (next: boolean, details?: AlertDialog.Root.ChangeEventDetails) => {
+    if (!next && pending) {
+      details?.cancel()
+      return
+    }
     if (!next) setError(null)
-    setOpen(next)
+    setOpen(next, details)
   }
 
   const confirm = async () => {
@@ -127,35 +135,26 @@ function ConfirmDialog({
   }
 
   return (
-    <Dialog open={open} onOpenChange={requestOpen}>
-      {trigger ? <DialogTrigger asChild>{trigger}</DialogTrigger> : null}
+    <AlertDialog.Root
+      open={open}
+      onOpenChange={(next, details) => {
+        // An Escape a layer inside already handled (a toast's own keys) does not close it.
+        if (escapeHandledInside(next, details)) return
+        requestOpen(next, details)
+      }}
+    >
+      {trigger ? <DialogTrigger render={trigger} /> : null}
       <DialogContent
-        role="alertdialog"
         size={size}
         container={container}
         hideClose
         data-slot="confirm-dialog"
         data-tone={tone}
         aria-busy={pending || undefined}
-        // With no description, nothing points at a missing id and Radix does not warn (Δ-113).
-        {...(description ? {} : { "aria-describedby": undefined })}
         // Cancel takes the focus: Enter on open does nothing it cannot take back.
-        onOpenAutoFocus={(event) => {
-          event.preventDefault()
-          cancelRef.current?.focus()
-        }}
-        onCloseAutoFocus={(event) => {
-          const target = finalFocus?.()
-          if (!target) return
-          event.preventDefault()
-          target.focus()
-        }}
-        // No outside dismiss: the choice is made with a button or Escape.
-        onPointerDownOutside={(event) => event.preventDefault()}
-        onInteractOutside={(event) => event.preventDefault()}
-        onEscapeKeyDown={(event) => {
-          if (pending) event.preventDefault()
-        }}
+        initialFocus={cancelRef}
+        // A finalFocus that finds nothing falls back to the trigger, or to what had the focus.
+        finalFocus={finalFocus ? () => finalFocus() ?? true : undefined}
       >
         <DialogHeader>
           <DialogTitle>{title}</DialogTitle>
@@ -177,7 +176,7 @@ function ConfirmDialog({
           </Button>
         </DialogFooter>
       </DialogContent>
-    </Dialog>
+    </AlertDialog.Root>
   )
 }
 

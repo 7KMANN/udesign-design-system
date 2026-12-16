@@ -4,27 +4,33 @@ import * as React from "react"
 
 import { cn } from "@/lib/utils"
 
-// The overlay foundation (wave 2, D-76 proposed; base-ui-spike.md section 4). While Dialog and Sheet
-// stay on Radix, every Base UI popup (Popover, then Menu, ContextMenu, Combobox, Picker) follows one
-// rule, built here once so no app has to know it:
+// The overlay foundation (wave 2, D-76; wave 5, D-109, Δ-S2c proposed). Every overlay of the registry is
+// on Base UI since v5.0.0: Dialog, Sheet, ConfirmDialog, Drawer, Select, Tooltip, Popover, Menu,
+// ContextMenu, Combobox and Picker. The rules are built here once, so no app has to know them:
 //
-// 1. Portal into the host. DialogContent and SheetContent provide their element through
-//    OverlayHostContext. A popup reads the context first; without it, its hidden anchor finds the
-//    nearest [role="dialog"] or [role="alertdialog"] above it, skipping dialogs Base UI owns (their
-//    popups portal to <body> as Base UI intends). A container prop overrides both. Radix's focus
-//    trap, outside press and scroll lock then count the popup as inside the dialog.
-// 2. Position fixed (the wrappers' default), so the dialog's own scroll does not clip the popup.
-// 3. Guard Escape: Radix closes its dialog on a capture-phase keydown on the document. The guard
-//    listens on the window, before it, and prevents the event while its popup is open, so the first
-//    Escape closes the popup only. Base UI closes its popup either way. A page's own Escape handler
-//    checks event.defaultPrevented the same way.
-// 4. No transform on an open DialogContent (dialog.tsx): a transformed ancestor clips a fixed popup.
+// 1. Where a popup portals. Inside a registry Dialog, Sheet or Drawer (a Base UI host) it portals to
+//    <body>, as Base UI intends: Base UI's floating tree keeps it a child of the host for the focus
+//    trap, the outside press and Escape, and its focus returns to its own trigger (base-ui-spike.md
+//    section 2, the Base UI Dialog rows: portalled into the dialog, the focus went back to the dialog).
+//    The hosts say so through OverlayHostContext with no element. Inside a foreign Radix dialog (a
+//    consumer's stock shadcn file) the hidden anchor finds the nearest [role="dialog"] or
+//    [role="alertdialog"] above it, skipping dialogs inside a Base UI portal, and the popup portals
+//    into it, so Radix's focus trap, outside press and scroll lock count it as inside (the
+//    foreign-dialog fallback, kept for v4 consumers' own Radix files). A container prop overrides both.
+// 2. Position fixed (the wrappers' default), so a dialog's own scroll does not clip the popup.
+// 3. Guard Escape: a capture-phase keydown on the window prevents Escape while the popup is open, so
+//    a foreign Radix dialog (whose listener runs in the capture phase on the document) skips it, and a
+//    Base UI host's onOpenChange cancels an Escape already handled inside it (escapeHandledInside).
+//    Base UI closes its popup either way. The first Escape closes the topmost popup only. A page's own
+//    Escape handler checks event.defaultPrevented the same way.
+// 4. No transform on an open Dialog or Sheet: their motion runs on data-starting-style and
+//    data-ending-style and leaves nothing at rest, since a transformed ancestor clips a fixed popup.
 //
 // A portalled overlay also leaves the region it was opened from, so the anchor copies the nearest
 // data-scenario, data-density and data-density-default above it onto the overlay's root. <html>'s
 // own values need no copy.
 //
-// No Base UI import: Dialog, Sheet, Select and Tooltip (Radix) use it too, and it ships in core.
+// No Base UI import: it ships in core and holds plain React only.
 
 /** A Base UI part's className: a string, or a function of the part's state. */
 export type StateClassName<State> = string | ((state: State) => string | undefined) | undefined
@@ -38,7 +44,10 @@ function withBaseClassName<State>(base: string, className: StateClassName<State>
 /** Where a popup can portal: an element, a ref to one, or a shadow root, as Base UI accepts. */
 export type OverlayContainer = HTMLElement | ShadowRoot | React.RefObject<HTMLElement | ShadowRoot | null> | null
 
-/** An open host: a Radix DialogContent or SheetContent, and the slot where a toast fired while it is open renders. */
+/**
+ * An open host: a DialogContent, SheetContent or DrawerContent, and the slot where a toast fired while
+ * it is open renders. The context a Base UI host gives its children has no element (rule 1).
+ */
 export interface OverlayHost {
   /** The host's content element. Null until it mounts. */
   element: HTMLElement | null
@@ -46,7 +55,7 @@ export interface OverlayHost {
   toastSlot: HTMLElement | null
 }
 
-/** Provided by DialogContent and SheetContent. Null outside any host. */
+/** Provided by DialogContent, SheetContent and DrawerContent. Null outside any host. */
 const OverlayHostContext = React.createContext<OverlayHost | null>(null)
 
 /** Sets a ref of any kind. */
@@ -84,7 +93,7 @@ const DIALOG = '[role="dialog"], [role="alertdialog"]'
 // above the portal.
 const BASE_UI_PORTAL = "[data-base-ui-portal]"
 
-/** The nearest Radix dialog or sheet above a node, skipping dialogs Base UI owns. */
+/** The nearest foreign (Radix) dialog or sheet above a node, skipping dialogs Base UI owns. */
 function findHostElement(node: Element | null): HTMLElement | null {
   let from = node?.parentElement ?? null
   while (from) {
@@ -99,7 +108,8 @@ function findHostElement(node: Element | null): HTMLElement | null {
 
 /**
  * Where a popup portals: the container prop when given (null waits, as Base UI does), else the
- * host the context provides, else the dialog the anchor sits in, else undefined (Base UI's <body>).
+ * element the context provides (none under a Base UI host), else the foreign dialog the anchor sits
+ * in, else undefined (Base UI's <body>).
  */
 function useHostContainer(anchorNode: Element | null, container?: OverlayContainer): OverlayContainer | undefined {
   const host = React.useContext(OverlayHostContext)
@@ -144,8 +154,9 @@ function useRegionAttributes(anchorNode: Element | null): RegionAttributes {
 
 /**
  * The Escape guard (base-ui-spike.md section 3.3). Put the returned ref on the popup: while it has
- * data-open, a capture-phase keydown on its window prevents Escape before Radix's dialog sees it,
- * so the first Escape closes the popup only. IME composition is left alone.
+ * data-open, a capture-phase keydown on its window prevents Escape before a foreign Radix dialog
+ * sees it, and before a Base UI host decides (escapeHandledInside), so the first Escape closes the
+ * popup only. IME composition is left alone.
  */
 function useEscapeGuard<T extends HTMLElement = HTMLElement>(enabled = true): React.RefCallback<T> {
   const [node, setNode] = React.useState<T | null>(null)
@@ -160,6 +171,42 @@ function useEscapeGuard<T extends HTMLElement = HTMLElement>(enabled = true): Re
     return () => view.removeEventListener("keydown", onKeyDown, { capture: true })
   }, [enabled, node])
   return setNode
+}
+
+/** What a Base UI host's onOpenChange receives, as far as escapeHandledInside reads it. */
+interface OpenChangeDetails {
+  reason: string
+  event: Event
+  cancel: () => void
+}
+
+/**
+ * For a Base UI host (Dialog, Sheet, ConfirmDialog, Drawer): an Escape that a layer inside it already
+ * handled does not close it (wave 5, Δ-S2c proposed). A popup's guard prevents the Escape while the
+ * popup is open, a Base UI popup prevents the one that closed it, and a page's own handler may prevent
+ * it; the host then cancels its own close, so one Escape closes the topmost layer only (the spike's
+ * 375 finding: one Escape closed a combobox and a Base UI dialog together). Returns true when it
+ * cancelled.
+ */
+function escapeHandledInside(open: boolean, details: OpenChangeDetails): boolean {
+  if (open || details.reason !== "escape-key" || !details.event?.defaultPrevented) return false
+  details.cancel()
+  return true
+}
+
+/**
+ * Whether what a Base UI trigger or close renders is a native <button>, for its nativeButton prop
+ * (wave 5, Δ-S2a proposed): nothing given (the part's own <button>), a <button> element, or a
+ * component, such as Button or IconButton, that draws one unless its own render says otherwise. An
+ * <a>, a <div> or another tag is not. A function's result cannot be read ahead: it counts as a button,
+ * Base UI's default, and the caller passes nativeButton={false} when it is not one.
+ */
+function rendersNativeButton(render: unknown): boolean {
+  if (render === undefined || render === null || typeof render === "function") return true
+  if (!React.isValidElement(render)) return true
+  if (typeof render.type === "string") return render.type === "button"
+  const inner = (render.props as { render?: unknown }).render
+  return inner === undefined ? true : rendersNativeButton(inner)
 }
 
 /**
@@ -198,7 +245,8 @@ function isolateEvent<E extends React.SyntheticEvent>(handler?: (event: E) => vo
 }
 
 // The open hosts, oldest first. The Toaster (W2-19) renders into the topmost one's toast slot,
-// because Radix makes everything outside an open modal inert.
+// because an open modal hides everything outside it from assistive technology (Base UI's aria-hidden
+// on the rest of the page, as Radix did).
 type Listener = () => void
 let hosts: readonly OverlayHost[] = []
 const listeners = new Set<Listener>()
@@ -229,18 +277,26 @@ function useTopOverlayHost(): OverlayHost | null {
 }
 
 /**
- * For a host's content (DialogContent, SheetContent): the context value to provide, the ref for its
- * element and for its toast slot. It registers itself while both are mounted.
+ * For a host's content (DialogContent, SheetContent, DrawerContent): the host it registers, the
+ * context value for its children, and the refs for its element and its toast slot. It registers
+ * itself while its element is mounted. childHost gives the toast slot but no element: a popup opened
+ * inside a Base UI host portals to <body> as a child of the host in Base UI's own tree (rule 1).
  */
-function useOverlayHost(): { host: OverlayHost; elementRef: React.RefCallback<HTMLElement>; toastSlotRef: React.RefCallback<HTMLElement> } {
+function useOverlayHost(): {
+  host: OverlayHost
+  childHost: OverlayHost
+  elementRef: React.RefCallback<HTMLElement>
+  toastSlotRef: React.RefCallback<HTMLElement>
+} {
   const [element, setElement] = React.useState<HTMLElement | null>(null)
   const [toastSlot, setToastSlot] = React.useState<HTMLElement | null>(null)
   const host = React.useMemo(() => ({ element, toastSlot }), [element, toastSlot])
+  const childHost = React.useMemo(() => ({ element: null, toastSlot }), [toastSlot])
   React.useEffect(() => {
     if (!host.element) return
     return registerOverlayHost(host)
   }, [host])
-  return { host, elementRef: setElement, toastSlotRef: setToastSlot }
+  return { host, childHost, elementRef: setElement, toastSlotRef: setToastSlot }
 }
 
 /**
@@ -255,12 +311,14 @@ OverlayToastSlot.displayName = "OverlayToastSlot"
 export {
   OverlayHostContext,
   OverlayToastSlot,
+  escapeHandledInside,
   findHostElement,
   isolateEvent,
   mergeRefs,
   overlayPhoneSheet,
   readRegionAttributes,
   registerOverlayHost,
+  rendersNativeButton,
   useEscapeGuard,
   useHostContainer,
   useMergedRefs,

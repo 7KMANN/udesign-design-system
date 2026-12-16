@@ -19,6 +19,6 @@
       "target": "components/ui/menu.tsx"
     }
   ],
-  "docs": "Compose with render, not asChild: <MenuTrigger render={<Button variant=\"ghost\" size=\"icon\" aria-label=\"Plus d'actions\" />}>. Modal: its backdrop takes the closing press, so it never lands on the row under it. No inputs and no accent in a menu; a destructive item goes last, after a MenuSeparator. Below 768px it opens as a sheet on the bottom edge. Inside an open Dialog or Sheet it portals into it and the first Escape closes it only (use-overlay). Not in core in v4.1.0: it adds @base-ui/react. See DESIGN.md \"Overlays\".",
+  "docs": "Compose with render, not asChild: <MenuTrigger render={<Button variant=\"ghost\" size=\"icon\" aria-label=\"Plus d'actions\" />}>. Modal: its backdrop takes the closing press, so it never lands on the row under it. No inputs and no accent in a menu; a destructive item goes last, after a MenuSeparator. Below 768px it opens as a sheet on the bottom edge. Inside an open Dialog or Sheet it portals to <body> as the dialog's child and the first Escape closes it only (use-overlay). Not in core in v4.1.0: it adds @base-ui/react. See DESIGN.md \"Overlays\".",
   "type": "registry:ui"
 }

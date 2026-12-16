@@ -9,7 +9,6 @@ import { examplePage, FramedExample, Note } from '../example-kit';
 import type { ComponentSpec } from '../types';
 
 const keep = () => undefined;
-const noAutoFocus = (event: Event) => event.preventDefault();
 
 // A status dot: 8px, in the status's tone ink, beside its name (never colour alone).
 const DOT = {
@@ -266,7 +265,7 @@ export default examplePage({
         <FramedExample component="picker" example="Open, inside a dialog" title="Picker, open inside an open dialog" width={1024} height="32rem">
           <Behind>Open dialog</Behind>
           <Dialog open onOpenChange={keep}>
-            <DialogContent closeLabel="Close dialog" onOpenAutoFocus={noAutoFocus}>
+            <DialogContent closeLabel="Close dialog" initialFocus={false}>
               <DialogHeader>
                 <DialogTitle>Reassign the job</DialogTitle>
                 <DialogDescription>The picker portals into the dialog and shows past its edge, unclipped.</DialogDescription>
@@ -283,7 +282,7 @@ export default examplePage({
         <FramedExample component="picker" example="Open, inside a sheet" title="Picker, open inside an open sheet" width={1024} height="32rem">
           <Behind>Open sheet</Behind>
           <Sheet open onOpenChange={keep}>
-            <SheetContent closeLabel="Close sheet" onOpenAutoFocus={noAutoFocus} aria-describedby={undefined}>
+            <SheetContent closeLabel="Close sheet" initialFocus={false} aria-describedby={undefined}>
               <SheetHeader>
                 <SheetTitle>Filters</SheetTitle>
                 <SheetDescription>The picker portals into the sheet.</SheetDescription>

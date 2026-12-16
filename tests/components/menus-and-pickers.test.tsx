@@ -8,6 +8,9 @@ import { ListRow, ListRows } from "@/components/ui/list-row"
 import { Kbd, KbdGroup, kbdLabel, kbdLanguage, kbdPlatform } from "@/components/ui/kbd"
 import { Menu, MenuContent, MenuItem, MenuTrigger } from "@/components/ui/menu"
 import { Picker, pickerMatches, pickerOrder, pickerWords } from "@/components/ui/picker"
+import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
+import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet"
 
 // Wave 2, slice 2 (W2-10 to W2-14, D-78 and D-79 proposed): the Kbd words, the Picker's search, order,
 // words and refusal, the ContextMenu keys, and a menu inside a pressable row (Q2). The browsers
@@ -252,5 +255,109 @@ describe("Menu in a pressable row (Q2)", () => {
     await user.click(await screen.findByRole("menuitem", { name: "Copy link" }))
     expect(item).toHaveBeenCalledTimes(1)
     expect(row).not.toHaveBeenCalled()
+  })
+})
+
+// Wave 5 slice 2 (W5-10, Δ-S2c): where a popup portals. Inside a registry Dialog or Sheet (Base UI
+// hosts) it portals to <body>, beside the host's content in its portal, and nothing hides it from
+// assistive technology; inside a foreign dialog (a consumer's own Radix one) it portals into it.
+describe("Where a popup portals (W5-10)", () => {
+  const inContent = (node: Element, slot: string) => Boolean(node.closest(`[data-slot="${slot}"]`))
+
+  it("a Menu inside a Dialog portals to <body>, outside the dialog's content, and is not hidden", async () => {
+    const user = userEvent.setup()
+    render(
+      <Dialog open>
+        <DialogContent closeLabel="Fermer">
+          <DialogTitle>Commande</DialogTitle>
+          <Menu>
+            <MenuTrigger>Actions</MenuTrigger>
+            <MenuContent aria-label="Actions">
+              <MenuItem>Copy link</MenuItem>
+            </MenuContent>
+          </Menu>
+        </DialogContent>
+      </Dialog>,
+    )
+    await user.click(screen.getByRole("button", { name: "Actions" }))
+    const menu = await screen.findByRole("menu", { name: "Actions" })
+    expect(inContent(menu, "dialog-content")).toBe(false)
+    expect(menu.closest("[data-base-ui-portal]")).not.toBeNull()
+    expect(menu.closest('[aria-hidden="true"], [inert]')).toBeNull()
+  })
+
+  it("a Select inside a Sheet portals the same way, and its trigger keeps the focus when it closes", async () => {
+    const user = userEvent.setup()
+    render(
+      <Sheet open>
+        <SheetContent closeLabel="Fermer">
+          <SheetTitle>Filtres</SheetTitle>
+          <Select defaultValue="ready">
+            <SelectTrigger aria-label="Statut">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="ready">Prêt</SelectItem>
+              <SelectItem value="done">Terminé</SelectItem>
+            </SelectContent>
+          </Select>
+        </SheetContent>
+      </Sheet>,
+    )
+    const trigger = screen.getByRole("combobox", { name: "Statut" })
+    await user.click(trigger)
+    const list = await screen.findByRole("listbox")
+    expect(inContent(list, "sheet-content")).toBe(false)
+    expect(list.closest('[aria-hidden="true"], [inert]')).toBeNull()
+    await user.keyboard("{Escape}")
+    await vi.waitFor(() => expect(screen.queryByRole("listbox")).toBeNull())
+    // The first Escape closed the list only.
+    expect(screen.getByRole("dialog", { name: "Filtres" })).toBeInTheDocument()
+    await vi.waitFor(() => expect(trigger).toHaveFocus())
+  })
+
+  it("Tab in a ContextMenu inside a Dialog closes it and the focus goes back to its row, in the dialog", async () => {
+    render(
+      <Dialog open>
+        <DialogContent closeLabel="Fermer">
+          <DialogTitle>Commande</DialogTitle>
+          <ContextMenu>
+            <ContextMenuTrigger>
+              <ListRows aria-label="Travaux">
+                <ListRow value="J-1" title="24 casquettes" />
+              </ListRows>
+            </ContextMenuTrigger>
+            <ContextMenuContent aria-label="Actions">
+              <MenuItem>Ouvrir</MenuItem>
+            </ContextMenuContent>
+          </ContextMenu>
+        </DialogContent>
+      </Dialog>,
+    )
+    const title = screen.getByText("24 casquettes", { selector: '[data-slot="list-row-title"]' })
+    act(() => title.focus())
+    fireEvent.keyDown(title, { key: "F10", shiftKey: true })
+    const menu = await screen.findByRole("menu", { name: "Actions" })
+    expect(inContent(menu, "dialog-content")).toBe(false)
+    fireEvent.keyDown(menu, { key: "Tab" })
+    await vi.waitFor(() => expect(screen.queryByRole("menu")).toBeNull())
+    await vi.waitFor(() => expect(title).toHaveFocus())
+    expect(screen.getByRole("dialog", { name: "Commande" })).toBeInTheDocument()
+  })
+
+  it("a Picker inside a foreign dialog (no registry host) portals into that dialog", async () => {
+    const user = userEvent.setup()
+    render(
+      <div role="dialog" aria-modal="true" aria-label="Radix" data-testid="foreign">
+        <Picker label="Status" items={[{ value: "ready", label: "Ready" }]} value="ready" />
+      </div>,
+    )
+    await user.click(screen.getByRole("combobox"))
+    const popup = await vi.waitFor(() => {
+      const found = document.querySelector('[data-slot="picker-content"]')
+      if (!found) throw new Error("no picker yet")
+      return found
+    })
+    expect(screen.getByTestId("foreign").contains(popup)).toBe(true)
   })
 })

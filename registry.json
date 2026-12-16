@@ -61,9 +61,9 @@
       "name": "select",
       "type": "registry:ui",
       "title": "Select",
-      "description": "Accessible Radix select styled with UDesign semantic roles.",
-      "docs": "An open Select sets pointer-events and a scroll lock on <body>, so every choice makes the browser restyle the whole page. For a long list, a dense grid of many selects such as one per table row, or a phone, use native-select, which shares this trigger's look and states. See DESIGN.md \"Choosing a select\".",
-      "dependencies": ["@radix-ui/react-select", "lucide-react@~1.91.0"],
+      "description": "Accessible Base UI select styled with UDesign semantic roles.",
+      "docs": "On Base UI since v5.0.0 (D-109). The trigger shows the chosen item's label: Select reads its items from the SelectItem elements among its children, and an items prop covers a list drawn by a component of the page's own. Modal: a press outside closes it and lands on nothing under it. An open Select locks the page scroll on <body>, so every choice makes the browser restyle the whole page. For a long list, a dense grid of many selects such as one per table row, or a phone, use native-select, which shares this trigger's look and states. See DESIGN.md \"Choosing a select\".",
+      "dependencies": ["@base-ui/react@~1.9.0", "lucide-react@~1.91.0"],
       "registryDependencies": ["utils", "@udesign/use-overlay"],
       "files": [{ "path": "registry/new-york/ui/select.tsx", "type": "registry:ui", "target": "components/ui/select.tsx" }]
     },
@@ -72,7 +72,7 @@
       "type": "registry:ui",
       "title": "Native Select",
       "description": "The platform's own select, styled as SelectTrigger: for long lists, dense grids of many selects, and phones.",
-      "docs": "NativeSelect shares SelectTrigger's tokens, height, radius, focus ring, hover, press, disabled and invalid states, and its chevron. Choose it over Select for a long list, a dense grid of many selects such as one per table row, or a phone, where the system picker serves better: a native select changes nothing on <body> when it opens, while a Radix Select makes the browser restyle the whole page on every choice. className and style land on the wrapper that holds the chevron; every other prop and the ref reach the <select>. See DESIGN.md \"Choosing a select\".",
+      "docs": "NativeSelect shares SelectTrigger's tokens, height, radius, focus ring, hover, press, disabled and invalid states, and its chevron. Choose it over Select for a long list, a dense grid of many selects such as one per table row, or a phone, where the system picker serves better: a native select changes nothing on <body> when it opens, while a Select locks the scroll on <body> and makes the browser restyle the whole page on every choice. className and style land on the wrapper that holds the chevron; every other prop and the ref reach the <select>. See DESIGN.md \"Choosing a select\".",
       "dependencies": ["lucide-react@~1.91.0"],
       "registryDependencies": ["utils"],
       "files": [{ "path": "registry/new-york/ui/native-select.tsx", "type": "registry:ui", "target": "components/ui/native-select.tsx" }]
@@ -137,29 +137,29 @@
       "name": "dialog",
       "type": "registry:ui",
       "title": "Dialog",
-      "description": "Accessible Radix dialog with mobile-safe inline and viewport sizing.",
-      "dependencies": ["@radix-ui/react-dialog", "lucide-react@~1.91.0"],
+      "description": "Accessible Base UI dialog with mobile-safe inline and viewport sizing.",
+      "dependencies": ["@base-ui/react@~1.9.0", "lucide-react@~1.91.0"],
       "registryDependencies": ["utils", "@udesign/use-overlay"],
-      "files": [{ "path": "registry/new-york/ui/dialog.tsx", "type": "registry:ui", "target": "components/ui/dialog.tsx" }]
+      "files": [{ "path": "registry/new-york/ui/dialog.tsx", "type": "registry:ui", "target": "components/ui/dialog.tsx" }, { "path": "registry/new-york/ui/as-child-shim.ts", "type": "registry:lib", "target": "components/ui/as-child-shim.ts" }]
     },
     {
       "name": "sheet",
       "type": "registry:ui",
       "title": "Sheet",
-      "description": "Accessible edge panel with full-width mobile behavior and safe-area spacing.",
-      "dependencies": ["@radix-ui/react-dialog", "lucide-react@~1.91.0"],
+      "description": "Accessible edge panel on Base UI's Dialog, with full-width mobile behavior and safe-area spacing.",
+      "dependencies": ["@base-ui/react@~1.9.0", "lucide-react@~1.91.0"],
       "registryDependencies": ["utils", "@udesign/use-overlay"],
-      "files": [{ "path": "registry/new-york/ui/sheet.tsx", "type": "registry:ui", "target": "components/ui/sheet.tsx" }]
+      "files": [{ "path": "registry/new-york/ui/sheet.tsx", "type": "registry:ui", "target": "components/ui/sheet.tsx" }, { "path": "registry/new-york/ui/as-child-shim.ts", "type": "registry:lib", "target": "components/ui/as-child-shim.ts" }]
     },
     {
       "name": "tooltip",
       "type": "registry:ui",
       "title": "Tooltip",
-      "description": "Accessible Radix tooltip using UDesign popover roles: a short label for a control, with an optional shortcut.",
+      "description": "Accessible Base UI tooltip using UDesign popover roles: a short label for a control, with an optional shortcut.",
       "docs": "Opens after --motion-delay-tooltip (400ms, read once) on hover, at once on keyboard focus, never on touch. <Tooltip shortcut=\"mod+k\"> shows a KbdGroup in the content and writes aria-keyshortcuts on the trigger. A Tooltip without a TooltipProvider above brings its own. Never holds anything interactive. See DESIGN.md \"Overlays\".",
-      "dependencies": ["@radix-ui/react-tooltip"],
+      "dependencies": ["@base-ui/react@~1.9.0"],
       "registryDependencies": ["utils", "@udesign/use-overlay", "@udesign/kbd"],
-      "files": [{ "path": "registry/new-york/ui/tooltip.tsx", "type": "registry:ui", "target": "components/ui/tooltip.tsx" }]
+      "files": [{ "path": "registry/new-york/ui/tooltip.tsx", "type": "registry:ui", "target": "components/ui/tooltip.tsx" }, { "path": "registry/new-york/ui/as-child-shim.ts", "type": "registry:lib", "target": "components/ui/as-child-shim.ts" }]
     },
     {
       "name": "tabs",
@@ -371,8 +371,8 @@
       "name": "use-overlay",
       "type": "registry:hook",
       "title": "useOverlay",
-      "description": "The overlay foundation: a Base UI popup opened inside a Radix Dialog or Sheet portals into it, is positioned fixed and takes the first Escape; every overlay copies the region it was opened from.",
-      "docs": "Used by Dialog, Sheet, Select, Tooltip and every Base UI overlay (Popover, from v4.1.0). DialogContent and SheetContent provide their element through OverlayHostContext; a popup reads it first, else its hidden anchor finds the dialog it sits in (skipping dialogs Base UI owns), else it portals to <body>. useEscapeGuard keeps the first Escape for the popup. useRegionAttributes copies the nearest data-scenario, data-density and data-density-default onto a portalled root. useTopOverlayHost gives the open host whose toast slot a toast renders in. No Base UI import. See DESIGN.md \"Overlays\".",
+      "description": "The overlay foundation: a popup opened inside a Dialog, Sheet or Drawer portals to <body> as the host's child in Base UI's tree (into a foreign Radix dialog, it portals into it), is positioned fixed and takes the first Escape; every overlay copies the region it was opened from.",
+      "docs": "Used by Dialog, Sheet, Select, Tooltip and every Base UI overlay (all on Base UI since v5.0.0). DialogContent, SheetContent and DrawerContent register as hosts for the Toaster and give their children a context with no element, so a popup inside portals to <body>; outside one, its hidden anchor finds a foreign (Radix) dialog it sits in (skipping dialogs Base UI owns) and portals into it, else to <body>. escapeHandledInside lets a host ignore an Escape a layer inside it already handled. useEscapeGuard keeps the first Escape for the popup. useRegionAttributes copies the nearest data-scenario, data-density and data-density-default onto a portalled root. useTopOverlayHost gives the open host whose toast slot a toast renders in. No Base UI import. See DESIGN.md \"Overlays\".",
       "registryDependencies": ["utils"],
       "files": [{ "path": "registry/new-york/ui/use-overlay.tsx", "type": "registry:hook", "target": "components/ui/use-overlay.tsx" }]
     },
@@ -381,7 +381,7 @@
       "type": "registry:ui",
       "title": "Popover",
       "description": "Base UI popover for content that is not a list (a short form, a preview), on the shared overlay surface. Non-modal.",
-      "docs": "Compose with render, not asChild: <PopoverTrigger render={<Button variant=\"secondary\" />}>. Inside an open Dialog or Sheet it portals into it, is positioned fixed, and the first Escape closes it only (use-overlay). Never a menu: a list of actions is a Menu, a list of values is a Picker. Not in core in v4.1.0: it adds @base-ui/react. See DESIGN.md \"Overlays\".",
+      "docs": "Compose with render, not asChild: <PopoverTrigger render={<Button variant=\"secondary\" />}>. Inside an open Dialog or Sheet it portals to <body> as the dialog's child, is positioned fixed, and the first Escape closes it only (use-overlay). Never a menu: a list of actions is a Menu, a list of values is a Picker. Not in core in v4.1.0: it adds @base-ui/react. See DESIGN.md \"Overlays\".",
       "dependencies": ["@base-ui/react@~1.9.0"],
       "registryDependencies": ["utils", "@udesign/use-overlay"],
       "files": [{ "path": "registry/new-york/ui/popover.tsx", "type": "registry:ui", "target": "components/ui/popover.tsx" }]
@@ -400,7 +400,7 @@
       "type": "registry:ui",
       "title": "Menu",
       "description": "Base UI menu of actions opened from a button: items, groups, labels, separators, checkbox and radio items, submenus, a destructive item last, a trailing Kbd.",
-      "docs": "Compose with render, not asChild: <MenuTrigger render={<Button variant=\"ghost\" size=\"icon\" aria-label=\"Plus d'actions\" />}>. Modal: its backdrop takes the closing press, so it never lands on the row under it. No inputs and no accent in a menu; a destructive item goes last, after a MenuSeparator. Below 768px it opens as a sheet on the bottom edge. Inside an open Dialog or Sheet it portals into it and the first Escape closes it only (use-overlay). Not in core in v4.1.0: it adds @base-ui/react. See DESIGN.md \"Overlays\".",
+      "docs": "Compose with render, not asChild: <MenuTrigger render={<Button variant=\"ghost\" size=\"icon\" aria-label=\"Plus d'actions\" />}>. Modal: its backdrop takes the closing press, so it never lands on the row under it. No inputs and no accent in a menu; a destructive item goes last, after a MenuSeparator. Below 768px it opens as a sheet on the bottom edge. Inside an open Dialog or Sheet it portals to <body> as the dialog's child and the first Escape closes it only (use-overlay). Not in core in v4.1.0: it adds @base-ui/react. See DESIGN.md \"Overlays\".",
       "dependencies": ["@base-ui/react@~1.9.0", "lucide-react@~1.91.0"],
       "registryDependencies": ["utils", "@udesign/use-overlay"],
       "files": [{ "path": "registry/new-york/ui/menu.tsx", "type": "registry:ui", "target": "components/ui/menu.tsx" }]
@@ -453,8 +453,9 @@
       "type": "registry:ui",
       "title": "ConfirmDialog",
       "description": "The last tier before a change that cannot come back: an alert dialog whose title states the action and whose confirm repeats it.",
-      "docs": "<ConfirmDialog title=\"Supprimer 3 commandes\" description=\"…\" onConfirm={remove} trigger={<Button variant=\"outline\">Supprimer</Button>} />. role=alertdialog, no outside dismiss, Cancel (outline) takes the focus. The confirm is destructive, or secondary with tone=\"trash\" for a thing that goes to a trash; never the accent. A promise from onConfirm holds the dialog with the confirm pending (D-40); a rejection keeps it open with the error in an inline Alert. Undo comes first: a change that applies at once gets toast.undo instead. Words follow <html lang>. See DESIGN.md \"Dialogs and sheets\".",
-      "registryDependencies": ["utils", "@udesign/dialog", "@udesign/button", "@udesign/alert"],
+      "docs": "<ConfirmDialog title=\"Supprimer 3 commandes\" description=\"…\" onConfirm={remove} trigger={<Button variant=\"outline\">Supprimer</Button>} />. On Base UI's AlertDialog since v5.0.0: role=alertdialog, no outside dismiss, Cancel (outline) takes the focus. The confirm is destructive, or secondary with tone=\"trash\" for a thing that goes to a trash; never the accent. A promise from onConfirm holds the dialog with the confirm pending (D-40); a rejection keeps it open with the error in an inline Alert. Undo comes first: a change that applies at once gets toast.undo instead. Words follow <html lang>. See DESIGN.md \"Dialogs and sheets\".",
+      "dependencies": ["@base-ui/react@~1.9.0"],
+      "registryDependencies": ["utils", "@udesign/dialog", "@udesign/button", "@udesign/alert", "@udesign/use-overlay"],
       "files": [{ "path": "registry/new-york/ui/confirm-dialog.tsx", "type": "registry:ui", "target": "components/ui/confirm-dialog.tsx" }]
     },
     {
@@ -782,9 +783,6 @@
       "docs": "UDesign core installed. Before you build: every interaction shows a visible change within 100ms; every interactive element has a pressed state; every async control shows pending in itself (Button has a pending prop); a clickable card is Pressable and a row that holds controls a ListRow (its title is the one press, stretched over the row; its controls sit on top), never a div with onClick; durations and easings come from --motion-* roles. Emphasis: one accent-filled control per screen, never inside a repeated row, card, or list item. Read AGENTS.md, then DESIGN.md.",
       "dependencies": [
         "@base-ui/react@~1.9.0",
-        "@radix-ui/react-dialog",
-        "@radix-ui/react-select",
-        "@radix-ui/react-tooltip",
         "lucide-react@~1.91.0"
       ],
       "registryDependencies": ["utils"],

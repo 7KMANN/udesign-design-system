@@ -4128,12 +4128,14 @@ html:has(.ud-dialog:modal, .ud-sheet:modal) { overflow: hidden; }
  * What the React registry needs from the stylesheet. Source file: css/registry.css.
  * `npm run build` appends it to dist/tokens.css and dist/tokens-functional.css.
  *
- * An open Select, Dialog or Sheet locks the page scroll through react-remove-scroll-bar,
+ * A Radix Select, Dialog or Sheet locks the page scroll through react-remove-scroll-bar,
  * which sets --removed-body-scroll-bar-size on <body>. An unregistered custom property
  * inherits, so setting and clearing it restyled every element of the page. Registered as
- * non-inherited, it changes <body> alone. Nothing in the registry reads it, and the
- * library's own helper classes carry the gap in pixels, not through the property.
- * Read it on <body> only: below <body> it is 0px.
+ * non-inherited, it changes <body> alone. Since v5.0.0 the registry's own overlays are on
+ * Base UI and never set it (D-109, D-110): the registration stays for a consumer's own Radix
+ * files (a stock shadcn copy) and the frozen v4 copies of the compare harness. Nothing in the
+ * registry reads it, and the library's own helper classes carry the gap in pixels, not
+ * through the property. Read it on <body> only: below <body> it is 0px.
  */
 @property --removed-body-scroll-bar-size {
   syntax: "*";
@@ -4181,7 +4183,9 @@ html:has(.ud-dialog:modal, .ud-sheet:modal) { overflow: hidden; }
  * open dialog, so a fixed popup inside it is not clipped (base-ui-spike.md section 3.5), and Radix
  * Presence waits for the leaving one to end before it unmounts. The individual scale and translate
  * properties leave the transform property alone. Under reduced motion the durations are 0ms and the
- * dialog still unmounts.
+ * dialog still unmounts. Since v5.0.0 the registry's Dialog and Sheet run the same motion as
+ * transitions on Base UI's data-starting-style and data-ending-style (Δ-S2a); these keyframes stay
+ * for the frozen v4 copies of the compare harness and a consumer's own v4 files, until v5.1.0.
  */
 @keyframes ud-overlay-in { from { opacity: 0; } }
 @keyframes ud-overlay-out { to { opacity: 0; } }

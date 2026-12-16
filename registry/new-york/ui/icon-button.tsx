@@ -49,15 +49,13 @@ const IconButton = React.forwardRef<HTMLButtonElement, IconButtonProps>(({ class
   return (
     <Tooltip open={shown} onOpenChange={(next) => setOpen(next && !props.disabled)} shortcut={shortcut}>
       <TooltipTrigger
-        asChild
+        render={button}
         aria-describedby={undefined}
         onFocus={(event) => {
-          // Radix opens on any focus; open on a keyboard focus only.
-          if (!keyboardFocus(event.currentTarget)) event.preventDefault()
+          // Open on a keyboard focus only (Base UI's own rule too, kept as a guard).
+          if (!keyboardFocus(event.currentTarget)) event.preventBaseUIHandler()
         }}
-      >
-        {button}
-      </TooltipTrigger>
+      />
       {shown ? <TooltipContent>{label}</TooltipContent> : null}
     </Tooltip>
   )

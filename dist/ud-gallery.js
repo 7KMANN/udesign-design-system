@@ -304,7 +304,7 @@ on screen; Page Up and Page Down scroll the page. */
 		return Boolean(node && (node.isContentEditable || /^(input|textarea|select)$/i.test((_node$nodeName = node.nodeName) !== null && _node$nodeName !== void 0 ? _node$nodeName : "")));
 	}
 	function setAside(root) {
-		return root.closest("[inert], [aria-hidden=\"true\"]") !== null;
+		return root.closest("[inert], [aria-hidden=\"true\"], [data-base-ui-inert]") !== null;
 	}
 	function dialogOf(path) {
 		return path.find((node) => {

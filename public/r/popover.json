@@ -18,6 +18,6 @@
       "target": "components/ui/popover.tsx"
     }
   ],
-  "docs": "Compose with render, not asChild: <PopoverTrigger render={<Button variant=\"secondary\" />}>. Inside an open Dialog or Sheet it portals into it, is positioned fixed, and the first Escape closes it only (use-overlay). Never a menu: a list of actions is a Menu, a list of values is a Picker. Not in core in v4.1.0: it adds @base-ui/react. See DESIGN.md \"Overlays\".",
+  "docs": "Compose with render, not asChild: <PopoverTrigger render={<Button variant=\"secondary\" />}>. Inside an open Dialog or Sheet it portals to <body> as the dialog's child, is positioned fixed, and the first Escape closes it only (use-overlay). Never a menu: a list of actions is a Menu, a list of values is a Picker. Not in core in v4.1.0: it adds @base-ui/react. See DESIGN.md \"Overlays\".",
   "type": "registry:ui"
 }

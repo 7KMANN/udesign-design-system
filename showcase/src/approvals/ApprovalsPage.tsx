@@ -674,10 +674,7 @@ function GroupDialog({
       <DialogContent
         size="md"
         hideClose
-        onOpenAutoFocus={(event) => {
-          event.preventDefault();
-          confirmRef.current?.focus();
-        }}
+        initialFocus={confirmRef}
       >
         <DialogHeader>
           <DialogTitle>{statement}</DialogTitle>

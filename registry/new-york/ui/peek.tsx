@@ -178,11 +178,13 @@ export interface PeekProps extends Omit<React.HTMLAttributes<HTMLElement>, "titl
 function HeaderButton({ label, shortcut, children, ...props }: React.ComponentProps<typeof Button> & { label: string; shortcut?: string }) {
   return (
     <Tooltip shortcut={shortcut}>
-      <TooltipTrigger asChild>
-        <Button variant="ghost" size="icon" aria-label={label} {...props}>
-          {children}
-        </Button>
-      </TooltipTrigger>
+      <TooltipTrigger
+        render={
+          <Button variant="ghost" size="icon" aria-label={label} {...props}>
+            {children}
+          </Button>
+        }
+      />
       <TooltipContent>{label}</TooltipContent>
     </Tooltip>
   )
@@ -440,13 +442,13 @@ const Peek = React.forwardRef<HTMLElement, PeekProps>(
         ) : null}
         {href ? (
           <Tooltip>
-            <TooltipTrigger asChild>
-              <Button asChild variant="ghost" size="icon">
-                <a href={href} aria-label={words.openPage} data-slot="peek-open-page">
+            <TooltipTrigger
+              render={
+                <Button render={<a href={href} aria-label={words.openPage} data-slot="peek-open-page" />} variant="ghost" size="icon">
                   <ArrowUpRight aria-hidden="true" />
-                </a>
-              </Button>
-            </TooltipTrigger>
+                </Button>
+              }
+            />
             <TooltipContent>{words.openPage}</TooltipContent>
           </Tooltip>
         ) : onOpenPage ? (

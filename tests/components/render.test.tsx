@@ -94,7 +94,9 @@ describe.each(PARTS)("$name renders through render (W5-04)", ({ slot, tag, draw 
         ),
       }),
     ).container.innerHTML
-    expect(viaAsChild).toBe(viaRender)
+    // Base UI's generated ids (a NavItem's Tooltip trigger) differ between two renders.
+    const noIds = (html: string) => html.replace(/ id="base-ui-[^"]*"/g, "")
+    expect(noIds(viaAsChild)).toBe(noIds(viaRender))
   })
 })
 

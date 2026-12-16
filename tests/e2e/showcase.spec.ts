@@ -136,6 +136,10 @@ test("a dialog holds its close button while its action runs, and onOpenChange de
   await expect(dialog, "the caller ignores Escape while the order sends").toBeVisible()
   await expect(close).toBeDisabled()
   await page.clock.runFor(2000)
+  // Base UI unmounts the dialog once its exit transition has run, in an animation frame (W5-08): the
+  // page's clock runs again for that.
+  await expect(dialog, "the send's end closes the dialog").toHaveAttribute("data-closed", "")
+  await page.clock.resume()
   await expect(dialog, "the dialog closes itself once the send ends").toBeHidden()
 })
 
@@ -150,6 +154,9 @@ for (const viewport of [{ width: 375, height: 812 }, { width: 1440, height: 1000
       await expect(page.locator("html")).toHaveAttribute("data-design", profile)
       await page.getByRole("button", { name: "Open held dialog" }).click()
       const dialog = page.getByRole("dialog", { name: "Send the order" })
+      // Measured at rest: the entrance scales from 0.98 (W2-21, a transition since W5-08).
+      await expect(dialog).toBeVisible()
+      await expect.poll(() => dialog.evaluate((el) => el.getAnimations({ subtree: true }).filter((animation) => animation.playState === "running").length)).toBe(0)
       const box = async (locator: ReturnType<typeof page.locator>) => (await locator.boundingBox())!
       const close = await box(dialog.getByRole("button", { name: "Close order" }))
       const icon = await box(dialog.getByRole("button", { name: "Close order" }).locator("svg"))
@@ -165,23 +172,26 @@ for (const viewport of [{ width: 375, height: 812 }, { width: 1440, height: 1000
   }
 }
 
-// Why native-select exists: an open Radix Select sets pointer-events and a scroll lock on
-// <body>, and the browser restyles every element of the page on each choice. The
-// platform's select opens without touching <body>.
-test("a native select leaves <body> alone when it opens; a Radix Select does not", async ({ page }) => {
+// Why native-select exists: an open Select locks the page's scroll on <body> (Radix also set
+// pointer-events there; Base UI since v5.0.0 sets overflow alone and blocks the page with a backdrop
+// of its own, W5-11, Δ-S2d), and the browser restyles the page when it does (D-43, measured again in
+// tests/e2e/restyle-trace.spec.ts, W5-14). The platform's select opens without touching <body>.
+test("a native select leaves <body> alone when it opens; a Select locks the scroll", async ({ page }) => {
   await page.goto("/")
-  const body = () => page.evaluate(() => ({ pointerEvents: document.body.style.pointerEvents, locked: document.body.hasAttribute("data-scroll-locked") }))
+  const body = () => page.evaluate(() => ({ pointerEvents: document.body.style.pointerEvents, overflow: document.body.style.overflow, locked: document.body.hasAttribute("data-scroll-locked") }))
   const native = page.getByRole("combobox", { name: "Record owner" })
   await native.click()
-  expect(await body()).toEqual({ pointerEvents: "", locked: false })
+  expect(await body()).toEqual({ pointerEvents: "", overflow: "", locked: false })
   await page.keyboard.press("Escape")
   await native.selectOption("studio")
   await expect(native).toHaveValue("studio")
-  const radix = page.getByRole("combobox", { name: "Record state" })
-  await radix.click()
+  const select = page.getByRole("combobox", { name: "Record state" })
+  await select.click()
   await expect(page.getByRole("listbox")).toBeVisible()
-  expect(await body()).toEqual({ pointerEvents: "none", locked: true })
+  expect(await body()).toEqual({ pointerEvents: "", overflow: "hidden", locked: false })
   await page.keyboard.press("Escape")
+  await expect(page.getByRole("listbox")).toHaveCount(0)
+  expect(await body()).toEqual({ pointerEvents: "", overflow: "", locked: false })
 })
 
 // D-45, in the browser: the scroll lock's property stays on <body> and no longer inherits,

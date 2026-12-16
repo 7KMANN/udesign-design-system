@@ -415,30 +415,32 @@ function CommandMenuDialog({ store, recentStore, sources, groups, navigate, lang
   const chip = sub ? { label: sub.parent.label, remove: words.back(sub.parent.label), onRemove: leaveSub } : shownContext ? { label: shownContext.label, remove: words.removeContext(shownContext.label), onRemove: () => setDropped(true) } : null
 
   return (
-    <Dialog open={open} onOpenChange={(next) => store.setOpen(next)}>
+    <Dialog
+      open={open}
+      onOpenChange={(next, details) => {
+        // Escape steps out of a sub-list first, then closes.
+        if (!next && details.reason === "escape-key" && sub) {
+          details.cancel()
+          leaveSub()
+          return
+        }
+        store.setOpen(next)
+      }}
+    >
       <DialogContent
         data-command-menu=""
-        // While open, as Base UI marks its popups, so a page's checks read one attribute for every popup.
-        data-open=""
         container={container}
         hideClose
         aria-describedby={undefined}
-        onOpenAutoFocus={(event) => {
-          event.preventDefault()
-          inputRef.current?.focus()
-        }}
-        onEscapeKeyDown={(event) => {
-          // Escape steps out of a sub-list first, then closes.
-          if (!sub) return
-          event.preventDefault()
-          leaveSub()
-        }}
-        onCloseAutoFocus={(event) => {
+        initialFocus={inputRef}
+        // Called once the menu has left the page (Base UI's finalFocus, v4's onCloseAutoFocus). Base UI
+        // also calls it when the popup re-renders while open, which must do nothing.
+        finalFocus={() => {
+          if (store.isOpen()) return false
           const action = pending.current
           pending.current = null
           // Opened by a key or from code, it has no DialogTrigger to return to: the focus goes back to
           // what held it when it opened.
-          event.preventDefault()
           if (!action?.navigated) {
             const back = store.opener()
             if (back?.isConnected) back.focus({ preventScroll: true })
@@ -453,6 +455,7 @@ function CommandMenuDialog({ store, recentStore, sources, groups, navigate, lang
           }
           // The action runs once the menu is gone and the focus is back, so its toast lands in the page.
           if (action?.run) window.setTimeout(action.run, 0)
+          return false
         }}
         className={cn(
           "mt-[max(1rem,12svh)] mb-auto flex w-[min(720px,calc(100vw-32px))] max-w-none flex-col gap-0 overflow-hidden p-0",

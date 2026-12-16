@@ -147,13 +147,13 @@ describe("useEscapeGuard: the first Escape closes the popup only (W2-04, spike s
   })
 })
 
-describe("Dialog and Sheet host their popups and copy their region (W2-05)", () => {
+describe("Dialog and Sheet host their popups and copy their region (W2-05; W5-10)", () => {
   function TopHost({ onRead }: { onRead: (host: ReturnType<typeof useTopOverlayHost>) => void }) {
     onRead(useTopOverlayHost())
     return null
   }
 
-  it("a Dialog gives its content as the host and a toast slot, and registers as the top host", () => {
+  it("a Dialog registers its content and its toast slot as the top host, and gives its children no element (W5-10)", () => {
     const seen: ReturnType<typeof useTopOverlayHost>[] = []
     const { unmount } = render(
       <div data-scenario="task" data-density="compact">
@@ -172,6 +172,8 @@ describe("Dialog and Sheet host their popups and copy their region (W2-05)", () 
     expect(content.querySelector('[data-slot="overlay-toast-slot"]')).not.toBeNull()
     expect(seen.at(-1)?.element).toBe(content)
     expect(seen.at(-1)?.toastSlot).toBe(content.querySelector('[data-slot="overlay-toast-slot"]'))
+    // A Base UI host: aria-modal, and no transform at rest.
+    expect(content.getAttribute("aria-modal")).toBe("true")
     // The open dialog is centred by inset-0, m-auto and h-fit, never a translate (spike 3.5).
     expect(content.className).toMatch(/\binset-0\b/)
     expect(content.className).toMatch(/\bm-auto\b/)
@@ -197,8 +199,41 @@ describe("Dialog and Sheet host their popups and copy their region (W2-05)", () 
   })
 })
 
+describe("Under a Base UI host a popup portals to <body> (W5-10, Δ-S2c)", () => {
+  it("the context a Dialog or a Sheet gives its children has the toast slot and no element", () => {
+    for (const [Root, Content, Title] of [
+      [Dialog, DialogContent, DialogTitle],
+      [Sheet, SheetContent, SheetTitle],
+    ] as const) {
+      const probe = lastRead()
+      const { unmount } = render(
+        <Root open>
+          <Content closeLabel="Fermer">
+            <Title>Commande</Title>
+            <Probe onRead={probe.onRead} />
+          </Content>
+        </Root>,
+      )
+      expect(probe.last().host).toBeUndefined()
+      unmount()
+    }
+  })
+
+  it("inside a foreign dialog (a consumer's own Radix one) a popup still portals into it", () => {
+    const probe = lastRead()
+    render(
+      <div role="dialog" aria-modal="true" data-testid="foreign">
+        <Probe onRead={probe.onRead} />
+      </div>,
+    )
+    expect(probe.last().host).toBe(screen.getByTestId("foreign"))
+  })
+})
+
 describe("Popover (W2-08, D-78 proposed)", () => {
-  it("opens inside a Dialog's content, not on the body, and copies the region", async () => {
+  // Wave 5 slice 2 (W5-10, Δ-S2c): the Dialog is a Base UI host, so the popup portals to <body> as
+  // the dialog's child in Base UI's tree (v4 portalled it into the Radix dialog's content).
+  it("opens on the body as a Dialog's child, outside its content, and copies the region", async () => {
     const user = userEvent.setup()
     render(
       <div data-scenario="task">
@@ -219,7 +254,11 @@ describe("Popover (W2-08, D-78 proposed)", () => {
     await user.click(screen.getByRole("button", { name: "Détails" }))
     const popup = await screen.findByText("UD-1042")
     const content = document.querySelector('[data-slot="dialog-content"]')!
-    expect(content.contains(popup)).toBe(true)
+    expect(content.contains(popup)).toBe(false)
+    // In the dialog's portal, beside its content: Base UI nests a child popup's portal there.
+    expect(popup.closest("[data-base-ui-portal]")).not.toBeNull()
+    // Nothing hides it from assistive technology: the modal dialog's aria-hidden skips its children.
+    expect(popup.closest('[aria-hidden="true"], [inert]')).toBeNull()
     const positioner = document.querySelector('[data-slot="popover-positioner"]')!
     expect(positioner.getAttribute("data-scenario")).toBe("task")
     expect(document.querySelector('[data-slot="popover-content"]')?.className).toMatch(/var\(--overlay-border,var\(--border\)\)/)
