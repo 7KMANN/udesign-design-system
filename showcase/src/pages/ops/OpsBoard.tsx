@@ -1,4 +1,4 @@
-// Wave 5 slice 3 (W5-18; D-111 and Δ-S3c proposed): the job board. The queue's jobs as cards in their
+// Wave 5 slice 3 (W5-18; D-111 and Δ-233 proposed): the job board. The queue's jobs as cards in their
 // status columns, Draft quote to Picked up, on the registry's Board (W5-16):
 // - "In production" is limited to 6, advisory, and sums its pieces; "Picked up" starts folded and
 //   still takes drops at its top.

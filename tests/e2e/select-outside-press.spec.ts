@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "@playwright/test"
 import { goto } from "./navigate"
 
-// W5-13 (Δ-S2f proposed): R69. An open Select is modal (Base UI's default since v5.0.0, as Radix's was):
+// W5-13 (Δ-230 proposed): R69. An open Select is modal (Base UI's default since v5.0.0, as Radix's was):
 // the press that closes it never reaches the control under it. A mouse click and a touch tap outside an
 // open Select close the list and leave the button under the press untouched, in Chromium with a mouse
 // and with touch emulation (375, isMobile). Radix did it with pointer-events: none on <body>; Base UI

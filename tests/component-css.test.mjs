@@ -127,7 +127,7 @@ const MIRROR = {
   // Dialog, Sheet and ConfirmDialog keep their twins (ud-dialog, ud-sheet), which already move on
   // @starting-style and nothing at rest, as the Base UI parts now do.
   // Wave 5 slice 3 (the board, D-111): its entries here.
-  // W5-16, W5-17 (Δ-S3b): the Board and its static twin. The moves (the slot, the held copy, the
+  // W5-16, W5-17 (Δ-232): the Board and its static twin. The moves (the slot, the held copy, the
   // folded column's button) are data-slot parts of these classes, not classes of their own.
   board: ["ud-board", "ud-board-column", "ud-board-column-header", "ud-board-limit", "ud-board-cards", "ud-board-card", "ud-board-card-title", "ud-board-card-meta"],
   // Wave 5 slice 4 (the edit grid, D-112): its entries here.

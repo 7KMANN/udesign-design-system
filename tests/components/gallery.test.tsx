@@ -218,7 +218,7 @@ describe("the gallery's keys", () => {
     expect(moved, "back in the page").toBe(1)
   })
 
-  // Wave 5 (Δ-S2a): a Base UI modal marks the page behind it with data-base-ui-inert in the task it
+  // Wave 5 (Δ-225): a Base UI modal marks the page behind it with data-base-ui-inert in the task it
   // opens in, a frame before the focus moves in; the gallery behind it takes no arrow meanwhile.
   it("never moves a gallery under Base UI's mark for the page behind a modal", () => {
     render(

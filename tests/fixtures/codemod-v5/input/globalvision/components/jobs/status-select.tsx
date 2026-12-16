@@ -12,7 +12,7 @@ export function StatusFilter({ value, onChange }: { value: string; onChange: (va
       </SelectTrigger>
       <SelectContent>
         {STATUSES.map((status) => (
-          <SelectItem key={status} value={status}>
+          <SelectItem key={status} value={status} className="data-[state=checked]:font-semibold data-[state=unchecked]:text-muted-foreground">
             {status}
           </SelectItem>
         ))}

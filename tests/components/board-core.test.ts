@@ -19,7 +19,7 @@ import {
   type BoardLayout,
 } from "@/components/ui/board-core"
 
-// Wave 5 slice 3 (W5-15; D-111 and Δ-S3a proposed): the board's model without React. The keys of the
+// Wave 5 slice 3 (W5-15; D-111 and Δ-231 proposed): the board's model without React. The keys of the
 // highlight (plan 3.5), the keyboard grab (idle, lifted, dropped or cancelled), where a held card
 // lands under the pointer, the auto-scroll at the edges, the limit and the words.
 

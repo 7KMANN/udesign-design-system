@@ -3,7 +3,7 @@ import { expect, test, type Locator, type Page } from "@playwright/test"
 import { board, card, codesIn, defineBoard, openBoard, title } from "./board"
 import { goto } from "./navigate"
 
-// Wave 5 slice 3 (W5-16 to W5-18; D-111, Δ-S3a and Δ-S3c proposed): the Board in Chromium. The
+// Wave 5 slice 3 (W5-16 to W5-18; D-111, Δ-231 and Δ-233 proposed): the Board in Chromium. The
 // shared checks (the mouse drag, the keys, S, the menu, the limit, the folded column, 375) run in
 // every engine from board.ts; here what Chromium alone can drive or what needs one engine: a touch
 // drag with Chromium's own touch events, axe on the page while a card is lifted, and the matrix.

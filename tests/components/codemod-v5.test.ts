@@ -5,7 +5,7 @@ import os from "node:os"
 import path from "node:path"
 import { afterEach, beforeEach, describe, expect, it } from "vitest"
 
-// The v5 codemod (W5-19, Δ-S3d proposed; plan 3.8). Kaleb, on asChild: "Remove it; the codemod
+// The v5 codemod (W5-19, Δ-234 proposed; plan 3.8). Kaleb, on asChild: "Remove it; the codemod
 // converts (Recommended)". It runs on a temp copy of tests/fixtures/codemod-v5/input, placeholder
 // code shaped like GlobalVision and Boutique, and the result must equal expected/.
 
@@ -121,9 +121,12 @@ describe("codemod-v5", () => {
   })
 
   it("maps the state classes, and on a trigger open to data-[popup-open]", async () => {
-    const { mapStateClasses } = (await import(script)) as { mapStateClasses: (value: string, trigger?: boolean) => string }
+    const { mapStateClasses } = (await import(script)) as { mapStateClasses: (value: string, trigger?: boolean, selectItem?: boolean) => string }
     expect(mapStateClasses("p-2 data-[state=open]:bg-x hover:data-[state=checked]:ring-1 data-[state=inactive]:hidden")).toBe("p-2 data-[open]:bg-x hover:data-[checked]:ring-1 not-data-[active]:hidden")
     expect(mapStateClasses("data-[state=open]:bg-x data-[state=closed]:opacity-0", true)).toBe("data-[popup-open]:bg-x not-data-[popup-open]:opacity-0")
+    // A Select item (slice 2's Breaking 2, added on the merge): Base UI marks the chosen item
+    // data-selected, where Radix wrote data-state="checked".
+    expect(mapStateClasses("data-[state=checked]:font-semibold data-[state=unchecked]:opacity-80", false, true)).toBe("data-[selected]:font-semibold not-data-[selected]:opacity-80")
     // group- and peer- point at another element: left alone, reported.
     expect(mapStateClasses("group-data-[state=open]:rotate-180 peer-data-[state=checked]:block")).toBe("group-data-[state=open]:rotate-180 peer-data-[state=checked]:block")
   })

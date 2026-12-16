@@ -258,7 +258,7 @@ describe("Menu in a pressable row (Q2)", () => {
   })
 })
 
-// Wave 5 slice 2 (W5-10, Δ-S2c): where a popup portals. Inside a registry Dialog or Sheet (Base UI
+// Wave 5 slice 2 (W5-10, Δ-227): where a popup portals. Inside a registry Dialog or Sheet (Base UI
 // hosts) it portals to <body>, beside the host's content in its portal, and nothing hides it from
 // assistive technology; inside a foreign dialog (a consumer's own Radix one) it portals into it.
 describe("Where a popup portals (W5-10)", () => {

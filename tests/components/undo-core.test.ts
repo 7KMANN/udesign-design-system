@@ -155,7 +155,7 @@ describe("Ctrl or Cmd+Z", () => {
   })
 })
 
-// Wave 5 slice 4 (W5-24, W3-36, Δ-S4d amends D-77 through D-88): redo. An entry may carry redo;
+// Wave 5 slice 4 (W5-24, W3-36, Δ-238 amends D-77 through D-88): redo. An entry may carry redo;
 // undo() moves it to the redo stack, redo() applies it again and puts it back, a new change empties
 // the redo stack. Ctrl or Cmd+Shift+Z and Ctrl+Y redo, outside a field, through Ctrl+Z's own guard.
 describe("redo", () => {

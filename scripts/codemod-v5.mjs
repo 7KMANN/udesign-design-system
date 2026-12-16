@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// The v5 codemod (W5-19, Δ-S3d proposed; plan 3.8). Kaleb, on asChild: "Remove it; the codemod
+// The v5 codemod (W5-19, Δ-234 proposed; plan 3.8). Kaleb, on asChild: "Remove it; the codemod
 // converts (Recommended)". It rewrites a consumer's use of this registry's parts from v4 (Radix,
 // asChild) to v5 (Base UI, render), and reports what it cannot rewrite with the file, the line and
 // the exact step.
@@ -27,7 +27,9 @@
 //      values and string arguments of cn(…) on the Base UI parts (and on the element an asChild hands
 //      them) become data-[open]:, data-[closed]:, data-[checked]:, data-[unchecked]:, data-[active]:,
 //      not-data-[active]: and data-[indeterminate]:; on a trigger, open and closed become
-//      data-[popup-open]: and not-data-[popup-open]:.
+//      data-[popup-open]: and not-data-[popup-open]:; on a SelectItem, checked and unchecked become
+//      data-[selected]: and not-data-[selected]: (Base UI's Select item, Breaking 2; added on the
+//      merge of slices 2 and 3).
 //   7. <ResponsiveCollection> with no mount gains mount="both", v4's behaviour.
 //   And TabsContent's forceMount becomes keepMounted (slice 1's Breaking line promised it).
 // - Exit code 0, or 2 when a file does not parse (that file is left alone).
@@ -113,9 +115,11 @@ const TESTS = /(^|\/)(tests?|__tests__|e2e)\/|\.(test|spec)\.[cm]?[jt]sx?$/
 // Rewrite 6.
 const STATES = { open: "data-[open]:", closed: "data-[closed]:", checked: "data-[checked]:", unchecked: "data-[unchecked]:", active: "data-[active]:", inactive: "not-data-[active]:", indeterminate: "data-[indeterminate]:" }
 const TRIGGER_STATES = { ...STATES, open: "data-[popup-open]:", closed: "not-data-[popup-open]:" }
+// A Select item: Radix wrote data-state="checked" on the chosen item, Base UI writes data-selected.
+const SELECT_ITEM_STATES = { ...STATES, checked: "data-[selected]:", unchecked: "not-data-[selected]:" }
 const STATE_CLASS = /(^|[\s:])data-\[state=(open|closed|checked|unchecked|active|inactive|indeterminate)\]:/g
-export function mapStateClasses(value, trigger = false) {
-  const table = trigger ? TRIGGER_STATES : STATES
+export function mapStateClasses(value, trigger = false, selectItem = false) {
+  const table = selectItem ? SELECT_ITEM_STATES : trigger ? TRIGGER_STATES : STATES
   return value.replace(STATE_CLASS, (_, before, state) => `${before}${table[state]}`)
 }
 
@@ -279,7 +283,7 @@ export function transformSource(ts, text, fileName, options) {
   }
 
   if (STYLES.test(fileName)) {
-    textReport(/\[data-state[=\]]/, "[data-state=…] in CSS: write the migrated part's attribute instead ([data-open], [data-closed], [data-checked], [data-unchecked], [data-indeterminate], [data-active], [data-popup-open] on a trigger)")
+    textReport(/\[data-state[=\]]/, "[data-state=…] in CSS: write the migrated part's attribute instead ([data-open], [data-closed], [data-checked], [data-unchecked], [data-indeterminate], [data-active], [data-popup-open] on a trigger, [data-selected] on a Select item)")
     textReport(/data-scroll-locked|--removed-body-scroll-bar-size/, "Radix's scroll lock is gone (data-scroll-locked, --removed-body-scroll-bar-size): Base UI locks the scroll itself; delete this or point it at the dialog's own state")
     return { text, report, parseError: null }
   }
@@ -294,7 +298,7 @@ export function transformSource(ts, text, fileName, options) {
     return { text, report, parseError: `${rel}:${first.start === undefined ? 1 : lineOf(sf, first.start)}: ${message}` }
   }
 
-  if (TESTS.test(posix)) textReport(/data-state/, "data-state in a test: if it reads a migrated part, read its new attribute (data-checked, data-unchecked, data-indeterminate, data-active, data-open, data-closed, or data-popup-open on a trigger)")
+  if (TESTS.test(posix)) textReport(/data-state/, "data-state in a test: if it reads a migrated part, read its new attribute (data-checked, data-unchecked, data-indeterminate, data-active, data-open, data-closed, data-popup-open on a trigger, or data-selected on a Select item)")
   textReport(/data-scroll-locked|--removed-body-scroll-bar-size/, "Radix's scroll lock is gone (data-scroll-locked, --removed-body-scroll-bar-size): Base UI locks the scroll itself; delete this or point it at the dialog's own state")
   textReport(/(group|peer)-data-\[state=/, "group-data-[state=…] or peer-data-[state=…]: the codemod does not follow it to the part; if that part migrated, write group-data-[checked]: (or its new attribute) by hand")
 
@@ -363,7 +367,7 @@ export function transformSource(ts, text, fileName, options) {
   // Pass A: the reports, rewrite 6, rewrite 7 and keepMounted, all on the text as it came.
   const names = imports(sf)
   const edits = []
-  const classEdits = (node, trigger) => {
+  const classEdits = (node, trigger, selectItem = false) => {
     const attr = attribute(node, "className")
     if (!attr?.initializer) return
     const literals = []
@@ -380,7 +384,7 @@ export function transformSource(ts, text, fileName, options) {
       const start = literal.getStart(sf) + 1
       const end = literal.end - 1
       const value = text.slice(start, end)
-      const mapped = mapStateClasses(value, trigger)
+      const mapped = mapStateClasses(value, trigger, selectItem)
       if (mapped !== value) edits.push({ start, end, text: mapped })
       if (/data-state|\[state=/.test(mapped.replace(/(group|peer)-data-\[state=[^\]]*\]/g, ""))) {
         report.push({ file: rel, line: lineOf(sf, literal.getStart(sf)), step: `a data-state selector on ${tagName(node).getText()} the codemod cannot map: write the part's new attribute by hand` })
@@ -434,10 +438,11 @@ export function transformSource(ts, text, fileName, options) {
       const asChild = asChildOf(node)
       const line = lineOf(sf, node.getStart(sf))
 
-      if (own && BASE_UI.has(own)) classEdits(node, TRIGGERS.has(own))
+      const selectItem = entry?.item === "select" && entry.exported === "SelectItem"
+      if (own && BASE_UI.has(own)) classEdits(node, TRIGGERS.has(own), selectItem)
       if (asChild === "static" && own && BASE_UI.has(own) && TAKES_RENDER.has(own)) {
         const { child } = childOf(node)
-        if (child && isElement(child)) classEdits(child, TRIGGERS.has(own))
+        if (child && isElement(child)) classEdits(child, TRIGGERS.has(own), selectItem)
       }
 
       if (asChild && !own) {

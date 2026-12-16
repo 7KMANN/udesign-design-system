@@ -328,6 +328,9 @@ export function defineStaticBatch2(engine: BrowserName) {
       await due.focus()
       await page.keyboard.press("Space")
       await expect(due).toBeChecked()
+      // The fill eases in on the motion roles: read it once the label's transitions have ended, not
+      // midway (it read rgba(56, 47, 37, 0.745) under load, on the merge of wave 5).
+      await group.locator("label.ud-toggle", { hasText: "Échéance" }).evaluate((label) => Promise.all(label.getAnimations({ subtree: true }).map((animation) => animation.finished.catch(() => undefined))))
       const on = await look("Échéance")
       expect(on.check).toBe("block")
       // The fill as a colour, whichever way the engine writes an opaque one.

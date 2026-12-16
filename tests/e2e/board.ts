@@ -1,7 +1,7 @@
 import { expect, test, type BrowserName, type Locator, type Page } from "@playwright/test"
 import { goto } from "./navigate"
 
-// Wave 5 slice 3 (W5-16, W5-18; D-111, Δ-S3a and Δ-S3c proposed): the job board in one engine, at
+// Wave 5 slice 3 (W5-16, W5-18; D-111, Δ-231 and Δ-233 proposed): the job board in one engine, at
 // 1280 and at 375. One engine per spec file (board.spec.ts for Chromium, board-firefox.spec.ts,
 // board-webkit.spec.ts), each with a top-level test.use({ browserName }), as wave4-engines.ts does.
 // The words are English (the ops pages). A move applies at once with an 8s Undo (Kaleb, Q3: "Apply

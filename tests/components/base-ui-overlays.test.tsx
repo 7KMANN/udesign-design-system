@@ -12,7 +12,7 @@ import { Sheet, SheetClose, SheetContent, SheetTitle, SheetTrigger } from "@/com
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip"
 import { escapeHandledInside, rendersNativeButton, useTopOverlayHost } from "@/components/ui/use-overlay"
 
-// Wave 5 slice 2 (W5-08 to W5-12; D-109, Δ-S2a to Δ-S2e proposed): Dialog, Sheet, ConfirmDialog,
+// Wave 5 slice 2 (W5-08 to W5-12; D-109, Δ-225 to Δ-229 proposed): Dialog, Sheet, ConfirmDialog,
 // Select and Tooltip on Base UI. The v4 contracts each keeps (names, classes, sizes, words, the
 // toast slot, role tooltip, the trigger's label) and the Base UI ones each takes (onOpenChange's
 // details, initialFocus, finalFocus). The browsers measure nesting, Escape order and the outside
@@ -43,7 +43,7 @@ function OrderDialog(props: { onOpenChange?: (open: boolean, details: { reason: 
   )
 }
 
-describe("Dialog on Base UI (W5-08, Δ-S2a)", () => {
+describe("Dialog on Base UI (W5-08, Δ-225)", () => {
   it("is a modal dialog named by its title and described by its description", async () => {
     const user = userEvent.setup()
     render(<OrderDialog />)
@@ -292,7 +292,7 @@ describe("Dialog on Base UI (W5-08, Δ-S2a)", () => {
   })
 })
 
-describe("Sheet on Base UI's Dialog (W5-08, Δ-S2a)", () => {
+describe("Sheet on Base UI's Dialog (W5-08, Δ-225)", () => {
   it("is a modal dialog on its side, with the close words, and closes by its close part", async () => {
     const user = userEvent.setup()
     render(
@@ -320,7 +320,7 @@ describe("Sheet on Base UI's Dialog (W5-08, Δ-S2a)", () => {
   })
 })
 
-describe("ConfirmDialog on Base UI's AlertDialog (W5-09, Δ-S2b)", () => {
+describe("ConfirmDialog on Base UI's AlertDialog (W5-09, Δ-226)", () => {
   it("is an alertdialog, Cancel takes the focus, and a press outside does nothing", async () => {
     const user = userEvent.setup()
     const onOpenChange = vi.fn()
@@ -387,7 +387,7 @@ const METHODS = (
   </>
 )
 
-describe("Select on Base UI (W5-11, Δ-S2d)", () => {
+describe("Select on Base UI (W5-11, Δ-228)", () => {
   it("marks its own press from the pointer's down to its release (data-held)", () => {
     render(
       <Select>
@@ -547,7 +547,7 @@ function hoverWithMouse(element: HTMLElement) {
   fireEvent.mouseMove(element)
 }
 
-describe("Tooltip on Base UI (W5-12, Δ-S2e)", () => {
+describe("Tooltip on Base UI (W5-12, Δ-229)", () => {
   afterEach(() => {
     vi.useRealTimers()
   })

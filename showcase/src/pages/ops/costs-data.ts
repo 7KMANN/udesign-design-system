@@ -1,4 +1,4 @@
-// The cost tables' sample data (wave 5 slice 4, W5-23, Δ-S4c): job J-2431's cost lines, page glue,
+// The cost tables' sample data (wave 5 slice 4, W5-23, Δ-237): job J-2431's cost lines, page glue,
 // not the component. Placeholder lines and suppliers, no real company. One line is on the deposit
 // invoice and locked; the fake server refuses a unit cost change on the digitizing line, which it
 // says was invoiced after the page opened (the refusal path, after FAKE_DELAY).

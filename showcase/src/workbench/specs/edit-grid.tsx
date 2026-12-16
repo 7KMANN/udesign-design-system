@@ -113,7 +113,7 @@ export default examplePage({
     'D-69, Kaleb: "32 everywhere on a mouse (Recommended)": the cells’ controls are 32 on a mouse, 44 on touch; rows follow the density, 44 or 36',
     'Ban 15: a save shows its new value at once with a Spinner and aria-busy',
     'Rule 5: no accent-filled control in the grid; the header menus and "•••" are ghost',
-    'Under 768px the rows are ListRows that open a full Drawer of Properties (Δ-S4b)',
+    'Under 768px the rows are ListRows that open a full Drawer of Properties (Δ-236)',
   ],
   states: ['rest'],
   examples: [

@@ -2,7 +2,7 @@ import AxeBuilder from "@axe-core/playwright"
 import { expect, test, type Page } from "@playwright/test"
 import { cell, defineEditGrid, focusCell, focused, grid, openCosts, settled, shown, toastNamed } from "./edit-grid"
 
-// Wave 5 slice 4 (W5-20 to W5-24; D-112, Δ-S4a to Δ-S4d proposed): the edit grid in Chromium. The
+// Wave 5 slice 4 (W5-20 to W5-24; D-112, Δ-235 to Δ-238 proposed): the edit grid in Chromium. The
 // checks every engine shares are in edit-grid.ts; here the clipboard, the choice cell, the header and
 // row menus, the delete's confirm, a new line, the widths kept over a reload, the hidden columns and
 // Display, Ctrl+Y, axe, and the workbench page with its matrix baseline. Kaleb, undo: "Apply now, 8s

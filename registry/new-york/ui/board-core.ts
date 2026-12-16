@@ -1,4 +1,4 @@
-// The Board's plain model (wave 5, W5-15; roadmap spec 24; D-111 and Δ-S3a proposed). No React and no
+// The Board's plain model (wave 5, W5-15; roadmap spec 24; D-111 and Δ-231 proposed). No React and no
 // other item: board.tsx draws it, a test reads it, and a product may move its own data with it.
 //
 // - The layout: the columns in order, each with its cards' values in order (the order is the

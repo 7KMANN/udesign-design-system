@@ -4,7 +4,7 @@ import * as React from "react"
 
 import { cn } from "@/lib/utils"
 
-// The overlay foundation (wave 2, D-76; wave 5, D-109, Δ-S2c proposed). Every overlay of the registry is
+// The overlay foundation (wave 2, D-76; wave 5, D-109, Δ-227 proposed). Every overlay of the registry is
 // on Base UI since v5.0.0: Dialog, Sheet, ConfirmDialog, Drawer, Select, Tooltip, Popover, Menu,
 // ContextMenu, Combobox and Picker. The rules are built here once, so no app has to know them:
 //
@@ -182,7 +182,7 @@ interface OpenChangeDetails {
 
 /**
  * For a Base UI host (Dialog, Sheet, ConfirmDialog, Drawer): an Escape that a layer inside it already
- * handled does not close it (wave 5, Δ-S2c proposed). A popup's guard prevents the Escape while the
+ * handled does not close it (wave 5, Δ-227 proposed). A popup's guard prevents the Escape while the
  * popup is open, a Base UI popup prevents the one that closed it, and a page's own handler may prevent
  * it; the host then cancels its own close, so one Escape closes the topmost layer only (the spike's
  * 375 finding: one Escape closed a combobox and a Base UI dialog together). Returns true when it
@@ -196,7 +196,7 @@ function escapeHandledInside(open: boolean, details: OpenChangeDetails): boolean
 
 /**
  * Whether what a Base UI trigger or close renders is a native <button>, for its nativeButton prop
- * (wave 5, Δ-S2a proposed): nothing given (the part's own <button>), a <button> element, or a
+ * (wave 5, Δ-225 proposed): nothing given (the part's own <button>), a <button> element, or a
  * component, such as Button or IconButton, that draws one unless its own render says otherwise. An
  * <a>, a <div> or another tag is not. A function's result cannot be read ahead: it counts as a button,
  * Base UI's default, and the caller passes nativeButton={false} when it is not one.
@@ -302,9 +302,13 @@ function useOverlayHost(): {
 /**
  * The host's toast slot: an empty element out of the layout flow, so it takes no room and moves no
  * box (D-51). A toast fired while the host is open renders here.
+ * It sits at --z-toast inside the host, as the static twin's ud-toast-slot does: a fixed element is
+ * a stacking context of its own in Chromium, so at z-index auto the slot painted in document order,
+ * and a host's later content (a DrawerFooter's button at a phone drawer's foot) covered the toast's
+ * Annuler (wave 5 slice 4 open issue 1, Δ-227).
  */
 const OverlayToastSlot = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement>>(({ className, ...props }, ref) => (
-  <div ref={ref} data-slot="overlay-toast-slot" className={cn("fixed size-0", className)} {...props} />
+  <div ref={ref} data-slot="overlay-toast-slot" className={cn("fixed z-[var(--z-toast,40)] size-0", className)} {...props} />
 ))
 OverlayToastSlot.displayName = "OverlayToastSlot"
 

@@ -871,7 +871,7 @@ const RADIX_LEFT = [
 // foreign-dialog fallback tested.
 const RADIX_ALLOWED = [
   /^showcase\/src\/workbench\/v4\/[a-z-]+\.tsx$/,
-  // w5 slice 2 (W5-10, Δ-S2c): the host=radix overlay-nesting fixture, a consumer's own Radix dialog.
+  // w5 slice 2 (W5-10, Δ-227): the host=radix overlay-nesting fixture, a consumer's own Radix dialog.
   /^showcase\/src\/fixtures-main\.tsx$/,
 ]
 const radixImport = /from "@radix-ui\/|import\("@radix-ui\//
@@ -917,7 +917,7 @@ for (const name of ["checkbox", "task-check", "switch", "slider", "tabs"]) {
 for (const name of ["checkbox", "task-check", "switch"]) {
   assert.match(files[`${name}.tsx`], /render=\{<button type="button" \/>\}\n\s+nativeButton/, `${name} renders a native button, so :disabled and a <label htmlFor> keep working`)
 }
-// Wave 5 slice 2 (W5-08 to W5-12; D-109, Δ-S2a to Δ-S2e): the overlays are on Base UI. Each reads
+// Wave 5 slice 2 (W5-08 to W5-12; D-109, Δ-225 to Δ-229): the overlays are on Base UI. Each reads
 // Base UI's state attributes, the trigger and close parts read asChild through the shim, and the
 // hosts give their children a context with no element, so a popup inside portals to <body>.
 for (const name of ["dialog", "sheet", "select", "tooltip", "confirm-dialog"]) {
@@ -932,7 +932,7 @@ for (const name of ["dialog", "sheet", "tooltip"]) {
 }
 for (const name of ["dialog", "sheet"]) {
   assert.match(files[`${name}.tsx`], /useOverlayHost\(\)/, `${name} is an overlay host`)
-  assert.match(files[`${name}.tsx`], /OverlayHostContext\.Provider value=\{childHost\}/, `${name}'s popups portal to <body> as its children (Δ-S2c)`)
+  assert.match(files[`${name}.tsx`], /OverlayHostContext\.Provider value=\{childHost\}/, `${name}'s popups portal to <body> as its children (Δ-227)`)
   assert.match(files[`${name}.tsx`], /escapeHandledInside\(/, `${name} ignores an Escape a layer inside it already handled`)
   assert.match(files[`${name}.tsx`], /rendersNativeButton\(render\)/, `${name}'s trigger and close say whether they render a native button`)
 }
@@ -1015,7 +1015,7 @@ assert.match(files["toaster.tsx"], /"--task-undo-window"/, "a hold comes from --
 assert.match(files["toaster.tsx"], /visibleToasts=\{3\}/, "3 toasts show at once")
 assert.match(files["toaster.tsx"], /useTopOverlayHost\(\)/, "the Toaster moves into the topmost open host")
 assert.doesNotMatch(files["toaster.tsx"], /variant="default"|bg-\[var\(--primary\)\]/, "a toast never uses the accent")
-// Wave 5 slice 2 (W5-09, Δ-S2b): ConfirmDialog is Base UI's AlertDialog, role alertdialog, and a
+// Wave 5 slice 2 (W5-09, Δ-226): ConfirmDialog is Base UI's AlertDialog, role alertdialog, and a
 // press outside never dismisses it (AlertDialog's own rule).
 assert.match(files["confirm-dialog.tsx"], /<AlertDialog\.Root\b/, "ConfirmDialog is Base UI's AlertDialog (role alertdialog, no outside dismiss)")
 assert.doesNotMatch(files["confirm-dialog.tsx"], /disablePointerDismissal=\{false\}/, "a press outside never dismisses a confirm")
@@ -1025,7 +1025,7 @@ assert.match(files["confirm-dialog.tsx"], /variant="outline" data-slot="confirm-
 assert.match(files["drawer.tsx"], /useOverlayHost\(\)/, "the Drawer is an overlay host")
 assert.doesNotMatch(files["drawer.tsx"], /\[transform:|(?:^|[\s":])-?translate-/, "the Drawer moves by top, never a transform, so a popup inside it is not clipped")
 assert.doesNotMatch(files["drawer.tsx"], /\basChild\s*[=?:,}]/, "a Base UI wrapper composes with render, not asChild")
-// Wave 5 slice 2 (W5-08, Δ-S2a): Dialog and Sheet move through Base UI's data-starting-style and
+// Wave 5 slice 2 (W5-08, Δ-225): Dialog and Sheet move through Base UI's data-starting-style and
 // data-ending-style, as the wave 2 overlays do: in on standard, out on fast, the scale and the
 // slide under motion-safe only, so reduced motion fades. At rest neither applies.
 for (const name of ["dialog.tsx", "sheet.tsx"]) {
@@ -1237,7 +1237,7 @@ assert.match(files["editable-text.tsx"], /toast\.error\(/, "EditableText says a 
 assert.match(files["property-list.tsx"], /aria-label=\{words\.locked\}/, "a read-only value's lock is named")
 assert.match(staticCss, /\.ud-record \{[\s\S]*?var\(--content-max, none\)[\s\S]*?var\(--record-side-width, 18\.5rem\)/, "ud-record reads --content-max and --record-side-width")
 
-// Wave 5 slice 4 (W5-20 to W5-24; D-112, Δ-S4a to Δ-S4d proposed). The edit grid fires toasts and
+// Wave 5 slice 4 (W5-20 to W5-24; D-112, Δ-235 to Δ-238 proposed). The edit grid fires toasts and
 // adds TanStack Table, so it is installed by name; grid-core.ts installs beside it, plain. Undo has a
 // redo stack, and the Toaster takes Ctrl or Cmd+Shift+Z and Ctrl+Y.
 assert.match(files["edit-grid.tsx"], /^"use client"\r?\n/, "edit-grid.tsx must preserve its App Router client boundary")

@@ -316,7 +316,7 @@ function window_region() {
   return '<div class="ud-toast-region" role="status" aria-label="Notifications"></div>'
 }
 
-// Wave 5 slice 4 (W5-24, W3-36, Δ-S4d): redo, the static twin of the Toaster's. toast.undo's redo
+// Wave 5 slice 4 (W5-24, W3-36, Δ-238): redo, the static twin of the Toaster's. toast.undo's redo
 // makes a change redoable: Ctrl or Cmd+Shift+Z, or Ctrl+Y, outside a field, applies it again and says
 // "Rétabli : <titre>"; a new change empties the redo stack; an entry with no redo is never redone.
 test("Toast redo: Ctrl+Shift+Z and Ctrl+Y redo what was undone, never in a field, and a new change empties the redo", async () => {

@@ -95,7 +95,7 @@ for (const build of builds) {
   // The browser can send the pointer's leave a frame after a modal opens. Here the modal opens and the
   // arrow is dispatched in one task, so no pointer event comes between: the gallery behind must stay.
   // The native <dialog> holds the focus at once; the React Sheet, on Base UI since v5.0.0, moves it
-  // in a frame later and marks the page behind it (data-base-ui-inert) at once (Δ-S2a).
+  // in a frame later and marks the page behind it (data-base-ui-inert) at once (Δ-225).
   test(`${build.name} gallery: an arrow pressed the moment a modal opens leaves the gallery behind it`, async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 800 })
     const { a } = await open(page, build.url, build.first, build.second)

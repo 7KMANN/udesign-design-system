@@ -174,7 +174,7 @@ for (const viewport of [{ width: 375, height: 812 }, { width: 1440, height: 1000
 
 // Why native-select exists: an open Select locks the page's scroll on <body> (Radix also set
 // pointer-events there; Base UI since v5.0.0 sets overflow alone and blocks the page with a backdrop
-// of its own, W5-11, Δ-S2d), and the browser restyles the page when it does (D-43, measured again in
+// of its own, W5-11, Δ-228), and the browser restyles the page when it does (D-43, measured again in
 // tests/e2e/restyle-trace.spec.ts, W5-14). The platform's select opens without touching <body>.
 test("a native select leaves <body> alone when it opens; a Select locks the scroll", async ({ page }) => {
   await page.goto("/")

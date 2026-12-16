@@ -8,7 +8,7 @@ import { Board, BoardCard, BoardColumn, type BoardMove } from "@/components/ui/b
 import { moveValue, type BoardColumnLayout } from "@/components/ui/board-core"
 import { Picker } from "@/components/ui/picker"
 
-// Board (W5-16; D-111 and Δ-S3a proposed). Roles and names, the counts, one Tab stop, the keyboard
+// Board (W5-16; D-111 and Δ-231 proposed). Roles and names, the counts, one Tab stop, the keyboard
 // move with its words and onMove, the focus after a move, S, A, the menu path and a locked card.
 // The pointer drag, the snap at 375 and the engines are measured in a browser: tests/e2e/board.spec.ts.
 

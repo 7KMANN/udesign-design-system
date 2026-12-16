@@ -40,7 +40,7 @@ describe("the ops-board and ops-costs pages", () => {
     expect(select).toHaveValue(page)
   })
 
-  // Wave 5 slice 3 (W5-18, Δ-S3b): the stub became the job board; its columns are ud-board-column,
+  // Wave 5 slice 3 (W5-18, Δ-232): the stub became the job board; its columns are ud-board-column,
   // whose rule in css/components.css reads --board-column and --board-column-width.
   it("the board page draws the Board's columns", async () => {
     open("?page=ops-board")

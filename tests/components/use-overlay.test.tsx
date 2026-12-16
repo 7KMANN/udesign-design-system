@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs"
+import { resolve } from "node:path"
 import * as React from "react"
 import { fireEvent, render, screen } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
@@ -197,9 +199,29 @@ describe("Dialog and Sheet host their popups and copy their region (W2-05; W5-10
     expect(content.getAttribute("data-scenario")).toBe("ops")
     expect(content.querySelector('[data-slot="overlay-toast-slot"]')).not.toBeNull()
   })
+
+  // The merge of wave 5 (slice 4 open issue 1): a fixed slot is a stacking context of its own in
+  // Chromium, so at z-index auto a host's later content (a DrawerFooter) painted over its toasts.
+  // The slot sits at --z-toast, as the static twin's ud-toast-slot does; the paint itself is held by
+  // tests/e2e/overlay-nesting.ts ("paints over the drawer's footer").
+  it("every host's toast slot sits at --z-toast, as ud-toast-slot does", () => {
+    render(
+      <Dialog open>
+        <DialogContent closeLabel="Fermer">
+          <DialogTitle>Commande</DialogTitle>
+          <DialogDescription>Une commande.</DialogDescription>
+        </DialogContent>
+      </Dialog>,
+    )
+    const slot = document.querySelector<HTMLElement>('[data-slot="overlay-toast-slot"]')!
+    expect(slot.className).toMatch(/(^|\s)fixed(\s|$)/)
+    expect(slot.className).toContain("z-[var(--z-toast,40)]")
+    const css = readFileSync(resolve(process.cwd(), "css/components.css"), "utf8")
+    expect(css).toMatch(/\.ud-toast-slot \{[^}]*z-index: var\(--z-toast, 40\)/)
+  })
 })
 
-describe("Under a Base UI host a popup portals to <body> (W5-10, Δ-S2c)", () => {
+describe("Under a Base UI host a popup portals to <body> (W5-10, Δ-227)", () => {
   it("the context a Dialog or a Sheet gives its children has the toast slot and no element", () => {
     for (const [Root, Content, Title] of [
       [Dialog, DialogContent, DialogTitle],
@@ -231,7 +253,7 @@ describe("Under a Base UI host a popup portals to <body> (W5-10, Δ-S2c)", () =>
 })
 
 describe("Popover (W2-08, D-78 proposed)", () => {
-  // Wave 5 slice 2 (W5-10, Δ-S2c): the Dialog is a Base UI host, so the popup portals to <body> as
+  // Wave 5 slice 2 (W5-10, Δ-227): the Dialog is a Base UI host, so the popup portals to <body> as
   // the dialog's child in Base UI's tree (v4 portalled it into the Radix dialog's content).
   it("opens on the body as a Dialog's child, outside its content, and copies the region", async () => {
     const user = userEvent.setup()

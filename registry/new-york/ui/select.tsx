@@ -7,7 +7,7 @@ import { Check, ChevronDown, ChevronUp } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { type OverlayContainer, type StateClassName, isolateEvent, useEscapeGuard, useHostContainer, useMergedRefs, usePortalAnchor, useRegionAttributes, withBaseClassName } from "@/components/ui/use-overlay"
 
-// Select on Base UI's Select since v5.0.0 (W5-11; D-109, Δ-S2d proposed). The v4 names, classes and
+// Select on Base UI's Select since v5.0.0 (W5-11; D-109, Δ-228 proposed). The v4 names, classes and
 // look are kept; the props are Base UI's, with the v4 ones mapped here:
 //
 // - SelectContent position="popper" (the default here, as in v4) places the list under the trigger at
@@ -108,7 +108,7 @@ SelectValue.displayName = "SelectValue"
 // The trigger's rest fill is --background, the canvas tone, so its hover and press read the canvas
 // ladder wherever it sits: in the work panel or a dialog the panel's hover is that same tone (Δ-96).
 // Base UI opens the list on the press itself, and Chromium then drops the trigger's :active while the
-// button is still down, so the press showed nothing (wave 5, Δ-S2d). The trigger marks its own press
+// button is still down, so the press showed nothing (wave 5, Δ-228). The trigger marks its own press
 // with data-held, from the pointer's down to its release, and draws it as :active (D-76). Base UI's
 // data-pressed is not it: Base UI writes that for as long as the list is open.
 function holdPress(event: React.PointerEvent<HTMLButtonElement>) {

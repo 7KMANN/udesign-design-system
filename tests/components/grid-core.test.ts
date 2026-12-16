@@ -20,7 +20,7 @@ import {
   type GridKeyEvent,
 } from "@/components/ui/grid-core"
 
-// Wave 5 slice 4 (W5-20, Δ-S4a, D-112 proposed): the edit grid's model with no React. EditGrid
+// Wave 5 slice 4 (W5-20, Δ-235, D-112 proposed): the edit grid's model with no React. EditGrid
 // (edit-grid.tsx) runs it; tests/components/edit-grid.test.tsx and tests/e2e/edit-grid.spec.ts hold
 // the same keys in the component and the browser.
 

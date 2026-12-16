@@ -58,7 +58,7 @@
  * Presence waits for the leaving one to end before it unmounts. The individual scale and translate
  * properties leave the transform property alone. Under reduced motion the durations are 0ms and the
  * dialog still unmounts. Since v5.0.0 the registry's Dialog and Sheet run the same motion as
- * transitions on Base UI's data-starting-style and data-ending-style (Δ-S2a); these keyframes stay
+ * transitions on Base UI's data-starting-style and data-ending-style (Δ-225); these keyframes stay
  * for the frozen v4 copies of the compare harness and a consumer's own v4 files, until v5.1.0.
  */
 @keyframes ud-overlay-in { from { opacity: 0; } }

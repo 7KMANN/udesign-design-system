@@ -360,7 +360,7 @@ test.describe("Dialog and Sheet: motion, sizes, corners (W2-21)", () => {
     const seconds = (value: string) => `${parseFloat(value) / (value.endsWith("ms") ? 1000 : 1)}s`
     await page.getByTestId("open-md").click()
     const dialog = page.getByTestId("dialog-md")
-    // Since v5.0.0 (W5-08, Δ-S2a) a transition on Base UI's data-starting-style and data-ending-style,
+    // Since v5.0.0 (W5-08, Δ-225) a transition on Base UI's data-starting-style and data-ending-style,
     // not a keyframe: the open dialog's own duration is the enter one, its leaving one the exit one.
     const entering = await dialog.evaluate((el) => ({ property: getComputedStyle(el).transitionProperty, duration: getComputedStyle(el).transitionDuration, animation: getComputedStyle(el).animationName }))
     expect(entering).toEqual({ property: "opacity, scale", duration: seconds(tokens.standard), animation: "none" })

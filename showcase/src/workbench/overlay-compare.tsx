@@ -13,7 +13,7 @@ import * as V4Select from './v4/select';
 import * as V4Sheet from './v4/sheet';
 import * as V4Tooltip from './v4/tooltip';
 
-// Wave 5 slice 2 (W5-08, W5-11, W5-12; Δ-S2a, Δ-S2d, Δ-S2e proposed): the overlays' compare blocks.
+// Wave 5 slice 2 (W5-08, W5-11, W5-12; Δ-225, Δ-228, Δ-229 proposed): the overlays' compare blocks.
 // Each side draws its open state in a frame of its own (an open overlay is placed against the
 // viewport, so a cell cannot hold it) above a live trigger to press, tab and Escape. The v4 side is
 // the frozen v4.3.0 copy on Radix (showcase/src/workbench/v4/), which goes in v5.1.0.

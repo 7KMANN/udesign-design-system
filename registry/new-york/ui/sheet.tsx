@@ -20,7 +20,7 @@ import {
   withBaseClassName,
 } from "@/components/ui/use-overlay"
 
-// Sheet on Base UI's Dialog since v5.0.0 (W5-08; D-109, Δ-S2a proposed), not on its Drawer: a sheet
+// Sheet on Base UI's Dialog since v5.0.0 (W5-08; D-109, Δ-225 proposed), not on its Drawer: a sheet
 // is a desk's side panel and takes no swipe (the Drawer is the phone's bottom sheet, D-80). Its API
 // is Dialog's (dialog.tsx): onOpenChange(open, details) with details.reason and details.cancel(),
 // initialFocus and finalFocus on SheetContent, keepMounted, and render on the trigger and the close

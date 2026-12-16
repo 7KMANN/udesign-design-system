@@ -3295,7 +3295,7 @@ html:has(.ud-dialog:modal, .ud-sheet:modal) { overflow: hidden; }
 
 /* Wave 5 slice 3 (the board, D-111): ud-board here. It reads --board-column, --board-card,
    --board-card-hover and --board-column-width (W5-03, Δ-224).
-   Board (W5-16) and its static twin (W5-17, Δ-S3b): kanban columns of cards. A column is a
+   Board (W5-16) and its static twin (W5-17, Δ-232): kanban columns of cards. A column is a
    --board-column well, a card a --board-card on it, with no border (Kaleb: "No border ever, tone in
    content (Recommended)"). The board scrolls sideways on its own, never the page; each column's list
    scrolls under its 36px header. Under 768px it snaps by column, each column the width less 3rem, so

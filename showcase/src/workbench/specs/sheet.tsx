@@ -62,7 +62,7 @@ export default examplePage({
     'D-41: "Only the title row keeps clear of the close button."',
     'DESIGN.md "Layout": "Bottom actions include the safe-area inset."',
     'D-81 (proposed), DESIGN.md "Dialogs and sheets": a bottom sheet rounds its top corners, a top sheet its bottom ones, at --radius-lg; a side sheet stays square',
-    'D-81 (proposed): it slides from its edge on standard and leaves on fast; since v5.0.0 a transition on Base UI\'s data-starting-style and data-ending-style, and only a fade under reduced motion (W5-08, Δ-S2a proposed)',
+    'D-81 (proposed): it slides from its edge on standard and leaves on fast; since v5.0.0 a transition on Base UI\'s data-starting-style and data-ending-style, and only a fade under reduced motion (W5-08, Δ-225 proposed)',
     'Δ-113 (proposed): a SheetContent with no description passes aria-describedby={undefined}, as the navigation sheet does',
   ],
   examples: [

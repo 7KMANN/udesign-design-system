@@ -9,7 +9,7 @@ import { Picker, type PickerOption } from '@/components/ui/picker';
 import { examplePage, FramedExample, Note } from '../example-kit';
 import type { ComponentSpec } from '../types';
 
-// Wave 5 slice 3 (W5-16, W5-17; D-111 and Δ-S3a, Δ-S3b proposed): the Board. Placeholder jobs, no
+// Wave 5 slice 3 (W5-16, W5-17; D-111 and Δ-231, Δ-232 proposed): the Board. Placeholder jobs, no
 // real client. A card shows less (Kaleb, labels: "E. Show less (Recommended)"): its title, its due date
 // and its owner; the code and the client are in the peek. Every time reads against Friday 11 December
 // 2026, so the page draws the same on any day.

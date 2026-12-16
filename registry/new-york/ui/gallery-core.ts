@@ -302,7 +302,7 @@ function typing(el: EventTarget | undefined): boolean {
 // A gallery the page has set aside: in an inert or aria-hidden subtree, as a modal hides its siblings,
 // or under the mark Base UI puts on the page behind an open modal (data-base-ui-inert). Base UI sets
 // it in the task the modal opens in and moves the focus in a frame later, so until then the key
-// reaches the page, not the dialog (wave 5, Δ-S2a proposed).
+// reaches the page, not the dialog (wave 5, Δ-225 proposed).
 function setAside(root: HTMLElement): boolean {
   return root.closest('[inert], [aria-hidden="true"], [data-base-ui-inert]') !== null
 }

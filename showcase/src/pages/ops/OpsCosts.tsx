@@ -1,4 +1,4 @@
-// The cost tables (wave 5 slice 4, W5-23, Δ-S4c; D-112 proposed): job J-2431's cost lines in an
+// The cost tables (wave 5 slice 4, W5-23, Δ-237; D-112 proposed): job J-2431's cost lines in an
 // EditGrid. Kaleb, undo: "Apply now, 8s Annuler toast (Recommended)": every cell change applies at
 // once with Undo, Ctrl+Z undoes and Ctrl+Shift+Z redoes; deleting a line confirms first. One line is
 // on the deposit invoice and locked; the fake server refuses a unit cost change on the digitizing line

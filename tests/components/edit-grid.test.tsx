@@ -7,7 +7,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { EditGrid, editGridColumns, type EditGridChange, type EditGridProps } from "@/components/ui/edit-grid"
 import { Toaster, toast, undoStack } from "@/components/ui/toaster"
 
-// Wave 5 slice 4 (W5-21, W5-22, D-112 proposed, Δ-S4a, Δ-S4b): the edit grid in the DOM. Kaleb, undo:
+// Wave 5 slice 4 (W5-21, W5-22, D-112 proposed, Δ-235, Δ-236): the edit grid in the DOM. Kaleb, undo:
 // "Apply now, 8s Annuler toast (Recommended)". The keys and the figures alone: grid-core.test.ts. The
 // page in three browsers: tests/e2e/edit-grid.spec.ts.
 

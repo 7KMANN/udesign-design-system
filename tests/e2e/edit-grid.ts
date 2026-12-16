@@ -1,7 +1,7 @@
 import { expect, test, type BrowserName, type Locator, type Page } from "@playwright/test"
 import { goto } from "./navigate"
 
-// Wave 5 slice 4 (W5-20 to W5-24; D-112, Δ-S4a to Δ-S4d proposed): the edit grid on ?page=ops-costs,
+// Wave 5 slice 4 (W5-20 to W5-24; D-112, Δ-235 to Δ-238 proposed): the edit grid on ?page=ops-costs,
 // in one engine. One engine per spec file (edit-grid.spec.ts for Chromium, edit-grid-firefox.spec.ts,
 // edit-grid-webkit.spec.ts), each with a top-level test.use({ browserName }), as wave4-engines.ts
 // does. Here the keys, the commit, the refusal, the lock, undo and redo, and the 375 list and drawer,

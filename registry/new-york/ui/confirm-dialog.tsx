@@ -14,7 +14,7 @@ import { escapeHandledInside, type OverlayContainer } from "@/components/ui/use-
 // payment or a refund, anything sent outside the app, and every NocoDB delete get the destructive
 // confirm. A confirmed action is not on the undo stack.
 //
-// - On Base UI's AlertDialog since v5.0.0 (W5-09; D-109, Δ-S2b proposed), with the registry's
+// - On Base UI's AlertDialog since v5.0.0 (W5-09; D-109, Δ-226 proposed), with the registry's
 //   DialogContent: role="alertdialog", modal, and a press outside does nothing (Base UI's own rule
 //   for an alert dialog): the choice is made with a button or Escape. Its API is unchanged.
 // - The title is a statement ("Supprimer 3 commandes") and the confirm label repeats it, never "OK".

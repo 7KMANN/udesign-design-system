@@ -109,7 +109,7 @@ export default examplePage({
     'Rule 3: the clicked button shows pending',
     'DESIGN.md "Elevation": overlays use --shadow-3',
     'D-81 (proposed), DESIGN.md "Dialogs and sheets": size sm 320, md 480 (the default), lg 640',
-    'D-81 (proposed): it enters on standard (opacity, scale from 0.98) and leaves on fast; since v5.0.0 a transition on Base UI\'s data-starting-style and data-ending-style, so the open dialog carries no transform (W5-08, Δ-S2a proposed)',
+    'D-81 (proposed): it enters on standard (opacity, scale from 0.98) and leaves on fast; since v5.0.0 a transition on Base UI\'s data-starting-style and data-ending-style, so the open dialog carries no transform (W5-08, Δ-225 proposed)',
   ],
   examples: [
     {

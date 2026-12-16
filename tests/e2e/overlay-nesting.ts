@@ -28,7 +28,7 @@ import { NO_TOUCH_DRAG, NO_TOUCH_HOLD } from "./touch-reach"
 // Slice 3 (W2-22) adds the bottom Drawer, a Base UI host: the Popover, the Menu and the Picker run
 // inside it, and the Select and Tooltip have checks of their own below.
 //
-// Wave 5 slice 2 (W5-10, W5-13; Δ-S2c, Δ-S2f proposed): the Dialog and the Sheet are Base UI's now,
+// Wave 5 slice 2 (W5-10, W5-13; Δ-227, Δ-230 proposed): the Dialog and the Sheet are Base UI's now,
 // so a popup inside them portals to <body> (as in the Drawer) and nothing hides it. "radix" is a
 // consumer's own Radix dialog (@radix-ui/react-dialog used directly in the fixture): the foreign host,
 // whose popups still portal into it. Check 3 also asks that the focus goes back to the button that
@@ -418,7 +418,7 @@ export function defineOverlayNesting(engine: BrowserName) {
               // modal menu closes on Tab and the focus moves on from its trigger.
               await openWidget(page, w, size.touch, engine)
               // In a Base UI host (the Drawer, and since v5.0.0 the Dialog and the Sheet) a child popup
-              // portals to <body> as a child of the host's own tree (D-80, Δ-129, Δ-S2c), so the focus
+              // portals to <body> as a child of the host's own tree (D-80, Δ-129, Δ-227), so the focus
               // may sit in the popup or in the host. In a Radix host the popup sits inside it.
               const inScope = BASE_UI_HOSTS.includes(hostName) ? `[data-testid="host"], ${w.popup}` : '[data-testid="host"]'
               // Polled, not read once: at the host's last control Tab lands on the Drawer's focus guard,
@@ -535,7 +535,7 @@ export function defineOverlayNesting(engine: BrowserName) {
             await expect(page.getByRole(w.itemRole, { name: w.itemName })).toBeVisible()
             if (BASE_UI_HOSTS.includes(hostName)) {
               // A Base UI host's child popups portal to <body> as children of its tree, so nothing
-              // hides them (Δ-129; the Dialog and the Sheet since v5.0.0, Δ-S2c). Neither aria-hidden
+              // hides them (Δ-129; the Dialog and the Sheet since v5.0.0, Δ-227). Neither aria-hidden
               // nor inert reaches the popup, and it is not inside the host's box.
               expect(await popup(page, w).evaluate((el) => Boolean(el.closest('[aria-hidden="true"], [inert]')))).toBe(false)
               expect(await popup(page, w).evaluate((el) => Boolean(el.closest('[data-testid="host"]')))).toBe(false)
@@ -609,7 +609,7 @@ export function defineOverlayNesting(engine: BrowserName) {
           await expect(outer).toBeVisible()
           await openWidget(page, picker, size.touch, engine)
           // The picker's popup portals to <body> beside a Base UI host, or into a Radix one, above the
-          // popover either way, never clipped by it (Δ-S2c).
+          // popover either way, never clipped by it (Δ-227).
           expect(await popup(page, picker).evaluate((el) => Boolean(el.closest('[data-testid="host"]')))).toBe(hostName === "radix")
           expect(await popup(page, picker).evaluate((el) => Boolean(el.closest('[data-testid="outer-popup"]')))).toBe(false)
           const option = picker.item(page)
@@ -640,7 +640,7 @@ export function defineOverlayNesting(engine: BrowserName) {
           // Base UI's Select picks an option on its pointerup after a pointerdown on the trigger; a tap
           // in Playwright's WebKit at 375 sends no click after it (wave 2 open issue 1, as the
           // Combobox's options before tapSelects), so the tap is a named fixme there.
-          test.fixme(engine === "webkit" && size.touch, "Base UI Select: a tap on an option in Playwright's WebKit at 375 does not pick it (W5-13, Δ-S2f); a real iPhone is unconfirmed")
+          test.fixme(engine === "webkit" && size.touch, "Base UI Select: a tap on an option in Playwright's WebKit at 375 does not pick it (W5-13, Δ-230); a real iPhone is unconfirmed")
           const errors = watchErrors(page)
           await goto(page, fixture(hostName, "select"))
           await press(page, "open-host", size.touch)
@@ -714,6 +714,45 @@ export function defineOverlayNesting(engine: BrowserName) {
           await expect(host(page)).toBeVisible()
           expect(errors, "no console error (check 7)").toEqual([])
         })
+
+        // The merge of wave 5 (slice 4 open issue 1): on a phone a toast in the drawer's slot shows at
+        // the drawer's foot, where a DrawerFooter's button sits. The slot is fixed, so a stacking
+        // context of its own in Chromium, and at z-index auto it painted in document order, under the
+        // footer that came after it. It sits at --z-toast now, as ud-toast-slot does.
+        if (hostName === "drawer" && size.touch) {
+          test("an undo toast at a phone drawer's foot paints over the drawer's footer, and its Undo works", async ({ page }) => {
+            const errors = watchErrors(page)
+            await goto(page, fixture("drawer", "toast", "&footer=1"))
+            await press(page, "open-host", true)
+            await expect(host(page)).toBeVisible()
+            await expect(page.getByTestId("host-footer")).toBeVisible()
+            await press(page, "widget-trigger", true)
+            await expect(page.getByTestId("widget-ran")).toHaveText("1")
+            const toast = page.locator('[data-slot="toast"]', { hasText: "Job archived" })
+            await expect(toast).toBeVisible()
+            const action = toast.locator('[data-slot="toast-action"]')
+            const read = () =>
+              action.evaluate((el) => {
+                const box = el.getBoundingClientRect()
+                const footer = document.querySelector('[data-testid="host-footer"]')!.getBoundingClientRect()
+                const hit = document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2)
+                return { at: `${Math.round(box.top)} ${Math.round(footer.top)}`, overlaps: box.bottom > footer.top && box.top < footer.bottom, onTop: Boolean(hit && el.contains(hit)) }
+              })
+            // The drawer rises and the toast slides in: read them once both have settled, over each other.
+            await expect
+              .poll(async () => {
+                const first = await read()
+                await page.waitForTimeout(100)
+                const second = await read()
+                return first.at === second.at && second.overlaps
+              }, { message: "the toast settles over the footer, so the check means something" })
+              .toBe(true)
+            expect((await read()).onTop, "the toast's Undo is the element at its own centre").toBe(true)
+            await tap(action)
+            await expect(page.getByTestId("widget-ran")).toHaveText("0")
+            expect(errors, "no console error (check 7)").toEqual([])
+          })
+        }
       }
 
       if (engine === "webkit" && !size.touch) {
@@ -761,7 +800,7 @@ export function defineOverlayNesting(engine: BrowserName) {
           await expect(host(page)).toBeVisible()
         })
 
-        // W5-08 (Δ-S2a): under reduced motion the Dialog and the Sheet only fade (no scale, no slide),
+        // W5-08 (Δ-225): under reduced motion the Dialog and the Sheet only fade (no scale, no slide),
         // at once, and open with no transform.
         for (const hostName of ["dialog", "sheet"] as const) {
           test(`reduced motion: the ${hostName} opens with no transform and leaves at once`, async ({ page }) => {
@@ -820,7 +859,7 @@ export function defineOverlayNesting(engine: BrowserName) {
       // scrolls and the page does not; axe adds nothing; no console error. Full screen at 375.
       // A consumer's own Radix dialog is left out: its focus trap and outside press treat the command
       // menu (a registry Dialog on Base UI since v5.0.0, portalled to <body>) as outside it. A consumer
-      // moves its dialogs to the registry's (CHANGELOG v5.0.0, For GlobalVision; Δ-S2c).
+      // moves its dialogs to the registry's (CHANGELOG v5.0.0, For GlobalVision; Δ-227).
       for (const hostName of HOSTS.filter((name) => name !== "radix")) {
         const where = hostName === "none" ? "on a bare page" : `over a ${hostName}`
         const menu = (page: Page) => page.locator("[data-command-menu]")
@@ -928,7 +967,7 @@ export function defineOverlayNesting(engine: BrowserName) {
           const positioner = page.locator('[data-slot="popover-positioner"]')
           await expect(positioner).toHaveAttribute("data-scenario", "task")
           await expect(positioner).toHaveAttribute("data-density", "compact")
-          // The popup portals to <body>, beside the dialog (a Base UI host since v5.0.0, Δ-S2c), and
+          // The popup portals to <body>, beside the dialog (a Base UI host since v5.0.0, Δ-227), and
           // still copies the region it was opened from.
           expect(await positioner.evaluate((el) => Boolean(el.closest('[data-slot="dialog-content"]')))).toBe(false)
         })

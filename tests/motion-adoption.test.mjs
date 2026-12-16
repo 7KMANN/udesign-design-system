@@ -116,10 +116,10 @@ const PRESS_EXEMPT = {
   // Wave 5 slice 1.
   "tabs.tsx#1": "Tabs is the root, a <div> holding the list and the panels (Base UI's Tabs.Root inside the activation context), never pressed itself; each tab is TabsTrigger, which carries the press (W5-07, D-109 proposed)",
   // Wave 5 slice 2.
-  "dialog.tsx#1": "DialogTrigger renders the consumer's element through Base UI's render prop (the registry Button), which carries its own press; it adds only its slot and nativeButton, as v4's Radix pass-through did (W5-08, Δ-S2a proposed)",
-  "dialog.tsx#2": "DialogClose renders the consumer's element through Base UI's render prop (the registry Button), which carries its own press; it adds only its slot and nativeButton (W5-08, Δ-S2a proposed)",
-  "sheet.tsx#1": "SheetTrigger renders the consumer's element through Base UI's render prop (the registry Button), which carries its own press; it adds only its slot and nativeButton (W5-08, Δ-S2a proposed)",
-  "sheet.tsx#2": "SheetClose renders the consumer's element through Base UI's render prop (the registry Button), which carries its own press; it adds only its slot and nativeButton (W5-08, Δ-S2a proposed)",
+  "dialog.tsx#1": "DialogTrigger renders the consumer's element through Base UI's render prop (the registry Button), which carries its own press; it adds only its slot and nativeButton, as v4's Radix pass-through did (W5-08, Δ-225 proposed)",
+  "dialog.tsx#2": "DialogClose renders the consumer's element through Base UI's render prop (the registry Button), which carries its own press; it adds only its slot and nativeButton (W5-08, Δ-225 proposed)",
+  "sheet.tsx#1": "SheetTrigger renders the consumer's element through Base UI's render prop (the registry Button), which carries its own press; it adds only its slot and nativeButton (W5-08, Δ-225 proposed)",
+  "sheet.tsx#2": "SheetClose renders the consumer's element through Base UI's render prop (the registry Button), which carries its own press; it adds only its slot and nativeButton (W5-08, Δ-225 proposed)",
   // Wave 5 slice 3.
   "board.tsx#2": "BoardColumn's folded strip is a button that wears the static skin, .ud-board-column[data-collapsed] [data-slot=\"board-column-toggle\"], whose press is its :active rule on --interactive-pressed in css/components.css, held by tests/component-css.test.mjs; its \"•••\" is the registry Button (W5-16, D-111 proposed)",
   "board.tsx#3": "BoardCard's title wears the static skin, ud-board-card-title, stretched over the card: its press is .ud-board-card-title:active::before on --interactive-pressed in css/components.css, held by tests/component-css.test.mjs and bin/rules.mjs PRESSED_CLASSES (W5-16, D-111 proposed)",

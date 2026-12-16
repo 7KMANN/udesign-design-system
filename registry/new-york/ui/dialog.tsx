@@ -20,7 +20,7 @@ import {
   withBaseClassName,
 } from "@/components/ui/use-overlay"
 
-// Dialog on Base UI's Dialog since v5.0.0 (W5-08; D-109, Δ-S2a proposed). The v4 names, classes,
+// Dialog on Base UI's Dialog since v5.0.0 (W5-08; D-109, Δ-225 proposed). The v4 names, classes,
 // sizes (D-40, D-81) and words are kept; the props are Base UI's:
 //
 // - onOpenChange(open, details): details.reason says why ("escape-key", "outside-press",

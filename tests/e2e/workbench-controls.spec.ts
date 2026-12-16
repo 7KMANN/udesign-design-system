@@ -585,7 +585,10 @@ test("axe finds nothing in any quadrant of these pages but the known defects", a
       }
     }
     expect(found.sort(), spec.name).toEqual([...(KNOWN_AXE_DEFECTS[spec.name] ?? [])].sort())
-    const chrome = await new AxeBuilder({ page }).include('[data-testid="workbench"]').exclude("[data-quadrant]").analyze()
+    // A frame holds a frozen open overlay (the v5 compare blocks of Select, Dialog, Sheet and
+    // Tooltip, wave 5 slice 2): a modal hides its own page there by design, so frames are left out,
+    // as every other workbench axe pass does (workbench-coverage.spec.ts, record.spec.ts).
+    const chrome = await new AxeBuilder({ page }).include('[data-testid="workbench"]').exclude("[data-quadrant]").exclude("iframe").analyze()
     expect(chrome.violations, `${spec.name}: the workbench's own chrome`).toEqual([])
   }
 })

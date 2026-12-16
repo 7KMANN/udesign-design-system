@@ -258,11 +258,14 @@ function Footer() {
 
 // W2-09: the overlay nesting fixture (base-ui-spike.md section 14; the checks in tests/e2e/overlay-nesting.ts, one spec per engine).
 // ?fixture=overlay-nesting&host=dialog|sheet|drawer|radix|none&widget=popover, plus:
-// - host=radix (W5-10, Δ-S2c proposed): a consumer's own Radix dialog, @radix-ui/react-dialog used
+// - host=radix (W5-10, Δ-227 proposed): a consumer's own Radix dialog, @radix-ui/react-dialog used
 //   directly, the foreign host whose popups portal into it (use-overlay's findHostElement);
 // - design and theme: the profile and theme on <html> (operations and light by default);
 // - long=1: the popup holds 40 lines, so it scrolls inside the room the positioner measures;
 // - region=1: the page sits in a region with data-scenario and data-density, which the overlays copy.
+// - footer=1 (host=drawer): a DrawerFooter with a full-width button at the drawer's foot, where a
+//   toast in the drawer's slot shows on a phone; the toast must paint over it (the merge of wave 5,
+//   slice 4 open issue 1).
 // Each slice adds its widgets to WIDGETS (Menu, ContextMenu, Combobox, Picker; slice 3 the Radix
 // Select and Tooltip and the toasts) and its hosts (slice 3 the Drawer).
 const nesting = new URLSearchParams(location.search);
@@ -666,6 +669,13 @@ function OverlayNesting() {
               <DrawerDescription>A popup inside a Base UI drawer.</DrawerDescription>
             </DrawerHeader>
             {inside}
+            {nesting.get('footer') === '1' && (
+              <DrawerFooter>
+                <Button variant="secondary" className="w-full" data-testid="host-footer">
+                  A footer button
+                </Button>
+              </DrawerFooter>
+            )}
           </DrawerContent>
         </Drawer>
       )}

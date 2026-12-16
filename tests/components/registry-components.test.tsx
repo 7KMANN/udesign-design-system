@@ -157,7 +157,7 @@ describe("UDesign registry accessibility contracts", () => {
       await user.click(close)
       expect(onOpenChange).not.toHaveBeenCalled()
       await user.keyboard("{Escape}")
-      // Base UI gives the reason second (v5.0.0, Δ-S2a).
+      // Base UI gives the reason second (v5.0.0, Δ-225).
       expect(onOpenChange).toHaveBeenCalledWith(false, expect.objectContaining({ reason: "escape-key" }))
     })
 
@@ -171,7 +171,7 @@ describe("UDesign registry accessibility contracts", () => {
       )
       expect(screen.queryByRole("button", { name: "Fermer" })).toBeNull()
       await user.keyboard("{Escape}")
-      // Base UI gives the reason second (v5.0.0, Δ-S2a).
+      // Base UI gives the reason second (v5.0.0, Δ-225).
       expect(onOpenChange).toHaveBeenCalledWith(false, expect.objectContaining({ reason: "escape-key" }))
     })
 

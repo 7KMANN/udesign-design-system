@@ -1589,8 +1589,8 @@ function EditGridInner<TData extends RowData>(
       <Drawer open={Boolean(openedRow)} onOpenChange={(open) => !open && setOpened(null)}>
         {openedRow ? (
           <DrawerContent size="full" aria-label={labelOf(openedRow)}>
-            {/* Close sits in the header, as the peek's does: a toast shows at the drawer's foot (its toast
-                slot), where a footer's button would cover its Annuler. */}
+            {/* Close sits in the header, as the peek's does, so the drawer's foot stays free for the
+                toasts its slot shows there. */}
             <DrawerHeader className="flex-row items-center justify-between gap-2">
               <DrawerTitle className="min-w-0">{labelOf(openedRow)}</DrawerTitle>
               <DrawerClose render={<Button variant="ghost" />}>{language === "fr" ? "Fermer" : "Close"}</DrawerClose>

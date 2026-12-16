@@ -9,7 +9,7 @@ import { cn } from "@/lib/utils"
 import { type OverlayContainer, type StateClassName, useEscapeGuard, useHostContainer, useMergedRefs, usePortalAnchor, useRegionAttributes, withBaseClassName } from "@/components/ui/use-overlay"
 
 // Tooltip (roadmap spec 14, W2-23, D-82 proposed), on Base UI's Tooltip since v5.0.0 (W5-12; D-109,
-// Δ-S2e proposed). A short label for a control, never anything interactive. It opens after
+// Δ-229 proposed). A short label for a control, never anything interactive. It opens after
 // --motion-delay-tooltip (400ms) on hover, at once on keyboard focus, and without the delay for
 // 300ms after a neighbour's closed (the provider's timeout). Never on touch: Base UI opens it on a
 // mouse's hover and on a keyboard's focus only, so a tap does neither. A shortcut slot shows the keys

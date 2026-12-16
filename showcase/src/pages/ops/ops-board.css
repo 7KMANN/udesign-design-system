@@ -1,4 +1,4 @@
-/* Layout glue for the job board (W5-18, Δ-S3c proposed). Tokens only. The board, its columns, its
+/* Layout glue for the job board (W5-18, Δ-233 proposed). Tokens only. The board, its columns, its
  * cards, the snap under 768px and the moves are the registry's Board and ud-board in dist/tokens.css;
  * this file only gives it the pane's height. The shell's preview height is the queue's (.oq-shell). */
 

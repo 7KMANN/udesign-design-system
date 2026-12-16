@@ -660,7 +660,7 @@ for (const [themeName, tree] of profiles) {
 
 // Wave 5 slice 2 (overlays on Base UI): its pairs here.
 // Wave 5 slice 3 (the board, D-111): its pairs here.
-// W5-16, W5-17 (Δ-S3b proposed): the pairs the Board adds over slice 1's. The column header writes
+// W5-16, W5-17 (Δ-232 proposed): the pairs the Board adds over slice 1's. The column header writes
 // the name and "6 / 6" in ink and the count, the sum and the empty line in quiet text on the column;
 // a pressed card's title sits on the pressed step, a folded column's strip on the hover and pressed
 // steps; the ring reads on a hovered card, and the pointer's dashed slot (quiet text) on the column.

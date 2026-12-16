@@ -61,9 +61,9 @@
       "name": "select",
       "type": "registry:ui",
       "title": "Select",
-      "description": "Accessible Radix select styled with UDesign semantic roles.",
-      "docs": "An open Select sets pointer-events and a scroll lock on <body>, so every choice makes the browser restyle the whole page. For a long list, a dense grid of many selects such as one per table row, or a phone, use native-select, which shares this trigger's look and states. See DESIGN.md \"Choosing a select\".",
-      "dependencies": ["@radix-ui/react-select", "lucide-react@~1.91.0"],
+      "description": "Accessible Base UI select styled with UDesign semantic roles.",
+      "docs": "On Base UI since v5.0.0 (D-109). The trigger shows the chosen item's label: Select reads its items from the SelectItem elements among its children, and an items prop covers a list drawn by a component of the page's own. Modal: a press outside closes it and lands on nothing under it. An open Select locks the page scroll on <body>, so every choice makes the browser restyle the whole page. For a long list, a dense grid of many selects such as one per table row, or a phone, use native-select, which shares this trigger's look and states. See DESIGN.md \"Choosing a select\".",
+      "dependencies": ["@base-ui/react@~1.9.0", "lucide-react@~1.91.0"],
       "registryDependencies": ["utils", "@udesign/use-overlay"],
       "files": [{ "path": "registry/new-york/ui/select.tsx", "type": "registry:ui", "target": "components/ui/select.tsx" }]
     },
@@ -72,7 +72,7 @@
       "type": "registry:ui",
       "title": "Native Select",
       "description": "The platform's own select, styled as SelectTrigger: for long lists, dense grids of many selects, and phones.",
-      "docs": "NativeSelect shares SelectTrigger's tokens, height, radius, focus ring, hover, press, disabled and invalid states, and its chevron. Choose it over Select for a long list, a dense grid of many selects such as one per table row, or a phone, where the system picker serves better: a native select changes nothing on <body> when it opens, while a Radix Select makes the browser restyle the whole page on every choice. className and style land on the wrapper that holds the chevron; every other prop and the ref reach the <select>. See DESIGN.md \"Choosing a select\".",
+      "docs": "NativeSelect shares SelectTrigger's tokens, height, radius, focus ring, hover, press, disabled and invalid states, and its chevron. Choose it over Select for a long list, a dense grid of many selects such as one per table row, or a phone, where the system picker serves better: a native select changes nothing on <body> when it opens, while a Select locks the scroll on <body> and makes the browser restyle the whole page on every choice. className and style land on the wrapper that holds the chevron; every other prop and the ref reach the <select>. See DESIGN.md \"Choosing a select\".",
       "dependencies": ["lucide-react@~1.91.0"],
       "registryDependencies": ["utils"],
       "files": [{ "path": "registry/new-york/ui/native-select.tsx", "type": "registry:ui", "target": "components/ui/native-select.tsx" }]
@@ -137,29 +137,29 @@
       "name": "dialog",
       "type": "registry:ui",
       "title": "Dialog",
-      "description": "Accessible Radix dialog with mobile-safe inline and viewport sizing.",
-      "dependencies": ["@radix-ui/react-dialog", "lucide-react@~1.91.0"],
+      "description": "Accessible Base UI dialog with mobile-safe inline and viewport sizing.",
+      "dependencies": ["@base-ui/react@~1.9.0", "lucide-react@~1.91.0"],
       "registryDependencies": ["utils", "@udesign/use-overlay"],
-      "files": [{ "path": "registry/new-york/ui/dialog.tsx", "type": "registry:ui", "target": "components/ui/dialog.tsx" }]
+      "files": [{ "path": "registry/new-york/ui/dialog.tsx", "type": "registry:ui", "target": "components/ui/dialog.tsx" }, { "path": "registry/new-york/ui/as-child-shim.ts", "type": "registry:lib", "target": "components/ui/as-child-shim.ts" }]
     },
     {
       "name": "sheet",
       "type": "registry:ui",
       "title": "Sheet",
-      "description": "Accessible edge panel with full-width mobile behavior and safe-area spacing.",
-      "dependencies": ["@radix-ui/react-dialog", "lucide-react@~1.91.0"],
+      "description": "Accessible edge panel on Base UI's Dialog, with full-width mobile behavior and safe-area spacing.",
+      "dependencies": ["@base-ui/react@~1.9.0", "lucide-react@~1.91.0"],
       "registryDependencies": ["utils", "@udesign/use-overlay"],
-      "files": [{ "path": "registry/new-york/ui/sheet.tsx", "type": "registry:ui", "target": "components/ui/sheet.tsx" }]
+      "files": [{ "path": "registry/new-york/ui/sheet.tsx", "type": "registry:ui", "target": "components/ui/sheet.tsx" }, { "path": "registry/new-york/ui/as-child-shim.ts", "type": "registry:lib", "target": "components/ui/as-child-shim.ts" }]
     },
     {
       "name": "tooltip",
       "type": "registry:ui",
       "title": "Tooltip",
-      "description": "Accessible Radix tooltip using UDesign popover roles: a short label for a control, with an optional shortcut.",
+      "description": "Accessible Base UI tooltip using UDesign popover roles: a short label for a control, with an optional shortcut.",
       "docs": "Opens after --motion-delay-tooltip (400ms, read once) on hover, at once on keyboard focus, never on touch. <Tooltip shortcut=\"mod+k\"> shows a KbdGroup in the content and writes aria-keyshortcuts on the trigger. A Tooltip without a TooltipProvider above brings its own. Never holds anything interactive. See DESIGN.md \"Overlays\".",
-      "dependencies": ["@radix-ui/react-tooltip"],
+      "dependencies": ["@base-ui/react@~1.9.0"],
       "registryDependencies": ["utils", "@udesign/use-overlay", "@udesign/kbd"],
-      "files": [{ "path": "registry/new-york/ui/tooltip.tsx", "type": "registry:ui", "target": "components/ui/tooltip.tsx" }]
+      "files": [{ "path": "registry/new-york/ui/tooltip.tsx", "type": "registry:ui", "target": "components/ui/tooltip.tsx" }, { "path": "registry/new-york/ui/as-child-shim.ts", "type": "registry:lib", "target": "components/ui/as-child-shim.ts" }]
     },
     {
       "name": "tabs",
@@ -371,8 +371,8 @@
       "name": "use-overlay",
       "type": "registry:hook",
       "title": "useOverlay",
-      "description": "The overlay foundation: a Base UI popup opened inside a Radix Dialog or Sheet portals into it, is positioned fixed and takes the first Escape; every overlay copies the region it was opened from.",
-      "docs": "Used by Dialog, Sheet, Select, Tooltip and every Base UI overlay (Popover, from v4.1.0). DialogContent and SheetContent provide their element through OverlayHostContext; a popup reads it first, else its hidden anchor finds the dialog it sits in (skipping dialogs Base UI owns), else it portals to <body>. useEscapeGuard keeps the first Escape for the popup. useRegionAttributes copies the nearest data-scenario, data-density and data-density-default onto a portalled root. useTopOverlayHost gives the open host whose toast slot a toast renders in. No Base UI import. See DESIGN.md \"Overlays\".",
+      "description": "The overlay foundation: a popup opened inside a Dialog, Sheet or Drawer portals to <body> as the host's child in Base UI's tree (into a foreign Radix dialog, it portals into it), is positioned fixed and takes the first Escape; every overlay copies the region it was opened from.",
+      "docs": "Used by Dialog, Sheet, Select, Tooltip and every Base UI overlay (all on Base UI since v5.0.0). DialogContent, SheetContent and DrawerContent register as hosts for the Toaster and give their children a context with no element, so a popup inside portals to <body>; outside one, its hidden anchor finds a foreign (Radix) dialog it sits in (skipping dialogs Base UI owns) and portals into it, else to <body>. escapeHandledInside lets a host ignore an Escape a layer inside it already handled. useEscapeGuard keeps the first Escape for the popup. useRegionAttributes copies the nearest data-scenario, data-density and data-density-default onto a portalled root. useTopOverlayHost gives the open host whose toast slot a toast renders in. No Base UI import. See DESIGN.md \"Overlays\".",
       "registryDependencies": ["utils"],
       "files": [{ "path": "registry/new-york/ui/use-overlay.tsx", "type": "registry:hook", "target": "components/ui/use-overlay.tsx" }]
     },
@@ -381,7 +381,7 @@
       "type": "registry:ui",
       "title": "Popover",
       "description": "Base UI popover for content that is not a list (a short form, a preview), on the shared overlay surface. Non-modal.",
-      "docs": "Compose with render, not asChild: <PopoverTrigger render={<Button variant=\"secondary\" />}>. Inside an open Dialog or Sheet it portals into it, is positioned fixed, and the first Escape closes it only (use-overlay). Never a menu: a list of actions is a Menu, a list of values is a Picker. Not in core in v4.1.0: it adds @base-ui/react. See DESIGN.md \"Overlays\".",
+      "docs": "Compose with render, not asChild: <PopoverTrigger render={<Button variant=\"secondary\" />}>. Inside an open Dialog or Sheet it portals to <body> as the dialog's child, is positioned fixed, and the first Escape closes it only (use-overlay). Never a menu: a list of actions is a Menu, a list of values is a Picker. Not in core in v4.1.0: it adds @base-ui/react. See DESIGN.md \"Overlays\".",
       "dependencies": ["@base-ui/react@~1.9.0"],
       "registryDependencies": ["utils", "@udesign/use-overlay"],
       "files": [{ "path": "registry/new-york/ui/popover.tsx", "type": "registry:ui", "target": "components/ui/popover.tsx" }]
@@ -400,7 +400,7 @@
       "type": "registry:ui",
       "title": "Menu",
       "description": "Base UI menu of actions opened from a button: items, groups, labels, separators, checkbox and radio items, submenus, a destructive item last, a trailing Kbd.",
-      "docs": "Compose with render, not asChild: <MenuTrigger render={<Button variant=\"ghost\" size=\"icon\" aria-label=\"Plus d'actions\" />}>. Modal: its backdrop takes the closing press, so it never lands on the row under it. No inputs and no accent in a menu; a destructive item goes last, after a MenuSeparator. Below 768px it opens as a sheet on the bottom edge. Inside an open Dialog or Sheet it portals into it and the first Escape closes it only (use-overlay). Not in core in v4.1.0: it adds @base-ui/react. See DESIGN.md \"Overlays\".",
+      "docs": "Compose with render, not asChild: <MenuTrigger render={<Button variant=\"ghost\" size=\"icon\" aria-label=\"Plus d'actions\" />}>. Modal: its backdrop takes the closing press, so it never lands on the row under it. No inputs and no accent in a menu; a destructive item goes last, after a MenuSeparator. Below 768px it opens as a sheet on the bottom edge. Inside an open Dialog or Sheet it portals to <body> as the dialog's child and the first Escape closes it only (use-overlay). Not in core in v4.1.0: it adds @base-ui/react. See DESIGN.md \"Overlays\".",
       "dependencies": ["@base-ui/react@~1.9.0", "lucide-react@~1.91.0"],
       "registryDependencies": ["utils", "@udesign/use-overlay"],
       "files": [{ "path": "registry/new-york/ui/menu.tsx", "type": "registry:ui", "target": "components/ui/menu.tsx" }]
@@ -440,7 +440,7 @@
       "type": "registry:ui",
       "title": "Toaster",
       "description": "The toast region and the undo model: sonner once, in the system's look; toast.undo applies at once and offers Annuler for 8s, and Ctrl or Cmd+Z undoes after the toast closed.",
-      "docs": "Mount <Toaster /> once in the app root. toast.success/info/warning(title, { description }) stay --toast-duration (5s); toast.error stays until closed. toast.undo(title, onUndo, { label, description, hold, onCommit }) pushes the change on the document's undo stack (undo-core.ts, the last 20) and shows Annuler with a Ctrl Z hint for --undo-window (8s); hold uses --task-undo-window (3s) with the task scenario's countdown bar, and an undo inside it sends nothing. Ctrl or Cmd+Z works anywhere but in a text field; from v5.0.0 Ctrl or Cmd+Shift+Z, or Ctrl+Y, redoes a change given { redo }, and { group } makes a new toast of the group replace the open one (Δ-S4d proposed). Timers wait on hover and on focus. While a Dialog, a Sheet or a Drawer is open the toasts render in its slot. sonner's own toast() keeps working in the same look. Deletes, invoices and money never go on the stack: they confirm first (ConfirmDialog). Not in core in v4.1.0: it adds sonner. See DESIGN.md \"Toasts and undo\".",
+      "docs": "Mount <Toaster /> once in the app root. toast.success/info/warning(title, { description }) stay --toast-duration (5s); toast.error stays until closed. toast.undo(title, onUndo, { label, description, hold, onCommit }) pushes the change on the document's undo stack (undo-core.ts, the last 20) and shows Annuler with a Ctrl Z hint for --undo-window (8s); hold uses --task-undo-window (3s) with the task scenario's countdown bar, and an undo inside it sends nothing. Ctrl or Cmd+Z works anywhere but in a text field; from v5.0.0 Ctrl or Cmd+Shift+Z, or Ctrl+Y, redoes a change given { redo }, and { group } makes a new toast of the group replace the open one (Δ-238 proposed). Timers wait on hover and on focus. While a Dialog, a Sheet or a Drawer is open the toasts render in its slot. sonner's own toast() keeps working in the same look. Deletes, invoices and money never go on the stack: they confirm first (ConfirmDialog). Not in core in v4.1.0: it adds sonner. See DESIGN.md \"Toasts and undo\".",
       "dependencies": ["sonner@^2.0.8", "lucide-react@~1.91.0"],
       "registryDependencies": ["utils", "@udesign/use-overlay", "@udesign/badge", "@udesign/button", "@udesign/kbd"],
       "files": [
@@ -453,8 +453,9 @@
       "type": "registry:ui",
       "title": "ConfirmDialog",
       "description": "The last tier before a change that cannot come back: an alert dialog whose title states the action and whose confirm repeats it.",
-      "docs": "<ConfirmDialog title=\"Supprimer 3 commandes\" description=\"…\" onConfirm={remove} trigger={<Button variant=\"outline\">Supprimer</Button>} />. role=alertdialog, no outside dismiss, Cancel (outline) takes the focus. The confirm is destructive, or secondary with tone=\"trash\" for a thing that goes to a trash; never the accent. A promise from onConfirm holds the dialog with the confirm pending (D-40); a rejection keeps it open with the error in an inline Alert. Undo comes first: a change that applies at once gets toast.undo instead. Words follow <html lang>. See DESIGN.md \"Dialogs and sheets\".",
-      "registryDependencies": ["utils", "@udesign/dialog", "@udesign/button", "@udesign/alert"],
+      "docs": "<ConfirmDialog title=\"Supprimer 3 commandes\" description=\"…\" onConfirm={remove} trigger={<Button variant=\"outline\">Supprimer</Button>} />. On Base UI's AlertDialog since v5.0.0: role=alertdialog, no outside dismiss, Cancel (outline) takes the focus. The confirm is destructive, or secondary with tone=\"trash\" for a thing that goes to a trash; never the accent. A promise from onConfirm holds the dialog with the confirm pending (D-40); a rejection keeps it open with the error in an inline Alert. Undo comes first: a change that applies at once gets toast.undo instead. Words follow <html lang>. See DESIGN.md \"Dialogs and sheets\".",
+      "dependencies": ["@base-ui/react@~1.9.0"],
+      "registryDependencies": ["utils", "@udesign/dialog", "@udesign/button", "@udesign/alert", "@udesign/use-overlay"],
       "files": [{ "path": "registry/new-york/ui/confirm-dialog.tsx", "type": "registry:ui", "target": "components/ui/confirm-dialog.tsx" }]
     },
     {
@@ -775,11 +776,24 @@
       "files": [{ "path": "registry/new-york/ui/timeline.tsx", "type": "registry:ui", "target": "components/ui/timeline.tsx" }]
     },
     {
+      "name": "board",
+      "type": "registry:ui",
+      "title": "Board",
+      "description": "Kanban columns of cards for work that moves through stages: white cards in a stone column, moved by the pointer, the keyboard or the card's menu; the React twin of ud-board.",
+      "docs": "<Board label=\"Production\" onMove={(move) => apply(move)} onOpen={(value) => peek.show(value)}><BoardColumn value=\"in-production\" label=\"En production\" icon={<Factory />} limit={6} sum=\"38 pièces\" actions={<IconButton …/>}><BoardCard value=\"J-2419\" title=\"120 t-shirts DTF\" meta={<DueDate …/>} owner={({ open, onOpenChange }) => <Picker trigger=\"ghost\" open={open} onOpenChange={onOpenChange} …/>} /></BoardColumn></Board>. Kaleb, cards: \"No border ever, tone in content (Recommended)\"; labels: \"E. Show less (Recommended)\": a card shows its title (two lines at most), the due date and the owner, no code and no description. onMove({ value, from, to, index, via }) gives the move; the page applies it at once and fires toast.undo (Q3), and the focus follows the card by data-value. Columns are 280 to 320 wide (--board-column-width), a sticky 36px header with the icon, the name, the count against an advisory limit (\"4 / 6\", \"Plein\" over it), the sum, the page's buttons and \"•••\" (Replier); a folded column is a 44px strip that takes drops; three skeleton cards while loading. Pointer events only: a mouse drags after 4px, a touch after a 500ms long press; within 48px of an edge the board or the list scrolls. Keys: one Tab stop for the cards (roving), J, K and the arrows, Home, End, Ctrl+Home and Ctrl+End; Enter or O opens; Space lifts, the arrows move the slot, Space or Enter drops, Escape cancels; S picks a column (the card lands at its top); A the owner; Shift+F10 the menu (Déplacer vers…, En haut de la colonne, En bas de la colonne). One polite region says each step, in French or English from the nearest lang. Under 768px it snaps by column. Its look is ud-board in dist/tokens.css, the static twin. Not in core: it adds @base-ui/react (Menu, Picker). See DESIGN.md \"Boards and grids\" (D-111 proposed).",
+      "dependencies": ["@base-ui/react@~1.9.0", "lucide-react@~1.91.0"],
+      "registryDependencies": ["utils", "@udesign/button", "@udesign/list-row", "@udesign/menu", "@udesign/picker", "@udesign/skeleton", "@udesign/spinner", "@udesign/use-shortcut"],
+      "files": [
+        { "path": "registry/new-york/ui/board.tsx", "type": "registry:ui", "target": "components/ui/board.tsx" },
+        { "path": "registry/new-york/ui/board-core.ts", "type": "registry:lib", "target": "components/ui/board-core.ts" }
+      ]
+    },
+    {
       "name": "edit-grid",
       "type": "registry:ui",
       "title": "EditGrid",
       "description": "A table whose cells a person edits from the keyboard, for cost tables: one Tab stop, the spreadsheet keys, commit with Annuler and redo, refusal, sums, widths, and a list with a Drawer under 768px.",
-      "docs": "const col = editGridColumns<Line>(); <EditGrid id=\"job-2431-costs\" aria-label=\"Coûts du travail J-2431\" data={lines} columns={columns} getRowId={(l) => l.id} onCommit={save} locked={(l) => l.invoice && `Facturée sur ${l.invoice}`} onDuplicateRow={duplicate} onDeleteRow={remove} onAddRow={add} />. Column meta: label, kind (text, number, money, choice with options, toggle, computed with format), width, minWidth, sticky, sum, required, validate(value, row), editable(row), groupable, hideable, align. A table role=\"grid\": columnheaders with aria-sort, the first column's cells rowheaders, the rest gridcells (aria-readonly where read only), a tfoot of sums; the header and the first column stick; rows at --row-height with the light --row-divider (D-70). One Tab stop (a roving tabindex). Navigating: the arrows, Home and End, Ctrl+Home and Ctrl+End, Page Up and Page Down; Enter or F2 edits (a header: its menu; a toggle: toggles, a Checkbox in the cell); a typed key replaces; Space toggles; Delete clears; Ctrl or Cmd+C and +V copy and paste a cell; Alt+Left and Alt+Right on a header narrow or widen it by 16px; Shift+F10 opens the row's menu. Editing: Enter and Shift+Enter commit and move down or up; Tab and Shift+Tab commit and move to the next or previous editable cell; Escape puts the value back; a choice commits on its pick. onCommit(change) may return a promise: the value shows at once with a Spinner and aria-busy; a rejection puts it back and says why in toast.error. Each commit offers Annuler for 8s (Kaleb: \"Apply now, 8s Annuler toast (Recommended)\"), Ctrl or Cmd+Z undoes and Ctrl or Cmd+Shift+Z or Ctrl+Y redoes. A delete confirms first. The header's menu sorts, groups (groupable) and hides (back through DisplayOptions); widths are kept in localStorage as ud-grid-widths:<id>. Under 768px the rows are ListRows that open a full Drawer of Properties, the totals under them, 25 a page. grid-core.ts, installed beside it, holds the keys, the cursor, the figures and the sums with no React; edit-core.ts, EditableText's, installs beside it too (the language and the refusal's words). Not in core: it adds @tanstack/react-table ~9.3.1 and fires toasts. See DESIGN.md \"Edit grid\" (D-112 proposed).",
+      "docs": "const col = editGridColumns<Line>(); <EditGrid id=\"job-2431-costs\" aria-label=\"Coûts du travail J-2431\" data={lines} columns={columns} getRowId={(l) => l.id} onCommit={save} locked={(l) => l.invoice && `Facturée sur ${l.invoice}`} onDuplicateRow={duplicate} onDeleteRow={remove} onAddRow={add} />. Column meta: label, kind (text, number, money, choice with options, toggle, computed with format), width, minWidth, sticky, sum, required, validate(value, row), editable(row), groupable, hideable, align. A table role=\"grid\": columnheaders with aria-sort, the first column's cells rowheaders, the rest gridcells (aria-readonly where read only), a tfoot of sums; the header and the first column stick; rows at --row-height with the light --row-divider (D-70). One Tab stop (a roving tabindex). Navigating: the arrows, Home and End, Ctrl+Home and Ctrl+End, Page Up and Page Down; Enter or F2 edits (a header: its menu; a toggle: toggles, a Checkbox in the cell); a typed key replaces; Space toggles; Delete clears; Ctrl or Cmd+C and +V copy and paste a cell; Alt+Left and Alt+Right on a header narrow or widen it by 16px; Shift+F10 opens the row's menu. Editing: Enter and Shift+Enter commit and move down or up; Tab and Shift+Tab commit and move to the next or previous editable cell; Escape puts the value back; a choice commits on its pick. onCommit(change) may return a promise: the value shows at once with a Spinner and aria-busy; a rejection puts it back and says why in toast.error. Each commit offers Annuler for 8s (Kaleb: \"Apply now, 8s Annuler toast (Recommended)\"), Ctrl or Cmd+Z undoes and Ctrl or Cmd+Shift+Z or Ctrl+Y redoes. A delete confirms first. The header's menu sorts, groups (groupable) and hides (back through DisplayOptions); widths are kept in localStorage as ud-grid-widths:<id>. Under 768px the rows are ListRows that open a full Drawer of Properties, the totals under them, 25 a page. grid-core.ts, installed beside it, holds the keys, the cursor, the figures and the sums with no React; edit-core.ts, EditableText's, installs beside it too (the language and the refusal's words). Not in core: it adds @tanstack/react-table ~9.3.1 and fires toasts. See DESIGN.md \"Boards and grids\" (D-112 proposed).",
       "dependencies": [
         "@tanstack/react-table@~9.3.1",
         "@base-ui/react@~1.9.0",
@@ -831,9 +845,6 @@
       "docs": "UDesign core installed. Before you build: every interaction shows a visible change within 100ms; every interactive element has a pressed state; every async control shows pending in itself (Button has a pending prop); a clickable card is Pressable and a row that holds controls a ListRow (its title is the one press, stretched over the row; its controls sit on top), never a div with onClick; durations and easings come from --motion-* roles. Emphasis: one accent-filled control per screen, never inside a repeated row, card, or list item. Read AGENTS.md, then DESIGN.md.",
       "dependencies": [
         "@base-ui/react@~1.9.0",
-        "@radix-ui/react-dialog",
-        "@radix-ui/react-select",
-        "@radix-ui/react-tooltip",
         "lucide-react@~1.91.0"
       ],
       "registryDependencies": ["utils"],

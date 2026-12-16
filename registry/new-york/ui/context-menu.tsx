@@ -39,7 +39,7 @@ import { type OverlayContainer, type StateClassName, isolateEvent, overlayPhoneS
 //   </ContextMenu>
 
 type ContextMenuActions = NonNullable<React.ComponentProps<typeof ContextMenuPrimitive.Root>["actionsRef"]>
-// The open menu's close, so Tab can close it from its popup (wave 5, Δ-S2c proposed).
+// The open menu's close, so Tab can close it from its popup (wave 5, Δ-227 proposed).
 const ContextMenuActionsContext = React.createContext<ContextMenuActions | null>(null)
 
 // Base UI's root. It keeps a handle on the menu's close (Base UI's actionsRef, the caller's when it
@@ -230,7 +230,7 @@ const ContextMenuContent = React.forwardRef<HTMLDivElement, ContextMenuContentPr
               // A right click on the open menu: no browser menu on top of it (as Menu's popup).
               onContextMenu={contextMenuOnPopup(onContextMenu)}
               // Tab closes the menu and the focus goes back to the element it opened from, as Escape
-              // does (wave 5, Δ-S2c proposed). The popup portals to <body> beside a Base UI Dialog or
+              // does (wave 5, Δ-227 proposed). The popup portals to <body> beside a Base UI Dialog or
               // Sheet, and its opener is a point, not a control, so Base UI's own Tab sent the focus
               // past the dialog to <body> and left the menu open.
               onKeyDown={isolateEvent((event: Parameters<NonNullable<typeof onKeyDown>>[0]) => {
