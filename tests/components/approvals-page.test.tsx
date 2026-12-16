@@ -88,9 +88,17 @@ afterEach(() => {
   vi.restoreAllMocks()
 })
 
+// The set shows in one task, and its keys bind in a later one: useShortcut binds in an effect, which
+// React's scheduler runs in its own setImmediate after the commit (unless the commit itself starts more
+// work, as the "Approve this group" button does). findByRole can return between the two, since it
+// resolves on a setTimeout(0) after the heading shows, and on a loaded machine that timer comes first:
+// a key pressed at once was lost (about one run in three, "a failed save" then found the first item
+// still open). An awaited act() resolves from a setImmediate queued behind the scheduler's, so the
+// keys are bound when open() returns.
 async function open() {
   render(<ApprovalsPage id="demo" />)
   await screen.findByRole("heading", { level: 1, name: "Demo set" })
+  await act(async () => {})
 }
 
 const status = () => screen.getByTestId("approve-status")
@@ -126,6 +134,31 @@ describe("the approval tool", () => {
     expect(screen.getByRole("button", { name: "Approve choice" })).toBeInTheDocument()
     await user.click(screen.getByRole("button", { name: "Approve choice" }))
     await waitFor(() => expect(posts).toEqual([{ itemId: "q1", verdict: "approved", option: "b" }]))
+  })
+
+  it("takes a key the moment it has opened, even on a loaded machine", async () => {
+    // Makes the lost race certain: 3ms go by once the set first shows, so findByRole's setTimeout(0)
+    // fires before the task in which React binds the keys. Without the act() in open(), ArrowRight is lost.
+    let stalled = false
+    const observer = new MutationObserver(() => {
+      if (stalled || document.querySelector("h1")?.textContent !== "Demo set") return
+      stalled = true
+      process.nextTick(() => {
+        const end = performance.now() + 3
+        while (performance.now() < end) {
+          // A busy machine.
+        }
+      })
+    })
+    observer.observe(document.body, { childList: true, subtree: true })
+    try {
+      await open()
+    } finally {
+      observer.disconnect()
+    }
+    expect(stalled).toBe(true)
+    fireEvent.keyDown(document.body, { key: "ArrowRight" })
+    expect(screen.getByRole("heading", { level: 2 })).toHaveTextContent("The side panel")
   })
 
   it("A, L and the arrows work on a desk; never with Ctrl held", async () => {

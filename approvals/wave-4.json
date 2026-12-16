@@ -810,6 +810,37 @@
         { "value": "b", "label": "Automatic by default", "description": "Every product's sidebar folds at 880 pixels or less unless it opts out." }
       ],
       "records": ["D-103"]
+    },
+    {
+      "id": "w4-q130",
+      "group": "questions",
+      "kind": "question",
+      "title": "The floating side panel hides part of the rows on a tablet",
+      "what": "From 768 to 1023 pixels the panel floats over the right side of the list, so the due words on the rows behind it are cut and their status and owner are hidden under it. This adds to question 127.",
+      "try": "Narrow the window to about 1000 pixels and click a row.",
+      "page": "?page=ops-queue&design=operations",
+      "views": ["light"],
+      "options": [
+        { "value": "a", "label": "The list stays under the panel", "description": "As built. Recommended: the panel already shows the open job's due date, status and owner, and switching every row to its phone form each time the panel opens would make the whole list jump.", "recommended": true, "asBuilt": true },
+        { "value": "b", "label": "Rows take their phone form while the panel floats", "description": "The due date, status and owner sit under each title, clear of the panel; every row grows taller when the panel opens and shrinks back when it closes." },
+        { "value": "c", "label": "A sheet that blocks the page at that width", "description": "As question 127's second choice: nothing is half hidden, but J and K no longer move through the list behind it." }
+      ],
+      "records": ["Δ-196"]
+    },
+    {
+      "id": "w4-q131",
+      "group": "questions",
+      "kind": "question",
+      "title": "The date picker's example line reads as one date",
+      "what": "Under the field where you type a date, \"For example tomorrow, Fri, Dec 19\" (\"Par exemple demain, ven., 19 déc.\") lists three forms you can type, but it reads as one date, and December 19, 2026 is a Saturday.",
+      "try": "Open a date and read the line under the typing field.",
+      "page": "?component=date-picker&quadrants=1",
+      "views": ["light"],
+      "options": [
+        { "value": "b", "label": "Start the line with \"Try:\"", "description": "Recommended: \"Try: tomorrow, fri, dec 19\" (\"Essayez : demain, ven., 19 déc.\") reads as three things to type, where today the line reads as one date, and a wrong one.", "recommended": true },
+        { "value": "a", "label": "Leave it", "description": "As built. The line keeps \"For example tomorrow, Fri, Dec 19\".", "asBuilt": true }
+      ],
+      "records": ["D-100", "Δ-203"]
     }
   ],
   "coverage": [
@@ -948,6 +979,8 @@
     { "line": "126", "item": "w4-q126" },
     { "line": "127", "item": "w4-q127" },
     { "line": "128", "item": "w4-q128" },
-    { "line": "129", "item": "w4-q129" }
+    { "line": "129", "item": "w4-q129" },
+    { "line": "130", "item": "w4-q130" },
+    { "line": "131", "item": "w4-q131" }
   ]
 }
