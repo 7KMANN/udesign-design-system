@@ -17,6 +17,11 @@
 //   udStatic.toast.undo("Tâche faite", reopen, { hold: true, onCommit: send })
 //                                                      a tick's hold: 3s (--task-undo-window), nothing is
 //                                                      sent until it ends, an undo inside it sends nothing
+//   udStatic.toast.undo("Prix modifié", restore, { redo: apply })
+//                                                      redoable: Ctrl or Cmd+Shift+Z, or Ctrl+Y, outside
+//                                                      a field, applies it again and says "Rétabli : …"
+//                                                      for 5s (wave 5 slice 4, W3-36); a new change
+//                                                      empties the redo stack
 //
 // Timers wait while the pointer or the focus is on a toast, or the page is hidden. While a ud-dialog or
 // ud-sheet is open, a new toast shows in its slot, since everything outside it is inert; the toasts
@@ -30,6 +35,8 @@ import {
   TOAST_WORDS,
   createPausableTimer,
   readDurationMs,
+  redoneTitle,
+  shouldHandleRedoKey,
   shouldHandleUndoKey,
   toastLanguage,
   undoStack,
@@ -84,6 +91,10 @@ export interface ToastOptions {
 export interface UndoOptions {
   /** A toast.undo with the id of an open one replaces it and starts its window again. */
   id?: string
+  /** Changes that share one toast: a new one replaces its group's toast, each stays its own entry. */
+  group?: string
+  /** Applies the change again after an undo: Ctrl or Cmd+Shift+Z, or Ctrl+Y. Not with hold. */
+  redo?: () => void | Promise<void>
   /** The action's label: "Annuler" / "Undo" by default. */
   label?: string
   description?: string
@@ -333,37 +344,64 @@ function commit(record: UndoRecord): void {
   record.onCommit?.()
 }
 
-/** Undoes one entry: closes its toast, runs it, then says so; a failure says so and stays. */
+/** Undoes one entry: closes its toast, runs it, then says so; a failure says so and stays. A redoable entry keeps its record. */
 async function runUndo(entry: UndoEntry): Promise<void> {
   const record = records.get(entry.id)
-  undoStack.remove(entry.id)
   const words = record?.words ?? wordsFor(null, undefined, undefined).words
   // In the undo toast's language, not the page's: "Succès" and "Annulé" together.
   const said = { description: entry.title, words, lang: record?.lang, from: record?.from }
   try {
-    await entry.undo()
+    await undoStack.undo(entry)
     show("success", words.undone, said)
   } catch {
     show("danger", words.undoFailed, said)
   } finally {
-    records.delete(entry.id)
+    if (!entry.redo) records.delete(entry.id)
   }
 }
 
+/** Redoes the newest undone entry, then says "Rétabli : <titre>" for --toast-duration; a failure stays. */
+async function runRedo(): Promise<void> {
+  const entry = undoStack.peekRedo()
+  if (!entry) return
+  const record = records.get(entry.id)
+  const { lang, words } = record ? { lang: record.lang, words: record.words } : wordsFor(null, undefined, undefined)
+  const said = { words, lang, from: record?.from }
+  try {
+    await undoStack.redo()
+    if (record) record.undone = false
+    show("success", redoneTitle(words, lang, entry.title), said)
+  } catch {
+    records.delete(entry.id)
+    show("danger", words.redoFailed, { ...said, description: entry.title })
+  }
+}
+
+/** The entry each group's toast shows now. */
+const groupShown = new Map<string, string>()
+
 function undo(title: string, onUndo: () => void | Promise<void>, options: UndoOptions = {}): string {
-  const id = options.id ?? `undo-${nextUndo++}`
-  const toastId = `undo-toast-${id}`
+  const id = options.id ?? (options.group ? `${options.group}-${nextUndo++}` : `undo-${nextUndo++}`)
+  const toastId = options.group ? `undo-toast-group-${options.group}` : `undo-toast-${id}`
   const { lang, words } = wordsFor(options.from, options.lang, options.words)
+  if (options.group) groupShown.set(options.group, id)
   const record: UndoRecord = { toastId, hold: Boolean(options.hold), undone: false, committed: false, onCommit: options.onCommit, words, lang, from: options.from }
   records.set(id, record)
+  const redo = options.redo && !options.hold ? options.redo : undefined
   const entry: UndoEntry = {
     id,
     title,
     undo: async () => {
       record.undone = true
-      closeToast(toastId)
+      // A group's toast closes only when it still shows this change.
+      if (!options.group || groupShown.get(options.group) === id) closeToast(toastId)
       await onUndo()
     },
+    redo: redo
+      ? async () => {
+          await redo()
+        }
+      : undefined,
   }
   undoStack.push(entry)
   const element = toastElement("plain", title, {
@@ -416,13 +454,26 @@ export const toast = Object.assign(((title, options) => show("plain", title, opt
 
 /** Undoes the newest change on the stack, as Ctrl+Z does. False when there is none. */
 export function undoLast(): boolean {
-  const entry = undoStack.pop()
+  const entry = undoStack.peek()
   if (!entry) return false
   void runUndo(entry)
   return true
 }
 
+/** Redoes the newest undone change, as Ctrl or Cmd+Shift+Z and Ctrl+Y do. False when there is none. */
+export function redoLast(): boolean {
+  if (!undoStack.canRedo) return false
+  void runRedo()
+  return true
+}
+
 function onKey(event: KeyboardEvent): void {
+  if (shouldHandleRedoKey(event)) {
+    if (!undoStack.canRedo) return
+    event.preventDefault()
+    redoLast()
+    return
+  }
   if (!shouldHandleUndoKey(event)) return
   if (!undoStack.peek()) return
   event.preventDefault()
@@ -465,6 +516,7 @@ export function reset(): void {
   }
   shown.clear()
   records.clear()
+  groupShown.clear()
   undoStack.clear()
   hovered = 0
   focused = false

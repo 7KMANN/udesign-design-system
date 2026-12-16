@@ -131,6 +131,7 @@ const MIRROR = {
   // folded column's button) are data-slot parts of these classes, not classes of their own.
   board: ["ud-board", "ud-board-column", "ud-board-column-header", "ud-board-limit", "ud-board-cards", "ud-board-card", "ud-board-card-title", "ud-board-card-meta"],
   // Wave 5 slice 4 (the edit grid, D-112): its entries here.
+  "edit-grid": "needs script (the keys, the cursor, the commit and its refusal, the undo toast); a static page edits through a form of ud-table rows with ud-input cells that posts to the server",
   // Wave 5 slice 5 (integration): its entries here.
   core: "a bundle, not a component",
 }

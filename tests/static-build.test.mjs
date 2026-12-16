@@ -113,10 +113,10 @@ test("mounts the page's parts on DOMContentLoaded by itself", async () => {
   assert.ok(dom.window.document.querySelector(".ud-toast-region[role=status]"), "a page with no region gets one at mount")
 })
 
-test("exposes udStatic with mount, open, close, toast, undo and markup for every part", () => {
+test("exposes udStatic with mount, open, close, toast, undo, redo and markup for every part", () => {
   const window = page("")
   const api = window.udStatic
-  for (const name of ["mount", "open", "close", "toast", "undo"]) assert.equal(typeof api[name], "function", name)
+  for (const name of ["mount", "open", "close", "toast", "undo", "redo"]) assert.equal(typeof api[name], "function", name)
   assert.deepEqual(Object.keys(api.markup).sort(), ["checkbox", "choiceGroup", "confirm", "copyButton", "dialog", "kbd", "productTile", "sheet", "swatchPicker", "toastRegion"])
   for (const name of ["message", "success", "info", "warning", "error", "undo", "dismiss"]) assert.equal(typeof api.toast[name], "function", `toast.${name}`)
 })
@@ -315,6 +315,54 @@ test("Toast: the region is in the page before the first toast, a toast shows its
 function window_region() {
   return '<div class="ud-toast-region" role="status" aria-label="Notifications"></div>'
 }
+
+// Wave 5 slice 4 (W5-24, W3-36, Δ-S4d): redo, the static twin of the Toaster's. toast.undo's redo
+// makes a change redoable: Ctrl or Cmd+Shift+Z, or Ctrl+Y, outside a field, applies it again and says
+// "Rétabli : <titre>"; a new change empties the redo stack; an entry with no redo is never redone.
+test("Toast redo: Ctrl+Shift+Z and Ctrl+Y redo what was undone, never in a field, and a new change empties the redo", async () => {
+  const window = page(window_region())
+  const doc = window.document
+  const log = []
+  window.udStatic.toast.undo("Prix modifié", () => log.push("undo price"), { redo: () => log.push("redo price") })
+  key(window, doc.body, "z", { ctrlKey: true })
+  await tick(window, 5)
+  assert.deepEqual(log, ["undo price"])
+  assert.equal(window.udStatic.undoStack.canRedo, true)
+
+  doc.body.insertAdjacentHTML("beforeend", '<input id="field">')
+  key(window, doc.getElementById("field"), "z", { ctrlKey: true, shiftKey: true })
+  await tick(window, 5)
+  assert.deepEqual(log, ["undo price"], "Ctrl+Shift+Z in a field is the field's own")
+
+  key(window, doc.body, "z", { ctrlKey: true, shiftKey: true })
+  await tick(window, 5)
+  assert.deepEqual(log, ["undo price", "redo price"])
+  const said = [...doc.querySelectorAll(".ud-toast .ud-toast-title")].at(-1).textContent
+  assert.equal(said, "Rétabli\u00a0: Prix modifié")
+  assert.equal(window.udStatic.undoStack.canRedo, false)
+
+  // Undone again, then redone with Ctrl+Y and udStatic.redo().
+  key(window, doc.body, "z", { ctrlKey: true })
+  await tick(window, 5)
+  key(window, doc.body, "y", { ctrlKey: true })
+  await tick(window, 5)
+  assert.deepEqual(log, ["undo price", "redo price", "undo price", "redo price"])
+  assert.equal(window.udStatic.undo(), true)
+  await tick(window, 5)
+  assert.equal(window.udStatic.redo(), true)
+  await tick(window, 5)
+  assert.equal(log.at(-1), "redo price")
+
+  // A new change empties the redo stack; a change with no redo is never redone.
+  window.udStatic.undo()
+  await tick(window, 5)
+  window.udStatic.toast.undo("Tâche déplacée", () => log.push("undo move"))
+  assert.equal(window.udStatic.undoStack.canRedo, false)
+  key(window, doc.body, "z", { ctrlKey: true })
+  await tick(window, 5)
+  assert.equal(window.udStatic.redo(), false)
+  assert.equal(log.at(-1), "undo move")
+})
 
 test("Toast undo: Annuler undoes, Ctrl+Z undoes after the toast closed, never in a field, and a hold sends its change when it ends", async () => {
   const window = page(window_region())

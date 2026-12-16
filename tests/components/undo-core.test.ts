@@ -7,8 +7,11 @@ import {
   createPausableTimer,
   createUndoStack,
   isEditableTarget,
+  isRedoShortcut,
   isUndoShortcut,
   readDurationMs,
+  redoneTitle,
+  shouldHandleRedoKey,
   shouldHandleUndoKey,
   toastLanguage,
   undoStack,
@@ -102,7 +105,7 @@ describe("the undo stack", () => {
 describe("Ctrl or Cmd+Z", () => {
   const key = (init: KeyboardEventInit) => new KeyboardEvent("keydown", { key: "z", bubbles: true, cancelable: true, ...init })
 
-  it("is Ctrl+Z or Cmd+Z, never with Shift (redo, which the system has not) or Alt", () => {
+  it("is Ctrl+Z or Cmd+Z, never with Shift (that is redo) or Alt", () => {
     expect(isUndoShortcut(key({ ctrlKey: true }))).toBe(true)
     expect(isUndoShortcut(key({ metaKey: true }))).toBe(true)
     expect(isUndoShortcut(key({ key: "Z", ctrlKey: true }))).toBe(true)
@@ -149,6 +152,137 @@ describe("Ctrl or Cmd+Z", () => {
     expect(fire(button, { ctrlKey: true, isComposing: true })).toBe(false)
     expect(fire(input, { ctrlKey: true })).toBe(false)
     expect(fire(button, { ctrlKey: true, shiftKey: true })).toBe(false)
+  })
+})
+
+// Wave 5 slice 4 (W5-24, W3-36, Δ-S4d amends D-77 through D-88): redo. An entry may carry redo;
+// undo() moves it to the redo stack, redo() applies it again and puts it back, a new change empties
+// the redo stack. Ctrl or Cmd+Shift+Z and Ctrl+Y redo, outside a field, through Ctrl+Z's own guard.
+describe("redo", () => {
+  const redoable = (id: string, log: string[]): UndoEntry => ({
+    id,
+    title: `Change ${id}`,
+    undo: () => void log.push(`undo ${id}`),
+    redo: () => void log.push(`redo ${id}`),
+  })
+
+  it("redoes what an undo took back, then undoes it again", async () => {
+    const log: string[] = []
+    const stack = createUndoStack()
+    stack.push(redoable("a", log))
+    stack.push(redoable("b", log))
+    expect(stack.canRedo).toBe(false)
+    expect((await stack.undo())?.id).toBe("b")
+    expect(stack.size).toBe(1)
+    expect(stack.canRedo).toBe(true)
+    expect(stack.peekRedo()?.id).toBe("b")
+    expect((await stack.redo())?.id).toBe("b")
+    expect(stack.canRedo).toBe(false)
+    expect(stack.peek()?.id).toBe("b")
+    expect((await stack.undo())?.id).toBe("b")
+    expect(log).toEqual(["undo b", "redo b", "undo b"])
+  })
+
+  it("walks back and forth one change at a time, newest first", async () => {
+    const log: string[] = []
+    const stack = createUndoStack()
+    for (const id of ["a", "b", "c"]) stack.push(redoable(id, log))
+    await stack.undo()
+    await stack.undo()
+    expect(stack.redoSize).toBe(2)
+    await stack.redo()
+    expect(stack.peek()?.id).toBe("b")
+    expect(stack.peekRedo()?.id).toBe("c")
+    await stack.redo()
+    expect(log).toEqual(["undo c", "undo b", "redo b", "redo c"])
+    expect(stack.canRedo).toBe(false)
+  })
+
+  it("is emptied by a new change", async () => {
+    const log: string[] = []
+    const stack = createUndoStack()
+    stack.push(redoable("a", log))
+    await stack.undo()
+    expect(stack.canRedo).toBe(true)
+    stack.push(redoable("b", log))
+    expect(stack.canRedo).toBe(false)
+    expect(await stack.redo()).toBeUndefined()
+    expect(log).toEqual(["undo a"])
+  })
+
+  it("never takes an entry with no redo", async () => {
+    const stack = createUndoStack()
+    const undo = vi.fn()
+    stack.push(entry("a", undo))
+    expect((await stack.undo())?.id).toBe("a")
+    expect(undo).toHaveBeenCalledOnce()
+    expect(stack.size).toBe(0)
+    expect(stack.canRedo).toBe(false)
+  })
+
+  it("loses an entry whose undo or redo fails, from both stacks", async () => {
+    const stack = createUndoStack()
+    stack.push({ id: "a", title: "A", undo: () => Promise.reject(new Error("no")), redo: () => undefined })
+    await expect(stack.undo()).rejects.toThrow("no")
+    expect(stack.size).toBe(0)
+    expect(stack.canRedo).toBe(false)
+    stack.push({ id: "b", title: "B", undo: () => undefined, redo: () => Promise.reject(new Error("no")) })
+    await stack.undo()
+    await expect(stack.redo()).rejects.toThrow("no")
+    expect(stack.size).toBe(0)
+    expect(stack.canRedo).toBe(false)
+  })
+
+  it("clears with the undo stack", async () => {
+    const stack = createUndoStack()
+    stack.push(redoable("a", []))
+    await stack.undo()
+    stack.clear()
+    expect(stack.canRedo).toBe(false)
+  })
+
+  it("is Ctrl or Cmd+Shift+Z, or Ctrl+Y; never Alt, never Cmd+Y", () => {
+    const key = (init: KeyboardEventInit) => new KeyboardEvent("keydown", { key: "z", bubbles: true, cancelable: true, ...init })
+    expect(isRedoShortcut(key({ ctrlKey: true, shiftKey: true }))).toBe(true)
+    expect(isRedoShortcut(key({ key: "Z", metaKey: true, shiftKey: true }))).toBe(true)
+    expect(isRedoShortcut(key({ key: "y", ctrlKey: true }))).toBe(true)
+    expect(isRedoShortcut(key({ key: "Y", ctrlKey: true }))).toBe(true)
+    expect(isRedoShortcut(key({ key: "y", metaKey: true }))).toBe(false)
+    expect(isRedoShortcut(key({ ctrlKey: true }))).toBe(false)
+    expect(isRedoShortcut(key({ ctrlKey: true, shiftKey: true, altKey: true }))).toBe(false)
+    expect(isRedoShortcut(key({ key: "y", ctrlKey: true, shiftKey: true }))).toBe(false)
+    expect(isUndoShortcut(key({ key: "y", ctrlKey: true }))).toBe(false)
+  })
+
+  it("leaves a field its own redo, and a prevented or composing key alone", () => {
+    document.body.innerHTML = `<input id="input" /><button id="button">b</button>`
+    const fire = (target: Element, init: KeyboardEventInit, prevent = false) => {
+      let taken: boolean | undefined
+      const listener = (event: KeyboardEvent) => {
+        taken = shouldHandleRedoKey(event)
+      }
+      window.addEventListener("keydown", listener)
+      if (prevent) target.addEventListener("keydown", (e) => e.preventDefault(), { once: true })
+      target.dispatchEvent(new KeyboardEvent("keydown", { key: "z", bubbles: true, cancelable: true, ...init }))
+      window.removeEventListener("keydown", listener)
+      return taken
+    }
+    const button = document.getElementById("button")!
+    const input = document.getElementById("input")!
+    expect(fire(button, { ctrlKey: true, shiftKey: true })).toBe(true)
+    expect(fire(button, { key: "y", ctrlKey: true })).toBe(true)
+    expect(fire(input, { ctrlKey: true, shiftKey: true })).toBe(false)
+    expect(fire(input, { key: "y", ctrlKey: true })).toBe(false)
+    expect(fire(button, { ctrlKey: true, shiftKey: true }, true)).toBe(false)
+    expect(fire(button, { ctrlKey: true, shiftKey: true, isComposing: true })).toBe(false)
+    expect(fire(button, { ctrlKey: true })).toBe(false)
+  })
+
+  it("says Rétabli in French and Redone in English, before the change's title", () => {
+    expect(TOAST_WORDS.fr).toMatchObject({ redone: "Rétabli", redoFailed: "Impossible de rétablir" })
+    expect(TOAST_WORDS.en).toMatchObject({ redone: "Redone", redoFailed: "Couldn't redo" })
+    expect(redoneTitle(TOAST_WORDS.fr, "fr", "Commande archivée")).toBe("Rétabli\u00a0: Commande archivée")
+    expect(redoneTitle(TOAST_WORDS.en, "en", "Order archived")).toBe("Redone: Order archived")
   })
 })
 

@@ -15,7 +15,8 @@ button or Escape); data-ud-held holds it while an action runs; the focus goes
 back to the opener. A confirm's form sends "ud-confirm" with detail.waitUntil.
 ud-toast-region       udStatic.toast(title, options), .success, .info, .warning, .error, .dismiss;
 udStatic.toast.undo(title, onUndo, { hold, onCommit }): "Annuler" for 8s and
-Ctrl or Cmd+Z after; udStatic.undo() undoes the newest change.
+Ctrl or Cmd+Z after; udStatic.undo() undoes the newest change. With
+{ redo }, Ctrl or Cmd+Shift+Z or Ctrl+Y redoes it; udStatic.redo() too.
 ud-choice-group       one Tab stop, the arrow keys, Home and End, a bubbling "change" event with
 { value }; the variants button, swatch and rows.
 ud-copy               copies data-ud-copy (or the text of data-ud-copy-from), says "Copié".
@@ -767,11 +768,16 @@ Words follow <html lang>: French, or English for en. */
 	}
 	function createUndoStack(limit = 20) {
 		let entries = [];
+		let undone = [];
 		const listeners = /* @__PURE__ */ new Set();
 		const emit = () => listeners.forEach((listener) => listener());
+		const putBack = (entry) => {
+			entries = [...entries.filter((item) => item.id !== entry.id), entry].slice(-limit);
+		};
 		return {
 			push(entry) {
-				entries = [...entries.filter((item) => item.id !== entry.id), entry].slice(-limit);
+				putBack(entry);
+				undone = [];
 				emit();
 			},
 			pop() {
@@ -792,10 +798,42 @@ Words follow <html lang>: French, or English for en. */
 			has: (id) => entries.some((item) => item.id === id),
 			clear() {
 				entries = [];
+				undone = [];
 				emit();
 			},
 			get size() {
 				return entries.length;
+			},
+			async undo(entry) {
+				const target = entry !== null && entry !== void 0 ? entry : entries[entries.length - 1];
+				if (!target) return void 0;
+				if (entries.some((item) => item.id === target.id)) {
+					entries = entries.filter((item) => item.id !== target.id);
+					emit();
+				}
+				await target.undo();
+				if (target.redo) {
+					undone = [...undone.filter((item) => item.id !== target.id), target].slice(-limit);
+					emit();
+				}
+				return target;
+			},
+			async redo() {
+				const target = undone[undone.length - 1];
+				if (!(target === null || target === void 0 ? void 0 : target.redo)) return void 0;
+				undone = undone.slice(0, -1);
+				emit();
+				await target.redo();
+				putBack(target);
+				emit();
+				return target;
+			},
+			peekRedo: () => undone[undone.length - 1],
+			get canRedo() {
+				return undone.length > 0;
+			},
+			get redoSize() {
+				return undone.length;
 			},
 			subscribe(listener) {
 				listeners.add(listener);
@@ -815,13 +853,28 @@ Words follow <html lang>: French, or English for en. */
 		const editable = element.closest("[contenteditable]");
 		return Boolean(editable && editable.getAttribute("contenteditable") !== "false");
 	}
-	/** Ctrl+Z, or Cmd+Z on a Mac: no Shift (that is redo, which the system has not), no Alt. */
+	/** Ctrl+Z, or Cmd+Z on a Mac: no Shift (that is redo), no Alt. */
 	function isUndoShortcut(event) {
 		return (event.ctrlKey || event.metaKey) && !event.shiftKey && !event.altKey && event.key.toLowerCase() === "z";
 	}
+	/** Ctrl or Cmd+Shift+Z, or Ctrl+Y on Windows and Linux (Cmd+Y is a Mac browser's history): no Alt. */
+	function isRedoShortcut(event) {
+		if (event.altKey) return false;
+		const key = event.key.toLowerCase();
+		if ((event.ctrlKey || event.metaKey) && event.shiftKey && key === "z") return true;
+		return event.ctrlKey && !event.metaKey && !event.shiftKey && key === "y";
+	}
+	/** The guard both keys pass: not prevented, not composing, not in a field (the field's own undo wins). */
+	function guarded(event) {
+		return !event.defaultPrevented && !event.isComposing && !isEditableTarget(event.target);
+	}
 	/** Whether the stack should take this keydown: the shortcut, not prevented, not composing, not in a field. */
 	function shouldHandleUndoKey(event) {
-		return isUndoShortcut(event) && !event.defaultPrevented && !event.isComposing && !isEditableTarget(event.target);
+		return isUndoShortcut(event) && guarded(event);
+	}
+	/** The same for redo: Ctrl or Cmd+Shift+Z, or Ctrl+Y, through the same guard. */
+	function shouldHandleRedoKey(event) {
+		return isRedoShortcut(event) && guarded(event);
 	}
 	/**
 	* A duration token read from an element's computed style, in milliseconds: "8s", "250ms", "0ms".
@@ -888,6 +941,8 @@ Words follow <html lang>: French, or English for en. */
 			undo: "Annuler",
 			undone: "Annulé",
 			undoFailed: "Impossible d'annuler",
+			redone: "Rétabli",
+			redoFailed: "Impossible de rétablir",
 			close: "Fermer",
 			region: "Notifications"
 		},
@@ -895,10 +950,16 @@ Words follow <html lang>: French, or English for en. */
 			undo: "Undo",
 			undone: "Undone",
 			undoFailed: "Couldn't undo",
+			redone: "Redone",
+			redoFailed: "Couldn't redo",
 			close: "Close",
 			region: "Notifications"
 		}
 	};
+	/** The redo toast's title: "Rétabli : Commande archivée", "Redone: Order archived". */
+	function redoneTitle(words, lang, title) {
+		return `${words.redone}${lang === "fr" ? "\xA0: " : ": "}${title}`;
+	}
 	/**
 	* The language of the words: the nearest lang above the element the change came from, else
 	* <html lang>. English when it starts with "en", French otherwise, as the gallery's words.
@@ -1132,11 +1193,10 @@ Words follow <html lang>: French, or English for en. */
 		record.committed = true;
 		(_record$onCommit = record.onCommit) === null || _record$onCommit === void 0 || _record$onCommit.call(record);
 	}
-	/** Undoes one entry: closes its toast, runs it, then says so; a failure says so and stays. */
+	/** Undoes one entry: closes its toast, runs it, then says so; a failure says so and stays. A redoable entry keeps its record. */
 	async function runUndo(entry) {
 		var _record$words;
 		const record = records.get(entry.id);
-		undoStack.remove(entry.id);
 		const words = (_record$words = record === null || record === void 0 ? void 0 : record.words) !== null && _record$words !== void 0 ? _record$words : wordsFor(null, void 0, void 0).words;
 		const said = {
 			description: entry.title,
@@ -1145,19 +1205,48 @@ Words follow <html lang>: French, or English for en. */
 			from: record === null || record === void 0 ? void 0 : record.from
 		};
 		try {
-			await entry.undo();
+			await undoStack.undo(entry);
 			show("success", words.undone, said);
 		} catch {
 			show("danger", words.undoFailed, said);
 		} finally {
-			records.delete(entry.id);
+			if (!entry.redo) records.delete(entry.id);
 		}
 	}
+	/** Redoes the newest undone entry, then says "Rétabli : <titre>" for --toast-duration; a failure stays. */
+	async function runRedo() {
+		const entry = undoStack.peekRedo();
+		if (!entry) return;
+		const record = records.get(entry.id);
+		const { lang, words } = record ? {
+			lang: record.lang,
+			words: record.words
+		} : wordsFor(null, void 0, void 0);
+		const said = {
+			words,
+			lang,
+			from: record === null || record === void 0 ? void 0 : record.from
+		};
+		try {
+			await undoStack.redo();
+			if (record) record.undone = false;
+			show("success", redoneTitle(words, lang, entry.title), said);
+		} catch {
+			records.delete(entry.id);
+			show("danger", words.redoFailed, {
+				...said,
+				description: entry.title
+			});
+		}
+	}
+	/** The entry each group's toast shows now. */
+	var groupShown = /* @__PURE__ */ new Map();
 	function undo(title, onUndo, options = {}) {
 		var _options$id2, _options$label2, _element$querySelecto3, _element$querySelecto4;
-		const id = (_options$id2 = options.id) !== null && _options$id2 !== void 0 ? _options$id2 : `undo-${nextUndo++}`;
-		const toastId = `undo-toast-${id}`;
+		const id = (_options$id2 = options.id) !== null && _options$id2 !== void 0 ? _options$id2 : options.group ? `${options.group}-${nextUndo++}` : `undo-${nextUndo++}`;
+		const toastId = options.group ? `undo-toast-group-${options.group}` : `undo-toast-${id}`;
 		const { lang, words } = wordsFor(options.from, options.lang, options.words);
+		if (options.group) groupShown.set(options.group, id);
 		const record = {
 			toastId,
 			hold: Boolean(options.hold),
@@ -1169,14 +1258,18 @@ Words follow <html lang>: French, or English for en. */
 			from: options.from
 		};
 		records.set(id, record);
+		const redo = options.redo && !options.hold ? options.redo : void 0;
 		const entry = {
 			id,
 			title,
 			undo: async () => {
 				record.undone = true;
-				closeToast(toastId);
+				if (!options.group || groupShown.get(options.group) === id) closeToast(toastId);
 				await onUndo();
-			}
+			},
+			redo: redo ? async () => {
+				await redo();
+			} : void 0
 		};
 		undoStack.push(entry);
 		const element = toastElement("plain", title, {
@@ -1225,12 +1318,24 @@ Words follow <html lang>: French, or English for en. */
 	});
 	/** Undoes the newest change on the stack, as Ctrl+Z does. False when there is none. */
 	function undoLast() {
-		const entry = undoStack.pop();
+		const entry = undoStack.peek();
 		if (!entry) return false;
 		runUndo(entry);
 		return true;
 	}
+	/** Redoes the newest undone change, as Ctrl or Cmd+Shift+Z and Ctrl+Y do. False when there is none. */
+	function redoLast() {
+		if (!undoStack.canRedo) return false;
+		runRedo();
+		return true;
+	}
 	function onKey(event) {
+		if (shouldHandleRedoKey(event)) {
+			if (!undoStack.canRedo) return;
+			event.preventDefault();
+			redoLast();
+			return;
+		}
 		if (!shouldHandleUndoKey(event)) return;
 		if (!undoStack.peek()) return;
 		event.preventDefault();
@@ -1279,6 +1384,8 @@ Words follow <html lang>: French, or English for en. */
 		toast,
 		/** Undoes the newest change on the stack, as Ctrl or Cmd+Z does. */
 		undo: undoLast,
+		/** Redoes the newest undone change, as Ctrl or Cmd+Shift+Z and Ctrl+Y do (wave 5 slice 4, W3-36). */
+		redo: redoLast,
 		undoStack,
 		markup: {
 			dialog: markup$3,

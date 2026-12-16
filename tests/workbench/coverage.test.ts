@@ -120,6 +120,7 @@ const PAGES_BY_BUILDER: Record<string, readonly string[]> = {
   // Wave 5 slice 3 (the board, D-111): its pages here.
   "wave 5 slice 3 (W5-16)": ["board"],
   // Wave 5 slice 4 (the edit grid, D-112): its pages here.
+  "wave 5 slice 4 (W5-21)": ["edit-grid"],
   // Wave 5 slice 5 (integration): its pages here.
 }
 

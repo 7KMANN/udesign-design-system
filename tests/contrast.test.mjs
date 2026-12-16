@@ -673,4 +673,19 @@ for (const [themeName, tree] of profiles) {
   });
 }
 // Wave 5 slice 4 (the edit grid, D-112): its pairs here.
+// W5-21 (D-112 proposed): the grid's cells sit on the table's fill, the page's --background, the work
+// panel's --card or a card's --panel-card. A value is ink, a computed one the quiet text; the editor is
+// --background with the focus ring as its outline and the danger text as an invalid one's (3:1, WCAG
+// 1.4.11); the message under an invalid cell is the danger text on --popover. No new token.
+for (const [themeName, tree] of profiles) {
+  test(`${themeName} the edit grid's values, editor outline and message read where the grid sits`, () => {
+    for (const surface of ['role.background', 'role.card', 'role.panel-card']) {
+      assertPair(tree, 'role.foreground', surface);
+      assertPair(tree, 'role.muted-foreground', surface);
+      assertOrPending(themeName, tree, 'interactive.focus', surface, 3, []);
+    }
+    assertOrPending(themeName, tree, 'tone.danger.foreground', 'role.background', 3, []);
+    assertPair(tree, 'tone.danger.foreground', 'role.popover');
+  });
+}
 // Wave 5 slice 5 (integration): its pairs here.

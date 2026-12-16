@@ -29,7 +29,8 @@ describe("the ops-board and ops-costs pages", () => {
 
   it.each([
     ["ops-board", "Board"],
-    ["ops-costs", "Costs"],
+    // Slice 4 (W5-23): the cost tables' page is job J-2431's, its title the page's h1.
+    ["ops-costs", "Staff kit: tees, caps and aprons"],
   ])("?page=%s opens its stub, in the operations profile", async (page, heading) => {
     open(`?page=${page}`)
     render(<App />)

@@ -56,6 +56,11 @@ Each entry is `PROPOSED` in `docs/v2/DECISIONS.md` round 31, pending Kaleb's app
 - `?page=ops-board` (W5-18, Δ-S3c): the job board, the queue's jobs in their status columns ("In production" limited to 6 with its pieces summed, "Picked up" folded), the peek on a press, Undo after each move. Workbench page `?component=board`.
 - `scripts/codemod-v5.mjs` (W5-19, Δ-S3d): the v5 codemod, under Breaking.
 <!-- w5 slice 4 -->
+- **`edit-grid`** (W5-21, D-112): `EditGrid` and `editGridColumns`, lines entered and corrected from the keyboard, as a job's cost lines, on TanStack Table 9. Not in `core` (it adds `@tanstack/react-table` ~9.3.1 and fires toasts). A `<table role="grid">` with one Tab stop; the arrows, Home and End, Ctrl+Home and Ctrl+End, the Page keys, Enter or F2, a typed key, Delete, Ctrl or Cmd+C and +V, Alt+arrows on a header, Shift+F10; Enter, Tab and Escape while editing. Kinds `text`, `number`, `money`, `choice` (a NativeSelect), `toggle` (a Checkbox) and `computed`; `required`, `validate`, `editable`, `sum`, `groupable`. Pending, invalid and refused states; each change applies at once with "Annuler" (Kaleb: "Apply now, 8s Annuler toast (Recommended)"); a delete confirms first. The header's menu sorts, groups and hides; widths drag or move by Alt+arrows, kept as `ud-grid-widths:<id>`. French by default, `lang="en"`. No static twin.
+- **`grid-core.ts`** (W5-20, Δ-S4a), installed with `edit-grid`, no React: the cursor, the keys, the mode, the figures read in French and English ("1 234,50", "$12.50"), money formatted and summed in cents, the widths.
+- **The grid under 768px** (W5-22, Δ-S4b): a list of `ListRow`s, 25 a page with the phone `Pagination` and the totals under it; a line opens a full `Drawer` of `Property`s that edits as the grid does.
+- **Redo** (W5-24, Δ-S4d, closes W3-36): Ctrl or Cmd+Shift+Z, or Ctrl+Y, redoes the change undone last, outside a field, with "Rétabli : <title>". `toast.undo(title, onUndo, { redo, group })`: `redo` makes a change redoable; `group` makes a new toast of the group replace the open one, each change still its own step. `undoStack` gains `undo(entry)`, `redo()`, `peekRedo()`, `canRedo` and `redoSize`; `undo-core.ts` gains `isRedoShortcut` and `shouldHandleRedoKey`. A call with neither option works as before.
+- The showcase's `?page=ops-costs` (W5-23, Δ-S4c) is job J-2431's cost lines in an EditGrid, with a locked invoiced line and a refused save; the workbench gains `?component=edit-grid`.
 <!-- w5 slice 5 -->
 
 ### Fixed
@@ -83,6 +88,8 @@ Each entry is `PROPOSED` in `docs/v2/DECISIONS.md` round 31, pending Kaleb's app
 <!-- w5 slice 3 -->
 - The codemod (Δ-S3d) also lists the stock shadcn parts' `asChild` (DropdownMenu, Popover, Collapsible, Sidebar, Breadcrumb, AlertDialog) and leaves them: they move with those files. The SHOP board (`shop/board/board-view.tsx`) can become `Board` (D-111): its stages as columns, limits per stage, the peek on a press; ECHELON Projects stays grouped ListRows.
 <!-- w5 slice 4 -->
+- Cost tables (D-112): the production cost calculator's lines can move to `EditGrid`, installed by name (`edit-grid`; it brings `@tanstack/react-table` ~9.3.1, which DataTable already uses). Its `committed-input` keys are the grid's editing keys (Enter commits and moves down). Return a promise from `onCommit`, give `locked(row)` the invoiced lines' reason, and keep the columns a person hides in the page's saved view (`columnVisibility`). Under 768px the grid is a list and a drawer on its own.
+- `toast.undo` callers may pass `{ redo }` to let Ctrl or Cmd+Shift+Z bring a change back (Δ-S4d); nothing changes for a call without it.
 <!-- w5 slice 5 -->
 
 ### For Boutique
@@ -105,6 +112,7 @@ Each entry is `PROPOSED` in `docs/v2/DECISIONS.md` round 31, pending Kaleb's app
 <!-- w5 slice 3 -->
 - `ud-board` (W5-17, Δ-S3b) for any stage or capacity board: a region of `ud-board-column` sections, each named by its heading with a hidden count (`data-slot="board-column-count"`), `ud-board-limit` with `data-at` or `data-over` and "Plein", a `ud-board-cards` list of `ud-board-card` links, `data-collapsed` for a folded column. It snaps by column under 768px and needs no script; it shows the columns as they stand (no drag). See `examples/static-catalog.html`.
 <!-- w5 slice 4 -->
+- Redo (Δ-S4d): `udStatic.toast.undo(title, undo, { redo: apply })` makes a change redoable, and Ctrl or Cmd+Shift+Z, or Ctrl+Y, redoes it; `udStatic.redo()` does it from a button. Nothing else changes; a page that edits figures in a table keeps a form of `ud-table` rows with `ud-input` cells that posts to the server (the edit grid has no static twin).
 <!-- w5 slice 5 -->
 
 ### For Shop Floor
@@ -116,6 +124,7 @@ Each entry is `PROPOSED` in `docs/v2/DECISIONS.md` round 31, pending Kaleb's app
 <!-- w5 slice 3 -->
 - Press capacity (D-111, Δ-S3b): `ud-board` on a static page or `Board` in React, one column per press, "4 / 6" and "Plein" over the limit, jobs as cards with their title, due date and owner. On touch a 500ms long press drags and the card's "•••" "Déplacer vers…" is the one-tap way; 44 targets and regular density (Kaleb: "operations keep regular density but its for mobile so take that in context"); at 375 it scrolls by column.
 <!-- w5 slice 4 -->
+- Shop Floor's screens do not need the edit grid; a cost or quantity entry on a phone is the grid's list and drawer (Δ-S4b), 44 targets, with "Annuler" and Ctrl+Z as elsewhere.
 <!-- w5 slice 5 -->
 
 ## Unreleased: v4.3.0
