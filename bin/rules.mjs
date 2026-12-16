@@ -46,6 +46,11 @@ export const PRESSED_CLASSES = [
   // Wave 5 slice 3 (W5-17): the board card's stretched title.
   'ud-board-card-title',
 ];
+// The static classes whose stylesheet presses the buttons they hold, not the class itself
+// (`.ud-pagination > button:active`, Δ-246). A file that wears one lends that press to its plain
+// <button>s only: a Trigger, an Item, a Root or a role="button" still needs a press of its own
+// (tests/checker.test.mjs keeps the list in step with css/components.css).
+export const PRESSED_BUTTON_HOLDERS = ['ud-pagination'];
 // The parts that take a press in a primitive file (ban 16, press-missing). Radix and Base UI name
 // them alike: Trigger, Item, Close, Thumb; Base UI adds CheckboxItem, RadioItem, SubmenuTrigger and
 // Option (W2-07). An overlay's own Trigger is left out (it wraps a Button), Menu and PreviewCard
@@ -71,16 +76,23 @@ function openingTag(code, start) {
   return code.slice(start);
 }
 
-/** Where the first part that needs a press of its own starts, or -1. */
-function firstPressable(code) {
+/**
+ * Where the first part that needs a press of its own starts, or -1. With `buttonsPressed` (the file
+ * wears a class of PRESSED_BUTTON_HOLDERS) a plain <button> has its press from the stylesheet.
+ */
+function firstPressable(code, buttonsPressed = false) {
   for (const m of code.matchAll(PRESSABLE)) {
     if (m[0].startsWith('<') && RENDERS_COMPONENT.test(openingTag(code, m.index))) continue;
+    if (buttonsPressed && m[0] === '<button') continue;
     return m.index;
   }
   return -1;
 }
 
-const WEARS_PRESS = new RegExp(`className=\\{?(?:cn\\()?\\s*["'\`][^"'\`]*(?<![\\w-])(?:${PRESSED_CLASSES.join('|')})(?![\\w-])`);
+// A className that names one of `classes`: a string, or the first string of a cn() call.
+const wears = (classes) => new RegExp(`className=\\{?(?:cn\\()?\\s*["'\`][^"'\`]*(?<![\\w-])(?:${classes.join('|')})(?![\\w-])`);
+const WEARS_PRESS = wears(PRESSED_CLASSES);
+const WEARS_BUTTON_PRESS = wears(PRESSED_BUTTON_HOLDERS);
 
 const OPERATIONS = /^operations$/;
 const PRESENTATION = /^presentation$/;
@@ -375,10 +387,12 @@ export function check(files) {
     // gets its press from that file, which the checker reads on its own.
     // So does one that wears a static class of dist/tokens.css that carries its own press (the
     // gallery's ud-gallery-thumb): that stylesheet holds the press, and the design system tests it.
+    // A class whose stylesheet presses the buttons it holds (ud-pagination) lends its press to the
+    // file's plain <button>s, and to nothing else (Δ-246).
     const borrowsPress = /import\s*\{[^}]*\b\w+Variants\b[^}]*\}\s*from\s*["'](?:\.\/|@\/components\/ui\/)/.test(code)
       || WEARS_PRESS.test(code);
     if (PRIMITIVES.test(file) && ext !== 'css' && !borrowsPress && !/\bactive:|:active\b/.test(code)) {
-      const el = firstPressable(code);
+      const el = firstPressable(code, WEARS_BUTTON_PRESS.test(code));
       if (el >= 0) add('press-missing', el, 'an interactive primitive with no `active:` treatment; give it --interactive-pressed or --motion-press-scale');
     }
     if (!TOKENS_COPY.test(text)) {

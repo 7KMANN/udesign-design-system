@@ -21,6 +21,7 @@ const Behind = ({ children }: { children: string }) => (
 
 function Live() {
   const [deleted, setDeleted] = useState(0);
+  const [ordered, setOrdered] = useState(0);
   const [fail, setFail] = useState(false);
   return (
     <div className="grid gap-2">
@@ -36,6 +37,17 @@ function Live() {
           }}
         />
         <ConfirmDialog
+          tone="neutral"
+          trigger={<Button variant="outline">Commander</Button>}
+          title="Passer la commande"
+          description="Le fournisseur la reçoit tout de suite."
+          onConfirm={async () => {
+            await wait(1200);
+            if (fail) throw new Error('Le serveur ne répond pas.');
+            setOrdered((n) => n + 1);
+          }}
+        />
+        <ConfirmDialog
           tone="trash"
           trigger={<Button variant="secondary">Mettre à la corbeille</Button>}
           title="Mettre 2 fichiers à la corbeille"
@@ -47,7 +59,7 @@ function Live() {
           The server refuses
         </label>
       </div>
-      <Note>Deleted {deleted}. The confirm holds while it runs; a refusal keeps it open with the error inline.</Note>
+      <Note>Deleted {deleted}, ordered {ordered}. The confirm holds while it runs; a refusal keeps it open with the error inline.</Note>
     </div>
   );
 }
@@ -57,12 +69,13 @@ export default examplePage({
   title: 'ConfirmDialog',
   group: 'Overlays',
   useWhen:
-    'The last step before a change that cannot come back: a delete with no trash, an invoice, a payment or a refund, anything sent outside the app, every NocoDB delete. A change that applies at once takes the undo toast instead; a thing that goes to a trash takes the trash tone.',
+    'The last step before a change that cannot be taken back. A delete with no trash and every NocoDB delete take the destructive tone; a step that cannot be taken back or sends something outside the app and deletes nothing, such as placing an order or merging two records, takes the neutral tone; a thing that goes to a trash takes the trash tone. A change that can be undone takes the undo toast instead, with no confirm.',
   source: 'registry/new-york/ui/confirm-dialog.tsx',
   rules: [
     'D-81 (proposed), DESIGN.md "Dialogs and sheets": role alertdialog; a press outside does nothing',
     'D-81: the title is a statement ("Supprimer 3 commandes") and the confirm repeats it, never "OK"',
-    'D-81: the confirm is destructive, or secondary with tone="trash", with pending; never the accent. Cancel is outline and takes the focus',
+    'D-81: the confirm is destructive, or secondary with tone="trash", with pending. Cancel is outline and takes the focus',
+    'D-115 (proposed; Kaleb, 2026-12-16): "Neutral confirm, only when it can\'t be undone (Recommended)": tone="neutral" confirms on the accent, the dialog\'s one',
     'D-40: while onConfirm runs the dialog holds; a rejection keeps it open with the error in an inline Alert',
     'D-77 (proposed; Kaleb, Q3): "deletes, invoices and money still confirm first"',
   ],
@@ -74,6 +87,15 @@ export default examplePage({
         <FramedExample component="confirm-dialog" example="Open, destructive" title="ConfirmDialog, open, destructive" height="24rem">
           <Behind>Supprimer</Behind>
           <ConfirmDialog open onOpenChange={keep} title="Supprimer 3 commandes" description="Les commandes et leurs fichiers ne reviennent pas." onConfirm={keep} />
+        </FramedExample>
+      ),
+    },
+    {
+      name: 'Open, neutral',
+      render: () => (
+        <FramedExample component="confirm-dialog" example="Open, neutral" title="ConfirmDialog, open, neutral" height="24rem">
+          <Behind>Commander</Behind>
+          <ConfirmDialog open onOpenChange={keep} tone="neutral" title="Passer la commande" description="Le fournisseur la reçoit tout de suite." onConfirm={keep} />
         </FramedExample>
       ),
     },
@@ -116,7 +138,7 @@ export default examplePage({
   ],
   blocks: [confirmDialogCompare],
   notInMatrix: {
-    'Static twin': 'The static ud-dialog of wave 2 slice 4 (W2-26) has the role="alertdialog" form for confirms.',
+    'Static twin': 'The static ud-dialog of wave 2 slice 4 (W2-26) has the role="alertdialog" form for confirms; its confirm button takes ud-btn-destructive, ud-btn-secondary for the trash, or ud-btn-primary for the neutral tone (udStatic.markup.confirm({ tone })).',
     Focus: 'Cancel takes the focus on open, so Enter does nothing it cannot take back; tests/e2e/overlays-slice3.spec.ts checks it.',
   },
 }) satisfies ComponentSpec;

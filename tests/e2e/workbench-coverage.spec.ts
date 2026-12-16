@@ -208,6 +208,66 @@ test.describe("workbench example pages", () => {
     expect(staticRows).toEqual(rows)
   })
 
+  // Δ-246: Field's grouping parts space on the roles (DESIGN.md "Layout"), measured in the browser
+  // because jsdom misreads the FieldSet's sibling rule: a heading legend's description 8 under it and
+  // the fields 16 under that, a label legend 8 above the fields, the fields 16 apart. Both profiles.
+  test("the Field page's sets space on the roles", async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 })
+    for (const design of ["operations", "presentation"]) {
+      const bench = await openWorkbench(page, `component=field&design=${design}&theme=light`)
+      const gaps = (example: string) =>
+        bench
+          .locator(`td[data-wb-cell][data-wb-kind="react"][data-example="${example}"][data-state="rest"] fieldset`)
+          .first()
+          .evaluate((set) => {
+            const box = (element: Element) => element.getBoundingClientRect()
+            const legend = set.querySelector(":scope > legend")!
+            const description = set.querySelector(':scope > [data-slot="field-description"]')
+            const group = set.querySelector(':scope > [data-slot="field-group"]')!
+            const [first, second] = group.querySelectorAll(':scope > [data-slot="field"]')
+            return {
+              legendToNext: Math.round(box(description ?? group).top - box(legend).bottom),
+              descriptionToGroup: description ? Math.round(box(group).top - box(description).bottom) : null,
+              fieldGap: Math.round(box(second).top - box(first).bottom),
+            }
+          })
+      expect(await gaps("A set under a legend"), design).toEqual({ legendToNext: 8, descriptionToGroup: 16, fieldGap: 16 })
+      expect(await gaps("A legend as a label"), design).toEqual({ legendToNext: 8, descriptionToGroup: null, fieldGap: 16 })
+    }
+  })
+
+  // D-115 (Kaleb, 2026-12-16: "Neutral confirm, only when it can't be undone (Recommended)"): the
+  // neutral confirm is the accent fill; Cancel keeps the focus, so Enter sends nothing; axe passes.
+  test("the ConfirmDialog page's neutral confirm is the accent, with Cancel focused", async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 })
+    for (const [design, theme] of [["operations", "light"], ["presentation", "dark"]] as const) {
+      const bench = await openWorkbench(page, `component=confirm-dialog&design=${design}&theme=${theme}`)
+      await bench.getByRole("button", { name: "Commander" }).first().click()
+      const dialog = page.getByRole("alertdialog", { name: "Passer la commande" })
+      await expect(dialog).toBeVisible()
+      // The showcase page is English, so Cancel reads "Cancel" there.
+      await expect(dialog.locator('[data-slot="confirm-dialog-cancel"]')).toBeFocused()
+      const confirm = dialog.getByRole("button", { name: "Passer la commande" })
+      await expect(confirm).toHaveAttribute("data-variant", "default")
+      // The pointer stays where "Commander" was pressed, which can be over the confirm: move it off,
+      // so the fill read is the rest fill, not --primary-hover.
+      await page.mouse.move(0, 0)
+      const fills = () => confirm.evaluate((button) => {
+        const probe = document.createElement("span")
+        probe.style.backgroundColor = "var(--primary)"
+        button.parentElement!.appendChild(probe)
+        const primary = getComputedStyle(probe).backgroundColor
+        probe.remove()
+        return getComputedStyle(button).backgroundColor === primary
+      })
+      await expect.poll(fills, { message: `${design} ${theme}: the confirm is the --primary fill` }).toBe(true)
+      expect((await new AxeBuilder({ page }).include('[role="alertdialog"]').analyze()).violations).toEqual([])
+      await page.keyboard.press("Enter")
+      await expect(dialog).toHaveCount(0)
+      await expect(bench.getByText(/ordered 0\./).first()).toBeVisible()
+    }
+  })
+
   // W0-22: a selected row is more than a colour shift. Its first cell draws a 2px bar at the row's
   // start in --interactive-selected-border, and the pointer never hides the selection, React and static.
   test("a selected table row draws a bar at its start and keeps its fill under the pointer", async ({ page }) => {

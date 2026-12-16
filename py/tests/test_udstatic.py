@@ -110,6 +110,10 @@ class Overlays(unittest.TestCase):
         self.assertIn('<form method="dialog">', html)
         self.assertIn('data-ud-close autofocus>Annuler</button><button class="ud-btn ud-btn-destructive" type="submit" value="confirm">Supprimer 3 commandes</button>', html)
         self.assertIn('ud-btn ud-btn-secondary', udstatic.confirm('t', 'Corbeille', tone='trash'))
+        # D-115: a step that is not a delete confirms on the accent; Cancel still comes first, focused.
+        neutral = udstatic.confirm('p', 'Passer la commande', tone='neutral')
+        self.assertIn('data-ud-close autofocus>Annuler</button><button class="ud-btn ud-btn-primary" type="submit" value="confirm">Passer la commande</button>', neutral)
+        self.assertIn('ud-btn ud-btn-destructive', udstatic.confirm('x', 'X', tone='unknown'))
 
     def test_toast_region_is_a_status_region(self):
         self.assertEqual(udstatic.toast_region(), '<div class="ud-toast-region" role="status" aria-label="Notifications"></div>')

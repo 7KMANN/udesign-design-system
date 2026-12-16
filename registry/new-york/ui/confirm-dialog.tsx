@@ -8,18 +8,22 @@ import { Button } from "@/components/ui/button"
 import { DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
 import { escapeHandledInside, type OverlayContainer } from "@/components/ui/use-overlay"
 
-// ConfirmDialog (wave 2, W2-20; roadmap spec 11; D-81 proposed). The last of the tiers, after undo:
-// a change that applies at once gets the undo toast (Toaster); a thing that goes to a trash gets a
-// plain confirm (tone "trash", a secondary confirm); a thing that cannot come back, an invoice, a
-// payment or a refund, anything sent outside the app, and every NocoDB delete get the destructive
-// confirm. A confirmed action is not on the undo stack.
+// ConfirmDialog (wave 2, W2-20; roadmap spec 11; D-81, amended by D-115 proposed). The last of the
+// tiers, after undo. Kaleb, 2026-12-16: "Neutral confirm, only when it can't be undone (Recommended)":
+// - a step that can be undone applies at once with the undo toast (Toaster), no confirm;
+// - a step that cannot be taken back, or that sends something outside the app, and deletes nothing
+//   (place an order, merge two records) gets the neutral confirm (tone "neutral", the accent confirm);
+// - a thing that goes to a trash gets a plain confirm (tone "trash", a secondary confirm);
+// - a delete with no trash and every NocoDB delete get the destructive confirm (the default).
+// A confirmed action is not on the undo stack.
 //
 // - On Base UI's AlertDialog since v5.0.0 (W5-09; D-109, Δ-226 proposed), with the registry's
 //   DialogContent: role="alertdialog", modal, and a press outside does nothing (Base UI's own rule
 //   for an alert dialog): the choice is made with a button or Escape. Its API is unchanged.
 // - The title is a statement ("Supprimer 3 commandes") and the confirm label repeats it, never "OK".
-// - The confirm is destructive (or secondary for the trash tier) with pending; never the accent.
-//   Cancel is outline and takes the focus, so Enter on open does nothing it cannot take back.
+// - The confirm is destructive, secondary for the trash tier, or the accent for the neutral tier
+//   (the dialog's one accent), with pending. Cancel is outline and takes the focus in every tone,
+//   so Enter on open does nothing it cannot take back.
 // - onConfirm may return a promise: while it runs the confirm is pending and the dialog holds
 //   (Escape and Cancel wait, D-40); it closes when the promise resolves; when it rejects the dialog
 //   stays open with the error in an inline Alert, and the confirm can be pressed again.
@@ -33,6 +37,12 @@ const CONFIRM_WORDS: Record<ConfirmLanguage, { cancel: string; failed: string }>
 }
 
 const confirmLanguage = (): ConfirmLanguage => (typeof document !== "undefined" && /^en/i.test(document.documentElement.lang) ? "en" : "fr")
+
+type ConfirmTone = "destructive" | "trash" | "neutral"
+
+// The confirm's Button for each tone (D-81, D-115): red for a delete, secondary for the trash, the
+// accent for a step that is not a delete.
+const CONFIRM_VARIANT = { destructive: "destructive", trash: "secondary", neutral: "default" } as const satisfies Record<ConfirmTone, string>
 
 export interface ConfirmDialogProps {
   open?: boolean
@@ -52,10 +62,12 @@ export interface ConfirmDialogProps {
   /** The Alert's title when onConfirm fails. */
   failedLabel?: string
   /**
-   * destructive (the default): it cannot come back. trash: it goes to a trash and can be restored
-   * there, so the confirm is secondary.
+   * destructive (the default): a delete that cannot come back. trash: it goes to a trash and can be
+   * restored there, so the confirm is secondary. neutral (D-115): a step that cannot be taken back or
+   * sends something outside the app and deletes nothing, such as placing an order; the confirm is
+   * the accent. A step that can be undone takes the undo toast instead of any confirm.
    */
-  tone?: "destructive" | "trash"
+  tone?: ConfirmTone
   /** Runs on confirm. A promise holds the dialog open until it settles. */
   onConfirm: () => void | Promise<void>
   /** Anything more the person must see before choosing, under the description. */
@@ -171,7 +183,7 @@ function ConfirmDialog({
           <Button ref={cancelRef} type="button" variant="outline" data-slot="confirm-dialog-cancel" aria-disabled={pending || undefined} onClick={() => requestOpen(false)}>
             {cancelLabel ?? words.cancel}
           </Button>
-          <Button type="button" variant={tone === "trash" ? "secondary" : "destructive"} data-slot="confirm-dialog-confirm" pending={pending} onClick={() => void confirm()}>
+          <Button type="button" variant={CONFIRM_VARIANT[tone] ?? "destructive"} data-slot="confirm-dialog-confirm" pending={pending} onClick={() => void confirm()}>
             {confirmLabel ?? title}
           </Button>
         </DialogFooter>

@@ -14,6 +14,10 @@ WORDS = {
     'en': {'close': 'Close', 'cancel': 'Cancel'},
 }
 
+# The confirm's class for each tone, as ConfirmDialog's Button variant (D-81, D-115). A tone it does not
+# know stays the destructive confirm.
+CONFIRM_CLASS = {'destructive': 'ud-btn-destructive', 'trash': 'ud-btn-secondary', 'neutral': 'ud-btn-primary'}
+
 
 def _header(id: str, title: str, description: Optional[str]) -> str:
     text = '<p class="ud-dialog-description"%s>%s</p>' % (attr('id', id + '-description'), esc(description)) if description else ''
@@ -50,11 +54,13 @@ def confirm(id: str, title: str, description: Optional[str] = None, confirm_labe
             cancel_label: Optional[str] = None, tone: str = 'destructive', action: Optional[str] = None,
             fields: Optional[Dict[str, str]] = None, lang: str = 'fr') -> str:
     """The last step before a change that cannot come back: role="alertdialog", the title a statement the
-    confirm repeats. With action the form posts there; without, it stays in the page and sends "ud-confirm"."""
+    confirm repeats. With action the form posts there; without, it stays in the page and sends "ud-confirm".
+    tone: destructive (default), a delete; trash, a secondary confirm; neutral (D-115), a step that cannot be
+    taken back or sends something outside the app and deletes nothing, an accent confirm."""
     words = WORDS[lang]
     form = '<form method="post"%s>' % attr('action', action) if action else '<form method="dialog">'
     hidden = ''.join('<input type="hidden"%s%s>' % (attr('name', key), attr('value', val)) for key, val in (fields or {}).items())
-    confirm_class = 'ud-btn ud-btn-secondary' if tone == 'trash' else 'ud-btn ud-btn-destructive'
+    confirm_class = 'ud-btn ' + CONFIRM_CLASS.get(tone, CONFIRM_CLASS['destructive'])
     return ''.join([
         '<dialog class="ud-dialog"%s role="alertdialog" data-size="sm" data-ud-confirm%s%s>' % (
             attr('id', id), attr('aria-labelledby', id + '-title'), attr('aria-describedby', id + '-description' if description else None)),

@@ -120,7 +120,8 @@
       "name": "field",
       "type": "registry:ui",
       "title": "Field",
-      "description": "Form field composition with label, help text, and accessible error text.",
+      "description": "Form field composition with label, help text, and accessible error text, and the parts that group fields under a legend.",
+      "docs": "<Field><FieldLabel htmlFor=\"nom\">Nom</FieldLabel><Input id=\"nom\" /></Field>. FieldSet (a fieldset) groups related fields under a FieldLegend, variant \"legend\" (a heading, the default) or \"label\"; FieldGroup stacks fields --space-4 apart, and a caller's grid class wins; FieldTitle names a group of controls that one label cannot, through aria-labelledby. shadcn's names and props (Δ-246). In core. See DESIGN.md \"Every other item\".",
       "registryDependencies": ["utils"],
       "files": [{ "path": "registry/new-york/ui/field.tsx", "type": "registry:ui", "target": "components/ui/field.tsx" }]
     },
@@ -453,7 +454,7 @@
       "type": "registry:ui",
       "title": "ConfirmDialog",
       "description": "The last tier before a change that cannot come back: an alert dialog whose title states the action and whose confirm repeats it.",
-      "docs": "<ConfirmDialog title=\"Supprimer 3 commandes\" description=\"…\" onConfirm={remove} trigger={<Button variant=\"outline\">Supprimer</Button>} />. On Base UI's AlertDialog since v5.0.0: role=alertdialog, no outside dismiss, Cancel (outline) takes the focus. The confirm is destructive, or secondary with tone=\"trash\" for a thing that goes to a trash; never the accent. A promise from onConfirm holds the dialog with the confirm pending (D-40); a rejection keeps it open with the error in an inline Alert. Undo comes first: a change that applies at once gets toast.undo instead. Words follow <html lang>. See DESIGN.md \"Dialogs and sheets\".",
+      "docs": "<ConfirmDialog title=\"Supprimer 3 commandes\" description=\"…\" onConfirm={remove} trigger={<Button variant=\"outline\">Supprimer</Button>} />. On Base UI's AlertDialog since v5.0.0: role=alertdialog, no outside dismiss, Cancel (outline) takes the focus. The confirm is destructive (the default, for a delete), secondary with tone=\"trash\" for a thing that goes to a trash, or the accent with tone=\"neutral\" for a step that cannot be taken back or sends something outside the app and deletes nothing, such as placing an order (D-115). A promise from onConfirm holds the dialog with the confirm pending (D-40); a rejection keeps it open with the error in an inline Alert. Undo comes first: a change that applies at once gets toast.undo instead. Words follow <html lang>. See DESIGN.md \"Dialogs and sheets\".",
       "dependencies": ["@base-ui/react@~1.9.0"],
       "registryDependencies": ["utils", "@udesign/dialog", "@udesign/button", "@udesign/alert", "@udesign/use-overlay"],
       "files": [{ "path": "registry/new-york/ui/confirm-dialog.tsx", "type": "registry:ui", "target": "components/ui/confirm-dialog.tsx" }]

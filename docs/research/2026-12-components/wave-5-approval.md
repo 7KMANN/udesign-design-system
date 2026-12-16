@@ -35,7 +35,9 @@ Numbering: round 30 ends at D-108 and Δ-218, so the plan's D-109 to D-112 keep 
 1's derived entries are one up from the plan (Δ-219 to Δ-224). The parallel slices' placeholders were
 numbered on the merge: slice 2 Δ-225 to Δ-230, slice 3 Δ-231 to Δ-234, slice 4 Δ-235 to Δ-238. Slice 5
 took Δ-239 to Δ-245. Presence is D-113 and the approval tool D-114. The fixes after the skeptic went into
-the entries they change (no new number). The next free numbers are D-115 and Δ-246.
+the entries they change (no new number). GlobalVision's migration took D-115 (the neutral confirm) and
+Δ-246 (the checker's fix and Field's grouping parts) on 2026-12-16, so the next free numbers are D-116 and
+Δ-247.
 
 ## How to check
 

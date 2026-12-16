@@ -5,7 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { PRESSED_CLASSES, check } from '../bin/rules.mjs';
+import { PRESSED_BUTTON_HOLDERS, PRESSED_CLASSES, check } from '../bin/rules.mjs';
 
 // Each rule has a snippet that must be flagged and one that must pass (docs/checker-rules.md).
 const hits = (file, text) => check([{ file, text }]).map((f) => `${f.rule}:${f.line}`);
@@ -202,6 +202,50 @@ test('press-missing lends a press only through the classes the stylesheet presse
   const covered = (cls) => PRESSED_CLASSES.some((listed) => cls === listed || cls.startsWith(`${listed}-`));
   assert.deepEqual([...pressed].filter((cls) => !covered(cls)), [], 'a class the stylesheet presses is missing from PRESSED_CLASSES');
   assert.deepEqual(PRESSED_CLASSES.filter((cls) => !pressed.has(cls)), [], 'PRESSED_CLASSES names a class the stylesheet does not press');
+});
+
+// Δ-246: a class whose stylesheet presses the buttons it holds (`.ud-pagination > button:active`)
+// lends that press to a plain <button> in a file that wears it, and to nothing else. The registry's
+// Pagination, in a consumer's components/ui, failed ban 16 at its page-number button before this.
+test('press-missing lends ud-pagination\'s press to the buttons it holds, and only to them', () => {
+  const pager = 'return (\n<nav className={cn("ud-pagination", className)}>\n<button type="button" />';
+  assert.deepEqual(hits('components/ui/pagination.tsx', pager), []);
+  // A part or a role="button" is no plain button: it still needs a press of its own.
+  assert.deepEqual(hits('components/ui/x.tsx', '<nav className="ud-pagination">\n<MenuPrimitive.Item />'), ['press-missing:2']);
+  assert.deepEqual(hits('components/ui/x.tsx', '<nav className="ud-pagination">\n<div role="button" />'), ['press-missing:2']);
+  // The stylesheet presses a button inside ud-pagination: a part's class alone, or a lookalike, lends none.
+  assert.deepEqual(hits('components/ui/x.tsx', '<button className="ud-pagination-prev" />'), ['press-missing:1']);
+  assert.deepEqual(hits('components/ui/x.tsx', '<nav className="ud-pager">\n<button />'), ['press-missing:2']);
+  // Application code is untouched: press-missing reads the primitive folders only, as before.
+  assert.deepEqual(hits('app/page.tsx', '<nav className="ud-pagination">\n<MenuPrimitive.Item />'), []);
+});
+
+// The holders are the classes css/components.css presses a held <button> by: no more, no fewer.
+test('press-missing lends a held button its press only through the classes the stylesheet presses it by', () => {
+  const css = fs.readFileSync(new URL('../css/components.css', import.meta.url), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+  const holders = new Set();
+  for (const [, selectors] of css.matchAll(/([^{}]+)\{[^}]*\}/g)) {
+    for (const selector of selectors.split(',')) {
+      const compounds = selector.trim().split(/\s*[>+~]\s*|\s+/).filter(Boolean);
+      const subject = compounds.at(-1) ?? '';
+      if (!/^button(?![\w-])/.test(subject) || !subject.includes(':active')) continue;
+      const holder = compounds.slice(0, -1).reverse().map((compound) => /\.(ud-[\w-]+)/.exec(compound)?.[1]).find(Boolean);
+      if (holder) holders.add(holder);
+    }
+  }
+  assert.deepEqual([...holders].sort(), [...PRESSED_BUTTON_HOLDERS].sort());
+});
+
+// Δ-246: the registry's own parts, installed as a consumer installs them (components/ui), pass the
+// checker that consumer runs. Pagination's page-number <button> was a ban 16 finding here.
+test('every registry part, laid out in a consumer\'s components/ui, reports zero findings', () => {
+  const dir = new URL('../registry/new-york/ui/', import.meta.url);
+  const files = fs
+    .readdirSync(dir)
+    .filter((name) => /\.(tsx?|css)$/.test(name))
+    .map((name) => ({ file: `components/ui/${name}`, text: fs.readFileSync(new URL(name, dir), 'utf8') }));
+  assert.ok(files.some((f) => f.file === 'components/ui/pagination.tsx'), 'the registry ships pagination.tsx');
+  assert.deepEqual(check(files).map((f) => `${f.file}:${f.line} ${f.rule}`), []);
 });
 
 // Ban 33 (D-50): spacing off the roles, read in class strings. Calibrated on Boutique and

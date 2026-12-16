@@ -60,8 +60,12 @@ export interface ConfirmOptions {
   /** The confirm button; the title by default, since the label repeats the statement. */
   confirmLabel?: string
   cancelLabel?: string
-  /** destructive (default): it cannot come back. trash: it goes to a trash, so the confirm is secondary. */
-  tone?: "destructive" | "trash"
+  /**
+   * destructive (default): a delete that cannot come back. trash: it goes to a trash, so the confirm
+   * is secondary. neutral (D-115): a step that cannot be taken back or sends something outside the
+   * app and deletes nothing, so the confirm is the accent (ud-btn-primary).
+   */
+  tone?: "destructive" | "trash" | "neutral"
   /** Where the form posts; left out, the form stays in the page (method="dialog") and sends "ud-confirm". */
   action?: string
   /** A hidden value the form posts with the confirm, such as the record's id. */
@@ -96,6 +100,9 @@ export function sheetMarkup(options: SheetOptions): string {
   return frame("ud-sheet", options.side ?? "right", options)
 }
 
+// The confirm's class for each tone, as ConfirmDialog's Button variant (D-81, D-115).
+const CONFIRM_CLASS = { destructive: "ud-btn-destructive", trash: "ud-btn-secondary", neutral: "ud-btn-primary" } as const
+
 /** A confirm as a string: role="alertdialog", Cancel first in the focus order and focused on open. */
 export function confirmMarkup(options: ConfirmOptions): string {
   const lang = options.lang ?? "fr"
@@ -104,7 +111,8 @@ export function confirmMarkup(options: ConfirmOptions): string {
   const fields = Object.entries(options.fields ?? {})
     .map(([name, value]) => `<input type="hidden"${attr("name", name)}${attr("value", value)}>`)
     .join("")
-  const confirmClass = options.tone === "trash" ? "ud-btn ud-btn-secondary" : "ud-btn ud-btn-destructive"
+  // A tone it does not know (a plain script's typo) stays the destructive confirm, as before.
+  const confirmClass = `ud-btn ${CONFIRM_CLASS[options.tone ?? "destructive"] ?? CONFIRM_CLASS.destructive}`
   return (
     `<dialog class="ud-dialog"${attr("id", options.id)} role="alertdialog" data-size="sm" data-ud-confirm${attr("aria-labelledby", `${options.id}-title`)}${attr("aria-describedby", options.description ? `${options.id}-description` : null)}>` +
     form +

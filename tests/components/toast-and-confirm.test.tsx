@@ -270,6 +270,49 @@ describe("ConfirmDialog (W2-20)", () => {
     expect(dialog.querySelector('[data-variant="default"]')).toBeNull()
   })
 
+  // D-115, Kaleb (2026-12-16): "Neutral confirm, only when it can't be undone (Recommended)". A step
+  // that cannot be taken back or sends something outside the app, and deletes nothing, confirms on
+  // the accent; the focus, the keys and the hold are every tone's.
+  it("takes the neutral tier's accent confirm, Cancel still focused, with the same hold and keys", async () => {
+    let resolve!: () => void
+    const onConfirm = vi.fn(() => new Promise<void>((r) => (resolve = r)))
+    const onOpenChange = vi.fn()
+    render(
+      <ConfirmDialog
+        tone="neutral"
+        trigger={<Button variant="outline">Commander</Button>}
+        title="Passer la commande"
+        description="Le fournisseur la reçoit tout de suite."
+        onConfirm={onConfirm}
+        onOpenChange={onOpenChange}
+      />,
+    )
+    await userEvent.click(screen.getByRole("button", { name: "Commander" }))
+    const dialog = await screen.findByRole("alertdialog", { name: "Passer la commande" })
+    expect(dialog).toHaveAttribute("data-tone", "neutral")
+    const cancel = within(dialog).getByRole("button", { name: "Annuler" })
+    expect(cancel).toHaveFocus()
+    expect(cancel).toHaveAttribute("data-variant", "outline")
+    const confirm = within(dialog).getByRole("button", { name: "Passer la commande" })
+    expect(confirm).toHaveAttribute("data-variant", "default")
+    expect(dialog.querySelector('[data-variant="destructive"]')).toBeNull()
+    // Enter on open presses Cancel, which has the focus: nothing is sent.
+    await userEvent.keyboard("{Enter}")
+    await waitFor(() => expect(screen.queryByRole("alertdialog")).toBeNull())
+    expect(onConfirm).not.toHaveBeenCalled()
+    await userEvent.click(screen.getByRole("button", { name: "Commander" }))
+    const again = await screen.findByRole("alertdialog")
+    const press = within(again).getByRole("button", { name: "Passer la commande" })
+    await userEvent.click(press)
+    expect(press).toHaveAttribute("aria-busy", "true")
+    // It holds while it runs (D-40), then closes when it resolves.
+    await userEvent.keyboard("{Escape}")
+    expect(screen.getByRole("alertdialog")).toBeInTheDocument()
+    await act(async () => resolve())
+    await waitFor(() => expect(screen.queryByRole("alertdialog")).toBeNull())
+    expect(onConfirm).toHaveBeenCalledTimes(1)
+  })
+
   it("does nothing on a press outside, and closes on Escape or Cancel", async () => {
     const onOpenChange = vi.fn()
     render(<ConfirmDialog defaultOpen title="Supprimer la commande" onConfirm={() => undefined} onOpenChange={onOpenChange} />)

@@ -103,6 +103,12 @@ describe("the static modules write the React twins' markup (W2-25)", () => {
     expect(buttons[0].hasAttribute("autofocus")).toBe(true)
     expect(buttons[1].className).toBe("ud-btn ud-btn-destructive")
     expect(confirm.querySelector(".ud-dialog-close")).toBeNull()
+    // D-115: the neutral confirm is the accent, the trash one secondary; Cancel stays first and focused.
+    document.body.innerHTML = confirmMarkup({ id: "n", title: "Passer la commande", tone: "neutral" }) + confirmMarkup({ id: "t", title: "Mettre à la corbeille", tone: "trash" })
+    const neutral = Array.from(document.getElementById("n")!.querySelectorAll("button"))
+    expect(neutral.map((button) => button.className)).toEqual(["ud-btn ud-btn-outline", "ud-btn ud-btn-primary"])
+    expect(neutral[0].hasAttribute("autofocus")).toBe(true)
+    expect(document.getElementById("t")!.querySelector('[type="submit"]')!.className).toBe("ud-btn ud-btn-secondary")
   })
 
   it("Toast region, copy, checkbox and product tile", () => {

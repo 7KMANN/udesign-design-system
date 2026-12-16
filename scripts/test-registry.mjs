@@ -245,6 +245,14 @@ assert.match(files["native-select.tsx"], /text-base[^"]*md:text-\[length:var\(--
 for (const name of ["input.tsx", "textarea.tsx", "select.tsx", "native-select.tsx"]) {
   assert.match(files[name], /aria-\[invalid=true\]:border-\[var\(--tone-danger-foreground\)\]/, `${name} must mark an invalid field`)
 }
+// Δ-246: Field's grouping parts keep shadcn's names and props (FieldLegend's variant "legend" or
+// "label"), so a shadcn form keeps working, and space on the roles: shadcn's own 12px legend margin
+// and 24 and 28px gaps are not here.
+assert.match(files["field.tsx"], /<fieldset\b/, "FieldSet is a fieldset, which its legend names")
+assert.match(files["field.tsx"], /<legend\b/, "FieldLegend is a legend")
+assert.match(files["field.tsx"], /variant\?: "legend" \| "label"/, "FieldLegend takes shadcn's two variants")
+assert.match(files["field.tsx"], /variant = "legend"/, "FieldLegend is a heading by default, as shadcn's")
+assert.doesNotMatch(files["field.tsx"], /(?<![\w-])(?:gap-[5679]|mb-3|gap-2\.5|gap-1\.5)(?![\w.-])/, "Field's parts space on the roles (DESIGN.md \"Layout\")")
 
 // D-45: dist/tokens.css registers --removed-body-scroll-bar-size as non-inherited, which is
 // safe only while no component reads it below <body>, where it is now 0px.
@@ -668,7 +676,8 @@ const SLOTS = {
   "drawer.tsx": ["drawer-trigger", "drawer-close", "drawer-backdrop", "drawer-viewport", "drawer-content", "drawer-handle", "drawer-body", "drawer-header", "drawer-footer", "drawer-title", "drawer-description"],
   "dialog.tsx": ["dialog-trigger", "dialog-close", "dialog-overlay", "dialog-content", "dialog-header", "dialog-footer", "dialog-title", "dialog-description"],
   "empty-state.tsx": ["empty-state", "empty-state-icon", "empty-state-title", "empty-state-description", "empty-state-action"],
-  "field.tsx": ["field", "field-label", "field-description", "field-error"],
+  // Δ-246: the grouping parts, with shadcn's names (FieldTitle has a slot of its own).
+  "field.tsx": ["field", "field-label", "field-description", "field-error", "field-set", "field-legend", "field-group", "field-title"],
   "gallery.tsx": ["gallery"],
   "icon-button.tsx": [],
   "input.tsx": ["input"],
@@ -1075,7 +1084,11 @@ assert.doesNotMatch(files["toaster.tsx"], /variant="default"|bg-\[var\(--primary
 assert.match(files["confirm-dialog.tsx"], /<AlertDialog\.Root\b/, "ConfirmDialog is Base UI's AlertDialog (role alertdialog, no outside dismiss)")
 assert.doesNotMatch(files["confirm-dialog.tsx"], /disablePointerDismissal=\{false\}/, "a press outside never dismisses a confirm")
 assert.match(files["confirm-dialog.tsx"], /initialFocus=\{cancelRef\}/, "Cancel takes the focus")
-assert.match(files["confirm-dialog.tsx"], /variant=\{tone === "trash" \? "secondary" : "destructive"\}/, "the confirm is destructive or secondary, never the accent")
+// D-115 (Kaleb, 2026-12-16: "Neutral confirm, only when it can't be undone (Recommended)"): red for
+// a delete (the default), secondary for the trash, the accent for a step that is not a delete.
+assert.match(files["confirm-dialog.tsx"], /const CONFIRM_VARIANT = \{ destructive: "destructive", trash: "secondary", neutral: "default" \}/, "the confirm is destructive, secondary for the trash, the accent for the neutral tone")
+assert.match(files["confirm-dialog.tsx"], /variant=\{CONFIRM_VARIANT\[tone\] \?\? "destructive"\}/, "the confirm's variant follows its tone; a tone it does not know stays red")
+assert.match(files["confirm-dialog.tsx"], /tone = "destructive",/, "a confirm is destructive unless it says otherwise")
 assert.match(files["confirm-dialog.tsx"], /variant="outline" data-slot="confirm-dialog-cancel"/, "Cancel is outline")
 assert.match(files["drawer.tsx"], /useOverlayHost\(\)/, "the Drawer is an overlay host")
 assert.doesNotMatch(files["drawer.tsx"], /\[transform:|(?:^|[\s":])-?translate-/, "the Drawer moves by top, never a transform, so a popup inside it is not clipped")

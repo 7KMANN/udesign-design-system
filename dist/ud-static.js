@@ -481,13 +481,18 @@ Words follow <html lang>: French, or English for en. */
 		var _options$side;
 		return frame("ud-sheet", (_options$side = options.side) !== null && _options$side !== void 0 ? _options$side : "right", options);
 	}
+	var CONFIRM_CLASS = {
+		destructive: "ud-btn-destructive",
+		trash: "ud-btn-secondary",
+		neutral: "ud-btn-primary"
+	};
 	/** A confirm as a string: role="alertdialog", Cancel first in the focus order and focused on open. */
 	function confirmMarkup(options) {
-		var _options$lang2, _options$fields, _options$cancelLabel, _options$confirmLabel;
+		var _options$lang2, _options$fields, _CONFIRM_CLASS, _options$tone, _options$cancelLabel, _options$confirmLabel;
 		const words = DIALOG_WORDS[(_options$lang2 = options.lang) !== null && _options$lang2 !== void 0 ? _options$lang2 : "fr"];
 		const form = options.action ? `<form method="post"${attr("action", options.action)}>` : `<form method="dialog">`;
 		const fields = Object.entries((_options$fields = options.fields) !== null && _options$fields !== void 0 ? _options$fields : {}).map(([name, value]) => `<input type="hidden"${attr("name", name)}${attr("value", value)}>`).join("");
-		const confirmClass = options.tone === "trash" ? "ud-btn ud-btn-secondary" : "ud-btn ud-btn-destructive";
+		const confirmClass = `ud-btn ${(_CONFIRM_CLASS = CONFIRM_CLASS[(_options$tone = options.tone) !== null && _options$tone !== void 0 ? _options$tone : "destructive"]) !== null && _CONFIRM_CLASS !== void 0 ? _CONFIRM_CLASS : CONFIRM_CLASS.destructive}`;
 		return `<dialog class="ud-dialog"${attr("id", options.id)} role="alertdialog" data-size="sm" data-ud-confirm${attr("aria-labelledby", `${options.id}-title`)}${attr("aria-describedby", options.description ? `${options.id}-description` : null)}>` + form + header(options.id, options.title, options.description) + fields + `<div class="ud-dialog-footer"><button class="ud-btn ud-btn-outline" type="button" data-ud-close autofocus>${esc((_options$cancelLabel = options.cancelLabel) !== null && _options$cancelLabel !== void 0 ? _options$cancelLabel : words.cancel)}</button><button class="${confirmClass}" type="submit" value="confirm">${esc((_options$confirmLabel = options.confirmLabel) !== null && _options$confirmLabel !== void 0 ? _options$confirmLabel : options.title)}</button></div></form></dialog>`;
 	}
 	var MODALS = ".ud-dialog, .ud-sheet";

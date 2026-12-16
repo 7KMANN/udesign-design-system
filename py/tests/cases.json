@@ -19,6 +19,7 @@
     { "js": "sheet", "py": "sheet", "options": { "id": "s2", "title": "Menu", "description": "Gauche", "side": "left", "lang": "en" } },
     { "js": "confirm", "py": "confirm", "options": { "id": "suppr", "title": "Supprimer 3 commandes", "description": "Elles ne reviendront pas." } },
     { "js": "confirm", "py": "confirm", "options": { "id": "corb", "title": "Move to trash", "tone": "trash", "confirmLabel": "Move", "cancelLabel": "Keep", "action": "/delete?id=4&x=\"y\"", "fields": { "id": "4", "csrf": "a<b" }, "lang": "en" } },
+    { "js": "confirm", "py": "confirm", "options": { "id": "passer", "title": "Passer la commande", "description": "Le fournisseur la reçoit tout de suite.", "tone": "neutral" } },
     { "js": "toastRegion", "py": "toast_region", "options": {} },
     { "js": "toastRegion", "py": "toast_region", "options": { "lang": "en", "label": "Messages \"d'état\"" } },
     { "js": "copyButton", "py": "copy_button", "options": { "value": "https://udesign.ca/b/ab12?x=1&y=\"2\"" } },

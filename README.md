@@ -444,7 +444,7 @@ In `core` with the overlays it labels:
 
 - `kbd`: `Kbd` and `KbdGroup`, a keycap naming a shortcut (`<KbdGroup keys="mod+z" />` shows ⌘ Z on a Mac, Ctrl Z elsewhere, Maj for Shift in French). Static twin: `ud-kbd`.
 - `copy-button`: `CopyButton`, copies a text a person needs elsewhere (`<CopyButton value={lien} label="Copier le lien" />`): outline by default, "Copié" with a check until the focus leaves, "Copie impossible" and the text selected (`selectTarget`) when the browser refuses. Its words follow `<html lang>`. Static twin: `ud-copy`. It installs its core, `copy-core.ts`.
-- `confirm-dialog`: `ConfirmDialog`, the last tier before a change that cannot come back. The title states the action and the confirm repeats it (`title="Supprimer 3 commandes"`); the confirm is destructive (`tone="trash"`: secondary, for a thing that goes to a trash), Cancel takes the focus, a press outside does nothing. Return a promise from `onConfirm`: the dialog holds while it runs and shows the error inline if it fails.
+- `confirm-dialog`: `ConfirmDialog`, the last tier before a change that cannot come back. The title states the action and the confirm repeats it (`title="Supprimer 3 commandes"`); the confirm is destructive (`tone="trash"`: secondary, for a thing that goes to a trash; `tone="neutral"`: the accent, for a step that cannot be taken back or sends something outside the app and deletes nothing, such as placing an order, D-115), Cancel takes the focus, a press outside does nothing. A step that can be undone takes `toast.undo` instead. Return a promise from `onConfirm`: the dialog holds while it runs and shows the error inline if it fails.
 
 The logo, in `core`:
 
