@@ -18,7 +18,17 @@ import type { ComponentSpec } from '../types';
 // <section>, a landmark, and one quadrant holds every example (axe's landmark-unique).
 
 const TODAY = '2026-12-11';
-const OWNERS: PickerOption[] = ['Léo', 'Maya', 'Théo'].map((name) => ({ value: name, label: name }));
+const OWNERS: PickerOption[] = ['Léo', 'Marie-Christine', 'Maya', 'Théo'].map((name) => ({ value: name, label: name }));
+
+// The owner is the avatar with the first name beside it, as the queue row's owner (Kaleb, question 73:
+// "Show the first name beside it"; D-64, D-104), in the meta line's small text. It is at most as wide
+// as the trigger, so a narrow card cuts a long name with an ellipsis (Marie-Christine, below).
+const OwnerValue = ({ name }: { name: string }) => (
+  <span className="inline-flex min-w-0 max-w-full items-center gap-2">
+    <Avatar name={name} size="sm" />
+    <span className="truncate">{name}</span>
+  </span>
+);
 
 function Owner({ name, control }: { name: string; control: BoardOwnerControl }) {
   const [owner, setOwner] = useState(name);
@@ -32,8 +42,8 @@ function Owner({ name, control }: { name: string; control: BoardOwnerControl }) 
       onOpenChange={control.onOpenChange}
       finalFocus={control.finalFocus}
       onValueChange={(next) => (next ? setOwner(next) : undefined)}
-      renderValue={(chosen) => (chosen[0] ? <Avatar name={chosen[0].label} size="sm" /> : null)}
-      className="w-auto min-w-[var(--touch-target-min)] justify-center"
+      renderValue={(chosen) => (chosen[0] ? <OwnerValue name={chosen[0].label} /> : null)}
+      className="w-auto min-w-[var(--touch-target-min)] text-[length:var(--text-sm,0.875rem)] leading-[var(--text-sm-leading,1.25rem)]"
     />
   );
 }
@@ -156,7 +166,7 @@ function Locked() {
     <Cell>
       <Board label="Tableau, verrous">
         <BoardColumn value="control" label="Contrôle" icon={<Package />}>
-          {card({ id: 'K-1', title: 'Facturée, verrouillée', due: '2026-12-12', owner: 'Maya' }, { locked: true })}
+          {card({ id: 'K-1', title: 'Facturée, verrouillée', due: '2026-12-12', owner: 'Marie-Christine' }, { locked: true })}
           {card({ id: 'K-2', title: 'En cours d’enregistrement', due: '2026-12-14', owner: 'Léo' }, { pending: true })}
         </BoardColumn>
       </Board>
@@ -199,7 +209,7 @@ function Phone() {
     <Board label="Tableau, téléphone" lang="fr">
       <BoardColumn value="phone-todo" label="À faire" icon={<Package />} limit={6}>
         {card({ id: 'T-1', title: '40 tuques, écusson tissé', due: '2026-12-18', owner: 'Maya' })}
-        {card({ id: 'T-2', title: '24 casquettes brodées', due: '2026-12-09', owner: 'Léo' })}
+        {card({ id: 'T-2', title: '24 casquettes brodées', due: '2026-12-09', owner: 'Marie-Christine' })}
       </BoardColumn>
       <BoardColumn value="phone-doing" label="En production" icon={<Factory />}>
         {card({ id: 'T-3', title: '120 t-shirts DTF', due: '2026-12-15', owner: 'Théo' })}
@@ -227,7 +237,8 @@ const StaticHeader = ({ id, name, count, over }: { id: string; name: string; cou
     </span>
   </div>
 );
-// The owner's avatar is an aria-hidden initial, so the name follows it, hidden by the stylesheet.
+// The owner's avatar is an aria-hidden initial, so the name follows it in data-slot="board-card-owner-name":
+// the first name beside the initial (Kaleb, question 73), cut with an ellipsis on a narrow card.
 const StaticCard = ({ title, due, owner = 'Maya' }: { title: string; due: string; owner?: string }) => (
   <li className="ud-board-card">
     <a className="ud-board-card-title" href="#commande">
@@ -235,7 +246,7 @@ const StaticCard = ({ title, due, owner = 'Maya' }: { title: string; due: string
     </a>
     <div className="ud-board-card-meta">
       <time dateTime="2026-12-18">{due}</time>
-      <span className="ud-avatar ud-avatar-sm" aria-hidden="true" style={{ marginInlineStart: 'auto' }}>
+      <span className="ud-avatar ud-avatar-sm" aria-hidden="true">
         {owner.charAt(0)}
       </span>
       <span data-slot="board-card-owner-name">{owner}</span>
@@ -257,7 +268,7 @@ const STATIC_LIMITS = (
         <StaticHeader id="wb-static-table" name="Table 2" count="" over />
         <ul className="ud-board-cards" role="list">
           <StaticCard title="60 cotons ouatés" due="mer. 16 déc." />
-          <StaticCard title="12 polos brodés" due="sam. 19 déc." />
+          <StaticCard title="12 polos brodés" due="sam. 19 déc." owner="Marie-Christine" />
         </ul>
       </section>
     </div>
@@ -292,7 +303,7 @@ export default examplePage({
     'Work that moves through stages, such as jobs through production, seen as columns of cards and moved by the pointer, the keys or the card’s menu. A list someone works through is a ListRow list; figures to compare are a table.',
   source: 'registry/new-york/ui/board.tsx',
   rules: [
-    'D-111 (proposed): white cards in a stone column, no border ever (Kaleb, cards); a card shows its title, its due date and its owner (Labels E)',
+    'D-111: white cards in a stone column, no border ever (Kaleb, cards); a card shows its title, its due date and its owner (Labels E), the first name beside the avatar (question 73)',
     'Q3: a move applies at once with an 8s Annuler; the Board only draws, onMove gives the move',
     'WCAG 2.1.1 and 2.5.7: the keys (Space, arrows, Space), S, and the card’s menu move a card without a drag',
     'One Tab stop for the cards (roving); J, K, the arrows, Home, End, Enter, O, S, A, Shift+F10',

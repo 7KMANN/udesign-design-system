@@ -50,6 +50,28 @@ describe("the ops-board and ops-costs pages", () => {
     expect(container.querySelectorAll("section.ud-board-column")).toHaveLength(7)
   })
 
+  // Kaleb, question 73 (w5-q-owner-name, D-111): "Show the first name beside it", as the queue row's
+  // owner does (D-64, D-104): every card's owner is the avatar with the first name beside it, never
+  // the initial alone, and its Picker is still named by its owner.
+  it("each board card shows its owner's first name beside the avatar", async () => {
+    open("?page=ops-board")
+    const { container } = render(<App />)
+    await screen.findByRole("heading", { level: 1, name: "Board" })
+    const owners = [...container.querySelectorAll<HTMLElement>('[data-slot="board-card-owner"]')]
+    expect(owners.length).toBe(container.querySelectorAll('[data-slot="board-card"]').length)
+    expect(owners.length).toBeGreaterThan(10)
+    for (const owner of owners) {
+      const avatar = owner.querySelector<HTMLElement>('[data-slot="avatar"]')!
+      expect(avatar).toHaveAttribute("aria-hidden", "true")
+      const name = avatar.nextElementSibling as HTMLElement
+      expect(name.textContent).toMatch(/^\p{Lu}\p{Ll}+$/u)
+      expect(name).toHaveClass("truncate")
+      expect(avatar.textContent).toBe(name.textContent!.charAt(0))
+      // jsdom gives the page no language, so the Picker may write the French " :" (a no-break space first).
+      expect(within(owner).getByRole("combobox", { hidden: true })).toHaveAccessibleName(new RegExp(`^Owner\\s?: ${name.textContent}$`))
+    }
+  })
+
   it("the job queue's navigation opens Board and Costs", async () => {
     const user = userEvent.setup()
     open("?page=ops-queue")

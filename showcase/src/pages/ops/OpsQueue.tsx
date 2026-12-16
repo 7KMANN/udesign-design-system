@@ -290,8 +290,10 @@ export function DueDate({ job, form = 'row' }: { job: Job; form?: 'row' | 'full'
 
 export function Person({ name, size = 'md' }: { name: string; size?: 'sm' | 'md' }) {
   // The name always stands beside the avatar; the avatar is decorative. A row's is 24px (W4-14, D-104).
+  // The board's card shows its owner the same way (Kaleb, question 73: "Show the first name beside
+  // it"). At most as wide as what holds it, so a narrow card or column cuts the name with an ellipsis.
   return (
-    <span className="inline-flex min-w-0 items-center gap-2">
+    <span className="inline-flex min-w-0 max-w-full items-center gap-2">
       <Avatar name={name} size={size} />
       <span className="truncate">{name}</span>
     </span>

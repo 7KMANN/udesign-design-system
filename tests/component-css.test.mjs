@@ -953,14 +953,28 @@ test("no :has() reads data-popup-open (W5-28, Δ-245)", () => {
 })
 
 // The static board (fix list items 10 and 20): a card's owner is an aria-hidden initial, so its name
-// follows in data-slot="board-card-owner-name", which the stylesheet hides as it hides the column's
-// count; and the board, which scrolls sideways, takes a Tab stop. In the static reference and in the
-// workbench's static rows alike.
-test("a static board names each card's owner and takes a Tab stop (Δ-232)", () => {
-  const hidden = css.match(/([^{}]*\[data-slot="board-card-owner-name"\][^{}]*)\{([^{}]*)\}/)
-  assert.ok(hidden, "the owner's name is hidden by the stylesheet")
-  assert.match(hidden[1], /\[data-slot="board-column-count"\]/, "with the column's count, by the same rule")
-  assert.match(hidden[2], /clip-path:\s*inset\(50%\)/)
+// follows in data-slot="board-card-owner-name"; and the board, which scrolls sideways, takes a Tab
+// stop. In the static reference and in the workbench's static rows alike. Kaleb, question 73
+// (w5-q-owner-name, D-111): "Show the first name beside it", as the queue row's owner does (D-64,
+// D-104), so the name shows, no longer hidden; the meta line is one line and the name gives way first,
+// with an ellipsis, on the React card as on the static one.
+test("a card shows its owner's first name beside the initial, cut with an ellipsis on a narrow card; a static board takes a Tab stop (Δ-232, D-111)", () => {
+  const bare = css.replace(/\/\*[\s\S]*?\*\//g, "")
+  const rules = (selector) => [...bare.matchAll(/([^{}]*)\{([^{}]*)\}/g)].filter((rule) => rule[1].split(",").some((part) => part.trim() === selector)).map((rule) => rule[2])
+  const count = rules('.ud-board-column-header [data-slot="board-column-count"]').join(";")
+  assert.match(count, /clip-path:\s*inset\(50%\)/, "the column's count is still hidden but read")
+  assert.doesNotMatch(css, /\[data-slot="board-card-owner-name"\][^{}]*\{[^}]*clip-path/, "the owner's name is no longer hidden")
+  const name = rules('.ud-board-card-meta [data-slot="board-card-owner-name"]').join(";")
+  assert.match(name, /min-inline-size:\s*0/)
+  assert.match(name, /overflow:\s*hidden/)
+  assert.match(name, /text-overflow:\s*ellipsis/)
+  const meta = rules(".ud-board-card-meta").join(";")
+  assert.match(meta, /white-space:\s*nowrap/, "the meta line is one line")
+  assert.doesNotMatch(meta, /flex-wrap:\s*wrap/, "it does not wrap the owner under the due date")
+  const owner = rules('.ud-board-card-meta > [data-slot="board-card-owner"]').join(";")
+  assert.match(owner, /min-inline-size:\s*0/, "the React card's owner may narrow, so its name gives way")
+  assert.match(owner, /margin-inline-start:\s*auto/, "at the meta line's end")
+  assert.match(rules(".ud-board-card-meta > .ud-avatar").join(";"), /margin-inline-start:\s*auto/, "a static owner sits at the end with no inline style")
   assert.match(css, /\.ud-board:focus-visible\s*\{[^}]*outline:/, "the board's own Tab stop shows its ring")
   const sources = {
     "examples/static-catalog.html": fs.readFileSync(path.join(root, "examples/static-catalog.html"), "utf8"),

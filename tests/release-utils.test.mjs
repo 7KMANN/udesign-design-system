@@ -147,7 +147,8 @@ test("CHANGELOG.md takes v5.0.0 above the unreleased sections, which all stay", 
 
 // Wave 5 slice 1 (W5-01): round 31 of the decision record, each slice's entries there for it to fill.
 // Kaleb approved it on 2026-12-16 in the approval tool ("Ok done."): every entry is APPROVED, the
-// board's (D-111, Δ-231) with his change on the drag, which Δ-247 builds.
+// board's (D-111, Δ-231) with his change on the drag, which Δ-247 builds. Δ-248, the performance
+// check after it (no visible change), came after his approval and is proposed.
 const W5_DRAG_NOTE =
   "Ok feels good but when selecting the around ring only appears when you move the card this shows a little delay the selection ring should appear when you long press so as soon as the click is long enough to be a move then it appears not when yo ustart moing otherwise the functions work"
 test("DECISIONS.md round 31 holds wave 5's entries, approved by Kaleb with his change on the drag", () => {
@@ -160,23 +161,30 @@ test("DECISIONS.md round 31 holds wave 5's entries, approved by Kaleb with his c
     assert.match(round, new RegExp(`^### ${id} · .+ · \`APPROVED\` Kaleb, 2026-12-16`, "m"), id)
   }
   assert.match(round, /^### D-111 · The Board · `APPROVED` Kaleb, 2026-12-16, with his change \(Δ-247\)$/m)
-  assert.doesNotMatch(round, /^(?:### D-1\d\d|\*\*Δ-2\d\d) · [^\n]*`PROPOSED`/m, "no entry is left proposed")
+  const proposed = [...round.matchAll(/^(?:### D-1\d\d|\*\*Δ-2\d\d) · [^\n]*`PROPOSED`/gm)].map((match) => match[0].match(/[DΔ]-\d+/)[0])
+  assert.deepEqual(proposed, ["Δ-248"], "no entry is left proposed but Δ-248, which came after his approval")
+  assert.match(round, /^\*\*Δ-248 · A focus change on the board draws two cards, not the board\.\*\* `PROPOSED` \(no visible change; within D-111/m)
+  assert.match(round, /Every entry in this round is now `APPROVED`, except Δ-248, which came after his approval/)
   // Slice 1's Δ-219 to Δ-224; slices 2 to 4 numbered on the merge, Δ-225 to Δ-238 (Δ-S2a to Δ-S4d
   // before it); slice 5's Δ-239 to Δ-245 (Δ-S5a to Δ-S5g before it ran). No placeholder is left.
   // After the wave, from GlobalVision's migration (2026-12-16): Δ-246 (the checker's fix and Field's
   // grouping parts) and D-115 (the neutral confirm). From Kaleb's approval: Δ-247 (the ring at the hold).
+  // After it: Δ-248 (a focus change draws two cards), proposed, checked above.
   const derived = Array.from({ length: 247 - 219 + 1 }, (_, i) => `Δ-${219 + i}`)
   assert.doesNotMatch(round, /^\*\*Δ-S\d[a-z] /m, "every placeholder is numbered (the round's first line keeps the mapping)")
   for (const id of derived) assert.match(round, new RegExp(`^\\*\\*${id} · [^\\n]+\`APPROVED\` Kaleb, 2026-12-16`, "m"), id)
   assert.match(round, /^\*\*Δ-231 · [^\n]+`APPROVED` Kaleb, 2026-12-16, with his change \(Δ-247\)/m)
   assert.ok(round.split(`"${W5_DRAG_NOTE}"`).length - 1 >= 4, "his note, word for word, in the round, D-111, Δ-231 and Δ-247")
   assert.match(round, /Kaleb's change on the board's drag, from his approval on 2026-12-16, takes Δ-247\./)
-  assert.match(round, /The next derived ID is Δ-248\./)
+  assert.match(round, /The performance check after it, the same day, takes Δ-248\./)
+  assert.match(round, /The next derived ID is Δ-249\./)
+  assert.doesNotMatch(round, /The next derived ID is Δ-248\./)
   assert.match(round, /"Neutral confirm, only when it can't be undone \(Recommended\)"/)
   assert.match(round, /"Look first, then Base UI \(Recommended\)"/)
   assert.match(round, /"Remove it; the codemod converts \(Recommended\)"/)
   assert.match(round, /"Build it in v5\.1\.0"/)
-  // Two of his answers differ from what is built; the records say they wait for their build.
-  assert.match(round, /Question 69 \(`w5-q-totals`\), option a, "Count it at once"[^\n]*not built yet/)
-  assert.match(round, /Question 73 \(`w5-q-owner-name`\), option a, "Show the first name beside it"[^\n]*not built yet/)
+  // Two of his answers differed from what was built; the records say they are built since.
+  assert.match(round, /Question 69 \(`w5-q-totals`\), option a, "Count it at once"[^\n]*is built since, on 2026-12-16/)
+  assert.match(round, /Question 73 \(`w5-q-owner-name`\), option a, "Show the first name beside it"[^\n]*is built since, on 2026-12-16/)
+  assert.doesNotMatch(round, /not built yet/, "no answer waits for its build")
 })

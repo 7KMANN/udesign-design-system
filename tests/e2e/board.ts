@@ -416,5 +416,50 @@ export function defineBoard(engine: BrowserName) {
       await expect.poll(() => codesIn(page, "quote-sent")).toEqual(["J-2427", "J-2422", "J-2430"])
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
     })
+
+    // Kaleb, question 73 (w5-q-owner-name, D-111): "Show the first name beside it", as the queue row's
+    // owner does (D-64, D-104). One meta line; on a narrow card the name gives way, with an ellipsis,
+    // and never runs under the "•••"; the owner Picker still opens in place.
+    for (const width of [1280, 375, 320]) {
+      test(`${width}: a card's owner is the avatar with the first name beside it, on one line`, async ({ page }) => {
+        await openBoard(page, width)
+        const owners = await board(page).evaluate((root) =>
+          [...root.querySelectorAll<HTMLElement>('[data-slot="board-card"]')].map((node) => {
+            const meta = node.querySelector<HTMLElement>(".ud-board-card-meta")!
+            const owner = node.querySelector<HTMLElement>('[data-slot="board-card-owner"]')!
+            const avatar = owner.querySelector<HTMLElement>('[data-slot="avatar"]')
+            const name = avatar?.nextElementSibling as HTMLElement | null
+            const more = node.querySelector<HTMLElement>('[data-slot="board-card-actions"]')!.getBoundingClientRect()
+            const box = name?.getBoundingClientRect()
+            return {
+              card: node.dataset.value,
+              avatar: avatar?.textContent ?? "",
+              name: name?.textContent ?? "",
+              shown: box ? box.width > 8 : false,
+              cut: name ? name.scrollWidth > name.clientWidth : false,
+              ellipsis: name ? getComputedStyle(name).textOverflow : "",
+              oneLine: meta.getBoundingClientRect().height <= 44,
+              clear: box ? box.right <= more.left : false,
+            }
+          }),
+        )
+        expect(owners.length).toBeGreaterThan(10)
+        for (const owner of owners) {
+          expect(owner.name, owner.card).toMatch(/^\p{Lu}\p{Ll}+$/u)
+          expect(owner.avatar, owner.card).toBe(owner.name.charAt(0))
+          expect(owner, owner.card).toMatchObject({ shown: true, ellipsis: "ellipsis", oneLine: true, clear: true })
+        }
+        if (width >= 375) expect(owners.filter((owner) => owner.cut)).toEqual([])
+        expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
+        // The owner is still its Picker, named by its owner, and it opens in place.
+        const trigger = card(page, "J-2427").locator('[data-slot="board-card-owner"] [data-slot="picker"]')
+        await expect(trigger).toHaveAccessibleName("Owner: Maya")
+        await trigger.click()
+        const popup = page.locator('[data-slot="picker-content"]')
+        await expect(popup.getByRole("option", { name: "Rosalie" })).toBeVisible()
+        await page.keyboard.press("Escape")
+        await expect(popup).toHaveCount(0)
+      })
+    }
   })
 }

@@ -4,7 +4,8 @@
 
 Kaleb went through every item in the approval tool (`approvals/wave-5.answers.json`) and wrote "Ok
 done.". Of the 54 items, 53 are approved and one needed a change. Every record of round 31 in
-`docs/v2/DECISIONS.md` is now `APPROVED`. Releasing v5.0.0 still waits for his go-ahead.
+`docs/v2/DECISIONS.md` is now `APPROVED`, except Δ-248, which came after. Releasing v5.0.0 still waits
+for his go-ahead.
 
 - **The change, built in this change (Δ-247):** on `w5-board-drag` he wrote "Ok feels good but when
   selecting the around ring only appears when you move the card this shows a little delay the selection
@@ -15,9 +16,15 @@ done.". Of the 54 items, 53 are approved and one needed a change. Every record o
   ring at its long press, before any move, and is unchanged. D-111 and Δ-231 are approved with this
   change.
 - **The ten questions (69 to 78):** he took option a, the recommended one, on all of them, including
-  question 70, "Accept it". Eight match what is built. Two do not and are **not built yet**: question 69,
-  "Count it at once" (the grid's totals change while a figure saves, not after), and question 73, "Show
-  the first name beside it" (a board card's owner).
+  question 70, "Accept it". Eight match what is built. Two did not, and are built since (2026-12-16):
+  question 69, "Count it at once": while a figure saves, the line's Total and the footer count it at
+  once and go back if the save is refused (D-112); and question 73, "Show the first name beside it": a
+  board card's owner is the avatar with the first name beside it, cut with an ellipsis on a narrow
+  card, on the React board and the static one (D-111).
+- **After the approval (Δ-248, proposed, no visible change):** a press on a board card that has not
+  the focus yet no longer redraws the whole board, only the card the focus leaves and the one it
+  reaches. In a development build the press kept the page busy about 150ms, now about 50; in the
+  production build 20 to 55ms, now 12 to 16. So the armed ring shows at its 200ms there too.
 - **The five wave 4 items** (`w5-w4-...`) approve what wave 5's verify pass built from his wave 4
   answers. Their round 30 records were already approved.
 

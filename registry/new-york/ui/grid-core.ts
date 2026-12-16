@@ -20,6 +20,9 @@
 // - Figures: parseNumber reads "1 234,50", "1234.50" and "1,234.50"; a bad value is refused (null).
 //   formatMoney writes "12,50 $" in French and "$12.50" in English. sum adds in cents, so 0.1 + 0.2
 //   is 0.3.
+// - Totals while a figure saves (Kaleb, question 69: "Count it at once"): a computed cell and the sums
+//   read rowAsCounted, the saved row with the saving figures in place, so they change at once and go
+//   back when the save is refused (pendingKey, pendingOf).
 
 export type GridCellKind = "text" | "number" | "money" | "choice" | "toggle" | "computed"
 
@@ -358,6 +361,52 @@ export function sum(values: ReadonlyArray<number | null | undefined>): number {
     cents += Math.round(value * 100)
   }
   return cents / 100
+}
+
+// ---------------------------------------------------------------------------------------------
+// The totals while a figure saves (D-112; Kaleb, question 69: "Count it at once")
+//
+// A changed figure shows at once while the page saves it (pending). The line's computed cells and
+// the sums count it at once too, as a spreadsheet does: they read the row as it counts, the saved row
+// with each saving value in its field. A refused save drops its value, so they read the saved row
+// again and go back with the cell.
+
+/** The key a saving value is kept under: its row's id and its column's id. */
+export const pendingKey = (rowId: string, columnId: string) => `${rowId}\u0000${columnId}`
+
+/** The values one row is saving, by column id, out of the grid's saving values (keyed by pendingKey). */
+export function pendingOf(pending: Readonly<Record<string, unknown>>, rowId: string): Record<string, unknown> {
+  const prefix = pendingKey(rowId, "")
+  const out: Record<string, unknown> = {}
+  for (const key of Object.keys(pending)) {
+    if (key.startsWith(prefix)) out[key.slice(prefix.length)] = pending[key]
+  }
+  return out
+}
+
+/** A copy of the target with the value at the path; each object on the way is copied, its prototype kept. */
+function withField(target: unknown, path: readonly string[], value: unknown): unknown {
+  const [head, ...rest] = path
+  const base: Record<string, unknown> = target !== null && typeof target === "object" ? (target as Record<string, unknown>) : {}
+  const copy: Record<string, unknown> = Array.isArray(base) ? ([...base] as unknown as Record<string, unknown>) : Object.assign(Object.create(Object.getPrototypeOf(base)), base)
+  copy[head] = rest.length ? withField(base[head], rest, value) : value
+  return copy
+}
+
+/**
+ * The row as it counts while its figures save: a copy of the saved row with each saving value in its
+ * column's field ("unit", or "price.unit" inside an object, as an accessor key reads). The saved row
+ * is not touched; with nothing saving it is returned as it is. A column whose field is unknown (an
+ * accessor function, fieldOf undefined) is left out: what reads it waits for the save.
+ */
+export function rowAsCounted<T>(row: T, saving: Readonly<Record<string, unknown>>, fieldOf: (columnId: string) => string | undefined): T {
+  let out: unknown = row
+  for (const [columnId, value] of Object.entries(saving)) {
+    const field = fieldOf(columnId)
+    if (!field) continue
+    out = withField(out, field.split("."), value)
+  }
+  return out as T
 }
 
 /** A column's width in whole pixels, between its least and its most; its least wins over its most. */

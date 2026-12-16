@@ -379,6 +379,65 @@ describe("pending, invalid and refused", () => {
     expect(cell(1, 2)).toHaveTextContent("30")
   })
 
+  // Kaleb, question 69 (w5-q-totals, D-112): "Count it at once", as a spreadsheet does.
+  it("counts the saving figure in the line's Total and the footer at once", async () => {
+    const user = userEvent.setup()
+    let settle!: () => void
+    render(<Kept onCommit={() => new Promise<void>((resolve) => (settle = resolve))} />)
+    const footer = () => document.querySelector('tfoot [data-sum="total"]')!.textContent!.replace(/\s/g, " ")
+    expect(footer()).toBe("293,00 $")
+    act(() => cell(1, 2).focus())
+    await user.keyboard("30{Enter}")
+    // Still saving: 30 x 4,50 = 135,00 $, and the footer 293,00 + 27,00.
+    expect(cell(1, 2)).toHaveAttribute("aria-busy", "true")
+    expect(cell(1, 4).textContent!.replace(/\s/g, " ")).toBe("135,00 $")
+    expect(footer()).toBe("320,00 $")
+    // The Total is no field of its own: it is not marked as saving.
+    expect(cell(1, 4)).not.toHaveAttribute("aria-busy")
+    await act(async () => settle())
+    await waitFor(() => expect(cell(1, 2)).not.toHaveAttribute("aria-busy"))
+    expect(cell(1, 4).textContent!.replace(/\s/g, " ")).toBe("135,00 $")
+    expect(footer()).toBe("320,00 $")
+  })
+
+  it("puts the line's Total and the footer back with the figure when the save is refused", async () => {
+    const user = userEvent.setup()
+    let refuse!: () => void
+    render(
+      <>
+        <Toaster />
+        <Kept onCommit={() => new Promise<void>((_, reject) => (refuse = () => reject(new Error("La ligne est facturée."))))} />
+      </>,
+    )
+    const footer = () => document.querySelector('tfoot [data-sum="total"]')!.textContent!.replace(/\s/g, " ")
+    act(() => cell(2, 3).focus())
+    await user.keyboard("9{Enter}")
+    // 24 x 9,00 = 216,00 $ while it saves; the footer 293,00 - 150,00 + 216,00.
+    expect(cell(2, 4).textContent!.replace(/\s/g, " ")).toBe("216,00 $")
+    expect(footer()).toBe("359,00 $")
+    await act(async () => refuse())
+    expect(await screen.findByText("Coût unitaire : non enregistré")).toBeInTheDocument()
+    await waitFor(() => expect(cell(2, 3).textContent!.replace(/\s/g, " ")).toBe("6,25 $"))
+    expect(cell(2, 4).textContent!.replace(/\s/g, " ")).toBe("150,00 $")
+    expect(footer()).toBe("293,00 $")
+    // The refusal says what it said before, once: nothing about the totals.
+    expect(screen.getAllByText("Coût unitaire : non enregistré")).toHaveLength(1)
+  })
+
+  it("counts it in a group heading's sum too", async () => {
+    let settle!: () => void
+    const user = userEvent.setup()
+    render(<Kept defaultGrouping="method" onCommit={() => new Promise<void>((resolve) => (settle = resolve))} />)
+    // Broderie first: its lines are 24 x 4,50 and 1 x 35 (143,00 $); the first is row 1.
+    const heading = () => document.querySelector('[data-row="group"]')!.textContent!.replace(/\s/g, " ")
+    expect(heading()).toContain("143,00 $")
+    act(() => cell(1, 2).focus())
+    await user.keyboard("30{Enter}")
+    expect(cell(1, 2)).toHaveAttribute("aria-busy", "true")
+    expect(heading()).toContain("170,00 $")
+    await act(async () => settle())
+  })
+
   it("keeps a bad figure in its field, marked, with the message under the cell", async () => {
     const user = userEvent.setup()
     const onCommit = vi.fn()
@@ -714,6 +773,29 @@ describe("under 768px", () => {
     expect(await screen.findByText("Qté : 30")).toBeInTheDocument()
     await user.selectOptions(within(drawer).getByRole("combobox", { name: "Méthode" }), "serigraphie")
     await waitFor(() => expect(onCommit).toHaveBeenLastCalledWith(expect.objectContaining({ columnId: "method", value: "serigraphie" })))
+  })
+
+  // Kaleb, question 69: "Count it at once", on the phone as on the desk.
+  it("counts a saving figure in the line's meta and the totals at once", async () => {
+    phone()
+    const user = userEvent.setup()
+    let settle!: () => void
+    render(<Kept onCommit={() => new Promise<void>((resolve) => (settle = resolve))} />)
+    const list = screen.getByRole("list", { name: "Coûts" })
+    // The open drawer hides the page from the accessibility tree, so the list and the totals are read
+    // with hidden: true.
+    const totals = () => screen.getByRole("region", { name: "Totaux", hidden: true }).textContent!.replace(/\s/g, " ")
+    expect(totals()).toContain("293,00 $")
+    await user.click(screen.getByRole("button", { name: "Impression dos" }))
+    const drawer = await screen.findByRole("dialog")
+    await user.click(within(drawer).getByRole("button", { name: /Qté/ }))
+    const field = within(drawer).getByRole("textbox")
+    await user.clear(field)
+    await user.type(field, "30{Enter}")
+    // 30 x 6,25 = 187,50 $ while it saves; the totals 293,00 - 150,00 + 187,50.
+    await waitFor(() => expect(totals()).toContain("330,50 $"))
+    expect(within(list).getAllByRole("listitem", { hidden: true })[1].textContent!.replace(/\s/g, " ")).toContain("187,50 $")
+    await act(async () => settle())
   })
 
   it("shows a locked line's values read only, with the lock's reason", async () => {

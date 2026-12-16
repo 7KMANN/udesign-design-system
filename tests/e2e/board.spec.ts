@@ -165,8 +165,9 @@ test.describe("the board on the workbench", () => {
     )
 
   // Fix list items 10 and 20: a static board takes a Tab stop, so a keyboard scrolls it, and names
-  // each card's owner, hidden but read beside the aria-hidden initial.
-  test("375: the static boards take a Tab stop, name each owner, and axe finds no scrollable region it cannot reach", async ({ page }) => {
+  // each card's owner beside the aria-hidden initial. Kaleb, question 73 (D-111): the first name shows
+  // beside the initial, as the queue row's owner does; it was hidden but read before.
+  test("375: the static boards take a Tab stop, show each owner's first name, and axe finds no scrollable region it cannot reach", async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 812 })
     const bench = await openWorkbench(page, "embed=1&component=board")
     // The static twins: a region named "Tableau statique, …" with no Board script (the React Board's
@@ -178,11 +179,47 @@ test.describe("the board on the workbench", () => {
     expect(await metas.count()).toBeGreaterThan(0)
     for (const meta of await metas.all()) {
       const name = meta.locator('[data-slot="board-card-owner-name"]')
-      await expect(name).toHaveText(/\S/)
-      expect(await name.evaluate((node) => node.getBoundingClientRect().width)).toBeLessThanOrEqual(1)
+      await expect(name).toHaveText(/^\p{Lu}[\p{L}-]+$/u)
+      await expect(name).toBeVisible()
+      const look = await meta.evaluate((node) => {
+        const owner = node.querySelector<HTMLElement>('[data-slot="board-card-owner-name"]')!
+        const initial = owner.previousElementSibling as HTMLElement
+        const box = owner.getBoundingClientRect()
+        const card = node.closest<HTMLElement>(".ud-board-card")!.getBoundingClientRect()
+        return {
+          initial: initial.matches('.ud-avatar[aria-hidden="true"]') ? initial.textContent : null,
+          letter: owner.textContent!.charAt(0),
+          width: box.width,
+          inside: box.right <= card.right,
+          oneLine: node.getBoundingClientRect().height <= 24,
+          ellipsis: getComputedStyle(owner).textOverflow,
+        }
+      })
+      expect(look.initial).toBe(look.letter)
+      expect(look.width).toBeGreaterThan(8)
+      expect(look).toMatchObject({ inside: true, oneLine: true, ellipsis: "ellipsis" })
     }
     const result = await new AxeBuilder({ page }).include('.ud-board[role="region"]:not([data-slot="board"])').withRules(["scrollable-region-focusable"]).analyze()
     expect(result.violations).toEqual([])
+  })
+
+  // Kaleb, question 73: the first name gives way on a narrow card. The phone frame's overdue card holds
+  // "Marie-Christine" beside "En retard" at 375; on ?page=ops-board at 320, "Samuel" beside a date.
+  test("375 and 320: a long first name on a narrow card is cut with an ellipsis; the due date stays whole", async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 })
+    await openWorkbench(page, "embed=1&component=board")
+    const frame = page.frameLocator('iframe[title="Board, a phone at 375px"]')
+    const overdue = frame.locator('[data-slot="board-card"][data-value="T-2"]')
+    await expect(overdue).toBeVisible({ timeout: 30_000 })
+    const read = (target: Locator) =>
+      target.evaluate((node) => {
+        const name = node.querySelector<HTMLElement>('[data-slot="board-card-owner"] [data-slot="avatar"] + span')!
+        const due = node.querySelector<HTMLElement>(".ud-board-card-meta time, .ud-board-card-meta [data-slot='due-date']") ?? node.querySelector<HTMLElement>(".ud-board-card-meta > :not([data-slot])")!
+        return { name: name.textContent, cut: name.scrollWidth > name.clientWidth, dueWhole: due.scrollWidth <= due.clientWidth + 1, oneLine: node.querySelector<HTMLElement>(".ud-board-card-meta")!.getBoundingClientRect().height <= 44 }
+      })
+    expect(await read(overdue)).toEqual({ name: "Marie-Christine", cut: true, dueWhole: true, oneLine: true })
+    await openBoard(page, 320)
+    expect(await read(card(page, "J-2421"))).toEqual({ name: "Samuel", cut: true, dueWhole: true, oneLine: true })
   })
 
   test("the board matrix matches its baseline", async ({ page }) => {

@@ -3,7 +3,9 @@
 // - "In production" is limited to 6, advisory, and sums its pieces; "Picked up" starts folded and
 //   still takes drops at its top.
 // - A card shows its title, its due date and its owner (Kaleb, labels: "E. Show less (Recommended)");
-//   the rest is in the peek, docked beside the board from 1024px (the W4 Peek, JobPeekBody).
+//   the rest is in the peek, docked beside the board from 1024px (the W4 Peek, JobPeekBody). The owner
+//   is the queue row's Person, the avatar with the first name beside it (Kaleb, question 73: "Show the
+//   first name beside it", D-64, D-104), in the meta line's small text; a narrow card cuts the name.
 // - A move applies at once with an 8s Annuler that puts the card back where it was (Kaleb, Q3: "Apply
 //   now, 8s Annuler toast (Recommended)"). The order in a column is the job's priority.
 // - J and K listen on the page (keys="page"), so they keep moving the highlight from inside the peek,
@@ -13,7 +15,6 @@ import * as React from 'react';
 import { CircleCheck, Factory, FilePen, Hourglass, Package, PackageCheck, Plus, Send, SquareArrowOutUpRight } from 'lucide-react';
 
 import { AppShell, AppShellHeader, AppShellPane, AppShellPanes } from '@/components/ui/app-shell';
-import { Avatar } from '@/components/ui/avatar';
 import { Board, BoardCard, BoardColumn, type BoardMove } from '@/components/ui/board';
 import { Breadcrumbs } from '@/components/ui/breadcrumbs';
 import { IconButton } from '@/components/ui/icon-button';
@@ -23,7 +24,7 @@ import { Peek, usePeek } from '@/components/ui/peek';
 import { Picker, type PickerOption } from '@/components/ui/picker';
 import { toast } from '@/components/ui/toaster';
 
-import { DueDate, FAKE_DELAY, JobPeekBody, NUM, OpsPhoneNav, OpsSidebar, OpsSidebarToggle } from './OpsQueue';
+import { DueDate, FAKE_DELAY, JobPeekBody, NUM, OpsPhoneNav, OpsSidebar, OpsSidebarToggle, Person, SMALL } from './OpsQueue';
 import { ME, STATUS, STATUS_ORDER, getJobs, nextAction, openQueue, openRecord, quantity, saveJob, type Job, type StatusId, type ViewId } from './queue-data';
 import './ops-board.css';
 
@@ -176,6 +177,66 @@ export function OpsBoard() {
     timers.current.push(timer);
   };
 
+  // The cards are drawn again only when what they show changes: the jobs, their order, a folded
+  // column, a save, the peek's card. A press or J and K moves the highlight, which renders this page
+  // (the highlight is its state, for the peek) but leaves the cards as they were; the Board redraws
+  // the card the highlight leaves and the one it reaches (Δ-248).
+  const peekItem = peek.item;
+  const boardColumns = React.useMemo(
+    () =>
+      columns.map(({ status, jobs: cards }) => {
+        const pieces = status === 'in-production' ? cards.reduce((sum, job) => sum + quantity(job), 0) : null;
+        return (
+          <BoardColumn
+            key={status}
+            value={status}
+            label={STATUS[status].label}
+            icon={ICON[status]}
+            limit={LIMITS[status]}
+            count={cards.length}
+            sum={pieces === null ? undefined : <><span className={NUM}>{pieces}</span> pieces</>}
+            collapsed={Boolean(folded[status])}
+            onCollapsedChange={(next) => setFolded((current) => ({ ...current, [status]: next }))}
+            actions={status === 'draft' ? <IconButton variant="ghost" icon={<Plus />} label="New quote" onClick={() => toast('New quote', { description: 'The quote form opens in GlobalVision.' })} /> : undefined}
+            data-testid={`column-${status}`}
+          >
+            {cards.map((job) => (
+              <BoardCard
+                key={job.code}
+                value={job.code}
+                title={job.title}
+                current={peekItem === job.code}
+                pending={pending.includes(job.code)}
+                meta={<DueDate job={job} />}
+                owner={(control) => (
+                  <Picker
+                    label="Owner"
+                    trigger="ghost"
+                    items={owners}
+                    value={job.assignee}
+                    open={control.open}
+                    onOpenChange={control.onOpenChange}
+                    finalFocus={control.finalFocus}
+                    onValueChange={(next) => (next && next !== job.assignee ? change(job, { assignee: next }) : undefined)}
+                    renderValue={(chosen) => (chosen[0] ? <Person name={chosen[0].label} size="sm" /> : null)}
+                    className={`w-auto min-w-[var(--touch-target-min)] ${SMALL}`}
+                  />
+                )}
+                menu={
+                  <MenuItem icon={<SquareArrowOutUpRight />} onClick={() => openRecord(job.code)}>
+                    Open the job page
+                  </MenuItem>
+                }
+              />
+            ))}
+          </BoardColumn>
+        );
+      }),
+    // change and owners follow jobs and order; the rest is the module's or React's setters.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [jobs, order, folded, pending, peekItem],
+  );
+
   const sidebar = useSidebarMode();
   const nav = { current: 'board' as const, jobs, onNavigate: (view: ViewId) => openQueue(view) };
 
@@ -213,54 +274,7 @@ export function OpsBoard() {
                 onEscape={peek.escape}
                 data-testid="ops-board"
               >
-                {columns.map(({ status, jobs: cards }) => {
-                  const pieces = status === 'in-production' ? cards.reduce((sum, job) => sum + quantity(job), 0) : null;
-                  return (
-                    <BoardColumn
-                      key={status}
-                      value={status}
-                      label={STATUS[status].label}
-                      icon={ICON[status]}
-                      limit={LIMITS[status]}
-                      count={cards.length}
-                      sum={pieces === null ? undefined : <><span className={NUM}>{pieces}</span> pieces</>}
-                      collapsed={Boolean(folded[status])}
-                      onCollapsedChange={(next) => setFolded((current) => ({ ...current, [status]: next }))}
-                      actions={status === 'draft' ? <IconButton variant="ghost" icon={<Plus />} label="New quote" onClick={() => toast('New quote', { description: 'The quote form opens in GlobalVision.' })} /> : undefined}
-                      data-testid={`column-${status}`}
-                    >
-                      {cards.map((job) => (
-                        <BoardCard
-                          key={job.code}
-                          value={job.code}
-                          title={job.title}
-                          current={peek.item === job.code}
-                          pending={pending.includes(job.code)}
-                          meta={<DueDate job={job} />}
-                          owner={(control) => (
-                            <Picker
-                              label="Owner"
-                              trigger="ghost"
-                              items={owners}
-                              value={job.assignee}
-                              open={control.open}
-                              onOpenChange={control.onOpenChange}
-                              finalFocus={control.finalFocus}
-                              onValueChange={(next) => (next && next !== job.assignee ? change(job, { assignee: next }) : undefined)}
-                              renderValue={(chosen) => (chosen[0] ? <Avatar name={chosen[0].label} size="sm" /> : null)}
-                              className="w-auto min-w-[var(--touch-target-min)] justify-center"
-                            />
-                          )}
-                          menu={
-                            <MenuItem icon={<SquareArrowOutUpRight />} onClick={() => openRecord(job.code)}>
-                              Open the job page
-                            </MenuItem>
-                          }
-                        />
-                      ))}
-                    </BoardColumn>
-                  );
-                })}
+                {boardColumns}
               </Board>
             </div>
           </AppShellPane>

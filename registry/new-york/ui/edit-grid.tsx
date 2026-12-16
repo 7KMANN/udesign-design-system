@@ -37,7 +37,10 @@ import {
   nextEditable,
   parseNumber,
   parseToggle,
+  pendingKey,
+  pendingOf,
   readWidths,
+  rowAsCounted,
   sum,
   widthsKey,
   type EditGridWords,
@@ -75,7 +78,9 @@ import { toast } from "@/components/ui/toaster"
 //   The header and the first column are sticky.
 // - Focus: one Tab stop (a roving tabindex). Tab enters at the last active cell, the first editable
 //   one the first time. The keys are grid-core's cellKey, every one of plan 3.6's two tables.
-// - States: pending (a Spinner and aria-busy while the page saves), invalid (aria-invalid, a danger
+// - States: pending (a Spinner and aria-busy while the page saves; the line's computed cells and the
+//   sums count the new value at once and go back with it on a refusal, as a spreadsheet does: Kaleb,
+//   question 69, "Count it at once"; grid-core's rowAsCounted), invalid (aria-invalid, a danger
 //   outline and the message under the cell, tied by aria-describedby), refused (the value goes back,
 //   toast.error says why, the focus stays).
 // - Each commit fires toast.undo with the grid's id as its group: a new edit replaces the toast and
@@ -567,14 +572,14 @@ function EditGridInner<TData extends RowData>(
     editingRef.current = next
     setEditingState(next)
   }
-  // The value saving, shown at once: key "row\0col".
+  // The value saving, shown at once: key "row\0col" (pendingKey).
   const [pending, setPending] = React.useState<Record<string, unknown>>({})
   // A refusal said in place (a required cell cleared, a bad paste), until the cursor moves.
   const [problem, setProblem] = React.useState<{ row: string; col: string; message: string } | null>(null)
   // A key or a press on a cell that cannot change: the same words the live region says, drawn under
   // the cell in the quiet tone (it refuses nothing), until the next key or move (AGENTS.md rule 1).
   const [notice, setNotice] = React.useState<{ row: string; col: string; message: string } | null>(null)
-  const keyOf = (row: string, col: string) => `${row}\u0000${col}`
+  const keyOf = pendingKey
 
   const alive = React.useRef(true)
   React.useEffect(() => {
@@ -593,9 +598,23 @@ function EditGridInner<TData extends RowData>(
     if (locked?.(row.original)) return false
     return meta.editable ? meta.editable(row.original) : true
   }
+  // The field a column reads in the row: its accessor key, unknown for an accessor function.
+  const fieldOf = (columnId: string) => {
+    const key = (allColumns.find((item) => item.id === columnId)?.columnDef as { accessorKey?: unknown } | undefined)?.accessorKey
+    return typeof key === "string" ? key : undefined
+  }
+  /**
+   * A cell's value as it shows and counts: the saving value at once; a computed cell from the row as
+   * it counts, so the line's Total and the sums change with a saving figure and go back if the save is
+   * refused, as a spreadsheet does (D-112; Kaleb, question 69: "Count it at once").
+   */
   const valueOf = (row: AnyRow<TData>, column: AnyColumn<TData>) => {
     const key = keyOf(row.id, column.id)
-    return key in pending ? pending[key] : row.getValue(column.id)
+    if (key in pending) return pending[key]
+    if (metaOf(column).kind !== "computed" || !column.accessorFn) return row.getValue(column.id)
+    const saving = pendingOf(pending, row.id)
+    if (Object.keys(saving).length === 0) return row.getValue(column.id)
+    return column.accessorFn(rowAsCounted(row.original, saving, fieldOf), row.index)
   }
 
   const findRow = (rowId: string): TData | undefined => dataRef.current.find((item) => getRowId(item) === rowId)

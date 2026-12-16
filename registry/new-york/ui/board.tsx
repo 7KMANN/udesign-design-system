@@ -36,7 +36,9 @@ import { useShortcut } from "@/components/ui/use-shortcut"
 // - Kaleb, cards: 'No border ever, tone in content (Recommended)': a card is --board-card on its
 //   --board-column, with no border; in dark a card is one ladder step above its column.
 // - Kaleb, labels: "E. Show less (Recommended)": a card shows its title, due or Overdue, and its owner.
-//   The code, the client, the methods and the quantity are in the peek.
+//   The code, the client, the methods and the quantity are in the peek. The owner is the avatar with
+//   the first name beside it, as a list row's (Kaleb, question 73: "Show the first name beside it";
+//   D-64, D-104); on a narrow card the name gives way first, with an ellipsis (ud-board-card-meta).
 // - Kaleb, Q2: "Title opens, controls work (Recommended)": the title is the one press, stretched over
 //   the card; the owner Picker and the "•••" sit on top and work in place.
 // - Kaleb, Q3: "Apply now, 8s Annuler toast (Recommended)": the Board only draws. onMove gives the move,
@@ -53,13 +55,16 @@ import { useShortcut } from "@/components/ui/use-shortcut"
 // - One Tab stop for the cards: the highlighted card's title (roving tabindex). The owner and the "•••"
 //   are reached by A and Shift+F10. A column's own buttons (its "+", its "•••", a folded column's
 //   strip) keep their Tab stops (slice's reading: a button no key reaches fails WCAG 2.1.1).
+//   The highlight and the Tab stop are a small store each card reads its own part of, so a focus
+//   change draws two cards, not the board (Δ-248).
 // - Its look is ud-board in dist/tokens.css, shared with static pages (D-83's pattern), so the
 //   component needs the stylesheet of its release.
 //
 //   <Board label="Production" onMove={(move) => apply(move)} onOpen={(value) => peek.show(value)}>
 //     <BoardColumn value="in-production" label="En production" icon={<Factory />} limit={6} sum="38 pièces">
 //       <BoardCard value="J-2419" title="120 t-shirts DTF" meta={<DueDate value={job.due} />}
-//         owner={({ open, onOpenChange, finalFocus }) => <Picker trigger="ghost" open={open} onOpenChange={onOpenChange} finalFocus={finalFocus} … />} />
+//         owner={({ open, onOpenChange, finalFocus }) => <Picker trigger="ghost" open={open} onOpenChange={onOpenChange} finalFocus={finalFocus}
+//           renderValue={([who]) => who ? <span className="inline-flex min-w-0 max-w-full items-center gap-2"><Avatar name={who.label} size="sm" /><span className="truncate">{who.label}</span></span> : null} … />} />
 //     </BoardColumn>
 //   </Board>
 
@@ -134,12 +139,55 @@ interface Moving {
   snapshot: Record<string, ColumnSnapshot>
 }
 
+/**
+ * The highlight and the Tab stop, which every press or J and K changes. Each card reads its own part
+ * (useCardFocus), so a change draws the card it leaves and the card it reaches, not every card of the
+ * board (Δ-248): in the context they made a whole-board render on each focus change.
+ */
+interface FocusState {
+  highlight: string | null
+  tabStop: string | null
+}
+
+interface FocusStore {
+  get: () => FocusState
+  set: (next: FocusState) => void
+  subscribe: (listener: () => void) => () => void
+}
+
+function createFocusStore(initial: FocusState): FocusStore {
+  let state = initial
+  const listeners = new Set<() => void>()
+  return {
+    get: () => state,
+    set: (next) => {
+      if (next.highlight === state.highlight && next.tabStop === state.tabStop) return
+      state = next
+      listeners.forEach((listener) => listener())
+    },
+    subscribe: (listener) => {
+      listeners.add(listener)
+      return () => listeners.delete(listener)
+    },
+  }
+}
+
+/** Whether this card is the highlighted one and the one Tab stop: the store's part for one card. */
+function useCardFocus(store: FocusStore, value: string): { highlighted: boolean; isTabStop: boolean } {
+  const read = () => {
+    const state = store.get()
+    return (state.highlight === value ? 1 : 0) | (state.tabStop === value ? 2 : 0)
+  }
+  const bits = React.useSyncExternalStore(store.subscribe, read, read)
+  return { highlighted: (bits & 1) === 1, isTabStop: (bits & 2) === 2 }
+}
+
 interface BoardContextValue {
   words: BoardWords
   headingLevel: 2 | 3 | 4
   instructionsId: string
-  highlight: string | null
-  tabStop: string | null
+  /** The highlight and the Tab stop, read per card (useCardFocus). */
+  focus: FocusStore
   columns: ColumnInfo[]
   layout: BoardColumnLayout[]
   moving: Moving | null
@@ -275,7 +323,11 @@ export interface BoardProps extends Omit<React.HTMLAttributes<HTMLDivElement>, "
   onMove?: (move: BoardMove) => void
   /** A card opened: a click, Enter or O. The click's detail is 0 when a key opened it. */
   onOpen?: (value: string, event: React.MouseEvent<HTMLElement>) => void
-  /** The highlighted card: the keyboard's place. */
+  /**
+   * The highlighted card: the keyboard's place. A page that holds it renders on each focus change, so
+   * it memoizes the columns and cards it passes here (on what they show), or every card draws again on
+   * each press; the Board itself draws only the card the highlight leaves and the one it reaches (Δ-248).
+   */
   highlight?: string | null
   defaultHighlight?: string | null
   onHighlightChange?: (value: string | null) => void
@@ -330,7 +382,7 @@ const Board = React.forwardRef<HTMLDivElement, BoardProps>(
     const instructionsId = `${id}-instructions`
     const [language, setLanguage] = React.useState<BoardLanguage>(lang ?? "fr")
     useIsomorphicLayoutEffect(() => setLanguage(lang ?? boardLanguage(rootRef.current)), [lang])
-    const words = { ...BOARD_WORDS[language], ...wordProps }
+    const words = React.useMemo(() => ({ ...BOARD_WORDS[language], ...wordProps }), [language, wordProps])
     const wordsRef = React.useRef(words)
     wordsRef.current = words
 
@@ -362,6 +414,9 @@ const Board = React.forwardRef<HTMLDivElement, BoardProps>(
     const { layout, columns } = board
     const allValues = layout.filter((column) => !column.collapsed).flatMap((column) => column.values)
     const tabStop = highlight !== null && allValues.includes(highlight) ? highlight : (allValues[0] ?? null)
+    // The cards read the highlight and the Tab stop from here, each its own part (Δ-248).
+    const [focusStore] = React.useState(() => createFocusStore({ highlight, tabStop }))
+    useIsomorphicLayoutEffect(() => focusStore.set({ highlight, tabStop }), [focusStore, highlight, tabStop])
 
     // The card's own controls are reached by keys (A, Shift+F10), never by Tab.
     React.useEffect(() => {
@@ -912,29 +967,42 @@ const Board = React.forwardRef<HTMLDivElement, BoardProps>(
       { target, single: false },
     )
 
-    const context: BoardContextValue = {
-      words,
-      headingLevel,
-      instructionsId,
-      highlight,
-      tabStop,
-      columns,
-      layout,
-      moving,
-      setHighlight: (value) => setHighlight(value),
-      menuFor,
-      setMenuFor,
-      statusFor,
-      setStatusFor,
-      ownerFor,
-      setOwnerFor,
-      move,
-      pointerDown,
-      swallowClick,
-      spaceTook,
-      focusCard,
-      open: (value, event) => onOpen?.(value, event),
-    }
+    // The context holds what changes rarely, so a render of the board (a press that moves the focus, J
+    // and K) leaves the columns and the cards alone: the handlers are stable and call the latest ones,
+    // and the highlight is the focus store's (Δ-248).
+    const latest = React.useRef({ setHighlight, move, pointerDown, onOpen })
+    latest.current = { setHighlight, move, pointerDown, onOpen }
+    const handlers = React.useMemo(
+      () => ({
+        setHighlight: (value: string) => latest.current.setHighlight(value),
+        move: (value: string, to: string, index: number, via: BoardMove["via"]) => latest.current.move(value, to, index, via),
+        pointerDown: (event: React.PointerEvent<HTMLElement>, value: string, locked: boolean) => latest.current.pointerDown(event, value, locked),
+        open: (value: string, event: React.MouseEvent<HTMLElement>) => latest.current.onOpen?.(value, event),
+      }),
+      [],
+    )
+    const context = React.useMemo<BoardContextValue>(
+      () => ({
+        words,
+        headingLevel,
+        instructionsId,
+        focus: focusStore,
+        columns,
+        layout,
+        moving,
+        menuFor,
+        setMenuFor,
+        statusFor,
+        setStatusFor,
+        ownerFor,
+        setOwnerFor,
+        swallowClick,
+        spaceTook,
+        focusCard,
+        ...handlers,
+      }),
+      [words, headingLevel, instructionsId, focusStore, columns, layout, moving, menuFor, statusFor, ownerFor, focusCard, handlers],
+    )
 
     return (
       <BoardContext.Provider value={context}>
@@ -1191,7 +1259,11 @@ export interface BoardCardProps extends Omit<React.LiHTMLAttributes<HTMLLIElemen
   href?: string
   /** The meta line: DueDate (due or Overdue), never the code or a description (Labels E). */
   meta?: React.ReactNode
-  /** The owner at the meta line's end: Avatar sm in a ghost Picker. A function receives A's control. */
+  /**
+   * The owner at the meta line's end: a ghost Picker whose value is Avatar sm with the first name
+   * beside it (D-64, D-104), never the avatar alone; the name in a `truncate` span inside a
+   * `max-w-full` row, so a narrow card cuts it with an ellipsis. A function receives A's control.
+   */
   owner?: React.ReactNode | ((control: BoardOwnerControl) => React.ReactNode)
   /** The page's own items in the card's "•••", after the moves. */
   menu?: React.ReactNode
@@ -1214,8 +1286,7 @@ const BoardCard = React.forwardRef<HTMLLIElement, BoardCardProps>(
     const columnValue = column?.column ?? ""
     const index = place?.index ?? 0
     const last = (column?.values.length ?? 1) - 1
-    const highlighted = context.highlight === value
-    const isTabStop = context.tabStop === value
+    const { highlighted, isTabStop } = useCardFocus(context.focus, value)
     const origin = moving?.value === value
     const shift = shiftOf(moving, columnValue, value)
     const menuOpen = context.menuFor === value

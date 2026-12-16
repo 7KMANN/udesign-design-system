@@ -4,10 +4,11 @@ import { goto } from "./navigate"
 // Wave 5 slice 4 (W5-20 to W5-24; D-112, Δ-235 to Δ-238 proposed): the edit grid on ?page=ops-costs,
 // in one engine. One engine per spec file (edit-grid.spec.ts for Chromium, edit-grid-firefox.spec.ts,
 // edit-grid-webkit.spec.ts), each with a top-level test.use({ browserName }), as wave4-engines.ts
-// does. Here the keys, the commit, the refusal, the lock, undo and redo, and the 375 list and drawer,
-// which every engine shares; edit-grid.spec.ts adds the clipboard, the menus, the widths, the hidden
-// columns, axe and the matrix in Chromium. The page is English; the fake server waits FAKE_DELAY
-// (800ms) on every save and refuses a unit cost change on "Digitizing, cap logo".
+// does. Here the keys, the commit, the refusal, the totals while a figure saves, the lock, undo and
+// redo, and the 375 list and drawer, which every engine shares; edit-grid.spec.ts adds the clipboard,
+// the menus, the widths, the hidden columns, axe and the matrix in Chromium. The page is English; the
+// fake server waits FAKE_DELAY (800ms) on every save and refuses a unit cost change on "Digitizing,
+// cap logo".
 //
 // Rows: 0 is the header; 1 Tees, 2 DTF left chest, 3 DTF full back, 4 Caps, 5 Embroidery cap front,
 // 6 Digitizing (refused), 7 Aprons, 8 Embroidery apron chest, 9 Setup and proof (locked, F-1042),
@@ -165,6 +166,38 @@ export function defineEditGrid(engine: BrowserName) {
       await expect.poll(() => focused(page)).toBe("7,4")
       // Nothing went on the stack: Ctrl+Z has nothing of this grid to undo.
       await expect(toastNamed(page, "Unit cost: $50.00")).toHaveCount(0)
+    })
+
+    // Kaleb, question 69 (w5-q-totals, D-112): "Count it at once". While a figure saves (FAKE_DELAY),
+    // the line's Total and the footer count it, as a spreadsheet does; a refused save puts both back.
+    test("1280: while a figure saves, the line's Total and the footer count it; a refused save puts both back", async ({ page }) => {
+      await openCosts(page)
+      /** The cell's saving mark, the line's Total and the footer's, read at one instant. */
+      const now = (row: number, col: number) =>
+        grid(page).evaluate(
+          (table, [row, col]) => {
+            const at = (r: number, c: number) => table.querySelector<HTMLElement>(`[data-grid-row="${r}"][data-grid-col="${c}"]`)!
+            const text = (node: HTMLElement) => ((node.querySelector("[data-grid-value]") ?? node) as HTMLElement).innerText.trim()
+            return { saving: at(row, col).getAttribute("aria-busy") === "true", total: text(at(row, 5)), footer: text(at(11, 5)) }
+          },
+          [row, col],
+        )
+      expect(await now(1, 3)).toEqual({ saving: false, total: "$153.60", footer: "$780.50" })
+      // Qty 24 to 30 on the tees: the Total and the footer change before the save returns.
+      await focusCell(page, 1, 3)
+      await page.keyboard.type("30")
+      await page.keyboard.press("Enter")
+      await expect.poll(() => now(1, 3)).toEqual({ saving: true, total: "$192.00", footer: "$818.90" })
+      await expect(cell(page, 1, 3)).not.toHaveAttribute("aria-busy", "true", { timeout: 10_000 })
+      expect(await now(1, 3)).toEqual({ saving: false, total: "$192.00", footer: "$818.90" })
+      // The digitizing line's unit cost is refused: $50.00 counts while it saves, then both go back.
+      await focusCell(page, 6, 4)
+      await page.keyboard.type("50")
+      await page.keyboard.press("Enter")
+      await expect.poll(() => now(6, 4)).toEqual({ saving: true, total: "$50.00", footer: "$823.90" })
+      await expect(toastNamed(page, "Unit cost: not saved")).toBeVisible({ timeout: 10_000 })
+      await expect.poll(() => now(6, 4)).toEqual({ saving: false, total: "$45.00", footer: "$818.90" })
+      await expect.poll(() => shown(cell(page, 6, 4))).toBe("$45.00")
     })
 
     test("1280: the invoiced line is read only, with its lock and reason", async ({ page }) => {

@@ -33,6 +33,7 @@ function Production({
   locked = [],
   start = START,
   ownerOpen,
+  ownerDrawn,
   limit = 2,
 }: {
   onMove?: (move: BoardMove) => void
@@ -40,6 +41,8 @@ function Production({
   locked?: string[]
   start?: BoardColumnLayout[]
   ownerOpen?: (value: string, open: boolean) => void
+  /** Each time a card draws its owner: the card rendered. */
+  ownerDrawn?: (value: string) => void
   limit?: number
 }) {
   const [layout, setLayout] = React.useState(start)
@@ -63,6 +66,7 @@ function Production({
                 locked={locked.includes(value)}
                 meta={<span>ven. 18 déc.</span>}
                 owner={(control) => (
+                  ownerDrawn?.(value),
                   <Picker
                     label="Responsable"
                     trigger="ghost"
@@ -183,6 +187,27 @@ describe("Board: one Tab stop and the highlight", () => {
     expect(titleOf("J-1")).toHaveFocus()
     // The card's own controls are reached by keys, never by Tab.
     expect(screen.getAllByRole("button", { name: /Plus d'actions pour/ }).every((button) => button.tabIndex === -1)).toBe(true)
+  })
+
+  // Δ-248: the highlight and the Tab stop are the focus store's, each card reading its own part, so a
+  // focus change draws the card it leaves and the one it reaches, not the whole board (it took about
+  // 160ms of a development build's press on the showcase's board, before the armed ring).
+  it("a focus change draws the card it leaves and the one it reaches, not every card", async () => {
+    const user = userEvent.setup()
+    const drawn: string[] = []
+    render(<Production ownerDrawn={(value) => drawn.push(value)} />)
+    await user.tab()
+    await user.tab()
+    expect(titleOf("J-1")).toHaveFocus()
+    drawn.length = 0
+    await user.keyboard("j")
+    expect(titleOf("J-2")).toHaveFocus()
+    expect([...new Set(drawn)].sort()).toEqual(["J-1", "J-2"])
+    // A press on a card that has not the focus yet: the same two.
+    drawn.length = 0
+    await user.click(titleOf("J-4"))
+    expect(titleOf("J-4")).toHaveFocus()
+    expect([...new Set(drawn)].sort()).toEqual(["J-2", "J-4"])
   })
 
   it("opens with Enter, O and a click", async () => {

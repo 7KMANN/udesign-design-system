@@ -3931,10 +3931,8 @@ html:has(.ud-dialog:modal, .ud-sheet:modal) { overflow: hidden; }
 .ud-board-column-header [data-slot="board-column-name"] { min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; }
 .ud-board-column-header svg { flex: none; inline-size: 1rem; block-size: 1rem; }
 .ud-board-column-header [data-slot="board-column-icon"] { display: inline-flex; color: var(--muted-foreground); }
-/* The count in words, for a screen reader: the heading says "4 commandes sur 6", the eye reads "4 / 6".
-   A static card's owner, whose avatar is an initial alone and aria-hidden, says the name the same way. */
-.ud-board-column-header [data-slot="board-column-count"],
-.ud-board-card-meta [data-slot="board-card-owner-name"] {
+/* The count in words, for a screen reader: the heading says "4 commandes sur 6", the eye reads "4 / 6". */
+.ud-board-column-header [data-slot="board-column-count"] {
   position: absolute;
   inline-size: 1px;
   block-size: 1px;
@@ -4060,9 +4058,13 @@ html:has(.ud-dialog:modal, .ud-sheet:modal) { overflow: hidden; }
   outline: var(--focus-ring-width, 2px) solid var(--interactive-focus);
   outline-offset: calc(var(--focus-ring-width, 2px) * -1);
 }
+/* One line: the lock, the due date and the owner at its end. The owner is the avatar with the first
+   name beside it (D-64, D-104; Kaleb, question 73: "Show the first name beside it"), as a list row's
+   owner; on a narrow card the name gives way first, with an ellipsis, and the due date stays whole.
+   The React card's owner is its ghost Picker (data-slot="board-card-owner", over the stretched press);
+   a static card's is an aria-hidden ud-avatar followed by the name in data-slot="board-card-owner-name". */
 .ud-board-card-meta {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
   gap: var(--space-2);
   min-inline-size: 0;
@@ -4070,9 +4072,12 @@ html:has(.ud-dialog:modal, .ud-sheet:modal) { overflow: hidden; }
   color: var(--muted-foreground);
   font-size: var(--text-sm, 0.875rem);
   line-height: var(--text-sm-leading, 1.25rem);
+  white-space: nowrap;
 }
 .ud-board-card-meta svg { flex: none; inline-size: 1rem; block-size: 1rem; }
-.ud-board-card-meta > [data-slot="board-card-owner"] { position: relative; z-index: 1; display: inline-flex; margin-inline-start: auto; }
+.ud-board-card-meta > [data-slot="board-card-owner"] { position: relative; z-index: 1; display: inline-flex; flex: 0 1 auto; min-inline-size: 0; margin-inline-start: auto; }
+.ud-board-card-meta > .ud-avatar { margin-inline-start: auto; }
+.ud-board-card-meta [data-slot="board-card-owner-name"] { min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; color: var(--foreground); }
 .ud-board-card > [data-slot="board-card-actions"] { position: relative; z-index: 1; display: inline-flex; grid-column: 2; }
 /* The "•••" shows on a mouse when the card is pointed at, focused or its menu is open; on touch and
    under 768px it always shows: it is the phone's way to move a card (WCAG 2.5.7). */

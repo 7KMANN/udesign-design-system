@@ -13,7 +13,10 @@ import {
   nextMode,
   parseNumber,
   parseToggle,
+  pendingKey,
+  pendingOf,
   readWidths,
+  rowAsCounted,
   sum,
   widthsKey,
   type GridCellKind,
@@ -332,6 +335,88 @@ describe("sum", () => {
   it("counts an empty value or a non-figure as 0", () => {
     expect(sum([12.5, null, undefined, Number.NaN, 7.5])).toBe(20)
     expect(sum([])).toBe(0)
+  })
+})
+
+// Kaleb, question 69 (w5-q-totals, D-112): "Count it at once". While a changed figure saves, the
+// line's Total and the footer count it, and go back to the saved figures if the save is refused.
+describe("the totals while a figure saves", () => {
+  type Line = { id: string; qty: number | null; unit: number | null; price?: { unit: number } }
+  const lines: Line[] = [
+    { id: "tees", qty: 24, unit: 6.4 },
+    { id: "caps", qty: 18, unit: 7.95 },
+  ]
+  const fields: Record<string, string> = { qty: "qty", unit: "unit" }
+  const fieldOf = (columnId: string) => fields[columnId]
+  const total = (line: Line) => Math.round((line.qty ?? 0) * (line.unit ?? 0) * 100) / 100
+  /** The footer as the grid sums it: each line's Total from the row as it counts. */
+  const footer = (pending: Record<string, unknown>) => sum(lines.map((line) => total(rowAsCounted(line, pendingOf(pending, line.id), fieldOf))))
+
+  it("keeps each saving value under its row and its column", () => {
+    const pending = { [pendingKey("tees", "qty")]: 30, [pendingKey("tees-2", "qty")]: 5, [pendingKey("caps", "unit")]: 8 }
+    expect(pendingOf(pending, "tees")).toEqual({ qty: 30 })
+    expect(pendingOf(pending, "tees-2")).toEqual({ qty: 5 })
+    expect(pendingOf(pending, "caps")).toEqual({ unit: 8 })
+    expect(pendingOf(pending, "aprons")).toEqual({})
+  })
+
+  it("counts a saving figure in the line's Total and the footer at once", () => {
+    // Qty 24 to 30 on the tees: 153,60 $ becomes 192,00 $, and the footer 296,70 $ becomes 335,10 $.
+    expect(footer({})).toBe(296.7)
+    const pending = { [pendingKey("tees", "qty")]: 30 }
+    expect(total(rowAsCounted(lines[0], pendingOf(pending, "tees"), fieldOf))).toBe(192)
+    expect(footer(pending)).toBe(335.1)
+    // The saved row is not touched: the page still holds what it saved.
+    expect(lines[0].qty).toBe(24)
+  })
+
+  it("goes back to the saved figures once a refused save drops its value", () => {
+    const pending: Record<string, unknown> = { [pendingKey("tees", "qty")]: 30 }
+    expect(footer(pending)).toBe(335.1)
+    delete pending[pendingKey("tees", "qty")]
+    expect(total(rowAsCounted(lines[0], pendingOf(pending, "tees"), fieldOf))).toBe(153.6)
+    expect(footer(pending)).toBe(296.7)
+  })
+
+  it("counts two figures of one line saving at once, and an emptied one as empty", () => {
+    const both = rowAsCounted(lines[1], { qty: 20, unit: 8 }, fieldOf)
+    expect(total(both)).toBe(160)
+    expect(total(rowAsCounted(lines[1], { qty: null }, fieldOf))).toBe(0)
+  })
+
+  it("returns the saved row itself when nothing saves, and a copy otherwise", () => {
+    expect(rowAsCounted(lines[0], {}, fieldOf)).toBe(lines[0])
+    const counted = rowAsCounted(lines[0], { qty: 30 }, fieldOf)
+    expect(counted).not.toBe(lines[0])
+    expect(counted).toEqual({ id: "tees", qty: 30, unit: 6.4 })
+  })
+
+  it("reaches inside an object by a dotted field, as an accessor key does, and copies it", () => {
+    const line: Line = { id: "aprons", qty: 12, unit: null, price: { unit: 11.5 } }
+    const counted = rowAsCounted(line, { price_unit: 12 }, (id) => (id === "price_unit" ? "price.unit" : undefined))
+    expect(counted.price).toEqual({ unit: 12 })
+    expect(line.price).toEqual({ unit: 11.5 })
+  })
+
+  it("leaves out a column whose field it does not know (an accessor function): that one waits for the save", () => {
+    expect(rowAsCounted(lines[0], { computedQty: 30 }, () => undefined)).toBe(lines[0])
+  })
+
+  it("keeps the row's prototype, so a computed cell that calls a method still reads", () => {
+    class Kept {
+      qty: number
+      unit: number
+      constructor(qty: number, unit: number) {
+        this.qty = qty
+        this.unit = unit
+      }
+      total() {
+        return this.qty * this.unit
+      }
+    }
+    const counted = rowAsCounted(new Kept(24, 2), { qty: 30 }, fieldOf)
+    expect(counted).toBeInstanceOf(Kept)
+    expect(counted.total()).toBe(60)
   })
 })
 
