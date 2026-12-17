@@ -364,4 +364,37 @@ describe("DataTable", () => {
     expect(ref.current).toHaveAttribute("data-slot", "data-table")
     expect(ref.current).toHaveClass("flex-1")
   })
+
+  it("names its table, not only its scroll region (Δ-256)", () => {
+    render(<Jobs />)
+    expect(screen.getByRole("table", { name: "Travaux" })).toBeInTheDocument()
+  })
+
+  it("names the title by its cell and the row label when the cell does not hold the label (Δ-256)", () => {
+    render(<Jobs rowTitle="client" onOpen={() => undefined} />)
+    expect(screen.getByRole("button", { name: "Brasserie, UD-2041" })).toBeInTheDocument()
+  })
+
+  it("adds the label to a numeric or an empty title, and nothing when the cell already shows it (Δ-256)", () => {
+    // A bare figure: jobs(6)[0].qty is 10, so the title alone would read "10".
+    const { unmount } = render(<Jobs rowTitle="qty" onOpen={() => undefined} />)
+    expect(screen.getByRole("button", { name: "10, UD-2041" })).toBeInTheDocument()
+    unmount()
+    // A figure that only appears inside the label ("20" in "UD-2041") is not the label: it is held as a whole word or not at all.
+    const inside = render(<Jobs rowTitle="qty" onOpen={() => undefined} rows={[{ ...jobs(1)[0], qty: 20 }]} />)
+    expect(screen.getByRole("button", { name: "20, UD-2041" })).toBeInTheDocument()
+    inside.unmount()
+    // An empty cell: the label alone, with no comma.
+    const empty = render(<Jobs rowTitle="client" onOpen={() => undefined} rows={[{ ...jobs(1)[0], client: null as unknown as string }]} />)
+    expect(screen.getByRole("button", { name: "UD-2041" })).toBeInTheDocument()
+    empty.unmount()
+    // The cell already shows the label: named as before.
+    render(<Jobs onOpen={() => undefined} />)
+    expect(screen.getByRole("button", { name: "UD-2041" })).toBeInTheDocument()
+  })
+
+  it("adds nothing, and never a stray comma, when the row label is empty (Δ-256)", () => {
+    render(<Jobs rowTitle="qty" onOpen={() => undefined} rowLabel={() => ""} rows={jobs(1)} />)
+    expect(screen.getByRole("button", { name: "10" })).toBeInTheDocument()
+  })
 })
