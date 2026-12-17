@@ -390,8 +390,10 @@ const peek = usePeek({ ids: jobs.map((job) => job.id), onOpenPage: (id) => route
   {jobs.map((job) => <ListRow key={job.id} value={job.id} title={job.title} onOpen={(event) => peek.openFromRow(job.id, event)} />)}
 </ListRows>
 <Peek {...peek.props} label="Commandes ouvertes" href={peek.item ? `/jobs/${peek.item}` : undefined}>
-  <PeekTitle code={job.code}>{job.title}</PeekTitle>
-  <PeekBody><PeekSection title="Détails"><DescriptionList variant="dense">…</DescriptionList></PeekSection></PeekBody>
+  <PeekBody>
+    <PeekTitle code={job.code}>{job.title}</PeekTitle>
+    <PeekSection title="Détails"><DescriptionList variant="dense">…</DescriptionList></PeekSection>
+  </PeekBody>
 </Peek>
 ```
 

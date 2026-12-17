@@ -35,8 +35,10 @@ import { cn } from "@/lib/utils"
 //         <ListRow value={job.code} onOpen={(event) => peek.openFromRow(job.code, event)} … />
 //     </AppShellPane>
 //     <Peek {...peek.props} label="Commandes ouvertes" href={`/jobs/${peek.item}`}>
-//       <PeekTitle code="J-2418">48 hoodies</PeekTitle>
-//       <PeekBody>…<PeekSection title="Détails"><DescriptionList variant="dense">…</PeekSection></PeekBody>
+//       <PeekBody>
+//         <PeekTitle code="J-2418">48 hoodies</PeekTitle>
+//         …<PeekSection title="Détails"><DescriptionList variant="dense">…</PeekSection>
+//       </PeekBody>
 //     </Peek>
 //   </AppShellPanes>
 //
