@@ -140,7 +140,8 @@ const SelectTrigger = React.forwardRef<HTMLButtonElement, React.ComponentPropsWi
     {...props}
   >
     {children}
-    <SelectPrimitive.Icon render={<ChevronDown className="size-4 opacity-60" aria-hidden="true" />} />
+    {/* An explicit null child: Base UI's Icon otherwise passes its default "▼" into the chevron (Δ-253). */}
+    <SelectPrimitive.Icon render={<ChevronDown className="size-4 opacity-60" aria-hidden="true" />}>{null}</SelectPrimitive.Icon>
   </SelectPrimitive.Trigger>
 ))
 SelectTrigger.displayName = "SelectTrigger"
