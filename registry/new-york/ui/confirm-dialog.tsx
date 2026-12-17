@@ -106,6 +106,13 @@ function ConfirmDialog({
   const [error, setError] = React.useState<string | null>(null)
   const cancelRef = React.useRef<HTMLButtonElement>(null)
   const words = CONFIRM_WORDS[confirmLanguage()]
+  // The children are part of what the dialog says (Δ-255): they sit in a body that describes the
+  // dialog after the description. Children React renders as nothing (false, null) give no body, so
+  // aria-describedby never names a missing id.
+  const descriptionId = React.useId()
+  const bodyId = React.useId()
+  const hasBody = React.Children.toArray(children).length > 0
+  const describedBy = [description ? descriptionId : null, hasBody ? bodyId : null].filter(Boolean).join(" ") || undefined
 
   const setOpen = (next: boolean, details?: AlertDialog.Root.ChangeEventDetails) => {
     if (openProp === undefined) setUncontrolled(next)
@@ -163,6 +170,7 @@ function ConfirmDialog({
         data-slot="confirm-dialog"
         data-tone={tone}
         aria-busy={pending || undefined}
+        aria-describedby={describedBy}
         // Cancel takes the focus: Enter on open does nothing it cannot take back.
         initialFocus={cancelRef}
         // A finalFocus that finds nothing falls back to the trigger, or to what had the focus.
@@ -170,9 +178,14 @@ function ConfirmDialog({
       >
         <DialogHeader>
           <DialogTitle>{title}</DialogTitle>
-          {description ? <DialogDescription>{description}</DialogDescription> : null}
+          {description ? <DialogDescription id={descriptionId}>{description}</DialogDescription> : null}
         </DialogHeader>
-        {children}
+        {hasBody ? (
+          // The content's own 16px gap, kept inside the body, so nothing moves.
+          <div data-slot="confirm-dialog-body" id={bodyId} className="grid min-w-0 gap-4">
+            {children}
+          </div>
+        ) : null}
         {error !== null ? (
           <Alert tone="danger" icon live="assertive" data-slot="confirm-dialog-error">
             <AlertTitle>{failedLabel ?? words.failed}</AlertTitle>
