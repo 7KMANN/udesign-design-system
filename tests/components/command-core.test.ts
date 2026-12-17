@@ -104,6 +104,22 @@ describe("command-core: the sections", () => {
     expect(sections.map((section) => section.id)).toEqual(["jobs"])
   })
 
+  it("keeps a source's results in the server's order, even those it matched on another field (Δ-257)", () => {
+    const found = [item("ECH-4003", "Check the heat press temperature log", "echelon"), item("ECH-9", "Commander le film DTF", "echelon")]
+    const sections = buildSections({ items: [], query: "chandails de hockey", words, found, groups: [{ id: "echelon", label: "ECHELON", order: 5 }] })
+    expect(sections.map((section) => section.items.map((row) => row.item.id))).toEqual([["ECH-4003", "ECH-9"]])
+  })
+
+  it("ranks a group's registered items first, then lists its found results; still at most 50 rows (Δ-257)", () => {
+    const registered = [item("J-9", "J-9 Tuques", "jobs"), item("J-2418", "J-2418 Casquettes", "jobs")]
+    const found = Array.from({ length: 60 }, (_, index) => item(`found-${index}`, `Commande ${index}`, "jobs"))
+    const sections = buildSections({ items: registered, query: "2418", words, found, groups: [{ id: "jobs", label: "Jobs", order: 5 }] })
+    expect(sections.map((section) => section.id)).toEqual(["jobs"])
+    const ids = sections[0].items.map((row) => row.item.id)
+    expect(ids).toEqual(["J-2418", ...Array.from({ length: 49 }, (_, index) => `found-${index}`)])
+    expect(countRows(sections)).toBe(50)
+  })
+
   it("speaks French on a French page", () => {
     document.documentElement.lang = "fr-CA"
     expect(commandLanguage()).toBe("fr")
