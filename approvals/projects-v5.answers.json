@@ -1,0 +1,375 @@
+{
+  "id": "projects-v5",
+  "updated": "2026-12-17T06:18:25-05:00",
+  "answers": {
+    "bq-words": {
+      "verdict": "approved",
+      "option": "a",
+      "at": "2026-12-17T06:03:30-05:00"
+    },
+    "bq-close-confirm": {
+      "verdict": "change",
+      "option": "a",
+      "note": "The undo rule night need some lightening a bit in this context its way better to have a confirmer popup rather than immédiate and we also dont want thebundo everywjere this can be dôme in 5.1",
+      "at": "2026-12-17T06:04:59-05:00"
+    },
+    "bq-unmark-confirm": {
+      "verdict": "approved",
+      "option": "a",
+      "at": "2026-12-17T06:05:27-05:00"
+    },
+    "bq-leave-confirm": {
+      "verdict": "approved",
+      "option": "a",
+      "at": "2026-12-17T06:05:30-05:00"
+    },
+    "bq-people-phone": {
+      "verdict": "change",
+      "option": "a",
+      "note": "The first card, each items don't have seperation is that our design system like that no outline or whatsoever same thing for Liste des personnes its not too optimized",
+      "at": "2026-12-17T06:06:52-05:00"
+    },
+    "bq-hidden-prices": {
+      "verdict": "approved",
+      "option": "a",
+      "at": "2026-12-17T06:06:59-05:00"
+    },
+    "bq-entry-tables": {
+      "verdict": "approved",
+      "option": "a",
+      "at": "2026-12-17T06:07:10-05:00"
+    },
+    "bq-staff-slug": {
+      "verdict": "change",
+      "option": "a",
+      "note": "Why is there a sidebar here?",
+      "at": "2026-12-17T06:07:48-05:00"
+    },
+    "pg-light": {
+      "verdict": "approved",
+      "option": "a",
+      "at": "2026-12-17T06:08:07-05:00"
+    },
+    "pg-stock-split": {
+      "verdict": "approved",
+      "option": "a",
+      "at": "2026-12-17T06:08:13-05:00"
+    },
+    "pg-index-cards": {
+      "verdict": "approved",
+      "option": "a",
+      "at": "2026-12-17T06:08:21-05:00"
+    },
+    "pg-other-products": {
+      "verdict": "approved",
+      "option": "a",
+      "at": "2026-12-17T06:08:25-05:00"
+    },
+    "pg-fit-route": {
+      "verdict": "approved",
+      "option": "a",
+      "at": "2026-12-17T06:08:33-05:00"
+    },
+    "pg-route-badges": {
+      "verdict": "approved",
+      "option": "a",
+      "at": "2026-12-17T06:08:36-05:00"
+    },
+    "pg-mailto": {
+      "verdict": "approved",
+      "option": "a",
+      "at": "2026-12-17T06:08:41-05:00"
+    },
+    "pg-min-js": {
+      "verdict": "approved",
+      "option": "a",
+      "at": "2026-12-17T06:08:48-05:00"
+    },
+    "pg-settings-title": {
+      "verdict": "approved",
+      "option": "a",
+      "at": "2026-12-17T06:08:57-05:00"
+    },
+    "pg-font-rows": {
+      "verdict": "approved",
+      "option": "a",
+      "at": "2026-12-17T06:09:08-05:00"
+    },
+    "pg-runner-quiet": {
+      "verdict": "approved",
+      "option": "a",
+      "at": "2026-12-17T06:09:11-05:00"
+    },
+    "pg-toggle-tone": {
+      "verdict": "approved",
+      "option": "a",
+      "at": "2026-12-17T06:09:17-05:00"
+    },
+    "pg-copy-primary": {
+      "verdict": "approved",
+      "option": "a",
+      "at": "2026-12-17T06:09:29-05:00"
+    },
+    "pg-copy-prompt": {
+      "verdict": "approved",
+      "option": "a",
+      "at": "2026-12-17T06:09:31-05:00"
+    },
+    "pg-system-live": {
+      "verdict": "approved",
+      "option": "a",
+      "at": "2026-12-17T06:09:35-05:00"
+    },
+    "pg-guide-cards": {
+      "verdict": "approved",
+      "option": "a",
+      "at": "2026-12-17T06:09:40-05:00"
+    },
+    "pg-v4-copy": {
+      "verdict": "approved",
+      "option": "a",
+      "at": "2026-12-17T06:09:42-05:00"
+    },
+    "dp-delete-route": {
+      "verdict": "approved",
+      "option": "a",
+      "at": "2026-12-17T06:09:48-05:00"
+    },
+    "dp-forget-host": {
+      "verdict": "approved",
+      "option": "a",
+      "at": "2026-12-17T06:09:56-05:00"
+    },
+    "dp-banner": {
+      "verdict": "approved",
+      "option": "a",
+      "at": "2026-12-17T06:09:58-05:00"
+    },
+    "dp-bulk-message": {
+      "verdict": "approved",
+      "option": "a",
+      "at": "2026-12-17T06:09:59-05:00"
+    },
+    "dp-log-panel": {
+      "verdict": "approved",
+      "option": "a",
+      "at": "2026-12-17T06:10:01-05:00"
+    },
+    "dp-log-phone": {
+      "verdict": "approved",
+      "option": "a",
+      "at": "2026-12-17T06:10:08-05:00"
+    },
+    "dp-keys": {
+      "verdict": "approved",
+      "option": "a",
+      "at": "2026-12-17T06:10:11-05:00"
+    },
+    "dp-select-all": {
+      "verdict": "change",
+      "option": "a",
+      "note": "No select all yet to add later 5.1",
+      "at": "2026-12-17T06:10:35-05:00"
+    },
+    "dp-log-time": {
+      "verdict": "approved",
+      "option": "a",
+      "at": "2026-12-17T06:10:43-05:00"
+    },
+    "dp-undo-words": {
+      "verdict": "approved",
+      "option": "a",
+      "at": "2026-12-17T06:10:49-05:00"
+    },
+    "dp-carried": {
+      "verdict": "approved",
+      "option": "a",
+      "at": "2026-12-17T06:11:03-05:00"
+    },
+    "dp-phone-format": {
+      "verdict": "approved",
+      "option": "a",
+      "at": "2026-12-17T06:11:06-05:00"
+    },
+    "xk-own-tool": {
+      "verdict": "approved",
+      "option": "a",
+      "at": "2026-12-17T06:11:22-05:00"
+    },
+    "xk-density": {
+      "verdict": "approved",
+      "option": "a",
+      "at": "2026-12-17T06:11:33-05:00"
+    },
+    "xk-skip": {
+      "verdict": "approved",
+      "option": "a",
+      "at": "2026-12-17T06:11:39-05:00"
+    },
+    "xk-system-live": {
+      "verdict": "approved",
+      "option": "a",
+      "at": "2026-12-17T06:11:41-05:00"
+    },
+    "xk-sync-confirm": {
+      "verdict": "approved",
+      "option": "a",
+      "at": "2026-12-17T06:11:43-05:00"
+    },
+    "xk-error-toasts": {
+      "verdict": "approved",
+      "option": "a",
+      "at": "2026-12-17T06:11:45-05:00"
+    },
+    "xk-invalid-url": {
+      "verdict": "approved",
+      "option": "a",
+      "at": "2026-12-17T06:11:46-05:00"
+    },
+    "pq-appearance": {
+      "verdict": "approved",
+      "option": "a",
+      "at": "2026-12-17T06:11:48-05:00"
+    },
+    "pq-columns": {
+      "verdict": "approved",
+      "option": "a",
+      "at": "2026-12-17T06:11:56-05:00"
+    },
+    "pq-chip-operator": {
+      "verdict": "approved",
+      "option": "a",
+      "at": "2026-12-17T06:11:58-05:00"
+    },
+    "pq-phone-tables": {
+      "verdict": "approved",
+      "option": "a",
+      "at": "2026-12-17T06:11:59-05:00"
+    },
+    "pq-tests": {
+      "verdict": "approved",
+      "option": "a",
+      "at": "2026-12-17T06:12:06-05:00"
+    },
+    "pq-page-size": {
+      "verdict": "approved",
+      "option": "a",
+      "at": "2026-12-17T06:12:14-05:00"
+    },
+    "pq-inbound": {
+      "verdict": "approved",
+      "option": "a",
+      "at": "2026-12-17T06:12:16-05:00"
+    },
+    "gt-filters": {
+      "verdict": "approved",
+      "option": "a",
+      "at": "2026-12-17T06:12:21-05:00"
+    },
+    "gt-cards": {
+      "verdict": "approved",
+      "option": "a",
+      "at": "2026-12-17T06:12:23-05:00"
+    },
+    "gt-table-row": {
+      "verdict": "approved",
+      "option": "a",
+      "at": "2026-12-17T06:12:24-05:00"
+    },
+    "gt-dialog-width": {
+      "verdict": "approved",
+      "option": "a",
+      "at": "2026-12-17T06:12:31-05:00"
+    },
+    "gt-dialog-focus": {
+      "verdict": "approved",
+      "option": "a",
+      "at": "2026-12-17T06:12:31-05:00"
+    },
+    "gt-port": {
+      "verdict": "approved",
+      "option": "a",
+      "at": "2026-12-17T06:12:31-05:00"
+    },
+    "gt-q1-standalone": {
+      "verdict": "approved",
+      "option": "a",
+      "at": "2026-12-17T06:12:31-05:00"
+    },
+    "gt-q4-language": {
+      "verdict": "approved",
+      "option": "a",
+      "at": "2026-12-17T06:12:31-05:00"
+    },
+    "gt-q5-theme": {
+      "verdict": "approved",
+      "option": "a",
+      "at": "2026-12-17T06:12:31-05:00"
+    },
+    "gt-q6-fonts": {
+      "verdict": "approved",
+      "option": "a",
+      "at": "2026-12-17T06:12:31-05:00"
+    },
+    "gt-r2-columns": {
+      "verdict": "approved",
+      "option": "a",
+      "at": "2026-12-17T06:12:31-05:00"
+    },
+    "gt-r3-escape": {
+      "verdict": "approved",
+      "option": "a",
+      "at": "2026-12-17T06:12:31-05:00"
+    },
+    "gt-r4-spec-sheet": {
+      "verdict": "approved",
+      "option": "a",
+      "at": "2026-12-17T06:12:31-05:00"
+    },
+    "gt-r5-wrap": {
+      "verdict": "approved",
+      "option": "a",
+      "at": "2026-12-17T06:12:31-05:00"
+    },
+    "pt-look": {
+      "verdict": "approved",
+      "option": "a",
+      "at": "2026-12-17T06:16:33-05:00"
+    },
+    "pt-contract": {
+      "verdict": "approved",
+      "option": "a",
+      "at": "2026-12-17T06:16:55-05:00"
+    },
+    "pt-nav-accent": {
+      "verdict": "approved",
+      "option": "a",
+      "at": "2026-12-17T06:17:20-05:00"
+    },
+    "pt-fonts": {
+      "verdict": "approved",
+      "option": "a",
+      "at": "2026-12-17T06:17:36-05:00"
+    },
+    "pt-dark": {
+      "verdict": "approved",
+      "option": "a",
+      "at": "2026-12-17T06:17:42-05:00"
+    },
+    "pt-primary-colour": {
+      "verdict": "approved",
+      "option": "a",
+      "at": "2026-12-17T06:17:50-05:00"
+    },
+    "pt-footer": {
+      "verdict": "approved",
+      "option": "a",
+      "at": "2026-12-17T06:18:07-05:00"
+    },
+    "pt-d-button": {
+      "verdict": "approved",
+      "option": "a",
+      "at": "2026-12-17T06:18:25-05:00"
+    }
+  }
+}
