@@ -121,6 +121,20 @@ speed. Keep `--workers=2` per slot.
 | 10 | Duplicate browser projects | | | none: the legs are deliberate engine checks |
 | 11 | Caching | build steps take seconds; see option 2 for results | | |
 
+### Reruns and slot waits (from the lead session's logs and the v5.0.1 workflow's transcripts)
+
+- `data-table.spec.ts:197` (W3-14, 10,000 virtual rows reach their first row within a second of 30
+  rows) failed five times on 2026-12-17: in the full run, in its rerun, in a 115-test run and in two
+  2-test runs, one of them in the main checkout (`t14-w314-main2.log`). It is not the full suite's
+  load alone; each failure in a full run costs a rerun. Option 4 above, or a fix, removes it.
+- `forced-colours.ts:207` (the Picker's highlighted option) failed once in the full run; the
+  rerun did not include it. The axe test of `workbench-controls.spec.ts` that timed out in wave 0
+  passed alone (2 passed in 1.9 min).
+- Slot waits: the v5.0.1 workflow's transcripts show 6 commands that only waited for a slot, 15 min
+  in all, the longest 4.7 min. Another 12 commands waited and ran in one call, so their wait cannot
+  be told apart. None of the recorded waits passed 10 minutes. A quick tier for reviews holds a slot
+  half as long, which shortens everyone's wait.
+
 ### What was built (branch `chore/test-speed`, commit a92edd0)
 
 - `playwright.config.ts`: two projects, `chromium` and `engines` (the `-firefox.spec.ts` and
