@@ -355,6 +355,12 @@ test("the static classes read the token hooks, with today's values as fallbacks"
   }
 })
 
+// Δ-251 (ud-table-box-sizing): a td is --row-height tall with its padding inside, as TableCell is
+// under Tailwind's reset; a page with no reset of its own drew each row 12px taller.
+test("a static table cell keeps its padding inside its size, as TableCell does (Δ-251)", () => {
+  assert.match(css, /\.ud-table th,\s*\.ud-table td\s*\{[^}]*box-sizing:\s*border-box/)
+})
+
 // W0-02: every focus ring reads --focus-ring-width. A ring drawn outside its control reads
 // --focus-ring-offset; one drawn inside (a field, the table's scroll region, the gallery's
 // corner button) stays inside by its own width, as the React fields' inset ring does.
