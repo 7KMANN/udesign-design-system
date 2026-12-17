@@ -130,12 +130,16 @@ test("the package ships AGENTS.md", () => {
 // Wave 5 slice 1 (W5-01): the unreleased v5.0.0 section sits above every earlier unreleased one, and
 // the release script can still take the file. Each heading of the section carries one marker per
 // slice, so the parallel slices write different lines.
-test("CHANGELOG.md takes v5.0.0 above the unreleased sections, which all stay", () => {
+// v5.0.0 is released (2026-12-16): its entry sits above the per-wave sections, which all stay, and
+// the next release still goes on top.
+test("CHANGELOG.md holds v5.0.0 above the per-wave sections, which all stay", () => {
   const changelog = readFileSync("CHANGELOG.md", "utf8")
   const unreleased = [...changelog.matchAll(/^## Unreleased: (v[\d.]+)$/gm)].map((match) => match[1])
   assert.deepEqual(unreleased.slice(0, 6), ["v5.0.0", "v4.3.0", "v4.2.0", "v4.1.0", "v4.0.0", "v3.10.0"])
-  const released = prependChangelog(changelog, { version: "5.0.0", date: "2026-12-31", description: "Test." })
-  assert.ok(released.startsWith("# Changelog\n\n## 5.0.0 (2026-12-31)\n\nTest.\n\n## Unreleased: v5.0.0\n"))
+  assert.ok(changelog.startsWith("# Changelog\n\n## 5.0.0 (2026-12-16)\n"))
+  assert.ok(changelog.indexOf("## 5.0.0 (2026-12-16)") < changelog.indexOf("## Unreleased: v5.0.0"))
+  const next = prependChangelog(changelog, { version: "5.1.0", date: "2026-12-31", description: "Test." })
+  assert.ok(next.startsWith("# Changelog\n\n## 5.1.0 (2026-12-31)\n\nTest.\n\n## 5.0.0 (2026-12-16)\n"))
   const section = changelog.slice(changelog.indexOf("## Unreleased: v5.0.0"), changelog.indexOf("## Unreleased: v4.3.0"))
   const headings = [...section.matchAll(/^### (.+)$/gm)].map((match) => match[1])
   assert.deepEqual(headings, ["Breaking", "Additive", "Fixed", "For GlobalVision", "For Boutique", "For UDesign Pages", "For Shop Floor"])
