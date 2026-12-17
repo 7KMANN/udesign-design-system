@@ -541,6 +541,8 @@ span.ud-skeleton { display: inline-block; vertical-align: middle; }
   color: var(--muted-foreground);
 }
 .ud-table td { height: var(--row-height, var(--touch-target-min)); padding: var(--cell-padding-y, var(--surface-padding, 1rem)) var(--cell-padding-x, 1rem); vertical-align: middle; }
+/* Δ-251: the padding sits inside the row's height, as TableCell's does under Tailwind's reset, also on a page with no reset of its own. */
+.ud-table th, .ud-table td { box-sizing: border-box; }
 .ud-table tfoot { border-top: var(--border-width, 1px) solid var(--border); background: var(--muted); font-weight: var(--fw-medium); }
 .ud-table caption { margin-top: var(--space-4); font-size: var(--text-sm, 0.875rem); color: var(--muted-foreground); }
 .ud-table .ud-table-numeric { text-align: right; font-family: var(--font-numeric); font-variant-numeric: var(--font-numeric-variant); }
