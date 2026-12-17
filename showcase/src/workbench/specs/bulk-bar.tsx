@@ -73,7 +73,7 @@ export default examplePage({
       render: () => (
         <>
           <Example ticked={3} visible={{ desk: 1, phone: 1 }} />
-          <Note>The phone form: below 768px the bar holds one action, is fixed to the screen&apos;s foot and lifts the toasts above it (--toaster-inset-bottom).</Note>
+          <Note>The phone form: below 768px the bar holds one action, is fixed to the screen&apos;s foot and lifts the toasts above it (--bulk-bar-inset; --toaster-inset-bottom stays the page&apos;s).</Note>
         </>
       ),
     },

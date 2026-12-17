@@ -243,7 +243,7 @@ export interface DataTableProps<TData extends RowData> extends Omit<React.HTMLAt
   data: TData[]
   columns: DataTableColumn<TData>[]
   getRowId: (row: TData) => string
-  /** The scroll region's name: "Travaux en production". */
+  /** The table's name, and its scroll region's: "Travaux en production". */
   scrollLabel: string
   sorting?: SortingState
   defaultSorting?: SortingState
@@ -262,7 +262,7 @@ export interface DataTableProps<TData extends RowData> extends Omit<React.HTMLAt
   rowHref?: (row: TData) => string
   /** Your router's link for rowHref (ban 17): it receives href, className and children. */
   linkAs?: React.ElementType
-  /** The row's name in its check, its menu and the menu's name: its code. */
+  /** The row's name: in its check, its menu and the menu's name, and after its title's text where the title's cell does not show it. Its code. */
   rowLabel: (row: TData) => string
   /** The row's menu items: the trailing "•••" and the context menu. */
   rowActions?: (row: TData) => React.ReactNode
