@@ -7,6 +7,7 @@ import { defineConfig } from "@playwright/test"
 // ERR_NO_BUFFER_SPACE) runs `npm run validate` with E2E_WORKERS=4. The --workers flag still wins.
 const port = Number(process.env.E2E_PORT || 4173)
 const workers = process.env.E2E_WORKERS ? Number(process.env.E2E_WORKERS) : undefined
+const ENGINE_LEGS = /-(firefox|webkit)\.spec\.ts$/
 
 export default defineConfig({
   testDir: "./tests/e2e",
@@ -31,4 +32,15 @@ export default defineConfig({
     // The build takes a few seconds; a cold machine gets two minutes.
     timeout: 120_000,
   },
+  // Two projects so a run can leave the Firefox and WebKit legs out (`npm run test:e2e:quick`);
+  // `npm run test:e2e` and `npm run validate` run both, the same 1,786 tests as one project did.
+  // A leg is its own spec file named <name>-firefox.spec.ts or <name>-webkit.spec.ts with a
+  // top-level test.use({ browserName }); keep that name for a new leg or it runs in chromium.
+  projects: [
+    { name: "chromium", testIgnore: ENGINE_LEGS },
+    { name: "engines", testMatch: ENGINE_LEGS },
+  ],
+  // The baselines were taken with no project, so their names carry none (board-matrix-win32.png):
+  // this is Playwright's default path without {-projectName}.
+  snapshotPathTemplate: "{snapshotDir}/{testFileDir}/{testFileName}-snapshots/{arg}{-snapshotSuffix}{ext}",
 })

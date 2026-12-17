@@ -687,6 +687,8 @@ The Python helpers have their own tests, `python -m unittest discover -s py/test
 
 `npm run test:e2e` builds the showcase once and serves the build on 127.0.0.1:4173 (`npm run serve:e2e`, `scripts/e2e-server.mjs`), with `dist/`, `history/` and `proposals/` copied when the run starts. Edits made during a run reach the next run. Set `E2E_PORT` to run on another port. Set `E2E_WORKERS` to run with fewer workers than Playwright's default (half the cores), for example `E2E_WORKERS=4 npm run validate` on a machine that runs out of sockets (Windows `ERR_NO_BUFFER_SPACE`); a `--workers` flag on the command line still wins.
 
+The suite has two projects: `chromium`, and `engines` for the Firefox and WebKit legs (spec files named `<name>-firefox.spec.ts` or `<name>-webkit.spec.ts`). `npm run test:e2e` and `npm run validate` run both. `npm run test:e2e:quick` runs `chromium` without the tests whose title says axe, about half the suite's time (measured on the v5.0.1 run: 96 of 200 test-minutes); it is a check during the work, never a release check. `npm run test:e2e:engines` runs the legs alone. After a failed run, `npx playwright test --last-failed` reruns only what failed. Research and timings: `docs/research/2026-12-test-speed.md`.
+
 Run `npm run dev` for visual review. Check every design and theme combination at desktop, tablet, and 375px mobile widths. Keyboard through all controls and confirm that focus remains visible.
 
 ## Versioning and release
