@@ -3,7 +3,7 @@ import { ChevronDown } from "lucide-react"
 
 import { cn } from "@/lib/utils"
 
-export interface NativeSelectProps extends Omit<React.SelectHTMLAttributes<HTMLSelectElement>, "multiple" | "size"> {}
+export type NativeSelectProps = Omit<React.SelectHTMLAttributes<HTMLSelectElement>, "multiple" | "size">
 
 /**
  * The platform's own select, dressed as SelectTrigger: the same tokens, height,

@@ -47,7 +47,7 @@ function Sheet({ modal = true, onOpenChange, ...props }: SheetProps) {
 
 const SheetPortal = SheetPrimitive.Portal
 
-export interface SheetTriggerProps extends React.ComponentPropsWithoutRef<typeof SheetPrimitive.Trigger> {}
+export type SheetTriggerProps = React.ComponentPropsWithoutRef<typeof SheetPrimitive.Trigger>
 
 const SheetTrigger = React.forwardRef<HTMLButtonElement, SheetTriggerProps>((input, ref) => {
   const { nativeButton, render, ...props } = input
@@ -55,7 +55,7 @@ const SheetTrigger = React.forwardRef<HTMLButtonElement, SheetTriggerProps>((inp
 })
 SheetTrigger.displayName = "SheetTrigger"
 
-export interface SheetCloseProps extends React.ComponentPropsWithoutRef<typeof SheetPrimitive.Close> {}
+export type SheetCloseProps = React.ComponentPropsWithoutRef<typeof SheetPrimitive.Close>
 
 const SheetClose = React.forwardRef<HTMLButtonElement, SheetCloseProps>((input, ref) => {
   const { nativeButton, render, ...props } = input
@@ -198,7 +198,7 @@ SheetFooter.displayName = "SheetFooter"
 const closeRoom =
   "min-h-[calc(var(--control-height)_/_2_+_0.75rem_-_var(--surface-padding,var(--surface-padding-default)))] pr-[calc(var(--control-height)_+_0.75rem_-_var(--surface-padding,var(--surface-padding-default)))]"
 
-export interface SheetTitleProps extends React.ComponentPropsWithoutRef<typeof SheetPrimitive.Title> {}
+export type SheetTitleProps = React.ComponentPropsWithoutRef<typeof SheetPrimitive.Title>
 
 const SheetTitle = React.forwardRef<HTMLHeadingElement, SheetTitleProps>((input, ref) => {
   const { className, ...props } = input
@@ -214,7 +214,7 @@ const SheetTitle = React.forwardRef<HTMLHeadingElement, SheetTitleProps>((input,
 })
 SheetTitle.displayName = "SheetTitle"
 
-export interface SheetDescriptionProps extends React.ComponentPropsWithoutRef<typeof SheetPrimitive.Description> {}
+export type SheetDescriptionProps = React.ComponentPropsWithoutRef<typeof SheetPrimitive.Description>
 
 const SheetDescription = React.forwardRef<HTMLParagraphElement, SheetDescriptionProps>((input, ref) => {
   const { className, ...props } = input
