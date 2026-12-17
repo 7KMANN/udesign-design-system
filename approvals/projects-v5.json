@@ -1,0 +1,966 @@
+{
+  "id": "projects-v5",
+  "title": "Project moves to v5: your choices",
+  "version": "v5.0.0",
+  "created": "2026-12-17",
+  "source": "_coord/<project>-migration.md, each file's Picks to confirm and older open questions (eight status files)",
+  "intro": "Eight projects moved to v5.0.0 overnight; each choice is built with its recommended option, listed first and already chosen. GlobalVision has nothing open: your four answers are built.",
+  "groups": [
+    { "id": "boutique", "title": "Boutique" },
+    { "id": "pages", "title": "UDesign Pages" },
+    { "id": "downpage", "title": "Status page" },
+    { "id": "xkeyscore", "title": "XKEYSCORE" },
+    { "id": "parquet", "title": "Parquet" },
+    { "id": "gatts", "title": "Gatts" },
+    { "id": "portal", "title": "Invoice Ninja portal" }
+  ],
+  "items": [
+    {
+      "id": "bq-words",
+      "group": "boutique",
+      "kind": "question",
+      "title": "Approve the 8 Apparence words",
+      "what": "The staff Apparence menu adds 8 words, and the production build stays blocked until you approve them: Apparence, Thème, Clair, Sombre, Système, Densité, Standard, Compacte (English: Appearance, Theme, Light, Dark, System, Density, Standard, Compact). They are the words GlobalVision's own menu uses.",
+      "options": [
+        { "value": "a", "label": "Approve all 8", "description": "As built. Recommended: the build can ship French and English again.", "recommended": true, "asBuilt": true },
+        { "value": "b", "label": "Change some words", "description": "Say which in a note; the build stays blocked until the new words are approved." }
+      ],
+      "images": [{ "src": "projects-v5/boutique-appearance-menu-375.png", "label": "The staff menu on a phone" }]
+    },
+    {
+      "id": "bq-close-confirm",
+      "group": "boutique",
+      "kind": "question",
+      "title": "Closing a Boutique still asks first",
+      "what": "Closing opens a neutral confirm, though a Boutique can be reopened: it changes what every participant sees, and the warning on unmet minimums must be read first.",
+      "options": [
+        { "value": "a", "label": "Keep the confirm", "description": "As built. Recommended: the minimums warning sits in the confirm.", "recommended": true, "asBuilt": true },
+        { "value": "b", "label": "Close at once, then undo", "description": "Closes at once with the 8 s Annuler toast (the undo rule read strictly); the minimums warning moves beside the button." }
+      ],
+      "records": ["D-115"],
+      "images": [{ "src": "projects-v5/boutique-close-dialog-375.png", "label": "The close confirm on a phone" }]
+    },
+    {
+      "id": "bq-unmark-confirm",
+      "group": "boutique",
+      "kind": "question",
+      "title": "« Annuler la marque » still asks first",
+      "what": "Once the 8 s toast after ticking Payé is gone, undoing that mark on a person's row opens a neutral confirm, since the money received goes back.",
+      "options": [
+        { "value": "a", "label": "Keep the confirm", "description": "As built. Recommended.", "recommended": true, "asBuilt": true },
+        { "value": "b", "label": "Undo at once", "description": "Applies at once with its own Annuler toast." }
+      ],
+      "records": ["D-115"]
+    },
+    {
+      "id": "bq-leave-confirm",
+      "group": "boutique",
+      "kind": "question",
+      "title": "Leaving with unsaved changes asks in red",
+      "what": "Leaving with changes not sent or not saved opens a red (destructive) confirm, because what was typed is lost.",
+      "options": [
+        { "value": "a", "label": "Red confirm", "description": "As built. Recommended: the loss cannot be undone.", "recommended": true, "asBuilt": true },
+        { "value": "b", "label": "Neutral confirm", "description": "The same question, without the red." }
+      ],
+      "records": ["D-115"]
+    },
+    {
+      "id": "bq-people-phone",
+      "group": "boutique",
+      "kind": "question",
+      "title": "People on a phone stay cards",
+      "what": "On a phone each person is a card with name, standing, À payer, Payé, a new link, Modifier and Retirer; the order and the last change are left out (show less).",
+      "options": [
+        { "value": "a", "label": "Keep the cards", "description": "As built. Recommended: four controls and the amount due do not fit a list row.", "recommended": true, "asBuilt": true },
+        { "value": "b", "label": "List rows with a « ••• » menu", "description": "Each person is one row; the actions move into a « ••• » menu." }
+      ],
+      "images": [{ "src": "projects-v5/boutique-organizer-dashboard-375.png", "label": "Organizer page on a phone: the people cards are near the bottom" }]
+    },
+    {
+      "id": "bq-hidden-prices",
+      "group": "boutique",
+      "kind": "question",
+      "title": "No amount on a row where prices are hidden",
+      "what": "In a Boutique that hides prices, a person's row shows no amount; the order and its amount before taxes are in « Modifier ».",
+      "options": [
+        { "value": "a", "label": "No amount on the row", "description": "As built. Recommended.", "recommended": true, "asBuilt": true },
+        { "value": "b", "label": "Keep a « Commande » column", "description": "Only in Boutiques that hide prices." }
+      ]
+    },
+    {
+      "id": "bq-entry-tables",
+      "group": "boutique",
+      "kind": "question",
+      "title": "The entry lists keep every column",
+      "what": "The shop list (person, standing, order, Saisir) and the kit grid (person, a cell per item, Envoyer) already hold only what is entered, so nothing was cut.",
+      "options": [
+        { "value": "a", "label": "Keep them as they are", "description": "As built. Recommended.", "recommended": true, "asBuilt": true },
+        { "value": "b", "label": "Drop two details", "description": "Drop the standing tag and « Saisie par » from the entry rows." }
+      ],
+      "images": [{ "src": "projects-v5/boutique-entry-375.png", "label": "Saisir les commandes on a phone" }]
+    },
+    {
+      "id": "bq-staff-slug",
+      "group": "boutique",
+      "kind": "question",
+      "title": "The staff list drops the slug",
+      "what": "The staff list no longer shows each Boutique's slug under its name, and it filters by language and mode with « + Filtre ».",
+      "options": [
+        { "value": "a", "label": "No slug", "description": "As built. Recommended.", "recommended": true, "asBuilt": true },
+        { "value": "b", "label": "Keep the slug", "description": "The slug as a second line under the name." }
+      ],
+      "images": [{ "src": "projects-v5/boutique-staff-list-1280.png", "label": "The staff list on a desk" }]
+    },
+    {
+      "id": "pg-light",
+      "group": "pages",
+      "kind": "question",
+      "title": "Client selection pages stay light",
+      "what": "Selection pages are always light, as the design system's product page is; your own Appearance setting does not reach a client page.",
+      "options": [
+        { "value": "a", "label": "Always light", "description": "As built. Recommended.", "recommended": true, "asBuilt": true },
+        { "value": "b", "label": "Follow Appearance", "description": "Your dark setting in the console would show client pages dark, on your machine only." }
+      ],
+      "images": [{ "src": "projects-v5/pages-product-page-375.png", "label": "A product page on a phone" }]
+    },
+    {
+      "id": "pg-stock-split",
+      "group": "pages",
+      "kind": "question",
+      "title": "In-stock and other colours: two pickers",
+      "what": "« Couleurs en stock » and « Autres couleurs, disponibilité à confirmer » are two labelled swatch pickers held to one choice: picking in one clears the other.",
+      "options": [
+        { "value": "a", "label": "Two pickers, one choice", "description": "As built. Recommended: the two lists stay apart.", "recommended": true, "asBuilt": true },
+        { "value": "b", "label": "One picker", "description": "In-stock colours first, the split said in the note under it." }
+      ],
+      "images": [{ "src": "projects-v5/pages-product-page-375.png", "label": "A product page on a phone: see Couleur" }]
+    },
+    {
+      "id": "pg-index-cards",
+      "group": "pages",
+      "kind": "question",
+      "title": "Index cards keep their details",
+      "what": "On a selection's index, each card keeps its pitch, badges, temperature and colour count, since a client compares on them; the product page's other-products grid uses the plain product tile.",
+      "options": [
+        { "value": "a", "label": "Keep the details", "description": "As built. Recommended.", "recommended": true, "asBuilt": true },
+        { "value": "b", "label": "Plain tiles on the index too", "description": "Photo, name and colour count; the pitch only on the product page (show less)." }
+      ],
+      "images": [{ "src": "projects-v5/pages-index-375.png", "label": "A selection index on a phone" }]
+    },
+    {
+      "id": "pg-other-products",
+      "group": "pages",
+      "kind": "question",
+      "title": "A product page lists its section's other products",
+      "what": "Below the details, a product page shows the other products of its section (all products on a flat selection), with this one marked current, as the reference page does.",
+      "options": [
+        { "value": "a", "label": "Show the grid", "description": "As built. Recommended.", "recommended": true, "asBuilt": true },
+        { "value": "b", "label": "No grid", "description": "The way back to the index is enough." }
+      ],
+      "images": [{ "src": "projects-v5/pages-product-page-375.png", "label": "A product page on a phone: the grid is at the bottom" }]
+    },
+    {
+      "id": "pg-fit-route",
+      "group": "pages",
+      "kind": "question",
+      "title": "Fit as buttons, route filter as a switch",
+      "what": "Homme / Femme is a row of buttons (a garment option); the route filter is a segmented switch (a view's scope, D-93).",
+      "options": [
+        { "value": "a", "label": "As built", "description": "Recommended: each follows its rule.", "recommended": true, "asBuilt": true },
+        { "value": "b", "label": "Both as buttons" },
+        { "value": "c", "label": "Both as a segmented switch" }
+      ],
+      "records": ["D-93"],
+      "images": [{ "src": "projects-v5/pages-product-page-375.png", "label": "A product page on a phone: see Coupe" }]
+    },
+    {
+      "id": "pg-route-badges",
+      "group": "pages",
+      "kind": "question",
+      "title": "Route badges stay neutral",
+      "what": "« Pièce unique » and « Marque connue » are neutral badges (categories, not states); « Recommandé » takes the brand tone.",
+      "options": [
+        { "value": "a", "label": "As built", "description": "Recommended.", "recommended": true, "asBuilt": true },
+        { "value": "b", "label": "« Pièce unique » stands out", "description": "In another tone." }
+      ],
+      "images": [{ "src": "projects-v5/pages-product-page-375.png", "label": "A product page on a phone: the badges sit above the name" }]
+    },
+    {
+      "id": "pg-mailto",
+      "group": "pages",
+      "kind": "question",
+      "title": "No confirm before the mail buttons",
+      "what": "« Demander une soumission » and « Envoyer ma sélection » open the person's own mail app, where sending is still their step, so nothing asks first.",
+      "options": [
+        { "value": "a", "label": "No confirm", "description": "As built. Recommended.", "recommended": true, "asBuilt": true },
+        { "value": "b", "label": "A neutral confirm first", "description": "Since it sends something outside the page (D-115)." }
+      ],
+      "records": ["D-115"]
+    },
+    {
+      "id": "pg-min-js",
+      "group": "pages",
+      "kind": "question",
+      "title": "Pages load the compact script",
+      "what": "Pages link ud-static.min.js (with its map) instead of the readable ud-static.js; nothing changes on screen.",
+      "options": [
+        { "value": "a", "label": "The compact file", "description": "As built. Recommended: a smaller download.", "recommended": true, "asBuilt": true },
+        { "value": "b", "label": "The readable file", "description": "ud-static.js, larger." }
+      ]
+    },
+    {
+      "id": "pg-settings-title",
+      "group": "pages",
+      "kind": "question",
+      "title": "Console Appearance view titled « Settings »",
+      "what": "In the Admin Console, the view's toolbar says Settings and its section says Appearance.",
+      "options": [
+        { "value": "a", "label": "Settings, then Appearance", "description": "As built. Recommended.", "recommended": true, "asBuilt": true },
+        { "value": "b", "label": "Appearance for both" }
+      ],
+      "images": [{ "src": "projects-v5/pages-console-settings-375.png", "label": "Console Settings on a phone" }]
+    },
+    {
+      "id": "pg-font-rows",
+      "group": "pages",
+      "kind": "question",
+      "title": "Font admin zones as rows",
+      "what": "The font admin's zones and height mode are rows, not a segmented switch, because their labels carry measures and are too wide.",
+      "options": [
+        { "value": "a", "label": "Rows", "description": "As built. Recommended.", "recommended": true, "asBuilt": true },
+        { "value": "b", "label": "Segmented, short labels", "description": "Toutes, Cible, Plage." }
+      ],
+      "images": [{ "src": "projects-v5/pages-font-admin-1280.png", "label": "Font admin on a desk: the zones on the left" }]
+    },
+    {
+      "id": "pg-runner-quiet",
+      "group": "pages",
+      "kind": "question",
+      "title": "Runner: « No preference » and « Not sure » look quieter",
+      "what": "In the Selection Runner those two answers have a lighter fill instead of a dashed edge, since a dashed edge means unavailable in v5.",
+      "options": [
+        { "value": "a", "label": "Lighter fill", "description": "As built. Recommended.", "recommended": true, "asBuilt": true },
+        { "value": "b", "label": "Dashed edge", "description": "Reads as unavailable in v5." }
+      ]
+    },
+    {
+      "id": "pg-toggle-tone",
+      "group": "pages",
+      "kind": "question",
+      "title": "Font admin technique toggles lose their red",
+      "what": "The technique toggles in the font admin are neutral now: one accent per screen, and toggles are neutral.",
+      "options": [
+        { "value": "a", "label": "Neutral", "description": "As built. Recommended.", "recommended": true, "asBuilt": true },
+        { "value": "b", "label": "Keep the red", "description": "A second accent on the screen." }
+      ],
+      "images": [{ "src": "projects-v5/pages-font-admin-1280.png", "label": "Font admin on a desk" }]
+    },
+    {
+      "id": "pg-copy-primary",
+      "group": "pages",
+      "kind": "question",
+      "title": "« Copier le lien client » stays the main button",
+      "what": "In the font admin's toolbar it keeps the accent and copies by script with a toast, since the design system's copy button is never the accent.",
+      "options": [
+        { "value": "a", "label": "Main button", "description": "As built. Recommended.", "recommended": true, "asBuilt": true },
+        { "value": "b", "label": "Outline copy button", "description": "No accent in that toolbar." }
+      ],
+      "images": [{ "src": "projects-v5/pages-font-admin-1280.png", "label": "Font admin on a desk: top right" }]
+    },
+    {
+      "id": "pg-copy-prompt",
+      "group": "pages",
+      "kind": "question",
+      "title": "Console « Copy prompt » is a secondary button",
+      "what": "In the Admin Console, Copy prompt is a secondary button, not the accent.",
+      "options": [
+        { "value": "a", "label": "Secondary", "description": "As built. Recommended.", "recommended": true, "asBuilt": true },
+        { "value": "b", "label": "Main button", "description": "The accent." }
+      ]
+    },
+    {
+      "id": "pg-system-live",
+      "group": "pages",
+      "kind": "question",
+      "title": "System theme follows the device live in the console only",
+      "what": "In the Admin Console, System follows a light or dark change at once; the Runner and the font admin take it when they load.",
+      "options": [
+        { "value": "a", "label": "As built", "description": "Recommended.", "recommended": true, "asBuilt": true },
+        { "value": "b", "label": "Live everywhere", "description": "The Runner and the font admin follow at once too." }
+      ]
+    },
+    {
+      "id": "pg-guide-cards",
+      "group": "pages",
+      "kind": "question",
+      "title": "Guide cards show less",
+      "what": "A guide card shows its title, status, date and Launch Runner; the title opens a side sheet with the facts, the client link and Copy client link.",
+      "options": [
+        { "value": "a", "label": "Show less", "description": "As built. Recommended.", "recommended": true, "asBuilt": true },
+        { "value": "b", "label": "Everything on the card", "description": "The facts and the client link on the card itself." }
+      ],
+      "images": [
+        { "src": "projects-v5/pages-guide-card-375.png", "label": "A guide card on a phone" },
+        { "src": "projects-v5/pages-guide-sheet-375.png", "label": "Its side sheet" }
+      ]
+    },
+    {
+      "id": "pg-v4-copy",
+      "group": "pages",
+      "kind": "question",
+      "title": "The unreleased v4.0.0 copy is removed",
+      "what": "The v4.0.0 design system files, never released and linked by no page, are removed on this branch.",
+      "options": [
+        { "value": "a", "label": "Removed", "description": "As built. Recommended.", "recommended": true, "asBuilt": true },
+        { "value": "b", "label": "Keep it for now", "description": "Until feat/ds-v4-reskin is merged on its own." }
+      ]
+    },
+    {
+      "id": "dp-delete-route",
+      "group": "downpage",
+      "kind": "question",
+      "title": "Deleting a route asks first, in red",
+      "what": "Deleting a monitored route opens a red confirm, then a success toast.",
+      "options": [
+        { "value": "a", "label": "Red confirm", "description": "As built. Recommended.", "recommended": true, "asBuilt": true },
+        { "value": "b", "label": "Delete at once, then undo", "description": "The undo toast could put it back, but its health history restarts." }
+      ],
+      "records": ["D-115"],
+      "images": [{ "src": "projects-v5/downpage-delete-confirm-375.png", "label": "The delete confirm on a phone" }]
+    },
+    {
+      "id": "dp-forget-host",
+      "group": "downpage",
+      "kind": "question",
+      "title": "Forgetting a detected host asks first, in red",
+      "what": "Forgetting a host under « New routes detected » opens a red confirm; nothing can put it back.",
+      "options": [
+        { "value": "a", "label": "Red confirm", "description": "As built. Recommended.", "recommended": true, "asBuilt": true },
+        { "value": "b", "label": "Forget at once", "description": "No confirm: the host comes back by itself when the Worker sees it again. No undo." }
+      ],
+      "images": [{ "src": "projects-v5/downpage-admin-1280.png", "label": "The admin on a desk: New routes detected, with its ×" }]
+    },
+    {
+      "id": "dp-banner",
+      "group": "downpage",
+      "kind": "question",
+      "title": "Global banner: Save, then undo",
+      "what": "The global banner is still a form with Save (status and message together), then the undo toast, with no confirm.",
+      "options": [
+        { "value": "a", "label": "Save, then undo", "description": "As built. Recommended.", "recommended": true, "asBuilt": true },
+        { "value": "b", "label": "Neutral confirm", "description": "Asks first, as it changes what every visitor sees." },
+        { "value": "c", "label": "Apply on pick", "description": "As a route's force status does." }
+      ],
+      "images": [{ "src": "projects-v5/downpage-admin-1280.png", "label": "The admin on a desk: Global page banner at the top" }]
+    },
+    {
+      "id": "dp-bulk-message",
+      "group": "downpage",
+      "kind": "question",
+      "title": "Bulk public message in a short dialog",
+      "what": "With routes ticked, Public message in the bulk bar opens a short dialog.",
+      "options": [
+        { "value": "a", "label": "Short dialog", "description": "As built. Recommended.", "recommended": true, "asBuilt": true },
+        { "value": "b", "label": "Fields in the bar", "description": "As the first pass had." }
+      ],
+      "images": [{ "src": "projects-v5/downpage-admin-1280.png", "label": "The admin on a desk: the bulk bar at the bottom" }]
+    },
+    {
+      "id": "dp-log-panel",
+      "group": "downpage",
+      "kind": "question",
+      "title": "A check log opens in the side panel",
+      "what": "A check log entry opens in the side panel with its response headers and body.",
+      "options": [
+        { "value": "a", "label": "Side panel", "description": "As built. Recommended.", "recommended": true, "asBuilt": true },
+        { "value": "b", "label": "Opens in place", "description": "The row grows open, as the first pass had; the design system's table has no such row." }
+      ],
+      "images": [{ "src": "projects-v5/downpage-log-panel-375.png", "label": "A log entry in the panel, on a phone" }]
+    },
+    {
+      "id": "dp-log-phone",
+      "group": "downpage",
+      "kind": "question",
+      "title": "Check logs on a phone stay a table",
+      "what": "On a phone the check logs stay a table that scrolls sideways, with the time column held.",
+      "options": [
+        { "value": "a", "label": "Table", "description": "As built. Recommended.", "recommended": true, "asBuilt": true },
+        { "value": "b", "label": "Phone rows", "description": "The table's own list rows on a phone." }
+      ]
+    },
+    {
+      "id": "dp-keys",
+      "group": "downpage",
+      "kind": "question",
+      "title": "J, K and X work inside the routes list only",
+      "what": "The single keys that move and tick in the routes list work only while the focus is in the list.",
+      "options": [
+        { "value": "a", "label": "Inside the list", "description": "As built. Recommended.", "recommended": true, "asBuilt": true },
+        { "value": "b", "label": "Anywhere on the page" }
+      ]
+    },
+    {
+      "id": "dp-select-all",
+      "group": "downpage",
+      "kind": "question",
+      "title": "No select-all box on the routes list",
+      "what": "The design system's list has no select-all box, so it is gone: Shift+click ticks a range and X ticks a row.",
+      "options": [
+        { "value": "a", "label": "No select-all", "description": "As built. Recommended: the design system's list as it is.", "recommended": true, "asBuilt": true },
+        { "value": "b", "label": "Bring one back", "description": "A local box until the design system has one." }
+      ],
+      "images": [{ "src": "projects-v5/downpage-admin-1280.png", "label": "The admin on a desk: Monitored routes" }]
+    },
+    {
+      "id": "dp-log-time",
+      "group": "downpage",
+      "kind": "question",
+      "title": "Log times read « Dec 17, 04:24:12 »",
+      "what": "Log times are short English (Canada) dates with a 24 h clock.",
+      "options": [
+        { "value": "a", "label": "Short date", "description": "As built. Recommended.", "recommended": true, "asBuilt": true },
+        { "value": "b", "label": "The browser's full date", "description": "The browser's full date and time, as before." }
+      ],
+      "images": [{ "src": "projects-v5/downpage-log-panel-375.png", "label": "The time above the route name" }]
+    },
+    {
+      "id": "dp-undo-words",
+      "group": "downpage",
+      "kind": "question",
+      "title": "Undo toasts: short title, route name below",
+      "what": "An undo toast says what happened in a short title, with the route's name on the muted line: « Off the public page » over « UDesign website ».",
+      "options": [
+        { "value": "a", "label": "As built", "description": "Recommended.", "recommended": true, "asBuilt": true },
+        { "value": "b", "label": "Other wording", "description": "Say which in a note." }
+      ],
+      "images": [{ "src": "projects-v5/downpage-undo-toast-375.png", "label": "An undo toast on a phone" }]
+    },
+    {
+      "id": "dp-carried",
+      "group": "downpage",
+      "kind": "question",
+      "title": "Four first-pass choices kept",
+      "what": "Kept from the first pass: the public page pinned light, FR and EN as two plain buttons, the admin in English, and Appearance as the dashboard's last section. The README's « 5 clicks on the logo » sentence is gone (first-pass pick 7a).",
+      "options": [
+        { "value": "a", "label": "Keep all four", "description": "As built. Recommended.", "recommended": true, "asBuilt": true },
+        { "value": "b", "label": "Change one", "description": "Say which in a note." }
+      ],
+      "images": [{ "src": "projects-v5/downpage-public-down-375.png", "label": "The public page on a phone" }]
+    },
+    {
+      "id": "dp-phone-format",
+      "group": "downpage",
+      "kind": "question",
+      "title": "The phone number's format on the status page",
+      "what": "The status page shows « 819 481 1022 », while the business canon writes « 819 481-1022 »; the session left your copy as it was.",
+      "options": [
+        { "value": "a", "label": "Match the canon", "description": "819 481-1022. Recommended: the canon is the number's one home, and the selection pages already write it so.", "recommended": true },
+        { "value": "b", "label": "Keep as written", "description": "819 481 1022.", "asBuilt": true }
+      ],
+      "images": [{ "src": "projects-v5/downpage-public-down-375.png", "label": "The call button on a phone" }]
+    },
+    {
+      "id": "xk-own-tool",
+      "group": "xkeyscore",
+      "kind": "question",
+      "title": "XKEYSCORE's local tool stays its own tool",
+      "what": "XKEYLOCAL/ui stays a separate tool with its own pin of the design system (first-pass Q1).",
+      "options": [
+        { "value": "a", "label": "Its own tool", "description": "As built. Recommended.", "recommended": true, "asBuilt": true },
+        { "value": "b", "label": "Fold it into GlobalVision" }
+      ]
+    },
+    {
+      "id": "xk-density",
+      "group": "xkeyscore",
+      "kind": "question",
+      "title": "No density choice in Settings",
+      "what": "Density only changes table rows and this tool has no table, so the choice is hidden; the single-key switch is left out too, as the tool has no single keys.",
+      "options": [
+        { "value": "a", "label": "Hidden", "description": "As built. Recommended: the choice would change nothing.", "recommended": true, "asBuilt": true },
+        { "value": "b", "label": "Show both anyway" }
+      ],
+      "records": ["D-11", "Δ-100"],
+      "images": [{ "src": "projects-v5/xkeyscore-settings-375.png", "label": "Settings on a phone" }]
+    },
+    {
+      "id": "xk-skip",
+      "group": "xkeyscore",
+      "kind": "question",
+      "title": "Skip asks nothing first",
+      "what": "Skip only adds a local docs/<domain>/ folder and sends nothing outside the tool, so it runs at once and a toast says what changed.",
+      "options": [
+        { "value": "a", "label": "No confirm", "description": "As built. Recommended.", "recommended": true, "asBuilt": true },
+        { "value": "b", "label": "Neutral confirm", "description": "It cannot be undone from the tool." }
+      ],
+      "images": [{ "src": "projects-v5/xkeyscore-skip-toast-375.png", "label": "After Skip, on a phone" }]
+    },
+    {
+      "id": "xk-system-live",
+      "group": "xkeyscore",
+      "kind": "question",
+      "title": "System theme follows the device live",
+      "what": "System now follows a light or dark change at once on every page, as in GlobalVision; the first pass left it to the next load.",
+      "options": [
+        { "value": "a", "label": "Live on every page", "description": "As built. Recommended.", "recommended": true, "asBuilt": true },
+        { "value": "b", "label": "At the next load" }
+      ]
+    },
+    {
+      "id": "xk-sync-confirm",
+      "group": "xkeyscore",
+      "kind": "question",
+      "title": "Only a run with Sync to NocoDB asks first",
+      "what": "A run with Sync to NocoDB asks in a neutral confirm, since it writes outside the tool; a live run without it, and a test run, start at once, though a live run fetches the distributor's whole catalog.",
+      "options": [
+        { "value": "a", "label": "Only with Sync", "description": "As built. Recommended.", "recommended": true, "asBuilt": true },
+        { "value": "b", "label": "Every live run asks" }
+      ],
+      "records": ["D-115"],
+      "images": [{ "src": "projects-v5/xkeyscore-sync-confirm-375.png", "label": "The sync confirm on a phone" }]
+    },
+    {
+      "id": "xk-error-toasts",
+      "group": "xkeyscore",
+      "kind": "question",
+      "title": "Errors are plain toasts that stay",
+      "what": "Errors such as « Could not reach the backend » show as toasts with the backend's status below, and stay until closed.",
+      "options": [
+        { "value": "a", "label": "Toasts", "description": "As built. Recommended.", "recommended": true, "asBuilt": true },
+        { "value": "b", "label": "An alert near the button", "description": "Inline, beside what failed." }
+      ]
+    },
+    {
+      "id": "xk-invalid-url",
+      "group": "xkeyscore",
+      "kind": "question",
+      "title": "« Invalid URL » on Skip is a toast",
+      "what": "A bad URL on Skip shows a toast, not an error under the URL field.",
+      "options": [
+        { "value": "a", "label": "Toast", "description": "As built. Recommended.", "recommended": true, "asBuilt": true },
+        { "value": "b", "label": "Field error", "description": "Under the URL input, which needs a field wrapper first." }
+      ]
+    },
+    {
+      "id": "pq-appearance",
+      "group": "parquet",
+      "kind": "question",
+      "title": "Appearance in a dialog",
+      "what": "The toolbar's Appearance button opens a dialog with two segmented choices, theme and density: the static twin of the settings section (D-70).",
+      "options": [
+        { "value": "a", "label": "A dialog", "description": "As built. Recommended.", "recommended": true, "asBuilt": true },
+        { "value": "b", "label": "Two selects in the toolbar" },
+        { "value": "c", "label": "Theme only", "description": "No density." }
+      ],
+      "records": ["D-70"],
+      "images": [{ "src": "projects-v5/parquet-appearance-375.png", "label": "Appearance on a phone" }]
+    },
+    {
+      "id": "pq-columns",
+      "group": "parquet",
+      "kind": "question",
+      "title": "Fewer columns on each row",
+      "what": "Each table keeps its main columns (Latest stock: Product, Variant, New stock, Change, Days left, Type) and moves the rest, such as SKU and Previous stock, to the side sheet; Catalog lookup and Explorer keep SKU.",
+      "options": [
+        { "value": "a", "label": "As built", "description": "Recommended: every CSV still has every column.", "recommended": true, "asBuilt": true },
+        { "value": "b", "label": "SKU on every table", "description": "Drop something else instead; say what in a note." }
+      ],
+      "images": [{ "src": "projects-v5/parquet-latest-1280.png", "label": "Latest changes on a desk" }]
+    },
+    {
+      "id": "pq-chip-operator",
+      "group": "parquet",
+      "kind": "question",
+      "title": "Filter chips choose « is » or « is not »",
+      "what": "A filter chip's operator is a choice between is and is not, since DESIGN.md makes the operator part of the chip.",
+      "options": [
+        { "value": "a", "label": "is or is not", "description": "As built. Recommended.", "recommended": true, "asBuilt": true },
+        { "value": "b", "label": "« is » only", "description": "Shown as plain text." }
+      ],
+      "images": [{ "src": "projects-v5/parquet-filters-1280.png", "label": "A chip under + Filter, on a desk" }]
+    },
+    {
+      "id": "pq-phone-tables",
+      "group": "parquet",
+      "kind": "question",
+      "title": "Tables on a phone stay tables",
+      "what": "On a phone each table scrolls sideways with its title column held, instead of the design system table's phone list rows.",
+      "options": [
+        { "value": "a", "label": "Tables", "description": "As built. Recommended.", "recommended": true, "asBuilt": true },
+        { "value": "b", "label": "List rows under 768 px", "description": "25 a page; a larger change." }
+      ],
+      "images": [{ "src": "projects-v5/parquet-latest-375.png", "label": "Latest changes on a phone" }]
+    },
+    {
+      "id": "pq-tests",
+      "group": "parquet",
+      "kind": "question",
+      "title": "Tests stay outside the repo",
+      "what": "The 13 test files stay outside the Parquet repository, as today (first-pass question 2, never answered).",
+      "options": [
+        { "value": "a", "label": "Outside", "description": "As built. Recommended.", "recommended": true, "asBuilt": true },
+        { "value": "b", "label": "Add them", "description": "The 13 files and the SANMAR19 fixture go into the repo." }
+      ]
+    },
+    {
+      "id": "pq-page-size",
+      "group": "parquet",
+      "kind": "question",
+      "title": "Rows-per-page select kept",
+      "what": "Each table keeps a rows-per-page select beside its page buttons, though the design system table has none.",
+      "options": [
+        { "value": "a", "label": "Keep it", "description": "As built. Recommended.", "recommended": true, "asBuilt": true },
+        { "value": "b", "label": "Drop it", "description": "A fixed 50 rows a page." }
+      ],
+      "images": [{ "src": "projects-v5/parquet-latest-1280.png", "label": "Show 50 rows, under the first table" }]
+    },
+    {
+      "id": "pq-inbound",
+      "group": "parquet",
+      "kind": "question",
+      "title": "Inbound breakdowns: headings and order",
+      "what": "On the inbound fix branch, each breakdown has a heading (By ETA date, By product, By vendor, Out of stock, inbound expected), and the product and vendor ones sort by incoming units.",
+      "options": [
+        { "value": "a", "label": "As built", "description": "Recommended.", "recommended": true, "asBuilt": true },
+        { "value": "b", "label": "Other headings or order", "description": "Say which in a note." }
+      ],
+      "images": [{ "src": "projects-v5/parquet-inbound-1280.png", "label": "The inbound workspace on a desk (WCS sample)" }]
+    },
+    {
+      "id": "gt-filters",
+      "group": "gatts",
+      "kind": "question",
+      "title": "Category and margin filters are dropdowns",
+      "what": "A static page has no filter bar, and 13 categories make a dropdown by D-49.",
+      "options": [
+        { "value": "a", "label": "Dropdowns", "description": "As built. Recommended.", "recommended": true, "asBuilt": true },
+        { "value": "b", "label": "Button choices", "description": "A row of choice buttons." },
+        { "value": "c", "label": "Local chips", "description": "Drawn locally with stronger edges (first-pass R1)." }
+      ],
+      "records": ["D-49"],
+      "images": [{ "src": "projects-v5/gatts-filters-375.png", "label": "The filters on a phone" }]
+    },
+    {
+      "id": "gt-cards",
+      "group": "gatts",
+      "kind": "question",
+      "title": "Product cards: photo, name, one line",
+      "what": "Cards are the design system's product tile: photo, name and one line « SKU · price · stock »; the green in-stock tag is gone (show less, first-pass Q3).",
+      "options": [
+        { "value": "a", "label": "As built", "description": "Recommended: margin has its own filter, and the table shows every figure.", "recommended": true, "asBuilt": true },
+        { "value": "b", "label": "Bring back the stock tag" },
+        { "value": "c", "label": "A margin tag instead", "description": "The one coloured tag shows the margin (first-pass Q3 b)." }
+      ],
+      "images": [{ "src": "projects-v5/gatts-grid-375.png", "label": "The cards on a phone" }]
+    },
+    {
+      "id": "gt-table-row",
+      "group": "gatts",
+      "kind": "question",
+      "title": "In the table, the product title opens the detail",
+      "what": "A table row has no press of its own; the product title opens the detail, and the Details column is gone.",
+      "options": [
+        { "value": "a", "label": "The title opens it", "description": "As built. Recommended.", "recommended": true, "asBuilt": true },
+        { "value": "b", "label": "The whole row opens it" }
+      ],
+      "images": [{ "src": "projects-v5/gatts-table-1280.png", "label": "The table on a desk" }]
+    },
+    {
+      "id": "gt-dialog-width",
+      "group": "gatts",
+      "kind": "question",
+      "title": "Detail dialog at the standard large width",
+      "what": "The detail opens at the design system's large width (40rem), as shipped.",
+      "options": [
+        { "value": "a", "label": "Standard large", "description": "As built. Recommended.", "recommended": true, "asBuilt": true },
+        { "value": "b", "label": "Wider, locally", "description": "A local size; GlobalVision has asked the design system for wider dialogs." }
+      ],
+      "images": [{ "src": "projects-v5/gatts-detail-1280.png", "label": "The detail on a desk" }]
+    },
+    {
+      "id": "gt-dialog-focus",
+      "group": "gatts",
+      "kind": "question",
+      "title": "Tab can leave a dialog for the browser's toolbar",
+      "what": "Dialogs are the design system's native modals: the page behind is locked, but Tab past the last button reaches the browser's own toolbar (v4's local trap looped).",
+      "options": [
+        { "value": "a", "label": "As shipped", "description": "Recommended: no local code over the design system part.", "recommended": true, "asBuilt": true },
+        { "value": "b", "label": "Add a local loop", "description": "Tab stays inside, as in v4." }
+      ]
+    },
+    {
+      "id": "gt-port",
+      "group": "gatts",
+      "kind": "question",
+      "title": "npm start serves on port 3450",
+      "what": "npm start now uses the project's own small server on 3450; it was npx serve on 3300, which is in GlobalVision's range and downloads a package.",
+      "options": [
+        { "value": "a", "label": "3450", "description": "As built. Recommended.", "recommended": true, "asBuilt": true },
+        { "value": "b", "label": "Keep 3300" }
+      ]
+    },
+    {
+      "id": "gt-q1-standalone",
+      "group": "gatts",
+      "kind": "question",
+      "title": "The Gatts viewer stays standalone for now",
+      "what": "It stays one static page that opens by double-click, with one supplier's data and its own scraper (first-pass Q1).",
+      "options": [
+        { "value": "a", "label": "Standalone, XKEYSCORE later", "description": "As built. Recommended: fold it in once XKEYSCORE has a shared supplier catalog view.", "recommended": true, "asBuilt": true },
+        { "value": "b", "label": "Fold into XKEYSCORE now", "description": "A rebuild in XKEYSCORE's stack, with no new feature." },
+        { "value": "c", "label": "GlobalVision's catalog tools later" }
+      ]
+    },
+    {
+      "id": "gt-q4-language",
+      "group": "gatts",
+      "kind": "question",
+      "title": "The interface stays in English",
+      "what": "The page is in English, with the supplier's French product names (first-pass Q4).",
+      "options": [
+        { "value": "a", "label": "English", "description": "As built. Recommended: an internal tool.", "recommended": true, "asBuilt": true },
+        { "value": "b", "label": "French (Canada)" }
+      ]
+    },
+    {
+      "id": "gt-q5-theme",
+      "group": "gatts",
+      "kind": "question",
+      "title": "Default theme follows the computer",
+      "what": "The old page was always dark; it now starts on System, and Dark stays one choice away under Appearance (first-pass Q5).",
+      "options": [
+        { "value": "a", "label": "System", "description": "As built. Recommended.", "recommended": true, "asBuilt": true },
+        { "value": "b", "label": "Dark", "description": "As the old page." }
+      ]
+    },
+    {
+      "id": "gt-q6-fonts",
+      "group": "gatts",
+      "kind": "question",
+      "title": "Fonts from Google Fonts",
+      "what": "Geist and JetBrains Mono load from Google Fonts, as the design system's static example does; with no network the page keeps its layout with fallback fonts (first-pass Q6).",
+      "options": [
+        { "value": "a", "label": "Google Fonts", "description": "As built. Recommended.", "recommended": true, "asBuilt": true },
+        { "value": "b", "label": "Local copies", "description": "Both fonts copied into the folder, for true offline use." }
+      ]
+    },
+    {
+      "id": "gt-r2-columns",
+      "group": "gatts",
+      "kind": "question",
+      "title": "The table keeps all 9 columns",
+      "what": "The table stays the full comparison view, Category included, though Category is also a filter (first-pass R2).",
+      "options": [
+        { "value": "a", "label": "All 9", "description": "As built. Recommended: the table is where figures sit side by side.", "recommended": true, "asBuilt": true },
+        { "value": "b", "label": "Drop Category" }
+      ],
+      "images": [{ "src": "projects-v5/gatts-table-1280.png", "label": "The table on a desk" }]
+    },
+    {
+      "id": "gt-r3-escape",
+      "group": "gatts",
+      "kind": "question",
+      "title": "Escape clears the search",
+      "what": "The search field clears on Escape, the browser's own search behaviour (first-pass R3).",
+      "options": [
+        { "value": "a", "label": "Keep it", "description": "As built. Recommended.", "recommended": true, "asBuilt": true },
+        { "value": "b", "label": "A plain text field", "description": "Escape does nothing there, as before." }
+      ]
+    },
+    {
+      "id": "gt-r4-spec-sheet",
+      "group": "gatts",
+      "kind": "question",
+      "title": "The spec sheet tag becomes a link, later",
+      "what": "Products carry a raw tag such as « pdf_https://cdn.shopify.com/...Fiche_Produit.pdf », shown as text today (first-pass R4).",
+      "options": [
+        { "value": "a", "label": "A « Fiche produit (PDF) » link, later", "description": "Recommended: a feature for a later pass, not part of this move.", "recommended": true },
+        { "value": "b", "label": "Leave the raw tag", "description": "As built.", "asBuilt": true }
+      ]
+    },
+    {
+      "id": "gt-r5-wrap",
+      "group": "gatts",
+      "kind": "question",
+      "title": "Long titles wrap in the detail",
+      "what": "A long title wraps in the detail's header, up to 5 lines on a phone (first-pass R5).",
+      "options": [
+        { "value": "a", "label": "Wrap", "description": "As built. Recommended.", "recommended": true, "asBuilt": true },
+        { "value": "b", "label": "Two lines, full title below", "description": "Two lines in the header, the whole title at the top of the body." }
+      ],
+      "images": [{ "src": "projects-v5/gatts-detail-longtitle-375.png", "label": "A long title on a phone" }]
+    },
+    {
+      "id": "pt-look",
+      "group": "portal",
+      "kind": "question",
+      "title": "Which look for the client portal",
+      "what": "Four looks on v5 for the Invoice Ninja client portal; nothing is deployed. The preview uses Invoice Ninja 5.13.26 markup, so the chosen look gets a recheck on live 5.14.1 before it goes up.",
+      "options": [
+        { "value": "a", "label": "A, Canevas calme", "description": "Recommended: v5's own quiet look, light and dark, the accent only on Payer maintenant or Approuver.", "recommended": true },
+        { "value": "b", "label": "B, Vitrine", "description": "Bold: cream page, ink header band, large type, white cards. Light only." },
+        { "value": "c", "label": "C, Atelier", "description": "In between: warmer, still dense; light and dark. The runner-up." },
+        { "value": "d", "label": "D, Papier", "description": "Print-like, after the client PDFs. Light only." },
+        { "value": "e", "label": "Keep today's look", "description": "« avant » in the sheet: the live portal as it is.", "asBuilt": true }
+      ],
+      "images": [
+        { "src": "projects-v5/portal-comparaison.png", "label": "Today (avant), then A to D, side by side" },
+        { "src": "projects-v5/portal-a-dashboard-375.png", "label": "A, Canevas calme, on a phone" }
+      ]
+    },
+    {
+      "id": "pt-contract",
+      "group": "portal",
+      "kind": "question",
+      "title": "The live portal's check stays as it is",
+      "what": "The deployed portal's contract test and custom.css stay untouched, since the contract freezes the old colours and the accent-filled menu that v5 forbids. The looks have their own checker; promoting one updates the contract.",
+      "options": [
+        { "value": "a", "label": "Keep it untouched", "description": "As built. Recommended.", "recommended": true, "asBuilt": true },
+        { "value": "b", "label": "Relax it now", "description": "Change the deployed contract before a look is chosen." }
+      ]
+    },
+    {
+      "id": "pt-nav-accent",
+      "group": "portal",
+      "kind": "question",
+      "title": "No accent fill in the portal's menu",
+      "what": "The current menu tab has no accent in A and D (the operations rule); C uses a light accent wash with a deep accent line, B an ink pill.",
+      "options": [
+        { "value": "a", "label": "As built", "description": "Recommended.", "recommended": true, "asBuilt": true },
+        { "value": "b", "label": "Today's accent-filled tab", "description": "Kept in every look." }
+      ],
+      "images": [{ "src": "projects-v5/portal-comparaison.png", "label": "The menus, left of each dashboard" }]
+    },
+    {
+      "id": "pt-fonts",
+      "group": "portal",
+      "kind": "question",
+      "title": "System fonts on the portal",
+      "what": "Invoice Ninja serves no brand font and custom CSS cannot ship font files, so the looks use the system's fonts, with Geist first if a client happens to have it.",
+      "options": [
+        { "value": "a", "label": "System fonts", "description": "As built. Recommended.", "recommended": true, "asBuilt": true },
+        { "value": "b", "label": "Google Fonts", "description": "A third party on the client's invoice page." },
+        { "value": "c", "label": "Self-hosted", "description": "Through the blade and Docker path: a rebuild." }
+      ]
+    },
+    {
+      "id": "pt-dark",
+      "group": "portal",
+      "kind": "question",
+      "title": "Dark mode on the portal",
+      "what": "A and C follow the device's setting, B and D stay light; PDFs, payment pages and Stripe fields stay light in every look, as Invoice Ninja has no dark mode.",
+      "options": [
+        { "value": "a", "label": "As built", "description": "Recommended.", "recommended": true, "asBuilt": true },
+        { "value": "b", "label": "Light only everywhere" }
+      ]
+    },
+    {
+      "id": "pt-primary-colour",
+      "group": "portal",
+      "kind": "question",
+      "title": "Is the portal colour setting #c79f6b?",
+      "what": "The preview assumes Invoice Ninja's portal colour is #c79f6b. A few things follow that setting directly (dashboard icons, the PDF loader); the looks override the rest.",
+      "options": [
+        { "value": "a", "label": "Yes, #c79f6b", "description": "As the preview assumes. Recommended.", "recommended": true, "asBuilt": true },
+        { "value": "b", "label": "Another colour", "description": "Say which in a note; those few things follow it." }
+      ]
+    },
+    {
+      "id": "pt-footer",
+      "group": "portal",
+      "kind": "question",
+      "title": "The portal's footer",
+      "what": "The preview shows the white-label (paid plan) footer, « Tous droits réservés ».",
+      "options": [
+        { "value": "a", "label": "Yes, we have white-label", "description": "As the preview shows. Recommended.", "recommended": true, "asBuilt": true },
+        { "value": "b", "label": "No, the free plan's footer", "description": "The live footer then differs from the preview." }
+      ]
+    },
+    {
+      "id": "pt-d-button",
+      "group": "portal",
+      "kind": "question",
+      "title": "D's commit button is ink",
+      "what": "In D, Papier, Payer maintenant and Approuver are ink, not the accent, for its print look. It matters only if you pick D.",
+      "options": [
+        { "value": "a", "label": "Ink", "description": "As built. Recommended.", "recommended": true, "asBuilt": true },
+        { "value": "b", "label": "Accent like the others" }
+      ]
+    }
+  ],
+  "coverage": [
+    { "line": "boutique: Apparence words (APPEARANCE_WORDS)", "item": "bq-words" },
+    { "line": "boutique pick 1", "item": "bq-close-confirm" },
+    { "line": "boutique pick 2", "item": "bq-unmark-confirm" },
+    { "line": "boutique pick 3", "item": "bq-leave-confirm" },
+    { "line": "boutique pick 4", "item": "bq-people-phone" },
+    { "line": "boutique pick 5", "item": "bq-hidden-prices" },
+    { "line": "boutique pick 6", "item": "bq-entry-tables" },
+    { "line": "boutique pick 7", "item": "bq-staff-slug" },
+    { "line": "pages pick 1", "item": "pg-light" },
+    { "line": "pages pick 2", "item": "pg-stock-split" },
+    { "line": "pages pick 3", "item": "pg-index-cards" },
+    { "line": "pages pick 4", "item": "pg-other-products" },
+    { "line": "pages pick 5", "item": "pg-fit-route" },
+    { "line": "pages pick 6", "item": "pg-route-badges" },
+    { "line": "pages pick 7", "item": "pg-mailto" },
+    { "line": "pages pick 8", "item": "pg-min-js" },
+    { "line": "pages pick 9", "item": "pg-settings-title" },
+    { "line": "pages pick 10", "item": "pg-font-rows" },
+    { "line": "pages pick 11", "item": "pg-runner-quiet" },
+    { "line": "pages pick 12", "item": "pg-toggle-tone" },
+    { "line": "pages pick 13", "item": "pg-copy-primary" },
+    { "line": "pages pick 14", "item": "pg-copy-prompt" },
+    { "line": "pages pick 15", "item": "pg-system-live" },
+    { "line": "pages pick 16", "item": "pg-guide-cards" },
+    { "line": "pages pick 17", "item": "pg-v4-copy" },
+    { "line": "downpage pick 1", "item": "dp-delete-route" },
+    { "line": "downpage pick 2", "item": "dp-forget-host" },
+    { "line": "downpage pick 3", "item": "dp-banner" },
+    { "line": "downpage pick 4", "item": "dp-bulk-message" },
+    { "line": "downpage pick 5", "item": "dp-log-panel" },
+    { "line": "downpage pick 6", "item": "dp-log-phone" },
+    { "line": "downpage pick 7", "item": "dp-keys" },
+    { "line": "downpage pick 8", "item": "dp-select-all" },
+    { "line": "downpage pick 9", "item": "dp-log-time" },
+    { "line": "downpage pick 10", "item": "dp-undo-words" },
+    { "line": "downpage pick 11 (first-pass choices)", "item": "dp-carried" },
+    { "line": "downpage pick 11 (phone number)", "item": "dp-phone-format" },
+    { "line": "xkeyscore pick 1 (Q1)", "item": "xk-own-tool" },
+    { "line": "xkeyscore pick 2 (Q2)", "item": "xk-density" },
+    { "line": "xkeyscore pick 3 (Q3)", "item": "xk-skip" },
+    { "line": "xkeyscore pick 4 (Q4)", "item": "xk-system-live" },
+    { "line": "xkeyscore pick 5", "item": "xk-sync-confirm" },
+    { "line": "xkeyscore pick 6", "item": "xk-error-toasts" },
+    { "line": "xkeyscore pick 7", "item": "xk-invalid-url" },
+    { "line": "parquet pick 1", "item": "pq-appearance" },
+    { "line": "parquet pick 2", "item": "pq-columns" },
+    { "line": "parquet pick 3", "item": "pq-chip-operator" },
+    { "line": "parquet pick 4", "item": "pq-phone-tables" },
+    { "line": "parquet pick 5", "item": "pq-tests" },
+    { "line": "parquet pick 6", "item": "pq-page-size" },
+    { "line": "parquet inbound fix pick", "item": "pq-inbound" },
+    { "line": "gatts P1 and first-pass R1", "item": "gt-filters" },
+    { "line": "gatts P2 and first-pass Q3", "item": "gt-cards" },
+    { "line": "gatts P3", "item": "gt-table-row" },
+    { "line": "gatts P4", "item": "gt-dialog-width" },
+    { "line": "gatts P7", "item": "gt-dialog-focus" },
+    { "line": "gatts P8", "item": "gt-port" },
+    { "line": "gatts first-pass Q1", "item": "gt-q1-standalone" },
+    { "line": "gatts first-pass Q4", "item": "gt-q4-language" },
+    { "line": "gatts first-pass Q5", "item": "gt-q5-theme" },
+    { "line": "gatts first-pass Q6", "item": "gt-q6-fonts" },
+    { "line": "gatts first-pass R2", "item": "gt-r2-columns" },
+    { "line": "gatts first-pass R3", "item": "gt-r3-escape" },
+    { "line": "gatts first-pass R4", "item": "gt-r4-spec-sheet" },
+    { "line": "gatts first-pass R5", "item": "gt-r5-wrap" },
+    { "line": "portal: looks A to D", "item": "pt-look" },
+    { "line": "portal pick 1", "item": "pt-contract" },
+    { "line": "portal pick 2", "item": "pt-nav-accent" },
+    { "line": "portal pick 3", "item": "pt-fonts" },
+    { "line": "portal pick 4", "item": "pt-dark" },
+    { "line": "portal pick 5", "item": "pt-primary-colour" },
+    { "line": "portal pick 6", "item": "pt-footer" },
+    { "line": "portal pick 7", "item": "pt-d-button" }
+  ]
+}
