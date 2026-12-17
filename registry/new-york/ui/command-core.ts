@@ -10,7 +10,8 @@
 //   the label ranks above the keywords. Each word of the query must match somewhere.
 // - Recent holds the last 5 ids run, newest first; only ids still registered show.
 // - A source searches the product's records (jobs, clients) on each change of the query, 150ms after
-//   the last key, and the change before it is aborted.
+//   the last key, and the change before it is aborted. The client never filters a source's results;
+//   the server found them. They follow the group's ranked items in the order the source returned them.
 
 /** One row of the menu. Icon is a React node in command-menu.tsx; this file never draws it. */
 export interface CommandItem<Icon = unknown> {
@@ -264,17 +265,22 @@ export function buildSections<Icon = unknown>({ items, query, context, recent = 
   }
   context?.items.forEach((item) => add("context", item))
   items.forEach((item) => add(item.group === "recent" || item.group === "context" ? "goto" : item.group, item))
-  found.forEach((item) => add(item.group, item))
+  // The sources' results, apart: the server found them, so the client never filters or re-ranks them.
+  const foundByGroup = new Map<string, CommandItem<Icon>[]>()
+  found.forEach((item) => {
+    const list = foundByGroup.get(item.group) ?? []
+    list.push(item)
+    foundByGroup.set(item.group, list)
+  })
   // A group nobody declared still shows, after the declared ones, labelled by its id.
   const declared = new Set(order.map((group) => group.id))
-  const extra = [...byGroup.keys()].filter((id) => !declared.has(id)).map((id, index) => ({ id, label: id, order: 1000 + index }))
+  const extra = [...new Set([...byGroup.keys(), ...foundByGroup.keys()])].filter((id) => !declared.has(id)).map((id, index) => ({ id, label: id, order: 1000 + index }))
   const sections: CommandSection<Icon>[] = []
   let left = limit
   for (const group of [...order, ...extra]) {
     if (left <= 0) break
-    const list = byGroup.get(group.id)
-    if (!list?.length) continue
-    const shown = group.id === "recent" ? list : rankItems(list, query, collator)
+    const list = byGroup.get(group.id) ?? []
+    const shown = [...(group.id === "recent" ? list : rankItems(list, query, collator)), ...(foundByGroup.get(group.id) ?? [])]
     const rows = shown.slice(0, left).map((item) => ({ key: `${group.id}:${item.id}`, item }))
     if (!rows.length) continue
     left -= rows.length
