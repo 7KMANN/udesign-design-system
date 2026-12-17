@@ -287,6 +287,43 @@ describe("editing a cell", () => {
     expect(onCommit).not.toHaveBeenCalled()
   })
 
+  it("money: the field starts with every decimal the value has, at least two (Δ-258)", async () => {
+    const user = userEvent.setup()
+    const units = [0.035, 12.5, 3, -0.035, 1234.5]
+    render(<Kept initial={units.map((unit, index) => ({ ...LINES[0], id: `u${index}`, unit }))} />)
+    const drafts: string[] = []
+    for (let row = 1; row <= units.length; row += 1) {
+      act(() => cell(row, 3).focus())
+      await user.keyboard("{F2}")
+      drafts.push((within(cell(row, 3)).getByRole("textbox") as HTMLInputElement).value)
+      await user.keyboard("{Escape}")
+    }
+    expect(drafts).toEqual(["0,035", "12,50", "3,00", "-0,035", "1234,50"])
+  })
+
+  it("money: a figure JavaScript writes with an exponent starts written out in digits (Δ-258)", async () => {
+    const user = userEvent.setup()
+    const units = [0.0000001, 1e21]
+    render(<Kept initial={units.map((unit, index) => ({ ...LINES[0], id: `u${index}`, unit }))} />)
+    const drafts: string[] = []
+    for (let row = 1; row <= units.length; row += 1) {
+      act(() => cell(row, 3).focus())
+      await user.keyboard("{F2}")
+      drafts.push((within(cell(row, 3)).getByRole("textbox") as HTMLInputElement).value)
+      await user.keyboard("{Escape}")
+    }
+    expect(drafts).toEqual(["0,0000001", "1000000000000000000000,00"])
+  })
+
+  it("money: an unchanged 0,035 saves nothing (Δ-258)", async () => {
+    const user = userEvent.setup()
+    const onCommit = vi.fn()
+    render(<Kept onCommit={onCommit} initial={[{ ...LINES[0], unit: 0.035 }]} />)
+    act(() => cell(1, 3).focus())
+    await user.keyboard("{Enter}{Enter}")
+    expect(onCommit).not.toHaveBeenCalled()
+  })
+
   it("a second click on the active cell edits it, as a double click does", async () => {
     const user = userEvent.setup()
     render(<Kept />)
@@ -731,6 +768,14 @@ describe("in English", () => {
     // The labels are the page's own; the grid's words are English.
     expect(target(0, 3)).toHaveAccessibleName("Coût unitaire column options")
     expect(cell(1, 3)).toHaveTextContent("$4.50")
+  })
+
+  it("money: the field starts with 0.035 in English (Δ-258)", async () => {
+    const user = userEvent.setup()
+    render(<Kept lang="en" initial={[{ ...LINES[0], unit: 0.035 }]} />)
+    act(() => cell(1, 3).focus())
+    await user.keyboard("{F2}")
+    expect((within(cell(1, 3)).getByRole("textbox") as HTMLInputElement).value).toBe("0.035")
   })
 })
 

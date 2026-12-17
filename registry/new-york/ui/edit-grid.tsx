@@ -251,10 +251,28 @@ export function showValue(meta: EditGridColumnMeta, value: unknown, lang: GridLa
   }
 }
 
-/** A value as its field starts: a figure with the language's decimal mark and no group or sign. */
+/** A figure written out with every decimal it has: "0.035", "1e+21" as its 22 digits; no exponent, no group mark. */
+function plainFigure(value: number): string {
+  const [mantissa, power = "0"] = String(Math.abs(value)).split("e")
+  const [whole, fraction = ""] = mantissa.split(".")
+  const digits = whole + fraction
+  const point = whole.length + Number(power)
+  const written = point <= 0 ? `0.${"0".repeat(-point)}${digits}` : point >= digits.length ? digits + "0".repeat(point - digits.length) : `${digits.slice(0, point)}.${digits.slice(point)}`
+  return value < 0 ? `-${written}` : written
+}
+
+/**
+ * A value as its field starts: a figure with the language's decimal mark and no group mark. Money
+ * keeps every decimal it has, at least two ("0,035", "3,00"), so an untouched field reads back the
+ * stored figure and saves nothing (Δ-258).
+ */
 function draftOf(meta: EditGridColumnMeta, value: unknown, lang: GridLanguage): string {
   if (isEmptyValue(value)) return ""
-  if (meta.kind === "money" && typeof value === "number") return lang === "fr" ? value.toFixed(2).replace(".", ",") : value.toFixed(2)
+  if (meta.kind === "money" && typeof value === "number" && Number.isFinite(value)) {
+    const [whole, fraction = ""] = plainFigure(value).split(".")
+    const figure = `${whole}.${fraction.padEnd(2, "0")}`
+    return lang === "fr" ? figure.replace(".", ",") : figure
+  }
   if (meta.kind === "number" && typeof value === "number") return lang === "fr" ? String(value).replace(".", ",") : String(value)
   return String(value)
 }
@@ -714,7 +732,8 @@ function EditGridInner<TData extends RowData>(
       return false
     }
     setEditing(null)
-    if (parsed.ok) commitCell(row, column, parsed.value)
+    // A field left as it started keeps the value as it is: an untouched 0,035 is not rounded to 0,04.
+    if (parsed.ok && draft !== draftOf(meta, valueOf(row, column), language)) commitCell(row, column, parsed.value)
     if (refocus) focusTarget({ row: was.row, col: was.col })
     return true
   }
