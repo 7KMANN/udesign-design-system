@@ -379,4 +379,22 @@ describe("ConfirmDialog (W2-20)", () => {
     expect(warn.mock.calls.flat().join(" ")).not.toMatch(/Description|aria-describedby/)
     warn.mockRestore()
   })
+
+  it("announces its children with the description: a warning there is part of what is read (Δ-255)", () => {
+    render(
+      <ConfirmDialog defaultOpen title="Fermer la boutique" description="Les commandes s'arrêtent." onConfirm={() => undefined}>
+        <p>3 personnes sont sous le minimum.</p>
+      </ConfirmDialog>,
+    )
+    expect(screen.getByRole("alertdialog")).toHaveAccessibleDescription("Les commandes s'arrêtent. 3 personnes sont sous le minimum.")
+  })
+
+  it("with no description, its children alone describe it; with children false, nothing dangles (Δ-255)", () => {
+    const { rerender } = render(<ConfirmDialog defaultOpen title="Fermer" onConfirm={() => undefined}><p>3 personnes sous le minimum.</p></ConfirmDialog>)
+    expect(screen.getByRole("alertdialog")).toHaveAccessibleDescription("3 personnes sous le minimum.")
+    rerender(<ConfirmDialog defaultOpen title="Fermer" description="Les commandes s'arrêtent." onConfirm={() => undefined}>{false}</ConfirmDialog>)
+    const dialog = screen.getByRole("alertdialog")
+    for (const id of (dialog.getAttribute("aria-describedby") ?? "").split(" ").filter(Boolean)) expect(document.getElementById(id)).not.toBeNull()
+    expect(dialog.querySelector('[data-slot="confirm-dialog-body"]')).toBeNull()
+  })
 })

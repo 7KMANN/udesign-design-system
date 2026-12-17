@@ -531,6 +531,18 @@ describe("Select on Base UI (W5-11, Δ-228)", () => {
     await waitFor(() => expect(screen.queryByRole("listbox")).toBeNull())
     await waitFor(() => expect(trigger).toHaveFocus())
   })
+
+  it("draws its chevron with no text: the trigger's text is the label alone (Δ-253)", () => {
+    const tree = (
+      <Select defaultValue="embroidered">
+        <SelectTrigger aria-label="Méthode"><SelectValue placeholder="Choisir" /></SelectTrigger>
+        <SelectContent>{METHODS}</SelectContent>
+      </Select>
+    )
+    expect(renderToString(tree)).not.toContain("▼")
+    render(tree)
+    expect(screen.getByRole("combobox", { name: "Méthode" }).textContent).toBe("Brodé")
+  })
 })
 
 function hoverWithMouse(element: HTMLElement) {

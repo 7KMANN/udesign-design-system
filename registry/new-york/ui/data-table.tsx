@@ -218,6 +218,19 @@ const rowLine = "pointer-coarse:mb-[calc(var(--row-divider-width,1px)*-1)] max-m
 const titleClass =
   "pointer-coarse:mb-[calc(var(--row-divider-width,1px)*-1)] max-md:mb-[calc(var(--row-divider-width,1px)*-1)] inline-flex min-h-[var(--touch-target-min)] min-w-[var(--touch-target-min)] items-center rounded-[var(--radius-sm)] text-left font-medium text-[var(--foreground)] underline-offset-2 transition-[transform,scale,background-color] duration-[var(--motion-duration-instant)] ease-[var(--motion-easing-standard)] hover:underline active:scale-[var(--motion-press-scale)] active:bg-[var(--interactive-pressed)] focus-visible:outline focus-visible:outline-[length:var(--focus-ring-width,2px)] focus-visible:outline-offset-[length:var(--focus-ring-offset,2px)] focus-visible:outline-[color:var(--interactive-focus)]"
 
+// Whether one text holds the other as whole words, case ignored: "Commande UD-2041" holds "UD-2041",
+// but "UD-2041" does not hold the figure "20" (Δ-256). Every text holds the empty one.
+const wordCharacter = /[\p{L}\p{N}]/u
+function holdsText(outer: string, inner: string) {
+  const text = outer.toLowerCase()
+  const part = inner.toLowerCase()
+  if (part === "") return true
+  for (let at = text.indexOf(part); at !== -1; at = text.indexOf(part, at + 1)) {
+    if (!wordCharacter.test(text[at - 1] ?? "") && !wordCharacter.test(text[at + part.length] ?? "")) return true
+  }
+  return false
+}
+
 // The trailing "•••": shown on the row's hover, on focus, while its menu is open and on touch, so a
 // long table does not repeat it on every row at rest.
 const moreClass =
@@ -552,11 +565,19 @@ function DataTableInner<TData extends RowData>(
       const own = rowProps?.(row.original) ?? {}
       const label = rowLabel(row.original)
       const menuLabel = rowActionsLabel ? rowActionsLabel(row.original) : words.actions(label)
-      const titleFor = (content: React.ReactNode) => {
+      // The title is named by its cell, then the row label, so a bare figure ("10") or an empty cell
+      // still says which row it opens (Δ-256). Nothing is added where the cell's text holds the label
+      // or the label holds the cell's text; an empty cell holds nothing, and takes the label alone.
+      const titleFor = (content: React.ReactNode, text: string) => {
+        const shown = text.trim()
+        const labelText = label.trim()
+        const held = shown !== "" && (holdsText(shown, labelText) || holdsText(labelText, shown))
+        const extra = held || labelText === "" ? null : <span className="sr-only">{shown ? `, ${label}` : label}</span>
         if (rowHref) {
           return (
             <LinkAs href={rowHref(row.original)} className={titleClass} data-slot="data-table-title">
               {content}
+              {extra}
             </LinkAs>
           )
         }
@@ -564,6 +585,7 @@ function DataTableInner<TData extends RowData>(
           return (
             <button type="button" className={titleClass} data-slot="data-table-title" onClick={() => onOpen(row.original)}>
               {content}
+              {extra}
             </button>
           )
         }
@@ -611,7 +633,7 @@ function DataTableInner<TData extends RowData>(
                 {...stickyFor(cell.column.id)}
                 className={cn(virtual && "truncate whitespace-nowrap", cell.column.id === rowTitle && (rowHref || onOpen) && "py-0", meta?.cellClassName)}
               >
-                {cell.column.id === rowTitle ? titleFor(content) : content}
+                {cell.column.id === rowTitle ? titleFor(content, String(cell.getValue() ?? "")) : content}
               </TableCell>
             )
           })}
@@ -861,6 +883,8 @@ function DataTableInner<TData extends RowData>(
       >
         <Table
           scrollLabel={scrollLabel}
+          // The table is named too, not only its scroll region (Δ-256).
+          aria-label={scrollLabel}
           stickyHeader={stickyHeader}
           stickyColumns={anySticky}
           aria-rowcount={virtual || coarsePaged ? items.length + 1 : undefined}

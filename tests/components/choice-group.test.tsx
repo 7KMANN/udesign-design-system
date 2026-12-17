@@ -248,6 +248,18 @@ describe("ChoiceGroup", () => {
     expect(screen.getByRole("radiogroup", { name: "Taille" })).toBeInTheDocument()
     expect((await axe.run(container)).violations).toEqual([])
   })
+
+  it("puts aria-required, aria-invalid and aria-errormessage on the radiogroup, not its wrapper (Δ-254)", () => {
+    const { container } = render(
+      <ChoiceGroup aria-label="Taille" aria-required="true" aria-invalid="true" aria-errormessage="taille-erreur" choices={[{ value: "s", label: "S" }, { value: "m", label: "M" }]} />,
+    )
+    const group = screen.getByRole("radiogroup", { name: "Taille" })
+    expect(group).toHaveAttribute("aria-required", "true")
+    expect(group).toHaveAttribute("aria-invalid", "true")
+    expect(group).toHaveAttribute("aria-errormessage", "taille-erreur")
+    const wrapper = container.querySelector('[data-slot="choice-group"]')!
+    for (const name of ["aria-required", "aria-invalid", "aria-errormessage"]) expect(wrapper).not.toHaveAttribute(name)
+  })
 })
 
 // D-59: options a participant chooses by their detail, such as each option's price, are rows: a
