@@ -16,10 +16,11 @@ import type { UseSelectionResult } from "@/components/ui/use-selection"
 // - placement="float" (lists): bottom centre of the list's pane, 16 above its foot and the safe area,
 //   as wide as its content up to the pane less 32; 44 high (48 on touch); --popover, --shadow-3,
 //   --radius-lg, --z-sticky; it slides in on fast, not under reduced motion. Below 768px it is fixed
-//   to the screen's foot and sets --toaster-inset-bottom on <html>, so the toasts sit above it. While
-//   it shows it sets --bulk-bar-room on the list (listId): the rows' scroll margin, and under 768px the
-//   list's padding, so no row the keys reach stays under it. Render it last in the scrolling pane,
-//   after the list.
+//   to the screen's foot and sets its own --bulk-bar-inset on <html>, so the toasts sit above it
+//   (Δ-249): --toaster-inset-bottom is the page's, for its own bottom bar, and the bar never writes
+//   it; the Toaster sits above the higher of the two. While it shows it sets --bulk-bar-room on the
+//   list (listId): the rows' scroll margin, and under 768px the list's padding, so no row the keys
+//   reach stays under it. Render it last in the scrolling pane, after the list.
 // - placement="bar" (tables): inline, inside the table's view bar, which keeps one height (Δ-101).
 // - The count, "Select all 312" when every loaded row is ticked and the query finds more, up to 3
 //   ghost actions from 768px (1 below), "•••" with the rest, destructive ones last after a separator,
@@ -153,23 +154,25 @@ const BulkBar = React.forwardRef<HTMLDivElement, BulkBarProps>(
       window.requestAnimationFrame(() => stop?.focus())
     }, [shown, listId])
 
-    // Below 768px the floating bar holds the screen's foot: the toasts sit above it.
+    // Below 768px the floating bar holds the screen's foot: the toasts sit above it, by the bar's own
+    // --bulk-bar-inset (Δ-249). --toaster-inset-bottom belongs to the page (a standing bottom bar), so
+    // the bar neither writes nor removes it; the Toaster takes the higher of the two.
     React.useEffect(() => {
       if (!shown || placement !== "float" || !phone || !node.current) return
       const element = node.current
       const style = document.documentElement.style
-      const update = () => style.setProperty("--toaster-inset-bottom", `${element.offsetHeight + 16}px`)
+      const update = () => style.setProperty("--bulk-bar-inset", `${element.offsetHeight + 16}px`)
       update()
       const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(update)
       observer?.observe(element)
       return () => {
         observer?.disconnect()
-        style.removeProperty("--toaster-inset-bottom")
+        style.removeProperty("--bulk-bar-inset")
       }
     }, [shown, placement, phone])
 
     // The room the floating bar takes over the list's foot: its height, the 16 above and below it and
-    // the safe area, as --bulk-bar-room on the list (listId), as --toaster-inset-bottom is set above.
+    // the safe area, as --bulk-bar-room on the list (listId), as --bulk-bar-inset is set above.
     // The list's rows keep it as their scroll margin, so J and K never bring a row under the bar; under
     // 768px, where the bar is fixed and out of the flow, the list keeps it as its padding too.
     React.useEffect(() => {

@@ -1160,7 +1160,9 @@ assert.ok(bulkBarItem.dependencies.includes("@base-ui/react@~1.9.0"), "the bulk 
 assert.ok(core.files.some((file) => file.path.endsWith("/bulk-bar.tsx")), "the bulk bar is in core from v5.0.0 (Δ-240)")
 assert.match(files["bulk-bar.tsx"], /role="group"/, "the bulk bar is a named group")
 assert.doesNotMatch(files["bulk-bar.tsx"], /variant="default"|bg-\[var\(--primary\)\]/, "the bulk bar never uses the accent")
-assert.match(files["bulk-bar.tsx"], /--toaster-inset-bottom/, "the floating bar keeps the toasts above it on a phone")
+assert.match(files["bulk-bar.tsx"], /--bulk-bar-inset/, "the floating bar keeps the toasts above it on a phone, by its own inset (Δ-249)")
+assert.doesNotMatch(files["bulk-bar.tsx"], /setProperty\("--toaster-inset-bottom"/, "the bar leaves --toaster-inset-bottom to the page (Δ-249)")
+assert.match(files["toaster.tsx"], /max\(var\(--toaster-inset-bottom, 0px\), var\(--bulk-bar-inset, 0px\)\)/, "the toasts sit above the higher of the page's bar and the bulk bar (Δ-249)")
 
 // Wave 3 slice 3 (W3-16 to W3-22; D-90, D-92, D-95). Search and LinkTabs are in core and import no
 // Base UI; they render the static twins' classes. The filter bar adds Base UI (Menu, Picker, Drawer)

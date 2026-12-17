@@ -666,10 +666,11 @@ function Toaster({ className, id, lang, words }: ToasterProps) {
   }, [])
   if (!container) return null
   const { words: shown } = wordsFor(undefined, lang, words)
-  // --toaster-inset-bottom: a screen with a bottom tab bar sets its height on <html>, so the stack
-  // sits above the bar (the task tool's phone bar does).
+  // --toaster-inset-bottom is the page's: a screen with a standing bottom bar sets its height on
+  // <html> and owns it (the task tool's phone bar does); no registry part writes it. The phone
+  // BulkBar lifts the toasts by its own --bulk-bar-inset; the stack sits above the higher (Δ-249).
   const offset = {
-    bottom: "calc(var(--toaster-inset-bottom, 0px) + 1rem + var(--safe-area-bottom, 0px))",
+    bottom: "calc(max(var(--toaster-inset-bottom, 0px), var(--bulk-bar-inset, 0px)) + 1rem + var(--safe-area-bottom, 0px))",
     right: "calc(1rem + env(safe-area-inset-right, 0px))",
     left: "calc(1rem + env(safe-area-inset-left, 0px))",
   }
