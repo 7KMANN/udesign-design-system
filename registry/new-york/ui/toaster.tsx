@@ -3,7 +3,7 @@
 import * as React from "react"
 import { createPortal } from "react-dom"
 import { X } from "lucide-react"
-import { Toaster as Sonner, toast as sonner } from "sonner"
+import { Toaster as Sonner, toast as sonner, useSonner } from "sonner"
 
 import { toneClasses, toneIcons, type UDesignTone } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -31,7 +31,10 @@ import { cn } from "@/lib/utils"
 // draws every toast in the system's look and owns the undo model (undo-core.ts).
 //
 // - Mounted once in the app root. Bottom end, 16px from the edges plus the safe area, 340 wide (the
-//   screen minus 32 below 600px), 3 visible, at --z-toast. A polite region named "Notifications".
+//   screen minus 32 below 600px), 3 visible, at --z-toast. A polite region, named "Notifications"
+//   while it holds a toast (Δ-250). Behind the front toast, a collapsed stack's toasts hold no
+//   control (sonner scales them to 0.95, under 44px); the stack opens on hover and while the focus
+//   is in it.
 // - A toast: --popover, --shadow-3, --radius-lg; the tone's icon (Badge B's, one per tone) with its
 //   word for a screen reader; the title 14/20 at 500, an optional muted line; at most one ghost
 //   action and a ghost close. Never the accent. No countdown bar but a tick's hold (the task
@@ -72,6 +75,10 @@ const toastBoxClasses = cn(
   "w-[var(--width)] overflow-hidden rounded-[var(--radius-lg)] has-[[data-scenario=task]]:rounded-[var(--task-radius,6px)] border border-[var(--overlay-border,var(--border))] bg-[var(--popover)] text-[var(--popover-foreground)] [box-shadow:var(--shadow-3)] focus-visible:![box-shadow:var(--shadow-3)]",
   "[--interactive-hover:var(--panel-hover)] [--interactive-pressed:var(--panel-pressed)]",
   "focus-visible:outline focus-visible:outline-[length:var(--focus-ring-width,2px)] focus-visible:outline-offset-[length:var(--focus-ring-offset,2px)] focus-visible:outline-[color:var(--interactive-focus)]",
+  // Behind the front toast, while the stack is collapsed, a toast holds no control (Δ-250): sonner
+  // scales it to 0.95 and shows only its edge, so its buttons would be tappable under 44px. They
+  // come back when the stack opens (hover, or the focus in it).
+  "[&[data-front=false][data-expanded=false]_button]:invisible",
   // Enters on standard with the enter easing, leaves on fast (roadmap spec 6). The durations are 0
   // under reduced motion, as sonner's own rule also stops them.
   "![transition-property:transform,opacity,height] ![transition-duration:var(--motion-duration-standard)] ![transition-timing-function:var(--motion-easing-enter)]",
@@ -589,9 +596,12 @@ function useToasterContainer(): HTMLElement | null {
 /**
  * sonner waits on hover only. The Toaster tells it about the focus too: a focus in the toasts reads
  * as the pointer arriving, a focus that leaves them as the pointer leaving, unless the pointer is
- * still there. The toasts' own timers (undo) read the same state.
+ * still there. The toasts' own timers (undo) read the same state. Returns whether the focus is in
+ * the toasts: the stack stays open while it is (Δ-250), since sonner closes it whenever one toast
+ * is left, and a toast that then arrives would put the focused control behind the front one.
  */
-function useWaitOnFocus(container: HTMLElement | null) {
+function useWaitOnFocus(container: HTMLElement | null): boolean {
+  const [focusIn, setFocusIn] = React.useState(false)
   React.useEffect(() => {
     if (!container) return
     const doc = container.ownerDocument
@@ -615,12 +625,14 @@ function useWaitOnFocus(container: HTMLElement | null) {
     const onFocusIn = () => {
       if (focused) return
       focused = true
+      setFocusIn(true)
       update()
       tell("mouseover")
     }
     const onFocusOut = (event: FocusEvent) => {
       if (container.contains(event.relatedTarget as Node | null)) return
       focused = false
+      setFocusIn(false)
       update()
       if (!hovered) tell("mouseout")
     }
@@ -636,8 +648,10 @@ function useWaitOnFocus(container: HTMLElement | null) {
       container.removeEventListener("focusout", onFocusOut)
       doc.removeEventListener("visibilitychange", update)
       setWaiting(false)
+      setFocusIn(false)
     }
   }, [container])
+  return focusIn
 }
 
 export interface ToasterProps {
@@ -653,7 +667,11 @@ export interface ToasterProps {
 /** Mount once, in the app root. */
 function Toaster({ className, id, lang, words }: ToasterProps) {
   const container = useToasterContainer()
-  useWaitOnFocus(container)
+  const focusIn = useWaitOnFocus(container)
+  // The region is named while it holds a toast (Δ-250): an empty named region is a landmark with
+  // nothing in it, read out in every open dialog's toast slot. Its aria-live stays, so the first
+  // toast is still announced.
+  const holding = useSonner().toasts.some((item) => (id ? item.toasterId === id : !item.toasterId))
   React.useEffect(() => {
     toasterWords = words ?? {}
     toasterLang = lang
@@ -683,7 +701,9 @@ function Toaster({ className, id, lang, words }: ToasterProps) {
       offset={offset}
       mobileOffset={offset}
       gap={8}
-      customAriaLabel={shown.region}
+      customAriaLabel={holding ? shown.region : ""}
+      // The stack opens while the focus is in it, as on hover (Δ-250).
+      expand={focusIn}
       // The profile's font, not sonner's system stack.
       className={cn("![font-family:var(--font-body,inherit)]", className)}
       // Inline, as sonner writes its own: 340 wide, and under a modal's popups rather than sonner's

@@ -20,6 +20,9 @@ const setToken = (page: Page, name: string, value: string) => page.evaluate(([n,
 
 const toastNamed = (page: Page, title: string) => page.locator('[data-slot="toast"]', { has: page.locator('[data-slot="toast-title"]', { hasText: title }) })
 
+/** Shown: not hidden by display or visibility (Δ-250: a control behind the front toast is hidden). */
+const shown = (button: Locator) => button.evaluate((el) => el.checkVisibility({ visibilityProperty: true }))
+
 /** Milliseconds from now until the locator leaves the page. */
 async function msUntilGone(locator: Locator, timeout = 15_000): Promise<number> {
   const started = Date.now()
@@ -141,7 +144,9 @@ test.describe("Toaster (W2-19)", () => {
     const undo = toastNamed(page, "Commande archivée")
     const success = toastNamed(page, "Lien copié")
     await expect(success).toBeVisible()
-    await undo.getByRole("button", { name: "Fermer" }).focus()
+    // The focus goes in by the front toast: the one behind it holds no control until the stack
+    // opens (Δ-250).
+    await success.getByRole("button", { name: "Fermer" }).focus()
     await page.clock.resume()
     await page.waitForTimeout(2200)
     await expect(undo).toBeVisible()
@@ -267,6 +272,95 @@ test.describe("Toaster (W2-19)", () => {
     await expect(undo.locator('[data-slot="kbd-group"]')).toBeHidden()
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375)
     await context.close()
+  })
+
+  // Δ-250: sonner (unstyled) keeps every control of a toast collapsed behind the front one, scaled to
+  // 0.95, so a dialog's toast slot held tappable closes under 44px; and its region was named while empty.
+  test("inside an open dialog at 375 by touch, the toasts behind the front one hold no control, and each shown control is 44px (Δ-250)", async ({ browser }) => {
+    const context = await browser.newContext({ viewport: { width: 375, height: 812 }, hasTouch: true, isMobile: true })
+    const page = await context.newPage()
+    await openFixture(page, "toasts")
+    await page.getByTestId("open-dialog").tap()
+    const dialog = page.getByTestId("dialog")
+    await expect(dialog).toBeVisible()
+    await page.getByTestId("dialog-three").tap()
+    const toasts = dialog.locator("[data-sonner-toast]")
+    await expect(toasts).toHaveCount(3)
+    for (const toast of await toasts.all()) await settle(toast)
+    const behind = await dialog.locator('[data-sonner-toast][data-front="false"] button').all()
+    expect(behind.length).toBeGreaterThan(0)
+    for (const button of behind) expect(await shown(button)).toBe(false)
+    let measured = 0
+    for (const button of await dialog.locator("[data-sonner-toast] button").all()) {
+      if (!(await shown(button))) continue
+      const box = (await button.boundingBox())!
+      expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(44)
+      measured += 1
+    }
+    expect(measured).toBeGreaterThan(0)
+    await context.close()
+  })
+
+  test("a lone toast in a dialog keeps its close shown, at 44px (Δ-250)", async ({ browser }) => {
+    const context = await browser.newContext({ viewport: { width: 375, height: 812 }, hasTouch: true, isMobile: true })
+    const page = await context.newPage()
+    await openFixture(page, "toasts")
+    await page.getByTestId("open-dialog").tap()
+    const dialog = page.getByTestId("dialog")
+    await expect(dialog).toBeVisible()
+    await page.getByTestId("dialog-toast").tap()
+    const lone = toastNamed(page, "Lien copié")
+    await expect(lone).toBeVisible()
+    await settle(dialog.locator("[data-sonner-toast]").first())
+    const close = lone.getByRole("button", { name: "Fermer" })
+    expect(await shown(close)).toBe(true)
+    const box = (await close.boundingBox())!
+    expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(44)
+    await context.close()
+  })
+
+  test("the focus entering the toasts opens the stack (Δ-250)", async ({ page }) => {
+    await page.getByTestId("many").click()
+    await expect(page.locator('[data-sonner-toast][data-visible="true"]')).toHaveCount(3)
+    await page.getByTestId("open-dialog").focus()
+    await page.keyboard.press("Tab")
+    expect(await page.evaluate(() => Boolean(document.activeElement?.closest("[data-sonner-toaster]")))).toBe(true)
+    const toasts = page.locator("[data-sonner-toast]")
+    await expect.poll(() => toasts.evaluateAll((all) => all.map((toast) => toast.getAttribute("data-expanded")))).toEqual(Array(5).fill("true"))
+    for (const toast of await toasts.all()) await settle(toast)
+    for (const close of await page.locator('[data-sonner-toast][data-visible="true"] [data-slot="toast-close"]').all()) expect(await shown(close)).toBe(true)
+  })
+
+  // sonner closes its stack whenever one toast is left, whatever holds the focus: a toast that then
+  // arrives would put the focused control behind the front one, where it holds no control.
+  test("the stack stays open while the focus is in it, after a toast leaves and another arrives (Δ-250)", async ({ page }) => {
+    await page.getByTestId("success").click()
+    await page.getByTestId("undo").click()
+    const kept = toastNamed(page, "Commande archivée")
+    const leaving = toastNamed(page, "Lien copié")
+    await expect(kept).toBeVisible()
+    const close = kept.getByRole("button", { name: "Fermer" })
+    await close.focus()
+    // Without moving the focus: the other toast closes, then a new one arrives.
+    await leaving.getByRole("button", { name: "Fermer" }).evaluate((button: HTMLElement) => button.click())
+    await expect(page.locator("[data-sonner-toast]")).toHaveCount(1)
+    await page.getByTestId("success").evaluate((button: HTMLElement) => button.click())
+    const toasts = page.locator("[data-sonner-toast]")
+    await expect(toasts).toHaveCount(2)
+    await expect.poll(() => toasts.evaluateAll((all) => all.map((toast) => toast.getAttribute("data-expanded")))).toEqual(["true", "true"])
+    await expect(close).toBeFocused()
+    expect(await shown(close)).toBe(true)
+  })
+
+  test("the toast region is named only while it holds a toast (Δ-250)", async ({ page }) => {
+    await page.getByTestId("open-dialog").click()
+    const dialog = page.getByTestId("dialog")
+    await expect(dialog).toBeVisible()
+    await expect(dialog.getByRole("region", { name: /Notifications/ })).toHaveCount(0)
+    await expect(dialog.locator('[data-slot="toaster"] [aria-live="polite"]')).toHaveCount(1)
+    await page.getByTestId("dialog-toast").click()
+    await expect(toastNamed(page, "Lien copié")).toBeVisible()
+    await expect(dialog.getByRole("region", { name: /Notifications/ })).toHaveCount(1)
   })
 })
 

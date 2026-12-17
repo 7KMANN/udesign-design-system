@@ -796,6 +796,15 @@ function Toasts() {
           <Button variant="secondary" data-testid="dialog-toast" onClick={() => toast.success('Lien copié', { description: 'UD-1042' })}>
             Copier le lien
           </Button>
+          <Button
+            variant="secondary"
+            data-testid="dialog-three"
+            onClick={() => {
+              for (let i = 1; i <= 3; i += 1) toast.success(`Lien copié ${i}`, { duration: Infinity });
+            }}
+          >
+            Trois
+          </Button>
         </DialogContent>
       </Dialog>
       <Toaster />
