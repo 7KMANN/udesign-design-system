@@ -1,5 +1,65 @@
 # Changelog
 
+## Unreleased: v5.0.1
+
+The fixes for the `ds-bug` items found while eight projects moved to v5.0.0 whose fix adds no prop and no export (ECH-527; the plan `docs/superpowers/plans/2026-12-17-v5.0.1-fixes.md`, the spec `docs/superpowers/specs/2026-12-17-v5.1-refining-design.md` section 5.1, the gaps in `docs/research/2026-12-components/v5.1-gap-inventory.md`), built on the branch `feat/v4-waves` on top of v5.0.0, unreleased. A patch: no prop, export, registry item or token is added, so nothing breaks. Each fix is a `PROPOSED` record in `docs/v2/DECISIONS.md` round 32, Δ-249 to Δ-260, and the three you can see wait for Kaleb's approval at `?approve=v5-0-1`; the segmented width (Δ-252) did not reproduce, so a test holds it and no CSS changed. Seven of the twenty bugs need a new prop, option, export or import path and move to v5.1.0: `list-row-router-link`, `data-table-current-row`, `peek-two-lists`, `undo-result-words`, `board-read-only`, `command-item-lang` and `appearance-script-client`, with the other 88 eslint-config-next 16 findings of `registry-lint`.
+
+### Fixed
+
+- **The toasts stay above a page's own bottom bar through a bulk action** (Δ-249). On a phone, `BulkBar` wrote `--toaster-inset-bottom` on `<html>` and removed it when it closed. That erased the value the page had set for its own bottom bar, so the next toast covered that bar. The bar now lifts the toasts by its own `--bulk-bar-inset`, and the Toaster sits above the higher of the two. `--toaster-inset-bottom` belongs to the page alone: no registry part writes it.
+- **A toast behind the front one holds no control while the stack is collapsed** (Δ-250). sonner, used unstyled, kept the buttons of the toasts behind the front one at its 0.95 scale: they could be tapped under 44px and reached by Tab, inside an open dialog too. They are now hidden until the stack opens. The stack opens on hover and while the focus is in it, also after sonner had closed it at one toast. The region is named "Notifications" only while it holds a toast, so an open dialog no longer holds an empty named region; it stays a polite live region.
+- **Static table cells keep their padding inside their row** (Δ-251): `.ud-table th` and `.ud-table td` are `box-sizing: border-box`, so a static row is `--row-height` tall (44 in operations, not 56) on a page with no reset of its own, as `TableCell` is under Tailwind's reset. A presentation row in `examples/static-catalog.html` goes from 77px to 51px.
+- **A Select's trigger reads its label alone** (Δ-253): Base UI's `Select.Icon` passed its default "▼" into the chevron's `<svg>`, so every trigger's text ended with it (screen readers and `toHaveTextContent` saw it; the page did not draw it). The icon now has no child.
+- **ChoiceGroup's `aria-required`, `aria-invalid` and `aria-errormessage` are on the radiogroup** (Δ-254), the element a screen reader enters, never its wrapper. The props are unchanged.
+- **ConfirmDialog's children describe it** (Δ-255): they sit in a `data-slot="confirm-dialog-body"` block after the description, and the alertdialog's `aria-describedby` names the description, then the body, so a warning there is read when it opens. Children that render nothing (`false`, `null`) add no body and no id. Nothing moves: the body keeps the content's 16px gap.
+- **DataTable names its table and each row's title** (Δ-256): the `<table>` carries `scrollLabel` as its own name, beside its scroll region's, and the title link or button adds `rowLabel(row)` after its cell's text (", UD-2041", in a `sr-only` span) unless one holds the other as whole words, so a bare figure ("10", "14:32") or an empty cell still names its row. No prop changes; a test that finds a title by its exact name ("10") reads "10, UD-2041" now.
+- **The command menu keeps a source's results as the server found them** (Δ-257): `buildSections` ranked a source's results again with `rankItems` and dropped every one the server matched on another field (a code, the other language, a fuzzy match). In each group the registered items are still ranked and filtered by the query; the source's results follow them in the order the source returned them, never filtered by the client. Recent and the 50-row limit are unchanged.
+- **An EditGrid money field starts with its exact figure, and an unchanged one saves nothing** (Δ-258): the field started with `toFixed(2)`, so an untouched 0,035 $ read "0,04" and Enter saved 0,04. It now starts with every decimal the value has, at least two, in the language's decimal mark, with no group mark and no exponent ("0,035", "3,00", "-0,035", "1234,50"; "0.035" in English), and a field left as it started commits nothing. A typed figure still rounds to the cent; the three-decimal money column is v5.1.0.
+- **`udesign-check` no longer reports ban 27 (`shell`) on an `operations` page that only mounts a React app** (Δ-259): a page with a `<script type="module" src=…>` and no `ud-` class joins the React tree's check and is flagged only when no scanned file renders `<AppShell>`. A `presentation` page that only mounts a script is left alone, as before.
+- **The twelve empty prop interfaces are type aliases** (Δ-260), in `dialog`, `sheet`, `input`, `native-select`, `textarea` and `tooltip` (`export type InputProps = React.InputHTMLAttributes<HTMLInputElement>`), with the same names and members, so eslint-config-next 16 no longer reports `@typescript-eslint/no-empty-object-type` on the installed copies. Its other 88 findings stay for v5.1.0.
+- **Peek's usage example puts `PeekTitle` inside `PeekBody`** (no record), where it takes the side padding, in `peek.tsx`, the registry docs and the README, as the showcase does.
+
+### For GlobalVision
+
+- Pull the changed items again with `scripts/ds-v4/pull-registry.mjs`: `core` (Select, ChoiceGroup, ConfirmDialog, Dialog, Sheet, Input, NativeSelect, Textarea, Tooltip, Toaster, BulkBar, CommandMenu and Peek changed), `data-table` and `edit-grid`. Then drop the workarounds below.
+- `select.tsx`: the new copy clears the "▼" itself (Δ-253), so its `DS-GAP` line (`components/ui/select.tsx:143`) and any test that expects the character go.
+- `components/mobile-nav.tsx` keeps setting `--toaster-inset-bottom` and drops its watcher, the `MutationObserver` that wrote it back after `BulkBar` removed it (Δ-249).
+- The `ChoiceGroup` `aria-required` workaround in `components/login-form.tsx` (its `DS-GAP` at line 49) goes: pass `aria-required` and `aria-invalid` to `ChoiceGroup` (Δ-254).
+- The e2e filters that leave the toaster out of the modal checks (`button:not([data-sonner-toaster] button)`, `section:not([aria-live])`) can go (Δ-250).
+- The query no longer rides in a source's `keywords`: drop it and the two `DS-GAP: command-core re-ranks` notes (`components/intelligent-search/intelligent-search-dialog.tsx:95`, `:186`; Δ-257).
+- The cost lines can use the `money` kind where two decimals suffice: an untouched figure keeps its decimals and saves nothing (Δ-258). Three decimals (gv item 21) wait for v5.1.0.
+- The segmented width did not reproduce (Δ-252): the wrapper in `components/production-cost/dtf/dtf-segmented.tsx` (`w-full max-w-full sm:w-fit`) is its own layout choice and can stay or go; its comment that the group itself spans its parent no longer describes v5.0.0.
+
+### For Boutique
+
+- `useDescribedToo` in `src/app/operations/organizer/Confirm.tsx` can go: ConfirmDialog's children describe it (Δ-255).
+- Tables are named by `scrollLabel` on the `<table>` too, and a row's title carries its row label (Δ-256): drop any name of your own for these.
+- The "▼" is gone from `select.tsx` (Δ-253).
+- `udesign-check` no longer flags `operations.html`, which only mounts the React app (Δ-259).
+
+### For UDesign Pages
+
+- The runner's bottom bar sets `--toaster-inset-bottom` (DESIGN.md "Toasts and undo"), so an undo toast no longer covers Restart (Δ-249).
+- Static tables keep their padding inside their row height (Δ-251). Check your static tables: on a page with no reset of its own their rows get shorter (a presentation row in the design system's `examples/static-catalog.html` goes from 77px to 51px).
+
+### For the status page
+
+- DataTable titles carry the row label (Δ-256): a time ("14:32") or a figure no longer names a row alone.
+- `udesign-check` no longer flags `admin.html` (Δ-259), so it needs no `design-ok:`.
+- Peek's usage comment matches the showcase.
+
+### For XKEYSCORE
+
+- `@typescript-eslint/no-empty-object-type` can come off the `src/components/ui/**` override (Δ-260); its other four rules stay until v5.1.0.
+
+### For Gatts
+
+- The border-box reset marked `DS-GAP` in `app.css` (lines 7-10) can go for the tables (Δ-251); keep it if other rules lean on it.
+
+### For Parquet
+
+- Copy the files and their SHA-256; nothing changes on screen: its own reset (`workbench_css.py:31`) already sized the cells (Δ-251).
+
 ## 5.0.0 (2026-12-16)
 
 The operations reskin (Quiet Canvas) and the move to Base UI, approved by Kaleb on 2026-12-16. Waves 0 to 5, planned as 3.10.0 to 5.0.0, release together here: the sections below hold each step, its breaking changes and what each product must do (start with For GlobalVision).

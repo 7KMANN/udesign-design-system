@@ -131,15 +131,15 @@ test("the package ships AGENTS.md", () => {
 // the release script can still take the file. Each heading of the section carries one marker per
 // slice, so the parallel slices write different lines.
 // v5.0.0 is released (2026-12-16): its entry sits above the per-wave sections, which all stay, and
-// the next release still goes on top.
+// the next release still goes on top. v5.0.1's unreleased section (ECH-527) sits above it.
 test("CHANGELOG.md holds v5.0.0 above the per-wave sections, which all stay", () => {
   const changelog = readFileSync("CHANGELOG.md", "utf8")
   const unreleased = [...changelog.matchAll(/^## Unreleased: (v[\d.]+)$/gm)].map((match) => match[1])
-  assert.deepEqual(unreleased.slice(0, 6), ["v5.0.0", "v4.3.0", "v4.2.0", "v4.1.0", "v4.0.0", "v3.10.0"])
-  assert.ok(changelog.startsWith("# Changelog\n\n## 5.0.0 (2026-12-16)\n"))
+  assert.deepEqual(unreleased.slice(0, 7), ["v5.0.1", "v5.0.0", "v4.3.0", "v4.2.0", "v4.1.0", "v4.0.0", "v3.10.0"])
+  assert.ok(changelog.indexOf("## Unreleased: v5.0.1") < changelog.indexOf("## 5.0.0 (2026-12-16)"))
   assert.ok(changelog.indexOf("## 5.0.0 (2026-12-16)") < changelog.indexOf("## Unreleased: v5.0.0"))
   const next = prependChangelog(changelog, { version: "5.1.0", date: "2026-12-31", description: "Test." })
-  assert.ok(next.startsWith("# Changelog\n\n## 5.1.0 (2026-12-31)\n\nTest.\n\n## 5.0.0 (2026-12-16)\n"))
+  assert.ok(next.startsWith("# Changelog\n\n## 5.1.0 (2026-12-31)\n\nTest.\n\n"))
   const section = changelog.slice(changelog.indexOf("## Unreleased: v5.0.0"), changelog.indexOf("## Unreleased: v4.3.0"))
   const headings = [...section.matchAll(/^### (.+)$/gm)].map((match) => match[1])
   assert.deepEqual(headings, ["Breaking", "Additive", "Fixed", "For GlobalVision", "For Boutique", "For UDesign Pages", "For Shop Floor"])
@@ -150,6 +150,26 @@ test("CHANGELOG.md holds v5.0.0 above the per-wave sections, which all stay", ()
   assert.match(section, /Build it in v5\.1\.0/, "the intro says presence follows in v5.1.0")
 })
 
+// v5.0.1 (ECH-527, docs/superpowers/plans/2026-12-17-v5.0.1-fixes.md, Task 14): its unreleased section
+// goes on top, under the "## 5.0.1 (date)" line the release script adds, one bold line per fix with its
+// record, and a part for each product that can drop a workaround.
+test("CHANGELOG.md holds v5.0.1 on top: one line per fix, then what each product drops", () => {
+  const changelog = readFileSync("CHANGELOG.md", "utf8")
+  assert.match(changelog, /^# Changelog\n\n(?:## 5\.0\.1 \(\d{4}-\d{2}-\d{2}\)\n\n[^\n]+\n\n)?## Unreleased: v5\.0\.1\n/)
+  const section = changelog.slice(changelog.indexOf("## Unreleased: v5.0.1"), changelog.indexOf("## 5.0.0 (2026-12-16)"))
+  const headings = [...section.matchAll(/^### (.+)$/gm)].map((match) => match[1])
+  assert.deepEqual(headings, ["Fixed", "For GlobalVision", "For Boutique", "For UDesign Pages", "For the status page", "For XKEYSCORE", "For Gatts", "For Parquet"])
+  const fixed = section.slice(section.indexOf("### Fixed"), section.indexOf("### For GlobalVision"))
+  for (const id of [249, 250, 251, 253, 254, 255, 256, 257, 258, 259, 260]) {
+    assert.match(fixed, new RegExp(`^- \\*\\*[^\\n]+\\*\\* \\(Δ-${id}\\)`, "m"), `a bold line for Δ-${id}`)
+  }
+  assert.match(section, /segmented width \(Δ-252\) did not reproduce/)
+  for (const moved of ["list-row-router-link", "data-table-current-row", "peek-two-lists", "undo-result-words", "board-read-only", "command-item-lang", "appearance-script-client"]) {
+    assert.ok(section.includes(`\`${moved}\``), `${moved} moves to v5.1.0`)
+  }
+  assert.doesNotMatch(section, /\u2014/, "no em dash")
+})
+
 // Wave 5 slice 1 (W5-01): round 31 of the decision record, each slice's entries there for it to fill.
 // Kaleb approved it on 2026-12-16 in the approval tool ("Ok done."): every entry is APPROVED, the
 // board's (D-111, Δ-231) with his change on the drag, which Δ-247 builds. Δ-248, the performance
@@ -158,7 +178,8 @@ const W5_DRAG_NOTE =
   "Ok feels good but when selecting the around ring only appears when you move the card this shows a little delay the selection ring should appear when you long press so as soon as the click is long enough to be a move then it appears not when yo ustart moing otherwise the functions work"
 test("DECISIONS.md round 31 holds wave 5's entries, approved by Kaleb with his change on the drag", () => {
   const decisions = readFileSync("docs/v2/DECISIONS.md", "utf8")
-  const round = decisions.slice(decisions.indexOf("## Round 31 - "))
+  const end = decisions.indexOf("## Round 32 - ")
+  const round = decisions.slice(decisions.indexOf("## Round 31 - "), end < 0 ? undefined : end)
   assert.ok(round.startsWith("## Round 31 - 2026-12-15 (wave 5, consolidate)"))
   assert.doesNotMatch(round, /\u2014/, "no em dash")
   assert.match(round, /^\*\*Approved, 2026-12-16:\*\* .*"Ok done\."/m)
@@ -192,6 +213,23 @@ test("DECISIONS.md round 31 holds wave 5's entries, approved by Kaleb with his c
   assert.match(round, /Question 69 \(`w5-q-totals`\), option a, "Count it at once"[^\n]*is built since, on 2026-12-16/)
   assert.match(round, /Question 73 \(`w5-q-owner-name`\), option a, "Show the first name beside it"[^\n]*is built since, on 2026-12-16/)
   assert.doesNotMatch(round, /not built yet/, "no answer waits for its build")
+})
+
+// v5.0.1 (ECH-527, Task 14 of docs/superpowers/plans/2026-12-17-v5.0.1-fixes.md): round 32, one derived
+// record per fix, Δ-249 to Δ-260, proposed until Kaleb answers at ?approve=v5-0-1 (the lead then marks
+// each one approved). The seven bugs moved to v5.1.0 are named with their reasons.
+test("DECISIONS.md round 32 holds v5.0.1's records, Δ-249 to Δ-260", () => {
+  const decisions = readFileSync("docs/v2/DECISIONS.md", "utf8")
+  const round = decisions.slice(decisions.indexOf("## Round 32 - "))
+  assert.ok(round.startsWith("## Round 32 - 2026-12-17 (v5.0.1, fixes)"))
+  assert.doesNotMatch(round, /\u2014/, "no em dash")
+  for (let id = 249; id <= 260; id++) {
+    assert.match(round, new RegExp(`^\\*\\*Δ-${id} · [^\\n]+\\*\\* \`(?:PROPOSED|APPROVED)\``, "m"), `Δ-${id}`)
+  }
+  for (const moved of ["list-row-router-link", "data-table-current-row", "peek-two-lists", "undo-result-words", "board-read-only", "command-item-lang", "appearance-script-client"]) {
+    assert.ok(round.includes(`\`${moved}\``), `${moved} moves to v5.1.0`)
+  }
+  assert.match(round, /The next derived ID is Δ-261\.\n?$/)
 })
 
 test("a named version must come after the current one", () => {

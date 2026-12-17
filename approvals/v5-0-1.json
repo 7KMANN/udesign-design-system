@@ -1,0 +1,73 @@
+{
+  "id": "v5-0-1",
+  "title": "v5.0.1: Fixes",
+  "version": "v5.0.1",
+  "created": "2026-12-17",
+  "source": "docs/superpowers/plans/2026-12-17-v5.0.1-fixes.md",
+  "intro": "v5.0.1 fixes the bugs the projects found in v5.0.0 that need no new option or part. Three fixes change what you see, each with a before and after picture; the rest are in one batch with nothing to see.",
+  "groups": [
+    { "id": "see", "title": "Fixes you can see" },
+    { "id": "invisible", "title": "Nothing to see" }
+  ],
+  "items": [
+    {
+      "id": "v501-toast-inset",
+      "group": "see",
+      "kind": "change",
+      "title": "Toasts stay above a page's own bottom bar",
+      "what": "On a phone, after a bulk action, the next toast covered the page's own bottom bar. It now sits above the higher of that bar and the bulk action bar.",
+      "try": "Compare the toast with the 120px bar at the foot of the screen.",
+      "records": ["Δ-249"],
+      "images": [
+        { "src": "v5-0-1/toast-inset-before.png", "label": "Before" },
+        { "src": "v5-0-1/toast-inset-after.png", "label": "After" }
+      ]
+    },
+    {
+      "id": "v501-modal-toasts",
+      "group": "see",
+      "kind": "change",
+      "title": "In an open dialog, only the front toast holds buttons",
+      "what": "Inside an open dialog on a phone, the toasts stacked behind the front one kept their buttons, too small to tap and still reached by Tab. Now only the front toast holds a button until the stack opens; the dashed outlines mark them, three before and one after.",
+      "try": "Count the dashed outlines in each picture.",
+      "records": ["Δ-250"],
+      "images": [
+        { "src": "v5-0-1/modal-toasts-before.png", "label": "Before" },
+        { "src": "v5-0-1/modal-toasts-after.png", "label": "After" }
+      ]
+    },
+    {
+      "id": "v501-static-table",
+      "group": "see",
+      "kind": "change",
+      "title": "Static table rows keep their set height",
+      "what": "On a static page with no reset of its own, a table cell added its padding to the row's height. Rows now keep their set height: a presentation row goes from 77px to 51px.",
+      "try": "Compare a T-shirt row's height in the two pictures.",
+      "records": ["Δ-251"],
+      "images": [
+        { "src": "v5-0-1/static-table-before.png", "label": "Before" },
+        { "src": "v5-0-1/static-table-after.png", "label": "After" }
+      ]
+    },
+    {
+      "id": "v501-batch",
+      "group": "invisible",
+      "kind": "batch",
+      "title": "Fixes with nothing to see",
+      "what": "Fixes for screen readers, data and code, with nothing to see on a page. Approve as a batch, or mark Needs a change and name the line.",
+      "records": ["Δ-252", "Δ-253", "Δ-254", "Δ-255", "Δ-256", "Δ-257", "Δ-258", "Δ-259", "Δ-260"],
+      "lines": [
+        "1. A Select's trigger no longer ends in a stray \"▼\" for screen readers; the page never drew it.",
+        "2. A ChoiceGroup tells a screen reader it is required or invalid on the group itself, not on its wrapper.",
+        "3. A confirm's warning, under its description, is read aloud when the confirm opens.",
+        "4. A table has its own name, and a row's title also says the row's code when its cell shows only a number, a time or nothing.",
+        "5. The command menu keeps every result the server found, in the server's order.",
+        "6. An open money field starts with the exact figure (0,035, not 0,04), and Enter without a change saves nothing.",
+        "7. The design checker no longer flags a page that only starts a React app for having no app shell; it checks the React side instead.",
+        "8. Twelve prop types are written as type aliases, so the newest Next.js lint stops warning about them.",
+        "9. Peek's usage example puts the title inside the body, as the showcase does; the bulk bar's workbench note names its own inset.",
+        "10. The segmented control's width did not reproduce: it is as wide as its segments everywhere it was tried, so nothing changed and a test now holds it."
+      ]
+    }
+  ]
+}
