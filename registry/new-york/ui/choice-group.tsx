@@ -86,8 +86,11 @@ const ChoiceGroup = React.forwardRef<HTMLDivElement, ChoiceGroupProps>(
   (
     {
       "aria-describedby": describedBy,
+      "aria-errormessage": errorMessage,
+      "aria-invalid": invalid,
       "aria-label": label,
       "aria-labelledby": labelledBy,
+      "aria-required": required,
       choices,
       className,
       defaultValue = null,
@@ -156,6 +159,10 @@ const ChoiceGroup = React.forwardRef<HTMLDivElement, ChoiceGroupProps>(
           aria-label={label}
           aria-labelledby={labelledBy}
           aria-describedby={[describedBy, note ? noteId : null].filter(Boolean).join(" ") || undefined}
+          // Required, invalid and its error belong to the radiogroup a screen reader enters, never its wrapper (Δ-254).
+          aria-required={required}
+          aria-invalid={invalid}
+          aria-errormessage={errorMessage}
           aria-disabled={disabled || undefined}
           onKeyDown={onKeyDown}
           className={segmented ? "ud-choice-group-items" : variant === "swatch" ? "flex flex-wrap gap-2" : "grid gap-2"}
