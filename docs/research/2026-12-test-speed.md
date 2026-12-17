@@ -125,7 +125,7 @@ speed. Keep `--workers=2` per slot.
 
 - `data-table.spec.ts:197` (W3-14, 10,000 virtual rows reach their first row within a second of 30
   rows) failed five times on 2026-12-17: in the full run, in its rerun, in a 115-test run and in two
-  2-test runs, one of them in the main checkout (`t14-w314-main2.log`). It is not the full suite's
+  2-test runs in the main checkout (`t14-e2e-w314.log`, `t14-w314-main2.log`). It is not the full suite's
   load alone; each failure in a full run costs a rerun. Option 4 above, or a fix, removes it.
 - `forced-colours.ts:207` (the Picker's highlighted option) failed once in the full run; the
   rerun did not include it. The axe test of `workbench-controls.spec.ts` that timed out in wave 0
