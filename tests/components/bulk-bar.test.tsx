@@ -64,6 +64,28 @@ describe("BulkBar (D-87)", () => {
     expect(list.style.getPropertyValue("--bulk-bar-room")).toBe("")
   })
 
+  // Δ-249: --toaster-inset-bottom is the page's (a standing bottom bar's height); the bar never
+  // writes it, and lifts the toasts by its own --bulk-bar-inset, which the Toaster weighs against it.
+  it("on a phone, lifts the toasts by its own --bulk-bar-inset and leaves the page's --toaster-inset-bottom alone (Δ-249)", async () => {
+    vi.stubGlobal("matchMedia", (query: string) => ({ matches: query.includes("max-width: 767"), media: query, addEventListener() {}, removeEventListener() {} }))
+    const style = document.documentElement.style
+    style.setProperty("--toaster-inset-bottom", "56px")
+    try {
+      render(<Screen actions={[plain("archive", "Archiver")]} phone />)
+      await userEvent.click(screen.getByRole("checkbox", { name: "Sélectionner Travail J-1" }))
+      expect(style.getPropertyValue("--bulk-bar-inset")).toMatch(/^\d+px$/)
+      expect(style.getPropertyValue("--toaster-inset-bottom")).toBe("56px")
+      style.setProperty("--toaster-inset-bottom", "80px") // the page's bar grows while the bulk bar shows
+      await userEvent.click(screen.getByRole("button", { name: "Effacer la sélection" }))
+      expect(style.getPropertyValue("--bulk-bar-inset")).toBe("")
+      expect(style.getPropertyValue("--toaster-inset-bottom")).toBe("80px")
+    } finally {
+      style.removeProperty("--toaster-inset-bottom")
+      style.removeProperty("--bulk-bar-inset")
+      vi.unstubAllGlobals()
+    }
+  })
+
   it("draws a plain action's icon at 16px, as the Pickers beside it, and hides it from a screen reader", async () => {
     render(<Screen actions={[{ ...plain("archive", "Archiver"), icon: <svg data-testid="archive-icon" /> }]} />)
     await userEvent.click(screen.getByRole("checkbox", { name: "Sélectionner Travail J-1" }))

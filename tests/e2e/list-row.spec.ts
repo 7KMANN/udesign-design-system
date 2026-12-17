@@ -393,7 +393,8 @@ test.describe("ListRow on the job queue at 375 (W3-07)", () => {
     // On a phone one action shows in the bar, the rest are in "•••".
     await expect(bar(page).getByTestId("bulk-move")).toBeVisible()
     await expect(bar(page).getByTestId("bulk-assign")).toHaveCount(0)
-    expect(await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue("--toaster-inset-bottom").trim())).not.toBe("")
+    // The bar lifts the toasts by its own inset; --toaster-inset-bottom is the page's (Δ-249).
+    expect(await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue("--bulk-bar-inset").trim())).not.toBe("")
     // A toast while rows stay ticked sits above the bar: a bulk Move clears the ticks, and its Undo
     // puts them back with the "Undone" toast. (In selection mode a tap on a row's status toggles the
     // row, so a row's own change cannot happen here: the next test.)
@@ -410,6 +411,53 @@ test.describe("ListRow on the job queue at 375 (W3-07)", () => {
     const barNow = await box(bar(page))
     expect(placed.y + placed.height).toBeLessThanOrEqual(barNow.y + 1)
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
+  })
+
+  // Δ-249: a page with a standing bottom bar sets --toaster-inset-bottom and owns it. The BulkBar
+  // lifts the toasts by its own --bulk-bar-inset, the Toaster takes the higher of the two, and the
+  // page's value survives the bar closing.
+  test("a page's own bottom bar keeps the toasts above it through a bulk action (Δ-249)", async ({ page }) => {
+    await openQueue(page, "mobile")
+    await page.evaluate(() => document.documentElement.style.setProperty("--toaster-inset-bottom", "120px"))
+    const box = async (locator: Locator) => (await locator.boundingBox())!
+    const ceiling = 812 - 120 - 16
+    const order = await codes(page)
+    await longPress(page, titleOf(page, order[0]))
+    await expect(bar(page)).toBeVisible()
+    await bar(page).getByTestId("bulk-move").tap()
+    await page.locator('[data-slot="picker-content"]').getByRole("option", { selected: false }).first().tap()
+    await expect.poll(() => ticked(page)).toEqual([])
+    const moved = toastNamed(page, /^Moved /)
+    await expect(moved).toBeVisible()
+    await settle(page)
+    const movedBox = await box(moved)
+    expect(movedBox.y + movedBox.height).toBeLessThanOrEqual(ceiling)
+    await moved.getByRole("button", { name: /Undo/ }).tap()
+    await expect.poll(() => ticked(page)).toEqual([order[0]])
+    // While the bar shows: the toast sits above the page's bar, the higher of the two.
+    await expect(bar(page)).toBeVisible()
+    const undone = toastNamed(page, "Undone")
+    await expect(undone).toBeVisible()
+    await settle(page)
+    const undoneBox = await box(undone)
+    expect(undoneBox.y + undoneBox.height).toBeLessThanOrEqual(ceiling)
+    // Escape clears the ticks: the bar's inset goes, the page's stays.
+    await page.keyboard.press("Escape")
+    await expect.poll(() => ticked(page)).toEqual([])
+    await expect(bar(page)).toHaveCount(0)
+    const inset = (name: string) => page.evaluate((variable) => getComputedStyle(document.documentElement).getPropertyValue(variable).trim(), name)
+    expect(await inset("--bulk-bar-inset")).toBe("")
+    expect(await inset("--toaster-inset-bottom")).toBe("120px")
+    // The next toast: a row's own status change.
+    await statusOf(page, order[1]).tap()
+    const choice = page.locator('[data-slot="picker-content"]').getByRole("option", { selected: false }).first()
+    const label = (await choice.innerText()).trim()
+    await choice.tap()
+    const next = toastNamed(page, `Moved ${order[1]} to ${label}`)
+    await expect(next).toBeVisible()
+    await settle(page)
+    const nextBox = await box(next)
+    expect(nextBox.y + nextBox.height).toBeLessThanOrEqual(ceiling)
   })
 
   // Skeptic FIX-NOW 2 (Δ-215): "a long press on a row ... ticks it", and in selection mode "a tap
