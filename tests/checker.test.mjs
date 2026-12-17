@@ -367,6 +367,26 @@ test('shell looks across the whole React tree for AppShell', () => {
   assert.deepEqual(check([brand, page]).map((f) => `${f.rule}:${f.file}:${f.line}`), ['shell:app/page.tsx:1']);
 });
 
+test('shell leaves a page that only mounts a script to the React tree (Δ-259)', () => {
+  const admin = { file: 'admin.html', text: '<html data-design="operations">\n<body><div id="root"></div>\n<script type="module" src="/src/admin.tsx"></script></body></html>' };
+  const app = { file: 'src/admin.tsx', text: 'return <AppShell>{children}</AppShell>' };
+  assert.deepEqual(check([admin, app]), []);
+  assert.deepEqual(check([admin]).map((f) => `${f.rule}:${f.file}:${f.line}`), ['shell:admin.html:1']);
+});
+
+// The status page's shape: a presentation mount page beside the operations admin. The tree cannot
+// tell which page an <AppShell> belongs to, so a presentation mount page stays out of it.
+test('shell leaves a presentation mount page beside an operations one alone (Δ-259)', () => {
+  const site = { file: 'index.html', text: '<html data-design="presentation">\n<body><div id="root"></div>\n<script type="module" src="/src/main.tsx"></script></body></html>' };
+  const admin = { file: 'admin.html', text: '<html data-design="operations">\n<body><div id="root"></div>\n<script type="module" src="/src/admin.tsx"></script></body></html>' };
+  const app = { file: 'src/admin.tsx', text: 'return <AppShell>{children}</AppShell>' };
+  assert.deepEqual(check([site, admin, app]), []);
+});
+
+test('shell still reads a page with ud- markup and a script by its markup (Δ-259)', () => {
+  assert.deepEqual(hits('a.html', '<html data-design="operations">\n<body><div class="ud-card"></div><script type="module" src="/a.js"></script>'), ['shell:1']);
+});
+
 test('design-ok: <reason> on the line or the line above suppresses a finding', () => {
   const css = '/* design-ok: third-party widget timing */\n.a { transition: color 100ms ease; }\n.b { transition: color 90ms ease; } /* design-ok: same */';
   assert.deepEqual(hits('a.css', css), []);

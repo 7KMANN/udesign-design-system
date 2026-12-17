@@ -253,7 +253,10 @@ function* rawMotion(code) {
   }
 }
 
-function checkHtml(text, add, spacing) {
+// A module script loaded from a file (<script type="module" src=...>): the page mounts an app.
+const MODULE_SCRIPT = /<script\b(?=[^>]*\btype\s*=\s*["']?module\b)(?=[^>]*(?<![\w-])src\s*=)[^>]*>/i;
+
+function checkHtml(text, add, tree, spacing) {
   const code = blankAll(blankAll(text, /<!--[\s\S]*?-->/g), /\/\*[\s\S]*?\*\//g);
   const markup = blankAll(code, /<(style|script)\b[\s\S]*?<\/\1\s*>/gi);
 
@@ -261,6 +264,7 @@ function checkHtml(text, add, spacing) {
   const groups = new Map();
   let root;
   let shellAt = -1;
+  let udMarkup = false;
   for (const m of markup.matchAll(/<(\/?)([a-zA-Z][\w-]*)([^>]*)>/g)) {
     const [, close, name, attrs] = m;
     const tag = name.toLowerCase();
@@ -275,6 +279,7 @@ function checkHtml(text, add, spacing) {
     else if (profile) add('profile-pin', m.index, `\`data-design\` on <${tag}>; set it once, on <html>`);
     if (profile && tag === 'html' && removedName(profile)) add('profile-pin', m.index, removedName(profile));
     if (classes.includes('ud-app-shell') && shellAt < 0) shellAt = m.index;
+    if (classes.some((c) => c.startsWith('ud-'))) udMarkup = true;
     if (classes.includes('ud-btn-primary')) {
       const where = stack.map((s) => s.id).join(' > ');
       groups.set(where, [...(groups.get(where) ?? []), m.index]);
@@ -286,7 +291,13 @@ function checkHtml(text, add, spacing) {
       add('accent-repeated', at[0], `${at.length} accent-filled controls (ud-btn-primary) repeat under \`${where}\`; a repeated control is ud-btn-secondary`);
     }
   }
-  if (root && OPERATIONS.test(root.profile) && shellAt < 0) add('shell', root.index, `a \`${root.profile}\` document with no ud-app-shell`);
+  // A page that only mounts a script (a module script and no ud- markup) draws its shell in React:
+  // an operations one joins the React tree's check, as an <html> in a layout does (Δ-259). A
+  // presentation one stays out: the tree cannot tell which page an <AppShell> belongs to (the status
+  // page mounts both profiles), and its own markup holds no ud-app-shell.
+  const mounts = !udMarkup && MODULE_SCRIPT.test(code);
+  if (root && OPERATIONS.test(root.profile) && mounts) tree.roots.push({ add, index: root.index, profile: root.profile });
+  else if (root && OPERATIONS.test(root.profile) && shellAt < 0) add('shell', root.index, `a \`${root.profile}\` document with no ud-app-shell`);
   if (root && PRESENTATION.test(root.profile) && shellAt >= 0) add('shell', shellAt, `a \`${root.profile}\` document composed in ud-app-shell`);
 
   for (const m of markup.matchAll(/\u2014|&mdash;|&#8212;/g)) add('em-dash', m.index, 'em-dash in interface copy; use a hyphen or a colon');
@@ -373,7 +384,7 @@ export function check(files) {
     // A component's own geometry lives in its primitive folder; application code spaces on the roles.
     const spacing = !PRIMITIVES.test(file);
     let code;
-    if (ext === 'html' || ext === 'htm') code = checkHtml(text, add, spacing);
+    if (ext === 'html' || ext === 'htm') code = checkHtml(text, add, tree, spacing);
     else if (ext === 'css') code = blankAll(text, /\/\*[\s\S]*?\*\//g);
     else code = checkJs(text, add, tree, spacing);
 
