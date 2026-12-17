@@ -71,7 +71,7 @@ function Dialog({ modal = true, onOpenChange, ...props }: DialogProps) {
 
 const DialogPortal = DialogPrimitive.Portal
 
-export interface DialogTriggerProps extends React.ComponentPropsWithoutRef<typeof DialogPrimitive.Trigger> {}
+export type DialogTriggerProps = React.ComponentPropsWithoutRef<typeof DialogPrimitive.Trigger>
 
 // The trigger keeps the look of what it renders (a Button). nativeButton follows what it renders.
 const DialogTrigger = React.forwardRef<HTMLButtonElement, DialogTriggerProps>((input, ref) => {
@@ -80,7 +80,7 @@ const DialogTrigger = React.forwardRef<HTMLButtonElement, DialogTriggerProps>((i
 })
 DialogTrigger.displayName = "DialogTrigger"
 
-export interface DialogCloseProps extends React.ComponentPropsWithoutRef<typeof DialogPrimitive.Close> {}
+export type DialogCloseProps = React.ComponentPropsWithoutRef<typeof DialogPrimitive.Close>
 
 const DialogClose = React.forwardRef<HTMLButtonElement, DialogCloseProps>((input, ref) => {
   const { nativeButton, render, ...props } = input
@@ -225,7 +225,7 @@ DialogFooter.displayName = "DialogFooter"
 const closeRoom =
   "min-h-[calc(var(--control-height)_/_2_+_0.75rem_-_var(--surface-padding,var(--surface-padding-default)))] pr-[calc(var(--control-height)_+_0.75rem_-_var(--surface-padding,var(--surface-padding-default)))]"
 
-export interface DialogTitleProps extends React.ComponentPropsWithoutRef<typeof DialogPrimitive.Title> {}
+export type DialogTitleProps = React.ComponentPropsWithoutRef<typeof DialogPrimitive.Title>
 
 const DialogTitle = React.forwardRef<HTMLHeadingElement, DialogTitleProps>((input, ref) => {
   const { className, ...props } = input
@@ -241,7 +241,7 @@ const DialogTitle = React.forwardRef<HTMLHeadingElement, DialogTitleProps>((inpu
 })
 DialogTitle.displayName = "DialogTitle"
 
-export interface DialogDescriptionProps extends React.ComponentPropsWithoutRef<typeof DialogPrimitive.Description> {}
+export type DialogDescriptionProps = React.ComponentPropsWithoutRef<typeof DialogPrimitive.Description>
 
 // A <p> by default; render={<div />} holds blocks.
 const DialogDescription = React.forwardRef<HTMLParagraphElement, DialogDescriptionProps>((input, ref) => {

@@ -111,7 +111,7 @@ function Tooltip({ defaultOpen, delay, delayDuration, disableHoverableContent, d
   return above ? root : <TooltipProvider>{root}</TooltipProvider>
 }
 
-export interface TooltipTriggerProps extends React.ComponentPropsWithoutRef<typeof TooltipPrimitive.Trigger> {}
+export type TooltipTriggerProps = React.ComponentPropsWithoutRef<typeof TooltipPrimitive.Trigger>
 
 // Never on touch (tests/e2e/overlays-slice3.spec.ts): Base UI's hover is a mouse's only, and its
 // focus opens on a keyboard's focus only, so the focus a tap gives the trigger does not open it.

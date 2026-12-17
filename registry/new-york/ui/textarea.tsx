@@ -2,7 +2,7 @@ import * as React from "react"
 
 import { cn } from "@/lib/utils"
 
-export interface TextareaProps extends React.TextareaHTMLAttributes<HTMLTextAreaElement> {}
+export type TextareaProps = React.TextareaHTMLAttributes<HTMLTextAreaElement>
 
 // One line of text sits as an Input's does (D-69, W1-22): the block padding is what the line
 // leaves of --control-height, so rows={1} is exactly --control-height tall (32px on a mouse from md
