@@ -20,6 +20,8 @@ import { DENSITIES, defaultWorkbench, readWorkbench, validWorkbench, workbenchQu
 
 // The approval tool (ECH-527, approvals/README.md), loaded only for ?approve.
 const ApprovalsPage = lazy(() => import('./approvals/ApprovalsPage'));
+// The projects gallery (ECH-580, projects/README.md), loaded only for ?projects.
+const ProjectsPage = lazy(() => import('./projects/ProjectsPage'));
 
 type Page =
   | 'system'
@@ -496,12 +498,21 @@ export function AddressFrame({
 // ?approve opens the approval tool (ECH-527) before the page router: it is not a page (not in PAGES),
 // so no page, control or address of the showcase changes. ?approve alone lists the sets.
 const APPROVE = new URLSearchParams(window.location.search).get('approve');
+// ?projects opens the projects gallery (ECH-580) the same way: ?projects lists them, ?projects=<id> opens one.
+const PROJECTS = new URLSearchParams(window.location.search).get('projects');
 
 export default function App() {
   if (APPROVE !== null) {
     return (
       <Suspense fallback={<p role="status" className="p-6">Loading the approval tool</p>}>
         <ApprovalsPage id={APPROVE} />
+      </Suspense>
+    );
+  }
+  if (PROJECTS !== null) {
+    return (
+      <Suspense fallback={<p role="status" className="p-6">Loading the projects</p>}>
+        <ProjectsPage id={PROJECTS} />
       </Suspense>
     );
   }
@@ -776,15 +787,21 @@ function Showcase() {
           <span>
             <span className="showcase-lockup-title">
               <strong>UDesign</strong>
-              {/* The approval tool (D-114 proposed, approvals/README.md): the list of sets, so it is
-                  reached without typing ?approve. A link, so it also opens in a new tab or on a phone.
-                  It sits beside the name, not among the controls: a control more made the toolbar wrap
-                  at 1280, and the taller page then scrolled behind every dialog. */}
+            </span>
+            <small>Semantic system preview</small>
+            {/* The approval tool (D-114 proposed, approvals/README.md) and the projects gallery (ECH-580):
+                reached without typing ?approve or ?projects. Links, so they also open in a new tab or
+                on a phone. They sit on their own line under the name, not among the controls nor
+                beside the name: a control more made the toolbar wrap at 1280, and the taller page then
+                scrolled behind every dialog. The line is no taller than the controls beside it. */}
+            <span className="showcase-lockup-links">
               <a className="showcase-link" href="?approve" data-testid="approvals-link">
                 Approvals
               </a>
+              <a className="showcase-link" href="?projects" data-testid="projects-link">
+                Projects
+              </a>
             </span>
-            <small>Semantic system preview</small>
           </span>
         </div>
 

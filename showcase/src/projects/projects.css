@@ -1,0 +1,94 @@
+/* The projects gallery (ECH-580). Tokens only. A frame is as wide as the window that took the shot, no
+   wider, so a phone shot stays phone-sized on a desk; the picture keeps its own proportions, and its
+   width and height attributes hold its room before it arrives, so nothing jumps. */
+
+/* The list: one card a row on a phone, two on a tablet, three on a desk. */
+.projects-cards {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+@media (min-width: 768px) {
+  .projects-cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1200px) {
+  .projects-cards {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* A card's picture: the after look's first window, 16 by 10. */
+.projects-cover {
+  position: relative;
+  display: block;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  background: var(--muted);
+}
+
+.projects-cover-image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
+}
+
+/* The two looks: one above the other on a phone, side by side from 768px. */
+.projects-pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+  align-items: start;
+}
+
+@media (min-width: 768px) {
+  .projects-pair {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.projects-frame {
+  position: relative;
+  width: 100%;
+  max-width: var(--shot-width);
+  min-height: 6rem;
+  overflow: hidden;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  background: var(--muted);
+}
+
+.projects-image {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* Until the picture arrives: the placeholder over the room it holds. */
+.projects-placeholder {
+  position: absolute;
+  inset: 0;
+  border-radius: 0;
+}
+
+.projects-failed,
+.projects-missing {
+  display: grid;
+  place-items: center;
+  min-height: 8rem;
+  padding: var(--space-4);
+  border-radius: var(--radius);
+  color: var(--muted-foreground);
+  font-size: var(--text-sm);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.projects-missing {
+  border: 1px dashed var(--border-strong);
+}

@@ -1,0 +1,355 @@
+{
+  "id": "globalvision",
+  "name": "GlobalVision",
+  "what": "UDesign's CRM and shop operations app: clients, projects, production, finance and ECHELON.",
+  "repo": "globalvision",
+  "profile": "operations",
+  "version": "v5.0.0",
+  "records": ["ECH-569"],
+  "order": 1,
+  "compare": "before-after",
+  "cover": "shop-work-orders",
+  "looks": [
+    {
+      "id": "before",
+      "label": "Before",
+      "version": "v3.8.0",
+      "source": {
+        "dir": "ech527/globalvision/before",
+        "drop": ["en"]
+      }
+    },
+    {
+      "id": "v5",
+      "label": "v5.0.0",
+      "version": "v5.0.0",
+      "source": {
+        "dir": "ech527/globalvision/after",
+        "drop": ["en"]
+      }
+    }
+  ],
+  "updated": "2026-12-17",
+  "screens": [
+    {
+      "id": "home",
+      "title": "Home",
+      "shots": [
+        { "look": "before", "width": 1440, "theme": "light", "src": "ech527/globalvision/before/home-light-1440-en.png", "w": 1440, "h": 900 },
+        { "look": "before", "width": 375, "theme": "light", "src": "ech527/globalvision/before/home-light-375-en.png", "w": 1031, "h": 2233 },
+        { "look": "v5", "width": 1440, "theme": "light", "src": "ech527/globalvision/after/home-light-1440-en.png", "w": 1440, "h": 900 },
+        { "look": "v5", "width": 375, "theme": "light", "src": "ech527/globalvision/after/home-light-375-en.png", "w": 1031, "h": 2233 }
+      ]
+    },
+    {
+      "id": "shop",
+      "title": "Shop",
+      "shots": [
+        { "look": "before", "width": 1440, "theme": "light", "src": "ech527/globalvision/before/shop-light-1440-en.png", "w": 1440, "h": 900 },
+        { "look": "before", "width": 375, "theme": "light", "src": "ech527/globalvision/before/shop-light-375-en.png", "w": 1031, "h": 2233 },
+        { "look": "v5", "width": 1440, "theme": "light", "src": "ech527/globalvision/after/shop-light-1440-en.png", "w": 1440, "h": 900 },
+        { "look": "v5", "width": 375, "theme": "light", "src": "ech527/globalvision/after/shop-light-375-en.png", "w": 1031, "h": 2233 }
+      ]
+    },
+    {
+      "id": "shop-work-orders",
+      "title": "Shop: work orders",
+      "shots": [
+        { "look": "before", "width": 1440, "theme": "light", "src": "ech527/globalvision/before/shop-work-orders-light-1440-en.png", "w": 1440, "h": 900 },
+        { "look": "before", "width": 375, "theme": "light", "src": "ech527/globalvision/before/shop-work-orders-light-375-en.png", "w": 1031, "h": 2233 },
+        { "look": "v5", "width": 1440, "theme": "light", "src": "ech527/globalvision/after/shop-work-orders-light-1440-en.png", "w": 1440, "h": 900 },
+        { "look": "v5", "width": 375, "theme": "light", "src": "ech527/globalvision/after/shop-work-orders-light-375-en.png", "w": 1031, "h": 2233 }
+      ]
+    },
+    {
+      "id": "shop-work-orders-0000w00009",
+      "title": "Shop: a work order",
+      "shots": [
+        { "look": "before", "width": 1440, "theme": "light", "src": "ech527/globalvision/before/shop-work-orders-0000W00009-light-1440-en.png", "w": 1440, "h": 900 },
+        { "look": "before", "width": 375, "theme": "light", "src": "ech527/globalvision/before/shop-work-orders-0000W00009-light-375-en.png", "w": 1031, "h": 2233 },
+        { "look": "v5", "width": 1440, "theme": "light", "src": "ech527/globalvision/after/shop-work-orders-0000W00009-light-1440-en.png", "w": 1440, "h": 900 },
+        { "look": "v5", "width": 375, "theme": "light", "src": "ech527/globalvision/after/shop-work-orders-0000W00009-light-375-en.png", "w": 1031, "h": 2233 }
+      ]
+    },
+    {
+      "id": "shop-projects",
+      "title": "Shop: projects",
+      "shots": [
+        { "look": "before", "width": 1440, "theme": "light", "src": "ech527/globalvision/before/shop-projects-light-1440-en.png", "w": 1440, "h": 900 },
+        { "look": "before", "width": 375, "theme": "light", "src": "ech527/globalvision/before/shop-projects-light-375-en.png", "w": 1031, "h": 2233 },
+        { "look": "v5", "width": 1440, "theme": "light", "src": "ech527/globalvision/after/shop-projects-light-1440-en.png", "w": 1440, "h": 900 },
+        { "look": "v5", "width": 375, "theme": "light", "src": "ech527/globalvision/after/shop-projects-light-375-en.png", "w": 1031, "h": 2233 }
+      ]
+    },
+    {
+      "id": "shop-projects-5",
+      "title": "Shop: a project",
+      "shots": [
+        { "look": "before", "width": 1440, "theme": "light", "src": "ech527/globalvision/before/shop-projects-5-light-1440-en.png", "w": 1440, "h": 900 },
+        { "look": "before", "width": 375, "theme": "light", "src": "ech527/globalvision/before/shop-projects-5-light-375-en.png", "w": 1031, "h": 2233 },
+        { "look": "v5", "width": 1440, "theme": "light", "src": "ech527/globalvision/after/shop-projects-5-light-1440-en.png", "w": 1440, "h": 900 },
+        { "look": "v5", "width": 375, "theme": "light", "src": "ech527/globalvision/after/shop-projects-5-light-375-en.png", "w": 1031, "h": 2233 }
+      ]
+    },
+    {
+      "id": "shop-clients-0000c00001",
+      "title": "Shop: a client",
+      "shots": [
+        { "look": "before", "width": 1440, "theme": "light", "src": "ech527/globalvision/before/shop-clients-0000C00001-light-1440-en.png", "w": 1440, "h": 900 },
+        { "look": "before", "width": 375, "theme": "light", "src": "ech527/globalvision/before/shop-clients-0000C00001-light-375-en.png", "w": 1031, "h": 2233 },
+        { "look": "v5", "width": 1440, "theme": "light", "src": "ech527/globalvision/after/shop-clients-0000C00001-light-1440-en.png", "w": 1440, "h": 900 },
+        { "look": "v5", "width": 375, "theme": "light", "src": "ech527/globalvision/after/shop-clients-0000C00001-light-375-en.png", "w": 1031, "h": 2233 }
+      ]
+    },
+    {
+      "id": "shop-supplier-orders",
+      "title": "Shop: supplier orders",
+      "shots": [
+        { "look": "before", "width": 1440, "theme": "light", "src": "ech527/globalvision/before/shop-supplier-orders-light-1440-en.png", "w": 1440, "h": 900 },
+        { "look": "before", "width": 375, "theme": "light", "src": "ech527/globalvision/before/shop-supplier-orders-light-375-en.png", "w": 1031, "h": 2233 },
+        { "look": "v5", "width": 1440, "theme": "light", "src": "ech527/globalvision/after/shop-supplier-orders-light-1440-en.png", "w": 1440, "h": 900 },
+        { "look": "v5", "width": 375, "theme": "light", "src": "ech527/globalvision/after/shop-supplier-orders-light-375-en.png", "w": 1031, "h": 2233 }
+      ]
+    },
+    {
+      "id": "shop-supplier-orders-0000o00001",
+      "title": "Shop: a supplier order",
+      "shots": [
+        { "look": "before", "width": 1440, "theme": "light", "src": "ech527/globalvision/before/shop-supplier-orders-0000O00001-light-1440-en.png", "w": 1440, "h": 900 },
+        { "look": "before", "width": 375, "theme": "light", "src": "ech527/globalvision/before/shop-supplier-orders-0000O00001-light-375-en.png", "w": 1031, "h": 2233 },
+        { "look": "v5", "width": 1440, "theme": "light", "src": "ech527/globalvision/after/shop-supplier-orders-0000O00001-light-1440-en.png", "w": 1440, "h": 900 },
+        { "look": "v5", "width": 375, "theme": "light", "src": "ech527/globalvision/after/shop-supplier-orders-0000O00001-light-375-en.png", "w": 1031, "h": 2233 }
+      ]
+    },
+    {
+      "id": "shop-to-buy",
+      "title": "Shop: to buy",
+      "shots": [
+        { "look": "before", "width": 1440, "theme": "light", "src": "ech527/globalvision/before/shop-to-buy-light-1440-en.png", "w": 1440, "h": 900 },
+        { "look": "before", "width": 375, "theme": "light", "src": "ech527/globalvision/before/shop-to-buy-light-375-en.png", "w": 1031, "h": 2233 },
+        { "look": "v5", "width": 1440, "theme": "light", "src": "ech527/globalvision/after/shop-to-buy-light-1440-en.png", "w": 1440, "h": 900 },
+        { "look": "v5", "width": 375, "theme": "light", "src": "ech527/globalvision/after/shop-to-buy-light-375-en.png", "w": 1031, "h": 2233 }
+      ]
+    },
+    {
+      "id": "shop-receiving",
+      "title": "Shop: receiving",
+      "shots": [
+        { "look": "before", "width": 1440, "theme": "light", "src": "ech527/globalvision/before/shop-receiving-light-1440-en.png", "w": 1440, "h": 900 },
+        { "look": "before", "width": 375, "theme": "light", "src": "ech527/globalvision/before/shop-receiving-light-375-en.png", "w": 1031, "h": 2233 },
+        { "look": "v5", "width": 1440, "theme": "light", "src": "ech527/globalvision/after/shop-receiving-light-1440-en.png", "w": 1440, "h": 900 },
+        { "look": "v5", "width": 375, "theme": "light", "src": "ech527/globalvision/after/shop-receiving-light-375-en.png", "w": 1031, "h": 2233 }
+      ]
+    },
+    {
+      "id": "shop-dtf-prints",
+      "title": "Shop: DTF prints",
+      "shots": [
+        { "look": "before", "width": 1440, "theme": "light", "src": "ech527/globalvision/before/shop-dtf-prints-light-1440-en.png", "w": 1440, "h": 900 },
+        { "look": "before", "width": 375, "theme": "light", "src": "ech527/globalvision/before/shop-dtf-prints-light-375-en.png", "w": 1031, "h": 2233 },
+        { "look": "v5", "width": 1440, "theme": "light", "src": "ech527/globalvision/after/shop-dtf-prints-light-1440-en.png", "w": 1440, "h": 900 },
+        { "look": "v5", "width": 375, "theme": "light", "src": "ech527/globalvision/after/shop-dtf-prints-light-375-en.png", "w": 1031, "h": 2233 }
+      ]
+    },
+    {
+      "id": "shop-quality",
+      "title": "Shop: quality",
+      "shots": [
+        { "look": "before", "width": 1440, "theme": "light", "src": "ech527/globalvision/before/shop-quality-light-1440-en.png", "w": 1440, "h": 900 },
+        { "look": "before", "width": 375, "theme": "light", "src": "ech527/globalvision/before/shop-quality-light-375-en.png", "w": 1031, "h": 2233 },
+        { "look": "v5", "width": 1440, "theme": "light", "src": "ech527/globalvision/after/shop-quality-light-1440-en.png", "w": 1440, "h": 900 },
+        { "look": "v5", "width": 375, "theme": "light", "src": "ech527/globalvision/after/shop-quality-light-375-en.png", "w": 1031, "h": 2233 }
+      ]
+    },
+    {
+      "id": "shop-claims",
+      "title": "Shop: claims",
+      "shots": [
+        { "look": "before", "width": 1440, "theme": "light", "src": "ech527/globalvision/before/shop-claims-light-1440-en.png", "w": 1440, "h": 900 },
+        { "look": "before", "width": 375, "theme": "light", "src": "ech527/globalvision/before/shop-claims-light-375-en.png", "w": 1031, "h": 2233 },
+        { "look": "v5", "width": 1440, "theme": "light", "src": "ech527/globalvision/after/shop-claims-light-1440-en.png", "w": 1440, "h": 900 },
+        { "look": "v5", "width": 375, "theme": "light", "src": "ech527/globalvision/after/shop-claims-light-375-en.png", "w": 1031, "h": 2233 }
+      ]
+    },
+    {
+      "id": "shop-exceptions",
+      "title": "Shop: exceptions",
+      "shots": [
+        { "look": "before", "width": 1440, "theme": "light", "src": "ech527/globalvision/before/shop-exceptions-light-1440-en.png", "w": 1440, "h": 900 },
+        { "look": "before", "width": 375, "theme": "light", "src": "ech527/globalvision/before/shop-exceptions-light-375-en.png", "w": 1031, "h": 2233 },
+        { "look": "v5", "width": 1440, "theme": "light", "src": "ech527/globalvision/after/shop-exceptions-light-1440-en.png", "w": 1440, "h": 900 },
+        { "look": "v5", "width": 375, "theme": "light", "src": "ech527/globalvision/after/shop-exceptions-light-375-en.png", "w": 1031, "h": 2233 }
+      ]
+    },
+    {
+      "id": "shop-error-log",
+      "title": "Shop: error log",
+      "shots": [
+        { "look": "before", "width": 1440, "theme": "light", "src": "ech527/globalvision/before/shop-error-log-light-1440-en.png", "w": 1440, "h": 900 },
+        { "look": "before", "width": 375, "theme": "light", "src": "ech527/globalvision/before/shop-error-log-light-375-en.png", "w": 1031, "h": 2233 },
+        { "look": "v5", "width": 1440, "theme": "light", "src": "ech527/globalvision/after/shop-error-log-light-1440-en.png", "w": 1440, "h": 900 },
+        { "look": "v5", "width": 375, "theme": "light", "src": "ech527/globalvision/after/shop-error-log-light-375-en.png", "w": 1031, "h": 2233 }
+      ]
+    },
+    {
+      "id": "shop-settings",
+      "title": "Shop: settings",
+      "shots": [
+        { "look": "before", "width": 1440, "theme": "light", "src": "ech527/globalvision/before/shop-settings-light-1440-en.png", "w": 1440, "h": 900 },
+        { "look": "before", "width": 375, "theme": "light", "src": "ech527/globalvision/before/shop-settings-light-375-en.png", "w": 1031, "h": 2233 },
+        { "look": "v5", "width": 1440, "theme": "light", "src": "ech527/globalvision/after/shop-settings-light-1440-en.png", "w": 1440, "h": 900 },
+        { "look": "v5", "width": 375, "theme": "light", "src": "ech527/globalvision/after/shop-settings-light-375-en.png", "w": 1031, "h": 2233 }
+      ]
+    },
+    {
+      "id": "communications-leads",
+      "title": "Communications: leads",
+      "shots": [
+        { "look": "before", "width": 1440, "theme": "light", "src": "ech527/globalvision/before/communications-leads-light-1440-en.png", "w": 1440, "h": 900 },
+        { "look": "before", "width": 375, "theme": "light", "src": "ech527/globalvision/before/communications-leads-light-375-en.png", "w": 1031, "h": 2233 },
+        { "look": "v5", "width": 1440, "theme": "light", "src": "ech527/globalvision/after/communications-leads-light-1440-en.png", "w": 1440, "h": 900 },
+        { "look": "v5", "width": 375, "theme": "light", "src": "ech527/globalvision/after/communications-leads-light-375-en.png", "w": 1031, "h": 2233 }
+      ]
+    },
+    {
+      "id": "communications-sms",
+      "title": "Communications: SMS",
+      "shots": [
+        { "look": "before", "width": 1440, "theme": "light", "src": "ech527/globalvision/before/communications-sms-light-1440-en.png", "w": 1440, "h": 900 },
+        { "look": "before", "width": 375, "theme": "light", "src": "ech527/globalvision/before/communications-sms-light-375-en.png", "w": 1031, "h": 2233 },
+        { "look": "v5", "width": 1440, "theme": "light", "src": "ech527/globalvision/after/communications-sms-light-1440-en.png", "w": 1440, "h": 900 },
+        { "look": "v5", "width": 375, "theme": "light", "src": "ech527/globalvision/after/communications-sms-light-375-en.png", "w": 1031, "h": 2233 }
+      ]
+    },
+    {
+      "id": "finance",
+      "title": "Finance",
+      "shots": [
+        { "look": "before", "width": 1440, "theme": "light", "src": "ech527/globalvision/before/finance-light-1440-en.png", "w": 1440, "h": 900 },
+        { "look": "before", "width": 375, "theme": "light", "src": "ech527/globalvision/before/finance-light-375-en.png", "w": 1031, "h": 2233 },
+        { "look": "v5", "width": 1440, "theme": "light", "src": "ech527/globalvision/after/finance-light-1440-en.png", "w": 1440, "h": 900 },
+        { "look": "v5", "width": 375, "theme": "light", "src": "ech527/globalvision/after/finance-light-375-en.png", "w": 1031, "h": 2233 }
+      ]
+    },
+    {
+      "id": "finance-accounting-production-costs",
+      "title": "Finance: production costs",
+      "shots": [
+        { "look": "before", "width": 1440, "theme": "light", "src": "ech527/globalvision/before/finance-accounting-production-costs-light-1440-en.png", "w": 1440, "h": 900 },
+        { "look": "before", "width": 375, "theme": "light", "src": "ech527/globalvision/before/finance-accounting-production-costs-light-375-en.png", "w": 1031, "h": 2233 },
+        { "look": "v5", "width": 1440, "theme": "light", "src": "ech527/globalvision/after/finance-accounting-production-costs-light-1440-en.png", "w": 1440, "h": 900 },
+        { "look": "v5", "width": 375, "theme": "light", "src": "ech527/globalvision/after/finance-accounting-production-costs-light-375-en.png", "w": 1031, "h": 2233 }
+      ]
+    },
+    {
+      "id": "finance-production-cost-calculator",
+      "title": "Finance: production cost calculator",
+      "shots": [
+        { "look": "before", "width": 1440, "theme": "light", "src": "ech527/globalvision/before/finance-production-cost-calculator-light-1440-en.png", "w": 1440, "h": 900 },
+        { "look": "before", "width": 375, "theme": "light", "src": "ech527/globalvision/before/finance-production-cost-calculator-light-375-en.png", "w": 1031, "h": 2233 },
+        { "look": "v5", "width": 1440, "theme": "light", "src": "ech527/globalvision/after/finance-production-cost-calculator-light-1440-en.png", "w": 1440, "h": 900 },
+        { "look": "v5", "width": 375, "theme": "light", "src": "ech527/globalvision/after/finance-production-cost-calculator-light-375-en.png", "w": 1031, "h": 2233 }
+      ]
+    },
+    {
+      "id": "echelon",
+      "title": "ECHELON",
+      "shots": [
+        { "look": "before", "width": 1440, "theme": "light", "src": "ech527/globalvision/before/echelon-light-1440-en.png", "w": 1440, "h": 900 },
+        { "look": "before", "width": 375, "theme": "light", "src": "ech527/globalvision/before/echelon-light-375-en.png", "w": 1031, "h": 2233 },
+        { "look": "v5", "width": 1440, "theme": "light", "src": "ech527/globalvision/after/echelon-light-1440-en.png", "w": 1440, "h": 900 },
+        { "look": "v5", "width": 375, "theme": "light", "src": "ech527/globalvision/after/echelon-light-375-en.png", "w": 1031, "h": 2233 }
+      ]
+    },
+    {
+      "id": "echelon-projects",
+      "title": "ECHELON: projects",
+      "shots": [
+        { "look": "before", "width": 1440, "theme": "light", "src": "ech527/globalvision/before/echelon-projects-light-1440-en.png", "w": 1440, "h": 900 },
+        { "look": "before", "width": 375, "theme": "light", "src": "ech527/globalvision/before/echelon-projects-light-375-en.png", "w": 1031, "h": 2233 },
+        { "look": "v5", "width": 1440, "theme": "light", "src": "ech527/globalvision/after/echelon-projects-light-1440-en.png", "w": 1440, "h": 900 },
+        { "look": "v5", "width": 375, "theme": "light", "src": "ech527/globalvision/after/echelon-projects-light-375-en.png", "w": 1031, "h": 2233 }
+      ]
+    },
+    {
+      "id": "echelon-ech-001",
+      "title": "ECHELON: an item",
+      "shots": [
+        { "look": "before", "width": 1440, "theme": "light", "src": "ech527/globalvision/before/echelon-ECH-001-light-1440-en.png", "w": 1440, "h": 900 },
+        { "look": "before", "width": 375, "theme": "light", "src": "ech527/globalvision/before/echelon-ECH-001-light-375-en.png", "w": 1031, "h": 2233 },
+        { "look": "v5", "width": 1440, "theme": "light", "src": "ech527/globalvision/after/echelon-ECH-001-light-1440-en.png", "w": 1440, "h": 900 },
+        { "look": "v5", "width": 375, "theme": "light", "src": "ech527/globalvision/after/echelon-ECH-001-light-375-en.png", "w": 1031, "h": 2233 }
+      ]
+    },
+    {
+      "id": "relation",
+      "title": "Relation",
+      "shots": [
+        { "look": "before", "width": 1440, "theme": "light", "src": "ech527/globalvision/before/relation-light-1440-en.png", "w": 1440, "h": 900 },
+        { "look": "before", "width": 375, "theme": "light", "src": "ech527/globalvision/before/relation-light-375-en.png", "w": 1031, "h": 2233 },
+        { "look": "v5", "width": 1440, "theme": "light", "src": "ech527/globalvision/after/relation-light-1440-en.png", "w": 1440, "h": 900 },
+        { "look": "v5", "width": 375, "theme": "light", "src": "ech527/globalvision/after/relation-light-375-en.png", "w": 1031, "h": 2233 }
+      ]
+    },
+    {
+      "id": "ressources-notes",
+      "title": "Resources: notes",
+      "shots": [
+        { "look": "before", "width": 1440, "theme": "light", "src": "ech527/globalvision/before/ressources-notes-light-1440-en.png", "w": 1440, "h": 900 },
+        { "look": "before", "width": 375, "theme": "light", "src": "ech527/globalvision/before/ressources-notes-light-375-en.png", "w": 1031, "h": 2233 },
+        { "look": "v5", "width": 1440, "theme": "light", "src": "ech527/globalvision/after/ressources-notes-light-1440-en.png", "w": 1440, "h": 900 },
+        { "look": "v5", "width": 375, "theme": "light", "src": "ech527/globalvision/after/ressources-notes-light-375-en.png", "w": 1031, "h": 2233 }
+      ]
+    },
+    {
+      "id": "maintenance",
+      "title": "Maintenance",
+      "shots": [
+        { "look": "before", "width": 1440, "theme": "light", "src": "ech527/globalvision/before/maintenance-light-1440-en.png", "w": 1440, "h": 900 },
+        { "look": "before", "width": 375, "theme": "light", "src": "ech527/globalvision/before/maintenance-light-375-en.png", "w": 1031, "h": 2233 },
+        { "look": "v5", "width": 1440, "theme": "light", "src": "ech527/globalvision/after/maintenance-light-1440-en.png", "w": 1440, "h": 900 },
+        { "look": "v5", "width": 375, "theme": "light", "src": "ech527/globalvision/after/maintenance-light-375-en.png", "w": 1031, "h": 2233 }
+      ]
+    },
+    {
+      "id": "maintenance-notifications-manager",
+      "title": "Maintenance: notifications manager",
+      "shots": [
+        { "look": "before", "width": 1440, "theme": "light", "src": "ech527/globalvision/before/maintenance-notifications-manager-light-1440-en.png", "w": 1440, "h": 900 },
+        { "look": "before", "width": 375, "theme": "light", "src": "ech527/globalvision/before/maintenance-notifications-manager-light-375-en.png", "w": 1031, "h": 2233 },
+        { "look": "v5", "width": 1440, "theme": "light", "src": "ech527/globalvision/after/maintenance-notifications-manager-light-1440-en.png", "w": 1440, "h": 900 },
+        { "look": "v5", "width": 375, "theme": "light", "src": "ech527/globalvision/after/maintenance-notifications-manager-light-375-en.png", "w": 1031, "h": 2233 }
+      ]
+    },
+    {
+      "id": "tools",
+      "title": "Tools",
+      "shots": [
+        { "look": "before", "width": 1440, "theme": "light", "src": "ech527/globalvision/before/tools-light-1440-en.png", "w": 1440, "h": 900 },
+        { "look": "before", "width": 375, "theme": "light", "src": "ech527/globalvision/before/tools-light-375-en.png", "w": 1031, "h": 2233 },
+        { "look": "v5", "width": 1440, "theme": "light", "src": "ech527/globalvision/after/tools-light-1440-en.png", "w": 1440, "h": 900 },
+        { "look": "v5", "width": 375, "theme": "light", "src": "ech527/globalvision/after/tools-light-375-en.png", "w": 1031, "h": 2233 }
+      ]
+    },
+    {
+      "id": "tools-parcel-tracking",
+      "title": "Tools: parcel tracking",
+      "shots": [
+        { "look": "before", "width": 1440, "theme": "light", "src": "ech527/globalvision/before/tools-parcel-tracking-light-1440-en.png", "w": 1440, "h": 900 },
+        { "look": "before", "width": 375, "theme": "light", "src": "ech527/globalvision/before/tools-parcel-tracking-light-375-en.png", "w": 1031, "h": 2233 },
+        { "look": "v5", "width": 1440, "theme": "light", "src": "ech527/globalvision/after/tools-parcel-tracking-light-1440-en.png", "w": 1440, "h": 900 },
+        { "look": "v5", "width": 375, "theme": "light", "src": "ech527/globalvision/after/tools-parcel-tracking-light-375-en.png", "w": 1031, "h": 2233 }
+      ]
+    },
+    {
+      "id": "xkeyscore",
+      "title": "XKEYSCORE",
+      "shots": [
+        { "look": "before", "width": 1440, "theme": "light", "src": "ech527/globalvision/before/xkeyscore-light-1440-en.png", "w": 1440, "h": 900 },
+        { "look": "before", "width": 375, "theme": "light", "src": "ech527/globalvision/before/xkeyscore-light-375-en.png", "w": 1031, "h": 2233 },
+        { "look": "v5", "width": 1440, "theme": "light", "src": "ech527/globalvision/after/xkeyscore-light-1440-en.png", "w": 1440, "h": 900 },
+        { "look": "v5", "width": 375, "theme": "light", "src": "ech527/globalvision/after/xkeyscore-light-375-en.png", "w": 1031, "h": 2233 }
+      ]
+    }
+  ]
+}

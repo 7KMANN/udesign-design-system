@@ -1,0 +1,254 @@
+{
+  "id": "invoice-ninja-portal",
+  "name": "Invoice Ninja portal",
+  "what": "The client portal where clients see their quotes, invoices and payments: today's look and four looks on v5 to choose from.",
+  "repo": "udesign-customizations",
+  "version": "v5.0.0",
+  "records": ["ECH-574"],
+  "order": 8,
+  "compare": "looks",
+  "pair": ["before", "a"],
+  "cover": "tableau-de-bord",
+  "looks": [
+    {
+      "id": "before",
+      "label": "Today",
+      "note": "Today's custom.css, light only.",
+      "source": {
+        "dir": "ech527/portal-v5/avant"
+      }
+    },
+    {
+      "id": "a",
+      "label": "A. Canevas calme",
+      "version": "v5.0.0",
+      "note": "Recommended: v5's operations look, light and dark, the accent only on Pay now or Approve.",
+      "source": {
+        "dir": "ech527/portal-v5/a-canevas-calme"
+      }
+    },
+    {
+      "id": "b",
+      "label": "B. Vitrine",
+      "version": "v5.0.0",
+      "note": "Presentation, bold: a cream page, an ink header band, large type, white cards. Light only.",
+      "source": {
+        "dir": "ech527/portal-v5/b-vitrine"
+      }
+    },
+    {
+      "id": "c",
+      "label": "C. Atelier",
+      "version": "v5.0.0",
+      "note": "In between: presentation warmth with operations density, light and dark.",
+      "source": {
+        "dir": "ech527/portal-v5/c-atelier"
+      }
+    },
+    {
+      "id": "d",
+      "label": "D. Papier",
+      "version": "v5.0.0",
+      "note": "Print-like, after the client PDFs. Light only.",
+      "source": {
+        "dir": "ech527/portal-v5/d-papier"
+      }
+    }
+  ],
+  "updated": "2026-12-17",
+  "screens": [
+    {
+      "id": "connexion",
+      "title": "Sign in (Connexion)",
+      "shots": [
+        { "look": "before", "width": 1280, "theme": "light", "src": "ech527/portal-v5/avant/connexion-1280-light.png", "w": 1280, "h": 811 },
+        { "look": "before", "width": 375, "theme": "light", "src": "ech527/portal-v5/avant/connexion-375-light.png", "w": 375, "h": 823 },
+        { "look": "a", "width": 1280, "theme": "light", "src": "ech527/portal-v5/a-canevas-calme/connexion-1280-light.png", "w": 1280, "h": 800 },
+        { "look": "a", "width": 1280, "theme": "dark", "src": "ech527/portal-v5/a-canevas-calme/connexion-1280-dark.png", "w": 1280, "h": 800 },
+        { "look": "a", "width": 375, "theme": "light", "src": "ech527/portal-v5/a-canevas-calme/connexion-375-light.png", "w": 375, "h": 812 },
+        { "look": "a", "width": 375, "theme": "dark", "src": "ech527/portal-v5/a-canevas-calme/connexion-375-dark.png", "w": 375, "h": 812 },
+        { "look": "b", "width": 1280, "theme": "light", "src": "ech527/portal-v5/b-vitrine/connexion-1280-light.png", "w": 1280, "h": 800 },
+        { "look": "b", "width": 375, "theme": "light", "src": "ech527/portal-v5/b-vitrine/connexion-375-light.png", "w": 375, "h": 812 },
+        { "look": "c", "width": 1280, "theme": "light", "src": "ech527/portal-v5/c-atelier/connexion-1280-light.png", "w": 1280, "h": 800 },
+        { "look": "c", "width": 1280, "theme": "dark", "src": "ech527/portal-v5/c-atelier/connexion-1280-dark.png", "w": 1280, "h": 800 },
+        { "look": "c", "width": 375, "theme": "light", "src": "ech527/portal-v5/c-atelier/connexion-375-light.png", "w": 375, "h": 812 },
+        { "look": "c", "width": 375, "theme": "dark", "src": "ech527/portal-v5/c-atelier/connexion-375-dark.png", "w": 375, "h": 812 },
+        { "look": "d", "width": 1280, "theme": "light", "src": "ech527/portal-v5/d-papier/connexion-1280-light.png", "w": 1280, "h": 800 },
+        { "look": "d", "width": 375, "theme": "light", "src": "ech527/portal-v5/d-papier/connexion-375-light.png", "w": 375, "h": 812 }
+      ]
+    },
+    {
+      "id": "tableau-de-bord",
+      "title": "Dashboard (Tableau de bord)",
+      "shots": [
+        { "look": "before", "width": 1280, "theme": "light", "src": "ech527/portal-v5/avant/tableau-de-bord-1280-light.png", "w": 1280, "h": 800 },
+        { "look": "before", "width": 375, "theme": "light", "src": "ech527/portal-v5/avant/tableau-de-bord-375-light.png", "w": 375, "h": 925 },
+        { "look": "a", "width": 1280, "theme": "light", "src": "ech527/portal-v5/a-canevas-calme/tableau-de-bord-1280-light.png", "w": 1280, "h": 800 },
+        { "look": "a", "width": 1280, "theme": "dark", "src": "ech527/portal-v5/a-canevas-calme/tableau-de-bord-1280-dark.png", "w": 1280, "h": 800 },
+        { "look": "a", "width": 375, "theme": "light", "src": "ech527/portal-v5/a-canevas-calme/tableau-de-bord-375-light.png", "w": 375, "h": 1021 },
+        { "look": "a", "width": 375, "theme": "dark", "src": "ech527/portal-v5/a-canevas-calme/tableau-de-bord-375-dark.png", "w": 375, "h": 1021 },
+        { "look": "b", "width": 1280, "theme": "light", "src": "ech527/portal-v5/b-vitrine/tableau-de-bord-1280-light.png", "w": 1280, "h": 800 },
+        { "look": "b", "width": 375, "theme": "light", "src": "ech527/portal-v5/b-vitrine/tableau-de-bord-375-light.png", "w": 375, "h": 1085 },
+        { "look": "c", "width": 1280, "theme": "light", "src": "ech527/portal-v5/c-atelier/tableau-de-bord-1280-light.png", "w": 1280, "h": 800 },
+        { "look": "c", "width": 1280, "theme": "dark", "src": "ech527/portal-v5/c-atelier/tableau-de-bord-1280-dark.png", "w": 1280, "h": 800 },
+        { "look": "c", "width": 375, "theme": "light", "src": "ech527/portal-v5/c-atelier/tableau-de-bord-375-light.png", "w": 375, "h": 1027 },
+        { "look": "c", "width": 375, "theme": "dark", "src": "ech527/portal-v5/c-atelier/tableau-de-bord-375-dark.png", "w": 375, "h": 1027 },
+        { "look": "d", "width": 1280, "theme": "light", "src": "ech527/portal-v5/d-papier/tableau-de-bord-1280-light.png", "w": 1280, "h": 800 },
+        { "look": "d", "width": 375, "theme": "light", "src": "ech527/portal-v5/d-papier/tableau-de-bord-375-light.png", "w": 375, "h": 1021 }
+      ]
+    },
+    {
+      "id": "factures",
+      "title": "Invoices (Factures)",
+      "shots": [
+        { "look": "before", "width": 1280, "theme": "light", "src": "ech527/portal-v5/avant/factures-1280-light.png", "w": 1280, "h": 800 },
+        { "look": "before", "width": 375, "theme": "light", "src": "ech527/portal-v5/avant/factures-375-light.png", "w": 375, "h": 812 },
+        { "look": "a", "width": 1280, "theme": "light", "src": "ech527/portal-v5/a-canevas-calme/factures-1280-light.png", "w": 1280, "h": 800 },
+        { "look": "a", "width": 1280, "theme": "dark", "src": "ech527/portal-v5/a-canevas-calme/factures-1280-dark.png", "w": 1280, "h": 800 },
+        { "look": "a", "width": 375, "theme": "light", "src": "ech527/portal-v5/a-canevas-calme/factures-375-light.png", "w": 375, "h": 812 },
+        { "look": "a", "width": 375, "theme": "dark", "src": "ech527/portal-v5/a-canevas-calme/factures-375-dark.png", "w": 375, "h": 812 },
+        { "look": "b", "width": 1280, "theme": "light", "src": "ech527/portal-v5/b-vitrine/factures-1280-light.png", "w": 1280, "h": 850 },
+        { "look": "b", "width": 375, "theme": "light", "src": "ech527/portal-v5/b-vitrine/factures-375-light.png", "w": 375, "h": 812 },
+        { "look": "c", "width": 1280, "theme": "light", "src": "ech527/portal-v5/c-atelier/factures-1280-light.png", "w": 1280, "h": 800 },
+        { "look": "c", "width": 1280, "theme": "dark", "src": "ech527/portal-v5/c-atelier/factures-1280-dark.png", "w": 1280, "h": 800 },
+        { "look": "c", "width": 375, "theme": "light", "src": "ech527/portal-v5/c-atelier/factures-375-light.png", "w": 375, "h": 812 },
+        { "look": "c", "width": 375, "theme": "dark", "src": "ech527/portal-v5/c-atelier/factures-375-dark.png", "w": 375, "h": 812 },
+        { "look": "d", "width": 1280, "theme": "light", "src": "ech527/portal-v5/d-papier/factures-1280-light.png", "w": 1280, "h": 800 },
+        { "look": "d", "width": 375, "theme": "light", "src": "ech527/portal-v5/d-papier/factures-375-light.png", "w": 375, "h": 812 }
+      ]
+    },
+    {
+      "id": "facture",
+      "title": "An invoice (Facture)",
+      "shots": [
+        { "look": "before", "width": 1280, "theme": "light", "src": "ech527/portal-v5/avant/facture-1280-light.png", "w": 1280, "h": 870 },
+        { "look": "before", "width": 375, "theme": "light", "src": "ech527/portal-v5/avant/facture-375-light.png", "w": 375, "h": 1049 },
+        { "look": "a", "width": 1280, "theme": "light", "src": "ech527/portal-v5/a-canevas-calme/facture-1280-light.png", "w": 1280, "h": 886 },
+        { "look": "a", "width": 1280, "theme": "dark", "src": "ech527/portal-v5/a-canevas-calme/facture-1280-dark.png", "w": 1280, "h": 886 },
+        { "look": "a", "width": 375, "theme": "light", "src": "ech527/portal-v5/a-canevas-calme/facture-375-light.png", "w": 375, "h": 1090 },
+        { "look": "a", "width": 375, "theme": "dark", "src": "ech527/portal-v5/a-canevas-calme/facture-375-dark.png", "w": 375, "h": 1090 },
+        { "look": "b", "width": 1280, "theme": "light", "src": "ech527/portal-v5/b-vitrine/facture-1280-light.png", "w": 1280, "h": 911 },
+        { "look": "b", "width": 375, "theme": "light", "src": "ech527/portal-v5/b-vitrine/facture-375-light.png", "w": 375, "h": 1109 },
+        { "look": "c", "width": 1280, "theme": "light", "src": "ech527/portal-v5/c-atelier/facture-1280-light.png", "w": 1280, "h": 892 },
+        { "look": "c", "width": 1280, "theme": "dark", "src": "ech527/portal-v5/c-atelier/facture-1280-dark.png", "w": 1280, "h": 892 },
+        { "look": "c", "width": 375, "theme": "light", "src": "ech527/portal-v5/c-atelier/facture-375-light.png", "w": 375, "h": 1090 },
+        { "look": "c", "width": 375, "theme": "dark", "src": "ech527/portal-v5/c-atelier/facture-375-dark.png", "w": 375, "h": 1090 },
+        { "look": "d", "width": 1280, "theme": "light", "src": "ech527/portal-v5/d-papier/facture-1280-light.png", "w": 1280, "h": 892 },
+        { "look": "d", "width": 375, "theme": "light", "src": "ech527/portal-v5/d-papier/facture-375-light.png", "w": 375, "h": 1092 }
+      ]
+    },
+    {
+      "id": "soumissions",
+      "title": "Quotes (Soumissions)",
+      "shots": [
+        { "look": "before", "width": 1280, "theme": "light", "src": "ech527/portal-v5/avant/soumissions-1280-light.png", "w": 1280, "h": 800 },
+        { "look": "before", "width": 375, "theme": "light", "src": "ech527/portal-v5/avant/soumissions-375-light.png", "w": 375, "h": 812 },
+        { "look": "a", "width": 1280, "theme": "light", "src": "ech527/portal-v5/a-canevas-calme/soumissions-1280-light.png", "w": 1280, "h": 800 },
+        { "look": "a", "width": 1280, "theme": "dark", "src": "ech527/portal-v5/a-canevas-calme/soumissions-1280-dark.png", "w": 1280, "h": 800 },
+        { "look": "a", "width": 375, "theme": "light", "src": "ech527/portal-v5/a-canevas-calme/soumissions-375-light.png", "w": 375, "h": 812 },
+        { "look": "a", "width": 375, "theme": "dark", "src": "ech527/portal-v5/a-canevas-calme/soumissions-375-dark.png", "w": 375, "h": 812 },
+        { "look": "b", "width": 1280, "theme": "light", "src": "ech527/portal-v5/b-vitrine/soumissions-1280-light.png", "w": 1280, "h": 800 },
+        { "look": "b", "width": 375, "theme": "light", "src": "ech527/portal-v5/b-vitrine/soumissions-375-light.png", "w": 375, "h": 812 },
+        { "look": "c", "width": 1280, "theme": "light", "src": "ech527/portal-v5/c-atelier/soumissions-1280-light.png", "w": 1280, "h": 800 },
+        { "look": "c", "width": 1280, "theme": "dark", "src": "ech527/portal-v5/c-atelier/soumissions-1280-dark.png", "w": 1280, "h": 800 },
+        { "look": "c", "width": 375, "theme": "light", "src": "ech527/portal-v5/c-atelier/soumissions-375-light.png", "w": 375, "h": 812 },
+        { "look": "c", "width": 375, "theme": "dark", "src": "ech527/portal-v5/c-atelier/soumissions-375-dark.png", "w": 375, "h": 812 },
+        { "look": "d", "width": 1280, "theme": "light", "src": "ech527/portal-v5/d-papier/soumissions-1280-light.png", "w": 1280, "h": 800 },
+        { "look": "d", "width": 375, "theme": "light", "src": "ech527/portal-v5/d-papier/soumissions-375-light.png", "w": 375, "h": 812 }
+      ]
+    },
+    {
+      "id": "soumission",
+      "title": "A quote (Soumission)",
+      "shots": [
+        { "look": "before", "width": 1280, "theme": "light", "src": "ech527/portal-v5/avant/soumission-1280-light.png", "w": 1280, "h": 870 },
+        { "look": "before", "width": 375, "theme": "light", "src": "ech527/portal-v5/avant/soumission-375-light.png", "w": 375, "h": 918 },
+        { "look": "a", "width": 1280, "theme": "light", "src": "ech527/portal-v5/a-canevas-calme/soumission-1280-light.png", "w": 1280, "h": 886 },
+        { "look": "a", "width": 1280, "theme": "dark", "src": "ech527/portal-v5/a-canevas-calme/soumission-1280-dark.png", "w": 1280, "h": 886 },
+        { "look": "a", "width": 375, "theme": "light", "src": "ech527/portal-v5/a-canevas-calme/soumission-375-light.png", "w": 375, "h": 958 },
+        { "look": "a", "width": 375, "theme": "dark", "src": "ech527/portal-v5/a-canevas-calme/soumission-375-dark.png", "w": 375, "h": 958 },
+        { "look": "b", "width": 1280, "theme": "light", "src": "ech527/portal-v5/b-vitrine/soumission-1280-light.png", "w": 1280, "h": 909 },
+        { "look": "b", "width": 375, "theme": "light", "src": "ech527/portal-v5/b-vitrine/soumission-375-light.png", "w": 375, "h": 975 },
+        { "look": "c", "width": 1280, "theme": "light", "src": "ech527/portal-v5/c-atelier/soumission-1280-light.png", "w": 1280, "h": 892 },
+        { "look": "c", "width": 1280, "theme": "dark", "src": "ech527/portal-v5/c-atelier/soumission-1280-dark.png", "w": 1280, "h": 892 },
+        { "look": "c", "width": 375, "theme": "light", "src": "ech527/portal-v5/c-atelier/soumission-375-light.png", "w": 375, "h": 958 },
+        { "look": "c", "width": 375, "theme": "dark", "src": "ech527/portal-v5/c-atelier/soumission-375-dark.png", "w": 375, "h": 958 },
+        { "look": "d", "width": 1280, "theme": "light", "src": "ech527/portal-v5/d-papier/soumission-1280-light.png", "w": 1280, "h": 892 },
+        { "look": "d", "width": 375, "theme": "light", "src": "ech527/portal-v5/d-papier/soumission-375-light.png", "w": 375, "h": 960 }
+      ]
+    },
+    {
+      "id": "soumission-rejet",
+      "title": "Rejecting a quote",
+      "shots": [
+        { "look": "before", "width": 1280, "theme": "light", "src": "ech527/portal-v5/avant/soumission-rejet-1280-light.png", "w": 1280, "h": 800 },
+        { "look": "before", "width": 375, "theme": "light", "src": "ech527/portal-v5/avant/soumission-rejet-375-light.png", "w": 375, "h": 812 },
+        { "look": "a", "width": 1280, "theme": "light", "src": "ech527/portal-v5/a-canevas-calme/soumission-rejet-1280-light.png", "w": 1280, "h": 800 },
+        { "look": "a", "width": 1280, "theme": "dark", "src": "ech527/portal-v5/a-canevas-calme/soumission-rejet-1280-dark.png", "w": 1280, "h": 800 },
+        { "look": "a", "width": 375, "theme": "light", "src": "ech527/portal-v5/a-canevas-calme/soumission-rejet-375-light.png", "w": 375, "h": 812 },
+        { "look": "a", "width": 375, "theme": "dark", "src": "ech527/portal-v5/a-canevas-calme/soumission-rejet-375-dark.png", "w": 375, "h": 812 },
+        { "look": "b", "width": 1280, "theme": "light", "src": "ech527/portal-v5/b-vitrine/soumission-rejet-1280-light.png", "w": 1280, "h": 800 },
+        { "look": "b", "width": 375, "theme": "light", "src": "ech527/portal-v5/b-vitrine/soumission-rejet-375-light.png", "w": 375, "h": 812 },
+        { "look": "c", "width": 1280, "theme": "light", "src": "ech527/portal-v5/c-atelier/soumission-rejet-1280-light.png", "w": 1280, "h": 800 },
+        { "look": "c", "width": 1280, "theme": "dark", "src": "ech527/portal-v5/c-atelier/soumission-rejet-1280-dark.png", "w": 1280, "h": 800 },
+        { "look": "c", "width": 375, "theme": "light", "src": "ech527/portal-v5/c-atelier/soumission-rejet-375-light.png", "w": 375, "h": 812 },
+        { "look": "c", "width": 375, "theme": "dark", "src": "ech527/portal-v5/c-atelier/soumission-rejet-375-dark.png", "w": 375, "h": 812 },
+        { "look": "d", "width": 1280, "theme": "light", "src": "ech527/portal-v5/d-papier/soumission-rejet-1280-light.png", "w": 1280, "h": 800 },
+        { "look": "d", "width": 375, "theme": "light", "src": "ech527/portal-v5/d-papier/soumission-rejet-375-light.png", "w": 375, "h": 812 }
+      ]
+    },
+    {
+      "id": "paiements",
+      "title": "Payments (Paiements)",
+      "shots": [
+        { "look": "before", "width": 1280, "theme": "light", "src": "ech527/portal-v5/avant/paiements-1280-light.png", "w": 1280, "h": 800 },
+        { "look": "before", "width": 375, "theme": "light", "src": "ech527/portal-v5/avant/paiements-375-light.png", "w": 375, "h": 812 },
+        { "look": "a", "width": 1280, "theme": "light", "src": "ech527/portal-v5/a-canevas-calme/paiements-1280-light.png", "w": 1280, "h": 800 },
+        { "look": "a", "width": 1280, "theme": "dark", "src": "ech527/portal-v5/a-canevas-calme/paiements-1280-dark.png", "w": 1280, "h": 800 },
+        { "look": "a", "width": 375, "theme": "light", "src": "ech527/portal-v5/a-canevas-calme/paiements-375-light.png", "w": 375, "h": 812 },
+        { "look": "a", "width": 375, "theme": "dark", "src": "ech527/portal-v5/a-canevas-calme/paiements-375-dark.png", "w": 375, "h": 812 },
+        { "look": "b", "width": 1280, "theme": "light", "src": "ech527/portal-v5/b-vitrine/paiements-1280-light.png", "w": 1280, "h": 800 },
+        { "look": "b", "width": 375, "theme": "light", "src": "ech527/portal-v5/b-vitrine/paiements-375-light.png", "w": 375, "h": 812 },
+        { "look": "c", "width": 1280, "theme": "light", "src": "ech527/portal-v5/c-atelier/paiements-1280-light.png", "w": 1280, "h": 800 },
+        { "look": "c", "width": 1280, "theme": "dark", "src": "ech527/portal-v5/c-atelier/paiements-1280-dark.png", "w": 1280, "h": 800 },
+        { "look": "c", "width": 375, "theme": "light", "src": "ech527/portal-v5/c-atelier/paiements-375-light.png", "w": 375, "h": 812 },
+        { "look": "c", "width": 375, "theme": "dark", "src": "ech527/portal-v5/c-atelier/paiements-375-dark.png", "w": 375, "h": 812 },
+        { "look": "d", "width": 1280, "theme": "light", "src": "ech527/portal-v5/d-papier/paiements-1280-light.png", "w": 1280, "h": 800 },
+        { "look": "d", "width": 375, "theme": "light", "src": "ech527/portal-v5/d-papier/paiements-375-light.png", "w": 375, "h": 812 }
+      ]
+    },
+    {
+      "id": "profil",
+      "title": "Profile (Profil)",
+      "shots": [
+        { "look": "before", "width": 1280, "theme": "light", "src": "ech527/portal-v5/avant/profil-1280-light.png", "w": 1280, "h": 800 },
+        { "look": "before", "width": 375, "theme": "light", "src": "ech527/portal-v5/avant/profil-375-light.png", "w": 375, "h": 842 },
+        { "look": "a", "width": 1280, "theme": "light", "src": "ech527/portal-v5/a-canevas-calme/profil-1280-light.png", "w": 1280, "h": 800 },
+        { "look": "a", "width": 1280, "theme": "dark", "src": "ech527/portal-v5/a-canevas-calme/profil-1280-dark.png", "w": 1280, "h": 800 },
+        { "look": "a", "width": 375, "theme": "light", "src": "ech527/portal-v5/a-canevas-calme/profil-375-light.png", "w": 375, "h": 884 },
+        { "look": "a", "width": 375, "theme": "dark", "src": "ech527/portal-v5/a-canevas-calme/profil-375-dark.png", "w": 375, "h": 884 },
+        { "look": "b", "width": 1280, "theme": "light", "src": "ech527/portal-v5/b-vitrine/profil-1280-light.png", "w": 1280, "h": 800 },
+        { "look": "b", "width": 375, "theme": "light", "src": "ech527/portal-v5/b-vitrine/profil-375-light.png", "w": 375, "h": 893 },
+        { "look": "c", "width": 1280, "theme": "light", "src": "ech527/portal-v5/c-atelier/profil-1280-light.png", "w": 1280, "h": 800 },
+        { "look": "c", "width": 1280, "theme": "dark", "src": "ech527/portal-v5/c-atelier/profil-1280-dark.png", "w": 1280, "h": 800 },
+        { "look": "c", "width": 375, "theme": "light", "src": "ech527/portal-v5/c-atelier/profil-375-light.png", "w": 375, "h": 884 },
+        { "look": "c", "width": 375, "theme": "dark", "src": "ech527/portal-v5/c-atelier/profil-375-dark.png", "w": 375, "h": 884 },
+        { "look": "d", "width": 1280, "theme": "light", "src": "ech527/portal-v5/d-papier/profil-1280-light.png", "w": 1280, "h": 800 },
+        { "look": "d", "width": 375, "theme": "light", "src": "ech527/portal-v5/d-papier/profil-375-light.png", "w": 375, "h": 885 }
+      ]
+    },
+    {
+      "id": "menu-mobile",
+      "title": "Phone menu",
+      "shots": [
+        { "look": "before", "width": 375, "theme": "light", "src": "ech527/portal-v5/avant/menu-mobile-375-light.png", "w": 375, "h": 812 },
+        { "look": "a", "width": 375, "theme": "light", "src": "ech527/portal-v5/a-canevas-calme/menu-mobile-375-light.png", "w": 375, "h": 812 },
+        { "look": "a", "width": 375, "theme": "dark", "src": "ech527/portal-v5/a-canevas-calme/menu-mobile-375-dark.png", "w": 375, "h": 812 },
+        { "look": "b", "width": 375, "theme": "light", "src": "ech527/portal-v5/b-vitrine/menu-mobile-375-light.png", "w": 375, "h": 812 },
+        { "look": "c", "width": 375, "theme": "light", "src": "ech527/portal-v5/c-atelier/menu-mobile-375-light.png", "w": 375, "h": 812 },
+        { "look": "c", "width": 375, "theme": "dark", "src": "ech527/portal-v5/c-atelier/menu-mobile-375-dark.png", "w": 375, "h": 812 },
+        { "look": "d", "width": 375, "theme": "light", "src": "ech527/portal-v5/d-papier/menu-mobile-375-light.png", "w": 375, "h": 812 }
+      ]
+    }
+  ]
+}

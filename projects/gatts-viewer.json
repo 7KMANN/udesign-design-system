@@ -1,0 +1,181 @@
+{
+  "id": "gatts-viewer",
+  "name": "Gatts viewer",
+  "what": "A supplier catalog viewer: the products as a grid or a table, their details and the sync.",
+  "repo": "TOOLS/gatts-viewer",
+  "profile": "operations",
+  "version": "v5.0.0",
+  "records": ["ECH-576"],
+  "order": 7,
+  "compare": "before-after",
+  "cover": "grid",
+  "looks": [
+    {
+      "id": "before",
+      "label": "Before",
+      "source": {
+        "dir": "ech527/migrate-1/gatts",
+        "prefix": "before-",
+        "drop": ["native"]
+      }
+    },
+    {
+      "id": "v4",
+      "label": "v4.0.0",
+      "version": "v4.0.0",
+      "source": {
+        "dir": "ech527/migrate-1/gatts",
+        "prefix": "after-",
+        "rename": {
+          "appearance-compact": "appearance"
+        }
+      }
+    },
+    {
+      "id": "v5",
+      "label": "v5.0.0",
+      "version": "v5.0.0",
+      "source": {
+        "dir": "ech527/migrate-2/gatts",
+        "prefix": "after-"
+      }
+    }
+  ],
+  "updated": "2026-12-17",
+  "screens": [
+    {
+      "id": "grid",
+      "title": "Grid",
+      "shots": [
+        { "look": "before", "width": 1280, "theme": "light", "src": "ech527/migrate-1/gatts/before-grid-native-1280.png", "w": 1280, "h": 800 },
+        { "look": "before", "width": 375, "theme": "light", "src": "ech527/migrate-1/gatts/before-grid-native-375.png", "w": 375, "h": 812 },
+        { "look": "v4", "width": 1280, "theme": "light", "src": "ech527/migrate-1/gatts/after-grid-light-1280.png", "w": 1280, "h": 800 },
+        { "look": "v4", "width": 1280, "theme": "dark", "src": "ech527/migrate-1/gatts/after-grid-dark-1280.png", "w": 1280, "h": 800 },
+        { "look": "v4", "width": 375, "theme": "light", "src": "ech527/migrate-1/gatts/after-grid-light-375.png", "w": 375, "h": 812 },
+        { "look": "v4", "width": 375, "theme": "dark", "src": "ech527/migrate-1/gatts/after-grid-dark-375.png", "w": 375, "h": 812 },
+        { "look": "v5", "width": 1280, "theme": "light", "src": "ech527/migrate-2/gatts/after-grid-light-1280.png", "w": 1280, "h": 800 },
+        { "look": "v5", "width": 1280, "theme": "dark", "src": "ech527/migrate-2/gatts/after-grid-dark-1280.png", "w": 1280, "h": 800 },
+        { "look": "v5", "width": 375, "theme": "light", "src": "ech527/migrate-2/gatts/after-grid-light-375.png", "w": 375, "h": 812 },
+        { "look": "v5", "width": 375, "theme": "dark", "src": "ech527/migrate-2/gatts/after-grid-dark-375.png", "w": 375, "h": 812 }
+      ]
+    },
+    {
+      "id": "table",
+      "title": "Table",
+      "shots": [
+        { "look": "before", "width": 1280, "theme": "light", "src": "ech527/migrate-1/gatts/before-table-native-1280.png", "w": 1280, "h": 800 },
+        { "look": "before", "width": 375, "theme": "light", "src": "ech527/migrate-1/gatts/before-table-native-375.png", "w": 375, "h": 812 },
+        { "look": "v4", "width": 1280, "theme": "light", "src": "ech527/migrate-1/gatts/after-table-light-1280.png", "w": 1280, "h": 800 },
+        { "look": "v4", "width": 1280, "theme": "dark", "src": "ech527/migrate-1/gatts/after-table-dark-1280.png", "w": 1280, "h": 800 },
+        { "look": "v4", "width": 375, "theme": "light", "src": "ech527/migrate-1/gatts/after-table-light-375.png", "w": 375, "h": 812 },
+        { "look": "v4", "width": 375, "theme": "dark", "src": "ech527/migrate-1/gatts/after-table-dark-375.png", "w": 375, "h": 812 },
+        { "look": "v5", "width": 1280, "theme": "light", "src": "ech527/migrate-2/gatts/after-table-light-1280.png", "w": 1280, "h": 800 },
+        { "look": "v5", "width": 1280, "theme": "dark", "src": "ech527/migrate-2/gatts/after-table-dark-1280.png", "w": 1280, "h": 800 },
+        { "look": "v5", "width": 375, "theme": "light", "src": "ech527/migrate-2/gatts/after-table-light-375.png", "w": 375, "h": 812 },
+        { "look": "v5", "width": 375, "theme": "dark", "src": "ech527/migrate-2/gatts/after-table-dark-375.png", "w": 375, "h": 812 }
+      ]
+    },
+    {
+      "id": "detail",
+      "title": "Details",
+      "shots": [
+        { "look": "before", "width": 1280, "theme": "light", "src": "ech527/migrate-1/gatts/before-detail-native-1280.png", "w": 1280, "h": 800 },
+        { "look": "before", "width": 375, "theme": "light", "src": "ech527/migrate-1/gatts/before-detail-native-375.png", "w": 375, "h": 812 },
+        { "look": "v4", "width": 1280, "theme": "light", "src": "ech527/migrate-1/gatts/after-detail-light-1280.png", "w": 1280, "h": 800 },
+        { "look": "v4", "width": 1280, "theme": "dark", "src": "ech527/migrate-1/gatts/after-detail-dark-1280.png", "w": 1280, "h": 800 },
+        { "look": "v4", "width": 375, "theme": "light", "src": "ech527/migrate-1/gatts/after-detail-light-375.png", "w": 375, "h": 812 },
+        { "look": "v4", "width": 375, "theme": "dark", "src": "ech527/migrate-1/gatts/after-detail-dark-375.png", "w": 375, "h": 812 },
+        { "look": "v5", "width": 1280, "theme": "light", "src": "ech527/migrate-2/gatts/after-detail-light-1280.png", "w": 1280, "h": 800 },
+        { "look": "v5", "width": 1280, "theme": "dark", "src": "ech527/migrate-2/gatts/after-detail-dark-1280.png", "w": 1280, "h": 800 },
+        { "look": "v5", "width": 375, "theme": "light", "src": "ech527/migrate-2/gatts/after-detail-light-375.png", "w": 375, "h": 812 },
+        { "look": "v5", "width": 375, "theme": "dark", "src": "ech527/migrate-2/gatts/after-detail-dark-375.png", "w": 375, "h": 812 }
+      ]
+    },
+    {
+      "id": "detail-longtitle",
+      "title": "Details: long title",
+      "shots": [
+        { "look": "v5", "width": 1280, "theme": "light", "src": "ech527/migrate-2/gatts/after-detail-longtitle-light-1280.png", "w": 1280, "h": 800 },
+        { "look": "v5", "width": 1280, "theme": "dark", "src": "ech527/migrate-2/gatts/after-detail-longtitle-dark-1280.png", "w": 1280, "h": 800 },
+        { "look": "v5", "width": 375, "theme": "light", "src": "ech527/migrate-2/gatts/after-detail-longtitle-light-375.png", "w": 375, "h": 812 },
+        { "look": "v5", "width": 375, "theme": "dark", "src": "ech527/migrate-2/gatts/after-detail-longtitle-dark-375.png", "w": 375, "h": 812 }
+      ]
+    },
+    {
+      "id": "detail-matrix",
+      "title": "Details: size matrix",
+      "shots": [
+        { "look": "v5", "width": 1280, "theme": "light", "src": "ech527/migrate-2/gatts/after-detail-matrix-light-1280.png", "w": 1280, "h": 800 },
+        { "look": "v5", "width": 1280, "theme": "dark", "src": "ech527/migrate-2/gatts/after-detail-matrix-dark-1280.png", "w": 1280, "h": 800 },
+        { "look": "v5", "width": 375, "theme": "light", "src": "ech527/migrate-2/gatts/after-detail-matrix-light-375.png", "w": 375, "h": 812 },
+        { "look": "v5", "width": 375, "theme": "dark", "src": "ech527/migrate-2/gatts/after-detail-matrix-dark-375.png", "w": 375, "h": 812 }
+      ]
+    },
+    {
+      "id": "filters",
+      "title": "Filters",
+      "shots": [
+        { "look": "v5", "width": 1280, "theme": "light", "src": "ech527/migrate-2/gatts/after-filters-light-1280.png", "w": 1280, "h": 800 },
+        { "look": "v5", "width": 1280, "theme": "dark", "src": "ech527/migrate-2/gatts/after-filters-dark-1280.png", "w": 1280, "h": 800 },
+        { "look": "v5", "width": 375, "theme": "light", "src": "ech527/migrate-2/gatts/after-filters-light-375.png", "w": 375, "h": 812 },
+        { "look": "v5", "width": 375, "theme": "dark", "src": "ech527/migrate-2/gatts/after-filters-dark-375.png", "w": 375, "h": 812 }
+      ]
+    },
+    {
+      "id": "empty",
+      "title": "No results",
+      "shots": [
+        { "look": "before", "width": 1280, "theme": "light", "src": "ech527/migrate-1/gatts/before-empty-native-1280.png", "w": 1280, "h": 800 },
+        { "look": "before", "width": 375, "theme": "light", "src": "ech527/migrate-1/gatts/before-empty-native-375.png", "w": 375, "h": 812 },
+        { "look": "v4", "width": 1280, "theme": "light", "src": "ech527/migrate-1/gatts/after-empty-light-1280.png", "w": 1280, "h": 800 },
+        { "look": "v4", "width": 1280, "theme": "dark", "src": "ech527/migrate-1/gatts/after-empty-dark-1280.png", "w": 1280, "h": 800 },
+        { "look": "v4", "width": 375, "theme": "light", "src": "ech527/migrate-1/gatts/after-empty-light-375.png", "w": 375, "h": 812 },
+        { "look": "v4", "width": 375, "theme": "dark", "src": "ech527/migrate-1/gatts/after-empty-dark-375.png", "w": 375, "h": 812 },
+        { "look": "v5", "width": 1280, "theme": "light", "src": "ech527/migrate-2/gatts/after-empty-light-1280.png", "w": 1280, "h": 800 },
+        { "look": "v5", "width": 1280, "theme": "dark", "src": "ech527/migrate-2/gatts/after-empty-dark-1280.png", "w": 1280, "h": 800 },
+        { "look": "v5", "width": 375, "theme": "light", "src": "ech527/migrate-2/gatts/after-empty-light-375.png", "w": 375, "h": 812 },
+        { "look": "v5", "width": 375, "theme": "dark", "src": "ech527/migrate-2/gatts/after-empty-dark-375.png", "w": 375, "h": 812 }
+      ]
+    },
+    {
+      "id": "sync",
+      "title": "Sync",
+      "shots": [
+        { "look": "before", "width": 1280, "theme": "light", "src": "ech527/migrate-1/gatts/before-sync-native-1280.png", "w": 1280, "h": 800 },
+        { "look": "before", "width": 375, "theme": "light", "src": "ech527/migrate-1/gatts/before-sync-native-375.png", "w": 375, "h": 812 },
+        { "look": "v4", "width": 1280, "theme": "light", "src": "ech527/migrate-1/gatts/after-sync-light-1280.png", "w": 1280, "h": 800 },
+        { "look": "v4", "width": 1280, "theme": "dark", "src": "ech527/migrate-1/gatts/after-sync-dark-1280.png", "w": 1280, "h": 800 },
+        { "look": "v4", "width": 375, "theme": "light", "src": "ech527/migrate-1/gatts/after-sync-light-375.png", "w": 375, "h": 812 },
+        { "look": "v4", "width": 375, "theme": "dark", "src": "ech527/migrate-1/gatts/after-sync-dark-375.png", "w": 375, "h": 812 },
+        { "look": "v5", "width": 1280, "theme": "light", "src": "ech527/migrate-2/gatts/after-sync-light-1280.png", "w": 1280, "h": 800 },
+        { "look": "v5", "width": 1280, "theme": "dark", "src": "ech527/migrate-2/gatts/after-sync-dark-1280.png", "w": 1280, "h": 800 },
+        { "look": "v5", "width": 375, "theme": "light", "src": "ech527/migrate-2/gatts/after-sync-light-375.png", "w": 375, "h": 812 },
+        { "look": "v5", "width": 375, "theme": "dark", "src": "ech527/migrate-2/gatts/after-sync-dark-375.png", "w": 375, "h": 812 }
+      ]
+    },
+    {
+      "id": "loadfail",
+      "title": "Could not load",
+      "shots": [
+        { "look": "v5", "width": 1280, "theme": "light", "src": "ech527/migrate-2/gatts/after-loadfail-light-1280.png", "w": 1280, "h": 800 },
+        { "look": "v5", "width": 1280, "theme": "dark", "src": "ech527/migrate-2/gatts/after-loadfail-dark-1280.png", "w": 1280, "h": 800 },
+        { "look": "v5", "width": 375, "theme": "light", "src": "ech527/migrate-2/gatts/after-loadfail-light-375.png", "w": 375, "h": 812 },
+        { "look": "v5", "width": 375, "theme": "dark", "src": "ech527/migrate-2/gatts/after-loadfail-dark-375.png", "w": 375, "h": 812 }
+      ]
+    },
+    {
+      "id": "appearance",
+      "title": "Appearance",
+      "shots": [
+        { "look": "v4", "width": 1280, "theme": "light", "src": "ech527/migrate-1/gatts/after-appearance-compact-light-1280.png", "w": 1280, "h": 800 },
+        { "look": "v4", "width": 1280, "theme": "dark", "src": "ech527/migrate-1/gatts/after-appearance-compact-dark-1280.png", "w": 1280, "h": 800 },
+        { "look": "v4", "width": 375, "theme": "light", "src": "ech527/migrate-1/gatts/after-appearance-compact-light-375.png", "w": 375, "h": 812 },
+        { "look": "v4", "width": 375, "theme": "dark", "src": "ech527/migrate-1/gatts/after-appearance-compact-dark-375.png", "w": 375, "h": 812 },
+        { "look": "v5", "width": 1280, "theme": "light", "src": "ech527/migrate-2/gatts/after-appearance-light-1280.png", "w": 1280, "h": 800 },
+        { "look": "v5", "width": 1280, "theme": "dark", "src": "ech527/migrate-2/gatts/after-appearance-dark-1280.png", "w": 1280, "h": 800 },
+        { "look": "v5", "width": 375, "theme": "light", "src": "ech527/migrate-2/gatts/after-appearance-light-375.png", "w": 375, "h": 812 },
+        { "look": "v5", "width": 375, "theme": "dark", "src": "ech527/migrate-2/gatts/after-appearance-dark-375.png", "w": 375, "h": 812 }
+      ]
+    }
+  ]
+}

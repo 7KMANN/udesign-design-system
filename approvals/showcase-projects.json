@@ -1,0 +1,144 @@
+{
+  "id": "showcase-projects",
+  "title": "Showcase: the projects gallery",
+  "version": "showcase",
+  "created": "2026-12-17",
+  "source": "projects/README.md",
+  "intro": "A new page of the showcase: the eight products on the design system, each screen before and after, in frames, phone first. Nothing in the design system's parts changes.",
+  "groups": [
+    { "id": "gallery", "title": "The gallery" },
+    { "id": "choices", "title": "Choices taken, each can flip" },
+    { "id": "batch", "title": "Nothing to see" }
+  ],
+  "items": [
+    {
+      "id": "sp-list",
+      "group": "gallery",
+      "kind": "change",
+      "title": "The showcase lists the projects it applies to",
+      "what": "Projects, under the showcase's name, opens the eight products on the design system, each with a picture of one of its screens now.",
+      "try": "Open ?projects on your phone and press a project.",
+      "records": ["ECH-580"],
+      "images": [
+        { "src": "showcase-projects/list-phone.jpg", "label": "Phone" },
+        { "src": "showcase-projects/list-desk.jpg", "label": "Computer, 1280" }
+      ]
+    },
+    {
+      "id": "sp-pair",
+      "group": "gallery",
+      "kind": "change",
+      "title": "Each screen, before and after",
+      "what": "A screen shows how it looked before and how it looks now: one above the other on a phone, side by side on a computer. A frame shows the first window; Whole page shows all of it.",
+      "try": "Open Boutique, scroll, then press Whole page on a screen.",
+      "records": ["ECH-580"],
+      "images": [
+        { "src": "showcase-projects/project-phone.jpg", "label": "Phone: Boutique" },
+        { "src": "showcase-projects/project-desk.jpg", "label": "Computer: GlobalVision at 1440" }
+      ]
+    },
+    {
+      "id": "sp-filters",
+      "group": "gallery",
+      "kind": "change",
+      "title": "Width and theme stay at the top",
+      "what": "375 or 1280 (1440 for GlobalVision), Light or Dark, in reach while the screens scroll. The page turns dark with the dark shots; a screen that had no dark before shows its light one and says so.",
+      "try": "Open XKEYSCORE, press Dark, then 1280.",
+      "records": ["ECH-580"],
+      "images": [{ "src": "showcase-projects/project-phone-dark.jpg", "label": "Phone, dark: XKEYSCORE" }]
+    },
+    {
+      "id": "sp-looks",
+      "group": "gallery",
+      "kind": "change",
+      "title": "More than two looks: pick any two",
+      "what": "Where a project also went through v4.0.0, or has several looks to choose from like the Invoice Ninja portal, two pickers say which two to compare. The address keeps them, so a link opens the same pair.",
+      "try": "Open the Invoice Ninja portal and pick C. Atelier.",
+      "records": ["ECH-580"],
+      "images": [{ "src": "showcase-projects/portal-desk.jpg", "label": "Computer: today's portal with A. Canevas calme" }]
+    },
+    {
+      "id": "sp-toolbar",
+      "group": "gallery",
+      "kind": "change",
+      "title": "Approvals and Projects sit under the showcase's name",
+      "what": "The two links have their own line under UDesign, so the showcase's toolbar keeps one row at 1280.",
+      "records": ["ECH-580"],
+      "images": [{ "src": "showcase-projects/toolbar.jpg", "label": "The toolbar at 1280" }]
+    },
+    {
+      "id": "sp-q-phone",
+      "group": "choices",
+      "kind": "question",
+      "title": "On a phone: one above the other, or a swipe?",
+      "what": "On a phone the two looks of a screen sit one above the other.",
+      "records": ["ECH-580"],
+      "options": [
+        { "value": "stack", "label": "One above the other", "description": "Scroll to see both; nothing is hidden.", "recommended": true, "asBuilt": true },
+        { "value": "swipe", "label": "A swipe between the two", "description": "One frame; swipe to flip between before and after in the same spot." }
+      ]
+    },
+    {
+      "id": "sp-q-frame",
+      "group": "choices",
+      "kind": "question",
+      "title": "A frame shows the first window, or the whole page?",
+      "what": "Some screens are very long (the font list is 97,000 pixels tall). A frame shows the first window, cut on the server.",
+      "records": ["ECH-580"],
+      "options": [
+        { "value": "first", "label": "First window, Whole page to see all", "description": "Short to scroll and light on a phone.", "recommended": true, "asBuilt": true },
+        { "value": "whole", "label": "The whole page always", "description": "Everything at once; long screens make the page very long." }
+      ]
+    },
+    {
+      "id": "sp-q-theme",
+      "group": "choices",
+      "kind": "question",
+      "title": "Does the page turn dark with the dark shots?",
+      "what": "Choosing Dark shows the dark screenshots, and the page around them turns dark too.",
+      "records": ["ECH-580"],
+      "options": [
+        { "value": "follow", "label": "The page follows the shots", "description": "Dark shots on a dark page, as the product would show them.", "recommended": true, "asBuilt": true },
+        { "value": "light", "label": "The page stays light", "description": "Only the screenshots change." }
+      ]
+    },
+    {
+      "id": "sp-q-width",
+      "group": "choices",
+      "kind": "question",
+      "title": "Which width opens first?",
+      "what": "A project opens on one width; the other is one tap away.",
+      "records": ["ECH-580"],
+      "options": [
+        { "value": "phone", "label": "Phone, 375", "description": "Phone first, as the approval tool.", "recommended": true, "asBuilt": true },
+        { "value": "computer", "label": "Computer, 1280", "description": "The computer screens first." }
+      ]
+    },
+    {
+      "id": "sp-q-v4",
+      "group": "choices",
+      "kind": "question",
+      "title": "Keep the v4.0.0 shots in between?",
+      "what": "Six projects were also shot on v4.0.0. The page compares before with v5.0.0 first; v4.0.0 is in the pickers.",
+      "records": ["ECH-580"],
+      "options": [
+        { "value": "keep", "label": "Keep v4.0.0 in the pickers", "description": "The whole path stays visible: before, v4.0.0, v5.0.0.", "recommended": true, "asBuilt": true },
+        { "value": "drop", "label": "Before and v5.0.0 only", "description": "Fewer choices; the v4.0.0 shots leave the gallery." }
+      ]
+    },
+    {
+      "id": "sp-batch",
+      "group": "batch",
+      "kind": "batch",
+      "title": "How it is built",
+      "what": "Changes with nothing to see.",
+      "records": ["ECH-580"],
+      "lines": [
+        "One small manifest per project in projects/: its name, what it is, its version, its looks, and its screens with their width and theme. The screenshots stay out of the repository.",
+        "node scripts/project-shots.mjs <id> writes or refreshes a manifest from the screenshot folders, so the next project is one command.",
+        "The showcase's server serves the screenshots from UD_PROJECTS_SHOTS_DIR (C:/Users/Kaleb/WEBDEV/_review by default) and refuses any path outside it.",
+        "Tall screenshots are cut to their first window on the server: the 8.5 MB font list reaches a phone as 118 KB."
+      ]
+    }
+  ]
+}

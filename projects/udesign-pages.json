@@ -1,0 +1,352 @@
+{
+  "id": "udesign-pages",
+  "name": "UDesign Pages",
+  "what": "Vendor catalogs and the Selection System: the admin console, the font admin, the runner and the selection pages clients see.",
+  "repo": "udesignpages",
+  "profile": "operations",
+  "version": "v5.0.0",
+  "records": ["ECH-572"],
+  "order": 3,
+  "compare": "before-after",
+  "cover": "console-catalogs",
+  "looks": [
+    {
+      "id": "before",
+      "label": "Before",
+      "source": {
+        "dir": "ech527/migrate-1/pages/before"
+      }
+    },
+    {
+      "id": "v4",
+      "label": "v4.0.0",
+      "version": "v4.0.0",
+      "source": {
+        "dir": "ech527/migrate-1/pages-review/shots"
+      }
+    },
+    {
+      "id": "v5",
+      "label": "v5.0.0",
+      "version": "v5.0.0",
+      "source": {
+        "dir": "ech527/migrate-2/pages",
+        "rename": {
+          "ops-console-archived": "console-archived",
+          "ops-console-catalogs": "console-catalogs",
+          "ops-console-selection": "console-selection",
+          "ops-console-menu": "console-menu-open",
+          "ops-console-appearance": "console-appearance",
+          "ops-console-guide-sheet": "console-guide-sheet",
+          "ops-fonts-default": "fontadmin-default",
+          "ops-fonts-advanced": "fontadmin-shrink-advanced",
+          "ops-fonts-filter": "fontadmin-filter",
+          "ops-runner-client": "runner-client",
+          "ops-runner-pilot": "runner-pilot",
+          "ops-runner-question": "runner-question",
+          "ops-runner-result": "runner-result",
+          "ops-console-workflow-dialog": "console-modal"
+        }
+      }
+    }
+  ],
+  "updated": "2026-12-17",
+  "screens": [
+    {
+      "id": "console-catalogs",
+      "title": "Console: catalogs",
+      "shots": [
+        { "look": "before", "width": 1280, "theme": "light", "src": "ech527/migrate-1/pages/before/console-catalogs-1280-light.png", "w": 1280, "h": 4681 },
+        { "look": "before", "width": 375, "theme": "light", "src": "ech527/migrate-1/pages/before/console-catalogs-375-light.png", "w": 375, "h": 9348 },
+        { "look": "v4", "width": 1280, "theme": "light", "src": "ech527/migrate-1/pages-review/shots/console-catalogs-1280-light.png", "w": 1280, "h": 800 },
+        { "look": "v4", "width": 1280, "theme": "dark", "src": "ech527/migrate-1/pages-review/shots/console-catalogs-1280-dark.png", "w": 1280, "h": 800 },
+        { "look": "v4", "width": 375, "theme": "light", "src": "ech527/migrate-1/pages-review/shots/console-catalogs-375-light.png", "w": 750, "h": 14528 },
+        { "look": "v4", "width": 375, "theme": "dark", "src": "ech527/migrate-1/pages-review/shots/console-catalogs-375-dark.png", "w": 750, "h": 14528 },
+        { "look": "v5", "width": 1280, "theme": "light", "src": "ech527/migrate-2/pages/ops-console-catalogs-1280-light.png", "w": 1280, "h": 800 },
+        { "look": "v5", "width": 1280, "theme": "dark", "src": "ech527/migrate-2/pages/ops-console-catalogs-1280-dark.png", "w": 1280, "h": 800 },
+        { "look": "v5", "width": 375, "theme": "light", "src": "ech527/migrate-2/pages/ops-console-catalogs-375-light.png", "w": 750, "h": 14528 },
+        { "look": "v5", "width": 375, "theme": "dark", "src": "ech527/migrate-2/pages/ops-console-catalogs-375-dark.png", "w": 750, "h": 14528 }
+      ]
+    },
+    {
+      "id": "console-archived",
+      "title": "Console: archived",
+      "shots": [
+        { "look": "before", "width": 1280, "theme": "light", "src": "ech527/migrate-1/pages/before/console-archived-1280-light.png", "w": 1280, "h": 1687 },
+        { "look": "before", "width": 375, "theme": "light", "src": "ech527/migrate-1/pages/before/console-archived-375-light.png", "w": 375, "h": 3340 },
+        { "look": "v4", "width": 1280, "theme": "light", "src": "ech527/migrate-1/pages-review/shots/console-archived-1280-light.png", "w": 1280, "h": 800 },
+        { "look": "v4", "width": 1280, "theme": "dark", "src": "ech527/migrate-1/pages-review/shots/console-archived-1280-dark.png", "w": 1280, "h": 800 },
+        { "look": "v4", "width": 375, "theme": "light", "src": "ech527/migrate-1/pages-review/shots/console-archived-375-light.png", "w": 750, "h": 4924 },
+        { "look": "v4", "width": 375, "theme": "dark", "src": "ech527/migrate-1/pages-review/shots/console-archived-375-dark.png", "w": 750, "h": 4924 },
+        { "look": "v5", "width": 1280, "theme": "light", "src": "ech527/migrate-2/pages/ops-console-archived-1280-light.png", "w": 1280, "h": 800 },
+        { "look": "v5", "width": 1280, "theme": "dark", "src": "ech527/migrate-2/pages/ops-console-archived-1280-dark.png", "w": 1280, "h": 800 },
+        { "look": "v5", "width": 375, "theme": "light", "src": "ech527/migrate-2/pages/ops-console-archived-375-light.png", "w": 750, "h": 4924 },
+        { "look": "v5", "width": 375, "theme": "dark", "src": "ech527/migrate-2/pages/ops-console-archived-375-dark.png", "w": 750, "h": 4924 }
+      ]
+    },
+    {
+      "id": "console-selection",
+      "title": "Console: selection",
+      "shots": [
+        { "look": "before", "width": 1280, "theme": "light", "src": "ech527/migrate-1/pages/before/console-selection-1280-light.png", "w": 1280, "h": 800 },
+        { "look": "before", "width": 375, "theme": "light", "src": "ech527/migrate-1/pages/before/console-selection-375-light.png", "w": 434, "h": 940 },
+        { "look": "v4", "width": 1280, "theme": "light", "src": "ech527/migrate-1/pages-review/shots/console-selection-1280-light.png", "w": 1280, "h": 800 },
+        { "look": "v4", "width": 1280, "theme": "dark", "src": "ech527/migrate-1/pages-review/shots/console-selection-1280-dark.png", "w": 1280, "h": 800 },
+        { "look": "v4", "width": 375, "theme": "light", "src": "ech527/migrate-1/pages-review/shots/console-selection-375-light.png", "w": 750, "h": 1624 },
+        { "look": "v4", "width": 375, "theme": "dark", "src": "ech527/migrate-1/pages-review/shots/console-selection-375-dark.png", "w": 750, "h": 1624 },
+        { "look": "v5", "width": 1280, "theme": "light", "src": "ech527/migrate-2/pages/ops-console-selection-1280-light.png", "w": 1280, "h": 800 },
+        { "look": "v5", "width": 1280, "theme": "dark", "src": "ech527/migrate-2/pages/ops-console-selection-1280-dark.png", "w": 1280, "h": 800 },
+        { "look": "v5", "width": 375, "theme": "light", "src": "ech527/migrate-2/pages/ops-console-selection-375-light.png", "w": 750, "h": 1624 },
+        { "look": "v5", "width": 375, "theme": "dark", "src": "ech527/migrate-2/pages/ops-console-selection-375-dark.png", "w": 750, "h": 1624 }
+      ]
+    },
+    {
+      "id": "console-modal",
+      "title": "Console: workflow prompts",
+      "shots": [
+        { "look": "before", "width": 1280, "theme": "light", "src": "ech527/migrate-1/pages/before/console-modal-1280-light.png", "w": 1280, "h": 800 },
+        { "look": "before", "width": 375, "theme": "light", "src": "ech527/migrate-1/pages/before/console-modal-375-light.png", "w": 375, "h": 812 },
+        { "look": "v4", "width": 1280, "theme": "light", "src": "ech527/migrate-1/pages-review/shots/console-modal-1280-light.png", "w": 1280, "h": 800 },
+        { "look": "v4", "width": 1280, "theme": "dark", "src": "ech527/migrate-1/pages-review/shots/console-modal-1280-dark.png", "w": 1280, "h": 800 },
+        { "look": "v4", "width": 375, "theme": "light", "src": "ech527/migrate-1/pages-review/shots/console-modal-375-light.png", "w": 750, "h": 1624 },
+        { "look": "v4", "width": 375, "theme": "dark", "src": "ech527/migrate-1/pages-review/shots/console-modal-375-dark.png", "w": 750, "h": 1624 },
+        { "look": "v5", "width": 1280, "theme": "light", "src": "ech527/migrate-2/pages/ops-console-workflow-dialog-1280-light.png", "w": 1280, "h": 800 },
+        { "look": "v5", "width": 1280, "theme": "dark", "src": "ech527/migrate-2/pages/ops-console-workflow-dialog-1280-dark.png", "w": 1280, "h": 800 },
+        { "look": "v5", "width": 375, "theme": "light", "src": "ech527/migrate-2/pages/ops-console-workflow-dialog-375-light.png", "w": 750, "h": 1624 },
+        { "look": "v5", "width": 375, "theme": "dark", "src": "ech527/migrate-2/pages/ops-console-workflow-dialog-375-dark.png", "w": 750, "h": 1624 }
+      ]
+    },
+    {
+      "id": "console-guide-sheet",
+      "title": "Console: guide",
+      "shots": [
+        { "look": "v5", "width": 1280, "theme": "light", "src": "ech527/migrate-2/pages/ops-console-guide-sheet-1280-light.png", "w": 1280, "h": 800 },
+        { "look": "v5", "width": 1280, "theme": "dark", "src": "ech527/migrate-2/pages/ops-console-guide-sheet-1280-dark.png", "w": 1280, "h": 800 },
+        { "look": "v5", "width": 375, "theme": "light", "src": "ech527/migrate-2/pages/ops-console-guide-sheet-375-light.png", "w": 750, "h": 1624 },
+        { "look": "v5", "width": 375, "theme": "dark", "src": "ech527/migrate-2/pages/ops-console-guide-sheet-375-dark.png", "w": 750, "h": 1624 }
+      ]
+    },
+    {
+      "id": "console-appearance",
+      "title": "Console: Appearance",
+      "shots": [
+        { "look": "v5", "width": 1280, "theme": "light", "src": "ech527/migrate-2/pages/ops-console-appearance-1280-light.png", "w": 1280, "h": 800 },
+        { "look": "v5", "width": 1280, "theme": "dark", "src": "ech527/migrate-2/pages/ops-console-appearance-1280-dark.png", "w": 1280, "h": 800 },
+        { "look": "v5", "width": 375, "theme": "light", "src": "ech527/migrate-2/pages/ops-console-appearance-375-light.png", "w": 750, "h": 1624 },
+        { "look": "v5", "width": 375, "theme": "dark", "src": "ech527/migrate-2/pages/ops-console-appearance-375-dark.png", "w": 750, "h": 1624 }
+      ]
+    },
+    {
+      "id": "console-menu-open",
+      "title": "Console: phone menu",
+      "shots": [
+        { "look": "v4", "width": 375, "theme": "light", "src": "ech527/migrate-1/pages-review/shots/console-menu-open-375-light.png", "w": 750, "h": 14528 },
+        { "look": "v4", "width": 375, "theme": "dark", "src": "ech527/migrate-1/pages-review/shots/console-menu-open-375-dark.png", "w": 750, "h": 14528 },
+        { "look": "v5", "width": 375, "theme": "light", "src": "ech527/migrate-2/pages/ops-console-menu-375-light.png", "w": 750, "h": 14528 },
+        { "look": "v5", "width": 375, "theme": "dark", "src": "ech527/migrate-2/pages/ops-console-menu-375-dark.png", "w": 750, "h": 14528 }
+      ]
+    },
+    {
+      "id": "fontadmin-default",
+      "title": "Font admin",
+      "shots": [
+        { "look": "before", "width": 1280, "theme": "light", "src": "ech527/migrate-1/pages/before/fontadmin-default-1280-light.png", "w": 1280, "h": 19735 },
+        { "look": "before", "width": 375, "theme": "light", "src": "ech527/migrate-1/pages/before/fontadmin-default-375-light.png", "w": 375, "h": 40389 },
+        { "look": "v4", "width": 1280, "theme": "light", "src": "ech527/migrate-1/pages-review/shots/fontadmin-default-1280-light.png", "w": 1280, "h": 800 },
+        { "look": "v4", "width": 1280, "theme": "dark", "src": "ech527/migrate-1/pages-review/shots/fontadmin-default-1280-dark.png", "w": 1280, "h": 800 },
+        { "look": "v4", "width": 375, "theme": "light", "src": "ech527/migrate-1/pages-review/shots/fontadmin-default-375-light.png", "w": 750, "h": 83048 },
+        { "look": "v4", "width": 375, "theme": "dark", "src": "ech527/migrate-1/pages-review/shots/fontadmin-default-375-dark.png", "w": 750, "h": 83048 },
+        { "look": "v5", "width": 1280, "theme": "light", "src": "ech527/migrate-2/pages/ops-fonts-default-1280-light.png", "w": 1280, "h": 800 },
+        { "look": "v5", "width": 1280, "theme": "dark", "src": "ech527/migrate-2/pages/ops-fonts-default-1280-dark.png", "w": 1280, "h": 800 },
+        { "look": "v5", "width": 375, "theme": "light", "src": "ech527/migrate-2/pages/ops-fonts-default-375-light.png", "w": 750, "h": 83252 },
+        { "look": "v5", "width": 375, "theme": "dark", "src": "ech527/migrate-2/pages/ops-fonts-default-375-dark.png", "w": 750, "h": 83252 }
+      ]
+    },
+    {
+      "id": "fontadmin-shrink-advanced",
+      "title": "Font admin: advanced",
+      "shots": [
+        { "look": "before", "width": 1280, "theme": "light", "src": "ech527/migrate-1/pages/before/fontadmin-shrink-advanced-1280-light.png", "w": 1280, "h": 3051 },
+        { "look": "before", "width": 375, "theme": "light", "src": "ech527/migrate-1/pages/before/fontadmin-shrink-advanced-375-light.png", "w": 375, "h": 8122 },
+        { "look": "v4", "width": 1280, "theme": "light", "src": "ech527/migrate-1/pages-review/shots/fontadmin-shrink-advanced-1280-light.png", "w": 1280, "h": 800 },
+        { "look": "v4", "width": 1280, "theme": "dark", "src": "ech527/migrate-1/pages-review/shots/fontadmin-shrink-advanced-1280-dark.png", "w": 1280, "h": 800 },
+        { "look": "v4", "width": 375, "theme": "light", "src": "ech527/migrate-1/pages-review/shots/fontadmin-shrink-advanced-375-light.png", "w": 750, "h": 15676 },
+        { "look": "v4", "width": 375, "theme": "dark", "src": "ech527/migrate-1/pages-review/shots/fontadmin-shrink-advanced-375-dark.png", "w": 750, "h": 15676 },
+        { "look": "v5", "width": 1280, "theme": "light", "src": "ech527/migrate-2/pages/ops-fonts-advanced-1280-light.png", "w": 1280, "h": 800 },
+        { "look": "v5", "width": 1280, "theme": "dark", "src": "ech527/migrate-2/pages/ops-fonts-advanced-1280-dark.png", "w": 1280, "h": 800 },
+        { "look": "v5", "width": 375, "theme": "light", "src": "ech527/migrate-2/pages/ops-fonts-advanced-375-light.png", "w": 750, "h": 5372 },
+        { "look": "v5", "width": 375, "theme": "dark", "src": "ech527/migrate-2/pages/ops-fonts-advanced-375-dark.png", "w": 750, "h": 5372 }
+      ]
+    },
+    {
+      "id": "fontadmin-filter",
+      "title": "Font admin: filtered",
+      "shots": [
+        { "look": "v5", "width": 1280, "theme": "light", "src": "ech527/migrate-2/pages/ops-fonts-filter-1280-light.png", "w": 1280, "h": 800 },
+        { "look": "v5", "width": 1280, "theme": "dark", "src": "ech527/migrate-2/pages/ops-fonts-filter-1280-dark.png", "w": 1280, "h": 800 },
+        { "look": "v5", "width": 375, "theme": "light", "src": "ech527/migrate-2/pages/ops-fonts-filter-375-light.png", "w": 750, "h": 97684 },
+        { "look": "v5", "width": 375, "theme": "dark", "src": "ech527/migrate-2/pages/ops-fonts-filter-375-dark.png", "w": 750, "h": 97684 }
+      ]
+    },
+    {
+      "id": "fontadmin-mm-search-exclude",
+      "title": "Font admin: search with exclusions",
+      "shots": [
+        { "look": "v4", "width": 1280, "theme": "light", "src": "ech527/migrate-1/pages-review/shots/fontadmin-mm-search-exclude-1280-light.png", "w": 1280, "h": 800 },
+        { "look": "v4", "width": 1280, "theme": "dark", "src": "ech527/migrate-1/pages-review/shots/fontadmin-mm-search-exclude-1280-dark.png", "w": 1280, "h": 800 },
+        { "look": "v4", "width": 375, "theme": "light", "src": "ech527/migrate-1/pages-review/shots/fontadmin-mm-search-exclude-375-light.png", "w": 750, "h": 97512 },
+        { "look": "v4", "width": 375, "theme": "dark", "src": "ech527/migrate-1/pages-review/shots/fontadmin-mm-search-exclude-375-dark.png", "w": 750, "h": 97512 }
+      ]
+    },
+    {
+      "id": "runner-pilot",
+      "title": "Runner: pilot",
+      "shots": [
+        { "look": "before", "width": 1280, "theme": "light", "src": "ech527/migrate-1/pages/before/runner-pilot-1280-light.png", "w": 1280, "h": 1040 },
+        { "look": "before", "width": 375, "theme": "light", "src": "ech527/migrate-1/pages/before/runner-pilot-375-light.png", "w": 478, "h": 1965 },
+        { "look": "v4", "width": 1280, "theme": "light", "src": "ech527/migrate-1/pages-review/shots/runner-pilot-1280-light.png", "w": 1280, "h": 800 },
+        { "look": "v4", "width": 1280, "theme": "dark", "src": "ech527/migrate-1/pages-review/shots/runner-pilot-1280-dark.png", "w": 1280, "h": 800 },
+        { "look": "v4", "width": 375, "theme": "light", "src": "ech527/migrate-1/pages-review/shots/runner-pilot-375-light.png", "w": 750, "h": 3922 },
+        { "look": "v4", "width": 375, "theme": "dark", "src": "ech527/migrate-1/pages-review/shots/runner-pilot-375-dark.png", "w": 750, "h": 3922 },
+        { "look": "v5", "width": 1280, "theme": "light", "src": "ech527/migrate-2/pages/ops-runner-pilot-1280-light.png", "w": 1280, "h": 800 },
+        { "look": "v5", "width": 1280, "theme": "dark", "src": "ech527/migrate-2/pages/ops-runner-pilot-1280-dark.png", "w": 1280, "h": 800 },
+        { "look": "v5", "width": 375, "theme": "light", "src": "ech527/migrate-2/pages/ops-runner-pilot-375-light.png", "w": 750, "h": 3926 },
+        { "look": "v5", "width": 375, "theme": "dark", "src": "ech527/migrate-2/pages/ops-runner-pilot-375-dark.png", "w": 750, "h": 3926 }
+      ]
+    },
+    {
+      "id": "runner-question",
+      "title": "Runner: a question",
+      "shots": [
+        { "look": "v5", "width": 1280, "theme": "light", "src": "ech527/migrate-2/pages/ops-runner-question-1280-light.png", "w": 1280, "h": 800 },
+        { "look": "v5", "width": 1280, "theme": "dark", "src": "ech527/migrate-2/pages/ops-runner-question-1280-dark.png", "w": 1280, "h": 800 },
+        { "look": "v5", "width": 375, "theme": "light", "src": "ech527/migrate-2/pages/ops-runner-question-375-light.png", "w": 750, "h": 1624 },
+        { "look": "v5", "width": 375, "theme": "dark", "src": "ech527/migrate-2/pages/ops-runner-question-375-dark.png", "w": 750, "h": 1624 }
+      ]
+    },
+    {
+      "id": "runner-result",
+      "title": "Runner: result",
+      "shots": [
+        { "look": "before", "width": 1280, "theme": "light", "src": "ech527/migrate-1/pages/before/runner-result-1280-light.png", "w": 1280, "h": 1359 },
+        { "look": "before", "width": 375, "theme": "light", "src": "ech527/migrate-1/pages/before/runner-result-375-light.png", "w": 478, "h": 2160 },
+        { "look": "v4", "width": 1280, "theme": "light", "src": "ech527/migrate-1/pages-review/shots/runner-result-1280-light.png", "w": 1280, "h": 800 },
+        { "look": "v4", "width": 1280, "theme": "dark", "src": "ech527/migrate-1/pages-review/shots/runner-result-1280-dark.png", "w": 1280, "h": 800 },
+        { "look": "v4", "width": 375, "theme": "light", "src": "ech527/migrate-1/pages-review/shots/runner-result-375-light.png", "w": 750, "h": 3758 },
+        { "look": "v4", "width": 375, "theme": "dark", "src": "ech527/migrate-1/pages-review/shots/runner-result-375-dark.png", "w": 750, "h": 3758 },
+        { "look": "v5", "width": 1280, "theme": "light", "src": "ech527/migrate-2/pages/ops-runner-result-1280-light.png", "w": 1280, "h": 800 },
+        { "look": "v5", "width": 1280, "theme": "dark", "src": "ech527/migrate-2/pages/ops-runner-result-1280-dark.png", "w": 1280, "h": 800 },
+        { "look": "v5", "width": 375, "theme": "light", "src": "ech527/migrate-2/pages/ops-runner-result-375-light.png", "w": 750, "h": 3762 },
+        { "look": "v5", "width": 375, "theme": "dark", "src": "ech527/migrate-2/pages/ops-runner-result-375-dark.png", "w": 750, "h": 3762 }
+      ]
+    },
+    {
+      "id": "runner-client",
+      "title": "Runner: client mode",
+      "shots": [
+        { "look": "before", "width": 1280, "theme": "light", "src": "ech527/migrate-1/pages/before/runner-client-1280-light.png", "w": 1280, "h": 812 },
+        { "look": "before", "width": 375, "theme": "light", "src": "ech527/migrate-1/pages/before/runner-client-375-light.png", "w": 478, "h": 1036 },
+        { "look": "v4", "width": 1280, "theme": "light", "src": "ech527/migrate-1/pages-review/shots/runner-client-1280-light.png", "w": 1280, "h": 800 },
+        { "look": "v4", "width": 1280, "theme": "dark", "src": "ech527/migrate-1/pages-review/shots/runner-client-1280-dark.png", "w": 1280, "h": 800 },
+        { "look": "v4", "width": 375, "theme": "light", "src": "ech527/migrate-1/pages-review/shots/runner-client-375-light.png", "w": 750, "h": 2152 },
+        { "look": "v4", "width": 375, "theme": "dark", "src": "ech527/migrate-1/pages-review/shots/runner-client-375-dark.png", "w": 750, "h": 2152 },
+        { "look": "v5", "width": 1280, "theme": "light", "src": "ech527/migrate-2/pages/ops-runner-client-1280-light.png", "w": 1280, "h": 800 },
+        { "look": "v5", "width": 1280, "theme": "dark", "src": "ech527/migrate-2/pages/ops-runner-client-1280-dark.png", "w": 1280, "h": 800 },
+        { "look": "v5", "width": 375, "theme": "light", "src": "ech527/migrate-2/pages/ops-runner-client-375-light.png", "w": 750, "h": 2312 },
+        { "look": "v5", "width": 375, "theme": "dark", "src": "ech527/migrate-2/pages/ops-runner-client-375-dark.png", "w": 750, "h": 2312 }
+      ]
+    },
+    {
+      "id": "runner-blocked",
+      "title": "Runner: blocked",
+      "shots": [
+        { "look": "before", "width": 1280, "theme": "light", "src": "ech527/migrate-1/pages/before/runner-blocked-1280-light.png", "w": 1280, "h": 800 },
+        { "look": "before", "width": 375, "theme": "light", "src": "ech527/migrate-1/pages/before/runner-blocked-375-light.png", "w": 478, "h": 1036 },
+        { "look": "v4", "width": 1280, "theme": "light", "src": "ech527/migrate-1/pages-review/shots/runner-blocked-1280-light.png", "w": 1280, "h": 800 },
+        { "look": "v4", "width": 1280, "theme": "dark", "src": "ech527/migrate-1/pages-review/shots/runner-blocked-1280-dark.png", "w": 1280, "h": 800 },
+        { "look": "v4", "width": 375, "theme": "light", "src": "ech527/migrate-1/pages-review/shots/runner-blocked-375-light.png", "w": 750, "h": 1624 },
+        { "look": "v4", "width": 375, "theme": "dark", "src": "ech527/migrate-1/pages-review/shots/runner-blocked-375-dark.png", "w": 750, "h": 1624 }
+      ]
+    },
+    {
+      "id": "selection-colas-index-client",
+      "title": "Selection: Colas",
+      "shots": [
+        { "look": "v5", "width": 1280, "theme": "light", "src": "ech527/migrate-2/pages/selection-colas-index-client-1280-light.png", "w": 1280, "h": 7684 },
+        { "look": "v5", "width": 1280, "theme": "dark", "src": "ech527/migrate-2/pages/selection-colas-index-client-1280-dark.png", "w": 1280, "h": 7684 },
+        { "look": "v5", "width": 375, "theme": "light", "src": "ech527/migrate-2/pages/selection-colas-index-client-375-light.png", "w": 375, "h": 12310 },
+        { "look": "v5", "width": 375, "theme": "dark", "src": "ech527/migrate-2/pages/selection-colas-index-client-375-dark.png", "w": 375, "h": 12310 }
+      ]
+    },
+    {
+      "id": "selection-colas-ca8634-no-colours",
+      "title": "Selection: Colas, a product with no colours",
+      "shots": [
+        { "look": "v5", "width": 1280, "theme": "light", "src": "ech527/migrate-2/pages/selection-colas-ca8634-no-colours-1280-light.png", "w": 1280, "h": 1398 },
+        { "look": "v5", "width": 1280, "theme": "dark", "src": "ech527/migrate-2/pages/selection-colas-ca8634-no-colours-1280-dark.png", "w": 1280, "h": 1398 },
+        { "look": "v5", "width": 375, "theme": "light", "src": "ech527/migrate-2/pages/selection-colas-ca8634-no-colours-375-light.png", "w": 375, "h": 1666 },
+        { "look": "v5", "width": 375, "theme": "dark", "src": "ech527/migrate-2/pages/selection-colas-ca8634-no-colours-375-dark.png", "w": 375, "h": 1666 }
+      ]
+    },
+    {
+      "id": "selection-graymont-index",
+      "title": "Selection: Graymont",
+      "shots": [
+        { "look": "v5", "width": 1280, "theme": "light", "src": "ech527/migrate-2/pages/selection-graymont-index-1280-light.png", "w": 1280, "h": 8894 },
+        { "look": "v5", "width": 1280, "theme": "dark", "src": "ech527/migrate-2/pages/selection-graymont-index-1280-dark.png", "w": 1280, "h": 8894 },
+        { "look": "v5", "width": 375, "theme": "light", "src": "ech527/migrate-2/pages/selection-graymont-index-375-light.png", "w": 375, "h": 21040 },
+        { "look": "v5", "width": 375, "theme": "dark", "src": "ech527/migrate-2/pages/selection-graymont-index-375-dark.png", "w": 375, "h": 21040 }
+      ]
+    },
+    {
+      "id": "selection-graymont-d100-fits-stock",
+      "title": "Selection: Graymont, a product in stock",
+      "shots": [
+        { "look": "v5", "width": 1280, "theme": "light", "src": "ech527/migrate-2/pages/selection-graymont-d100-fits-stock-1280-light.png", "w": 1280, "h": 1832 },
+        { "look": "v5", "width": 1280, "theme": "dark", "src": "ech527/migrate-2/pages/selection-graymont-d100-fits-stock-1280-dark.png", "w": 1280, "h": 1832 },
+        { "look": "v5", "width": 375, "theme": "light", "src": "ech527/migrate-2/pages/selection-graymont-d100-fits-stock-375-light.png", "w": 375, "h": 2677 },
+        { "look": "v5", "width": 375, "theme": "dark", "src": "ech527/migrate-2/pages/selection-graymont-d100-fits-stock-375-dark.png", "w": 375, "h": 2677 }
+      ]
+    },
+    {
+      "id": "selection-outils-index",
+      "title": "Selection: Outils",
+      "shots": [
+        { "look": "v5", "width": 1280, "theme": "light", "src": "ech527/migrate-2/pages/selection-outils-index-1280-light.png", "w": 1280, "h": 2579 },
+        { "look": "v5", "width": 1280, "theme": "dark", "src": "ech527/migrate-2/pages/selection-outils-index-1280-dark.png", "w": 1280, "h": 2579 },
+        { "look": "v5", "width": 375, "theme": "light", "src": "ech527/migrate-2/pages/selection-outils-index-375-light.png", "w": 375, "h": 5585 },
+        { "look": "v5", "width": 375, "theme": "dark", "src": "ech527/migrate-2/pages/selection-outils-index-375-dark.png", "w": 375, "h": 5585 }
+      ]
+    },
+    {
+      "id": "selection-outils-cp8873",
+      "title": "Selection: Outils, a product",
+      "shots": [
+        { "look": "v5", "width": 1280, "theme": "light", "src": "ech527/migrate-2/pages/selection-outils-cp8873-1280-light.png", "w": 1280, "h": 1810 },
+        { "look": "v5", "width": 1280, "theme": "dark", "src": "ech527/migrate-2/pages/selection-outils-cp8873-1280-dark.png", "w": 1280, "h": 1810 },
+        { "look": "v5", "width": 375, "theme": "light", "src": "ech527/migrate-2/pages/selection-outils-cp8873-375-light.png", "w": 375, "h": 2520 },
+        { "look": "v5", "width": 375, "theme": "dark", "src": "ech527/migrate-2/pages/selection-outils-cp8873-375-dark.png", "w": 375, "h": 2520 }
+      ]
+    },
+    {
+      "id": "selection-tasses-index",
+      "title": "Selection: Tasses",
+      "shots": [
+        { "look": "v5", "width": 1280, "theme": "light", "src": "ech527/migrate-2/pages/selection-tasses-index-1280-light.png", "w": 1280, "h": 1933 },
+        { "look": "v5", "width": 1280, "theme": "dark", "src": "ech527/migrate-2/pages/selection-tasses-index-1280-dark.png", "w": 1280, "h": 1933 },
+        { "look": "v5", "width": 375, "theme": "light", "src": "ech527/migrate-2/pages/selection-tasses-index-375-light.png", "w": 375, "h": 3738 },
+        { "look": "v5", "width": 375, "theme": "dark", "src": "ech527/migrate-2/pages/selection-tasses-index-375-dark.png", "w": 375, "h": 3738 }
+      ]
+    },
+    {
+      "id": "selection-tasses-da7047",
+      "title": "Selection: Tasses, a product",
+      "shots": [
+        { "look": "v5", "width": 1280, "theme": "light", "src": "ech527/migrate-2/pages/selection-tasses-da7047-1280-light.png", "w": 1280, "h": 1470 },
+        { "look": "v5", "width": 1280, "theme": "dark", "src": "ech527/migrate-2/pages/selection-tasses-da7047-1280-dark.png", "w": 1280, "h": 1470 },
+        { "look": "v5", "width": 375, "theme": "light", "src": "ech527/migrate-2/pages/selection-tasses-da7047-375-light.png", "w": 375, "h": 2442 },
+        { "look": "v5", "width": 375, "theme": "dark", "src": "ech527/migrate-2/pages/selection-tasses-da7047-375-dark.png", "w": 375, "h": 2442 }
+      ]
+    }
+  ]
+}
