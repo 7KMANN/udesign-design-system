@@ -668,7 +668,7 @@ const SLOTS = {
   "counter.tsx": ["counter"],
   "data-table.tsx": ["data-table", "data-table-title", "data-table-check", "data-table-actions", "data-table-group-toggle", "data-table-footer", "data-table-phone"],
   "combobox.tsx": ["combobox-input-group", "combobox-input", "combobox-trigger", "combobox-positioner", "combobox-content", "combobox-list", "combobox-item", "combobox-item-indicator", "combobox-empty", "combobox-group", "combobox-group-label"],
-  "confirm-dialog.tsx": ["confirm-dialog", "confirm-dialog-error", "confirm-dialog-cancel", "confirm-dialog-confirm"],
+  "confirm-dialog.tsx": ["confirm-dialog", "confirm-dialog-body", "confirm-dialog-error", "confirm-dialog-cancel", "confirm-dialog-confirm"],
   "copy-button.tsx": ["copy-button-status"],
   "context-menu.tsx": ["context-menu-trigger", "context-menu-backdrop", "context-menu-positioner", "context-menu-content", "context-menu-handle"],
   "choice-group.tsx": ["choice-group", "choice-group-items", "choice-group-item", "choice-group-mark", "choice-label", "choice-detail", "choice-group-note"],
