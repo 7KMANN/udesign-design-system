@@ -1,0 +1,194 @@
+{
+  "id": "status-page",
+  "name": "Status page",
+  "what": "The public status page and its admin, on a Cloudflare Worker.",
+  "repo": "udesign-downpage",
+  "profile": "operations",
+  "version": "v5.0.0",
+  "records": ["ECH-575"],
+  "order": 4,
+  "compare": "before-after",
+  "cover": "admin",
+  "looks": [
+    {
+      "id": "before",
+      "label": "Before",
+      "source": {
+        "dir": "ech527/migrate-1/downpage/before",
+        "rename": {
+          "status": "status-ok"
+        }
+      }
+    },
+    {
+      "id": "v4",
+      "label": "v4.0.0",
+      "version": "v4.0.0",
+      "source": {
+        "dir": "ech527/migrate-1/downpage-review/after",
+        "rename": {
+          "status": "status-ok"
+        }
+      }
+    },
+    {
+      "id": "v5",
+      "label": "v5.0.0",
+      "version": "v5.0.0",
+      "source": {
+        "dir": "ech527/migrate-2/downpage"
+      }
+    }
+  ],
+  "updated": "2026-12-17",
+  "screens": [
+    {
+      "id": "status-ok",
+      "title": "Status: all working",
+      "shots": [
+        { "look": "before", "width": 1280, "theme": "light", "src": "ech527/migrate-1/downpage/before/status-light-1280.png", "w": 1280, "h": 800 },
+        { "look": "before", "width": 375, "theme": "light", "src": "ech527/migrate-1/downpage/before/status-light-375.png", "w": 375, "h": 901 },
+        { "look": "v4", "width": 1280, "theme": "light", "src": "ech527/migrate-1/downpage-review/after/status-light-1280.png", "w": 1280, "h": 868 },
+        { "look": "v4", "width": 375, "theme": "light", "src": "ech527/migrate-1/downpage-review/after/status-light-375.png", "w": 375, "h": 980 },
+        { "look": "v5", "width": 1280, "theme": "light", "src": "ech527/migrate-2/downpage/status-ok-light-1280.png", "w": 1280, "h": 800 },
+        { "look": "v5", "width": 375, "theme": "light", "src": "ech527/migrate-2/downpage/status-ok-light-375.png", "w": 375, "h": 812 }
+      ]
+    },
+    {
+      "id": "status-degraded",
+      "title": "Status: degraded",
+      "shots": [
+        { "look": "v5", "width": 1280, "theme": "light", "src": "ech527/migrate-2/downpage/status-degraded-light-1280.png", "w": 1280, "h": 868 },
+        { "look": "v5", "width": 375, "theme": "light", "src": "ech527/migrate-2/downpage/status-degraded-light-375.png", "w": 375, "h": 980 }
+      ]
+    },
+    {
+      "id": "status-degraded-en",
+      "title": "Status: degraded, English",
+      "shots": [
+        { "look": "v5", "width": 1280, "theme": "light", "src": "ech527/migrate-2/downpage/status-degraded-en-light-1280.png", "w": 1280, "h": 868 }
+      ]
+    },
+    {
+      "id": "status-down",
+      "title": "Status: down",
+      "shots": [
+        { "look": "v5", "width": 1280, "theme": "light", "src": "ech527/migrate-2/downpage/status-down-light-1280.png", "w": 1280, "h": 868 },
+        { "look": "v5", "width": 375, "theme": "light", "src": "ech527/migrate-2/downpage/status-down-light-375.png", "w": 375, "h": 951 }
+      ]
+    },
+    {
+      "id": "status-maintenance",
+      "title": "Status: maintenance",
+      "shots": [
+        { "look": "v5", "width": 1280, "theme": "light", "src": "ech527/migrate-2/downpage/status-maintenance-light-1280.png", "w": 1280, "h": 868 },
+        { "look": "v5", "width": 375, "theme": "light", "src": "ech527/migrate-2/downpage/status-maintenance-light-375.png", "w": 375, "h": 929 }
+      ]
+    },
+    {
+      "id": "login",
+      "title": "Sign in",
+      "shots": [
+        { "look": "before", "width": 1280, "theme": "light", "src": "ech527/migrate-1/downpage/before/login-light-1280.png", "w": 1280, "h": 800 },
+        { "look": "before", "width": 375, "theme": "light", "src": "ech527/migrate-1/downpage/before/login-light-375.png", "w": 375, "h": 812 },
+        { "look": "v4", "width": 1280, "theme": "light", "src": "ech527/migrate-1/downpage-review/after/login-light-1280.png", "w": 1280, "h": 800 },
+        { "look": "v4", "width": 1280, "theme": "dark", "src": "ech527/migrate-1/downpage-review/after/login-dark-1280.png", "w": 1280, "h": 800 },
+        { "look": "v4", "width": 375, "theme": "light", "src": "ech527/migrate-1/downpage-review/after/login-light-375.png", "w": 375, "h": 812 },
+        { "look": "v4", "width": 375, "theme": "dark", "src": "ech527/migrate-1/downpage-review/after/login-dark-375.png", "w": 375, "h": 812 },
+        { "look": "v5", "width": 1280, "theme": "light", "src": "ech527/migrate-2/downpage/login-light-1280.png", "w": 1280, "h": 800 },
+        { "look": "v5", "width": 1280, "theme": "dark", "src": "ech527/migrate-2/downpage/login-dark-1280.png", "w": 1280, "h": 800 },
+        { "look": "v5", "width": 375, "theme": "light", "src": "ech527/migrate-2/downpage/login-light-375.png", "w": 375, "h": 812 },
+        { "look": "v5", "width": 375, "theme": "dark", "src": "ech527/migrate-2/downpage/login-dark-375.png", "w": 375, "h": 812 }
+      ]
+    },
+    {
+      "id": "admin",
+      "title": "Admin",
+      "shots": [
+        { "look": "before", "width": 1280, "theme": "light", "src": "ech527/migrate-1/downpage/before/admin-light-1280.png", "w": 1280, "h": 1290 },
+        { "look": "before", "width": 375, "theme": "light", "src": "ech527/migrate-1/downpage/before/admin-light-375.png", "w": 375, "h": 2197 },
+        { "look": "v4", "width": 1280, "theme": "light", "src": "ech527/migrate-1/downpage-review/after/admin-light-1280.png", "w": 1280, "h": 1597 },
+        { "look": "v4", "width": 1280, "theme": "dark", "src": "ech527/migrate-1/downpage-review/after/admin-dark-1280.png", "w": 1280, "h": 1597 },
+        { "look": "v4", "width": 375, "theme": "light", "src": "ech527/migrate-1/downpage-review/after/admin-light-375.png", "w": 375, "h": 2430 },
+        { "look": "v4", "width": 375, "theme": "dark", "src": "ech527/migrate-1/downpage-review/after/admin-dark-375.png", "w": 375, "h": 2430 },
+        { "look": "v5", "width": 1280, "theme": "light", "src": "ech527/migrate-2/downpage/admin-light-1280.png", "w": 1280, "h": 2681 },
+        { "look": "v5", "width": 1280, "theme": "dark", "src": "ech527/migrate-2/downpage/admin-dark-1280.png", "w": 1280, "h": 2681 },
+        { "look": "v5", "width": 375, "theme": "light", "src": "ech527/migrate-2/downpage/admin-light-375.png", "w": 375, "h": 3438 },
+        { "look": "v5", "width": 375, "theme": "dark", "src": "ech527/migrate-2/downpage/admin-dark-375.png", "w": 375, "h": 3438 }
+      ]
+    },
+    {
+      "id": "admin-open",
+      "title": "Admin: a service open",
+      "shots": [
+        { "look": "before", "width": 1280, "theme": "light", "src": "ech527/migrate-1/downpage/before/admin-open-light-1280.png", "w": 1280, "h": 1742 },
+        { "look": "before", "width": 375, "theme": "light", "src": "ech527/migrate-1/downpage/before/admin-open-light-375.png", "w": 375, "h": 3724 },
+        { "look": "v4", "width": 1280, "theme": "light", "src": "ech527/migrate-1/downpage-review/after/admin-open-light-1280.png", "w": 1280, "h": 2090 },
+        { "look": "v4", "width": 1280, "theme": "dark", "src": "ech527/migrate-1/downpage-review/after/admin-open-dark-1280.png", "w": 1280, "h": 2090 },
+        { "look": "v4", "width": 375, "theme": "light", "src": "ech527/migrate-1/downpage-review/after/admin-open-light-375.png", "w": 375, "h": 3713 },
+        { "look": "v4", "width": 375, "theme": "dark", "src": "ech527/migrate-1/downpage-review/after/admin-open-dark-375.png", "w": 375, "h": 3713 }
+      ]
+    },
+    {
+      "id": "admin-route",
+      "title": "Admin: a route",
+      "shots": [
+        { "look": "v5", "width": 1280, "theme": "light", "src": "ech527/migrate-2/downpage/admin-route-light-1280.png", "w": 1280, "h": 2875 },
+        { "look": "v5", "width": 1280, "theme": "dark", "src": "ech527/migrate-2/downpage/admin-route-dark-1280.png", "w": 1280, "h": 2875 },
+        { "look": "v5", "width": 375, "theme": "light", "src": "ech527/migrate-2/downpage/admin-route-light-375.png", "w": 375, "h": 812 },
+        { "look": "v5", "width": 375, "theme": "dark", "src": "ech527/migrate-2/downpage/admin-route-dark-375.png", "w": 375, "h": 812 }
+      ]
+    },
+    {
+      "id": "admin-bulk",
+      "title": "Admin: bulk actions",
+      "shots": [
+        { "look": "v5", "width": 1280, "theme": "light", "src": "ech527/migrate-2/downpage/admin-bulk-light-1280.png", "w": 1280, "h": 800 },
+        { "look": "v5", "width": 1280, "theme": "dark", "src": "ech527/migrate-2/downpage/admin-bulk-dark-1280.png", "w": 1280, "h": 800 },
+        { "look": "v5", "width": 375, "theme": "light", "src": "ech527/migrate-2/downpage/admin-bulk-light-375.png", "w": 375, "h": 812 },
+        { "look": "v5", "width": 375, "theme": "dark", "src": "ech527/migrate-2/downpage/admin-bulk-dark-375.png", "w": 375, "h": 812 }
+      ]
+    },
+    {
+      "id": "admin-confirm",
+      "title": "Admin: confirm",
+      "shots": [
+        { "look": "v5", "width": 1280, "theme": "light", "src": "ech527/migrate-2/downpage/admin-confirm-light-1280.png", "w": 1280, "h": 800 },
+        { "look": "v5", "width": 375, "theme": "light", "src": "ech527/migrate-2/downpage/admin-confirm-light-375.png", "w": 375, "h": 812 }
+      ]
+    },
+    {
+      "id": "admin-undo",
+      "title": "Admin: undo",
+      "shots": [
+        { "look": "v5", "width": 1280, "theme": "light", "src": "ech527/migrate-2/downpage/admin-undo-light-1280.png", "w": 1280, "h": 800 },
+        { "look": "v5", "width": 375, "theme": "light", "src": "ech527/migrate-2/downpage/admin-undo-light-375.png", "w": 375, "h": 812 }
+      ]
+    },
+    {
+      "id": "admin-log",
+      "title": "Admin: log",
+      "shots": [
+        { "look": "v5", "width": 1280, "theme": "light", "src": "ech527/migrate-2/downpage/admin-log-light-1280.png", "w": 1280, "h": 2875 },
+        { "look": "v5", "width": 1280, "theme": "dark", "src": "ech527/migrate-2/downpage/admin-log-dark-1280.png", "w": 1280, "h": 2875 },
+        { "look": "v5", "width": 375, "theme": "light", "src": "ech527/migrate-2/downpage/admin-log-light-375.png", "w": 375, "h": 812 },
+        { "look": "v5", "width": 375, "theme": "dark", "src": "ech527/migrate-2/downpage/admin-log-dark-375.png", "w": 375, "h": 812 }
+      ]
+    },
+    {
+      "id": "admin-compact",
+      "title": "Admin: compact",
+      "shots": [
+        { "look": "v4", "width": 1280, "theme": "light", "src": "ech527/migrate-1/downpage-review/after/admin-compact-light-1280.png", "w": 1280, "h": 1549 },
+        { "look": "v5", "width": 1280, "theme": "light", "src": "ech527/migrate-2/downpage/admin-compact-light-1280.png", "w": 1280, "h": 2441 }
+      ]
+    },
+    {
+      "id": "admin-menu",
+      "title": "Admin: phone menu",
+      "shots": [
+        { "look": "v5", "width": 375, "theme": "light", "src": "ech527/migrate-2/downpage/admin-menu-light-375.png", "w": 375, "h": 812 }
+      ]
+    }
+  ]
+}

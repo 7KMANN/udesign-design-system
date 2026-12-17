@@ -1,0 +1,55 @@
+{
+  "id": "showcase-projects",
+  "updated": "2026-12-17T06:19:51-05:00",
+  "answers": {
+    "sp-list": {
+      "verdict": "approved",
+      "at": "2026-12-17T06:19:21-05:00"
+    },
+    "sp-pair": {
+      "verdict": "approved",
+      "at": "2026-12-17T06:19:27-05:00"
+    },
+    "sp-filters": {
+      "verdict": "approved",
+      "at": "2026-12-17T06:19:31-05:00"
+    },
+    "sp-looks": {
+      "verdict": "approved",
+      "at": "2026-12-17T06:19:37-05:00"
+    },
+    "sp-toolbar": {
+      "verdict": "approved",
+      "at": "2026-12-17T06:19:40-05:00"
+    },
+    "sp-q-phone": {
+      "verdict": "approved",
+      "option": "stack",
+      "at": "2026-12-17T06:19:43-05:00"
+    },
+    "sp-q-frame": {
+      "verdict": "approved",
+      "option": "first",
+      "at": "2026-12-17T06:19:45-05:00"
+    },
+    "sp-q-theme": {
+      "verdict": "approved",
+      "option": "follow",
+      "at": "2026-12-17T06:19:45-05:00"
+    },
+    "sp-q-width": {
+      "verdict": "approved",
+      "option": "phone",
+      "at": "2026-12-17T06:19:45-05:00"
+    },
+    "sp-q-v4": {
+      "verdict": "approved",
+      "option": "keep",
+      "at": "2026-12-17T06:19:45-05:00"
+    },
+    "sp-batch": {
+      "verdict": "approved",
+      "at": "2026-12-17T06:19:51-05:00"
+    }
+  }
+}

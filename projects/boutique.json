@@ -1,0 +1,403 @@
+{
+  "id": "boutique",
+  "name": "Boutique",
+  "what": "Private group-ordering spaces: the organizer's dashboard, the staff tools and the shop people order from.",
+  "repo": "udesign-boutique",
+  "profile": "operations",
+  "version": "v5.0.0",
+  "records": ["ECH-571"],
+  "order": 2,
+  "compare": "before-after",
+  "cover": "ops-staff-list",
+  "looks": [
+    {
+      "id": "before",
+      "label": "Before",
+      "version": "v3.7.1",
+      "source": {
+        "dir": "ech527/migrate-1/boutique-review/before-v3.7.1"
+      }
+    },
+    {
+      "id": "v4",
+      "label": "v4.0.0",
+      "version": "v4.0.0",
+      "source": {
+        "dir": "ech527/migrate-1/boutique-review/after"
+      }
+    },
+    {
+      "id": "v5",
+      "label": "v5.0.0",
+      "version": "v5.0.0",
+      "source": {
+        "dir": "ech527/migrate-2/boutique"
+      }
+    }
+  ],
+  "updated": "2026-12-17",
+  "screens": [
+    {
+      "id": "pt-join",
+      "title": "Shop: join",
+      "shots": [
+        { "look": "before", "width": 1280, "theme": "light", "src": "ech527/migrate-1/boutique-review/before-v3.7.1/pt-join-1280.png", "w": 1280, "h": 1161 },
+        { "look": "before", "width": 375, "theme": "light", "src": "ech527/migrate-1/boutique-review/before-v3.7.1/pt-join-375.png", "w": 375, "h": 1352 },
+        { "look": "v4", "width": 1280, "theme": "light", "src": "ech527/migrate-1/boutique-review/after/pt-join-1280.png", "w": 1280, "h": 1160 },
+        { "look": "v4", "width": 375, "theme": "light", "src": "ech527/migrate-1/boutique-review/after/pt-join-375.png", "w": 375, "h": 1351 },
+        { "look": "v5", "width": 1280, "theme": "light", "src": "ech527/migrate-2/boutique/pt-join-1280.png", "w": 1280, "h": 1160 },
+        { "look": "v5", "width": 375, "theme": "light", "src": "ech527/migrate-2/boutique/pt-join-375.png", "w": 375, "h": 1351 }
+      ]
+    },
+    {
+      "id": "pt-shop-home",
+      "title": "Shop: home",
+      "shots": [
+        { "look": "before", "width": 1280, "theme": "light", "src": "ech527/migrate-1/boutique-review/before-v3.7.1/pt-shop-home-1280.png", "w": 1280, "h": 958 },
+        { "look": "before", "width": 375, "theme": "light", "src": "ech527/migrate-1/boutique-review/before-v3.7.1/pt-shop-home-375.png", "w": 375, "h": 1104 },
+        { "look": "v4", "width": 1280, "theme": "light", "src": "ech527/migrate-1/boutique-review/after/pt-shop-home-1280.png", "w": 1280, "h": 958 },
+        { "look": "v4", "width": 375, "theme": "light", "src": "ech527/migrate-1/boutique-review/after/pt-shop-home-375.png", "w": 375, "h": 1103 },
+        { "look": "v5", "width": 1280, "theme": "light", "src": "ech527/migrate-2/boutique/pt-shop-home-1280.png", "w": 1280, "h": 958 },
+        { "look": "v5", "width": 375, "theme": "light", "src": "ech527/migrate-2/boutique/pt-shop-home-375.png", "w": 375, "h": 1103 }
+      ]
+    },
+    {
+      "id": "pt-item",
+      "title": "Shop: an item",
+      "shots": [
+        { "look": "before", "width": 1280, "theme": "light", "src": "ech527/migrate-1/boutique-review/before-v3.7.1/pt-item-1280.png", "w": 1280, "h": 1594 },
+        { "look": "before", "width": 375, "theme": "light", "src": "ech527/migrate-1/boutique-review/before-v3.7.1/pt-item-375.png", "w": 375, "h": 2015 },
+        { "look": "v4", "width": 1280, "theme": "light", "src": "ech527/migrate-1/boutique-review/after/pt-item-1280.png", "w": 1280, "h": 1593 },
+        { "look": "v4", "width": 375, "theme": "light", "src": "ech527/migrate-1/boutique-review/after/pt-item-375.png", "w": 375, "h": 2014 },
+        { "look": "v5", "width": 1280, "theme": "light", "src": "ech527/migrate-2/boutique/pt-item-1280.png", "w": 1280, "h": 1593 },
+        { "look": "v5", "width": 375, "theme": "light", "src": "ech527/migrate-2/boutique/pt-item-375.png", "w": 375, "h": 2014 }
+      ]
+    },
+    {
+      "id": "pt-cart-sheet",
+      "title": "Shop: cart",
+      "shots": [
+        { "look": "before", "width": 1280, "theme": "light", "src": "ech527/migrate-1/boutique-review/before-v3.7.1/pt-cart-sheet-1280.png", "w": 1280, "h": 800 },
+        { "look": "before", "width": 375, "theme": "light", "src": "ech527/migrate-1/boutique-review/before-v3.7.1/pt-cart-sheet-375.png", "w": 375, "h": 812 },
+        { "look": "v4", "width": 1280, "theme": "light", "src": "ech527/migrate-1/boutique-review/after/pt-cart-sheet-1280.png", "w": 1280, "h": 800 },
+        { "look": "v4", "width": 375, "theme": "light", "src": "ech527/migrate-1/boutique-review/after/pt-cart-sheet-375.png", "w": 375, "h": 812 },
+        { "look": "v5", "width": 1280, "theme": "light", "src": "ech527/migrate-2/boutique/pt-cart-sheet-1280.png", "w": 1280, "h": 800 },
+        { "look": "v5", "width": 375, "theme": "light", "src": "ech527/migrate-2/boutique/pt-cart-sheet-375.png", "w": 375, "h": 812 }
+      ]
+    },
+    {
+      "id": "pt-send-dialog",
+      "title": "Shop: send the order",
+      "shots": [
+        { "look": "before", "width": 1280, "theme": "light", "src": "ech527/migrate-1/boutique-review/before-v3.7.1/pt-send-dialog-1280.png", "w": 1280, "h": 800 },
+        { "look": "before", "width": 375, "theme": "light", "src": "ech527/migrate-1/boutique-review/before-v3.7.1/pt-send-dialog-375.png", "w": 375, "h": 812 },
+        { "look": "v4", "width": 1280, "theme": "light", "src": "ech527/migrate-1/boutique-review/after/pt-send-dialog-1280.png", "w": 1280, "h": 800 },
+        { "look": "v4", "width": 375, "theme": "light", "src": "ech527/migrate-1/boutique-review/after/pt-send-dialog-375.png", "w": 375, "h": 812 },
+        { "look": "v5", "width": 1280, "theme": "light", "src": "ech527/migrate-2/boutique/pt-send-dialog-1280.png", "w": 1280, "h": 800 },
+        { "look": "v5", "width": 375, "theme": "light", "src": "ech527/migrate-2/boutique/pt-send-dialog-375.png", "w": 375, "h": 812 }
+      ]
+    },
+    {
+      "id": "pt-ordered-home",
+      "title": "Shop: home after ordering",
+      "shots": [
+        { "look": "before", "width": 1280, "theme": "light", "src": "ech527/migrate-1/boutique-review/before-v3.7.1/pt-ordered-home-1280.png", "w": 1280, "h": 958 },
+        { "look": "before", "width": 375, "theme": "light", "src": "ech527/migrate-1/boutique-review/before-v3.7.1/pt-ordered-home-375.png", "w": 375, "h": 1104 },
+        { "look": "v4", "width": 1280, "theme": "light", "src": "ech527/migrate-1/boutique-review/after/pt-ordered-home-1280.png", "w": 1280, "h": 958 },
+        { "look": "v4", "width": 375, "theme": "light", "src": "ech527/migrate-1/boutique-review/after/pt-ordered-home-375.png", "w": 375, "h": 1103 },
+        { "look": "v5", "width": 1280, "theme": "light", "src": "ech527/migrate-2/boutique/pt-ordered-home-1280.png", "w": 1280, "h": 958 },
+        { "look": "v5", "width": 375, "theme": "light", "src": "ech527/migrate-2/boutique/pt-ordered-home-375.png", "w": 375, "h": 1103 }
+      ]
+    },
+    {
+      "id": "pt-notme-dialog",
+      "title": "Shop: not me",
+      "shots": [
+        { "look": "before", "width": 1280, "theme": "light", "src": "ech527/migrate-1/boutique-review/before-v3.7.1/pt-notme-dialog-1280.png", "w": 1280, "h": 800 },
+        { "look": "before", "width": 375, "theme": "light", "src": "ech527/migrate-1/boutique-review/before-v3.7.1/pt-notme-dialog-375.png", "w": 375, "h": 812 },
+        { "look": "v4", "width": 1280, "theme": "light", "src": "ech527/migrate-1/boutique-review/after/pt-notme-dialog-1280.png", "w": 1280, "h": 800 },
+        { "look": "v4", "width": 375, "theme": "light", "src": "ech527/migrate-1/boutique-review/after/pt-notme-dialog-375.png", "w": 375, "h": 812 },
+        { "look": "v5", "width": 1280, "theme": "light", "src": "ech527/migrate-2/boutique/pt-notme-dialog-1280.png", "w": 1280, "h": 800 },
+        { "look": "v5", "width": 375, "theme": "light", "src": "ech527/migrate-2/boutique/pt-notme-dialog-375.png", "w": 375, "h": 812 }
+      ]
+    },
+    {
+      "id": "ops-organizer-entry",
+      "title": "Organizer: sign in",
+      "shots": [
+        { "look": "before", "width": 1280, "theme": "light", "src": "ech527/migrate-1/boutique-review/before-v3.7.1/ops-organizer-entry-1280.png", "w": 1280, "h": 938 },
+        { "look": "before", "width": 375, "theme": "light", "src": "ech527/migrate-1/boutique-review/before-v3.7.1/ops-organizer-entry-375.png", "w": 375, "h": 1282 },
+        { "look": "v4", "width": 1280, "theme": "light", "src": "ech527/migrate-1/boutique-review/after/ops-organizer-entry-1280.png", "w": 1280, "h": 806 },
+        { "look": "v4", "width": 375, "theme": "light", "src": "ech527/migrate-1/boutique-review/after/ops-organizer-entry-375.png", "w": 375, "h": 1261 },
+        { "look": "v5", "width": 1280, "theme": "light", "src": "ech527/migrate-2/boutique/ops-organizer-entry-1280.png", "w": 1280, "h": 806 },
+        { "look": "v5", "width": 375, "theme": "light", "src": "ech527/migrate-2/boutique/ops-organizer-entry-375.png", "w": 375, "h": 1261 }
+      ]
+    },
+    {
+      "id": "ops-organizer-kit-entry",
+      "title": "Organizer: kit sign in",
+      "shots": [
+        { "look": "before", "width": 1280, "theme": "light", "src": "ech527/migrate-1/boutique-review/before-v3.7.1/ops-organizer-kit-entry-1280.png", "w": 1280, "h": 800 },
+        { "look": "before", "width": 375, "theme": "light", "src": "ech527/migrate-1/boutique-review/before-v3.7.1/ops-organizer-kit-entry-375.png", "w": 375, "h": 1224 },
+        { "look": "v4", "width": 1280, "theme": "light", "src": "ech527/migrate-1/boutique-review/after/ops-organizer-kit-entry-1280.png", "w": 1280, "h": 800 },
+        { "look": "v4", "width": 375, "theme": "light", "src": "ech527/migrate-1/boutique-review/after/ops-organizer-kit-entry-375.png", "w": 375, "h": 1217 },
+        { "look": "v5", "width": 1280, "theme": "light", "src": "ech527/migrate-2/boutique/ops-organizer-kit-entry-1280.png", "w": 1280, "h": 800 },
+        { "look": "v5", "width": 375, "theme": "light", "src": "ech527/migrate-2/boutique/ops-organizer-kit-entry-375.png", "w": 375, "h": 1217 }
+      ]
+    },
+    {
+      "id": "ops-organizer-invalid",
+      "title": "Organizer: invalid code",
+      "shots": [
+        { "look": "before", "width": 1280, "theme": "light", "src": "ech527/migrate-1/boutique-review/before-v3.7.1/ops-organizer-invalid-1280.png", "w": 1280, "h": 800 },
+        { "look": "before", "width": 375, "theme": "light", "src": "ech527/migrate-1/boutique-review/before-v3.7.1/ops-organizer-invalid-375.png", "w": 375, "h": 812 },
+        { "look": "v4", "width": 1280, "theme": "light", "src": "ech527/migrate-1/boutique-review/after/ops-organizer-invalid-1280.png", "w": 1280, "h": 800 },
+        { "look": "v4", "width": 375, "theme": "light", "src": "ech527/migrate-1/boutique-review/after/ops-organizer-invalid-375.png", "w": 375, "h": 812 },
+        { "look": "v5", "width": 1280, "theme": "light", "src": "ech527/migrate-2/boutique/ops-organizer-invalid-1280.png", "w": 1280, "h": 800 },
+        { "look": "v5", "width": 375, "theme": "light", "src": "ech527/migrate-2/boutique/ops-organizer-invalid-375.png", "w": 375, "h": 812 }
+      ]
+    },
+    {
+      "id": "ops-organizer-dashboard",
+      "title": "Organizer: dashboard",
+      "shots": [
+        { "look": "before", "width": 1280, "theme": "light", "src": "ech527/migrate-1/boutique-review/before-v3.7.1/ops-organizer-dashboard-1280.png", "w": 1280, "h": 3647 },
+        { "look": "before", "width": 375, "theme": "light", "src": "ech527/migrate-1/boutique-review/before-v3.7.1/ops-organizer-dashboard-375.png", "w": 375, "h": 5567 },
+        { "look": "v4", "width": 1280, "theme": "light", "src": "ech527/migrate-1/boutique-review/after/ops-organizer-dashboard-1280.png", "w": 1280, "h": 3423 },
+        { "look": "v4", "width": 375, "theme": "light", "src": "ech527/migrate-1/boutique-review/after/ops-organizer-dashboard-375.png", "w": 375, "h": 5544 },
+        { "look": "v5", "width": 1280, "theme": "light", "src": "ech527/migrate-2/boutique/ops-organizer-dashboard-1280.png", "w": 1280, "h": 3231 },
+        { "look": "v5", "width": 375, "theme": "light", "src": "ech527/migrate-2/boutique/ops-organizer-dashboard-375.png", "w": 375, "h": 5352 }
+      ]
+    },
+    {
+      "id": "ops-organizer-guide",
+      "title": "Organizer: guide",
+      "shots": [
+        { "look": "before", "width": 1280, "theme": "light", "src": "ech527/migrate-1/boutique-review/before-v3.7.1/ops-organizer-guide-1280.png", "w": 1280, "h": 800 },
+        { "look": "before", "width": 375, "theme": "light", "src": "ech527/migrate-1/boutique-review/before-v3.7.1/ops-organizer-guide-375.png", "w": 375, "h": 812 },
+        { "look": "v4", "width": 1280, "theme": "light", "src": "ech527/migrate-1/boutique-review/after/ops-organizer-guide-1280.png", "w": 1280, "h": 800 },
+        { "look": "v4", "width": 375, "theme": "light", "src": "ech527/migrate-1/boutique-review/after/ops-organizer-guide-375.png", "w": 375, "h": 812 },
+        { "look": "v5", "width": 1280, "theme": "light", "src": "ech527/migrate-2/boutique/ops-organizer-guide-1280.png", "w": 1280, "h": 800 },
+        { "look": "v5", "width": 375, "theme": "light", "src": "ech527/migrate-2/boutique/ops-organizer-guide-375.png", "w": 375, "h": 812 }
+      ]
+    },
+    {
+      "id": "ops-organizer-person-form",
+      "title": "Organizer: add a person",
+      "shots": [
+        { "look": "before", "width": 1280, "theme": "light", "src": "ech527/migrate-1/boutique-review/before-v3.7.1/ops-organizer-person-form-1280.png", "w": 1280, "h": 800 },
+        { "look": "before", "width": 375, "theme": "light", "src": "ech527/migrate-1/boutique-review/before-v3.7.1/ops-organizer-person-form-375.png", "w": 375, "h": 812 },
+        { "look": "v4", "width": 1280, "theme": "light", "src": "ech527/migrate-1/boutique-review/after/ops-organizer-person-form-1280.png", "w": 1280, "h": 800 },
+        { "look": "v4", "width": 375, "theme": "light", "src": "ech527/migrate-1/boutique-review/after/ops-organizer-person-form-375.png", "w": 375, "h": 812 },
+        { "look": "v5", "width": 1280, "theme": "light", "src": "ech527/migrate-2/boutique/ops-organizer-person-form-1280.png", "w": 1280, "h": 800 },
+        { "look": "v5", "width": 375, "theme": "light", "src": "ech527/migrate-2/boutique/ops-organizer-person-form-375.png", "w": 375, "h": 812 }
+      ]
+    },
+    {
+      "id": "ops-organizer-person-form-gone",
+      "title": "Organizer: add a person, gone",
+      "shots": [
+        { "look": "before", "width": 1280, "theme": "light", "src": "ech527/migrate-1/boutique-review/before-v3.7.1/ops-organizer-person-form-gone-1280.png", "w": 1280, "h": 800 },
+        { "look": "before", "width": 375, "theme": "light", "src": "ech527/migrate-1/boutique-review/before-v3.7.1/ops-organizer-person-form-gone-375.png", "w": 375, "h": 812 },
+        { "look": "v4", "width": 1280, "theme": "light", "src": "ech527/migrate-1/boutique-review/after/ops-organizer-person-form-gone-1280.png", "w": 1280, "h": 800 },
+        { "look": "v4", "width": 375, "theme": "light", "src": "ech527/migrate-1/boutique-review/after/ops-organizer-person-form-gone-375.png", "w": 375, "h": 812 },
+        { "look": "v5", "width": 1280, "theme": "light", "src": "ech527/migrate-2/boutique/ops-organizer-person-form-gone-1280.png", "w": 1280, "h": 800 },
+        { "look": "v5", "width": 375, "theme": "light", "src": "ech527/migrate-2/boutique/ops-organizer-person-form-gone-375.png", "w": 375, "h": 812 }
+      ]
+    },
+    {
+      "id": "ops-organizer-edit-dialog",
+      "title": "Organizer: edit",
+      "shots": [
+        { "look": "before", "width": 1280, "theme": "light", "src": "ech527/migrate-1/boutique-review/before-v3.7.1/ops-organizer-edit-dialog-1280.png", "w": 1280, "h": 800 },
+        { "look": "before", "width": 375, "theme": "light", "src": "ech527/migrate-1/boutique-review/before-v3.7.1/ops-organizer-edit-dialog-375.png", "w": 375, "h": 812 },
+        { "look": "v4", "width": 1280, "theme": "light", "src": "ech527/migrate-1/boutique-review/after/ops-organizer-edit-dialog-1280.png", "w": 1280, "h": 800 },
+        { "look": "v4", "width": 375, "theme": "light", "src": "ech527/migrate-1/boutique-review/after/ops-organizer-edit-dialog-375.png", "w": 375, "h": 812 },
+        { "look": "v5", "width": 1280, "theme": "light", "src": "ech527/migrate-2/boutique/ops-organizer-edit-dialog-1280.png", "w": 1280, "h": 800 },
+        { "look": "v5", "width": 375, "theme": "light", "src": "ech527/migrate-2/boutique/ops-organizer-edit-dialog-375.png", "w": 375, "h": 812 }
+      ]
+    },
+    {
+      "id": "ops-organizer-paid-toast",
+      "title": "Organizer: paid",
+      "shots": [
+        { "look": "v5", "width": 1280, "theme": "light", "src": "ech527/migrate-2/boutique/ops-organizer-paid-toast-1280.png", "w": 1280, "h": 800 },
+        { "look": "v5", "width": 375, "theme": "light", "src": "ech527/migrate-2/boutique/ops-organizer-paid-toast-375.png", "w": 375, "h": 812 }
+      ]
+    },
+    {
+      "id": "ops-organizer-leave-dialog",
+      "title": "Organizer: leave",
+      "shots": [
+        { "look": "before", "width": 1280, "theme": "light", "src": "ech527/migrate-1/boutique-review/before-v3.7.1/ops-organizer-leave-dialog-1280.png", "w": 1280, "h": 800 },
+        { "look": "before", "width": 375, "theme": "light", "src": "ech527/migrate-1/boutique-review/before-v3.7.1/ops-organizer-leave-dialog-375.png", "w": 375, "h": 812 },
+        { "look": "v4", "width": 1280, "theme": "light", "src": "ech527/migrate-1/boutique-review/after/ops-organizer-leave-dialog-1280.png", "w": 1280, "h": 800 },
+        { "look": "v4", "width": 375, "theme": "light", "src": "ech527/migrate-1/boutique-review/after/ops-organizer-leave-dialog-375.png", "w": 375, "h": 812 },
+        { "look": "v5", "width": 1280, "theme": "light", "src": "ech527/migrate-2/boutique/ops-organizer-leave-dialog-1280.png", "w": 1280, "h": 800 },
+        { "look": "v5", "width": 375, "theme": "light", "src": "ech527/migrate-2/boutique/ops-organizer-leave-dialog-375.png", "w": 375, "h": 812 }
+      ]
+    },
+    {
+      "id": "ops-organizer-close-dialog",
+      "title": "Organizer: close the space",
+      "shots": [
+        { "look": "before", "width": 1280, "theme": "light", "src": "ech527/migrate-1/boutique-review/before-v3.7.1/ops-organizer-close-dialog-1280.png", "w": 1280, "h": 800 },
+        { "look": "before", "width": 375, "theme": "light", "src": "ech527/migrate-1/boutique-review/before-v3.7.1/ops-organizer-close-dialog-375.png", "w": 375, "h": 812 },
+        { "look": "v4", "width": 1280, "theme": "light", "src": "ech527/migrate-1/boutique-review/after/ops-organizer-close-dialog-1280.png", "w": 1280, "h": 800 },
+        { "look": "v4", "width": 375, "theme": "light", "src": "ech527/migrate-1/boutique-review/after/ops-organizer-close-dialog-375.png", "w": 375, "h": 812 },
+        { "look": "v5", "width": 1280, "theme": "light", "src": "ech527/migrate-2/boutique/ops-organizer-close-dialog-1280.png", "w": 1280, "h": 800 },
+        { "look": "v5", "width": 375, "theme": "light", "src": "ech527/migrate-2/boutique/ops-organizer-close-dialog-375.png", "w": 375, "h": 812 }
+      ]
+    },
+    {
+      "id": "ops-staff-list",
+      "title": "Staff: spaces",
+      "shots": [
+        { "look": "before", "width": 1280, "theme": "light", "src": "ech527/migrate-1/boutique-review/before-v3.7.1/ops-staff-list-1280.png", "w": 1280, "h": 991 },
+        { "look": "before", "width": 375, "theme": "light", "src": "ech527/migrate-1/boutique-review/before-v3.7.1/ops-staff-list-375.png", "w": 375, "h": 2103 },
+        { "look": "v4", "width": 1280, "theme": "light", "src": "ech527/migrate-1/boutique-review/after/ops-staff-list-1280.png", "w": 1280, "h": 999 },
+        { "look": "v4", "width": 375, "theme": "light", "src": "ech527/migrate-1/boutique-review/after/ops-staff-list-375.png", "w": 375, "h": 2072 },
+        { "look": "v5", "width": 1280, "theme": "light", "src": "ech527/migrate-2/boutique/ops-staff-list-1280.png", "w": 1280, "h": 802 },
+        { "look": "v5", "width": 1280, "theme": "dark", "src": "ech527/migrate-2/boutique/ops-staff-list-dark-1280.png", "w": 1280, "h": 802 },
+        { "look": "v5", "width": 375, "theme": "light", "src": "ech527/migrate-2/boutique/ops-staff-list-375.png", "w": 375, "h": 1045 },
+        { "look": "v5", "width": 375, "theme": "dark", "src": "ech527/migrate-2/boutique/ops-staff-list-dark-375.png", "w": 375, "h": 1045 }
+      ]
+    },
+    {
+      "id": "ops-staff-list-filtered",
+      "title": "Staff: spaces, filtered",
+      "shots": [
+        { "look": "v5", "width": 1280, "theme": "light", "src": "ech527/migrate-2/boutique/ops-staff-list-filtered-1280.png", "w": 1280, "h": 800 }
+      ]
+    },
+    {
+      "id": "ops-staff-list-filters",
+      "title": "Staff: filters",
+      "shots": [
+        { "look": "v5", "width": 375, "theme": "light", "src": "ech527/migrate-2/boutique/ops-staff-list-filters-375.png", "w": 375, "h": 812 }
+      ]
+    },
+    {
+      "id": "ops-staff-detail",
+      "title": "Staff: a space",
+      "shots": [
+        { "look": "before", "width": 1280, "theme": "light", "src": "ech527/migrate-1/boutique-review/before-v3.7.1/ops-staff-detail-1280.png", "w": 1280, "h": 3911 },
+        { "look": "before", "width": 375, "theme": "light", "src": "ech527/migrate-1/boutique-review/before-v3.7.1/ops-staff-detail-375.png", "w": 375, "h": 6023 },
+        { "look": "v4", "width": 1280, "theme": "light", "src": "ech527/migrate-1/boutique-review/after/ops-staff-detail-1280.png", "w": 1280, "h": 3660 },
+        { "look": "v4", "width": 375, "theme": "light", "src": "ech527/migrate-1/boutique-review/after/ops-staff-detail-375.png", "w": 375, "h": 5999 },
+        { "look": "v5", "width": 1280, "theme": "light", "src": "ech527/migrate-2/boutique/ops-staff-detail-1280.png", "w": 1280, "h": 3468 },
+        { "look": "v5", "width": 1280, "theme": "dark", "src": "ech527/migrate-2/boutique/ops-staff-detail-dark-1280.png", "w": 1280, "h": 3468 },
+        { "look": "v5", "width": 375, "theme": "light", "src": "ech527/migrate-2/boutique/ops-staff-detail-375.png", "w": 375, "h": 5807 },
+        { "look": "v5", "width": 375, "theme": "dark", "src": "ech527/migrate-2/boutique/ops-staff-detail-dark-375.png", "w": 375, "h": 5807 }
+      ]
+    },
+    {
+      "id": "ops-staff-tab-launch",
+      "title": "Staff: Launch tab",
+      "shots": [
+        { "look": "before", "width": 1280, "theme": "light", "src": "ech527/migrate-1/boutique-review/before-v3.7.1/ops-staff-tab-launch-1280.png", "w": 1280, "h": 800 },
+        { "look": "before", "width": 375, "theme": "light", "src": "ech527/migrate-1/boutique-review/before-v3.7.1/ops-staff-tab-launch-375.png", "w": 375, "h": 812 },
+        { "look": "v4", "width": 1280, "theme": "light", "src": "ech527/migrate-1/boutique-review/after/ops-staff-tab-launch-1280.png", "w": 1280, "h": 800 },
+        { "look": "v4", "width": 375, "theme": "light", "src": "ech527/migrate-1/boutique-review/after/ops-staff-tab-launch-375.png", "w": 375, "h": 812 },
+        { "look": "v5", "width": 1280, "theme": "light", "src": "ech527/migrate-2/boutique/ops-staff-tab-launch-1280.png", "w": 1280, "h": 800 },
+        { "look": "v5", "width": 1280, "theme": "dark", "src": "ech527/migrate-2/boutique/ops-staff-tab-launch-dark-1280.png", "w": 1280, "h": 800 },
+        { "look": "v5", "width": 375, "theme": "light", "src": "ech527/migrate-2/boutique/ops-staff-tab-launch-375.png", "w": 375, "h": 812 },
+        { "look": "v5", "width": 375, "theme": "dark", "src": "ech527/migrate-2/boutique/ops-staff-tab-launch-dark-375.png", "w": 375, "h": 812 }
+      ]
+    },
+    {
+      "id": "ops-staff-launch-dialog",
+      "title": "Staff: launch",
+      "shots": [
+        { "look": "before", "width": 1280, "theme": "light", "src": "ech527/migrate-1/boutique-review/before-v3.7.1/ops-staff-launch-dialog-1280.png", "w": 1280, "h": 800 },
+        { "look": "before", "width": 375, "theme": "light", "src": "ech527/migrate-1/boutique-review/before-v3.7.1/ops-staff-launch-dialog-375.png", "w": 375, "h": 812 },
+        { "look": "v4", "width": 1280, "theme": "light", "src": "ech527/migrate-1/boutique-review/after/ops-staff-launch-dialog-1280.png", "w": 1280, "h": 800 },
+        { "look": "v4", "width": 375, "theme": "light", "src": "ech527/migrate-1/boutique-review/after/ops-staff-launch-dialog-375.png", "w": 375, "h": 812 },
+        { "look": "v5", "width": 1280, "theme": "light", "src": "ech527/migrate-2/boutique/ops-staff-launch-dialog-1280.png", "w": 1280, "h": 800 },
+        { "look": "v5", "width": 1280, "theme": "dark", "src": "ech527/migrate-2/boutique/ops-staff-launch-dialog-dark-1280.png", "w": 1280, "h": 800 },
+        { "look": "v5", "width": 375, "theme": "light", "src": "ech527/migrate-2/boutique/ops-staff-launch-dialog-375.png", "w": 375, "h": 812 },
+        { "look": "v5", "width": 375, "theme": "dark", "src": "ech527/migrate-2/boutique/ops-staff-launch-dialog-dark-375.png", "w": 375, "h": 812 }
+      ]
+    },
+    {
+      "id": "ops-staff-tab-organizers",
+      "title": "Staff: Organizers tab",
+      "shots": [
+        { "look": "before", "width": 1280, "theme": "light", "src": "ech527/migrate-1/boutique-review/before-v3.7.1/ops-staff-tab-organizers-1280.png", "w": 1280, "h": 800 },
+        { "look": "before", "width": 375, "theme": "light", "src": "ech527/migrate-1/boutique-review/before-v3.7.1/ops-staff-tab-organizers-375.png", "w": 375, "h": 993 },
+        { "look": "v4", "width": 1280, "theme": "light", "src": "ech527/migrate-1/boutique-review/after/ops-staff-tab-organizers-1280.png", "w": 1280, "h": 800 },
+        { "look": "v4", "width": 375, "theme": "light", "src": "ech527/migrate-1/boutique-review/after/ops-staff-tab-organizers-375.png", "w": 375, "h": 969 },
+        { "look": "v5", "width": 1280, "theme": "light", "src": "ech527/migrate-2/boutique/ops-staff-tab-organizers-1280.png", "w": 1280, "h": 800 },
+        { "look": "v5", "width": 1280, "theme": "dark", "src": "ech527/migrate-2/boutique/ops-staff-tab-organizers-dark-1280.png", "w": 1280, "h": 800 },
+        { "look": "v5", "width": 375, "theme": "light", "src": "ech527/migrate-2/boutique/ops-staff-tab-organizers-375.png", "w": 375, "h": 969 },
+        { "look": "v5", "width": 375, "theme": "dark", "src": "ech527/migrate-2/boutique/ops-staff-tab-organizers-dark-375.png", "w": 375, "h": 969 }
+      ]
+    },
+    {
+      "id": "ops-staff-tab-blocks",
+      "title": "Staff: Blocks tab",
+      "shots": [
+        { "look": "before", "width": 1280, "theme": "light", "src": "ech527/migrate-1/boutique-review/before-v3.7.1/ops-staff-tab-blocks-1280.png", "w": 1280, "h": 884 },
+        { "look": "before", "width": 375, "theme": "light", "src": "ech527/migrate-1/boutique-review/before-v3.7.1/ops-staff-tab-blocks-375.png", "w": 375, "h": 1305 },
+        { "look": "v4", "width": 1280, "theme": "light", "src": "ech527/migrate-1/boutique-review/after/ops-staff-tab-blocks-1280.png", "w": 1280, "h": 825 },
+        { "look": "v4", "width": 375, "theme": "light", "src": "ech527/migrate-1/boutique-review/after/ops-staff-tab-blocks-375.png", "w": 375, "h": 1285 },
+        { "look": "v5", "width": 1280, "theme": "light", "src": "ech527/migrate-2/boutique/ops-staff-tab-blocks-1280.png", "w": 1280, "h": 825 },
+        { "look": "v5", "width": 1280, "theme": "dark", "src": "ech527/migrate-2/boutique/ops-staff-tab-blocks-dark-1280.png", "w": 1280, "h": 825 },
+        { "look": "v5", "width": 375, "theme": "light", "src": "ech527/migrate-2/boutique/ops-staff-tab-blocks-375.png", "w": 375, "h": 1285 },
+        { "look": "v5", "width": 375, "theme": "dark", "src": "ech527/migrate-2/boutique/ops-staff-tab-blocks-dark-375.png", "w": 375, "h": 1285 }
+      ]
+    },
+    {
+      "id": "ops-staff-tab-gaps",
+      "title": "Staff: Gaps tab",
+      "shots": [
+        { "look": "before", "width": 1280, "theme": "light", "src": "ech527/migrate-1/boutique-review/before-v3.7.1/ops-staff-tab-gaps-1280.png", "w": 1280, "h": 800 },
+        { "look": "before", "width": 375, "theme": "light", "src": "ech527/migrate-1/boutique-review/before-v3.7.1/ops-staff-tab-gaps-375.png", "w": 375, "h": 812 },
+        { "look": "v4", "width": 1280, "theme": "light", "src": "ech527/migrate-1/boutique-review/after/ops-staff-tab-gaps-1280.png", "w": 1280, "h": 800 },
+        { "look": "v4", "width": 375, "theme": "light", "src": "ech527/migrate-1/boutique-review/after/ops-staff-tab-gaps-375.png", "w": 375, "h": 812 },
+        { "look": "v5", "width": 1280, "theme": "light", "src": "ech527/migrate-2/boutique/ops-staff-tab-gaps-1280.png", "w": 1280, "h": 800 },
+        { "look": "v5", "width": 1280, "theme": "dark", "src": "ech527/migrate-2/boutique/ops-staff-tab-gaps-dark-1280.png", "w": 1280, "h": 800 },
+        { "look": "v5", "width": 375, "theme": "light", "src": "ech527/migrate-2/boutique/ops-staff-tab-gaps-375.png", "w": 375, "h": 812 },
+        { "look": "v5", "width": 375, "theme": "dark", "src": "ech527/migrate-2/boutique/ops-staff-tab-gaps-dark-375.png", "w": 375, "h": 812 }
+      ]
+    },
+    {
+      "id": "ops-staff-tab-history",
+      "title": "Staff: History tab",
+      "shots": [
+        { "look": "before", "width": 1280, "theme": "light", "src": "ech527/migrate-1/boutique-review/before-v3.7.1/ops-staff-tab-history-1280.png", "w": 1280, "h": 1213 },
+        { "look": "before", "width": 375, "theme": "light", "src": "ech527/migrate-1/boutique-review/before-v3.7.1/ops-staff-tab-history-375.png", "w": 375, "h": 1410 },
+        { "look": "v4", "width": 1280, "theme": "light", "src": "ech527/migrate-1/boutique-review/after/ops-staff-tab-history-1280.png", "w": 1280, "h": 1145 },
+        { "look": "v4", "width": 375, "theme": "light", "src": "ech527/migrate-1/boutique-review/after/ops-staff-tab-history-375.png", "w": 375, "h": 1362 },
+        { "look": "v5", "width": 1280, "theme": "light", "src": "ech527/migrate-2/boutique/ops-staff-tab-history-1280.png", "w": 1280, "h": 1145 },
+        { "look": "v5", "width": 1280, "theme": "dark", "src": "ech527/migrate-2/boutique/ops-staff-tab-history-dark-1280.png", "w": 1280, "h": 1145 },
+        { "look": "v5", "width": 375, "theme": "light", "src": "ech527/migrate-2/boutique/ops-staff-tab-history-375.png", "w": 375, "h": 1362 },
+        { "look": "v5", "width": 375, "theme": "dark", "src": "ech527/migrate-2/boutique/ops-staff-tab-history-dark-375.png", "w": 375, "h": 1362 }
+      ]
+    },
+    {
+      "id": "ops-staff-tab-settings",
+      "title": "Staff: Settings tab",
+      "shots": [
+        { "look": "before", "width": 1280, "theme": "light", "src": "ech527/migrate-1/boutique-review/before-v3.7.1/ops-staff-tab-settings-1280.png", "w": 1280, "h": 1147 },
+        { "look": "before", "width": 375, "theme": "light", "src": "ech527/migrate-1/boutique-review/before-v3.7.1/ops-staff-tab-settings-375.png", "w": 375, "h": 1452 },
+        { "look": "v4", "width": 1280, "theme": "light", "src": "ech527/migrate-1/boutique-review/after/ops-staff-tab-settings-1280.png", "w": 1280, "h": 1056 },
+        { "look": "v4", "width": 375, "theme": "light", "src": "ech527/migrate-1/boutique-review/after/ops-staff-tab-settings-375.png", "w": 375, "h": 1429 },
+        { "look": "v5", "width": 1280, "theme": "light", "src": "ech527/migrate-2/boutique/ops-staff-tab-settings-1280.png", "w": 1280, "h": 1056 },
+        { "look": "v5", "width": 1280, "theme": "dark", "src": "ech527/migrate-2/boutique/ops-staff-tab-settings-dark-1280.png", "w": 1280, "h": 1056 },
+        { "look": "v5", "width": 375, "theme": "light", "src": "ech527/migrate-2/boutique/ops-staff-tab-settings-375.png", "w": 375, "h": 1429 },
+        { "look": "v5", "width": 375, "theme": "dark", "src": "ech527/migrate-2/boutique/ops-staff-tab-settings-dark-375.png", "w": 375, "h": 1429 }
+      ]
+    },
+    {
+      "id": "ops-staff-appearance-menu",
+      "title": "Staff: Appearance",
+      "shots": [
+        { "look": "v5", "width": 1280, "theme": "light", "src": "ech527/migrate-2/boutique/ops-staff-appearance-menu-1280.png", "w": 1280, "h": 800 },
+        { "look": "v5", "width": 1280, "theme": "dark", "src": "ech527/migrate-2/boutique/ops-staff-appearance-menu-dark-1280.png", "w": 1280, "h": 800 },
+        { "look": "v5", "width": 375, "theme": "light", "src": "ech527/migrate-2/boutique/ops-staff-appearance-menu-375.png", "w": 375, "h": 812 },
+        { "look": "v5", "width": 375, "theme": "dark", "src": "ech527/migrate-2/boutique/ops-staff-appearance-menu-dark-375.png", "w": 375, "h": 812 }
+      ]
+    }
+  ]
+}

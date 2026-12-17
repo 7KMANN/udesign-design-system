@@ -4,6 +4,7 @@ import tailwindcss from '@tailwindcss/vite';
 import path from 'path';
 import fs from 'fs';
 import { approvalsMiddleware } from './showcase/src/approvals/server';
+import { projectsMiddleware, projectsOptionsFromEnv } from './showcase/src/projects/server';
 
 const CONTENT_TYPES: Record<string, string> = {
   '.css': 'text/css',
@@ -83,6 +84,10 @@ const serveRepoFiles: Connect.NextHandleFunction = (req, res, next) => {
 const approvalsDir = path.resolve(__dirname, 'approvals');
 const approvalsEnv = () => process.env.UD_APPROVALS_DIR;
 
+// The projects gallery (ECH-580, projects/README.md): the manifests in projects/ and the screenshots
+// from UD_PROJECTS_SHOTS_DIR (C:/Users/Kaleb/WEBDEV/_review by default), outside the repository.
+const projects = projectsOptionsFromEnv(__dirname);
+
 export default defineConfig({
   resolve: {
     alias: {
@@ -100,10 +105,12 @@ export default defineConfig({
       configureServer(server) {
         server.middlewares.use(serveRepoFiles);
         server.middlewares.use(approvalsMiddleware({ setsDir: approvalsDir, mode: 'dev', answersDirEnv: approvalsEnv }));
+        server.middlewares.use(projectsMiddleware(projects));
       },
       configurePreviewServer(server) {
         server.middlewares.use(serveRepoFiles);
         server.middlewares.use(approvalsMiddleware({ setsDir: approvalsDir, mode: 'preview', answersDirEnv: approvalsEnv }));
+        server.middlewares.use(projectsMiddleware(projects));
       },
     }
   ],

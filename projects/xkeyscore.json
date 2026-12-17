@@ -1,0 +1,267 @@
+{
+  "id": "xkeyscore",
+  "name": "XKEYSCORE",
+  "what": "The data-intelligence suite's local app: the analyser, the writer and its settings.",
+  "repo": "XKEYLOCAL",
+  "profile": "operations",
+  "version": "v5.0.0",
+  "records": ["ECH-573"],
+  "order": 5,
+  "compare": "before-after",
+  "cover": "analyser",
+  "looks": [
+    {
+      "id": "before",
+      "label": "Before",
+      "source": {
+        "dir": "ech527/migrate-1/xkeyscore",
+        "prefix": "before-"
+      }
+    },
+    {
+      "id": "v4",
+      "label": "v4.0.0",
+      "version": "v4.0.0",
+      "source": {
+        "dir": "ech527/migrate-1/xkeyscore",
+        "prefix": "after-"
+      }
+    },
+    {
+      "id": "v5",
+      "label": "v5.0.0",
+      "version": "v5.0.0",
+      "source": {
+        "dir": "ech527/migrate-2/xkeyscore",
+        "prefix": "after-"
+      }
+    }
+  ],
+  "updated": "2026-12-17",
+  "screens": [
+    {
+      "id": "home",
+      "title": "Home",
+      "shots": [
+        { "look": "before", "width": 1280, "theme": "light", "src": "ech527/migrate-1/xkeyscore/before-home-light-1280.png", "w": 1280, "h": 800 },
+        { "look": "before", "width": 1280, "theme": "dark", "src": "ech527/migrate-1/xkeyscore/before-home-dark-1280.png", "w": 1280, "h": 800 },
+        { "look": "before", "width": 375, "theme": "light", "src": "ech527/migrate-1/xkeyscore/before-home-light-375.png", "w": 375, "h": 812 },
+        { "look": "before", "width": 375, "theme": "dark", "src": "ech527/migrate-1/xkeyscore/before-home-dark-375.png", "w": 375, "h": 812 },
+        { "look": "v4", "width": 1280, "theme": "light", "src": "ech527/migrate-1/xkeyscore/after-home-light-1280.png", "w": 1280, "h": 800 },
+        { "look": "v4", "width": 1280, "theme": "dark", "src": "ech527/migrate-1/xkeyscore/after-home-dark-1280.png", "w": 1280, "h": 800 },
+        { "look": "v4", "width": 375, "theme": "light", "src": "ech527/migrate-1/xkeyscore/after-home-light-375.png", "w": 375, "h": 812 },
+        { "look": "v4", "width": 375, "theme": "dark", "src": "ech527/migrate-1/xkeyscore/after-home-dark-375.png", "w": 375, "h": 812 },
+        { "look": "v5", "width": 1280, "theme": "light", "src": "ech527/migrate-2/xkeyscore/after-home-light-1280.png", "w": 1280, "h": 800 },
+        { "look": "v5", "width": 1280, "theme": "dark", "src": "ech527/migrate-2/xkeyscore/after-home-dark-1280.png", "w": 1280, "h": 800 },
+        { "look": "v5", "width": 375, "theme": "light", "src": "ech527/migrate-2/xkeyscore/after-home-light-375.png", "w": 375, "h": 812 },
+        { "look": "v5", "width": 375, "theme": "dark", "src": "ech527/migrate-2/xkeyscore/after-home-dark-375.png", "w": 375, "h": 812 }
+      ]
+    },
+    {
+      "id": "analyser",
+      "title": "Analyser",
+      "shots": [
+        { "look": "before", "width": 1280, "theme": "light", "src": "ech527/migrate-1/xkeyscore/before-analyser-light-1280.png", "w": 1280, "h": 800 },
+        { "look": "before", "width": 1280, "theme": "dark", "src": "ech527/migrate-1/xkeyscore/before-analyser-dark-1280.png", "w": 1280, "h": 800 },
+        { "look": "before", "width": 375, "theme": "light", "src": "ech527/migrate-1/xkeyscore/before-analyser-light-375.png", "w": 375, "h": 812 },
+        { "look": "before", "width": 375, "theme": "dark", "src": "ech527/migrate-1/xkeyscore/before-analyser-dark-375.png", "w": 375, "h": 812 },
+        { "look": "v4", "width": 1280, "theme": "light", "src": "ech527/migrate-1/xkeyscore/after-analyser-light-1280.png", "w": 1280, "h": 800 },
+        { "look": "v4", "width": 1280, "theme": "dark", "src": "ech527/migrate-1/xkeyscore/after-analyser-dark-1280.png", "w": 1280, "h": 800 },
+        { "look": "v4", "width": 375, "theme": "light", "src": "ech527/migrate-1/xkeyscore/after-analyser-light-375.png", "w": 375, "h": 812 },
+        { "look": "v4", "width": 375, "theme": "dark", "src": "ech527/migrate-1/xkeyscore/after-analyser-dark-375.png", "w": 375, "h": 812 },
+        { "look": "v5", "width": 1280, "theme": "light", "src": "ech527/migrate-2/xkeyscore/after-analyser-light-1280.png", "w": 1280, "h": 800 },
+        { "look": "v5", "width": 1280, "theme": "dark", "src": "ech527/migrate-2/xkeyscore/after-analyser-dark-1280.png", "w": 1280, "h": 800 },
+        { "look": "v5", "width": 375, "theme": "light", "src": "ech527/migrate-2/xkeyscore/after-analyser-light-375.png", "w": 375, "h": 812 },
+        { "look": "v5", "width": 375, "theme": "dark", "src": "ech527/migrate-2/xkeyscore/after-analyser-dark-375.png", "w": 375, "h": 812 }
+      ]
+    },
+    {
+      "id": "analyser-run",
+      "title": "Analyser: running",
+      "shots": [
+        { "look": "before", "width": 1280, "theme": "light", "src": "ech527/migrate-1/xkeyscore/before-analyser-run-light-1280.png", "w": 1280, "h": 800 },
+        { "look": "before", "width": 1280, "theme": "dark", "src": "ech527/migrate-1/xkeyscore/before-analyser-run-dark-1280.png", "w": 1280, "h": 800 },
+        { "look": "before", "width": 375, "theme": "light", "src": "ech527/migrate-1/xkeyscore/before-analyser-run-light-375.png", "w": 375, "h": 812 },
+        { "look": "before", "width": 375, "theme": "dark", "src": "ech527/migrate-1/xkeyscore/before-analyser-run-dark-375.png", "w": 375, "h": 812 },
+        { "look": "v4", "width": 1280, "theme": "light", "src": "ech527/migrate-1/xkeyscore/after-analyser-run-light-1280.png", "w": 1280, "h": 800 },
+        { "look": "v4", "width": 1280, "theme": "dark", "src": "ech527/migrate-1/xkeyscore/after-analyser-run-dark-1280.png", "w": 1280, "h": 800 },
+        { "look": "v4", "width": 375, "theme": "light", "src": "ech527/migrate-1/xkeyscore/after-analyser-run-light-375.png", "w": 375, "h": 812 },
+        { "look": "v4", "width": 375, "theme": "dark", "src": "ech527/migrate-1/xkeyscore/after-analyser-run-dark-375.png", "w": 375, "h": 812 },
+        { "look": "v5", "width": 1280, "theme": "light", "src": "ech527/migrate-2/xkeyscore/after-analyser-run-light-1280.png", "w": 1280, "h": 800 },
+        { "look": "v5", "width": 1280, "theme": "dark", "src": "ech527/migrate-2/xkeyscore/after-analyser-run-dark-1280.png", "w": 1280, "h": 800 },
+        { "look": "v5", "width": 375, "theme": "light", "src": "ech527/migrate-2/xkeyscore/after-analyser-run-light-375.png", "w": 375, "h": 812 },
+        { "look": "v5", "width": 375, "theme": "dark", "src": "ech527/migrate-2/xkeyscore/after-analyser-run-dark-375.png", "w": 375, "h": 812 }
+      ]
+    },
+    {
+      "id": "analyser-long",
+      "title": "Analyser: long content",
+      "shots": [
+        { "look": "v5", "width": 1280, "theme": "light", "src": "ech527/migrate-2/xkeyscore/after-analyser-long-light-1280.png", "w": 1280, "h": 800 },
+        { "look": "v5", "width": 1280, "theme": "dark", "src": "ech527/migrate-2/xkeyscore/after-analyser-long-dark-1280.png", "w": 1280, "h": 800 },
+        { "look": "v5", "width": 375, "theme": "light", "src": "ech527/migrate-2/xkeyscore/after-analyser-long-light-375.png", "w": 375, "h": 812 },
+        { "look": "v5", "width": 375, "theme": "dark", "src": "ech527/migrate-2/xkeyscore/after-analyser-long-dark-375.png", "w": 375, "h": 812 }
+      ]
+    },
+    {
+      "id": "analyser-skip",
+      "title": "Analyser: skipped",
+      "shots": [
+        { "look": "v5", "width": 1280, "theme": "light", "src": "ech527/migrate-2/xkeyscore/after-analyser-skip-light-1280.png", "w": 1280, "h": 800 },
+        { "look": "v5", "width": 1280, "theme": "dark", "src": "ech527/migrate-2/xkeyscore/after-analyser-skip-dark-1280.png", "w": 1280, "h": 800 },
+        { "look": "v5", "width": 375, "theme": "light", "src": "ech527/migrate-2/xkeyscore/after-analyser-skip-light-375.png", "w": 375, "h": 812 },
+        { "look": "v5", "width": 375, "theme": "dark", "src": "ech527/migrate-2/xkeyscore/after-analyser-skip-dark-375.png", "w": 375, "h": 812 }
+      ]
+    },
+    {
+      "id": "writer-prompt",
+      "title": "Writer: prompt",
+      "shots": [
+        { "look": "before", "width": 1280, "theme": "light", "src": "ech527/migrate-1/xkeyscore/before-writer-prompt-light-1280.png", "w": 1280, "h": 800 },
+        { "look": "before", "width": 1280, "theme": "dark", "src": "ech527/migrate-1/xkeyscore/before-writer-prompt-dark-1280.png", "w": 1280, "h": 800 },
+        { "look": "before", "width": 375, "theme": "light", "src": "ech527/migrate-1/xkeyscore/before-writer-prompt-light-375.png", "w": 375, "h": 812 },
+        { "look": "before", "width": 375, "theme": "dark", "src": "ech527/migrate-1/xkeyscore/before-writer-prompt-dark-375.png", "w": 375, "h": 812 },
+        { "look": "v4", "width": 1280, "theme": "light", "src": "ech527/migrate-1/xkeyscore/after-writer-prompt-light-1280.png", "w": 1280, "h": 800 },
+        { "look": "v4", "width": 1280, "theme": "dark", "src": "ech527/migrate-1/xkeyscore/after-writer-prompt-dark-1280.png", "w": 1280, "h": 800 },
+        { "look": "v4", "width": 375, "theme": "light", "src": "ech527/migrate-1/xkeyscore/after-writer-prompt-light-375.png", "w": 375, "h": 812 },
+        { "look": "v4", "width": 375, "theme": "dark", "src": "ech527/migrate-1/xkeyscore/after-writer-prompt-dark-375.png", "w": 375, "h": 812 },
+        { "look": "v5", "width": 1280, "theme": "light", "src": "ech527/migrate-2/xkeyscore/after-writer-prompt-light-1280.png", "w": 1280, "h": 800 },
+        { "look": "v5", "width": 1280, "theme": "dark", "src": "ech527/migrate-2/xkeyscore/after-writer-prompt-dark-1280.png", "w": 1280, "h": 800 },
+        { "look": "v5", "width": 375, "theme": "light", "src": "ech527/migrate-2/xkeyscore/after-writer-prompt-light-375.png", "w": 375, "h": 812 },
+        { "look": "v5", "width": 375, "theme": "dark", "src": "ech527/migrate-2/xkeyscore/after-writer-prompt-dark-375.png", "w": 375, "h": 812 }
+      ]
+    },
+    {
+      "id": "writer-prompt-copied",
+      "title": "Writer: prompt copied",
+      "shots": [
+        { "look": "v5", "width": 1280, "theme": "light", "src": "ech527/migrate-2/xkeyscore/after-writer-prompt-copied-light-1280.png", "w": 1280, "h": 800 },
+        { "look": "v5", "width": 1280, "theme": "dark", "src": "ech527/migrate-2/xkeyscore/after-writer-prompt-copied-dark-1280.png", "w": 1280, "h": 800 },
+        { "look": "v5", "width": 375, "theme": "light", "src": "ech527/migrate-2/xkeyscore/after-writer-prompt-copied-light-375.png", "w": 375, "h": 812 },
+        { "look": "v5", "width": 375, "theme": "dark", "src": "ech527/migrate-2/xkeyscore/after-writer-prompt-copied-dark-375.png", "w": 375, "h": 812 }
+      ]
+    },
+    {
+      "id": "writer-prompt-long",
+      "title": "Writer: long prompt",
+      "shots": [
+        { "look": "v5", "width": 1280, "theme": "light", "src": "ech527/migrate-2/xkeyscore/after-writer-prompt-long-light-1280.png", "w": 1280, "h": 800 },
+        { "look": "v5", "width": 1280, "theme": "dark", "src": "ech527/migrate-2/xkeyscore/after-writer-prompt-long-dark-1280.png", "w": 1280, "h": 800 },
+        { "look": "v5", "width": 375, "theme": "light", "src": "ech527/migrate-2/xkeyscore/after-writer-prompt-long-light-375.png", "w": 375, "h": 2730 },
+        { "look": "v5", "width": 375, "theme": "dark", "src": "ech527/migrate-2/xkeyscore/after-writer-prompt-long-dark-375.png", "w": 375, "h": 2730 }
+      ]
+    },
+    {
+      "id": "writer-test",
+      "title": "Writer: test",
+      "shots": [
+        { "look": "before", "width": 1280, "theme": "light", "src": "ech527/migrate-1/xkeyscore/before-writer-test-light-1280.png", "w": 1280, "h": 800 },
+        { "look": "before", "width": 1280, "theme": "dark", "src": "ech527/migrate-1/xkeyscore/before-writer-test-dark-1280.png", "w": 1280, "h": 800 },
+        { "look": "before", "width": 375, "theme": "light", "src": "ech527/migrate-1/xkeyscore/before-writer-test-light-375.png", "w": 375, "h": 812 },
+        { "look": "before", "width": 375, "theme": "dark", "src": "ech527/migrate-1/xkeyscore/before-writer-test-dark-375.png", "w": 375, "h": 812 },
+        { "look": "v4", "width": 1280, "theme": "light", "src": "ech527/migrate-1/xkeyscore/after-writer-test-light-1280.png", "w": 1280, "h": 800 },
+        { "look": "v4", "width": 1280, "theme": "dark", "src": "ech527/migrate-1/xkeyscore/after-writer-test-dark-1280.png", "w": 1280, "h": 800 },
+        { "look": "v4", "width": 375, "theme": "light", "src": "ech527/migrate-1/xkeyscore/after-writer-test-light-375.png", "w": 375, "h": 812 },
+        { "look": "v4", "width": 375, "theme": "dark", "src": "ech527/migrate-1/xkeyscore/after-writer-test-dark-375.png", "w": 375, "h": 812 },
+        { "look": "v5", "width": 1280, "theme": "light", "src": "ech527/migrate-2/xkeyscore/after-writer-test-light-1280.png", "w": 1280, "h": 800 },
+        { "look": "v5", "width": 1280, "theme": "dark", "src": "ech527/migrate-2/xkeyscore/after-writer-test-dark-1280.png", "w": 1280, "h": 800 },
+        { "look": "v5", "width": 375, "theme": "light", "src": "ech527/migrate-2/xkeyscore/after-writer-test-light-375.png", "w": 375, "h": 812 },
+        { "look": "v5", "width": 375, "theme": "dark", "src": "ech527/migrate-2/xkeyscore/after-writer-test-dark-375.png", "w": 375, "h": 812 }
+      ]
+    },
+    {
+      "id": "writer-test-rest",
+      "title": "Writer: test, at rest",
+      "shots": [
+        { "look": "before", "width": 1280, "theme": "light", "src": "ech527/migrate-1/xkeyscore/before-writer-test-rest-light-1280.png", "w": 1280, "h": 800 },
+        { "look": "before", "width": 1280, "theme": "dark", "src": "ech527/migrate-1/xkeyscore/before-writer-test-rest-dark-1280.png", "w": 1280, "h": 800 },
+        { "look": "before", "width": 375, "theme": "light", "src": "ech527/migrate-1/xkeyscore/before-writer-test-rest-light-375.png", "w": 375, "h": 812 },
+        { "look": "before", "width": 375, "theme": "dark", "src": "ech527/migrate-1/xkeyscore/before-writer-test-rest-dark-375.png", "w": 375, "h": 812 },
+        { "look": "v4", "width": 1280, "theme": "light", "src": "ech527/migrate-1/xkeyscore/after-writer-test-rest-light-1280.png", "w": 1280, "h": 800 },
+        { "look": "v4", "width": 1280, "theme": "dark", "src": "ech527/migrate-1/xkeyscore/after-writer-test-rest-dark-1280.png", "w": 1280, "h": 800 },
+        { "look": "v4", "width": 375, "theme": "light", "src": "ech527/migrate-1/xkeyscore/after-writer-test-rest-light-375.png", "w": 375, "h": 1449 },
+        { "look": "v4", "width": 375, "theme": "dark", "src": "ech527/migrate-1/xkeyscore/after-writer-test-rest-dark-375.png", "w": 375, "h": 1449 },
+        { "look": "v5", "width": 1280, "theme": "light", "src": "ech527/migrate-2/xkeyscore/after-writer-test-rest-light-1280.png", "w": 1280, "h": 800 },
+        { "look": "v5", "width": 1280, "theme": "dark", "src": "ech527/migrate-2/xkeyscore/after-writer-test-rest-dark-1280.png", "w": 1280, "h": 800 },
+        { "look": "v5", "width": 375, "theme": "light", "src": "ech527/migrate-2/xkeyscore/after-writer-test-rest-light-375.png", "w": 375, "h": 1449 },
+        { "look": "v5", "width": 375, "theme": "dark", "src": "ech527/migrate-2/xkeyscore/after-writer-test-rest-dark-375.png", "w": 375, "h": 1449 }
+      ]
+    },
+    {
+      "id": "writer-test-confirm",
+      "title": "Writer: test, confirm",
+      "shots": [
+        { "look": "v5", "width": 1280, "theme": "light", "src": "ech527/migrate-2/xkeyscore/after-writer-test-confirm-light-1280.png", "w": 1280, "h": 800 },
+        { "look": "v5", "width": 1280, "theme": "dark", "src": "ech527/migrate-2/xkeyscore/after-writer-test-confirm-dark-1280.png", "w": 1280, "h": 800 },
+        { "look": "v5", "width": 375, "theme": "light", "src": "ech527/migrate-2/xkeyscore/after-writer-test-confirm-light-375.png", "w": 375, "h": 1306 },
+        { "look": "v5", "width": 375, "theme": "dark", "src": "ech527/migrate-2/xkeyscore/after-writer-test-confirm-dark-375.png", "w": 375, "h": 1306 }
+      ]
+    },
+    {
+      "id": "writer-test-bulk",
+      "title": "Writer: bulk test",
+      "shots": [
+        { "look": "before", "width": 1280, "theme": "light", "src": "ech527/migrate-1/xkeyscore/before-writer-test-bulk-light-1280.png", "w": 1280, "h": 800 },
+        { "look": "before", "width": 1280, "theme": "dark", "src": "ech527/migrate-1/xkeyscore/before-writer-test-bulk-dark-1280.png", "w": 1280, "h": 800 },
+        { "look": "before", "width": 375, "theme": "light", "src": "ech527/migrate-1/xkeyscore/before-writer-test-bulk-light-375.png", "w": 375, "h": 812 },
+        { "look": "before", "width": 375, "theme": "dark", "src": "ech527/migrate-1/xkeyscore/before-writer-test-bulk-dark-375.png", "w": 375, "h": 812 },
+        { "look": "v4", "width": 1280, "theme": "light", "src": "ech527/migrate-1/xkeyscore/after-writer-test-bulk-light-1280.png", "w": 1280, "h": 800 },
+        { "look": "v4", "width": 1280, "theme": "dark", "src": "ech527/migrate-1/xkeyscore/after-writer-test-bulk-dark-1280.png", "w": 1280, "h": 800 },
+        { "look": "v4", "width": 375, "theme": "light", "src": "ech527/migrate-1/xkeyscore/after-writer-test-bulk-light-375.png", "w": 375, "h": 1457 },
+        { "look": "v4", "width": 375, "theme": "dark", "src": "ech527/migrate-1/xkeyscore/after-writer-test-bulk-dark-375.png", "w": 375, "h": 1457 },
+        { "look": "v5", "width": 1280, "theme": "light", "src": "ech527/migrate-2/xkeyscore/after-writer-test-bulk-light-1280.png", "w": 1280, "h": 800 },
+        { "look": "v5", "width": 1280, "theme": "dark", "src": "ech527/migrate-2/xkeyscore/after-writer-test-bulk-dark-1280.png", "w": 1280, "h": 800 },
+        { "look": "v5", "width": 375, "theme": "light", "src": "ech527/migrate-2/xkeyscore/after-writer-test-bulk-light-375.png", "w": 375, "h": 1457 },
+        { "look": "v5", "width": 375, "theme": "dark", "src": "ech527/migrate-2/xkeyscore/after-writer-test-bulk-dark-375.png", "w": 375, "h": 1457 }
+      ]
+    },
+    {
+      "id": "writer-test-bulk-end",
+      "title": "Writer: bulk test, done",
+      "shots": [
+        { "look": "v5", "width": 1280, "theme": "light", "src": "ech527/migrate-2/xkeyscore/after-writer-test-bulk-end-light-1280.png", "w": 1280, "h": 800 },
+        { "look": "v5", "width": 1280, "theme": "dark", "src": "ech527/migrate-2/xkeyscore/after-writer-test-bulk-end-dark-1280.png", "w": 1280, "h": 800 },
+        { "look": "v5", "width": 375, "theme": "light", "src": "ech527/migrate-2/xkeyscore/after-writer-test-bulk-end-light-375.png", "w": 375, "h": 1457 },
+        { "look": "v5", "width": 375, "theme": "dark", "src": "ech527/migrate-2/xkeyscore/after-writer-test-bulk-end-dark-375.png", "w": 375, "h": 1457 }
+      ]
+    },
+    {
+      "id": "settings",
+      "title": "Settings",
+      "shots": [
+        { "look": "before", "width": 1280, "theme": "light", "src": "ech527/migrate-1/xkeyscore/before-settings-light-1280.png", "w": 1280, "h": 800 },
+        { "look": "before", "width": 1280, "theme": "dark", "src": "ech527/migrate-1/xkeyscore/before-settings-dark-1280.png", "w": 1280, "h": 800 },
+        { "look": "before", "width": 375, "theme": "light", "src": "ech527/migrate-1/xkeyscore/before-settings-light-375.png", "w": 375, "h": 812 },
+        { "look": "before", "width": 375, "theme": "dark", "src": "ech527/migrate-1/xkeyscore/before-settings-dark-375.png", "w": 375, "h": 812 },
+        { "look": "v4", "width": 1280, "theme": "light", "src": "ech527/migrate-1/xkeyscore/after-settings-light-1280.png", "w": 1280, "h": 800 },
+        { "look": "v4", "width": 1280, "theme": "dark", "src": "ech527/migrate-1/xkeyscore/after-settings-dark-1280.png", "w": 1280, "h": 800 },
+        { "look": "v4", "width": 375, "theme": "light", "src": "ech527/migrate-1/xkeyscore/after-settings-light-375.png", "w": 375, "h": 812 },
+        { "look": "v4", "width": 375, "theme": "dark", "src": "ech527/migrate-1/xkeyscore/after-settings-dark-375.png", "w": 375, "h": 812 },
+        { "look": "v5", "width": 1280, "theme": "light", "src": "ech527/migrate-2/xkeyscore/after-settings-light-1280.png", "w": 1280, "h": 800 },
+        { "look": "v5", "width": 1280, "theme": "dark", "src": "ech527/migrate-2/xkeyscore/after-settings-dark-1280.png", "w": 1280, "h": 800 },
+        { "look": "v5", "width": 375, "theme": "light", "src": "ech527/migrate-2/xkeyscore/after-settings-light-375.png", "w": 375, "h": 812 },
+        { "look": "v5", "width": 375, "theme": "dark", "src": "ech527/migrate-2/xkeyscore/after-settings-dark-375.png", "w": 375, "h": 812 }
+      ]
+    },
+    {
+      "id": "settings-saved",
+      "title": "Settings: saved",
+      "shots": [
+        { "look": "v5", "width": 1280, "theme": "light", "src": "ech527/migrate-2/xkeyscore/after-settings-saved-light-1280.png", "w": 1280, "h": 800 },
+        { "look": "v5", "width": 1280, "theme": "dark", "src": "ech527/migrate-2/xkeyscore/after-settings-saved-dark-1280.png", "w": 1280, "h": 800 },
+        { "look": "v5", "width": 375, "theme": "light", "src": "ech527/migrate-2/xkeyscore/after-settings-saved-light-375.png", "w": 375, "h": 812 },
+        { "look": "v5", "width": 375, "theme": "dark", "src": "ech527/migrate-2/xkeyscore/after-settings-saved-dark-375.png", "w": 375, "h": 812 }
+      ]
+    },
+    {
+      "id": "phone-menu",
+      "title": "Phone menu",
+      "shots": [
+        { "look": "v4", "width": 375, "theme": "light", "src": "ech527/migrate-1/xkeyscore/after-phone-menu-light-375.png", "w": 375, "h": 812 },
+        { "look": "v4", "width": 375, "theme": "dark", "src": "ech527/migrate-1/xkeyscore/after-phone-menu-dark-375.png", "w": 375, "h": 812 },
+        { "look": "v5", "width": 375, "theme": "light", "src": "ech527/migrate-2/xkeyscore/after-phone-menu-light-375.png", "w": 375, "h": 812 },
+        { "look": "v5", "width": 375, "theme": "dark", "src": "ech527/migrate-2/xkeyscore/after-phone-menu-dark-375.png", "w": 375, "h": 812 }
+      ]
+    }
+  ]
+}

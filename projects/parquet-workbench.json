@@ -1,0 +1,238 @@
+{
+  "id": "parquet-workbench",
+  "name": "Parquet workbench",
+  "what": "The HTML report the parquet workbench writes on a supplier's catalog snapshots.",
+  "repo": "TOOLS/parquet-workbench",
+  "profile": "operations",
+  "version": "v5.0.0",
+  "records": ["ECH-577"],
+  "order": 6,
+  "compare": "before-after",
+  "cover": "full-overview",
+  "looks": [
+    {
+      "id": "before",
+      "label": "Before",
+      "source": {
+        "dir": "ech527/migrate-1/parquet/shots",
+        "prefix": "before-"
+      }
+    },
+    {
+      "id": "v4",
+      "label": "v4.0.0",
+      "version": "v4.0.0",
+      "source": {
+        "dir": "ech527/migrate-1/parquet/shots",
+        "prefix": "after-"
+      }
+    },
+    {
+      "id": "v5",
+      "label": "v5.0.0",
+      "version": "v5.0.0",
+      "source": {
+        "dir": "ech527/migrate-2/parquet/shots",
+        "prefix": "dnd-",
+        "rename": {
+          "sheet": "drawer"
+        }
+      }
+    }
+  ],
+  "updated": "2026-12-17",
+  "screens": [
+    {
+      "id": "latest",
+      "title": "Latest snapshot",
+      "shots": [
+        { "look": "before", "width": 1280, "theme": "light", "src": "ech527/migrate-1/parquet/shots/before-latest-light-1280.png", "w": 1280, "h": 2513 },
+        { "look": "before", "width": 1280, "theme": "dark", "src": "ech527/migrate-1/parquet/shots/before-latest-dark-1280.png", "w": 1280, "h": 2513 },
+        { "look": "before", "width": 375, "theme": "light", "src": "ech527/migrate-1/parquet/shots/before-latest-light-375.png", "w": 1205, "h": 2517 },
+        { "look": "before", "width": 375, "theme": "dark", "src": "ech527/migrate-1/parquet/shots/before-latest-dark-375.png", "w": 1205, "h": 2517 },
+        { "look": "v4", "width": 1280, "theme": "light", "src": "ech527/migrate-1/parquet/shots/after-latest-light-1280.png", "w": 1280, "h": 2314 },
+        { "look": "v4", "width": 1280, "theme": "dark", "src": "ech527/migrate-1/parquet/shots/after-latest-dark-1280.png", "w": 1280, "h": 2314 },
+        { "look": "v4", "width": 375, "theme": "light", "src": "ech527/migrate-1/parquet/shots/after-latest-light-375.png", "w": 375, "h": 2716 },
+        { "look": "v4", "width": 375, "theme": "dark", "src": "ech527/migrate-1/parquet/shots/after-latest-dark-375.png", "w": 375, "h": 2716 },
+        { "look": "v5", "width": 1280, "theme": "light", "src": "ech527/migrate-2/parquet/shots/dnd-latest-light-1280.png", "w": 1280, "h": 2284 },
+        { "look": "v5", "width": 1280, "theme": "dark", "src": "ech527/migrate-2/parquet/shots/dnd-latest-dark-1280.png", "w": 1280, "h": 2284 },
+        { "look": "v5", "width": 375, "theme": "light", "src": "ech527/migrate-2/parquet/shots/dnd-latest-light-375.png", "w": 375, "h": 2598 },
+        { "look": "v5", "width": 375, "theme": "dark", "src": "ech527/migrate-2/parquet/shots/dnd-latest-dark-375.png", "w": 375, "h": 2598 }
+      ]
+    },
+    {
+      "id": "catalog",
+      "title": "Catalog",
+      "shots": [
+        { "look": "before", "width": 1280, "theme": "light", "src": "ech527/migrate-1/parquet/shots/before-catalog-light-1280.png", "w": 1280, "h": 1094 },
+        { "look": "before", "width": 1280, "theme": "dark", "src": "ech527/migrate-1/parquet/shots/before-catalog-dark-1280.png", "w": 1280, "h": 1094 },
+        { "look": "before", "width": 375, "theme": "light", "src": "ech527/migrate-1/parquet/shots/before-catalog-light-375.png", "w": 375, "h": 1225 },
+        { "look": "before", "width": 375, "theme": "dark", "src": "ech527/migrate-1/parquet/shots/before-catalog-dark-375.png", "w": 375, "h": 1225 },
+        { "look": "v4", "width": 1280, "theme": "light", "src": "ech527/migrate-1/parquet/shots/after-catalog-light-1280.png", "w": 1280, "h": 956 },
+        { "look": "v4", "width": 1280, "theme": "dark", "src": "ech527/migrate-1/parquet/shots/after-catalog-dark-1280.png", "w": 1280, "h": 956 },
+        { "look": "v4", "width": 375, "theme": "light", "src": "ech527/migrate-1/parquet/shots/after-catalog-light-375.png", "w": 375, "h": 1142 },
+        { "look": "v4", "width": 375, "theme": "dark", "src": "ech527/migrate-1/parquet/shots/after-catalog-dark-375.png", "w": 375, "h": 1142 },
+        { "look": "v5", "width": 1280, "theme": "light", "src": "ech527/migrate-2/parquet/shots/dnd-catalog-light-1280.png", "w": 1280, "h": 956 },
+        { "look": "v5", "width": 1280, "theme": "dark", "src": "ech527/migrate-2/parquet/shots/dnd-catalog-dark-1280.png", "w": 1280, "h": 956 },
+        { "look": "v5", "width": 375, "theme": "light", "src": "ech527/migrate-2/parquet/shots/dnd-catalog-light-375.png", "w": 375, "h": 1118 },
+        { "look": "v5", "width": 375, "theme": "dark", "src": "ech527/migrate-2/parquet/shots/dnd-catalog-dark-375.png", "w": 375, "h": 1118 }
+      ]
+    },
+    {
+      "id": "drawer",
+      "title": "Evidence drawer",
+      "shots": [
+        { "look": "before", "width": 1280, "theme": "light", "src": "ech527/migrate-1/parquet/shots/before-drawer-light-1280.png", "w": 1280, "h": 800 },
+        { "look": "before", "width": 1280, "theme": "dark", "src": "ech527/migrate-1/parquet/shots/before-drawer-dark-1280.png", "w": 1280, "h": 800 },
+        { "look": "before", "width": 375, "theme": "light", "src": "ech527/migrate-1/parquet/shots/before-drawer-light-375.png", "w": 375, "h": 812 },
+        { "look": "before", "width": 375, "theme": "dark", "src": "ech527/migrate-1/parquet/shots/before-drawer-dark-375.png", "w": 375, "h": 812 },
+        { "look": "v4", "width": 1280, "theme": "light", "src": "ech527/migrate-1/parquet/shots/after-drawer-light-1280.png", "w": 1280, "h": 800 },
+        { "look": "v4", "width": 1280, "theme": "dark", "src": "ech527/migrate-1/parquet/shots/after-drawer-dark-1280.png", "w": 1280, "h": 800 },
+        { "look": "v4", "width": 375, "theme": "light", "src": "ech527/migrate-1/parquet/shots/after-drawer-light-375.png", "w": 375, "h": 812 },
+        { "look": "v4", "width": 375, "theme": "dark", "src": "ech527/migrate-1/parquet/shots/after-drawer-dark-375.png", "w": 375, "h": 812 },
+        { "look": "v5", "width": 1280, "theme": "light", "src": "ech527/migrate-2/parquet/shots/dnd-sheet-light-1280.png", "w": 1280, "h": 800 },
+        { "look": "v5", "width": 1280, "theme": "dark", "src": "ech527/migrate-2/parquet/shots/dnd-sheet-dark-1280.png", "w": 1280, "h": 800 },
+        { "look": "v5", "width": 375, "theme": "light", "src": "ech527/migrate-2/parquet/shots/dnd-sheet-light-375.png", "w": 375, "h": 812 },
+        { "look": "v5", "width": 375, "theme": "dark", "src": "ech527/migrate-2/parquet/shots/dnd-sheet-dark-375.png", "w": 375, "h": 812 }
+      ]
+    },
+    {
+      "id": "filters",
+      "title": "Filters",
+      "shots": [
+        { "look": "v5", "width": 1280, "theme": "light", "src": "ech527/migrate-2/parquet/shots/dnd-filters-light-1280.png", "w": 1280, "h": 800 },
+        { "look": "v5", "width": 1280, "theme": "dark", "src": "ech527/migrate-2/parquet/shots/dnd-filters-dark-1280.png", "w": 1280, "h": 800 },
+        { "look": "v5", "width": 375, "theme": "light", "src": "ech527/migrate-2/parquet/shots/dnd-filters-light-375.png", "w": 375, "h": 812 },
+        { "look": "v5", "width": 375, "theme": "dark", "src": "ech527/migrate-2/parquet/shots/dnd-filters-dark-375.png", "w": 375, "h": 812 }
+      ]
+    },
+    {
+      "id": "full-overview",
+      "title": "Full report: overview",
+      "shots": [
+        { "look": "before", "width": 1280, "theme": "light", "src": "ech527/migrate-1/parquet/shots/before-full-overview-light-1280.png", "w": 1280, "h": 1653 },
+        { "look": "before", "width": 1280, "theme": "dark", "src": "ech527/migrate-1/parquet/shots/before-full-overview-dark-1280.png", "w": 1280, "h": 1653 },
+        { "look": "before", "width": 375, "theme": "light", "src": "ech527/migrate-1/parquet/shots/before-full-overview-light-375.png", "w": 848, "h": 2251 },
+        { "look": "before", "width": 375, "theme": "dark", "src": "ech527/migrate-1/parquet/shots/before-full-overview-dark-375.png", "w": 848, "h": 2251 },
+        { "look": "v4", "width": 1280, "theme": "light", "src": "ech527/migrate-1/parquet/shots/after-full-overview-light-1280.png", "w": 1280, "h": 1134 },
+        { "look": "v4", "width": 1280, "theme": "dark", "src": "ech527/migrate-1/parquet/shots/after-full-overview-dark-1280.png", "w": 1280, "h": 1134 },
+        { "look": "v4", "width": 375, "theme": "light", "src": "ech527/migrate-1/parquet/shots/after-full-overview-light-375.png", "w": 375, "h": 2052 },
+        { "look": "v4", "width": 375, "theme": "dark", "src": "ech527/migrate-1/parquet/shots/after-full-overview-dark-375.png", "w": 375, "h": 2052 },
+        { "look": "v5", "width": 1280, "theme": "light", "src": "ech527/migrate-2/parquet/shots/dnd-full-overview-light-1280.png", "w": 1280, "h": 1114 },
+        { "look": "v5", "width": 1280, "theme": "dark", "src": "ech527/migrate-2/parquet/shots/dnd-full-overview-dark-1280.png", "w": 1280, "h": 1114 },
+        { "look": "v5", "width": 375, "theme": "light", "src": "ech527/migrate-2/parquet/shots/dnd-full-overview-light-375.png", "w": 375, "h": 1627 },
+        { "look": "v5", "width": 375, "theme": "dark", "src": "ech527/migrate-2/parquet/shots/dnd-full-overview-dark-375.png", "w": 375, "h": 1627 }
+      ]
+    },
+    {
+      "id": "full-lifecycle",
+      "title": "Full report: lifecycle",
+      "shots": [
+        { "look": "before", "width": 1280, "theme": "light", "src": "ech527/migrate-1/parquet/shots/before-full-lifecycle-light-1280.png", "w": 1280, "h": 1653 },
+        { "look": "before", "width": 1280, "theme": "dark", "src": "ech527/migrate-1/parquet/shots/before-full-lifecycle-dark-1280.png", "w": 1280, "h": 1653 },
+        { "look": "before", "width": 375, "theme": "light", "src": "ech527/migrate-1/parquet/shots/before-full-lifecycle-light-375.png", "w": 853, "h": 2183 },
+        { "look": "before", "width": 375, "theme": "dark", "src": "ech527/migrate-1/parquet/shots/before-full-lifecycle-dark-375.png", "w": 853, "h": 2183 },
+        { "look": "v4", "width": 1280, "theme": "light", "src": "ech527/migrate-1/parquet/shots/after-full-lifecycle-light-1280.png", "w": 1280, "h": 1134 },
+        { "look": "v4", "width": 1280, "theme": "dark", "src": "ech527/migrate-1/parquet/shots/after-full-lifecycle-dark-1280.png", "w": 1280, "h": 1134 },
+        { "look": "v4", "width": 375, "theme": "light", "src": "ech527/migrate-1/parquet/shots/after-full-lifecycle-light-375.png", "w": 375, "h": 1952 },
+        { "look": "v4", "width": 375, "theme": "dark", "src": "ech527/migrate-1/parquet/shots/after-full-lifecycle-dark-375.png", "w": 375, "h": 1952 },
+        { "look": "v5", "width": 1280, "theme": "light", "src": "ech527/migrate-2/parquet/shots/dnd-full-lifecycle-light-1280.png", "w": 1280, "h": 1054 },
+        { "look": "v5", "width": 1280, "theme": "dark", "src": "ech527/migrate-2/parquet/shots/dnd-full-lifecycle-dark-1280.png", "w": 1280, "h": 1054 },
+        { "look": "v5", "width": 375, "theme": "light", "src": "ech527/migrate-2/parquet/shots/dnd-full-lifecycle-light-375.png", "w": 375, "h": 1527 },
+        { "look": "v5", "width": 375, "theme": "dark", "src": "ech527/migrate-2/parquet/shots/dnd-full-lifecycle-dark-375.png", "w": 375, "h": 1527 }
+      ]
+    },
+    {
+      "id": "full-pricing",
+      "title": "Full report: pricing",
+      "shots": [
+        { "look": "before", "width": 1280, "theme": "light", "src": "ech527/migrate-1/parquet/shots/before-full-pricing-light-1280.png", "w": 1280, "h": 1653 },
+        { "look": "before", "width": 1280, "theme": "dark", "src": "ech527/migrate-1/parquet/shots/before-full-pricing-dark-1280.png", "w": 1280, "h": 1653 },
+        { "look": "before", "width": 375, "theme": "light", "src": "ech527/migrate-1/parquet/shots/before-full-pricing-light-375.png", "w": 849, "h": 2183 },
+        { "look": "before", "width": 375, "theme": "dark", "src": "ech527/migrate-1/parquet/shots/before-full-pricing-dark-375.png", "w": 849, "h": 2183 },
+        { "look": "v4", "width": 1280, "theme": "light", "src": "ech527/migrate-1/parquet/shots/after-full-pricing-light-1280.png", "w": 1280, "h": 1134 },
+        { "look": "v4", "width": 1280, "theme": "dark", "src": "ech527/migrate-1/parquet/shots/after-full-pricing-dark-1280.png", "w": 1280, "h": 1134 },
+        { "look": "v4", "width": 375, "theme": "light", "src": "ech527/migrate-1/parquet/shots/after-full-pricing-light-375.png", "w": 375, "h": 1952 },
+        { "look": "v4", "width": 375, "theme": "dark", "src": "ech527/migrate-1/parquet/shots/after-full-pricing-dark-375.png", "w": 375, "h": 1952 },
+        { "look": "v5", "width": 1280, "theme": "light", "src": "ech527/migrate-2/parquet/shots/dnd-full-pricing-light-1280.png", "w": 1280, "h": 1054 },
+        { "look": "v5", "width": 1280, "theme": "dark", "src": "ech527/migrate-2/parquet/shots/dnd-full-pricing-dark-1280.png", "w": 1280, "h": 1054 },
+        { "look": "v5", "width": 375, "theme": "light", "src": "ech527/migrate-2/parquet/shots/dnd-full-pricing-light-375.png", "w": 375, "h": 1527 },
+        { "look": "v5", "width": 375, "theme": "dark", "src": "ech527/migrate-2/parquet/shots/dnd-full-pricing-dark-375.png", "w": 375, "h": 1527 }
+      ]
+    },
+    {
+      "id": "full-inventory",
+      "title": "Full report: inventory",
+      "shots": [
+        { "look": "before", "width": 1280, "theme": "light", "src": "ech527/migrate-1/parquet/shots/before-full-inventory-light-1280.png", "w": 1573, "h": 3844 },
+        { "look": "before", "width": 1280, "theme": "dark", "src": "ech527/migrate-1/parquet/shots/before-full-inventory-dark-1280.png", "w": 1573, "h": 3844 },
+        { "look": "before", "width": 375, "theme": "light", "src": "ech527/migrate-1/parquet/shots/before-full-inventory-light-375.png", "w": 1289, "h": 4810 },
+        { "look": "before", "width": 375, "theme": "dark", "src": "ech527/migrate-1/parquet/shots/before-full-inventory-dark-375.png", "w": 1289, "h": 4810 },
+        { "look": "v4", "width": 1280, "theme": "light", "src": "ech527/migrate-1/parquet/shots/after-full-inventory-light-1280.png", "w": 1280, "h": 3578 },
+        { "look": "v4", "width": 1280, "theme": "dark", "src": "ech527/migrate-1/parquet/shots/after-full-inventory-dark-1280.png", "w": 1280, "h": 3578 },
+        { "look": "v4", "width": 375, "theme": "light", "src": "ech527/migrate-1/parquet/shots/after-full-inventory-light-375.png", "w": 375, "h": 4858 },
+        { "look": "v4", "width": 375, "theme": "dark", "src": "ech527/migrate-1/parquet/shots/after-full-inventory-dark-375.png", "w": 375, "h": 4858 },
+        { "look": "v5", "width": 1280, "theme": "light", "src": "ech527/migrate-2/parquet/shots/dnd-full-inventory-light-1280.png", "w": 1280, "h": 3650 },
+        { "look": "v5", "width": 1280, "theme": "dark", "src": "ech527/migrate-2/parquet/shots/dnd-full-inventory-dark-1280.png", "w": 1280, "h": 3650 },
+        { "look": "v5", "width": 375, "theme": "light", "src": "ech527/migrate-2/parquet/shots/dnd-full-inventory-light-375.png", "w": 375, "h": 4433 },
+        { "look": "v5", "width": 375, "theme": "dark", "src": "ech527/migrate-2/parquet/shots/dnd-full-inventory-dark-375.png", "w": 375, "h": 4433 }
+      ]
+    },
+    {
+      "id": "full-explorer",
+      "title": "Full report: explorer",
+      "shots": [
+        { "look": "before", "width": 1280, "theme": "light", "src": "ech527/migrate-1/parquet/shots/before-full-explorer-light-1280.png", "w": 1338, "h": 3580 },
+        { "look": "before", "width": 1280, "theme": "dark", "src": "ech527/migrate-1/parquet/shots/before-full-explorer-dark-1280.png", "w": 1338, "h": 3580 },
+        { "look": "before", "width": 375, "theme": "light", "src": "ech527/migrate-1/parquet/shots/before-full-explorer-light-375.png", "w": 1054, "h": 4546 },
+        { "look": "before", "width": 375, "theme": "dark", "src": "ech527/migrate-1/parquet/shots/before-full-explorer-dark-375.png", "w": 1054, "h": 4546 },
+        { "look": "v4", "width": 1280, "theme": "light", "src": "ech527/migrate-1/parquet/shots/after-full-explorer-light-1280.png", "w": 1280, "h": 3284 },
+        { "look": "v4", "width": 1280, "theme": "dark", "src": "ech527/migrate-1/parquet/shots/after-full-explorer-dark-1280.png", "w": 1280, "h": 3284 },
+        { "look": "v4", "width": 375, "theme": "light", "src": "ech527/migrate-1/parquet/shots/after-full-explorer-light-375.png", "w": 375, "h": 4544 },
+        { "look": "v4", "width": 375, "theme": "dark", "src": "ech527/migrate-1/parquet/shots/after-full-explorer-dark-375.png", "w": 375, "h": 4544 },
+        { "look": "v5", "width": 1280, "theme": "light", "src": "ech527/migrate-2/parquet/shots/dnd-full-explorer-light-1280.png", "w": 1280, "h": 3376 },
+        { "look": "v5", "width": 1280, "theme": "dark", "src": "ech527/migrate-2/parquet/shots/dnd-full-explorer-dark-1280.png", "w": 1280, "h": 3376 },
+        { "look": "v5", "width": 375, "theme": "light", "src": "ech527/migrate-2/parquet/shots/dnd-full-explorer-light-375.png", "w": 375, "h": 4119 },
+        { "look": "v5", "width": 375, "theme": "dark", "src": "ech527/migrate-2/parquet/shots/dnd-full-explorer-dark-375.png", "w": 375, "h": 4119 }
+      ]
+    },
+    {
+      "id": "full-quality",
+      "title": "Full report: quality",
+      "shots": [
+        { "look": "before", "width": 1280, "theme": "light", "src": "ech527/migrate-1/parquet/shots/before-full-quality-light-1280.png", "w": 1280, "h": 1653 },
+        { "look": "before", "width": 1280, "theme": "dark", "src": "ech527/migrate-1/parquet/shots/before-full-quality-dark-1280.png", "w": 1280, "h": 1653 },
+        { "look": "before", "width": 375, "theme": "light", "src": "ech527/migrate-1/parquet/shots/before-full-quality-light-375.png", "w": 849, "h": 2580 },
+        { "look": "before", "width": 375, "theme": "dark", "src": "ech527/migrate-1/parquet/shots/before-full-quality-dark-375.png", "w": 849, "h": 2580 },
+        { "look": "v4", "width": 1280, "theme": "light", "src": "ech527/migrate-1/parquet/shots/after-full-quality-light-1280.png", "w": 1280, "h": 1320 },
+        { "look": "v4", "width": 1280, "theme": "dark", "src": "ech527/migrate-1/parquet/shots/after-full-quality-dark-1280.png", "w": 1280, "h": 1320 },
+        { "look": "v4", "width": 375, "theme": "light", "src": "ech527/migrate-1/parquet/shots/after-full-quality-light-375.png", "w": 375, "h": 2363 },
+        { "look": "v4", "width": 375, "theme": "dark", "src": "ech527/migrate-1/parquet/shots/after-full-quality-dark-375.png", "w": 375, "h": 2363 },
+        { "look": "v5", "width": 1280, "theme": "light", "src": "ech527/migrate-2/parquet/shots/dnd-full-quality-light-1280.png", "w": 1280, "h": 1412 },
+        { "look": "v5", "width": 1280, "theme": "dark", "src": "ech527/migrate-2/parquet/shots/dnd-full-quality-dark-1280.png", "w": 1280, "h": 1412 },
+        { "look": "v5", "width": 375, "theme": "light", "src": "ech527/migrate-2/parquet/shots/dnd-full-quality-light-375.png", "w": 375, "h": 1938 },
+        { "look": "v5", "width": 375, "theme": "dark", "src": "ech527/migrate-2/parquet/shots/dnd-full-quality-dark-375.png", "w": 375, "h": 1938 }
+      ]
+    },
+    {
+      "id": "appearance",
+      "title": "Appearance",
+      "shots": [
+        { "look": "v5", "width": 1280, "theme": "light", "src": "ech527/migrate-2/parquet/shots/dnd-appearance-light-1280.png", "w": 1280, "h": 800 },
+        { "look": "v5", "width": 1280, "theme": "dark", "src": "ech527/migrate-2/parquet/shots/dnd-appearance-dark-1280.png", "w": 1280, "h": 800 },
+        { "look": "v5", "width": 375, "theme": "light", "src": "ech527/migrate-2/parquet/shots/dnd-appearance-light-375.png", "w": 375, "h": 812 },
+        { "look": "v5", "width": 375, "theme": "dark", "src": "ech527/migrate-2/parquet/shots/dnd-appearance-dark-375.png", "w": 375, "h": 812 }
+      ]
+    },
+    {
+      "id": "menu",
+      "title": "Phone menu",
+      "shots": [
+        { "look": "v4", "width": 375, "theme": "light", "src": "ech527/migrate-1/parquet/shots/after-menu-light-375.png", "w": 375, "h": 812 },
+        { "look": "v4", "width": 375, "theme": "dark", "src": "ech527/migrate-1/parquet/shots/after-menu-dark-375.png", "w": 375, "h": 812 },
+        { "look": "v5", "width": 375, "theme": "light", "src": "ech527/migrate-2/parquet/shots/dnd-menu-light-375.png", "w": 375, "h": 812 },
+        { "look": "v5", "width": 375, "theme": "dark", "src": "ech527/migrate-2/parquet/shots/dnd-menu-dark-375.png", "w": 375, "h": 812 }
+      ]
+    }
+  ]
+}
