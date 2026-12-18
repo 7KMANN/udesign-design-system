@@ -630,6 +630,19 @@ describe("ListRowsSelectAll (select-all, Δ-264)", () => {
     expect(screen.queryByRole("checkbox", { name: "Tout sélectionner" })).toBeNull()
   })
 
+  // Nothing is drawn until a row is ticked, so the language of the place it sits in is read when it
+  // shows, not at mount, when there is no label to read it from.
+  it("takes the language of where it sits once it shows, with no lang of its own", async () => {
+    render(
+      <div lang="en">
+        <Headed />
+      </div>,
+    )
+    expect(screen.queryByRole("checkbox", { name: /Select all|Tout sélectionner/ })).toBeNull()
+    await userEvent.click(screen.getByRole("checkbox", { name: "Select 48 t-shirts DTF" }))
+    expect(screen.getByRole("checkbox", { name: "Select all" })).toBeInTheDocument()
+  })
+
   // The final review: selectAll is optional, so a v5.0.1 words record still types; a record without it
   // takes LIST_ROW_WORDS' label.
   it("words without selectAll keep the language's label (Δ-264)", () => {
