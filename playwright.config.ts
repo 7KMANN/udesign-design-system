@@ -42,13 +42,17 @@ export default defineConfig({
   // one at a time: `npm run test:e2e:timing` (--workers=1), which `npm run validate` runs right after
   // `npm run test:e2e`. A plain `npx playwright test` runs all three at once, so a timing test then
   // runs beside the others: for its verdict, run it with `npm run test:e2e:timing`.
+  // Retries: none by default. `npm run validate` passes --retries=1 to the main run only (Kaleb,
+  // 2026-12-18: "Retry once"), so a test that fails under load and passes on its retry shows in the
+  // summary as flaky instead of failing a 1.6 h run. The timing project never retries: its limits
+  // must hold the first time, and validate runs it in its own command, with no flag.
   // A leg is its own spec file named <name>-firefox.spec.ts or <name>-webkit.spec.ts with a
   // top-level test.use({ browserName }); keep that name for a new leg or it runs in chromium. A new
   // speed-limit test takes { tag: "@timing" }; the timing tests are Chromium's.
   projects: [
     { name: "chromium", testIgnore: ENGINE_LEGS, grepInvert: TIMING },
     { name: "engines", testMatch: ENGINE_LEGS, grepInvert: TIMING },
-    { name: "timing", testIgnore: ENGINE_LEGS, grep: TIMING, workers: 1 },
+    { name: "timing", testIgnore: ENGINE_LEGS, grep: TIMING, workers: 1, retries: 0 },
   ],
   // The baselines were taken with no project, so their names carry none (board-matrix-win32.png):
   // this is Playwright's default path without {-projectName}.
