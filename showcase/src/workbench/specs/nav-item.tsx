@@ -1,7 +1,9 @@
-import { ClipboardList } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { ClipboardList, Factory, FileText } from 'lucide-react';
 import { AppShellSidebar } from '@/components/ui/app-shell';
+import { Button } from '@/components/ui/button';
 import { NavGroup, NavItem } from '@/components/ui/nav-item';
-import { renderBlock } from '../example-kit';
+import { RenderExamples, renderBlock } from '../example-kit';
 import type { ComponentSpec } from '../types';
 
 // Rows: an item with a label only, with an icon, with a count, and the current page. A nav item
@@ -17,6 +19,34 @@ const WIDTH = { inlineSize: '10rem' };
 const RAIL = { inlineSize: '4rem' };
 const icon = <ClipboardList aria-hidden="true" />;
 // The static icon: lucide's ClipboardList as plain SVG, the way a static page writes one.
+// v5.1.0 (Δ-275 proposed): the count while it loads. Its own block under the matrix, so the matrix
+// and its screenshot keep their rows: countLoading draws a placeholder the counter's size (D-58), and
+// the count takes its place when it comes, nothing beside it moving. "Recharger" loads it again (1.5s).
+function CountLoading() {
+  const [loading, setLoading] = useState(true);
+  const [round, setRound] = useState(0);
+  useEffect(() => {
+    setLoading(true);
+    const timer = window.setTimeout(() => setLoading(false), 1500);
+    return () => window.clearTimeout(timer);
+  }, [round]);
+  return (
+    <div className="grid justify-items-start gap-2">
+      <div className="grid gap-px" style={{ inlineSize: '12rem' }}>
+        <NavItem icon={<ClipboardList aria-hidden="true" />} count={14} countLoading={loading} countProps={{ 'data-testid': 'nav-count-live' }}>
+          Commandes
+        </NavItem>
+        <NavItem icon={<Factory aria-hidden="true" />} count={3} countLoading={loading}>
+          Production
+        </NavItem>
+      </div>
+      <Button variant="secondary" size="compact" pending={loading} onClick={() => setRound((value) => value + 1)}>
+        Recharger
+      </Button>
+    </div>
+  );
+}
+
 const STATIC_ICON = (
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
     <rect width="8" height="4" x="8" y="2" rx="1" ry="1" />
@@ -153,6 +183,20 @@ export default {
   measure: '[data-slot="nav-item"], [data-slot="nav-group-heading"], .ud-nav-item, .ud-nav-group > summary',
   // W5-04 (D-109, Δ-220): a NavItem drawn as the router's link through render.
   blocks: [
+    {
+      id: 'count-loading',
+      title: 'The count while it loads',
+      note: 'countLoading (Δ-275, proposed) holds the counter\'s room with a placeholder its size, hidden from assistive technology, until the count comes (D-58); countProps reach the Counter and the placeholder. Press Recharger to load the counts again.',
+      render: () => (
+        <RenderExamples
+          examples={[
+            { label: 'countLoading', node: <div style={{ inlineSize: '12rem' }}><NavItem icon={<FileText aria-hidden="true" />} countLoading>Soumissions</NavItem></div> },
+            { label: 'count={5}, once loaded', node: <div style={{ inlineSize: '12rem' }}><NavItem icon={<FileText aria-hidden="true" />} count={5}>Soumissions</NavItem></div> },
+            { label: 'live', node: <CountLoading /> },
+          ]}
+        />
+      ),
+    },
     renderBlock('NavItem', () => [
       { label: '<NavItem>', node: <div style={{ inlineSize: '12rem' }}><NavItem icon={<ClipboardList aria-hidden="true" />} count={14}>Jobs</NavItem></div> },
       { label: 'render={<a href />}', node: <div style={{ inlineSize: '12rem' }}><NavItem icon={<ClipboardList aria-hidden="true" />} count={14} render={<a href="#jobs" />}>Jobs</NavItem></div> },

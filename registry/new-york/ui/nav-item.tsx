@@ -5,8 +5,9 @@ import { mergeProps } from "@base-ui/react/merge-props"
 import { useRender } from "@base-ui/react/use-render"
 import { ChevronDown, PanelLeftClose, PanelLeftOpen } from "lucide-react"
 
-import { Counter } from "@/components/ui/counter"
+import { Counter, type CounterProps } from "@/components/ui/counter"
 import { IconButton } from "@/components/ui/icon-button"
+import { Skeleton } from "@/components/ui/skeleton"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
 import { useShortcut } from "@/components/ui/use-shortcut"
 import { cn } from "@/lib/utils"
@@ -251,6 +252,13 @@ export interface NavItemProps extends React.ButtonHTMLAttributes<HTMLButtonEleme
   icon?: React.ReactNode
   /** A count at the end, as a Counter: nothing shows at 0 or when it is empty. */
   count?: number | null
+  /**
+   * The count is on its way (v5.1.0, Δ-275): a placeholder the counter's size (--counter-height square,
+   * aria-hidden) holds its room until it comes, so nothing jumps (D-58). It wins over count while true.
+   */
+  countLoading?: boolean
+  /** Props for the Counter and for its placeholder alike: a data-testid, a class (Δ-275). */
+  countProps?: Omit<CounterProps, "count" | "max"> & { [attribute: `data-${string}`]: string | undefined }
 }
 
 /** Whether the element shows a keyboard focus: a focus that follows a pointer press does not. */
@@ -288,7 +296,7 @@ function useComposedRef<T>(ref: React.ForwardedRef<T>) {
  */
 const NavItem = React.forwardRef<HTMLButtonElement, NavItemProps>(
   (input, ref) => {
-    const { current = false, icon, count, className, children, render, type, ...props } = input
+    const { current = false, icon, count, countLoading = false, countProps, className, children, render, type, ...props } = input
     const [node, setRefs] = useComposedRef<HTMLButtonElement>(ref)
     const [tip, setTip] = React.useState(false)
     // The rail unfolding (the toggle, Ctrl+\, a wider window) closes a tooltip that was open.
@@ -300,7 +308,18 @@ const NavItem = React.forwardRef<HTMLButtonElement, NavItemProps>(
         <span data-slot="nav-item-label" className="min-w-0 flex-1 truncate">
           {label}
         </span>
-        <Counter count={count} />
+        {countLoading ? (
+          // A span, since a button holds phrasing content only; the slot goes before countProps, as the
+          // Counter's does, so a caller can set its own.
+          <Skeleton
+            data-slot="nav-item-count-loading"
+            {...countProps}
+            render={<span />}
+            className={cn("block h-[var(--counter-height,1.25rem)] w-[var(--counter-height,1.25rem)] shrink-0 rounded-[var(--badge-radius,4px)]", countProps?.className)}
+          />
+        ) : (
+          <Counter count={count} {...countProps} />
+        )}
       </>
     )
     // The slot goes before the caller's props, so a caller can set its own (README "Install registry components").
@@ -346,7 +365,7 @@ const NavItem = React.forwardRef<HTMLButtonElement, NavItemProps>(
         {shown ? (
           <TooltipContent side="right" className="inline-flex items-center gap-2">
             <span>{label}</span>
-            <Counter count={count} />
+            {countLoading ? null : <Counter count={count} />}
           </TooltipContent>
         ) : null}
       </Tooltip>

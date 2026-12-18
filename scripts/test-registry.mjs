@@ -692,7 +692,7 @@ const SLOTS = {
   "metric-card.tsx": ["metric-card-label", "metric-card-value", "metric-card-change", "metric-card-trend", "metric-card-detail"],
   "moment.tsx": ["moment"],
   "native-select.tsx": ["native-select", "native-select-control", "native-select-icon"],
-  "nav-item.tsx": ["nav-item", "nav-item-label", "nav-group", "nav-group-heading", "sidebar-toggle"],
+  "nav-item.tsx": ["nav-item", "nav-item-label", "nav-group", "nav-group-heading", "sidebar-toggle", "nav-item-count-loading"],
   "page-canvas.tsx": ["page-canvas", "page-section", "page-header", "contact-footer"],
   "pagination.tsx": ["pagination"],
   "picker.tsx": ["picker", "picker-backdrop", "picker-positioner", "picker-content", "picker-handle", "picker-search", "picker-input", "picker-loading", "picker-empty", "picker-list", "picker-create", "picker-group", "picker-group-label", "picker-option", "picker-mark", "picker-reverted", "picker-chevron"],
@@ -1363,6 +1363,10 @@ assert.match(files["toaster.tsx"], /shouldHandleRedoKey\(event\)/, "the Toaster 
 // v5.1.0 slice C (pickers and menus): its checks here.
 
 // v5.1.0 slice D (shell and record): its checks here.
+// Δ-275: NavItem holds its count's room while it loads, and countProps reach the Counter and the placeholder.
+assert.match(files["nav-item.tsx"], /countLoading \? \(\s*\/\/[^\n]*\n[^\n]*\n\s*<Skeleton\s+data-slot="nav-item-count-loading"/, "a loading count is a Skeleton the counter's size")
+assert.match(files["nav-item.tsx"], /<Counter count=\{count\} \{\.\.\.countProps\} \/>/)
+assert.ok(registry.items.find((item) => item.name === "nav-item").registryDependencies.includes("@udesign/skeleton"), "nav-item names @udesign/skeleton")
 // Δ-274: a server root layout can import appearance-script (no "use client", no client import); the
 // provider is a client component that calls the hook once and renders its context.
 assert.doesNotMatch(files["appearance-script.tsx"], /^["']use client["']/m, "appearance-script.tsx stays a server-safe module")

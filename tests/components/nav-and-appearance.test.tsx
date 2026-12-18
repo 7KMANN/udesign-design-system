@@ -677,3 +677,70 @@ describe("appearance-script and AppearanceProvider (appearance-script-client, ap
     quiet.mockRestore()
   })
 })
+
+// v5.1.0 slice D (Task 18, Δ-275; gap nav-count-loading): a sidebar count comes from a server, so
+// while it loads a placeholder the counter's size holds its room (D-58) and nothing jumps when it
+// comes; countProps reach the Counter and the placeholder alike (a test hook, a class).
+describe("NavItem count while it loads (nav-count-loading, Δ-275)", () => {
+  it("countLoading holds the counter's room with a hidden placeholder, then the count replaces it (nav-count-loading, Δ-275)", () => {
+    const { rerender } = render(<NavItem countLoading>Commandes</NavItem>)
+    const item = screen.getByRole("button", { name: "Commandes" })
+    const placeholder = item.querySelector('[data-slot="nav-item-count-loading"]') as HTMLElement
+    expect(placeholder).not.toBeNull()
+    // Phrasing content inside the button, hidden from assistive technology, the counter's square.
+    expect(placeholder.tagName).toBe("SPAN")
+    expect(placeholder).toHaveAttribute("aria-hidden", "true")
+    expect(placeholder).toHaveClass("h-[var(--counter-height,1.25rem)]", "w-[var(--counter-height,1.25rem)]", "shrink-0", "rounded-[var(--badge-radius,4px)]")
+    expect(item.querySelector('[data-slot="counter"]')).toBeNull()
+    // Last in the item, where the Counter goes.
+    expect(item.lastElementChild).toBe(placeholder)
+    // A count given while it still loads waits: the placeholder stays.
+    rerender(<NavItem countLoading count={14}>Commandes</NavItem>)
+    expect(item.querySelector('[data-slot="nav-item-count-loading"]')).not.toBeNull()
+    expect(item.querySelector('[data-slot="counter"]')).toBeNull()
+    // The count comes: the Counter takes the placeholder's place, and the name gains the count.
+    rerender(<NavItem count={14}>Commandes</NavItem>)
+    expect(item.querySelector('[data-slot="nav-item-count-loading"]')).toBeNull()
+    expect(item.querySelector('[data-slot="counter"]')).toHaveTextContent("14")
+    expect(screen.getByRole("button", { name: /^Commandes\s?14$/ })).toBe(item)
+    // A count of 0 once loaded takes no room, as before (D-72).
+    rerender(<NavItem count={0}>Commandes</NavItem>)
+    expect(item.querySelector('[data-slot="nav-item-count-loading"], [data-slot="counter"]')).toBeNull()
+  })
+
+  it("countProps reach the Counter and the placeholder", () => {
+    const { rerender } = render(
+      <NavItem countLoading countProps={{ "data-testid": "jobs-count", className: "ms-auto" }}>
+        Travaux
+      </NavItem>,
+    )
+    expect(screen.getByTestId("jobs-count")).toHaveAttribute("data-slot", "nav-item-count-loading")
+    expect(screen.getByTestId("jobs-count")).toHaveClass("ms-auto")
+    rerender(
+      <NavItem count={7} countProps={{ "data-testid": "jobs-count", className: "ms-auto" }}>
+        Travaux
+      </NavItem>,
+    )
+    expect(screen.getByTestId("jobs-count")).toHaveAttribute("data-slot", "counter")
+    expect(screen.getByTestId("jobs-count")).toHaveClass("ms-auto")
+    expect(screen.getByTestId("jobs-count")).toHaveTextContent("7")
+  })
+
+  it("in the rail the placeholder leaves the sight with the count (D-103)", async () => {
+    const fs = await import("node:fs")
+    const css = fs.readFileSync("css/components.css", "utf8")
+    const block = css.slice(css.indexOf("/* v5.1.0 slice D (app shell)"), css.indexOf("/* v5.1.0 slice F"))
+    expect(block).toMatch(/\[data-sidebar="rail"\][^{]*\[data-slot="nav-item-count-loading"\][^{]*\{\s*display: none;/)
+    expect(block).toMatch(/\[data-sidebar="auto"\][^{]*\[data-slot="nav-item-count-loading"\][^{]*\{\s*display: none;/)
+  })
+
+  it("axe finds nothing on an item whose count is loading", async () => {
+    const { container } = render(
+      <nav aria-label="Principal">
+        <NavItem countLoading>Commandes</NavItem>
+        <NavItem count={3}>Soumissions</NavItem>
+      </nav>,
+    )
+    expect((await axe.run(container)).violations.map((v) => v.id)).toEqual([])
+  })
+})
