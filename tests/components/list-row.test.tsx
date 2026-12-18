@@ -358,3 +358,78 @@ describe("ListRow (D-86)", () => {
     expect(toggle).toHaveAttribute("aria-expanded", "true")
   })
 })
+
+// v5.1.0 (Δ-261, list-row-static): a row with no href and no onOpen, such as a machine with its
+// switch, has nothing to open. Its title is text in the Tab order, with the same keys; no press.
+describe("A row with nothing to open (list-row-static, Δ-261)", () => {
+  const MACHINES = [
+    { id: "m1", name: "Brother PR1050X" },
+    { id: "m2", name: "Epson F2100" },
+  ]
+  function Machines({ onSwitch = () => undefined }: { onSwitch?: (id: string) => void }) {
+    const selection = useSelection({ ids: MACHINES.map((machine) => machine.id) })
+    latest = selection
+    return (
+      <ListRows aria-label="Machines" selection={selection}>
+        {MACHINES.map((machine) => (
+          <ListRow
+            key={machine.id}
+            value={machine.id}
+            title={machine.name}
+            meta={<ListRowMeta>En marche</ListRowMeta>}
+            controls={
+              <button type="button" onClick={() => onSwitch(machine.id)}>
+                Arrêter
+              </button>
+            }
+          />
+        ))}
+      </ListRows>
+    )
+  }
+
+  it("draws its title as text in the Tab order, with no button and no link", () => {
+    render(
+      <ListRows aria-label="Machines">
+        <ListRow value="m1" title="Brother PR1050X" controls={<button type="button">Arrêter</button>} />
+      </ListRows>,
+    )
+    const title = screen.getByText("Brother PR1050X")
+    expect(title.tagName).toBe("SPAN")
+    expect(title).toHaveAttribute("data-slot", "list-row-title")
+    expect(title).toHaveClass("ud-list-row-title")
+    expect(title).toHaveAttribute("tabindex", "0")
+    expect(title.closest("li")).toHaveAttribute("data-static")
+    expect(screen.queryByRole("button", { name: "Brother PR1050X" })).toBeNull()
+    expect(screen.queryByRole("link", { name: "Brother PR1050X" })).toBeNull()
+    // Its control is described to a screen reader as a button title's is.
+    expect(title).toHaveAttribute("aria-describedby")
+  })
+
+  it("Enter and O open nothing, and J and K still move the highlight", () => {
+    const onSwitch = vi.fn()
+    render(<Machines onSwitch={onSwitch} />)
+    const [first, second] = MACHINES.map((machine) => screen.getByText(machine.name))
+    act(() => first.focus())
+    key("Enter")
+    key("o")
+    expect(onSwitch).not.toHaveBeenCalled()
+    key("j")
+    expect(document.activeElement).toBe(second)
+    expect(second.closest("li")).toHaveAttribute("data-highlighted")
+    key("k")
+    expect(document.activeElement).toBe(first)
+    // The ticks work as on any row: X ticks the highlighted one.
+    key("x")
+    expect(latest!.selectedIds).toEqual(["m1"])
+  })
+
+  it("its control works in place, and a row with a button or a link title is not static", async () => {
+    const onSwitch = vi.fn()
+    render(<Machines onSwitch={onSwitch} />)
+    await userEvent.click(within(screen.getByText("Epson F2100").closest("li")!).getByRole("button", { name: "Arrêter" }))
+    expect(onSwitch).toHaveBeenCalledWith("m2")
+    render(<Queue />)
+    expect(rowOf("24 casquettes brodées")).not.toHaveAttribute("data-static")
+  })
+})

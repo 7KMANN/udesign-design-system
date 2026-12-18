@@ -15,6 +15,10 @@ import { useShortcut } from "@/components/ui/use-shortcut"
 //   page) whose ::after stretches over the row, so a press anywhere on it opens it. The check, the
 //   controls (pickers) and the actions ("•••") sit on top and work in place; their popups stop their
 //   events (isolateEvent), so a press in them never opens the row.
+// - A row with nothing to open (no href, no onOpen: a machine with its switch) is static (v5.1.0,
+//   Δ-261 proposed): its title is text, a <span> with the same Tab stop, description and keys, and
+//   the row takes no pointer hand, no hover and no press. Enter and O open nothing; J, K, the long
+//   press and the ticks work as on any row.
 // - A list, not a grid or a listbox: a listbox may not hold the check and the pickers, and a grid's
 //   cell navigation is the edit grid's (wave 5). Every control keeps its own role.
 // - One Tab stop: the highlighted row's title (roving tabindex). The check, the controls and the
@@ -655,6 +659,8 @@ export interface ListRowProps extends Omit<React.LiHTMLAttributes<HTMLLIElement>
   /**
    * Opens in the page (a peek): the title is a button. It receives the click, whose detail is 0 when
    * a key opened it (Enter, O), so a peek can keep the focus on the row (usePeek's openFromRow).
+   * With neither href nor onOpen the row has nothing to open: its title is text, in the Tab order,
+   * and the row has no press (Δ-261).
    */
   onOpen?: (event: React.MouseEvent<HTMLButtonElement>) => void
   /**
@@ -688,6 +694,8 @@ const ListRow = React.forwardRef<HTMLLIElement, ListRowProps>(
     const isTabStop = context.tabStop === value
     const name = titleText ?? (typeof title === "string" ? title : value)
     const describedBy = [meta ? `${id}-meta` : null, controls ? `${id}-controls` : null].filter(Boolean).join(" ") || undefined
+    // Nothing to open (Δ-261): the title is text, and the row has no press of its own.
+    const isStatic = href === undefined && onOpen === undefined
     const titleTab = isTabStop && (context.tabStopPart === "title" || (!selection && !check)) ? 0 : -1
     const checkTab = isTabStop && context.tabStopPart === "check" ? 0 : -1
     const spaceTook = React.useRef(false)
@@ -803,6 +811,7 @@ const ListRow = React.forwardRef<HTMLLIElement, ListRowProps>(
         data-disabled={disabled ? "" : undefined}
         data-lead={leading ? "" : undefined}
         data-pressing={pressing ? "" : undefined}
+        data-static={isStatic ? "" : undefined}
         className={cn("ud-list-row", className)}
         {...longPressProps}
         {...props}
@@ -864,6 +873,19 @@ const ListRow = React.forwardRef<HTMLLIElement, ListRowProps>(
           >
             {inner}
           </a>
+        ) : isStatic ? (
+          // Text in the Tab order: the keys, the ticks and the description as a button title's, no press.
+          <span
+            {...titleProps}
+            aria-disabled={disabled || undefined}
+            onClick={(event) => {
+              if (disabled) return
+              if (pressTaken(event)) return
+              context.titlePress(value, event)
+            }}
+          >
+            {inner}
+          </span>
         ) : (
           <button
             {...titleProps}

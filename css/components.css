@@ -2132,7 +2132,10 @@ html:has(.ud-dialog:modal, .ud-sheet:modal) { overflow: hidden; }
    folds it. One line from a 40rem list; narrower, the title takes the first line and the meta and
    controls the second. A meta item with data-drop="1" leaves first as the list narrows (56rem),
    then data-drop="2" (48rem), then data-drop="3" (40rem). --row-inset and --row-radius (0 by
-   default) give the row an inset pill. */
+   default) give the row an inset pill. A row with nothing to open (a machine with its switch,
+   v5.1.0, Δ-261 proposed) is static: data-static on the row and its title a <span
+   class="ud-list-row-title" tabindex="0">, text with no pointer hand, no hover and no press; its
+   controls work in place. */
 .ud-list-rows { container: ud-list-rows / inline-size; }
 .ud-list-rows ul { margin: 0; padding: 0; list-style: none; }
 /* Room for a floating bulk bar (BulkBar sets --bulk-bar-room on the list while it shows): a row the
@@ -2191,6 +2194,15 @@ html:has(.ud-dialog:modal, .ud-sheet:modal) { overflow: hidden; }
    peek: ListRows sets data-keyboard until the next press. */
 .ud-list-rows[data-keyboard] .ud-list-row[data-highlighted] > .ud-list-row-title::after { outline: var(--focus-ring-width, 2px) solid var(--interactive-focus); outline-offset: calc(var(--focus-ring-width, 2px) * -1); }
 .ud-list-row-title:disabled { cursor: not-allowed; color: var(--interactive-disabled-foreground); }
+/* A static row (Δ-261): nothing to open, so no hand and no press. Its title's ::after stays over the
+   row for the ring, but takes no pointer, so a press beside its controls lands on nothing; in
+   selection mode it takes the pointer again, so a tap anywhere on the row toggles it, as on any row.
+   Its hover and press tones are left out where they are set (:not([data-static])). */
+.ud-list-row[data-static],
+.ud-list-row[data-static] > .ud-list-row-title { cursor: auto; }
+.ud-list-row[data-static] > .ud-list-row-title::after { pointer-events: none; }
+.ud-list-rows[data-selecting] .ud-list-row[data-static] > .ud-list-row-title::after { pointer-events: auto; }
+.ud-list-row[data-static] > .ud-list-row-title::before { content: none; }
 .ud-list-row-check,
 .ud-list-row-controls,
 .ud-list-row-actions {
@@ -2297,9 +2309,12 @@ html:has(.ud-dialog:modal, .ud-sheet:modal) { overflow: hidden; }
 /* States: never the accent. Hover, the highlighted row (J and K) and the open one take the hover tone;
    a press the pressed tone; a ticked row the selected fill with its bar, kept under the pointer. */
 @media (hover: hover) {
-  .ud-list-row:hover { background: var(--interactive-hover); }
+  .ud-list-row:not([data-static]):hover { background: var(--interactive-hover); }
 }
-.ud-list-row[data-highlighted],
+/* A static row (Δ-261) shows its highlight only while the keys move it: a press on its text moves the
+   keyboard's place there and draws nothing, as a row with no press must. */
+.ud-list-row[data-highlighted]:not([data-static]),
+.ud-list-rows[data-keyboard] .ud-list-row[data-static][data-highlighted],
 .ud-list-row:has(> .ud-list-row-title[aria-current]:not([aria-current="false"])),
 .ud-list-row:has(> .ud-list-row-title:focus-visible) { background: var(--interactive-hover); }
 /* Its menu is open (the row's ContextMenu sets data-menu-open, or its "•••"): the row keeps the hover
@@ -2324,7 +2339,7 @@ html:has(.ud-dialog:modal, .ud-sheet:modal) { overflow: hidden; }
   background: var(--interactive-selected-border);
   pointer-events: none;
 }
-.ud-list-row:has(> .ud-list-row-title:active) { background: var(--interactive-pressed); }
+.ud-list-row:not([data-static]):has(> .ud-list-row-title:active) { background: var(--interactive-pressed); }
 /* Chromium matches the rule above but does not restyle the row on a real press (:has with :active), so
    the press is also a layer of its own: the title's ::before, under the row's words, over its fill. */
 .ud-list-row { isolation: isolate; }

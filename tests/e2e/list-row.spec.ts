@@ -538,6 +538,46 @@ test.describe("Workbench pages (W3-05, W3-06)", () => {
     })
   }
 
+  // v5.1.0 (Δ-261, list-row-static): a row with nothing to open, a machine with its switch. Its title is
+  // text: no hand, no hover tone, no press tone; its control works in place.
+  test("a static row: no pointer cursor, no hover tone, its control still works (Δ-261)", async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 })
+    await openWorkbench(page, "component=list-row")
+    const cell = page.locator('td[data-wb-kind="react"][data-state="rest"][data-example="Nothing to open"]').first()
+    const row = cell.locator('[data-slot="list-row"]')
+    await expect(row).toHaveAttribute("data-static", "")
+    const title = row.locator('[data-slot="list-row-title"]')
+    expect(await title.evaluate((node) => node.tagName)).toBe("SPAN")
+    await row.scrollIntoViewIfNeeded()
+    const look = () =>
+      row.evaluate((node) => ({
+        row: getComputedStyle(node).cursor,
+        title: getComputedStyle(node.querySelector('[data-slot="list-row-title"]')!).cursor,
+        background: getComputedStyle(node).backgroundColor,
+      }))
+    const rest = await look()
+    expect(rest.row).not.toBe("pointer")
+    expect(rest.title).not.toBe("pointer")
+    // Pointed at, on the title and on the meta under it: the same fill.
+    await title.hover()
+    await settle(page)
+    expect((await look()).background).toBe(rest.background)
+    await row.getByTestId("machine-state").hover()
+    await settle(page)
+    expect((await look()).background).toBe(rest.background)
+    // Held down on the title: no press tone either.
+    const box = (await title.boundingBox())!
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
+    await page.mouse.down()
+    await settle(page)
+    expect((await look()).background).toBe(rest.background)
+    await page.mouse.up()
+    // Its control works in place.
+    await row.getByRole("button", { name: "Arrêter" }).click()
+    await expect(row.getByTestId("machine-state")).toHaveText("Arrêtée")
+    await expect(row.getByRole("button", { name: "Démarrer" })).toBeVisible()
+  })
+
   test("a whole list on the workbench: J, X, Shift+J and Escape inside it", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 1000 })
     await openWorkbench(page, "component=list-row")
