@@ -123,6 +123,14 @@ describe("Fold (fold-with-actions, Δ-276)", () => {
     expect(document.querySelector('[data-slot="fold-meta"], [data-slot="fold-actions"]')).toBeNull()
   })
 
+  it("the heading is in the display face, as Card, Dialog and Sheet titles are, and the toggle inherits it (Δ-276)", () => {
+    render(<Garment />)
+    const heading = screen.getByRole("heading", { level: 3, name: "Casquettes" })
+    expect(heading).toHaveClass("[font-family:var(--font-display)]", "text-[length:var(--text-h3)]", "font-[number:var(--fw-heading,600)]")
+    // The toggle takes the heading's whole font, so its title shows in the display face too.
+    expect(screen.getByRole("button", { name: "Casquettes" })).toHaveClass("[font:inherit]")
+  })
+
   it("axe finds nothing, open and folded", async () => {
     const { container } = render(
       <>
