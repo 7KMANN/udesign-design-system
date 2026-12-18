@@ -3,6 +3,8 @@ dist-showcase/
 dist-e2e/
 playwright-report/
 test-results/
+# A split validate run's reports, plan and summaries (scripts/e2e-split.mjs).
+.e2e-split/
 *.png
 
 # Per-machine preview config

@@ -163,3 +163,63 @@ compare a baseline picture, on the same commit (2026-12-18):
 | This PC, 2 workers, same guard | 86 of 87 | 7.3 min | One timeout while free memory was under 2 GB; no picture differed |
 
 Round 2's first four commits were merged into `feat/v4-waves` on 2026-12-18.
+
+## Splitting validate's main run (branch `chore/test-split`)
+
+Kaleb (2026-12-18): build a split of the release check's main browser run, about two thirds of it on
+the second runner, and prove it before a release uses it. `npm run validate` and `npm run release`
+stay as they were; the split is `npm run validate:split`, and a release uses it only when
+`E2E_SPLIT_PLAN` is set.
+
+- Only the Chromium project can go to the second runner: the engines legs need Firefox and
+  WebKit. The timing run is never split; it runs alone on this machine after its side, as in
+  validate.
+- The unit is a spec file of a project, placed longest first by its measured time.
+- Each side writes Playwright's JSON report. The second runner sends back a summary, not the
+  report: its commit, counts, and per spec file the number of tests, how many passed, their time
+  and a hash of the passed tests' names, then each test that passed only on retry, failed or was
+  skipped, by name. Pictures and logs stay where they ran.
+- `join` holds each side to the plan and to one commit.
+
+The procedure, for the proof and again whenever the spec files change a lot:
+
+1. Reference: an unsplit main run of one commit, with `--retries=1` and a JSON report. It may come
+   in parts on different machines, as long as each spec file runs once: here, Chromium whole on
+   the second runner and the engines legs on this PC. Each part gives a summary
+   (`npm run test:e2e:split -- summarize <report.json> --out=<file>`).
+2. Plan: `npm run test:e2e:split -- plan <reference parts> --out=.e2e-split/plan.json`. It prints
+   the second runner's projects and spec files.
+3. Split, same commit: the second runner runs its projects and files with `--retries=1` and a JSON
+   report, and sends back its summary; this PC runs `npm run validate:split`.
+4. Proof: `npm run test:e2e:split -- compare --reference=<parts> --split=<this PC's report>,<summary>`.
+   Spec file by spec file, the split ran the same number of tests as the reference and passed the
+   same ones. A test that passed only on retry counts as passed, and every one is listed by name
+   for both runs.
+
+### The proof (2026-12-18, commit `5798bf1`)
+
+| Run | Where | Tests | Passed | Passed on retry | Skipped | Wall |
+|---|---|---|---|---|---|---|
+| Reference: Chromium, unsplit | second runner, 2 workers | 1,156 | 1,148 | 0 | 8 | 64.1 min |
+| Split: the second runner's share, 31 spec files (67% of the measured time) | second runner | 588 | 580 | 0 | 8 | 37.1 min |
+| Split: this PC's share, 16 spec files | second runner (see below) | 568 | 567 | 1 | 0 | 20.4 min |
+
+`compare`: the split passed exactly the tests the reference passed, spec file by spec file, and ran
+each once. The 8 skipped tests are the same known gaps in both runs. Passed only on retry: none in
+the reference; in the split, saved-views.spec.ts "a toggle: one Tab stop, the arrows move, Space
+presses; on shows the check and the selected fill".
+
+What it proves, and what it does not:
+
+- It proves the split's mechanics on one commit: the plan, each side running exactly its spec
+  files, the summaries, and the join and compare.
+- It does not prove that this PC draws its share as the second runner does: this PC could not stay
+  above its 1 GB memory floor that evening (three dev servers and two test runs of other work), so
+  Kaleb moved its 16 files to the second runner. The evidence across the two machines is the 87
+  baseline tests above, where every picture matched.
+- The engines legs are not in it: they never move, so one engines run on this PC serves as both
+  reference and share.
+- Balance: with the engines legs here, a 67% share of Chromium leaves this PC the longer side.
+  When this PC is short of memory, a plan made from both parts with `--share=0.99` should give the
+  second runner all or nearly all of Chromium (check the split `plan` prints), and this PC runs the
+  engines legs and the timing run. Not tried: there is no measured engines run yet.

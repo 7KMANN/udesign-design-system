@@ -20,6 +20,10 @@
 #     -Port <port> -From <HH:mm> -Until <HH:mm> -StartAboveMB <MB> -StopBelowMB <MB> `
 #     [-Grep "<title pattern>"] [-ReadyUrl <url>]
 #
+# For one side of a split run (scripts/e2e-split.mjs): -Project and -Files from the plan, each a
+# comma-separated list, -Retries 1 as validate's main run, and -JsonOut <file> for the report that
+# `e2e-split.mjs summarize` reads.
+#
 # Exit codes: Playwright's own (0 passed), 3 outside the window, 4 not enough memory to start,
 # 5 port in use or another run holds the lock, 6 stopped by the guard (memory or window).
 param(
@@ -30,7 +34,9 @@ param(
   [Parameter(Mandatory = $true)] [int] $StartAboveMB,
   [Parameter(Mandatory = $true)] [int] $StopBelowMB,
   [int] $Workers = 2,
-  [string] $Project = "chromium",
+  [string[]] $Project = @("chromium"),
+  [int] $Retries = -1,
+  [string] $JsonOut = "",
   [string] $Grep = "",
   [string[]] $Files = @(),
   [string] $ReadyUrl = "",
@@ -39,6 +45,9 @@ param(
 )
 
 $ErrorActionPreference = "Stop"
+# Through `powershell -File`, a list arrives as one string: "chromium,engines" or "a.spec.ts,b.spec.ts".
+$Project = @($Project | ForEach-Object { $_ -split "," } | ForEach-Object { $_.Trim() } | Where-Object { $_ })
+$Files = @($Files | ForEach-Object { $_ -split "," } | ForEach-Object { $_.Trim() } | Where-Object { $_ })
 function Get-AvailableMB { [math]::Round((Get-CimInstance Win32_OperatingSystem).FreePhysicalMemory / 1KB) }
 function Get-Cpu { [math]::Round((Get-CimInstance Win32_Processor | Measure-Object LoadPercentage -Average).Average) }
 function Get-RunBrowsers([string] $root, [datetime] $since) {
@@ -75,7 +84,13 @@ try {
   # npx keeps its cache beside the clone too, so the run writes nothing outside the runner folder.
   $env:npm_config_cache = Join-Path (Split-Path $Repo -Parent) "npm-cache"
 
-  $command = "npx playwright test --project=$Project --workers=$Workers"
+  $command = "npx playwright test " + (($Project | ForEach-Object { "--project=$_" }) -join " ") + " --workers=$Workers"
+  if ($Retries -ge 0) { $command += " --retries=$Retries" }
+  if ($JsonOut) {
+    # Playwright's JSON reporter writes to the file this names; the list reporter still fills the log.
+    $env:PLAYWRIGHT_JSON_OUTPUT_FILE = $JsonOut
+    $command += " --reporter=list,json"
+  }
   if ($Grep) { $command += " --grep `"$Grep`"" }
   if ($Files.Count) { $command += " " + ($Files -join " ") }
   $command += " > `"$log`" 2>&1"
