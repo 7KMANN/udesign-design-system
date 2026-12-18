@@ -37,6 +37,7 @@
     "test:components": "vitest run",
     "test:e2e": "playwright test --project=chromium --project=engines",
     "test:e2e:quick": "playwright test --project=chromium --grep-invert axe",
+    "test:e2e:affected": "node scripts/e2e-affected.mjs",
     "test:e2e:engines": "playwright test --project=engines",
     "test:e2e:timing": "playwright test --project=timing --workers=1",
     "test:registry-install": "node scripts/test-registry-install.mjs",
