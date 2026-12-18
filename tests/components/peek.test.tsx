@@ -399,4 +399,33 @@ describe("an item the list does not hold (usePeek, ECH-527)", () => {
     rerender(<Changing ids={["J-1"]} address={address} />)
     expect(shown()).toBe("none")
   })
+
+  // The v5.1.0 fix batch's review: a list the server reads for the address lands after Back or Forward
+  // has moved the address. The item that came back with the address waits for that list; it is not
+  // closed against the list still in hand, which would also take it out of the entry Back returned to.
+  // A caller that writes its ids inline passes a new array of the same rows each render: still waiting.
+  it("after Back, an item the list in hand does not hold waits for the list read for it", () => {
+    const address = memoryAddress("?item=W-1")
+    address.write(new URLSearchParams("status=done"), "push")
+    const { rerender } = render(<Changing ids={["W-7", "W-8"]} address={address} />)
+    expect(shown()).toBe("none")
+    act(() => address.back())
+    expect(shown()).toBe("W-1")
+    rerender(<Changing ids={["W-7", "W-8"]} address={address} />)
+    expect(shown()).toBe("W-1")
+    expect(address.read().get("item")).toBe("W-1")
+    rerender(<Changing ids={["W-1", "W-2"]} address={address} />)
+    expect(shown()).toBe("W-1")
+  })
+
+  it("after Back, closes the item once the list read for it lands without it", () => {
+    const address = memoryAddress("?item=W-1")
+    address.write(new URLSearchParams("status=done"), "push")
+    const { rerender } = render(<Changing ids={["W-7", "W-8"]} address={address} />)
+    act(() => address.back())
+    expect(shown()).toBe("W-1")
+    rerender(<Changing ids={["W-2", "W-3"]} address={address} />)
+    expect(shown()).toBe("none")
+    expect(address.read().get("item")).toBeNull()
+  })
 })

@@ -633,7 +633,11 @@ const PeekSection = React.forwardRef<HTMLElement, PeekSectionProps>(({ children,
 PeekSection.displayName = "PeekSection"
 
 export interface UsePeekOptions {
-  /** The rows, in the order shown: for the position, Previous and Next. */
+  /**
+   * The rows, in the order shown: for the position, Previous and Next. Every row of the list, not only
+   * those drawn: a virtual list or a phone's page passes them all, since an item they do not hold
+   * closes the peek once the rows change.
+   */
   ids: readonly string[]
   /** Where ?item= lives: the page's address by default; null keeps it in memory (a workbench, a test). */
   address?: AddressAdapter | null
@@ -669,6 +673,9 @@ export interface UsePeekResult {
   /** Spread on Peek. */
   props: Pick<PeekProps, "open" | "onClose" | "position" | "onPrevious" | "onNext" | "focusTitleKey" | "announceKey" | "returnFocus" | "onOpenPage">
 }
+
+/** The same rows in the same order: a caller that writes its ids inline passes a new array each render. */
+const sameRows = (one: readonly string[], two: readonly string[]) => one.length === two.length && one.every((id, index) => id === two[index])
 
 export function usePeek({ ids, address, param = "item", onOpenPage, rowTitle, listId }: UsePeekOptions): UsePeekResult {
   const store = React.useMemo(() => {
@@ -746,14 +753,19 @@ export function usePeek({ ids, address, param = "item", onOpenPage, rowTitle, li
   // A row that leaves the list (filtered out, archived) moves the peek to the next row, else the
   // previous one; with no neighbour left, or an empty list, it closes. An item that was never in the
   // list (an address the rows do not hold) closes too, once the list has rows: a list still empty,
-  // as while it loads, keeps it. Checked when the list or the item changes.
+  // as while it loads, keeps it. Checked on the first render and when the rows change, not when the
+  // item changes alone (Back, Forward, show): a list the server reads for the address lands after
+  // the address, so the item waits for it rather than close against the list still in hand.
+  const checkedFor = React.useRef<typeof store | null>(null)
   React.useEffect(() => {
     const previous = idsRef.current
     idsRef.current = ids
+    const first = checkedFor.current !== store
+    checkedFor.current = store
     const current = itemRef.current
     if (current === null || ids.includes(current)) return
     if (!previous.includes(current)) {
-      if (ids.length) close()
+      if (ids.length && (first || !sameRows(previous, ids))) close()
       return
     }
     const at = previous.indexOf(current)
@@ -762,7 +774,7 @@ export function usePeek({ ids, address, param = "item", onOpenPage, rowTitle, li
     const moved = after ?? before
     if (moved) step(moved)
     else close()
-  }, [ids, item, close, step])
+  }, [ids, store, close, step])
 
   const { index, count } = peekPosition(ids, item)
   const before = peekStep(ids, item, -1)
