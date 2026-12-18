@@ -264,12 +264,14 @@ function plainFigure(value: number): string {
 /**
  * A value as its field starts: a figure with the language's decimal mark and no group mark. Money
  * keeps every decimal it has, at least two ("0,035", "3,00"), so an untouched field reads back the
- * stored figure and saves nothing (Δ-258).
+ * stored figure and saves nothing (Δ-258). It is written to 15 significant digits first, so a figure
+ * computed before it was stored opens as the one meant (0.1 + 0.2 as "0,30", not "0,30000000000000004");
+ * any decimal of up to 15 significant digits comes back exactly.
  */
 function draftOf(meta: EditGridColumnMeta, value: unknown, lang: GridLanguage): string {
   if (isEmptyValue(value)) return ""
   if (meta.kind === "money" && typeof value === "number" && Number.isFinite(value)) {
-    const [whole, fraction = ""] = plainFigure(value).split(".")
+    const [whole, fraction = ""] = plainFigure(Number(value.toPrecision(15))).split(".")
     const figure = `${whole}.${fraction.padEnd(2, "0")}`
     return lang === "fr" ? figure.replace(".", ",") : figure
   }

@@ -289,7 +289,9 @@ describe("editing a cell", () => {
 
   it("money: the field starts with every decimal the value has, at least two (Δ-258)", async () => {
     const user = userEvent.setup()
-    const units = [0.035, 12.5, 3, -0.035, 1234.5]
+    // A figure computed before it was stored carries binary noise (0.1 + 0.2 is 0.30000000000000004):
+    // the field writes it to 15 significant digits, so it opens as the figure the person meant.
+    const units = [0.035, 12.5, 3, -0.035, 1234.5, 0.1 + 0.2, 12.5 * 1.15]
     render(<Kept initial={units.map((unit, index) => ({ ...LINES[0], id: `u${index}`, unit }))} />)
     const drafts: string[] = []
     for (let row = 1; row <= units.length; row += 1) {
@@ -298,7 +300,7 @@ describe("editing a cell", () => {
       drafts.push((within(cell(row, 3)).getByRole("textbox") as HTMLInputElement).value)
       await user.keyboard("{Escape}")
     }
-    expect(drafts).toEqual(["0,035", "12,50", "3,00", "-0,035", "1234,50"])
+    expect(drafts).toEqual(["0,035", "12,50", "3,00", "-0,035", "1234,50", "0,30", "14,375"])
   })
 
   it("money: a figure JavaScript writes with an exponent starts written out in digits (Δ-258)", async () => {
@@ -899,6 +901,25 @@ describe("a figure on the phone (the skeptic's pass)", () => {
     await user.clear(within(drawer).getByRole("textbox"))
     await user.type(within(drawer).getByRole("textbox"), "30{Enter}")
     await waitFor(() => expect(onCommit).toHaveBeenCalledWith(expect.objectContaining({ rowId: "b", columnId: "qty", value: 30 })))
+  })
+
+  // Δ-258 on the phone: the drawer's EditableText starts from the figure it shows, so an untouched
+  // field saves nothing. Starting it from the exact figure needs a new EditableText prop (v5.1.0).
+  it("money: an untouched field in the drawer saves nothing (Δ-258)", async () => {
+    vi.stubGlobal("matchMedia", (query: string) => ({ matches: false, media: query, addEventListener() {}, removeEventListener() {} }))
+    const user = userEvent.setup()
+    const onCommit = vi.fn()
+    render(<Kept onCommit={onCommit} initial={[{ ...LINES[1], unit: 0.035 }]} />)
+    await user.click(screen.getByRole("button", { name: "Impression dos" }))
+    const drawer = await screen.findByRole("dialog")
+    await user.click(within(drawer).getByRole("button", { name: /Coût unitaire/ }))
+    expect(within(drawer).getByRole("textbox")).toHaveFocus()
+    await user.keyboard("{Enter}")
+    expect(within(drawer).queryByRole("textbox")).toBeNull()
+    await user.click(within(drawer).getByRole("button", { name: /Coût unitaire/ }))
+    await user.tab()
+    expect(within(drawer).queryByRole("textbox")).toBeNull()
+    expect(onCommit).not.toHaveBeenCalled()
   })
 
   it("gives a text field no inputmode", async () => {
