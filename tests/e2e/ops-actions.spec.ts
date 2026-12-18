@@ -110,6 +110,9 @@ test.describe("Job queue (W2-24)", () => {
       await peekMenu.getByRole("menuitem", { name: "Delete" }).click()
       const confirm = page.getByRole("alertdialog", { name: "Delete J-2418" })
       await expect(confirm).toBeVisible()
+      // The keys are the confirm's once it holds the focus (on Cancel). On a loaded machine it shows a
+      // moment before, and an Escape pressed then reaches the peek's "•••" under it and closes the peek.
+      await expect(confirm.getByRole("button", { name: "Cancel" })).toBeFocused()
       if (close === "button") await confirm.getByRole("button", { name: "Cancel" }).click()
       else await page.keyboard.press("Escape")
       await expect(confirm).toHaveCount(0)
