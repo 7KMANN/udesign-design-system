@@ -8,7 +8,8 @@ import { expect, test, type Page } from "@playwright/test"
 // page, the last aria-rowindex 10001, the focus kept while scrolling, Tab through 30 rows) and the
 // phone list at 375 with its one-line Pagination (Kaleb, 2026-12-12: "Previous, Page 5 of 12, Next
 // (Recommended)"). The unit rules are in tests/components/data-table.test.tsx and pagination.test.tsx.
-// W3-14: the 10,000-row measurements are written to W3_PERF_LOG when it is set, and attached.
+// W3-14: the 10,000-row measurements, the medians of five runs and each run, are written to W3_PERF_LOG
+// when it is set, and attached.
 
 async function openTable(page: Page, { width = "desktop", theme = "light", extra = "" }: { width?: "desktop" | "mobile"; theme?: "light" | "dark"; extra?: string } = {}) {
   await page.setViewportSize(width === "desktop" ? { width: 1440, height: 1000 } : { width: 375, height: 812 })
@@ -195,6 +196,8 @@ test.describe("10,000 virtual rows (W3-10, W3-14)", () => {
   })
 
   // A speed limit (@timing): it runs alone, after the main run (`npm run test:e2e:timing`, playwright.config.ts).
+  // Judged by the median of five runs (Kaleb, 2026-12-18: "Judge by median of 5 runs (Recommended)"):
+  // one run alone can cross the second on a machine that holds it at the median (DECISIONS round 33).
   test("W3-14: the first render, the rendered rows and the long tasks while scrolling", { tag: "@timing" }, async ({ page }, info) => {
     const firstRow = async (rows: number) => {
       await page.setViewportSize({ width: 1440, height: 1000 })
@@ -202,10 +205,19 @@ test.describe("10,000 virtual rows (W3-10, W3-14)", () => {
       await page.locator(ROW).first().waitFor({ timeout: 30_000 })
       return page.evaluate(() => performance.now())
     }
-    // Warm the server's cache, then measure 30 rows against 10,000: the difference is the rows' cost.
+    // Warm the server's cache, then measure 30 rows against 10,000, five times each and in turn: the
+    // difference of the two medians is the rows' cost.
+    const RUNS = 5
+    const median = (values: number[]) => [...values].sort((a, b) => a - b)[Math.floor(values.length / 2)]
     await firstRow(30)
-    const small = await firstRow(30)
-    const large = await firstRow(10000)
+    const smalls: number[] = []
+    const larges: number[] = []
+    for (let run = 0; run < RUNS; run += 1) {
+      smalls.push(await firstRow(30))
+      larges.push(await firstRow(10000))
+    }
+    const small = median(smalls)
+    const large = median(larges)
     const rendered = await rowCount(page)
     // Two seconds of scripted scroll, a step a frame, with the long tasks counted.
     const scroll = await region(page).evaluate(
@@ -231,16 +243,17 @@ test.describe("10,000 virtual rows (W3-10, W3-14)", () => {
     const afterScroll = await rowCount(page)
     const result = {
       when: new Date().toISOString(),
-      firstRowMs: { rows30: Math.round(small), rows10000: Math.round(large), cost: Math.round(large - small) },
+      firstRowMs: { rows30: Math.round(small), rows10000: Math.round(large), cost: Math.round(large - small), runs: { rows30: smalls.map(Math.round), rows10000: larges.map(Math.round) } },
       renderedRows: { atLoad: rendered, afterScroll },
       scroll,
     }
     await info.attach("w3-14-perf.json", { body: JSON.stringify(result, null, 2), contentType: "application/json" })
     if (process.env.W3_PERF_LOG) fs.appendFileSync(process.env.W3_PERF_LOG, `${JSON.stringify(result)}\n`)
-    // The hard gate: the rows in the page. The loose gate: 10,000 rows cost under a second to first render.
+    // The hard gate: the rows in the page. The loose gate: 10,000 rows cost under a second to first
+    // render, the median of five runs against the median of five.
     expect(rendered).toBeLessThan(80)
     expect(afterScroll).toBeLessThan(80)
-    expect(large - small, "10,000 rows reach the first row within a second of 30 rows").toBeLessThan(1000)
+    expect(large - small, `10,000 rows reach the first row within a second of 30 rows, at the median of ${RUNS} runs`).toBeLessThan(1000)
   })
 })
 

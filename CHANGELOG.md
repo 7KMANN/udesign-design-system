@@ -41,6 +41,7 @@ The shared parts and rules of the spec's v5.1.0 (ECH-527; the spec `docs/superpo
 - **Where words and types live, no import changes:** `FILTER_BAR_WORDS` lives in `view-state.ts` and `filter-bar.tsx` re-exports it; `MetricTone`, `MetricTrend`, `MetricLanguage` and `METRIC_TREND_WORDS` live in `metric-core.ts` and `metric-card.tsx` re-exports them.
 - **The registry passes eslint-config-next 16** (Δ-285): the React Compiler rules and typescript-eslint's recommended set find nothing in the registry, so a Next.js product's copies arrive lint-clean. A finding that only a behaviour change would clear stays, disabled on its line with its reason (TanStack's column value type, a browser-only first read).
 - **Six overlay keyframes leave `dist/tokens.css`** (Δ-280): `ud-overlay-in` and `-out`, `ud-dialog-in` and `-out`, `ud-sheet-in` and `-out`, v4's Radix overlays' motion. No product uses them (read on 2026-12-18 in GlobalVision, Boutique, UDesign Pages, the status page and XKEYSCORE).
+- **W3-14 is judged by the median of five runs** (repository tooling, nothing installed changes; Kaleb, 2026-12-18: "Judge by median of 5 runs (Recommended)"): the timing test loads 30 rows and 10,000 rows five times each and compares the two medians against the same 1,000 ms limit, so one slow run alone no longer fails it. The limit and the row gates are unchanged (DECISIONS round 33).
 
 ### Rules
 
