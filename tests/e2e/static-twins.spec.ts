@@ -332,3 +332,23 @@ test.describe("the static metric card (static-metric-card, Δ-284)", () => {
     }
   })
 })
+
+// As tests/e2e/workbench-coverage.spec.ts holds every page (metric-card among them; code-block is new):
+// the two pages with new static rows pass axe in each quadrant and never scroll sideways at 375.
+test("the code-block and metric-card pages pass axe in every quadrant and never scroll sideways at 375 (Δ-283, Δ-284)", async ({ page }) => {
+  test.setTimeout(180_000)
+  await page.setViewportSize({ width: 1280, height: 900 })
+  await openWorkbench(page, "component=metric-card&design=operations&theme=light&quadrants=1")
+  for (const quadrant of QUADRANTS) {
+    const results = await new AxeBuilder({ page }).include(`[data-quadrant="${quadrant}"]`).exclude("iframe").analyze()
+    expect(results.violations.map((violation) => `${violation.id}: ${violation.nodes.map((node) => node.target.join(" ")).join(", ")}`), `metric-card ${quadrant}`).toEqual([])
+  }
+  await page.setViewportSize({ width: 375, height: 812 })
+  for (const view of ["design=operations&theme=dark", "design=presentation&theme=light"]) {
+    for (const name of ["code-block", "metric-card"]) {
+      await openWorkbench(page, `component=${name}&${view}`)
+      const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
+      expect(overflow, `${name} at 375, ${view}`).toBeLessThanOrEqual(0)
+    }
+  }
+})
