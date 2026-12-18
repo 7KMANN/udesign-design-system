@@ -218,9 +218,15 @@ export function parseSort(raw: string | null): ViewSort | undefined {
 
 export const formatSort = (sort: ViewSort) => `${sort.desc ? "-" : ""}${sort.id}`
 
-/** A single field (Δ-281) keeps its first value and "is": the server it feeds takes nothing else. */
-const fitField = (field: Pick<FilterField, "single">, filter: FilterValue | null): FilterValue | null =>
-  filter && field.single ? { field: filter.field, op: "is", values: filter.values.slice(0, 1) } : filter
+/**
+ * A single field (Δ-281) keeps its first value and "is": the server it feeds takes nothing else.
+ * readViewState fits what the address holds, and useFilterBar what a page hands it.
+ */
+export function fitField(field: Pick<FilterField, "single">, filter: FilterValue): FilterValue
+export function fitField(field: Pick<FilterField, "single">, filter: FilterValue | null): FilterValue | null
+export function fitField(field: Pick<FilterField, "single">, filter: FilterValue | null): FilterValue | null {
+  return filter && field.single ? { field: filter.field, op: "is", values: filter.values.slice(0, 1) } : filter
+}
 
 /** The state the params hold. Params that are not the list's are not read. */
 export function readViewState(params: URLSearchParams, config: ViewStateConfig): ViewState {
