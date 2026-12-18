@@ -3630,6 +3630,10 @@ html:has(.ud-dialog:modal, .ud-sheet:modal) { overflow: hidden; }
 /* v5.1.0 slice A (lists): its rules here. */
 
 /* v5.1.0 slice B (board): its rules here. */
+/* A read-only board (Δ-269): nothing lifts, so a card takes no grab cursor (its title's pointer is its
+   one press, as at rest) and a long press is the platform's again: a link title's callout. The lift's
+   ring never shows: no press arms a card here. */
+.ud-board[data-read-only] .ud-board-card { -webkit-touch-callout: default; }
 
 /* v5.1.0 slice C (choice detail): its rules here. */
 

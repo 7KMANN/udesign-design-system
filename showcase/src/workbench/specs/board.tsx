@@ -61,6 +61,12 @@ const card = (job: Job, extra: Partial<ComponentProps<typeof BoardCard>> = {}) =
   />
 );
 
+/**
+ * The workbench applies no move: a card lifts and goes back where it was. A board with no onMove is
+ * read-only (Δ-269), so the examples that show the lift pass this one.
+ */
+const nowhere = () => undefined;
+
 /** A board in a cell: as wide as the cell, its columns scrolling sideways inside it. */
 const Cell = ({ children, style }: { children: ReactNode; style?: CSSProperties }) => <div lang="fr" style={{ inlineSize: '100%', maxInlineSize: '40rem', ...style }}>{children}</div>;
 
@@ -82,7 +88,7 @@ function Limits({ lang = 'fr' }: { lang?: 'fr' | 'en' }) {
   return (
     <Cell>
       <div lang={lang}>
-        <Board label={lang === 'fr' ? 'Tableau, limites' : 'Board, in English'}>
+        <Board onMove={nowhere} label={lang === 'fr' ? 'Tableau, limites' : 'Board, in English'}>
           <BoardColumn value="todo" label={lang === 'fr' ? 'À faire' : 'To do'} icon={<Package />} limit={3}>
             {card({ id: 'L-1', title: '40 tuques, écusson tissé', due: '2026-12-18', owner: 'Maya' })}
             {card({ id: 'L-2', title: '24 casquettes brodées', due: '2026-12-22', owner: 'Léo' })}
@@ -111,7 +117,7 @@ function Limits({ lang = 'fr' }: { lang?: 'fr' | 'en' }) {
 function Columns() {
   return (
     <Cell>
-      <Board label="Tableau, colonnes">
+      <Board onMove={nowhere} label="Tableau, colonnes">
         <BoardColumn value="drafts" label="Brouillons" icon={<Scissors />} />
         <BoardColumn value="shipping" label="Expédition" icon={<Package />} loading />
         <BoardColumn value="delivered" label="Livrées" icon={<Package />} defaultCollapsed count={12} />
@@ -126,7 +132,7 @@ function CardStates() {
   return (
     <Cell>
       <div ref={ref}>
-        <Board label="Tableau, états des cartes" highlight="S-5">
+        <Board onMove={nowhere} label="Tableau, états des cartes" highlight="S-5">
           <BoardColumn value="workshop" label="Atelier" icon={<Scissors />}>
             {card({ id: 'S-1', title: 'Au repos', due: '2026-12-18', owner: 'Maya' })}
             {card({ id: 'S-2', title: 'Survol', due: '2026-12-18', owner: 'Léo' })}
@@ -144,7 +150,7 @@ function CardStates() {
 function Moving() {
   return (
     <Cell>
-      <Board label="Tableau, déplacement">
+      <Board onMove={nowhere} label="Tableau, déplacement">
         <BoardColumn value="sewing" label="Couture" icon={<Scissors />} count={2}>
           {card({ id: 'M-1', title: '30 vestes de travail, nom brodé', due: '2026-12-19', owner: 'Théo' })}
           {/* The keyboard's lifted card as the Board draws it in its slot: a copy, raised, ringed. */}
@@ -164,10 +170,29 @@ function Moving() {
 function Locked() {
   return (
     <Cell>
-      <Board label="Tableau, verrous">
+      <Board onMove={nowhere} label="Tableau, verrous">
         <BoardColumn value="control" label="Contrôle" icon={<Package />}>
           {card({ id: 'K-1', title: 'Facturée, verrouillée', due: '2026-12-12', owner: 'Marie-Christine' }, { locked: true })}
           {card({ id: 'K-2', title: 'En cours d’enregistrement', due: '2026-12-14', owner: 'Léo' }, { pending: true })}
+        </BoardColumn>
+      </Board>
+    </Cell>
+  );
+}
+
+// Δ-269 (proposed): no onMove, so a view others move. Nothing lifts; the "•••" holds only the page's
+// items (the second card has none, so no "•••"); Enter or a click opens, here marking the card current.
+function ReadOnly() {
+  const [open, setOpen] = useState<string | null>(null);
+  return (
+    <Cell>
+      <Board label="Tableau, lecture seule" onOpen={(value) => setOpen(value)}>
+        <BoardColumn value="view-press" label="Presse" icon={<Factory />} limit={3}>
+          {card({ id: 'R-1', title: '72 t-shirts DTF, poitrine', due: '2026-12-17', owner: 'Maya' }, { current: open === 'R-1' })}
+          {card({ id: 'R-2', title: '30 sacs, écusson', due: '2026-12-21', owner: 'Léo' }, { current: open === 'R-2', menu: undefined })}
+        </BoardColumn>
+        <BoardColumn value="view-ready" label="Prêtes" icon={<Package />}>
+          {card({ id: 'R-3', title: '16 vestes, dos brodé', due: '2026-12-14', owner: 'Théo' }, { current: open === 'R-3', locked: true })}
         </BoardColumn>
       </Board>
     </Cell>
@@ -178,7 +203,7 @@ function Compact() {
   return (
     <Cell>
       <div data-density="compact">
-        <Board label="Tableau, compact">
+        <Board onMove={nowhere} label="Tableau, compact">
           <BoardColumn value="finishing" label="Finition" icon={<Scissors />}>
             {card({ id: 'C-1', title: '80 camisoles DTF, devant et dos', due: '2026-12-12', owner: 'Maya' })}
             {card({ id: 'C-2', title: '50 cols ronds, manche brodée', due: '2026-12-11', owner: 'Théo' })}
@@ -192,7 +217,7 @@ function Compact() {
 function Panel() {
   return (
     <Cell style={{ padding: 'var(--space-3)', background: 'var(--shell-panel, var(--card))', borderRadius: 'var(--radius-lg)' }}>
-      <Board label="Tableau, panneau de travail">
+      <Board onMove={nowhere} label="Tableau, panneau de travail">
         <BoardColumn value="cutting" label="Découpe" icon={<Scissors />}>
           {card({ id: 'P-1', title: '6 feuilles de transferts DTF', due: '2026-12-16', owner: 'Léo' })}
         </BoardColumn>
@@ -206,7 +231,7 @@ function Panel() {
 
 function Phone() {
   return (
-    <Board label="Tableau, téléphone" lang="fr">
+    <Board onMove={nowhere} label="Tableau, téléphone" lang="fr">
       <BoardColumn value="phone-todo" label="À faire" icon={<Package />} limit={6}>
         {card({ id: 'T-1', title: '40 tuques, écusson tissé', due: '2026-12-18', owner: 'Maya' })}
         {card({ id: 'T-2', title: '24 casquettes brodées', due: '2026-12-09', owner: 'Marie-Christine' })}
@@ -309,6 +334,7 @@ export default examplePage({
     'One Tab stop for the cards (roving); J, K, the arrows, Home, End, Enter, O, S, A, Shift+F10',
     'Limits are advisory: "4 / 6", "Plein" in the warning tone over it',
     'Under 768px the board snaps by column, each the width less 3rem; targets are 44',
+    'Δ-269 (proposed): without onMove the board is read-only, a view others move: no lift, no moves in the menu, Enter opens',
   ],
   examples: [
     { name: 'A limit, at it, over it, a sum', render: () => <Limits />, static: () => STATIC_LIMITS },
@@ -324,6 +350,16 @@ export default examplePage({
       static: 'A static board moves nothing: the lifted copy and the drop target need script.',
     },
     { name: 'Locked and pending', render: () => <Locked />, static: 'A static card shows its lock as an icon with its words; it has no pending state.' },
+    {
+      name: 'Read-only',
+      render: () => (
+        <>
+          <ReadOnly />
+          <Note>No onMove (Δ-269, proposed): Space, S, a held press and a drag lift nothing; the &quot;•••&quot; holds the page&apos;s items only, and the second card has none; the arrows move, Enter or a press opens (here it marks the card current). The lock still shows.</Note>
+        </>
+      ),
+      static: 'A static board is read-only already: the same classes, nothing lifts.',
+    },
     { name: 'Compact', render: () => <Compact />, static: 'The same classes under data-density="compact": 8px inside each card.' },
     { name: 'In the work panel', render: () => <Panel />, static: 'The same classes on the panel.' },
     { name: 'In English', render: () => <Limits lang="en" />, static: 'The same classes, the words in English.' },

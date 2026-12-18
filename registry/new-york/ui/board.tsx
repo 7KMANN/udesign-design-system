@@ -184,6 +184,8 @@ function useCardFocus(store: FocusStore, value: string): { highlighted: boolean;
 
 interface BoardContextValue {
   words: BoardWords
+  /** Nothing moves its cards here (Δ-269): no moves in a card's menu. */
+  readOnly: boolean
   headingLevel: 2 | 3 | 4
   instructionsId: string
   /** The highlight and the Tab stop, read per card (useCardFocus). */
@@ -321,6 +323,12 @@ export interface BoardProps extends Omit<React.HTMLAttributes<HTMLDivElement>, "
   label: string
   /** A card moved. The page applies it at once (Q3) and fires toast.undo; the Board only draws. */
   onMove?: (move: BoardMove) => void
+  /**
+   * A view others move (Δ-269): no card lifts (Space, S, a held pointer, a drag), the cards' menus
+   * leave out the moves, and the instruction says "Flèches pour parcourir, Entrée pour ouvrir."; the
+   * arrows, Enter and onOpen work. By default true when there is no onMove; it wins over onMove.
+   */
+  readOnly?: boolean
   /** A card opened: a click, Enter or O. The click's detail is 0 when a key opened it. */
   onOpen?: (value: string, event: React.MouseEvent<HTMLElement>) => void
   /**
@@ -352,6 +360,7 @@ const Board = React.forwardRef<HTMLDivElement, BoardProps>(
     {
       label,
       onMove,
+      readOnly: readOnlyProp,
       onOpen,
       highlight: highlightProp,
       defaultHighlight = null,
@@ -385,6 +394,10 @@ const Board = React.forwardRef<HTMLDivElement, BoardProps>(
     const words = React.useMemo(() => ({ ...BOARD_WORDS[language], ...wordProps }), [language, wordProps])
     const wordsRef = React.useRef(words)
     wordsRef.current = words
+    // Read-only (Δ-269): what the page said, or no onMove. The handlers read it from the ref.
+    const readOnly = readOnlyProp ?? onMove === undefined
+    const readOnlyRef = React.useRef(readOnly)
+    readOnlyRef.current = readOnly
 
     // The highlight: the page's or the board's own.
     const [inner, setInner] = React.useState<string | null>(defaultHighlight)
@@ -503,7 +516,7 @@ const Board = React.forwardRef<HTMLDivElement, BoardProps>(
     const move = React.useCallback(
       (value: string, to: string, index: number, via: BoardMove["via"]) => {
         const place = placeOf(boardRef.current.layout, value)
-        if (!place) return
+        if (!place || readOnlyRef.current) return
         const from = boardRef.current.layout[place.column].column
         if (from === to && index === place.index) return
         focusAfter.current = { value, to, until: Date.now() + 2000 }
@@ -537,7 +550,7 @@ const Board = React.forwardRef<HTMLDivElement, BoardProps>(
     // The keyboard's grab ---------------------------------------------------------------------------
     const liftCard = (value: string, locked: boolean) => {
       const root = rootRef.current
-      if (!root) return false
+      if (!root || readOnlyRef.current) return false
       if (locked) {
         say(wordsRef.current.locked(titleText(value)))
         return true
@@ -665,7 +678,8 @@ const Board = React.forwardRef<HTMLDivElement, BoardProps>(
     }
 
     const pointerDown = (event: React.PointerEvent<HTMLElement>, value: string, locked: boolean) => {
-      if (event.button !== 0 || !event.isPrimary || locked || drag.current) return
+      // Read-only: a press is only the title's click, which opens the card.
+      if (event.button !== 0 || !event.isPrimary || locked || drag.current || readOnlyRef.current) return
       if (event.target instanceof Element && event.target.closest(CONTROLS)) return
       const root = rootRef.current
       const card = event.currentTarget
@@ -824,16 +838,17 @@ const Board = React.forwardRef<HTMLDivElement, BoardProps>(
       drag.current = record
     }
     // Chromium decides at the touch's start whether its moves may be cancelled: a listener that is
-    // not passive must already be on the board then, or the lifted card's touch pans the page.
+    // not passive must already be on the board then, or the lifted card's touch pans the page. A
+    // read-only board lifts nothing, so its scroll waits on no listener.
     React.useEffect(() => {
       const root = rootRef.current
-      if (!root) return
+      if (!root || readOnly) return
       const hold = (event: TouchEvent) => {
         if (drag.current?.started && event.cancelable) event.preventDefault()
       }
       root.addEventListener("touchmove", hold, { passive: false })
       return () => root.removeEventListener("touchmove", hold)
-    }, [])
+    }, [readOnly])
     React.useEffect(
       () => () => {
         const held = drag.current
@@ -896,6 +911,8 @@ const Board = React.forwardRef<HTMLDivElement, BoardProps>(
           dropKeyboard()
           return true
         }
+        // Read-only: Space is the title's own (a button's opens it).
+        if (readOnlyRef.current) return false
         const from = event.target as HTMLElement
         if (!from.matches?.('[data-slot="board-card-title"]')) return false
         const value = from.closest<HTMLElement>('[data-slot="board-card"]')?.dataset.value ?? null
@@ -931,7 +948,7 @@ const Board = React.forwardRef<HTMLDivElement, BoardProps>(
       "s",
       (event) => {
         const value = highlightRef.current
-        if (lifted() || !fromCards(event) || value === null || !allValues.includes(value)) return false
+        if (readOnlyRef.current || lifted() || !fromCards(event) || value === null || !allValues.includes(value)) return false
         if (cardLocked(value)) {
           say(wordsRef.current.locked(titleText(value)))
           return true
@@ -961,6 +978,9 @@ const Board = React.forwardRef<HTMLDivElement, BoardProps>(
       (event) => {
         const value = highlightRef.current
         if (lifted() || !fromCards(event) || value === null || !allValues.includes(value)) return false
+        // A read-only card with none of the page's items has no "•••": nothing to open.
+        const card = cardsIn(rootRef.current).find((node) => node.dataset.value === value)
+        if (!card?.querySelector('[data-slot="board-card-actions"]')) return false
         setMenuFor(value)
         return true
       },
@@ -984,6 +1004,7 @@ const Board = React.forwardRef<HTMLDivElement, BoardProps>(
     const context = React.useMemo<BoardContextValue>(
       () => ({
         words,
+        readOnly,
         headingLevel,
         instructionsId,
         focus: focusStore,
@@ -1001,7 +1022,7 @@ const Board = React.forwardRef<HTMLDivElement, BoardProps>(
         focusCard,
         ...handlers,
       }),
-      [words, headingLevel, instructionsId, focusStore, columns, layout, moving, menuFor, statusFor, ownerFor, focusCard, handlers],
+      [words, readOnly, headingLevel, instructionsId, focusStore, columns, layout, moving, menuFor, statusFor, ownerFor, focusCard, handlers],
     )
 
     return (
@@ -1014,6 +1035,7 @@ const Board = React.forwardRef<HTMLDivElement, BoardProps>(
           data-keyboard={keyed ? "" : undefined}
           data-dragging={dragging ? "" : undefined}
           data-lifted={moving?.via === "keyboard" ? "" : undefined}
+          data-read-only={readOnly ? "" : undefined}
           className={cn("ud-board", className)}
           onKeyDownCapture={(event) => {
             // Tab while a card is lifted cancels the move; the focus goes on as usual.
@@ -1043,7 +1065,7 @@ const Board = React.forwardRef<HTMLDivElement, BoardProps>(
           {children}
           {/* The one instruction every card's title points at, and the one polite region. */}
           <span id={instructionsId} className="sr-only">
-            {words.instructions}
+            {readOnly ? words.instructionsReadOnly : words.instructions}
           </span>
           <span role="status" className="sr-only" data-slot="board-announcer">
             {announcement}
@@ -1278,7 +1300,7 @@ export interface BoardCardProps extends Omit<React.LiHTMLAttributes<HTMLLIElemen
 const BoardCard = React.forwardRef<HTMLLIElement, BoardCardProps>(
   ({ value, title, titleText, href, meta, owner, menu, locked = false, pending = false, current = false, className, style, onPointerDown, onClickCapture, ...props }, ref) => {
     const context = useBoard("BoardCard")
-    const { words, moving, columns, layout } = context
+    const { words, moving, columns, layout, readOnly } = context
     const id = React.useId()
     const name = titleText ?? (typeof title === "string" ? title : value)
     const place = placeOf(layout, value)
@@ -1307,7 +1329,8 @@ const BoardCard = React.forwardRef<HTMLLIElement, BoardCardProps>(
       },
     }
 
-    const moves = (
+    // Read-only (Δ-269): no moves, and no "•••" when the page gave no items either.
+    const moves = readOnly ? null : (
       <>
         <MenuSub>
           <MenuSubTrigger icon={<ArrowRightLeft />} disabled={locked}>
@@ -1387,22 +1410,20 @@ const BoardCard = React.forwardRef<HTMLLIElement, BoardCardProps>(
             ) : null}
           </div>
         ) : null}
-        <span data-slot="board-card-actions">
-          <Menu open={menuOpen} onOpenChange={(next) => context.setMenuFor(next ? value : null)}>
-            <MenuTrigger render={<Button variant="ghost" size="icon" aria-label={words.more(name)} />}>
-              <Ellipsis aria-hidden="true" />
-            </MenuTrigger>
-            <MenuContent aria-label={words.more(name)} align="end" finalFocus={() => titleSelector() ?? true}>
-              {moves}
-              {menu ? (
-                <>
-                  <MenuSeparator />
-                  {menu}
-                </>
-              ) : null}
-            </MenuContent>
-          </Menu>
-        </span>
+        {moves || menu ? (
+          <span data-slot="board-card-actions">
+            <Menu open={menuOpen} onOpenChange={(next) => context.setMenuFor(next ? value : null)}>
+              <MenuTrigger render={<Button variant="ghost" size="icon" aria-label={words.more(name)} />}>
+                <Ellipsis aria-hidden="true" />
+              </MenuTrigger>
+              <MenuContent aria-label={words.more(name)} align="end" finalFocus={() => titleSelector() ?? true}>
+                {moves}
+                {moves && menu ? <MenuSeparator /> : null}
+                {menu}
+              </MenuContent>
+            </Menu>
+          </span>
+        ) : null}
         {statusOpen ? (
           // S: the columns as a status Picker, on the card; a pick lands the card at that column's top.
           <span data-slot="board-card-status" className="pointer-events-none absolute inset-0">

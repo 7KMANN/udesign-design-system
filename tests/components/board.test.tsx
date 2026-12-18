@@ -7,6 +7,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { Board, BoardCard, BoardColumn, DRAG_HOLD_MS, DRAG_THRESHOLD, type BoardMove } from "@/components/ui/board"
 import { moveValue, type BoardColumnLayout } from "@/components/ui/board-core"
 import { LONG_PRESS_MS } from "@/components/ui/list-row"
+import { MenuItem } from "@/components/ui/menu"
 import { Picker } from "@/components/ui/picker"
 
 // Board (W5-16; D-111 and Δ-231 proposed). Roles and names, the counts, one Tab stop, the keyboard
@@ -134,7 +135,7 @@ describe("Board: what it says", () => {
   it("speaks English under an English lang", () => {
     render(
       <div lang="en">
-        <Board label="Jobs">
+        <Board label="Jobs" onMove={() => undefined}>
           <BoardColumn value="a" label="To do" limit={1}>
             <BoardCard value="x" title="One" />
             <BoardCard value="y" title="Two" />
@@ -748,5 +749,125 @@ describe("Board: the focus stays on the board", () => {
     screen.getByRole("button", { name: "Ailleurs" }).focus()
     await user.keyboard("j")
     expect(onHighlightChange).not.toHaveBeenCalled()
+  })
+})
+
+// v5.1.0 (board-read-only, Δ-269): a board nobody moves from this page (a view others move). Without
+// onMove it is read-only; readOnly wins over onMove, and readOnly={false} keeps the lift.
+describe("A read-only board (board-read-only, Δ-269)", () => {
+  function Viewer({
+    onOpen = () => undefined,
+    onMove,
+    readOnly,
+    withMenu = ["J-1"],
+    locked = [],
+    lang = "fr",
+  }: {
+    onOpen?: (value: string) => void
+    onMove?: (move: BoardMove) => void
+    readOnly?: boolean
+    withMenu?: string[]
+    locked?: string[]
+    lang?: "fr" | "en"
+  }) {
+    return (
+      <div lang={lang}>
+        <Board label="Production" onOpen={(value) => onOpen(value)} onMove={onMove} readOnly={readOnly}>
+          {START.map((column) => (
+            <BoardColumn key={column.column} value={column.column} label={LABELS[column.column]}>
+              {column.values.map((value) => (
+                <BoardCard
+                  key={value}
+                  value={value}
+                  title={TITLES[value]}
+                  locked={locked.includes(value)}
+                  meta={<span>ven. 18 déc.</span>}
+                  menu={withMenu.includes(value) ? <MenuItem>Ouvrir la commande</MenuItem> : undefined}
+                />
+              ))}
+            </BoardColumn>
+          ))}
+        </Board>
+      </div>
+    )
+  }
+  const moveNames = ["Déplacer vers…", "En haut de la colonne", "En bas de la colonne"]
+
+  it("a board without onMove: Space lifts nothing, the menu has no moves, the instructions say Enter to open", async () => {
+    const user = userEvent.setup()
+    const onOpen = vi.fn()
+    render(<Viewer onOpen={onOpen} locked={["J-3"]} />)
+    const region = screen.getByRole("region", { name: "Production" })
+    expect(region).toHaveAttribute("data-read-only", "")
+    // The one instruction every title points at says what works here.
+    const instruction = screen.getByText("Flèches pour parcourir, Entrée pour ouvrir.")
+    expect(titleOf("J-1").getAttribute("aria-describedby")).toContain(instruction.id)
+    expect(screen.queryByText(/Espace pour soulever/)).toBeNull()
+    // Space lifts nothing and says nothing; a button's Space opens it, as any button's.
+    titleOf("J-1").focus()
+    await user.keyboard(" ")
+    expect(said()).toBe("")
+    expect(region).not.toHaveAttribute("data-lifted")
+    expect(document.querySelector("[data-moving-origin]")).toBeNull()
+    expect(onOpen).toHaveBeenLastCalledWith("J-1")
+    // The arrows move the highlight, Enter opens.
+    await user.keyboard("{ArrowDown}")
+    expect(titleOf("J-2")).toHaveFocus()
+    await user.keyboard("{Enter}")
+    expect(onOpen).toHaveBeenLastCalledWith("J-2")
+    await user.keyboard("{ArrowRight}")
+    expect(titleOf("J-4")).toHaveFocus()
+    await user.keyboard("{ArrowUp}")
+    expect(titleOf("J-3")).toHaveFocus()
+    // S picks no column, and a locked card says nothing of its lock: nothing lifts here. The lock still shows.
+    await user.keyboard("s")
+    expect(screen.queryByRole("listbox")).toBeNull()
+    expect(said()).toBe("")
+    expect(within(titleOf("J-3").closest("li")!).getByRole("img", { name: "Verrouillée" })).toBeInTheDocument()
+    expect(document.querySelectorAll('[data-slot="board-card-lock"]')).toHaveLength(1)
+    // The "•••" holds only the page's items; a card with none has no "•••", and Shift+F10 opens nothing.
+    await user.click(screen.getByRole("button", { name: "Plus d'actions pour 24 casquettes brodées" }))
+    const menu = await screen.findByRole("menu", { name: "Plus d'actions pour 24 casquettes brodées" })
+    expect(within(menu).getAllByRole("menuitem").map((item) => item.textContent)).toEqual(["Ouvrir la commande"])
+    expect(menu.querySelector('[role="separator"]')).toBeNull()
+    await user.keyboard("{Escape}")
+    expect(screen.queryByRole("button", { name: "Plus d'actions pour 48 t-shirts DTF" })).toBeNull()
+    titleOf("J-2").focus()
+    await user.keyboard("{Shift>}{F10}{/Shift}")
+    expect(screen.queryByRole("menu")).toBeNull()
+    for (const name of moveNames) expect(screen.queryByRole("menuitem", { name })).toBeNull()
+  })
+
+  it("readOnly wins over onMove", async () => {
+    const user = userEvent.setup()
+    const onMove = vi.fn()
+    render(<Viewer readOnly onMove={onMove} withMenu={["J-1", "J-2"]} />)
+    expect(screen.getByRole("region", { name: "Production" })).toHaveAttribute("data-read-only", "")
+    titleOf("J-1").focus()
+    await user.keyboard("s")
+    expect(screen.queryByRole("listbox")).toBeNull()
+    await user.keyboard(" ")
+    await user.keyboard("{ArrowRight}")
+    await user.keyboard(" ")
+    await user.click(screen.getByRole("button", { name: "Plus d'actions pour 48 t-shirts DTF" }))
+    const menu = await screen.findByRole("menu")
+    for (const name of moveNames) expect(within(menu).queryByRole("menuitem", { name })).toBeNull()
+    expect(onMove).not.toHaveBeenCalled()
+    expect(columnOf("J-1")).toBe("todo")
+  })
+
+  it("speaks English under an English lang, and readOnly={false} keeps the lift without onMove", async () => {
+    const user = userEvent.setup()
+    const { unmount } = render(<Viewer lang="en" />)
+    expect(screen.getByText("Arrows to move around, Enter to open.")).toBeInTheDocument()
+    unmount()
+    render(<Viewer readOnly={false} />)
+    expect(screen.getByRole("region", { name: "Production" })).not.toHaveAttribute("data-read-only")
+    expect(screen.getByText(/^Espace pour soulever/)).toBeInTheDocument()
+    titleOf("J-2").focus()
+    await user.keyboard(" ")
+    expect(said()).toBe("48 t-shirts DTF soulevée. À faire, position 2 sur 2.")
+    await user.keyboard("{Escape}")
+    expect(said()).toBe("Déplacement annulé.")
   })
 })
