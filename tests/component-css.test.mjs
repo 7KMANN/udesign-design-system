@@ -137,23 +137,19 @@ const MIRROR = {
   "edit-grid": "needs script (the keys, the cursor, the commit and its refusal, the undo toast); a static page edits through a form of ud-table rows with ud-input cells that posts to the server",
   // Wave 5 slice 5 (integration): its entries here.
   core: "a bundle, not a component",
-  // v5.1.0 slice A (lists): its entries here.
-
-  // v5.1.0 slice B (figures, table, board): its entries here.
+  // v5.1.0: figures, table, board.
   "committed-input": "a field that saves on blur needs script; a static page posts a form",
 
-  // v5.1.0 slice C (pickers and menus): its entries here.
+  // v5.1.0: pickers and menus.
   // Δ-270: no static twin.
   autocomplete: "suggestions fetched as one types need script; a static page uses a plain ud-input",
 
-  // v5.1.0 slice D (shell and record): its entries here.
+  // v5.1.0: shell and record.
   "appearance-provider": "a context for React; a static page writes data-theme and data-density on <html> itself",
   fold: "its buttons sit beside the toggle, which a static ud-disclosure summary cannot hold; D-83 adds no module for it",
   presence: "who is viewing comes from a live feed and needs script; no static tool shows it",
 
-  // v5.1.0 slice E (confirm, undo, Radix): its entries here.
-
-  // v5.1.0 slice F (filters and static twins): its entries here.
+  // v5.1.0: filters and static twins.
   // Δ-283 (proposed): the code block and inline code, worn by CodeBlock and Code themselves.
   "code-block": ["ud-code-block", "ud-code"],
 
@@ -1059,7 +1055,7 @@ test("no text arrow stands in for an icon: the phone trail's back mark is the Ch
   assert.match(rule[1], /vertical-align: middle/)
 })
 
-// v5.1.0 slice A (lists): its tests here.
+// v5.1.0: lists.
 test("phone list separation: rows of several lines get the row divider under 768px (D-118)", () => {
   assert.match(css, /@media \(max-width: 767\.98px\)[\s\S]*@container ud-list-rows \(max-width: 39\.99rem\)[\s\S]*\.ud-list-row \+ \.ud-list-row[^{]*\{[^}]*border-block-start:\s*var\(--row-divider-width(?:, 1px)?\) solid var\(--row-divider\)/)
   // Only a row with a second line (a meta or controls) takes it; a list of one-line rows keeps space.
@@ -1067,9 +1063,7 @@ test("phone list separation: rows of several lines get the row divider under 768
   assert.match(css, /\.ud-list-row \+ \.ud-list-row:has\(> :is\(\.ud-list-row-meta, \.ud-list-row-controls\)\)/)
 })
 
-// v5.1.0 slice B (figures, table, board): its tests here.
-
-// v5.1.0 slice C (pickers and menus): its tests here.
+// v5.1.0: pickers and menus.
 // Δ-271 (proposed): a rows choice's second line. The static twin writes it and ties it to its radio;
 // the stylesheet puts it on a line of its own, past the mark, quiet. Python writes the same bytes
 // (py/tests/cases.json, tests/static-build.test.mjs).
@@ -1100,7 +1094,7 @@ test("ChoiceGroup rows: a description is a line of its own under the label that 
   assert.ok(rules.some((r) => r.selector === ".ud-choice:disabled .ud-choice-description" && /color:\s*inherit/.test(r.body)), "a choice that cannot be had keeps its disabled colour")
 })
 
-// v5.1.0 slice D (shell and record): its tests here.
+// v5.1.0: shell and record.
 
 test('a static shell with data-sidebar="none" has one column from 768px (D-119)', () => {
   assert.match(css, /\.ud-app-shell\[data-sidebar="none"\]\s*\{[^}]*grid-template-columns:\s*minmax\(0, 1fr\)/)
@@ -1116,9 +1110,7 @@ test('a static shell with data-sidebar="none" has one column from 768px (D-119)'
   assert.match(block, /@media \(min-width: 768px\) \{\s*$/)
 })
 
-// v5.1.0 slice E (confirm, undo, Radix): its tests here.
-
-// v5.1.0 slice F (filters and static twins): its tests here.
+// v5.1.0: filters and static twins.
 
 // Δ-281: a single field's operator is "est" as plain text in the operator's segment. It reads as an
 // operator at rest and takes no hover and no press: the pointer passes through it to the chip.

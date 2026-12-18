@@ -886,25 +886,21 @@ const CORE_FILES = [
   "filter-bar.tsx", "view-state.ts", "toggle-group.tsx", "use-view-state.ts", "saved-views-core.ts", "saved-views.tsx",
   "display-options.tsx", "command-menu.tsx", "command-core.ts", "peek.tsx", "peek-core.ts", "time-field.tsx",
   "editable-text.tsx", "edit-core.ts",
-  // v5.1.0 slice A (lists): its core files here.
-
-  // v5.1.0 slice B (figures, table, board): its core files here.
+  // v5.1.0: figures, table, board.
   // Δ-267: CommittedInput, with the figures it reads as EditGrid does (grid-core.ts has no imports).
   "committed-input.tsx", "grid-core.ts",
 
-  // v5.1.0 slice C (pickers and menus): its core files here.
+  // v5.1.0: pickers and menus.
   // Δ-270: Autocomplete and its runner (no React), on the Base UI core already holds.
   "autocomplete.tsx", "autocomplete-core.ts",
 
-  // v5.1.0 slice D (shell and record): its core files here.
+  // v5.1.0: shell and record.
   // Δ-274: the server-safe appearance script (use-appearance installs it) and AppearanceProvider.
   "appearance-script.tsx", "appearance-provider.tsx",
   // Δ-276: Fold, the section that folds with its own buttons.
   "fold.tsx",
 
-  // v5.1.0 slice E (confirm, undo, Radix): its core files here.
-
-  // v5.1.0 slice F (filters and static twins): its core files here.
+  // v5.1.0: filters and static twins.
   "code-block.tsx",
   "metric-core.ts",
 
@@ -1373,16 +1369,14 @@ assert.match(files["edit-grid.tsx"], /<ResponsiveCollection mount="one"/, "under
 assert.match(files["undo-core.ts"], /export function shouldHandleRedoKey/, "undo-core has the redo key's guard")
 assert.match(files["toaster.tsx"], /shouldHandleRedoKey\(event\)/, "the Toaster takes the redo keys")
 
-// v5.1.0 slice A (lists): its checks here.
-
-// v5.1.0 slice B (figures, table, board): its checks here.
+// v5.1.0: figures, table, board.
 // Δ-267: CommittedInput is in core, and so is the figure model it shares with EditGrid (which imports
 // nothing, as the wave 5 slice 4 checks hold); its figures wear the profile's numeric pair, as a table's do.
 assert.ok(["committed-input.tsx", "grid-core.ts"].every((name) => core.files.some((file) => file.path.endsWith(`/${name}`))), "CommittedInput and grid-core.ts are in core from v5.1.0 (Δ-267)")
 assert.match(files["committed-input.tsx"], /\[font-family:var\(--font-numeric\)\] \[font-variant-numeric:var\(--font-numeric-variant\)\]/, "CommittedInput's figures wear --font-numeric")
 assert.match(files["committed-input.tsx"], /export const COMMITTED_INPUT_WORDS/, "CommittedInput's words are a record a page can read")
 
-// v5.1.0 slice C (pickers and menus): its checks here.
+// v5.1.0: pickers and menus.
 // Δ-270: Autocomplete, a free text with suggestions fetched as one types. Its runner is plain, the
 // server's order stands (Base UI's own filtering off), and it waits the command menu's 150ms.
 assert.match(files["autocomplete.tsx"], /^"use client"\r?\n/, "autocomplete.tsx must preserve its App Router client boundary")
@@ -1398,7 +1392,7 @@ assert.match(files["autocomplete.tsx"], /comboboxSurfaceClasses/, "Autocomplete 
 assert.match(files["autocomplete.tsx"], /useEscapeGuard/, "inside a Dialog the first Escape closes the list only")
 assert.match(designDoc, /### Choosing a select[\s\S]*?`Autocomplete`[\s\S]*?PROPOSED Δ-270[\s\S]*?### Choosing one of a few/, "DESIGN.md \"Choosing a select\" says when an Autocomplete")
 
-// v5.1.0 slice D (shell and record): its checks here.
+// v5.1.0: shell and record.
 // Δ-275: NavItem holds its count's room while it loads, and countProps reach the Counter and the placeholder.
 assert.match(files["nav-item.tsx"], /countLoading \? \(\s*(?:\/\/[^\n]*\n\s*)*<Skeleton\s+data-slot="nav-item-count-loading"/, "a loading count is a Skeleton the counter's size")
 assert.match(files["nav-item.tsx"], /<Counter count=\{count\} \{\.\.\.countProps\} \/>/)
@@ -1424,7 +1418,7 @@ assert.match(files["appearance-provider.tsx"], /useAppearanceContext needs an Ap
 assert.ok(registry.items.find((item) => item.name === "use-appearance").files.some((file) => file.path.endsWith("/appearance-script.tsx")), "use-appearance installs appearance-script.tsx")
 assert.deepEqual(registry.items.find((item) => item.name === "appearance-provider").registryDependencies, ["@udesign/use-appearance"])
 
-// v5.1.0 slice E (confirm, undo, Radix): its checks here.
+// v5.1.0: confirm, undo, Radix.
 // D-117 (proposed, amends D-115; Kaleb, 2026-12-17: "Confirm for steps that close or finish
 // (Recommended)"): a confirm replaces the instant undo where it is safer, and "Toasts and undo" says
 // the same three cases.
@@ -1437,7 +1431,7 @@ const toastsAndUndo = designDoc.match(/### Toasts and undo\n[\s\S]*?(?=\n### )/)
 assert.match(toastsAndUndo, /closes, finishes or hands something off[\s\S]*others see the effect at once[\s\S]*a warning must be read first/, '"Toasts and undo" names the same three cases (D-117)')
 assert.match(toastsAndUndo, /D-117/)
 
-// v5.1.0 slice F (filters and static twins): its checks here.
+// v5.1.0: filters and static twins.
 // Δ-284: MetricCard and its static twin read one core with no React; MetricCard re-exports its names.
 assert.doesNotMatch(files["metric-core.ts"], /from "react"|lucide-react/, "metric-core.ts imports no React, so dist/ud-static.js can run it")
 assert.match(files["metric-card.tsx"], /from "@\/components\/ui\/metric-core"/, "MetricCard reads the shared metric core")

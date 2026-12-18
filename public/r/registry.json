@@ -248,6 +248,15 @@
       "files": [{ "path": "registry/new-york/ui/avatar.tsx", "type": "registry:component", "target": "components/ui/avatar.tsx" }]
     },
     {
+      "name": "presence",
+      "type": "registry:ui",
+      "title": "Presence",
+      "description": "Who else is viewing a record: a stack of small avatars then +n in its header, or a dot in a row's meta, named by one sentence with the names in a Tooltip.",
+      "docs": "<Presence people={viewers} /> in a record's header; <Presence people={viewers} variant=\"dot\" tabIndex={-1} /> in a ListRow's meta: the row's title stays the list's one Tab stop and its description (the meta) carries the sentence; the dot sits over the title's stretched press, so a mouse's hover still opens its Tooltip, and on touch or in selection mode a tap goes through to the row. people ({ id, name }[]) come from the page's live feed; Presence only draws them. stack: up to max (3) sm Avatars, overlapping, then a +n tag (never a pill); dot: an 8px --tone-success-solid dot. The avatars are hidden: the whole is one role=\"img\" element named by one sentence (\"Aussi sur cette fiche : Jules, Maya, Léa et 2 autres\"), a Tab stop, and a Tooltip says the same on hover and on a keyboard's focus. Nobody renders nothing; one entry per id, the first wins. lang=\"en\" or words (PRESENCE_WORDS) for the words. Not in core. See DESIGN.md \"Records\" (Δ-277 proposed, under D-113, amends D-64).",
+      "registryDependencies": ["utils", "@udesign/avatar", "@udesign/tooltip"],
+      "files": [{ "path": "registry/new-york/ui/presence.tsx", "type": "registry:ui", "target": "components/ui/presence.tsx" }]
+    },
+    {
       "name": "task-check",
       "type": "registry:ui",
       "title": "Task check",
@@ -264,7 +273,10 @@
       "description": "Data readout separating positive, negative, and neutral movement from status semantics.",
       "dependencies": ["lucide-react@~1.91.0"],
       "registryDependencies": ["utils", "@udesign/card"],
-      "files": [{ "path": "registry/new-york/ui/metric-card.tsx", "type": "registry:component", "target": "components/ui/metric-card.tsx" }]
+      "files": [
+        { "path": "registry/new-york/ui/metric-card.tsx", "type": "registry:component", "target": "components/ui/metric-card.tsx" },
+        { "path": "registry/new-york/ui/metric-core.ts", "type": "registry:lib", "target": "components/ui/metric-core.ts" }
+      ]
     },
     {
       "name": "empty-state",
@@ -355,9 +367,9 @@
       "type": "registry:ui",
       "title": "Nav Item",
       "description": "AppShell navigation: NavItem for one page, NavGroup for a titled group that folds away, and the rail's useSidebarMode and SidebarToggle.",
-      "docs": "Put NavItems in a nav inside AppShellSidebar, and render the same nav in the phone Sheet. current marks the page the user is on (aria-current=\"page\") as a tab of the work panel with a 600 label; never the accent (rule 5). icon takes a 16px lucide icon, count a Counter at the end. render renders your router's link (D-109): <NavItem render={<Link href=\"/jobs\" />} current>Jobs</NavItem>. Height --nav-item-height: 32px on a mouse from md in operations, 44px on touch and below md. NavGroup's heading is a disclosure button with aria-expanded; its items sit below it. The rail (D-103): useSidebarMode() keeps the person's choice in localStorage (ud-sidebar) and gives mode, folded, setMode and toggle; pass mode to AppShell sidebar and put SidebarToggle (folded, onToggle, controls=the sidebar's id; Ctrl or Cmd+\\ too) in the toolbar or header with max-md:hidden. In the rail each NavItem shows its label and count in a Tooltip on its right, the group headings hide and the groups stay open; give every item an icon, and show the logo's mark while folded. See DESIGN.md \"Components\".",
+      "docs": "Put NavItems in a nav inside AppShellSidebar, and render the same nav in the phone Sheet. current marks the page the user is on (aria-current=\"page\") as a tab of the work panel with a 600 label; never the accent (rule 5). icon takes a 16px lucide icon, count a Counter at the end; countLoading holds the counter's room with a hidden placeholder while the count loads, and countProps (a data-testid, a class) reach the Counter and the placeholder (Δ-275). render renders your router's link (D-109): <NavItem render={<Link href=\"/jobs\" />} current>Jobs</NavItem>. Height --nav-item-height: 32px on a mouse from md in operations, 44px on touch and below md. NavGroup's heading is a disclosure button with aria-expanded; its items sit below it. The rail (D-103): useSidebarMode() keeps the person's choice in localStorage (ud-sidebar) and gives mode, folded, setMode and toggle; pass mode to AppShell sidebar and put SidebarToggle (folded, onToggle, controls=the sidebar's id; Ctrl or Cmd+\\ too) in the toolbar or header with max-md:hidden. In the rail each NavItem shows its label and count in a Tooltip on its right, the group headings hide and the groups stay open; give every item an icon, and show the logo's mark while folded. See DESIGN.md \"Components\".",
       "dependencies": ["@base-ui/react@~1.9.0", "lucide-react@~1.91.0"],
-      "registryDependencies": ["utils", "@udesign/counter", "@udesign/icon-button", "@udesign/tooltip", "@udesign/use-shortcut"],
+      "registryDependencies": ["utils", "@udesign/counter", "@udesign/icon-button", "@udesign/skeleton", "@udesign/tooltip", "@udesign/use-shortcut"],
       "files": [{ "path": "registry/new-york/ui/nav-item.tsx", "type": "registry:ui", "target": "components/ui/nav-item.tsx" }]
     },
     {
@@ -365,8 +377,20 @@
       "type": "registry:hook",
       "title": "useAppearance",
       "description": "The Appearance setting: theme (light, dark, system) and density (default, compact), set once on <html> for the whole app.",
-      "docs": "useAppearance() returns theme, resolvedTheme, density, setTheme and setDensity, and writes data-theme and data-density on <html>. System follows prefers-color-scheme. The pair is stored in localStorage (storageKey, null for none); onChange saves it per user, and initial takes the server's value. Put appearanceScript() in <head> so the attributes are set before the first paint. There is no floor density: a data-density=\"floor\" left on <html> selects nothing and the hook replaces it (Δ-142). It installs beside the components, at components/ui/use-appearance.ts. Copy the settings section from examples/appearance-settings.tsx. See README \"Appearance\".",
-      "files": [{ "path": "registry/new-york/ui/use-appearance.ts", "type": "registry:hook", "target": "components/ui/use-appearance.ts" }]
+      "docs": "useAppearance() returns theme, resolvedTheme, density, setTheme and setDensity, and writes data-theme and data-density on <html>. System follows prefers-color-scheme. The pair is stored in localStorage (storageKey, null for none); onChange saves it per user, and initial takes the server's value. Put appearanceScript() in <head> so the attributes are set before the first paint; a server layout writes <AppearanceScript /> from appearance-script.tsx, installed beside it with no \"use client\" (Δ-274). Call it once per app: AppearanceProvider holds it for every page. There is no floor density: a data-density=\"floor\" left on <html> selects nothing and the hook replaces it (Δ-142). It installs beside the components, at components/ui/use-appearance.ts. Copy the settings section from examples/appearance-settings.tsx. See README \"Appearance\".",
+      "files": [
+        { "path": "registry/new-york/ui/use-appearance.ts", "type": "registry:hook", "target": "components/ui/use-appearance.ts" },
+        { "path": "registry/new-york/ui/appearance-script.tsx", "type": "registry:component", "target": "components/ui/appearance-script.tsx" }
+      ]
+    },
+    {
+      "name": "appearance-provider",
+      "type": "registry:component",
+      "title": "AppearanceProvider",
+      "description": "The Appearance setting held once for the whole app: theme and density apply on every page, and the settings section and the pages read the same state.",
+      "docs": "<AppearanceProvider onChange={saveForUser}>{children}</AppearanceProvider> once, around the app in its root layout; it takes useAppearance's options (storageKey, defaultTheme, defaultDensity, initial, onChange) and renders no element. useAppearanceContext() gives the hook's result (theme, resolvedTheme, density, resolvedDensity, singleKeys and their setters) to the settings section and any page, and throws \"useAppearanceContext needs an AppearanceProvider above it\" outside one. One call writes <html>, so System follows the device on every page. The server layout writes <AppearanceScript /> from appearance-script (use-appearance installs it) in <head>, with the same storageKey, defaultTheme and defaultDensity. In core. See DESIGN.md \"Appearance: theme and density\" (Δ-274 proposed).",
+      "registryDependencies": ["@udesign/use-appearance"],
+      "files": [{ "path": "registry/new-york/ui/appearance-provider.tsx", "type": "registry:component", "target": "components/ui/appearance-provider.tsx" }]
     },
     {
       "name": "use-overlay",
@@ -437,6 +461,19 @@
       "files": [{ "path": "registry/new-york/ui/picker.tsx", "type": "registry:ui", "target": "components/ui/picker.tsx" }]
     },
     {
+      "name": "autocomplete",
+      "type": "registry:ui",
+      "title": "Autocomplete",
+      "description": "Base UI autocomplete for a free text with suggestions fetched as one types, anchored under the field: an address, a map place, an organization.",
+      "docs": "<Autocomplete aria-label=\"Adresse\" value={address} onValueChange={setAddress} suggest={(text, signal) => fetchPlaces(text, signal)} onPick={(place) => setPlaceId(place.value)} />. The text is the value; a suggestion only fills it, and onPick says which. suggest runs 150ms after the last key from two characters (minLength, delay), each new text aborts the request before it, and only the newest text's suggestions show, in the server's order. \"Recherche…\" while it waits; \"La recherche a échoué.\" with \"Réessayer\" when it fails. Nothing is highlighted until the arrows move, so Enter keeps the typed text. Non-modal and anchored under the field on a phone too; inside an open Dialog or Sheet the first Escape closes the list only (use-overlay). A value picked from a known list stays a Combobox or a Picker. autocomplete-core.ts (installed beside it, no React) holds the runner. Words follow lang, else <html lang>, and every word is a prop (words). In core from v5.1.0 (Δ-270). See DESIGN.md \"Choosing a select\".",
+      "dependencies": ["@base-ui/react@~1.9.0", "lucide-react@~1.91.0"],
+      "registryDependencies": ["utils", "@udesign/use-overlay", "@udesign/combobox", "@udesign/input", "@udesign/spinner"],
+      "files": [
+        { "path": "registry/new-york/ui/autocomplete.tsx", "type": "registry:ui", "target": "components/ui/autocomplete.tsx" },
+        { "path": "registry/new-york/ui/autocomplete-core.ts", "type": "registry:lib", "target": "components/ui/autocomplete-core.ts" }
+      ]
+    },
+    {
       "name": "toaster",
       "type": "registry:ui",
       "title": "Toaster",
@@ -471,6 +508,15 @@
         { "path": "registry/new-york/ui/copy-button.tsx", "type": "registry:ui", "target": "components/ui/copy-button.tsx" },
         { "path": "registry/new-york/ui/copy-core.ts", "type": "registry:component", "target": "components/ui/copy-core.ts" }
       ]
+    },
+    {
+      "name": "code-block",
+      "type": "registry:ui",
+      "title": "CodeBlock",
+      "description": "A block of code shown exactly as written, scrolling in its own box, with its copy; and Code, the inline code of a sentence.",
+      "docs": "<CodeBlock code={script} label=\"Script d'installation\" />, <Code>npm run build</Code>. The code keeps every space and tab, in the data face on --muted. A long line scrolls inside the block's <pre>, which is in the Tab order so a keyboard scrolls it; wrap wraps the lines instead. label names the block as a region. A ghost CopyButton sits in the top end corner, beside the code, and copies it exactly; copy={false} leaves it out. Both wear the static twin's classes, ud-code-block and ud-code, from the token stylesheet: udStatic.markup.codeBlock and the Python code_block write the same block. See DESIGN.md \"Typography\".",
+      "registryDependencies": ["utils", "@udesign/copy-button"],
+      "files": [{ "path": "registry/new-york/ui/code-block.tsx", "type": "registry:ui", "target": "components/ui/code-block.tsx" }]
     },
     {
       "name": "drawer",
@@ -572,7 +618,7 @@
       "type": "registry:ui",
       "title": "FilterBar",
       "description": "A list's filters as chips that exist only while set, \"+ Filter\" to add one, a bottom drawer under 768px, and the state in the address.",
-      "docs": "const store = useMemo(() => createAddressState(browserAddress(), { fields }), []); const [view, write] = useViewAddress(store); const bar = useFilterBar({ fields, value: view.filters, onValueChange: (filters) => write({ ...view, filters }) }); then <AddFilter bar={bar} /> and <FilterDrawer bar={bar} /> in the toolbar and <FilterBar bar={bar} count={rows.length} /> above the list. FilterChip: 32 high (44 on touch), --radius outer corners, segments a 1px gap apart: the field, the operator (a Menu: is, is not), the value (a Picker, several choices: \"In production\" or \"2 statuses\"), the remove (\"Remove Status filter\"); on --secondary and its steps, never the accent; its look is ud-filter-chip. No bar while no filter is set: \"+ Filter\" (ghost, F) sits in the toolbar; choosing a field opens its value Picker at once. Changes apply at once; the result count is said politely. Under 768px \"Filters (n)\" opens a Drawer: one row per filter, \"+ Add filter\", a slot for the display options, Clear and Done. view-state.ts (installed beside it, no React) reads and writes the list's own params (status=hold,production, status=!done, q, sort=-due, group, cols, view, page with a configurable name), keeps every other param, replaces the history entry for a filter and pushes one for a view; browserAddress() or the product's own AddressAdapter (README has one for the Next.js App Router). Words follow <html lang>. In core since v5.0.0 (D-109, Δ-240); in v4 it stayed out because it added @base-ui/react. See DESIGN.md \"Filters and views\".",
+      "docs": "const store = useMemo(() => createAddressState(browserAddress(), { fields }), []); const [view, write] = useViewAddress(store); const bar = useFilterBar({ fields, value: view.filters, onValueChange: (filters) => write({ ...view, filters }) }); then <AddFilter bar={bar} /> and <FilterDrawer bar={bar} /> in the toolbar and <FilterBar bar={bar} count={rows.length} /> above the list. FilterChip: 32 high (44 on touch), --radius outer corners, segments a 1px gap apart: the field, the operator (a Menu: is, is not), the value (a Picker, several choices: \"In production\" or \"2 statuses\"), the remove (\"Remove Status filter\"); a field with single: true (one value, no \"is not\") says \"est\" as plain text and its Picker takes one value, and readViewState reads its address as its first value and \"is\" (v5.1.0, PROPOSED Δ-281); on --secondary and its steps, never the accent; its look is ud-filter-chip. No bar while no filter is set: \"+ Filter\" (ghost, F) sits in the toolbar; choosing a field opens its value Picker at once. Changes apply at once; the result count is said politely. Under 768px \"Filters (n)\" opens a Drawer: one row per filter, \"+ Add filter\", a slot for the display options, Clear and Done. view-state.ts (installed beside it, no React) reads and writes the list's own params (status=hold,production, status=!done, q, sort=-due, group, cols, view, page with a configurable name), keeps every other param, replaces the history entry for a filter and pushes one for a view; browserAddress() or the product's own AddressAdapter (README has one for the Next.js App Router). Words follow <html lang>; they are FILTER_BAR_WORDS, which live in view-state.ts so the static row says the same. In core since v5.0.0 (D-109, Δ-240); in v4 it stayed out because it added @base-ui/react. See DESIGN.md \"Filters and views\".",
       "dependencies": ["@base-ui/react@~1.9.0", "lucide-react@~1.91.0"],
       "registryDependencies": ["utils", "@udesign/button", "@udesign/drawer", "@udesign/icon-button", "@udesign/menu", "@udesign/native-select", "@udesign/picker", "@udesign/use-shortcut"],
       "files": [
@@ -737,6 +783,16 @@
       "files": [{ "path": "registry/new-york/ui/disclosure.tsx", "type": "registry:ui", "target": "components/ui/disclosure.tsx" }]
     },
     {
+      "name": "fold",
+      "type": "registry:ui",
+      "title": "Fold",
+      "description": "A section that folds, with its own buttons beside the fold: a garment line's Dupliquer and Retirer, a project group's Détails and its progress.",
+      "docs": "<Fold title=\"Casquettes\" meta=\"3 tailles\" actions={<><IconButton icon={<Copy />} label=\"Dupliquer\" /><IconButton icon={<Trash2 />} label=\"Retirer\" /></>}>…</Fold>. A <section> named by its title (a region); its heading (h3, headingLevel 2 to 6) holds the toggle, a button with aria-expanded and aria-controls: a chevron that turns on --motion-duration-fast, then the title. meta sits after the title, quiet, outside the toggle; actions sit beside it, never inside (ghost or secondary: never the accent on a repeated block). The body is hidden while folded. Open by default; defaultOpen, or open and onOpenChange. The toggle hovers, presses and shows its ring, at least --touch-target-min high. A heading that only shows or hides text is a Disclosure. No static twin: a ud-disclosure summary cannot hold buttons. In core. See DESIGN.md \"Records\" (Δ-276 proposed).",
+      "dependencies": ["lucide-react@~1.91.0"],
+      "registryDependencies": ["utils"],
+      "files": [{ "path": "registry/new-york/ui/fold.tsx", "type": "registry:ui", "target": "components/ui/fold.tsx" }]
+    },
+    {
       "name": "property-list",
       "type": "registry:ui",
       "title": "PropertyList",
@@ -760,10 +816,23 @@
       "type": "registry:ui",
       "title": "EditableText",
       "description": "A text changed where it shows, such as a record's title or its next step: a click, Enter or F2 edits, Enter saves, Escape puts it back, with the 8s Annuler toast.",
-      "docs": "<h1 className=\"ud-h1\"><EditableText label=\"Titre\" labelAs=\"hint\" value={title} required onCommit={save} undo={{ label: (next) => `Titre : ${next}` }} /></h1>, or inside a Property, which names it. labelAs=\"hint\" in a heading names the button by the value alone and says the label in its hint, so the heading reads the name alone (Kaleb, question 124, b). At rest a button drawn as its text with the ghost hover; a click, Enter or F2 edits in an Input (a Textarea with multiline) of the same type size, its text selected. Enter saves (multiline: Ctrl or Cmd+Enter) and returns the focus; Tab saves on the blur; Escape puts the value back. An unchanged value saves nothing; an empty required one stays in edit, aria-invalid, its message under it. onCommit(next, previous) may return a promise: the new value shows at once with a Spinner and aria-busy; a rejection puts the old value back, calls toast.error with its message and focuses the value. undo fires toast.undo(label(next), () => onCommit(previous, next)): Annuler for 8s, Ctrl or Cmd+Z after (Kaleb, Q3: \"Apply now, 8s Annuler toast (Recommended)\"). edit-core.ts, installed beside it, holds the keys and the commit with no React. In core since v5.0.0 (D-109, Δ-240); in v4 it stayed out because it fired toasts (sonner). See DESIGN.md \"Every other item\" (D-97 proposed).",
+      "docs": "<h1 className=\"ud-h1\"><EditableText label=\"Titre\" labelAs=\"hint\" value={title} required onCommit={save} undo={{ label: (next) => `Titre : ${next}` }} /></h1>, or inside a Property, which names it. labelAs=\"hint\" in a heading names the button by the value alone and says the label in its hint, so the heading reads the name alone (Kaleb, question 124, b). At rest a button drawn as its text with the ghost hover; a click, Enter or F2 edits in an Input (a Textarea with multiline) of the same type size, its text selected. Enter saves (multiline: Ctrl or Cmd+Enter) and returns the focus; Tab saves on the blur; Escape puts the value back. An unchanged value saves nothing; an empty required one stays in edit, aria-invalid, its message under it. editValue starts the field with another text than the one shown, such as the exact figure of a rounded one (\"0,035\" under \"0,04 $\"); left as it started, nothing saves (v5.1.0, PROPOSED Δ-286). onCommit(next, previous) may return a promise: the new value shows at once with a Spinner and aria-busy; a rejection puts the old value back, calls toast.error with its message and focuses the value. undo fires toast.undo(label(next), () => onCommit(previous, next)): Annuler for 8s, Ctrl or Cmd+Z after (Kaleb, Q3: \"Apply now, 8s Annuler toast (Recommended)\"). edit-core.ts, installed beside it, holds the keys and the commit with no React. In core since v5.0.0 (D-109, Δ-240); in v4 it stayed out because it fired toasts (sonner). See DESIGN.md \"Every other item\" (D-97 proposed).",
       "registryDependencies": ["utils", "@udesign/input", "@udesign/textarea", "@udesign/spinner", "@udesign/toaster", "@udesign/property-list"],
       "files": [
         { "path": "registry/new-york/ui/editable-text.tsx", "type": "registry:ui", "target": "components/ui/editable-text.tsx" },
+        { "path": "registry/new-york/ui/edit-core.ts", "type": "registry:lib", "target": "components/ui/edit-core.ts" }
+      ]
+    },
+    {
+      "name": "committed-input",
+      "type": "registry:ui",
+      "title": "CommittedInput",
+      "description": "An always-open text, number or money field that saves on blur or Enter, never while typing, and only when the value changed; figures read in French and English.",
+      "docs": "<Field><FieldLabel htmlFor=\"cost\">Coût unitaire</FieldLabel><CommittedInput id=\"cost\" kind=\"money\" decimals={3} value={cost} onCommit={save} /></Field>, or <CommittedInput aria-label=\"Note\" value={note} onCommit={saveNote} /> for text. An always-open field that saves on blur or Enter, never while typing, and only when the value changed; Escape puts the value back (and lets the Escape through when there is nothing to put back, so a dialog still closes). kind \"text\" (the default) commits the trimmed text; kind \"number\" or \"money\" is type=\"text\" with inputMode=\"decimal\", starts with the exact figure (money at least at its decimals, 2 by default, 3 for a unit cost: \"0,035\"), reads either language's marks, the group spaces and a leading or trailing \"$\" (\"12.50\", \"1 234,567\", \"$12.50\"), rounds money to its decimals half away from zero (1,005 to 1,01), commits null when emptied, and commits nothing for a figure equal to the value (\"12,5\" against 12.5). A figure it cannot read keeps the text, aria-invalid, and says \"Entrez un nombre.\" in data-slot=\"committed-input-error\", which describes the field. onCommit(value) may return a promise: aria-busy, the field read only and a Spinner at its end, in room the field always keeps; a rejection puts the value back and the line says its message, or \"La modification n'a pas été enregistrée.\" The page keeps the value: while not focused the field follows a new value; a field left untouched never saves. Words in COMMITTED_INPUT_WORDS (fr, en), overridable by words; the language from lang or the nearest lang. grid-core.ts (the figures, as EditGrid reads them) and edit-core.ts (the keys and the refusal) install beside it. In core from v5.1.0. See DESIGN.md \"Every other item\" (Δ-267 proposed).",
+      "registryDependencies": ["utils", "@udesign/input", "@udesign/spinner"],
+      "files": [
+        { "path": "registry/new-york/ui/committed-input.tsx", "type": "registry:ui", "target": "components/ui/committed-input.tsx" },
+        { "path": "registry/new-york/ui/grid-core.ts", "type": "registry:lib", "target": "components/ui/grid-core.ts" },
         { "path": "registry/new-york/ui/edit-core.ts", "type": "registry:lib", "target": "components/ui/edit-core.ts" }
       ]
     },
@@ -885,7 +954,11 @@
         { "path": "registry/new-york/ui/confirm-dialog.tsx", "type": "registry:ui", "target": "components/ui/confirm-dialog.tsx" },
         { "path": "registry/new-york/ui/copy-button.tsx", "type": "registry:ui", "target": "components/ui/copy-button.tsx" },
         { "path": "registry/new-york/ui/copy-core.ts", "type": "registry:component", "target": "components/ui/copy-core.ts" },
+        { "path": "registry/new-york/ui/code-block.tsx", "type": "registry:ui", "target": "components/ui/code-block.tsx" },
+        { "path": "registry/new-york/ui/metric-core.ts", "type": "registry:lib", "target": "components/ui/metric-core.ts" },
         { "path": "registry/new-york/ui/use-appearance.ts", "type": "registry:hook", "target": "components/ui/use-appearance.ts" },
+        { "path": "registry/new-york/ui/appearance-script.tsx", "type": "registry:component", "target": "components/ui/appearance-script.tsx" },
+        { "path": "registry/new-york/ui/appearance-provider.tsx", "type": "registry:component", "target": "components/ui/appearance-provider.tsx" },
         { "path": "registry/new-york/ui/use-overlay.tsx", "type": "registry:hook", "target": "components/ui/use-overlay.tsx" },
         { "path": "registry/new-york/ui/spinner.tsx", "type": "registry:ui", "target": "components/ui/spinner.tsx" },
         { "path": "registry/new-york/ui/skeleton.tsx", "type": "registry:ui", "target": "components/ui/skeleton.tsx" },
@@ -905,6 +978,7 @@
         { "path": "registry/new-york/ui/breadcrumbs.tsx", "type": "registry:ui", "target": "components/ui/breadcrumbs.tsx" },
         { "path": "registry/new-york/ui/steps.tsx", "type": "registry:ui", "target": "components/ui/steps.tsx" },
         { "path": "registry/new-york/ui/disclosure.tsx", "type": "registry:ui", "target": "components/ui/disclosure.tsx" },
+        { "path": "registry/new-york/ui/fold.tsx", "type": "registry:ui", "target": "components/ui/fold.tsx" },
         { "path": "registry/new-york/ui/property-list.tsx", "type": "registry:ui", "target": "components/ui/property-list.tsx" },
         { "path": "registry/new-york/ui/record-layout.tsx", "type": "registry:ui", "target": "components/ui/record-layout.tsx" },
         { "path": "registry/new-york/ui/popover.tsx", "type": "registry:ui", "target": "components/ui/popover.tsx" },
@@ -912,6 +986,8 @@
         { "path": "registry/new-york/ui/context-menu.tsx", "type": "registry:ui", "target": "components/ui/context-menu.tsx" },
         { "path": "registry/new-york/ui/combobox.tsx", "type": "registry:ui", "target": "components/ui/combobox.tsx" },
         { "path": "registry/new-york/ui/picker.tsx", "type": "registry:ui", "target": "components/ui/picker.tsx" },
+        { "path": "registry/new-york/ui/autocomplete.tsx", "type": "registry:ui", "target": "components/ui/autocomplete.tsx" },
+        { "path": "registry/new-york/ui/autocomplete-core.ts", "type": "registry:lib", "target": "components/ui/autocomplete-core.ts" },
         { "path": "registry/new-york/ui/drawer.tsx", "type": "registry:ui", "target": "components/ui/drawer.tsx" },
         { "path": "registry/new-york/ui/toaster.tsx", "type": "registry:ui", "target": "components/ui/toaster.tsx" },
         { "path": "registry/new-york/ui/bulk-bar.tsx", "type": "registry:ui", "target": "components/ui/bulk-bar.tsx" },
@@ -928,7 +1004,9 @@
         { "path": "registry/new-york/ui/peek-core.ts", "type": "registry:lib", "target": "components/ui/peek-core.ts" },
         { "path": "registry/new-york/ui/time-field.tsx", "type": "registry:ui", "target": "components/ui/time-field.tsx" },
         { "path": "registry/new-york/ui/editable-text.tsx", "type": "registry:ui", "target": "components/ui/editable-text.tsx" },
-        { "path": "registry/new-york/ui/edit-core.ts", "type": "registry:lib", "target": "components/ui/edit-core.ts" }
+        { "path": "registry/new-york/ui/edit-core.ts", "type": "registry:lib", "target": "components/ui/edit-core.ts" },
+        { "path": "registry/new-york/ui/committed-input.tsx", "type": "registry:ui", "target": "components/ui/committed-input.tsx" },
+        { "path": "registry/new-york/ui/grid-core.ts", "type": "registry:lib", "target": "components/ui/grid-core.ts" }
       ]
     }
   ]

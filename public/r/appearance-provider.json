@@ -1,0 +1,19 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "appearance-provider",
+  "title": "AppearanceProvider",
+  "description": "The Appearance setting held once for the whole app: theme and density apply on every page, and the settings section and the pages read the same state.",
+  "registryDependencies": [
+    "@udesign/use-appearance"
+  ],
+  "files": [
+    {
+      "path": "registry/new-york/ui/appearance-provider.tsx",
+      "content": "\"use client\"\n\nimport * as React from \"react\"\n\nimport { useAppearance, type UseAppearanceOptions, type UseAppearanceResult } from \"@/components/ui/use-appearance\"\n\n// AppearanceProvider (v5.1.0, Δ-274 proposed; gap appearance-provider): the Appearance setting held\n// once for the whole app. useAppearance keeps its state per call and follows the system's colour\n// scheme only while it is mounted, so a product calls it once, here, around the app in its root\n// layout: theme and density then apply on every page, System follows the device live everywhere, and\n// one call writes <html>. The settings section and any page read the same state with\n// useAppearanceContext(). It renders no element of its own.\n//\n//   // app/layout.tsx (a server component): the script, then the provider\n//   <head><AppearanceScript /></head>\n//   <body><AppearanceProvider onChange={saveForUser}>{children}</AppearanceProvider></body>\n//\n//   // the settings section, a client component\n//   const { theme, setTheme, density, setDensity } = useAppearanceContext()\n//\n// It takes the hook's options (storageKey, defaultTheme, defaultDensity, initial, onChange): pass\n// AppearanceScript the same storageKey, defaultTheme and defaultDensity.\n\nconst AppearanceContext = React.createContext<UseAppearanceResult | null>(null)\nAppearanceContext.displayName = \"AppearanceContext\"\n\nexport interface AppearanceProviderProps extends UseAppearanceOptions {\n  children: React.ReactNode\n}\n\nfunction AppearanceProvider({ children, ...options }: AppearanceProviderProps): React.JSX.Element {\n  const appearance = useAppearance(options)\n  return <AppearanceContext.Provider value={appearance}>{children}</AppearanceContext.Provider>\n}\n\n/** The app's Appearance: theme, density, the single keys and their setters, from the AppearanceProvider above. */\nexport function useAppearanceContext(): UseAppearanceResult {\n  const value = React.useContext(AppearanceContext)\n  if (!value) throw new Error(\"useAppearanceContext needs an AppearanceProvider above it\")\n  return value\n}\n\nexport { AppearanceProvider }\n",
+      "type": "registry:component",
+      "target": "components/ui/appearance-provider.tsx"
+    }
+  ],
+  "docs": "<AppearanceProvider onChange={saveForUser}>{children}</AppearanceProvider> once, around the app in its root layout; it takes useAppearance's options (storageKey, defaultTheme, defaultDensity, initial, onChange) and renders no element. useAppearanceContext() gives the hook's result (theme, resolvedTheme, density, resolvedDensity, singleKeys and their setters) to the settings section and any page, and throws \"useAppearanceContext needs an AppearanceProvider above it\" outside one. One call writes <html>, so System follows the device on every page. The server layout writes <AppearanceScript /> from appearance-script (use-appearance installs it) in <head>, with the same storageKey, defaultTheme and defaultDensity. In core. See DESIGN.md \"Appearance: theme and density\" (Δ-274 proposed).",
+  "type": "registry:component"
+}

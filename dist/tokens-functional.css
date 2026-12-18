@@ -260,7 +260,7 @@
   --nav-item-height: var(--control-height); /* NavItem and ud-nav-item (D-69, W1-11): 32px on a mouse from md in operations, 44px on touch and below md. */
   --content-max: 64rem;
   --peek-width: min(50%, max(22rem, 100% - 44rem)); /* Half the panel at most, below that it leaves the list 44rem, down to a 22rem floor. */
-  --row-divider-width: 1px; /* Width of --row-divider under a data table's body rows (D-70, W1-05). */
+  --row-divider-width: 1px; /* Width of --row-divider under a data table's body rows and above a phone list's rows of several lines (D-70, W1-05, D-118). */
   --badge-radius: 4px; /* The badge tag's corners in both profiles: a square tag, not a pill (D-72, W1-05). */
   --badge-height: 20px;
   --badge-weight: 500;
@@ -2670,7 +2670,10 @@ html:has(.ud-dialog:modal, .ud-sheet:modal) { overflow: hidden; }
    folds it. One line from a 40rem list; narrower, the title takes the first line and the meta and
    controls the second. A meta item with data-drop="1" leaves first as the list narrows (56rem),
    then data-drop="2" (48rem), then data-drop="3" (40rem). --row-inset and --row-radius (0 by
-   default) give the row an inset pill. */
+   default) give the row an inset pill. A row with nothing to open (a machine with its switch,
+   v5.1.0, Δ-261 proposed) is static: data-static on the row and its title a <span
+   class="ud-list-row-title" tabindex="0">, text with no pointer hand, no hover and no press; its
+   controls work in place. */
 .ud-list-rows { container: ud-list-rows / inline-size; }
 .ud-list-rows ul { margin: 0; padding: 0; list-style: none; }
 /* Room for a floating bulk bar (BulkBar sets --bulk-bar-room on the list while it shows): a row the
@@ -2729,6 +2732,15 @@ html:has(.ud-dialog:modal, .ud-sheet:modal) { overflow: hidden; }
    peek: ListRows sets data-keyboard until the next press. */
 .ud-list-rows[data-keyboard] .ud-list-row[data-highlighted] > .ud-list-row-title::after { outline: var(--focus-ring-width, 2px) solid var(--interactive-focus); outline-offset: calc(var(--focus-ring-width, 2px) * -1); }
 .ud-list-row-title:disabled { cursor: not-allowed; color: var(--interactive-disabled-foreground); }
+/* A static row (Δ-261): nothing to open, so no hand and no press. Its title's ::after stays over the
+   row for the ring, but takes no pointer, so a press beside its controls lands on nothing; in
+   selection mode it takes the pointer again, so a tap anywhere on the row toggles it, as on any row.
+   Its hover and press tones are left out where they are set (:not([data-static])). */
+.ud-list-row[data-static],
+.ud-list-row[data-static] > .ud-list-row-title { cursor: auto; }
+.ud-list-row[data-static] > .ud-list-row-title::after { pointer-events: none; }
+.ud-list-rows[data-selecting] .ud-list-row[data-static] > .ud-list-row-title::after { pointer-events: auto; }
+.ud-list-row[data-static] > .ud-list-row-title::before { content: none; }
 .ud-list-row-check,
 .ud-list-row-controls,
 .ud-list-row-actions {
@@ -2795,6 +2807,30 @@ html:has(.ud-dialog:modal, .ud-sheet:modal) { overflow: hidden; }
   .ud-list-rows:not([data-slot]) .ud-list-row[data-lead] .ud-list-row-lead { visibility: hidden; }
   .ud-list-rows:not([data-slot]) .ud-list-row:not([data-lead]):has(> .ud-list-row-check) { padding-inline-start: calc(var(--list-row-padding-x, var(--space-4)) + var(--list-row-check-room)); }
 }
+/* A row that cannot be ticked (v5.1.0, Δ-263 proposed): its check is disabled, and its reason ("Non
+   payée") shows whenever the checks show, by the rules above, in the meta's place and tone, first: the
+   second line's start when stacked, after the title on one line. At rest it takes no room; it is
+   still the check's description for a screen reader.
+   <span class="ud-list-row-check"><input type="checkbox" class="ud-checkbox" disabled aria-describedby="r2" aria-label="…"></span>
+   <a class="ud-list-row-title" href="…">…</a>
+   <span class="ud-list-row-unselectable" id="r2">Non payée</span> */
+.ud-list-row-unselectable {
+  order: 2;
+  display: none;
+  align-items: center;
+  min-width: 0;
+  color: var(--muted-foreground);
+  font-size: var(--text-sm, 0.875rem);
+  line-height: var(--text-sm-leading, 1.25rem);
+}
+:is(.ud-list-rows[data-ticking], .ud-list-rows[data-selecting], .ud-list-rows:has(.ud-list-row-check :checked)) .ud-list-row > .ud-list-row-unselectable,
+.ud-list-rows[data-keyboard] .ud-list-row[data-highlighted] > .ud-list-row-unselectable { display: inline-flex; }
+@media (hover: hover) and (pointer: fine) and (min-width: 768px) {
+  .ud-list-row:is(:hover, :has(:focus-visible)) > .ud-list-row-unselectable { display: inline-flex; }
+}
+@media (hover: none), (pointer: coarse), (max-width: 767.98px) {
+  .ud-list-rows:not([data-slot]) .ud-list-row > .ud-list-row-unselectable { display: inline-flex; }
+}
 /* A long press holds the pressed tone; on touch it selects no text and opens no callout. It listens
    on the whole row, the controls too (ListRow). */
 .ud-list-row[data-pressing] { background: var(--interactive-pressed); }
@@ -2835,9 +2871,12 @@ html:has(.ud-dialog:modal, .ud-sheet:modal) { overflow: hidden; }
 /* States: never the accent. Hover, the highlighted row (J and K) and the open one take the hover tone;
    a press the pressed tone; a ticked row the selected fill with its bar, kept under the pointer. */
 @media (hover: hover) {
-  .ud-list-row:hover { background: var(--interactive-hover); }
+  .ud-list-row:not([data-static]):hover { background: var(--interactive-hover); }
 }
-.ud-list-row[data-highlighted],
+/* A static row (Δ-261) shows its highlight only while the keys move it: a press on its text moves the
+   keyboard's place there and draws nothing, as a row with no press must. */
+.ud-list-row[data-highlighted]:not([data-static]),
+.ud-list-rows[data-keyboard] .ud-list-row[data-static][data-highlighted],
 .ud-list-row:has(> .ud-list-row-title[aria-current]:not([aria-current="false"])),
 .ud-list-row:has(> .ud-list-row-title:focus-visible) { background: var(--interactive-hover); }
 /* Its menu is open (the row's ContextMenu sets data-menu-open, or its "•••"): the row keeps the hover
@@ -2862,7 +2901,7 @@ html:has(.ud-dialog:modal, .ud-sheet:modal) { overflow: hidden; }
   background: var(--interactive-selected-border);
   pointer-events: none;
 }
-.ud-list-row:has(> .ud-list-row-title:active) { background: var(--interactive-pressed); }
+.ud-list-row:not([data-static]):has(> .ud-list-row-title:active) { background: var(--interactive-pressed); }
 /* Chromium matches the rule above but does not restyle the row on a real press (:has with :active), so
    the press is also a layer of its own: the title's ::before, under the row's words, over its fill. */
 .ud-list-row { isolation: isolate; }
@@ -2886,11 +2925,27 @@ html:has(.ud-dialog:modal, .ud-sheet:modal) { overflow: hidden; }
   .ud-list-row::after { display: none; }
   .ud-list-row-title { flex: 1 1 15rem; }
   .ud-list-row-meta { order: 0; flex-wrap: nowrap; white-space: nowrap; }
+  .ud-list-row-unselectable { order: 0; white-space: nowrap; }
   .ud-list-row-controls { order: 0; margin-inline-start: 0; margin-block: 0; }
 }
 @container ud-list-rows (max-width: 55.98rem) { .ud-list-row-meta > [data-drop="1"] { display: none; } }
 @container ud-list-rows (max-width: 47.98rem) { .ud-list-row-meta > [data-drop="2"] { display: none; } }
 @container ud-list-rows (max-width: 39.98rem) { .ud-list-row-meta > [data-drop="3"] { display: none; } }
+/* On a phone (v5.1.0, D-118 proposed, amends D-70): where a list's rows stack (the list under 40rem),
+   a row of two lines (its meta or its controls under the title) takes the row divider above it, so one
+   row's second line never reads as the next row's first. A list of one-line rows keeps space only,
+   and so does the task tool's row, one line on its own grid (data-scenario="task"). The line takes its
+   width from the row's top padding, so a row keeps its height (70 in operations, W4-34) and nothing in
+   it moves. React ListRow, the static twin and DataTable's and EditGrid's phone lists share it. */
+@media (max-width: 767.98px) {
+  @container ud-list-rows (max-width: 39.99rem) {
+    .ud-list-row + .ud-list-row:has(> :is(.ud-list-row-meta, .ud-list-row-controls)) {
+      border-block-start: var(--row-divider-width, 1px) solid var(--row-divider);
+      padding-block-start: calc(var(--space-2) - var(--row-divider-width, 1px));
+    }
+    [data-scenario="task"] .ud-list-row + .ud-list-row { border-block-start: 0; }
+  }
+}
 /* A group: its heading folds it (Enter, Space, a press; T on a highlighted row in ListRow) and sticks
    to the top of the pane. The heading sits on the list's surface, --list-group-fill (the page by
    default; the work panel's --card where the list sits in it). */
@@ -3004,6 +3059,11 @@ html:has(.ud-dialog:modal, .ud-sheet:modal) { overflow: hidden; }
 }
 .ud-filter-chip-op,
 .ud-filter-chip-remove { color: var(--muted-foreground); }
+/* A single field (v5.1.0, Δ-281), whose server reads one value and no "is not": its operator is "est"
+   as plain text, <span class="ud-filter-chip-op" data-fixed>est</span>, so every chip reads field,
+   operator, value. It looks as an operator at rest and takes no hover and no press: the pointer
+   passes through it to the chip. */
+.ud-filter-chip-op[data-fixed] { pointer-events: none; }
 .ud-filter-chip-value { justify-content: flex-start; max-inline-size: 16rem; overflow: hidden; text-overflow: ellipsis; }
 /* The value's parts take its colour: muted text on a hover or pressed step falls under 4.5:1. */
 .ud-filter-chip-value * { color: inherit; }
@@ -4165,6 +4225,214 @@ html:has(.ud-dialog:modal, .ud-sheet:modal) { overflow: hidden; }
 
 /* Wave 5 slice 5 (integration): its rules here. */
 
+/* v5.1.0: board. */
+/* A read-only board (Δ-269): nothing lifts, so a card takes no grab cursor (its title's pointer is its
+   one press, as at rest) and a long press is the platform's again: a link title's callout. The lift's
+   ring never shows: no press arms a card here. */
+.ud-board[data-read-only] .ud-board-card { -webkit-touch-callout: default; }
+
+/* v5.1.0: choice detail. */
+/* A rows choice's second line (Δ-271 proposed): under the label, on a line of its own, lined up with
+   the label past the mark (1rem) and the gap; quiet, a step smaller. A choice that cannot be had keeps
+   its disabled colour. The React row draws the same (choice-group.tsx). */
+.ud-choice-description {
+  flex-basis: 100%;
+  min-width: 0;
+  padding-inline-start: calc(1rem + var(--space-3));
+  color: var(--muted-foreground);
+  font-size: var(--text-sm, 0.875rem);
+  line-height: var(--text-sm-leading, 1.25rem);
+  overflow-wrap: anywhere;
+}
+.ud-choice:disabled .ud-choice-description { color: inherit; }
+
+/* v5.1.0: app shell. */
+
+/* No sidebar (v5.1.0, D-119 proposed, amends D-19): a tool with one screen leaves the sidebar out.
+   AppShell sidebar="none" writes data-sidebar="none" on the shell; a static page writes it on
+   ud-app-shell: <body class="ud-app-shell" data-sidebar="none">, with no ud-app-shell-sidebar and no
+   menu button. One column at every width: the lockup leads the toolbar, and the Appearance setting, if
+   the sidebar held it, sits behind a toolbar button that opens it in a dialog. From 768px the work
+   panel keeps its inset on the left too, where the sidebar stood; under 768px it runs full bleed. */
+@media (min-width: 768px) {
+  .ud-app-shell[data-sidebar="none"] { grid-template-columns: minmax(0, 1fr); }
+  :is([data-slot="app-shell"], .ud-app-shell)[data-sidebar="none"] > :is([data-slot="app-shell-toolbar"], [data-slot="app-shell-header"], [data-slot="app-shell-panes"], .ud-app-shell-toolbar, .ud-app-shell-panes) { margin-inline-start: var(--shell-inset, 0px); }
+}
+
+/* NavItem's count while it loads (v5.1.0, Δ-275 proposed): a placeholder the counter's size holds its
+   room (D-58). In the rail the count leaves the sight but stays in the name; the placeholder has no
+   name to keep, so it leaves altogether. */
+@media (min-width: 768px) {
+  [data-sidebar="rail"] :is([data-slot="app-shell-sidebar"], .ud-app-shell-sidebar) [data-slot="nav-item-count-loading"] { display: none; }
+}
+@media (min-width: 768px) and (max-width: 880px) {
+  [data-sidebar="auto"] :is([data-slot="app-shell-sidebar"], .ud-app-shell-sidebar) [data-slot="nav-item-count-loading"] { display: none; }
+}
+
+/* v5.1.0: static twins. */
+
+/* Static filter row: the twin of FilterBar for a page without React (v5.1.0, Δ-282), written by
+   udStatic.markup.filterBar or the Python filter_bar, run by dist/ud-static.js.
+   <div class="ud-filter-bar" role="group" aria-label="Filtres">
+     <span class="ud-filter-chip" ... data-field="status">... <select class="ud-filter-chip-op">,
+       <select class="ud-filter-chip-value">, <button class="ud-filter-chip-remove"> ...</span>
+     <span class="ud-filter-add"><select aria-label="Ajouter un filtre"><option value="">+ Filtre</option>...</select></span>
+   </div>
+   The row wraps, --space-2 apart. "+ Filtre" is a native select in the ghost Button's compact look:
+   no fill at rest, the hover and pressed steps, the press and the ring, never the accent. The chip's
+   operator and value are native selects in its segments, with no platform arrow (the React chip hides
+   its chevron too). Under 768px the selects' text is 16px, so a phone does not zoom on them. */
+.ud-filter-bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); min-width: 0; }
+.ud-filter-add { display: inline-flex; min-width: 0; max-inline-size: 100%; }
+/* A page hides "+ Filtre" once every field has its chip, as AddFilter goes: hidden wins over the display. */
+.ud-filter-bar[hidden], .ud-filter-add[hidden] { display: none; }
+.ud-filter-add > select {
+  box-sizing: border-box;
+  max-inline-size: 100%;
+  height: var(--control-height);
+  min-height: var(--touch-target-min);
+  margin: 0;
+  padding: 0 var(--control-padding-x-compact, 0.75rem);
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--foreground);
+  font: inherit;
+  font-size: var(--text-body, 1rem);
+  font-weight: var(--fw-medium);
+  line-height: var(--text-body-leading, 1.5rem);
+  text-overflow: ellipsis;
+  appearance: none;
+  cursor: pointer;
+  transition: var(--motion-duration-instant) var(--motion-easing-standard);
+  transition-property: transform, background-color, color;
+}
+@media (hover: hover) {
+  .ud-filter-add > select:hover { background: var(--interactive-hover); }
+}
+.ud-filter-add > select:active { transform: scale(var(--motion-press-scale)); background: var(--interactive-pressed); }
+.ud-filter-add > select:focus-visible { outline: var(--focus-ring-width, 2px) solid var(--interactive-focus); outline-offset: var(--focus-ring-offset, 2px); }
+.ud-filter-add > select:disabled { cursor: not-allowed; background: transparent; color: var(--interactive-disabled-foreground); transform: none; }
+select.ud-filter-chip-op,
+select.ud-filter-chip-value { appearance: none; }
+select.ud-filter-chip-op { text-align: center; text-align-last: center; }
+.ud-filter-add option,
+.ud-filter-chip option { background: var(--popover); color: var(--popover-foreground); font-weight: var(--fw-regular); }
+@media (max-width: 767.98px) {
+  .ud-filter-add > select,
+  select.ud-filter-chip-op,
+  select.ud-filter-chip-value { font-size: 1rem; }
+}
+
+/* Code block (v5.1.0, Δ-283 proposed): a block of code someone reads or copies, the twin of CodeBlock,
+   which wears these classes itself. <div class="ud-code-block" role="region" aria-label="Script
+   d'installation"><pre tabindex="0"><code id="installation">npm i</code></pre><button class="ud-btn
+   ud-btn-ghost ud-copy" type="button" data-ud-copy="npm i" data-ud-copy-from="installation"><span
+   class="ud-copy-label">Copier</span></button></div>. The code in the data face (--font-data) on
+   --muted, every space kept; a long line scrolls inside the <pre>, which is in the Tab order so a
+   keyboard scrolls it, its focus ring inside its edge; data-wrap wraps the lines instead. The copy
+   sits in the top end corner, beside the code, never over it.
+   Inline code: <code class="ud-code">npm run build</code>, the data face on --muted, a step smaller
+   than its sentence, wrapping with it. */
+.ud-code-block {
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  min-width: 0;
+  max-inline-size: 100%;
+  border-radius: var(--radius);
+  background: var(--muted);
+  color: var(--foreground);
+}
+.ud-code-block > pre {
+  box-sizing: border-box;
+  min-width: 0;
+  margin: 0;
+  padding: var(--space-3);
+  overflow: auto;
+  white-space: pre;
+  tab-size: 4;
+  border-radius: inherit;
+  color: inherit;
+  font-family: var(--font-data);
+  font-size: var(--text-sm, 0.875rem);
+  line-height: var(--text-sm-leading, 1.25rem);
+}
+.ud-code-block > pre > code { padding: 0; background: none; color: inherit; font: inherit; }
+.ud-code-block[data-wrap] > pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+.ud-code-block > pre:focus-visible { outline: var(--focus-ring-width, 2px) solid var(--interactive-focus); outline-offset: calc(var(--focus-ring-width, 2px) * -1); }
+.ud-code-block > button { margin: var(--space-1); }
+.ud-code {
+  padding: 0 var(--space-1);
+  border-radius: var(--radius-sm);
+  background: var(--muted);
+  color: var(--foreground);
+  font-family: var(--font-data);
+  font-size: 0.875em;
+  overflow-wrap: anywhere;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+/* Metric card (v5.1.0, Δ-284 proposed): one figure and its change, the twin of MetricCard, on ud-card.
+   <div class="ud-card ud-metric-card" data-tone="positive"><p class="ud-metric-card-label">Commandes</p>
+   <p class="ud-metric-card-value">48</p><div class="ud-metric-card-change" data-tone="positive"
+   data-trend="up"><svg ... aria-hidden="true"></svg><span class="ud-metric-card-trend">hausse </span>+8
+   </div><div class="ud-metric-card-detail">depuis lundi</div></div>, as udStatic.markup.metricCard and
+   the Python metric_card write it. MetricCard's sizes: the label 14/20 at weight 500 in the quiet text,
+   the figure 24/32 at weight 600 in the figures' face, then the change and the detail on one line that
+   wraps, the change in its metric tone (D-71: never the card) with its sign and an arrow, and the
+   direction word only a screen reader hears (Δ-146). */
+.ud-metric-card { flex-direction: row; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); }
+.ud-metric-card-label {
+  flex-basis: 100%;
+  margin: 0 0 var(--space-1);
+  color: var(--muted-foreground);
+  font-size: var(--text-sm, 0.875rem);
+  font-weight: var(--fw-medium);
+  line-height: var(--text-sm-leading, 1.25rem);
+}
+.ud-metric-card-value {
+  flex-basis: 100%;
+  margin: 0;
+  font-family: var(--font-numeric);
+  font-variant-numeric: var(--font-numeric-variant);
+  font-size: 1.5rem;
+  font-weight: var(--fw-semibold);
+  line-height: 2rem;
+}
+.ud-metric-card-change {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  font-family: var(--font-numeric);
+  font-variant-numeric: var(--font-numeric-variant);
+  font-size: var(--text-sm, 0.875rem);
+  font-weight: var(--fw-medium);
+  line-height: var(--text-sm-leading, 1.25rem);
+}
+.ud-metric-card-change[data-tone="positive"] { color: var(--metric-positive-foreground); }
+.ud-metric-card-change[data-tone="negative"] { color: var(--metric-negative-foreground); }
+.ud-metric-card-change[data-tone="neutral"] { color: var(--metric-neutral-foreground); }
+.ud-metric-card-change > svg { flex-shrink: 0; inline-size: 1rem; block-size: 1rem; }
+.ud-metric-card-trend {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  border: 0;
+  white-space: nowrap;
+}
+.ud-metric-card-detail {
+  color: var(--muted-foreground);
+  font-size: var(--text-sm, 0.875rem);
+  line-height: var(--text-sm-leading, 1.25rem);
+}
+
 
 /*
  * What the React registry needs from the stylesheet. Source file: css/registry.css.
@@ -4217,24 +4485,6 @@ html:has(.ud-dialog:modal, .ud-sheet:modal) { overflow: hidden; }
 @container (min-width: 44.5rem) { [data-slot="choice-group-items"][data-variant="button"] { grid-template-columns: repeat(var(--choice-columns-11, 1), minmax(0, 1fr)); } }
 @container (min-width: 49rem) { [data-slot="choice-group-items"][data-variant="button"] { grid-template-columns: repeat(var(--choice-columns-12, 1), minmax(0, 1fr)); } }
 @container (min-width: 53.5rem) { [data-slot="choice-group-items"][data-variant="button"] { grid-template-columns: repeat(var(--choice-columns-13, 1), minmax(0, 1fr)); } }
-
-/*
- * Overlay motion (wave 2, W2-21, D-81 proposed). A Dialog enters on standard (opacity, and scale
- * from 0.98) and leaves on fast; a Sheet slides from its edge (the side sets --sheet-enter-from); the
- * backdrop fades with them. Keyframes with no forwards fill: when one ends, nothing stays on the
- * open dialog, so a fixed popup inside it is not clipped (base-ui-spike.md section 3.5), and Radix
- * Presence waits for the leaving one to end before it unmounts. The individual scale and translate
- * properties leave the transform property alone. Under reduced motion the durations are 0ms and the
- * dialog still unmounts. Since v5.0.0 the registry's Dialog and Sheet run the same motion as
- * transitions on Base UI's data-starting-style and data-ending-style (Δ-225); these keyframes stay
- * for the frozen v4 copies of the compare harness and a consumer's own v4 files, until v5.1.0.
- */
-@keyframes ud-overlay-in { from { opacity: 0; } }
-@keyframes ud-overlay-out { to { opacity: 0; } }
-@keyframes ud-dialog-in { from { opacity: 0; scale: 0.98; } }
-@keyframes ud-dialog-out { to { opacity: 0; scale: 0.98; } }
-@keyframes ud-sheet-in { from { translate: var(--sheet-enter-from, 0 100%); } }
-@keyframes ud-sheet-out { to { translate: var(--sheet-enter-from, 0 100%); } }
 
 /*
  * A tick's hold (D-65 departure 8, W2-19): the undo toast's countdown bar drains over

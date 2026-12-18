@@ -14,8 +14,9 @@ Escape and the backdrop close it (a confirm, role="alertdialog", only by a
 button or Escape); data-ud-held holds it while an action runs; the focus goes
 back to the opener. A confirm's form sends "ud-confirm" with detail.waitUntil.
 ud-toast-region       udStatic.toast(title, options), .success, .info, .warning, .error, .dismiss;
-udStatic.toast.undo(title, onUndo, { hold, onCommit }): "Annuler" for 8s and
-Ctrl or Cmd+Z after; udStatic.undo() undoes the newest change. With
+udStatic.toast.undo(title, onUndo, { hold, onCommit, reason }): "Annuler"
+for 8s and Ctrl or Cmd+Z after; reason(error) says why a failed undo failed
+(Δ-279); udStatic.undo() undoes the newest change. With
 { redo }, Ctrl or Cmd+Shift+Z or Ctrl+Y redoes it; udStatic.redo() too.
 ud-choice-group       one Tab stop, the arrow keys, Home and End, a bubbling "change" event with
 { value }; the variants button, swatch and rows.
@@ -25,12 +26,20 @@ ud-kbd                on a Mac, a named key (data-ud-key) shows its symbol.
 ud-alert-dismiss      hides its ud-alert after a cancelable "ud-dismiss" event; names itself
 "Fermer" when it has no name.
 ud-product-tile       markup only.
+ud-filter-bar         the filter row (v5.1.0, Δ-282): "+ Filtre" (.ud-filter-add select) sends a
+bubbling "ud-filter-add" { field } on a choice or Enter, never on the arrows of
+the closed select; a chip's remove sends a cancelable "ud-filter-remove"
+{ field }, then takes the chip away. The page applies the filters itself.
+ud-code-block         markup only (v5.1.0, Δ-283): the code exactly as written; its copy is a ud-copy.
+ud-metric-card        markup only (v5.1.0, Δ-284): MetricCard's figure, change, arrow and hidden word.
 
 udStatic.open(id), udStatic.close(id)   open or close a ud-dialog or ud-sheet from a script.
 udStatic.markup.<part>(options)         the markup as a string, for parts built at runtime: dialog,
 sheet, confirm, toastRegion, choiceGroup, swatchPicker,
-productTile, copyButton, checkbox, kbd. The generators'
-Python helpers (dist/py/udstatic) write the same bytes.
+productTile, copyButton, checkbox, kbd, filterBar,
+filterChip, filterAdd, codeBlock, metricCard. The
+generators' Python helpers (dist/py/udstatic) write the
+same bytes.
 
 Words follow <html lang>: French, or English for en. */
 /* Built from js/static/*.ts and registry/new-york/ui/choice-group-core.ts, undo-core.ts and copy-core.ts by npm run build. Do not edit. */
@@ -90,7 +99,7 @@ Words follow <html lang>: French, or English for en. */
 		return (_before = before[before.length - 1]) !== null && _before !== void 0 ? _before : null;
 	}
 	/** Names each dismiss and hides its alert when pressed. */
-	function mount$7(root) {
+	function mount$8(root) {
 		for (const button of within(root, ".ud-alert > .ud-alert-dismiss")) {
 			var _button$textContent;
 			if (!claim(button, "AlertDismiss")) continue;
@@ -111,13 +120,13 @@ Words follow <html lang>: French, or English for en. */
 	//#endregion
 	//#region js/static/checkbox.ts
 	/** The box, in its label when it has one, as a string. */
-	function markup$6(options) {
+	function markup$8(options) {
 		const input = `<input class="ud-checkbox" type="checkbox"${attr("id", options.id)}${attr("name", options.name)}${attr("value", options.value)}${attr("checked", Boolean(options.checked))}${attr("disabled", Boolean(options.disabled))}${attr("data-indeterminate", options.indeterminate ? "true" : null)}${attr("aria-label", options.ariaLabel)}>`;
 		if (options.label === void 0) return input;
 		return `<label class="ud-checkbox-field">${input}<span>${esc(options.label)}</span></label>`;
 	}
 	/** Starts each box marked data-indeterminate in the "some" state. */
-	function mount$6(root) {
+	function mount$7(root) {
 		for (const input of within(root, "input.ud-checkbox[data-indeterminate=\"true\"]")) {
 			if (!claim(input, "Checkbox")) continue;
 			input.indeterminate = true;
@@ -216,28 +225,35 @@ Words follow <html lang>: French, or English for en. */
 		var _ref, _options$id;
 		return `${(_ref = (_options$id = options.id) !== null && _options$id !== void 0 ? _options$id : options.name) !== null && _ref !== void 0 ? _ref : "ud-choice"}-note`;
 	};
-	function choiceMarkup(choice, options, chosen, stop, unavailableWord) {
+	/** The id of a row's description: the group's id, else its name, plus "-description-" and the row's index. */
+	var descriptionIdOf = (options, index) => {
+		var _ref2, _options$id2;
+		return `${(_ref2 = (_options$id2 = options.id) !== null && _options$id2 !== void 0 ? _options$id2 : options.name) !== null && _ref2 !== void 0 ? _ref2 : "ud-choice"}-description-${index}`;
+	};
+	var filled = (text) => text !== void 0 && text !== null && String(text).trim() !== "";
+	function choiceMarkup(choice, index, options, chosen, stop, unavailableWord) {
 		const unavailable = Boolean(choice.disabled);
 		const { variant } = options;
-		const detailed = variant === "rows" && choice.detail !== void 0 && choice.detail !== null && String(choice.detail).trim() !== "";
+		const detailed = variant === "rows" && filled(choice.detail);
+		const descriptionId = variant === "rows" && filled(choice.description) ? descriptionIdOf(options, index) : null;
 		const name = [
 			choice.label,
 			detailed ? choice.detail : null,
 			unavailable ? unavailableWord : null
 		].filter((part) => part !== null).join(", ");
 		const needsName = variant !== "button" && variant !== "segmented" || unavailable;
-		const open = `<button class="ud-choice" type="button" role="radio" data-slot="choice-group-item"${attr("value", choice.value)}${attr("aria-checked", choice.value === chosen ? "true" : "false")}${attr("tabindex", choice.value === stop ? "0" : "-1")}${attr("data-unavailable", unavailable ? "true" : null)}${attr("disabled", unavailable || Boolean(options.disabled))}${attr("aria-label", needsName ? name : null)}>`;
+		const open = `<button class="ud-choice" type="button" role="radio" data-slot="choice-group-item"${attr("value", choice.value)}${attr("aria-checked", choice.value === chosen ? "true" : "false")}${attr("tabindex", choice.value === stop ? "0" : "-1")}${attr("data-unavailable", unavailable ? "true" : null)}${attr("disabled", unavailable || Boolean(options.disabled))}${attr("aria-label", needsName ? name : null)}${attr("aria-describedby", descriptionId)}>`;
 		let inner;
 		if (variant === "swatch") {
 			var _choice$swatch;
 			inner = `<span class="ud-choice-swatch"${attr("style", `--swatch: ${((_choice$swatch = choice.swatch) !== null && _choice$swatch !== void 0 ? _choice$swatch : "transparent").replace(/[;{}]/g, "")}`)}></span>`;
-		} else if (variant === "rows") inner = `<span class="ud-choice-mark"></span><span class="ud-choice-label">${esc(choice.label)}</span>${detailed ? `<span class="ud-choice-detail">${esc(choice.detail)}</span>` : ""}`;
+		} else if (variant === "rows") inner = `<span class="ud-choice-mark"></span><span class="ud-choice-label">${esc(choice.label)}</span>${detailed ? `<span class="ud-choice-detail">${esc(choice.detail)}</span>` : ""}${descriptionId ? `<span class="ud-choice-description"${attr("id", descriptionId)}>${esc(choice.description)}</span>` : ""}`;
 		else if (variant === "segmented") inner = `<span class="ud-choice-label"${attr("data-text", choice.label)}>${esc(choice.label)}</span>`;
 		else inner = `<span class="ud-choice-label">${esc(choice.label)}</span>`;
 		return `${open}${inner}</button>`;
 	}
 	/** The group as a string. */
-	function markup$5(options) {
+	function markup$7(options) {
 		var _options$variant, _options$lang, _options$unavailableL, _options$value, _available$;
 		const variant = (_options$variant = options.variant) !== null && _options$variant !== void 0 ? _options$variant : "button";
 		const lang = (_options$lang = options.lang) !== null && _options$lang !== void 0 ? _options$lang : "fr";
@@ -249,7 +265,7 @@ Words follow <html lang>: French, or English for en. */
 		const noteId = options.note ? noteIdOf(options) : null;
 		const columns = variant === "button" ? choiceColumnVars(options.choices.length).map(([name, count]) => `${name}: ${count}`).join("; ") : null;
 		const intrinsic = choiceIntrinsic(options.choices.length, variant);
-		const items = options.choices.map((choice) => choiceMarkup(choice, {
+		const items = options.choices.map((choice, index) => choiceMarkup(choice, index, {
 			...options,
 			variant
 		}, chosen, stop, unavailableWord)).join("");
@@ -257,7 +273,7 @@ Words follow <html lang>: French, or English for en. */
 	}
 	/** A product's colours as round swatches: the swatch variant, its name in words for a screen reader. */
 	function swatchMarkup(options) {
-		return markup$5({
+		return markup$7({
 			...options,
 			variant: "swatch"
 		});
@@ -291,7 +307,7 @@ Words follow <html lang>: French, or English for en. */
 		}));
 	}
 	/** Mounts every ud-choice-group in root: the keys, the clicks, the columns where the markup has none. */
-	function mount$5(root) {
+	function mount$6(root) {
 		for (const group of within(root, ".ud-choice-group")) {
 			var _group$getAttribute2;
 			if (!claim(group, "ChoiceGroup")) continue;
@@ -387,7 +403,7 @@ Words follow <html lang>: French, or English for en. */
 	//#endregion
 	//#region js/static/copy.ts
 	/** The button as a string. */
-	function markup$4(options) {
+	function markup$6(options) {
 		var _options$lang, _options$variant, _options$value, _options$label;
 		const words = COPY_WORDS[(_options$lang = options.lang) !== null && _options$lang !== void 0 ? _options$lang : "fr"];
 		return `<button class="ud-btn ud-btn-${(_options$variant = options.variant) !== null && _options$variant !== void 0 ? _options$variant : "outline"} ud-copy" type="button"${attr("data-ud-copy", (_options$value = options.value) !== null && _options$value !== void 0 ? _options$value : options.fromId ? null : "")}${attr("data-ud-copy-from", options.fromId)}><span class="ud-copy-label">${esc((_options$label = options.label) !== null && _options$label !== void 0 ? _options$label : words.copy)}</span></button>`;
@@ -433,7 +449,7 @@ Words follow <html lang>: French, or English for en. */
 		if (label && saved !== null) label.textContent = saved;
 	}
 	/** Mounts every ud-copy button in root, and the page's polite region. */
-	function mount$4(root) {
+	function mount$5(root) {
 		const buttons = within(root, "button.ud-copy");
 		for (const button of buttons) {
 			if (!claim(button, "Copy")) continue;
@@ -445,6 +461,19 @@ Words follow <html lang>: French, or English for en. */
 		}
 		const doc = root instanceof Document ? root : root.ownerDocument;
 		if (doc && buttons.length > 0) status(doc);
+	}
+	//#endregion
+	//#region js/static/code-block.ts
+	/** The block as a string. */
+	function markup$5(options) {
+		const region = options.label ? `${attr("role", "region")}${attr("aria-label", options.label)}` : "";
+		const copy = options.copy === false ? "" : markup$6({
+			value: options.code,
+			fromId: options.id,
+			variant: "ghost",
+			lang: options.lang
+		});
+		return `<div class="ud-code-block"${region}${attr("data-wrap", options.wrap === true)}><pre tabindex="0"><code${attr("id", options.id)}>${esc(options.code)}</code></pre>${copy}</div>`;
 	}
 	//#endregion
 	//#region js/static/dialog.ts
@@ -472,7 +501,7 @@ Words follow <html lang>: French, or English for en. */
 		return `<dialog class="${cls}"${attr("id", options.id)}${sizeAttr}${attr("aria-labelledby", `${options.id}-title`)}${attr("aria-describedby", options.description ? `${options.id}-description` : null)}>` + header(options.id, options.title, options.description) + ((_options$body = options.body) !== null && _options$body !== void 0 ? _options$body : "") + (options.footer ? `<div class="ud-dialog-footer">${options.footer}</div>` : "") + (options.hideClose ? "" : `<button class="ud-dialog-close" type="button" data-ud-close${attr("aria-label", (_options$closeLabel = options.closeLabel) !== null && _options$closeLabel !== void 0 ? _options$closeLabel : DIALOG_WORDS[lang].close)}></button>`) + `</dialog>`;
 	}
 	/** A dialog as a string. */
-	function markup$3(options) {
+	function markup$4(options) {
 		var _options$size;
 		return frame("ud-dialog", (_options$size = options.size) !== null && _options$size !== void 0 ? _options$size : "md", options);
 	}
@@ -642,7 +671,7 @@ Words follow <html lang>: French, or English for en. */
 	}
 	var openersBound = /* @__PURE__ */ new WeakSet();
 	/** Mounts every ud-dialog and ud-sheet in root, and the openers of the document. */
-	function mount$3(root) {
+	function mount$4(root) {
 		for (const dialog of within(root, "dialog.ud-dialog, dialog.ud-sheet")) mountDialog(dialog);
 		const doc = root instanceof Document ? root : root.ownerDocument;
 		if (!doc || openersBound.has(doc)) return;
@@ -655,6 +684,46 @@ Words follow <html lang>: French, or English for en. */
 			if (id && open(id, opener)) event.preventDefault();
 		});
 	}
+	//#endregion
+	//#region registry/new-york/ui/view-state.ts
+	var FILTER_BAR_WORDS = {
+		fr: {
+			add: "Filtre",
+			addRow: "Ajouter un filtre",
+			fields: "Filtrer par",
+			clear: "Effacer",
+			done: "Terminé",
+			filters: (count) => count ? `Filtres (${count})` : "Filtres",
+			title: "Filtres",
+			live: "Les changements s'appliquent tout de suite.",
+			is: "est",
+			isNot: "n'est pas",
+			operator: (field) => `Opérateur du filtre ${field}`,
+			remove: (field) => `Retirer le filtre ${field}`,
+			chip: (field) => `Filtre ${field}`,
+			count: (count, plural) => `${count} ${plural !== null && plural !== void 0 ? plural : "valeurs"}`,
+			result: (count) => count === 1 ? "1 résultat" : `${count} résultats`,
+			bar: "Filtres"
+		},
+		en: {
+			add: "Filter",
+			addRow: "Add filter",
+			fields: "Filter by",
+			clear: "Clear",
+			done: "Done",
+			filters: (count) => count ? `Filters (${count})` : "Filters",
+			title: "Filters",
+			live: "Changes apply at once.",
+			is: "is",
+			isNot: "is not",
+			operator: (field) => `${field} filter operator`,
+			remove: (field) => `Remove ${field} filter`,
+			chip: (field) => `${field} filter`,
+			count: (count, plural) => `${count} ${plural !== null && plural !== void 0 ? plural : "values"}`,
+			result: (count) => count === 1 ? "1 result" : `${count} results`,
+			bar: "Filters"
+		}
+	};
 	//#endregion
 	//#region js/static/kbd.ts
 	var KBD_KEYS = {
@@ -745,18 +814,152 @@ Words follow <html lang>: French, or English for en. */
 		return `<kbd class="ud-kbd"${hidden ? attr("aria-hidden", "true") : ""}${attr("data-ud-key", named)}>${esc(kbdLabel(key, "other", lang))}</kbd>`;
 	}
 	/** The keycap, or the group of keycaps, as a string. */
-	function markup$2({ keys, lang = "fr" }) {
+	function markup$3({ keys, lang = "fr" }) {
 		const parts = keys.split("+").filter(Boolean);
 		if (parts.length === 1) return cap(parts[0], lang, true);
 		return `<span class="ud-kbd-group" aria-hidden="true">${parts.map((key) => cap(key, lang, false)).join("")}</span>`;
 	}
 	/** On a Mac, each named keycap shows the Mac's symbol. */
-	function mount$2(root, platform = kbdPlatform()) {
+	function mount$3(root, platform = kbdPlatform()) {
 		for (const cap of within(root, ".ud-kbd[data-ud-key]")) {
 			var _cap$getAttribute;
 			if (!claim(cap, "Kbd") || platform === "other") continue;
 			cap.textContent = kbdLabel((_cap$getAttribute = cap.getAttribute("data-ud-key")) !== null && _cap$getAttribute !== void 0 ? _cap$getAttribute : "", "mac", pageLanguage(cap));
 		}
+	}
+	//#endregion
+	//#region js/static/filter-bar.ts
+	var option = (value, label, selected) => `<option value="${esc(value)}"${attr("selected", selected)}>${esc(label)}</option>`;
+	/** One set filter: the field, the operator, the value and the remove. */
+	function chipMarkup({ field, label, op = "is", single = false, options, value = null, lang = "fr" }) {
+		const words = FILTER_BAR_WORDS[lang];
+		const operator = single ? `<span class="ud-filter-chip-op" data-fixed>${esc(words.is)}</span>` : `<select class="ud-filter-chip-op" aria-label="${esc(words.operator(label))}">${option("is", words.is, op !== "is-not")}${option("is-not", words.isNot, op === "is-not")}</select>`;
+		const values = options.map((item) => option(item.value, item.label, item.value === value)).join("");
+		return `<span class="ud-filter-chip" role="group" aria-label="${esc(words.chip(label))}" data-field="${esc(field)}"><span class="ud-filter-chip-field">${esc(label)}</span>${operator}<select class="ud-filter-chip-value" aria-label="${esc(label)}">${values}</select><button class="ud-filter-chip-remove" type="button" aria-label="${esc(words.remove(label))}"></button></span>`;
+	}
+	/** "+ Filtre": a native select in the ghost button's look, its first option the words. */
+	function addMarkup({ fields, lang = "fr" }) {
+		const words = FILTER_BAR_WORDS[lang];
+		return `<span class="ud-filter-add"><select aria-label="${esc(words.addRow)}">${option("", `+ ${words.add}`, true)}${fields.map((item) => option(item.id, item.label, false)).join("")}</select></span>`;
+	}
+	/** The row: the chips, then "+ Filtre". It wraps. */
+	function barMarkup({ chips = [], add, lang = "fr" } = {}) {
+		var _add$lang;
+		const words = FILTER_BAR_WORDS[lang];
+		const parts = chips.map((chip) => {
+			var _chip$lang;
+			return chipMarkup({
+				...chip,
+				lang: (_chip$lang = chip.lang) !== null && _chip$lang !== void 0 ? _chip$lang : lang
+			});
+		}).join("");
+		return `<div class="ud-filter-bar" role="group" aria-label="${esc(words.bar)}">${parts}${add ? addMarkup({
+			...add,
+			lang: (_add$lang = add.lang) !== null && _add$lang !== void 0 ? _add$lang : lang
+		}) : ""}</div>`;
+	}
+	var MOVES = [
+		"ArrowUp",
+		"ArrowDown",
+		"Home",
+		"End",
+		"PageUp",
+		"PageDown"
+	];
+	var ARROWS = ["ArrowDown", "ArrowUp"];
+	var opens = (event, mac) => event.key === " " || event.key === "F4" || ARROWS.includes(event.key) && (event.altKey || mac);
+	function mountAdd(select, mac) {
+		let fromKeys = false;
+		const reset = () => {
+			fromKeys = false;
+			select.selectedIndex = 0;
+		};
+		const commit = () => {
+			var _ref, _select$closest;
+			const field = select.value;
+			reset();
+			if (!field) return;
+			((_ref = (_select$closest = select.closest(".ud-filter-bar")) !== null && _select$closest !== void 0 ? _select$closest : select.closest(".ud-filter-add")) !== null && _ref !== void 0 ? _ref : select).dispatchEvent(new CustomEvent("ud-filter-add", {
+				bubbles: true,
+				detail: { field }
+			}));
+		};
+		select.addEventListener("mousedown", () => {
+			fromKeys = false;
+		});
+		select.addEventListener("keydown", (event) => {
+			if (event.key === "Enter") {
+				if (select.value) {
+					event.preventDefault();
+					commit();
+				}
+			} else if (opens(event, mac)) fromKeys = false;
+			else if (MOVES.includes(event.key) || event.key.length === 1 && !event.ctrlKey && !event.metaKey && !event.altKey) fromKeys = true;
+		});
+		select.addEventListener("change", () => {
+			if (!fromKeys) commit();
+		});
+		select.addEventListener("blur", () => {
+			if (select.selectedIndex !== 0) reset();
+		});
+	}
+	function mountRemove(button) {
+		button.addEventListener("click", () => {
+			var _chip$getAttribute, _chip$closest;
+			const chip = button.closest(".ud-filter-chip");
+			const field = (_chip$getAttribute = chip === null || chip === void 0 ? void 0 : chip.getAttribute("data-field")) !== null && _chip$getAttribute !== void 0 ? _chip$getAttribute : "";
+			if (!button.dispatchEvent(new CustomEvent("ud-filter-remove", {
+				bubbles: true,
+				cancelable: true,
+				detail: { field }
+			})) || !chip) return;
+			const add = (_chip$closest = chip.closest(".ud-filter-bar")) === null || _chip$closest === void 0 ? void 0 : _chip$closest.querySelector(".ud-filter-add select");
+			chip.remove();
+			add === null || add === void 0 || add.focus();
+		});
+	}
+	/** Mounts every "+ Filtre" select and every chip's remove button in root. */
+	function mount$2(root, platform = kbdPlatform()) {
+		for (const select of within(root, ".ud-filter-add select")) if (claim(select, "FilterAdd")) mountAdd(select, platform === "mac");
+		for (const button of within(root, ".ud-filter-chip button.ud-filter-chip-remove")) if (claim(button, "FilterRemove")) mountRemove(button);
+	}
+	//#endregion
+	//#region registry/new-york/ui/metric-core.ts
+	/** The word a screen reader hears for the direction, before the change (Δ-146). */
+	var METRIC_TREND_WORDS = {
+		fr: {
+			up: "hausse",
+			down: "baisse",
+			flat: "stable"
+		},
+		en: {
+			up: "up",
+			down: "down",
+			flat: "no change"
+		}
+	};
+	/** The direction a tone takes when none is given: positive up, negative down, neutral flat. */
+	var METRIC_DEFAULT_TREND = {
+		positive: "up",
+		negative: "down",
+		neutral: "flat"
+	};
+	//#endregion
+	//#region js/static/metric-card.ts
+	var PATHS = {
+		up: "<path d=\"m5 12 7-7 7 7\"/><path d=\"M12 19V5\"/>",
+		down: "<path d=\"M12 5v14\"/><path d=\"m19 12-7 7-7-7\"/>",
+		flat: "<path d=\"M5 12h14\"/>"
+	};
+	/** The card as a string. */
+	function markup$2(options) {
+		var _options$tone, _options$trend, _options$lang;
+		const tone = (_options$tone = options.tone) !== null && _options$tone !== void 0 ? _options$tone : "neutral";
+		const trend = (_options$trend = options.trend) !== null && _options$trend !== void 0 ? _options$trend : METRIC_DEFAULT_TREND[tone];
+		const words = METRIC_TREND_WORDS[(_options$lang = options.lang) !== null && _options$lang !== void 0 ? _options$lang : "fr"];
+		const change = options.change === void 0 || options.change === null || options.change === "" ? "" : `<div class="ud-metric-card-change"${attr("data-tone", tone)}${attr("data-trend", trend)}><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${PATHS[trend]}</svg><span class="ud-metric-card-trend">${esc(words[trend])} </span>${esc(options.change)}</div>`;
+		const detail = options.detail ? `<div class="ud-metric-card-detail">${esc(options.detail)}</div>` : "";
+		return `<div class="ud-card ud-metric-card"${attr("data-tone", tone)}><p class="ud-metric-card-label">${esc(options.label)}</p><p class="ud-metric-card-value">${esc(options.value)}</p>${change}${detail}</div>`;
 	}
 	//#endregion
 	//#region js/static/product-tile.ts
@@ -1115,7 +1318,7 @@ Words follow <html lang>: French, or English for en. */
 		if (options.assertive) element.setAttribute("role", "alert");
 		const icon = tone === "plain" ? "" : `<span class="ud-badge ud-badge-icon ud-badge-${tone} ud-toast-icon" role="img"${attr("aria-label", TONE_WORDS[options.lang][tone])}></span>`;
 		const description = options.description ? `<p class="ud-toast-description">${esc(options.description)}</p>` : "";
-		const action = options.action ? `<button class="ud-btn ud-btn-ghost ud-toast-action" type="button" data-ud-toast-action${attr("aria-keyshortcuts", options.action.shortcut ? "Control+Z Meta+Z" : null)}>${esc(options.action.label)}${options.action.shortcut ? markup$2({
+		const action = options.action ? `<button class="ud-btn ud-btn-ghost ud-toast-action" type="button" data-ud-toast-action${attr("aria-keyshortcuts", options.action.shortcut ? "Control+Z Meta+Z" : null)}>${esc(options.action.label)}${options.action.shortcut ? markup$3({
 			keys: "mod+z",
 			lang: options.lang
 		}) : ""}</button>` : "";
@@ -1198,7 +1401,16 @@ Words follow <html lang>: French, or English for en. */
 		record.committed = true;
 		(_record$onCommit = record.onCommit) === null || _record$onCommit === void 0 || _record$onCommit.call(record);
 	}
-	/** Undoes one entry: closes its toast, runs it, then says so; a failure says so and stays. A redoable entry keeps its record. */
+	/** The line under a failed undo or redo: the caller's reason, else the title; a reason that throws keeps the title (Δ-279). */
+	function failureLine(record, error, title) {
+		if (!record || !record.reason) return title;
+		try {
+			return record.reason(error) || title;
+		} catch {
+			return title;
+		}
+	}
+	/** Undoes one entry: closes its toast, runs it, then says so; a failure says so, in the caller's words when given, and stays. A redoable entry keeps its record. */
 	async function runUndo(entry) {
 		var _record$words;
 		const record = records.get(entry.id);
@@ -1212,8 +1424,11 @@ Words follow <html lang>: French, or English for en. */
 		try {
 			await undoStack.undo(entry);
 			show("success", words.undone, said);
-		} catch {
-			show("danger", words.undoFailed, said);
+		} catch (error) {
+			show("danger", words.undoFailed, {
+				...said,
+				description: failureLine(record, error, entry.title)
+			});
 		} finally {
 			if (!entry.redo) records.delete(entry.id);
 		}
@@ -1236,11 +1451,11 @@ Words follow <html lang>: French, or English for en. */
 			await undoStack.redo();
 			if (record) record.undone = false;
 			show("success", redoneTitle(words, lang, entry.title), said);
-		} catch {
+		} catch (error) {
 			records.delete(entry.id);
 			show("danger", words.redoFailed, {
 				...said,
-				description: entry.title
+				description: failureLine(record, error, entry.title)
 			});
 		}
 	}
@@ -1260,7 +1475,8 @@ Words follow <html lang>: French, or English for en. */
 			onCommit: options.onCommit,
 			words,
 			lang,
-			from: options.from
+			from: options.from,
+			reason: options.reason
 		};
 		records.set(id, record);
 		const redo = options.redo && !options.hold ? options.redo : void 0;
@@ -1374,13 +1590,14 @@ Words follow <html lang>: French, or English for en. */
 	//#region js/static/index.ts
 	/** Mounts every static part inside root (the document by default). Safe to call again: a part mounts once. */
 	function mount(root = document) {
-		mount$3(root);
-		mount$1(root);
-		mount$5(root);
 		mount$4(root);
+		mount$1(root);
 		mount$6(root);
-		mount$2(root);
+		mount$5(root);
 		mount$7(root);
+		mount$3(root);
+		mount$8(root);
+		mount$2(root);
 	}
 	window.udStatic = {
 		mount,
@@ -1393,16 +1610,21 @@ Words follow <html lang>: French, or English for en. */
 		redo: redoLast,
 		undoStack,
 		markup: {
-			dialog: markup$3,
+			dialog: markup$4,
 			sheet: sheetMarkup,
 			confirm: confirmMarkup,
 			toastRegion: markup,
-			choiceGroup: markup$5,
+			choiceGroup: markup$7,
 			swatchPicker: swatchMarkup,
 			productTile: markup$1,
-			copyButton: markup$4,
-			checkbox: markup$6,
-			kbd: markup$2
+			copyButton: markup$6,
+			checkbox: markup$8,
+			kbd: markup$3,
+			filterBar: barMarkup,
+			filterChip: chipMarkup,
+			filterAdd: addMarkup,
+			codeBlock: markup$5,
+			metricCard: markup$2
 		}
 	};
 	if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", () => mount(document), { once: true });

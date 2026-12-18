@@ -3687,15 +3687,13 @@ html:has(.ud-dialog:modal, .ud-sheet:modal) { overflow: hidden; }
 
 /* Wave 5 slice 5 (integration): its rules here. */
 
-/* v5.1.0 slice A (lists): its rules here. */
-
-/* v5.1.0 slice B (board): its rules here. */
+/* v5.1.0: board. */
 /* A read-only board (Δ-269): nothing lifts, so a card takes no grab cursor (its title's pointer is its
    one press, as at rest) and a long press is the platform's again: a link title's callout. The lift's
    ring never shows: no press arms a card here. */
 .ud-board[data-read-only] .ud-board-card { -webkit-touch-callout: default; }
 
-/* v5.1.0 slice C (choice detail): its rules here. */
+/* v5.1.0: choice detail. */
 /* A rows choice's second line (Δ-271 proposed): under the label, on a line of its own, lined up with
    the label past the mark (1rem) and the gap; quiet, a step smaller. A choice that cannot be had keeps
    its disabled colour. The React row draws the same (choice-group.tsx). */
@@ -3710,7 +3708,7 @@ html:has(.ud-dialog:modal, .ud-sheet:modal) { overflow: hidden; }
 }
 .ud-choice:disabled .ud-choice-description { color: inherit; }
 
-/* v5.1.0 slice D (app shell): its rules here. */
+/* v5.1.0: app shell. */
 
 /* No sidebar (v5.1.0, D-119 proposed, amends D-19): a tool with one screen leaves the sidebar out.
    AppShell sidebar="none" writes data-sidebar="none" on the shell; a static page writes it on
@@ -3733,7 +3731,7 @@ html:has(.ud-dialog:modal, .ud-sheet:modal) { overflow: hidden; }
   [data-sidebar="auto"] :is([data-slot="app-shell-sidebar"], .ud-app-shell-sidebar) [data-slot="nav-item-count-loading"] { display: none; }
 }
 
-/* v5.1.0 slice F (static twins): its rules here. */
+/* v5.1.0: static twins. */
 
 /* Static filter row: the twin of FilterBar for a page without React (v5.1.0, Δ-282), written by
    udStatic.markup.filterBar or the Python filter_bar, run by dist/ud-static.js.

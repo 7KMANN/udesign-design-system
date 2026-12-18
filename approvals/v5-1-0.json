@@ -1,0 +1,758 @@
+{
+  "id": "v5-1-0",
+  "title": "v5.1.0: Shared parts and rules",
+  "version": "v5.1.0",
+  "created": "2026-12-18",
+  "source": "docs/superpowers/plans/2026-12-17-v5.1.0-parts-and-rules.md",
+  "intro": "v5.1.0 adds the parts two or more tools built on their own (a field that saves when you leave it, an address with suggestions, a section that folds with its buttons, who else is viewing), changes three rules, and gives pages without React the filter row, the code block and the metric card. Each item shows its page live, with pictures; nothing is released until you answer.",
+  "groups": [
+    {
+      "id": "lists",
+      "title": "Lists and rows"
+    },
+    {
+      "id": "figures",
+      "title": "Figures, tables and boards"
+    },
+    {
+      "id": "pickers",
+      "title": "Pickers and menus"
+    },
+    {
+      "id": "shell",
+      "title": "The shell and the record"
+    },
+    {
+      "id": "confirm",
+      "title": "Confirm and undo"
+    },
+    {
+      "id": "static",
+      "title": "Filters and pages without React"
+    }
+  ],
+  "items": [
+    {
+      "id": "v510-list-static",
+      "group": "lists",
+      "kind": "change",
+      "title": "A row with nothing to open reads as text",
+      "what": "A list row with nothing to open, such as a machine with its on and off switch, no longer looks pressable: no hand, no hover and no press. Its switch still works in place, and the keys still move to it.",
+      "try": "In 'Nothing to open', hover the machine's name: nothing changes. Press Arrêter: it works.",
+      "records": [
+        "Δ-261"
+      ],
+      "page": "?component=list-row&quadrants=1",
+      "views": [
+        "light"
+      ],
+      "images": [
+        {
+          "src": "v5-1-0/A-list-static-light.png",
+          "label": "Light: the React row (top) and the static one"
+        },
+        {
+          "src": "v5-1-0/A-list-static-dark.png",
+          "label": "Dark"
+        }
+      ]
+    },
+    {
+      "id": "v510-unselectable",
+      "group": "lists",
+      "kind": "question",
+      "title": "A row that cannot be ticked says why",
+      "what": "A row that cannot be ticked, such as an unpaid line, shows its check disabled and its reason (\"Non payée\"). Ticking it, by a key or a long press, says the reason instead. Where should the reason show?",
+      "try": "In 'Cannot be ticked', hover the list: the unpaid row's check is disabled and its reason shows.",
+      "records": [
+        "Δ-263"
+      ],
+      "page": "?component=list-row&quadrants=1",
+      "views": [
+        "light",
+        "phone"
+      ],
+      "options": [
+        {
+          "value": "meta-place",
+          "label": "The reason in the meta's place, first, shown whenever the checks show (Recommended)",
+          "recommended": true,
+          "asBuilt": true
+        },
+        {
+          "value": "always",
+          "label": "The reason always shown, as the row's first meta"
+        }
+      ],
+      "images": [
+        {
+          "src": "v5-1-0/A-unselectable-light.png",
+          "label": "Light"
+        },
+        {
+          "src": "v5-1-0/A-unselectable-dark.png",
+          "label": "Dark"
+        },
+        {
+          "src": "v5-1-0/A-unselectable-phone.png",
+          "label": "Phone, in selection mode"
+        }
+      ]
+    },
+    {
+      "id": "v510-select-all",
+      "group": "lists",
+      "kind": "question",
+      "title": "A visible \"Tout sélectionner\" for a list",
+      "what": "A list can show \"Tout sélectionner\" at its head: it ticks every row of the page, shows a dash when some are ticked, and clears them when all are. Ctrl or Cmd+A does the same.",
+      "try": "In 'Tout sélectionner at its head', press Tout sélectionner, then tick one row off.",
+      "records": [
+        "Δ-264"
+      ],
+      "page": "?component=list-row&quadrants=1",
+      "views": [
+        "light"
+      ],
+      "options": [
+        {
+          "value": "always",
+          "label": "A \"Tout sélectionner\" check at the list's head, always shown (Recommended)",
+          "recommended": true,
+          "asBuilt": true
+        },
+        {
+          "value": "once-ticked",
+          "label": "Shown only once a row is ticked, beside the count"
+        }
+      ],
+      "images": [
+        {
+          "src": "v5-1-0/A-select-all-light.png",
+          "label": "Light"
+        },
+        {
+          "src": "v5-1-0/A-select-all-dark.png",
+          "label": "Dark"
+        }
+      ]
+    },
+    {
+      "id": "v510-phone-separation",
+      "group": "lists",
+      "kind": "question",
+      "title": "On a phone, rows of two lines are separated",
+      "what": "On a phone, list rows of two lines ran into each other. Each row of two lines now has a thin line above it; rows of one line keep space only, and no row changes height.",
+      "try": "Scroll the job queue on the phone frame.",
+      "records": [
+        "D-118"
+      ],
+      "page": "?page=ops-queue&design=operations",
+      "views": [
+        "phone"
+      ],
+      "options": [
+        {
+          "value": "divider",
+          "label": "A 1px row divider between rows of two lines (Recommended)",
+          "recommended": true,
+          "asBuilt": true
+        },
+        {
+          "value": "space",
+          "label": "A larger space between rows, no line"
+        },
+        {
+          "value": "inset",
+          "label": "A divider inset to the title's edge"
+        }
+      ],
+      "images": [
+        {
+          "src": "v5-1-0/A-phone-separation-phone-before.png",
+          "label": "Before (v5.0.1)"
+        },
+        {
+          "src": "v5-1-0/A-phone-separation-phone.png",
+          "label": "After"
+        }
+      ]
+    },
+    {
+      "id": "v510-peek-two-lists",
+      "group": "lists",
+      "kind": "change",
+      "title": "Two lists, one side panel",
+      "what": "On a page with two lists (jobs and machines), one side panel serves both: a machine opened while a job shows replaces it, and one Back closes the panel and stays on the page.",
+      "try": "In 'Two lists, one peek', open a job, then a machine, then press Back.",
+      "records": [
+        "Δ-265"
+      ],
+      "page": "?component=peek",
+      "views": [
+        "light"
+      ],
+      "images": [
+        {
+          "src": "v5-1-0/A-peek-two-lists-light.png",
+          "label": "The two lists and the panel, 1200"
+        }
+      ]
+    },
+    {
+      "id": "v510-money-3",
+      "group": "figures",
+      "kind": "change",
+      "title": "Unit costs with three decimals in the edit grid",
+      "what": "A money column can now hold a unit cost at three decimals: 0,035 $ shows, edits and saves as 0,035, and a fourth decimal rounds as a person would (0,0045 to 0,005). Line totals stay at the cent.",
+      "try": "In 'Unit costs, three decimals', click Fil's 0,035 $ once, type 0,0045 (a typed key replaces the value) and press Enter: it saves 0,005 $.",
+      "records": [
+        "Δ-266"
+      ],
+      "page": "?component=edit-grid&quadrants=1",
+      "views": [
+        "light",
+        "phone"
+      ],
+      "images": [
+        {
+          "src": "v5-1-0/B-money-3-light.png",
+          "label": "Light"
+        },
+        {
+          "src": "v5-1-0/B-money-3-dark.png",
+          "label": "Dark"
+        },
+        {
+          "src": "v5-1-0/B-money-3-phone.png",
+          "label": "Phone, the line's drawer"
+        }
+      ]
+    },
+    {
+      "id": "v510-drawer-figure",
+      "group": "figures",
+      "kind": "change",
+      "title": "On a phone, a cost's field starts with its exact figure",
+      "what": "In the edit grid's drawer on a phone, a cost's field started with the figure as shown, sign included (\"5,85 $\"), and a 0,035 kept in cents started rounded (\"0,04 $\"). It now starts with the plain exact figure, as on a computer, and saves nothing if left as it was.",
+      "try": "In 'Phone, 375px', open Tuques, then tap Coût unitaire: the field reads 5,85.",
+      "records": [
+        "Δ-286"
+      ],
+      "page": "?component=edit-grid&quadrants=1",
+      "views": [
+        "light",
+        "phone"
+      ],
+      "images": [
+        {
+          "src": "v5-1-0/R-drawer-figure-phone.png",
+          "label": "Phone: Coût unitaire open in the drawer"
+        }
+      ]
+    },
+    {
+      "id": "v510-committed-input",
+      "group": "figures",
+      "kind": "change",
+      "title": "CommittedInput: a field that saves when you leave it",
+      "what": "An always-open field that saves on blur or Enter, never while typing, and only when the value changed. It reads French and English figures and a $. A slow save shows a spinner at the field's end; a refused one puts the value back and says why.",
+      "try": "In 'Number and money', replace 12,50 with $12.50 and leave the field: nothing saves. In 'Refused', change Rabais and press Enter.",
+      "records": [
+        "Δ-267"
+      ],
+      "page": "?component=committed-input&quadrants=1",
+      "views": [
+        "light",
+        "phone"
+      ],
+      "images": [
+        {
+          "src": "v5-1-0/B-committed-input-light.png",
+          "label": "Light"
+        },
+        {
+          "src": "v5-1-0/B-committed-input-dark.png",
+          "label": "Dark"
+        },
+        {
+          "src": "v5-1-0/B-committed-input-phone.png",
+          "label": "Phone"
+        }
+      ]
+    },
+    {
+      "id": "v510-table-current",
+      "group": "figures",
+      "kind": "change",
+      "title": "A table marks the row its side panel shows",
+      "what": "A table now keeps the row its side panel shows in the hover tone, as a list row does. A ticked row keeps its fill, high-contrast mode draws a frame, and on a phone the row's list row is marked.",
+      "try": "In 'Current row, the peek’s', press another row's title: the mark moves.",
+      "records": [
+        "Δ-268"
+      ],
+      "page": "?component=data-table&quadrants=1",
+      "views": [
+        "light",
+        "phone"
+      ],
+      "images": [
+        {
+          "src": "v5-1-0/B-table-current-light.png",
+          "label": "Light"
+        },
+        {
+          "src": "v5-1-0/B-table-current-dark.png",
+          "label": "Dark"
+        },
+        {
+          "src": "v5-1-0/B-table-current-phone.png",
+          "label": "Phone"
+        },
+        {
+          "src": "v5-1-0/B-table-current-forced.png",
+          "label": "High contrast"
+        }
+      ]
+    },
+    {
+      "id": "v510-board-read-only",
+      "group": "figures",
+      "kind": "change",
+      "title": "A board nobody moves from this page is read-only",
+      "what": "A board whose cards this page cannot move now lifts nothing (Space, S, a held press, a drag), leaves the moves out of its cards' menus, and says \"Flèches pour parcourir, Entrée pour ouvrir.\" The arrows move and Enter opens. A card with nothing else in its menu has no •••.",
+      "try": "In 'Read-only', hold a card and drag it: nothing lifts, and the release opens it.",
+      "records": [
+        "Δ-269"
+      ],
+      "page": "?component=board&quadrants=1",
+      "views": [
+        "light",
+        "phone"
+      ],
+      "images": [
+        {
+          "src": "v5-1-0/B-board-read-only-light.png",
+          "label": "Light"
+        },
+        {
+          "src": "v5-1-0/B-board-read-only-dark.png",
+          "label": "Dark"
+        },
+        {
+          "src": "v5-1-0/B-board-read-only-phone.png",
+          "label": "Phone"
+        }
+      ]
+    },
+    {
+      "id": "v510-autocomplete",
+      "group": "pickers",
+      "kind": "change",
+      "title": "Autocomplete: an address with suggestions as you type",
+      "what": "Type at least two characters: the server's suggestions show under the field, each with its town on a second line. Arrows then Enter pick one; Enter alone keeps your text.",
+      "try": "In the phone frame, type 1200 rue S, press Down twice, then Enter.",
+      "records": [
+        "Δ-270"
+      ],
+      "page": "?component=autocomplete&quadrants=1",
+      "views": [
+        "light",
+        "phone"
+      ],
+      "images": [
+        {
+          "src": "v5-1-0/C-autocomplete-light.png",
+          "label": "Open, 1024"
+        },
+        {
+          "src": "v5-1-0/C-autocomplete-phone.png",
+          "label": "In a dialog, 375"
+        }
+      ]
+    },
+    {
+      "id": "v510-option-detail",
+      "group": "pickers",
+      "kind": "change",
+      "title": "Options with a second line and a price",
+      "what": "A picker's option can show a quiet second line and a figure at its end; a choice list's row can show a second line under its label.",
+      "try": "In 'Open, a second line and a detail', read Purolator Ground's second line and its $18.40.",
+      "records": [
+        "Δ-271"
+      ],
+      "page": "?component=picker&quadrants=1",
+      "views": [
+        "light",
+        "phone"
+      ],
+      "images": [
+        {
+          "src": "v5-1-0/C-option-detail-light.png",
+          "label": "Picker, 1024"
+        },
+        {
+          "src": "v5-1-0/C-option-detail-phone.png",
+          "label": "Picker, 375"
+        },
+        {
+          "src": "v5-1-0/C-option-detail-rows-light.png",
+          "label": "Choice rows, React and static"
+        }
+      ]
+    },
+    {
+      "id": "v510-no-sidebar",
+      "group": "shell",
+      "kind": "question",
+      "title": "A tool with one screen has no sidebar",
+      "what": "A tool with one screen, such as Gatts, no longer keeps a sidebar for a single link: the work takes the whole width and the logo leads the toolbar. Where should the Appearance setting go?",
+      "try": "In 'No sidebar, 1280px', open Apparence from the toolbar.",
+      "records": [
+        "D-119"
+      ],
+      "page": "?component=app-shell&quadrants=1",
+      "views": [
+        "light",
+        "phone"
+      ],
+      "options": [
+        {
+          "value": "toolbar-button",
+          "label": "The logo at the toolbar's start, Appearance behind a toolbar button (Recommended)",
+          "recommended": true,
+          "asBuilt": true
+        },
+        {
+          "value": "more-menu",
+          "label": "The logo at the toolbar's start, Appearance in the toolbar's \"•••\""
+        }
+      ],
+      "images": [
+        {
+          "src": "v5-1-0/D-no-sidebar-light.png",
+          "label": "Option a, 1280"
+        },
+        {
+          "src": "v5-1-0/D-no-sidebar-phone.png",
+          "label": "Option a, phone"
+        },
+        {
+          "src": "v5-1-0/D-no-sidebar-more-light.png",
+          "label": "Option b, in the •••"
+        }
+      ]
+    },
+    {
+      "id": "v510-nav-count",
+      "group": "shell",
+      "kind": "change",
+      "title": "A sidebar count holds its room while it loads",
+      "what": "While a sidebar count loads, a quiet placeholder the count's size holds its room, so nothing moves when the figure comes.",
+      "try": "In 'The count while it loads', press Recharger.",
+      "records": [
+        "Δ-275"
+      ],
+      "page": "?component=nav-item&quadrants=1",
+      "views": [
+        "light"
+      ],
+      "images": [
+        {
+          "src": "v5-1-0/D-nav-count-light.png",
+          "label": "Light: the first row still loading"
+        },
+        {
+          "src": "v5-1-0/D-nav-count-dark.png",
+          "label": "Dark"
+        }
+      ]
+    },
+    {
+      "id": "v510-fold",
+      "group": "shell",
+      "kind": "change",
+      "title": "A section that folds, with its own buttons",
+      "what": "A section folds from its title while its own buttons sit beside it, such as a garment line's Dupliquer and Retirer, or a project group's progress and Détails.",
+      "try": "In 'A garment line', fold Casquettes from its title: Dupliquer and Retirer stay beside it and work.",
+      "records": [
+        "Δ-276"
+      ],
+      "page": "?component=fold&quadrants=1",
+      "views": [
+        "light"
+      ],
+      "images": [
+        {
+          "src": "v5-1-0/D-fold-light.png",
+          "label": "A garment line"
+        },
+        {
+          "src": "v5-1-0/D-fold-dark.png",
+          "label": "Dark"
+        },
+        {
+          "src": "v5-1-0/D-fold-project-light.png",
+          "label": "A project group"
+        },
+        {
+          "src": "v5-1-0/D-fold-folded-light.png",
+          "label": "Folded"
+        }
+      ]
+    },
+    {
+      "id": "v510-presence",
+      "group": "shell",
+      "kind": "question",
+      "title": "Who else is viewing a record",
+      "what": "A record's header shows who else has it open: their small avatars, then \"+2\" past three. A screen reader hears one sentence, \"Aussi sur cette fiche : Jules, Maya, Léa et 2 autres\", and the names show on hover or focus. A list row shows a green dot.",
+      "try": "Hover the avatars in the record header, then Tab to them.",
+      "records": [
+        "Δ-277"
+      ],
+      "page": "?component=presence&quadrants=1",
+      "views": [
+        "light",
+        "phone"
+      ],
+      "options": [
+        {
+          "value": "three-avatars",
+          "label": "Three avatars then +n, named by one sentence, the names in a tooltip (Recommended)",
+          "recommended": true,
+          "asBuilt": true
+        },
+        {
+          "value": "two-avatars",
+          "label": "Two avatars then +n"
+        },
+        {
+          "value": "first-names",
+          "label": "A line of first names, no avatars"
+        }
+      ],
+      "images": [
+        {
+          "src": "v5-1-0/D-presence-light.png",
+          "label": "In a record header"
+        },
+        {
+          "src": "v5-1-0/D-presence-dark.png",
+          "label": "Dark"
+        },
+        {
+          "src": "v5-1-0/D-presence-phone.png",
+          "label": "Phone"
+        },
+        {
+          "src": "v5-1-0/D-presence-tooltip-light.png",
+          "label": "The tooltip"
+        },
+        {
+          "src": "v5-1-0/D-presence-rows-light.png",
+          "label": "A dot in a row"
+        },
+        {
+          "src": "v5-1-0/D-presence-counts-light.png",
+          "label": "1, 2, 3 and 5 people"
+        }
+      ]
+    },
+    {
+      "id": "v510-confirm-refusal",
+      "group": "confirm",
+      "kind": "change",
+      "title": "A confirm's refusal says why, with a way forward",
+      "what": "When a confirm is refused, the dialog can now say why (Maya changed the order at 14:32, after it opened) and offer what to do next: Recharger closes, Réessayer runs it again. A refusal with no cause keeps its one line.",
+      "try": "On the Live row, tick \"The server refuses\", press Passer la commande, then Réessayer and Recharger. Compare \"Open, refused\" with \"Open, refused with its cause\".",
+      "records": [
+        "Δ-278"
+      ],
+      "page": "?component=confirm-dialog&quadrants=1",
+      "views": [
+        "light",
+        "phone"
+      ],
+      "images": [
+        {
+          "src": "v5-1-0/E-confirm-refusal-light.png",
+          "label": "Light: a refusal before (top) and with its cause (bottom)"
+        },
+        {
+          "src": "v5-1-0/E-confirm-refusal-dark.png",
+          "label": "Dark"
+        },
+        {
+          "src": "v5-1-0/E-confirm-refusal-phone.png",
+          "label": "Phone, 375px"
+        }
+      ]
+    },
+    {
+      "id": "v510-undo-reason",
+      "group": "confirm",
+      "kind": "change",
+      "title": "A failed undo says why, in the caller's words",
+      "what": "When an undo fails, the line under \"Impossible d'annuler\" can now say why (\"Maya l'a déjà expédiée\") instead of repeating the change's name. A raw error message never shows.",
+      "try": "Press \"Undo that fails, with its reason\" on the Live row, then Annuler. Compare \"Error, stays until closed\" with \"Undo failed, with its reason\".",
+      "records": [
+        "Δ-279"
+      ],
+      "page": "?component=toaster&quadrants=1",
+      "views": [
+        "light"
+      ],
+      "images": [
+        {
+          "src": "v5-1-0/E-undo-reason-light.png",
+          "label": "Light: the title alone (top), the reason (bottom)"
+        },
+        {
+          "src": "v5-1-0/E-undo-reason-dark.png",
+          "label": "Dark"
+        }
+      ]
+    },
+    {
+      "id": "v510-confirm-safer",
+      "group": "confirm",
+      "kind": "change",
+      "title": "Confirm where it is safer",
+      "what": "A step that closes, finishes or hands something off, that others see at once, or that has a warning to read first now confirms with the neutral button instead of applying at once with Annuler. Small everyday edits keep the quiet undo, and a delete stays red.",
+      "try": "On \"Confirm or undo (D-117)\", press Fermer la boutique (it asks first), then Renommer (it applies at once with Annuler).",
+      "records": [
+        "D-117"
+      ],
+      "page": "?component=confirm-dialog&quadrants=1",
+      "views": [
+        "light"
+      ],
+      "images": [
+        {
+          "src": "v5-1-0/E-confirm-safer-light.png",
+          "label": "Light: confirm or undo, and closing a Boutique"
+        },
+        {
+          "src": "v5-1-0/E-confirm-safer-dark.png",
+          "label": "Dark"
+        }
+      ]
+    },
+    {
+      "id": "v510-filter-single",
+      "group": "static",
+      "kind": "question",
+      "title": "A filter that takes one value says \"est\" as plain text",
+      "what": "Some lists can only filter by one value and cannot say \"is not\" (GlobalVision's paid status). Their chip now says \"est\" as plain text and its list takes one choice.",
+      "try": "In 'A single field', open Paiement's value and pick Payé: the list closes on the choice.",
+      "records": [
+        "Δ-281"
+      ],
+      "page": "?component=filter-bar&quadrants=1",
+      "views": [
+        "light",
+        "phone"
+      ],
+      "options": [
+        {
+          "value": "est-text",
+          "label": "\"est\" as plain text, so every chip reads the same (Recommended)",
+          "recommended": true,
+          "asBuilt": true
+        },
+        {
+          "value": "no-operator",
+          "label": "No operator: \"Statut : Payé\""
+        }
+      ],
+      "images": [
+        {
+          "src": "v5-1-0/F-filter-single-light.png",
+          "label": "Desk"
+        },
+        {
+          "src": "v5-1-0/F-filter-single-phone.png",
+          "label": "Phone"
+        }
+      ]
+    },
+    {
+      "id": "v510-static-filter",
+      "group": "static",
+      "kind": "change",
+      "title": "Pages without React get the filter row with + Filtre",
+      "what": "Static pages (Gatts, Parquet) get the same filter chips plus a \"+ Filtre\" list that looks like the ghost button; picking a field adds its chip.",
+      "try": "Look at the 'Static ud-filter-bar' rows.",
+      "records": [
+        "Δ-282"
+      ],
+      "page": "?component=filter-bar&quadrants=1",
+      "views": [
+        "light",
+        "phone"
+      ],
+      "images": [
+        {
+          "src": "v5-1-0/F-static-filter-light.png",
+          "label": "Static catalog, desk"
+        },
+        {
+          "src": "v5-1-0/F-static-filter-phone.png",
+          "label": "Static catalog, phone"
+        }
+      ]
+    },
+    {
+      "id": "v510-code-block",
+      "group": "static",
+      "kind": "change",
+      "title": "A code block and inline code",
+      "what": "Code shows exactly as written in the code font on a soft grey; a long line scrolls inside the block, and a Copier button sits beside it.",
+      "try": "Press Tab to reach a block, then the arrow keys to scroll it.",
+      "records": [
+        "Δ-283"
+      ],
+      "page": "?component=code-block&quadrants=1",
+      "views": [
+        "light",
+        "phone"
+      ],
+      "images": [
+        {
+          "src": "v5-1-0/F-code-block-light.png",
+          "label": "React and static"
+        },
+        {
+          "src": "v5-1-0/F-code-block-phone.png",
+          "label": "Static catalog, phone"
+        }
+      ]
+    },
+    {
+      "id": "v510-static-metric",
+      "group": "static",
+      "kind": "change",
+      "title": "Pages without React get the metric card",
+      "what": "The static metric card is the same as the React one: the figure, the change in its colour with its arrow, and the detail.",
+      "try": "Compare each React row with its 'Static ud-metric-card' row.",
+      "records": [
+        "Δ-284"
+      ],
+      "page": "?component=metric-card&quadrants=1",
+      "views": [
+        "light",
+        "phone"
+      ],
+      "images": [
+        {
+          "src": "v5-1-0/F-static-metric-light.png",
+          "label": "React and static"
+        },
+        {
+          "src": "v5-1-0/F-static-metric-phone.png",
+          "label": "Static catalog, phone"
+        }
+      ]
+    }
+  ]
+}

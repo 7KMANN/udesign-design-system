@@ -14,8 +14,9 @@
                          button or Escape); data-ud-held holds it while an action runs; the focus goes
                          back to the opener. A confirm's form sends "ud-confirm" with detail.waitUntil.
    ud-toast-region       udStatic.toast(title, options), .success, .info, .warning, .error, .dismiss;
-                         udStatic.toast.undo(title, onUndo, { hold, onCommit }): "Annuler" for 8s and
-                         Ctrl or Cmd+Z after; udStatic.undo() undoes the newest change. With
+                         udStatic.toast.undo(title, onUndo, { hold, onCommit, reason }): "Annuler"
+                         for 8s and Ctrl or Cmd+Z after; reason(error) says why a failed undo failed
+                         (Δ-279); udStatic.undo() undoes the newest change. With
                          { redo }, Ctrl or Cmd+Shift+Z or Ctrl+Y redoes it; udStatic.redo() too.
    ud-choice-group       one Tab stop, the arrow keys, Home and End, a bubbling "change" event with
                          { value }; the variants button, swatch and rows.
