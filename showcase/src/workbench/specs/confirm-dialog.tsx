@@ -1,7 +1,8 @@
 import { useState } from 'react';
+import { AlertActions, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
-import { ConfirmDialog } from '@/components/ui/confirm-dialog';
+import { ConfirmDialog, type ConfirmRefusal } from '@/components/ui/confirm-dialog';
 import { examplePage, FramedExample, Note } from '../example-kit';
 import { confirmDialogCompare } from '../overlay-compare';
 import type { ComponentSpec } from '../types';
@@ -9,6 +10,34 @@ import type { ComponentSpec } from '../types';
 // A frame keeps its dialog open: Cancel and Escape change nothing there.
 const keep = () => undefined;
 const wait = (ms: number) => new Promise<void>((resolve) => window.setTimeout(resolve, ms));
+
+// A server's refusal that names its cause (Δ-278): someone changed the record since the confirm opened.
+class ChangedSince extends Error {
+  constructor(readonly by: string, readonly at: string) {
+    super('changed-since');
+  }
+}
+
+// What the Alert holds for that refusal: the cause, then the way forward. Recharger closes, so the
+// page can load the record again; Réessayer runs the confirm again.
+function changedSince({ error, retry, close }: ConfirmRefusal) {
+  if (!(error instanceof ChangedSince)) return undefined;
+  return (
+    <>
+      <AlertDescription>
+        {error.by} a modifié la commande à {error.at}, après l’ouverture de ce message. Rechargez-la pour voir ses changements.
+      </AlertDescription>
+      <AlertActions>
+        <Button size="compact" variant="secondary" onClick={close}>
+          Recharger
+        </Button>
+        <Button size="compact" variant="ghost" onClick={retry}>
+          Réessayer
+        </Button>
+      </AlertActions>
+    </>
+  );
+}
 
 // Behind an open confirm in a frame: the page that opened it.
 const Behind = ({ children }: { children: string }) => (
@@ -43,9 +72,10 @@ function Live() {
           description="Le fournisseur la reçoit tout de suite."
           onConfirm={async () => {
             await wait(1200);
-            if (fail) throw new Error('Le serveur ne répond pas.');
+            if (fail) throw new ChangedSince('Maya', '14 h 32');
             setOrdered((n) => n + 1);
           }}
+          refusal={changedSince}
         />
         <ConfirmDialog
           tone="trash"
@@ -59,7 +89,10 @@ function Live() {
           The server refuses
         </label>
       </div>
-      <Note>Deleted {deleted}, ordered {ordered}. The confirm holds while it runs; a refusal keeps it open with the error inline.</Note>
+      <Note>
+        Deleted {deleted}, ordered {ordered}. The confirm holds while it runs; a refusal keeps it open with the error inline. Passer la commande draws its refusal&apos;s cause and its way
+        forward (refusal, Δ-278): Recharger closes, Réessayer runs it again.
+      </Note>
     </div>
   );
 }
@@ -77,6 +110,7 @@ export default examplePage({
     'D-81: the confirm is destructive, or secondary with tone="trash", with pending. Cancel is outline and takes the focus',
     'D-115 (proposed; Kaleb, 2026-12-16): "Neutral confirm, only when it can\'t be undone (Recommended)": tone="neutral" confirms on the accent, the dialog\'s one',
     'D-40: while onConfirm runs the dialog holds; a rejection keeps it open with the error in an inline Alert',
+    'Δ-278 (proposed, v5.1.0): refusal draws the causes and a way forward (AlertActions) from the value as thrown, in place of its message; retry runs the confirm again, close leaves',
     'D-77 (proposed; Kaleb, Q3): "deletes, invoices and money still confirm first"',
   ],
   examples: [
@@ -127,6 +161,24 @@ export default examplePage({
       ),
     },
     {
+      name: 'Open, refused with its cause',
+      render: () => (
+        <FramedExample component="confirm-dialog" example="Open, refused with its cause" title="ConfirmDialog, a refusal with its cause and its way forward" height="30rem">
+          <Behind>Commander</Behind>
+          <ChangedConfirm />
+        </FramedExample>
+      ),
+    },
+    {
+      name: 'Phone, refused with its cause',
+      render: () => (
+        <FramedExample component="confirm-dialog" example="Phone, refused with its cause" title="ConfirmDialog at 375px, a refusal with its cause" width={375} height="34rem">
+          <Behind>Commander</Behind>
+          <ChangedConfirm />
+        </FramedExample>
+      ),
+    },
+    {
       name: 'Phone, 375px',
       render: () => (
         <FramedExample component="confirm-dialog" example="Phone, 375px" title="ConfirmDialog at 375px" width={375} height="28rem">
@@ -169,6 +221,24 @@ function RefusedConfirm() {
       title="Supprimer 3 commandes"
       description="Les commandes et leurs fichiers ne reviennent pas."
       onConfirm={() => Promise.reject(new Error('Le serveur ne répond pas. Rien n’a été supprimé.'))}
+    >
+      {started ? null : <AutoPress onPress={() => setStarted(true)} />}
+    </ConfirmDialog>
+  );
+}
+
+// Pressed once and refused because the order changed since it opened (Δ-278).
+function ChangedConfirm() {
+  const [started, setStarted] = useState(false);
+  return (
+    <ConfirmDialog
+      open
+      onOpenChange={keep}
+      tone="neutral"
+      title="Passer la commande"
+      description="Le fournisseur la reçoit tout de suite."
+      onConfirm={() => Promise.reject(new ChangedSince('Maya', '14 h 32'))}
+      refusal={changedSince}
     >
       {started ? null : <AutoPress onPress={() => setStarted(true)} />}
     </ConfirmDialog>

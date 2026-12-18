@@ -3,6 +3,7 @@ import { act, fireEvent, render, screen, waitFor, within } from "@testing-librar
 import userEvent from "@testing-library/user-event"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
+import { AlertActions, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { ConfirmDialog } from "@/components/ui/confirm-dialog"
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog"
@@ -396,5 +397,143 @@ describe("ConfirmDialog (W2-20)", () => {
     const dialog = screen.getByRole("alertdialog")
     for (const id of (dialog.getAttribute("aria-describedby") ?? "").split(" ").filter(Boolean)) expect(document.getElementById(id)).not.toBeNull()
     expect(dialog.querySelector('[data-slot="confirm-dialog-body"]')).toBeNull()
+  })
+})
+
+// v5.1.0 (Δ-278 proposed): a server's refusal carries its causes and a way forward ("changed since,
+// Reload"); the danger Alert holds what the caller draws from the error, in place of its message.
+class ChangedSince extends Error {
+  constructor(readonly by: string) {
+    super("changed-since")
+  }
+}
+
+describe("A refusal with its causes and actions (confirm-refusal-actions, Δ-278)", () => {
+  it("draws the caller's causes and actions in the alert, and retry runs onConfirm again", async () => {
+    const thrown = new ChangedSince("Maya")
+    const onConfirm = vi.fn().mockRejectedValueOnce(thrown).mockResolvedValueOnce(undefined)
+    const seen: unknown[] = []
+    render(
+      <ConfirmDialog
+        defaultOpen
+        tone="neutral"
+        title="Fermer la boutique"
+        onConfirm={onConfirm}
+        refusal={({ error, retry }) => {
+          seen.push(error)
+          return (
+            <>
+              <AlertDescription>Modifiée par {(error as ChangedSince).by}</AlertDescription>
+              <AlertActions>
+                <Button size="compact" variant="secondary" onClick={retry}>
+                  Réessayer
+                </Button>
+              </AlertActions>
+            </>
+          )
+        }}
+      />,
+    )
+    const dialog = await screen.findByRole("alertdialog")
+    await userEvent.click(within(dialog).getByRole("button", { name: "Fermer la boutique" }))
+    const alert = await within(dialog).findByRole("alert")
+    expect(alert).toHaveTextContent("L'action a échoué")
+    expect(alert).toHaveTextContent("Modifiée par Maya")
+    // The caller's words take the place of the error's own message.
+    expect(alert).not.toHaveTextContent("changed-since")
+    // The thrown value reaches the caller as it was thrown.
+    expect(seen.at(-1)).toBe(thrown)
+    await userEvent.click(within(alert).getByRole("button", { name: "Réessayer" }))
+    await waitFor(() => expect(screen.queryByRole("alertdialog")).toBeNull())
+    expect(onConfirm).toHaveBeenCalledTimes(2)
+  })
+
+  it("retry hides the refusal, holds the confirm while it runs, and keeps the focus in the dialog", async () => {
+    let reject!: (error: unknown) => void
+    const onConfirm = vi
+      .fn()
+      .mockRejectedValueOnce(new ChangedSince("Maya"))
+      .mockImplementationOnce(() => new Promise<void>((_, r) => (reject = r)))
+    render(
+      <ConfirmDialog
+        defaultOpen
+        title="Supprimer la commande"
+        onConfirm={onConfirm}
+        refusal={({ retry }) => (
+          <AlertActions>
+            <Button size="compact" variant="secondary" onClick={retry}>
+              Réessayer
+            </Button>
+          </AlertActions>
+        )}
+      />,
+    )
+    const dialog = await screen.findByRole("alertdialog")
+    const confirm = within(dialog).getByRole("button", { name: "Supprimer la commande" })
+    await userEvent.click(confirm)
+    await userEvent.click(await within(dialog).findByRole("button", { name: "Réessayer" }))
+    expect(within(dialog).queryByRole("alert")).toBeNull()
+    expect(confirm).toHaveAttribute("aria-busy", "true")
+    // The pressed control is gone: the confirm, which shows the wait, takes the focus.
+    expect(confirm).toHaveFocus()
+    await act(async () => reject(new ChangedSince("Léa")))
+    expect(await within(dialog).findByRole("alert")).toBeInTheDocument()
+    expect(onConfirm).toHaveBeenCalledTimes(2)
+  })
+
+  it("close from the refusal closes the dialog and returns the focus to the trigger", async () => {
+    const onOpenChange = vi.fn()
+    render(
+      <ConfirmDialog
+        trigger={<Button>Clôturer</Button>}
+        title="Clôturer le bon de travail"
+        onConfirm={() => Promise.reject(new ChangedSince("Maya"))}
+        onOpenChange={onOpenChange}
+        refusal={({ close }) => (
+          <>
+            <AlertDescription>Le bon a changé depuis son ouverture.</AlertDescription>
+            <AlertActions>
+              <Button size="compact" variant="secondary" onClick={close}>
+                Recharger
+              </Button>
+            </AlertActions>
+          </>
+        )}
+      />,
+    )
+    const trigger = screen.getByRole("button", { name: "Clôturer" })
+    await userEvent.click(trigger)
+    const dialog = await screen.findByRole("alertdialog")
+    await userEvent.click(within(dialog).getByRole("button", { name: "Clôturer le bon de travail" }))
+    await userEvent.click(await within(dialog).findByRole("button", { name: "Recharger" }))
+    await waitFor(() => expect(screen.queryByRole("alertdialog")).toBeNull())
+    expect(onOpenChange).toHaveBeenLastCalledWith(false, undefined)
+    await waitFor(() => expect(trigger).toHaveFocus())
+    // Opened again, it starts clean: no refusal from the last time.
+    await userEvent.click(trigger)
+    expect(within(await screen.findByRole("alertdialog")).queryByRole("alert")).toBeNull()
+  })
+
+  it("without refusal, the error's message shows as before; a refusal that returns nothing keeps it too", async () => {
+    const { unmount } = render(<ConfirmDialog defaultOpen title="Supprimer la commande" onConfirm={() => Promise.reject(new Error("Le serveur refuse."))} />)
+    let dialog = await screen.findByRole("alertdialog")
+    await userEvent.click(within(dialog).getByRole("button", { name: "Supprimer la commande" }))
+    expect(await within(dialog).findByRole("alert")).toHaveTextContent("Le serveur refuse.")
+    unmount()
+    render(
+      <ConfirmDialog
+        defaultOpen
+        title="Supprimer la commande"
+        onConfirm={() => {
+          throw new Error("Le serveur refuse.")
+        }}
+        refusal={({ error }) => (error instanceof ChangedSince ? <AlertDescription>Modifiée</AlertDescription> : undefined)}
+      />,
+    )
+    dialog = await screen.findByRole("alertdialog")
+    await userEvent.click(within(dialog).getByRole("button", { name: "Supprimer la commande" }))
+    const alert = await within(dialog).findByRole("alert")
+    expect(alert).toHaveTextContent("Le serveur refuse.")
+    expect(alert).not.toHaveTextContent("Modifiée")
   })
 })
