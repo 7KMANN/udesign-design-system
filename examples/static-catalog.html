@@ -594,7 +594,7 @@
                 methode: { label: "Méthode", options: [{ value: "broderie", label: "Broderie" }, { value: "dtf", label: "Impression DTF" }, { value: "ecusson", label: "Écusson" }] },
                 responsable: { label: "Responsable", options: [{ value: "maya", label: "Maya" }, { value: "elise", label: "Élise" }] }
             };
-            var count = function () {
+            var sayFilters = function () {
                 var n = row.querySelectorAll(".ud-filter-chip").length;
                 said.textContent = n === 1 ? "1 filtre appliqué" : n + " filtres appliqués";
             };
@@ -608,7 +608,7 @@
                 add.querySelector('option[value="' + id + '"]').remove();
                 add.hidden = add.querySelectorAll("option").length < 2;
                 chip.querySelector(".ud-filter-chip-value").focus();
-                count();
+                sayFilters();
             });
             row.addEventListener("ud-filter-remove", function (event) {
                 var field = fields[event.detail.field];
@@ -617,9 +617,9 @@
                     add.querySelector("select").insertAdjacentHTML("beforeend", '<option value="' + event.detail.field + '">' + field.label + "</option>");
                     add.hidden = false;
                 }
-                window.setTimeout(count, 0);
+                window.setTimeout(sayFilters, 0);
             });
-            count();
+            sayFilters();
         });
     </script>
 </body>

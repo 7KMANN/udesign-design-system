@@ -1076,6 +1076,7 @@ test("the static filter row: it wraps, + Filtre looks like the ghost button, the
   const body = (selector) => rules.filter((r) => r.selector.split(",").map((s) => s.trim()).includes(selector)).map((r) => r.body).join(";")
   assert.match(body(".ud-filter-bar"), /flex-wrap:\s*wrap/)
   assert.match(body(".ud-filter-bar"), /gap:\s*var\(--space-2\)/)
+  assert.match(body(".ud-filter-add[hidden]"), /display:\s*none/, "a hidden + Filtre stays hidden")
   const add = body(".ud-filter-add > select")
   for (const part of [/appearance:\s*none/, /background:\s*transparent/, /height:\s*var\(--control-height\)/, /min-height:\s*var\(--touch-target-min\)/, /padding:\s*0 var\(--control-padding-x-compact/, /border-radius:\s*var\(--radius\)/, /font-weight:\s*var\(--fw-medium\)/, /cursor:\s*pointer/]) assert.match(add, part)
   assert.match(body(".ud-filter-add > select:hover"), /background:\s*var\(--interactive-hover\)/)

@@ -3655,6 +3655,8 @@ html:has(.ud-dialog:modal, .ud-sheet:modal) { overflow: hidden; }
    its chevron too). Under 768px the selects' text is 16px, so a phone does not zoom on them. */
 .ud-filter-bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); min-width: 0; }
 .ud-filter-add { display: inline-flex; min-width: 0; max-inline-size: 100%; }
+/* A page hides "+ Filtre" once every field has its chip, as AddFilter goes: hidden wins over the display. */
+.ud-filter-bar[hidden], .ud-filter-add[hidden] { display: none; }
 .ud-filter-add > select {
   box-sizing: border-box;
   max-inline-size: 100%;
