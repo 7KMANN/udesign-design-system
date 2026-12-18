@@ -2269,6 +2269,30 @@ html:has(.ud-dialog:modal, .ud-sheet:modal) { overflow: hidden; }
   .ud-list-rows:not([data-slot]) .ud-list-row[data-lead] .ud-list-row-lead { visibility: hidden; }
   .ud-list-rows:not([data-slot]) .ud-list-row:not([data-lead]):has(> .ud-list-row-check) { padding-inline-start: calc(var(--list-row-padding-x, var(--space-4)) + var(--list-row-check-room)); }
 }
+/* A row that cannot be ticked (v5.1.0, Δ-263 proposed): its check is disabled, and its reason ("Non
+   payée") shows whenever the checks show, by the rules above, in the meta's place and tone, first: the
+   second line's start when stacked, after the title on one line. At rest it takes no room; it is
+   still the check's description for a screen reader.
+   <span class="ud-list-row-check"><input type="checkbox" class="ud-checkbox" disabled aria-describedby="r2" aria-label="…"></span>
+   <a class="ud-list-row-title" href="…">…</a>
+   <span class="ud-list-row-unselectable" id="r2">Non payée</span> */
+.ud-list-row-unselectable {
+  order: 2;
+  display: none;
+  align-items: center;
+  min-width: 0;
+  color: var(--muted-foreground);
+  font-size: var(--text-sm, 0.875rem);
+  line-height: var(--text-sm-leading, 1.25rem);
+}
+:is(.ud-list-rows[data-ticking], .ud-list-rows[data-selecting], .ud-list-rows:has(.ud-list-row-check :checked)) .ud-list-row > .ud-list-row-unselectable,
+.ud-list-rows[data-keyboard] .ud-list-row[data-highlighted] > .ud-list-row-unselectable { display: inline-flex; }
+@media (hover: hover) and (pointer: fine) and (min-width: 768px) {
+  .ud-list-row:is(:hover, :has(:focus-visible)) > .ud-list-row-unselectable { display: inline-flex; }
+}
+@media (hover: none), (pointer: coarse), (max-width: 767.98px) {
+  .ud-list-rows:not([data-slot]) .ud-list-row > .ud-list-row-unselectable { display: inline-flex; }
+}
 /* A long press holds the pressed tone; on touch it selects no text and opens no callout. It listens
    on the whole row, the controls too (ListRow). */
 .ud-list-row[data-pressing] { background: var(--interactive-pressed); }
@@ -2363,6 +2387,7 @@ html:has(.ud-dialog:modal, .ud-sheet:modal) { overflow: hidden; }
   .ud-list-row::after { display: none; }
   .ud-list-row-title { flex: 1 1 15rem; }
   .ud-list-row-meta { order: 0; flex-wrap: nowrap; white-space: nowrap; }
+  .ud-list-row-unselectable { order: 0; white-space: nowrap; }
   .ud-list-row-controls { order: 0; margin-inline-start: 0; margin-block: 0; }
 }
 @container ud-list-rows (max-width: 55.98rem) { .ud-list-row-meta > [data-drop="1"] { display: none; } }

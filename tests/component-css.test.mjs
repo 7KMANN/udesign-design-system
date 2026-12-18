@@ -76,8 +76,9 @@ const MIRROR = {
   spinner: ["ud-spinner", "ud-spinner-sm"],
   skeleton: ["ud-skeleton"],
   // Wave 3 slice 1 (W3-03 to W3-06, D-86, D-87, D-88): ListRow renders these classes itself, so the
-  // React row and the static one read one stylesheet (plan 3.10).
-  "list-row": ["ud-list-rows", "ud-list-row", "ud-list-row-check", "ud-list-row-title", "ud-list-row-meta", "ud-list-row-controls", "ud-list-row-actions", "ud-list-group", "ud-list-group-toggle", "ud-list-row-lead"],
+  // React row and the static one read one stylesheet (plan 3.10). v5.1.0 (Δ-263): the reason a row
+  // cannot be ticked, ud-list-row-unselectable.
+  "list-row": ["ud-list-rows", "ud-list-row", "ud-list-row-check", "ud-list-row-title", "ud-list-row-meta", "ud-list-row-controls", "ud-list-row-actions", "ud-list-group", "ud-list-group-toggle", "ud-list-row-lead", "ud-list-row-unselectable"],
   // Wave 3 slice 2 (W3-09, W3-12): DataTable draws with Table, so its static form is ud-table; Pagination
   // writes ud-pagination's own markup, one stylesheet for both (D-95 proposed).
   "data-table": "a static table is ud-table (the row lines, the sticky header, ud-table-sticky-start); sorting, grouping, the selection and virtual rows need script (plan 3.10)",

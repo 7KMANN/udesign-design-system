@@ -425,6 +425,114 @@ describe("ListRow linkAs (list-row-router-link, Δ-262)", () => {
   })
 })
 
+// v5.1.0 (Δ-263, row-unselectable-reason): a row a bulk action cannot apply to (an unpaid line) says
+// why beside its disabled check, and still opens. The caller leaves its id out of useSelection's ids,
+// so Ctrl+A, Shift ranges and "Select all 312" skip it.
+describe("A row that cannot be ticked (row-unselectable-reason, Δ-263)", () => {
+  function Unpaid({ onOpen = () => undefined, ...props }: { onOpen?: (id: string) => void } & Partial<ListRowsProps>) {
+    const selection = useSelection({ ids: JOBS.filter((job) => job.id !== "J-2").map((job) => job.id) })
+    latest = selection
+    const [highlight, setHighlight] = React.useState<string | null>(null)
+    return (
+      <ListRows aria-label="Travaux" selection={selection} highlight={highlight} onHighlightChange={setHighlight} {...props}>
+        {JOBS.map((job) => (
+          <ListRow
+            key={job.id}
+            value={job.id}
+            title={job.title}
+            onOpen={() => onOpen(job.id)}
+            meta={<ListRowMeta>{job.due}</ListRowMeta>}
+            unselectable={job.id === "J-2" ? "Non payée" : undefined}
+          />
+        ))}
+      </ListRows>
+    )
+  }
+  const status = () => within(screen.getByRole("list", { name: "Travaux" }).parentElement!).getByRole("status")
+
+  it("disables its check, describes it by the reason, and its title still opens", async () => {
+    const onOpen = vi.fn()
+    render(<Unpaid onOpen={onOpen} />)
+    const check = screen.getByRole("checkbox", { name: "Sélectionner 48 t-shirts DTF" })
+    expect(check).toHaveAttribute("data-disabled")
+    expect(check).toHaveAccessibleDescription("Non payée")
+    const reason = rowOf("48 t-shirts DTF").querySelector('[data-slot="list-row-unselectable"]')
+    expect(reason).toHaveClass("ud-list-row-unselectable")
+    expect(reason).toHaveTextContent("Non payée")
+    expect(rowOf("48 t-shirts DTF")).toHaveAttribute("data-unselectable")
+    // The other rows' checks are as they were.
+    expect(screen.getByRole("checkbox", { name: "Sélectionner 60 tuques" })).not.toHaveAttribute("data-disabled")
+    expect(rowOf("60 tuques").querySelector('[data-slot="list-row-unselectable"]')).toBeNull()
+    await userEvent.click(screen.getByRole("button", { name: /48 t-shirts DTF/ }))
+    expect(onOpen).toHaveBeenCalledWith("J-2")
+  })
+
+  it("X, Space and a tap in selection mode tick nothing and say the reason", () => {
+    render(<Unpaid defaultSelecting />)
+    act(() => titles()[1].focus())
+    key("x")
+    expect(latest!.count).toBe(0)
+    expect(status()).toHaveTextContent("Non payée")
+    key(" ")
+    key("x", { shiftKey: true })
+    expect(latest!.count).toBe(0)
+    // A Ctrl or Shift press on its title ticks nothing either.
+    fireEvent.click(titles()[1], { ctrlKey: true })
+    fireEvent.click(titles()[1], { shiftKey: true })
+    expect(latest!.count).toBe(0)
+    // In selection mode a tap toggles a row; on this one it ticks nothing and says why.
+    fireEvent.click(titles()[0], { detail: 1 })
+    expect(latest!.selectedIds).toEqual(["J-1"])
+    fireEvent.click(titles()[1], { detail: 1 })
+    expect(latest!.selectedIds).toEqual(["J-1"])
+    expect(status()).toHaveTextContent("Non payée")
+  })
+
+  it("Shift+J ranges over the rows that can be ticked and steps over this one", () => {
+    render(<Unpaid />)
+    act(() => titles()[0].focus())
+    key("x")
+    key("j", { shiftKey: true })
+    expect(document.activeElement).toBe(titles()[1])
+    expect(latest!.isSelected("J-2")).toBe(false)
+    expect(latest!.count).toBe(1)
+    key("j", { shiftKey: true })
+    expect(latest!.selectedIds).toEqual(["J-1", "J-3"])
+    expect(latest!.isSelected("J-2")).toBe(false)
+    expect(latest!.count).toBe(2)
+  })
+
+  it("Ctrl+A ticks every other row when its id is left out of useSelection's ids", () => {
+    render(<Unpaid />)
+    act(() => titles()[0].focus())
+    key("a", { ctrlKey: true })
+    expect(latest!.selectedIds).toEqual(["J-1", "J-3", "J-4"])
+    expect(screen.getByRole("checkbox", { name: "Sélectionner 48 t-shirts DTF" })).not.toBeChecked()
+  })
+
+  it("a long press on it ticks nothing and does not enter selection mode", () => {
+    vi.useFakeTimers()
+    try {
+      render(<Unpaid />)
+      const press = (type: string) => {
+        const event = new MouseEvent(type, { bubbles: true, cancelable: true, button: 0, clientX: 10, clientY: 10 })
+        Object.defineProperty(event, "pointerType", { value: "touch" })
+        Object.defineProperty(event, "isPrimary", { value: true })
+        Object.defineProperty(event, "pointerId", { value: 1 })
+        act(() => void titles()[1].dispatchEvent(event))
+      }
+      press("pointerdown")
+      act(() => void vi.advanceTimersByTime(600))
+      press("pointerup")
+      expect(latest!.count).toBe(0)
+      expect(document.querySelector('[data-slot="list-rows"]')).not.toHaveAttribute("data-selecting")
+      expect(status()).toHaveTextContent("Non payée")
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+})
+
 // v5.1.0 (Δ-261, list-row-static): a row with no href and no onOpen, such as a machine with its
 // switch, has nothing to open. Its title is text in the Tab order, with the same keys; no press.
 describe("A row with nothing to open (list-row-static, Δ-261)", () => {

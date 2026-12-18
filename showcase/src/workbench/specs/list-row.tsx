@@ -180,6 +180,72 @@ function StaticMachineRow({ state, label }: { state: MatrixState; label: string 
   );
 }
 
+// v5.1.0 (Δ-263, row-unselectable-reason): a line a bulk action cannot apply to, such as an unpaid
+// one. Its id is left out of useSelection's ids. One row is ticked, so every check shows; the unpaid
+// line's check is disabled and its reason shows beside it, in the meta's place. Its title still opens.
+const CANNOT_TICK = 'Cannot be ticked';
+const CANNOT_TICK_PHONE = 'At 375, a row that cannot be ticked';
+const UNPAID = 'J-2419';
+const TICKED = 'J-2418';
+
+function UnpaidList({ label, phone = false }: { label: string; phone?: boolean }) {
+  const jobs = phone ? JOBS : JOBS.slice(0, 2);
+  const ids = jobs.filter((job) => job.id !== UNPAID).map((job) => job.id);
+  const selection = useSelection({ ids, defaultValue: { mode: 'some', ids: new Set([TICKED]), anchor: TICKED } });
+  return (
+    <ListRows aria-label={label} keys="none" selection={selection} defaultSelecting={phone} selectionBack={false} style={phone ? undefined : CELL}>
+      {jobs.map((job) => (
+        <ListRow
+          key={job.id}
+          value={job.id}
+          title={job.title}
+          onOpen={() => undefined}
+          unselectable={job.id === UNPAID ? 'Non payée' : undefined}
+          meta={<ListRowMeta><Due job={job} /></ListRowMeta>}
+        />
+      ))}
+    </ListRows>
+  );
+}
+
+function StaticUnpaidList({ label }: { label: string }) {
+  const base = useId();
+  return (
+    <div className="ud-list-rows" style={CELL}>
+      <ul aria-label={label}>
+        {JOBS.slice(0, 2).map((job) => {
+          const unpaid = job.id === UNPAID;
+          return (
+            <li key={job.id} className="ud-list-row">
+              <span className="ud-list-row-check">
+                <input
+                  type="checkbox"
+                  className="ud-checkbox"
+                  aria-label={`Sélectionner ${job.title}`}
+                  defaultChecked={job.id === TICKED}
+                  disabled={unpaid}
+                  aria-describedby={unpaid ? `${base}-reason` : undefined}
+                />
+              </span>
+              <button type="button" className="ud-list-row-title" aria-describedby={`${base}-${job.id}`}>
+                {job.title}
+              </button>
+              {unpaid ? (
+                <span className="ud-list-row-unselectable" id={`${base}-reason`}>
+                  Non payée
+                </span>
+              ) : null}
+              <span className="ud-list-row-meta" id={`${base}-${job.id}`}>
+                <span>{job.late ? `En retard, ${job.due}` : `Pour le ${job.due}`}</span>
+              </span>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  );
+}
+
 /** The whole list: four rows, one ticked, the second highlighted, pickers that work in place. */
 function WholeList({ label, width, inset = false }: { label: string; width?: string; inset?: boolean }) {
   const selection = useSelection({ ids: JOBS.map((job) => job.id), defaultValue: { mode: 'some', ids: new Set(['J-2420']), anchor: 'J-2420' } });
@@ -268,6 +334,7 @@ const STATIC_CLASSES: Record<string, string> = {
   'Title only': 'ud-list-row',
   'With a 24px avatar': 'ud-list-row, ud-list-row-lead, ud-avatar-sm',
   [NOTHING_TO_OPEN]: 'ud-list-row[data-static], ud-btn-ghost',
+  [CANNOT_TICK]: 'ud-list-row-unselectable, ud-checkbox:disabled',
 };
 
 const listFor = (example: string, label: string): ReactNode => {
@@ -306,6 +373,7 @@ export default examplePage({
     'Ban 16: no control without a pressed state',
     'Δ-215 (proposed, W4-34): no check at rest; hover on a mouse, a long press on touch; same row height',
     'Δ-261 (proposed, v5.1.0): a row with nothing to open has a text title, in the Tab order: no hand, no hover, no press; its controls work in place',
+    'Δ-263 (proposed, v5.1.0): a row that cannot be ticked says why beside its disabled check, whenever the checks show; its title still opens',
   ],
   examples: [
     ...ROWS.map((kind) => ({
@@ -320,6 +388,20 @@ export default examplePage({
       name: NOTHING_TO_OPEN,
       render: (cell: MatrixCell) => <MachineRow state={cell.state} label={`Machines, ${cell.state}`} />,
       static: (cell: MatrixCell) => <StaticMachineRow state={cell.state} label={`Machines, ${cell.state}, statique`} />,
+    },
+    {
+      name: CANNOT_TICK,
+      render: (cell: MatrixCell) => <UnpaidList label={named(cell, CANNOT_TICK)} />,
+      static: (cell: MatrixCell) => <StaticUnpaidList label={`${named(cell, CANNOT_TICK)}, statique`} />,
+    },
+    {
+      name: CANNOT_TICK_PHONE,
+      render: () => (
+        <FramedExample component="list-row" example={CANNOT_TICK_PHONE} title={`ListRow, ${CANNOT_TICK_PHONE.toLowerCase()}`} width={375} height="21rem">
+          <UnpaidList label="Travaux, mode sélection, une ligne non payée" phone />
+        </FramedExample>
+      ),
+      static: 'Selection mode needs ListRows: a static list has no long press. Its reason shows whenever its checks show, as above.',
     },
     ...LISTS.map((example) => ({
       name: example,
@@ -350,9 +432,11 @@ export default examplePage({
   notApplicable: (example, state) =>
     (LISTS as readonly string[]).includes(example) && state !== 'rest'
       ? ONE_LIST
-      : (FRAMES as readonly string[]).includes(example) && state !== 'rest'
+      : ([...FRAMES, CANNOT_TICK_PHONE] as readonly string[]).includes(example) && state !== 'rest'
         ? 'A phone has no hover, and its press is the long press: tests/e2e/peek.spec.ts holds a row 650ms at 375 and finds it ticked.'
-        : null,
+        : example === CANNOT_TICK && state !== 'rest'
+          ? 'Its title takes hover, press and focus as any row above; its check is disabled in every state, and its reason stays.'
+          : null,
   notInMatrix: {
     Pending: 'A row has no pending state: a change saves in its Picker, which shows its own (D-79).',
     'Static keys': 'A static list has no J and K, no range and no bulk bar: those need ListRow (plan 3.10).',
@@ -364,7 +448,7 @@ export default examplePage({
   staticClasses: (example) =>
     STATIC_CLASSES[example] !== undefined
       ? STATIC_CLASSES[example]
-      : [...LISTS, ...FRAMES].includes(example as never)
+      : [...LISTS, ...FRAMES, CANNOT_TICK_PHONE].includes(example as never)
         ? null
         : 'ud-list-row, ud-checkbox',
   measure: '[data-slot="list-row"], .ud-list-row',

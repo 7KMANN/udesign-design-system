@@ -90,6 +90,8 @@ interface ListRowsContextValue {
   /** A long press ticks its row and enters selection mode. */
   longPress: boolean
   longPressTick: (value: string) => void
+  /** A tick refused on a row that cannot be ticked (Δ-263): its reason, said in the polite region. */
+  refuse: (reason: string) => void
 }
 
 const ListRowsContext = React.createContext<ListRowsContextValue | null>(null)
@@ -103,6 +105,12 @@ function useListRows(part: string): ListRowsContextValue {
 /** The rows and group headings shown, in the order J and K walk them. */
 function itemsIn(root: HTMLElement | null): HTMLElement[] {
   return root ? Array.from(root.querySelectorAll<HTMLElement>(ITEM)) : []
+}
+
+/** Why a row cannot be ticked (ListRow's unselectable, Δ-263), or null when it can. */
+function refusalOf(item: HTMLElement | null | undefined): string | null {
+  if (!item?.hasAttribute("data-unselectable")) return null
+  return item.querySelector('[data-slot="list-row-unselectable"]')?.textContent || null
 }
 
 /** The element that takes the focus for an item: a group's toggle, a row's title, or its check with tabStop="check". */
@@ -273,6 +281,9 @@ const ListRows = React.forwardRef<HTMLDivElement, ListRowsProps>(
       setAnnouncement(count > 0 ? words.count(count) : before > 0 ? words.cleared : "")
       // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [count])
+    // A tick refused (Δ-263) says the row's reason; the same reason again changes the region by a
+    // no-break space, so it is said each time.
+    const refuse = React.useCallback((reason: string) => setAnnouncement((now) => (now === reason ? `${reason}\u00a0` : reason)), [])
 
     // Selection mode (W4-34): a long press enters it; the ticks clearing ends it.
     const [innerSelecting, setInnerSelecting] = React.useState(defaultSelecting)
@@ -322,6 +333,12 @@ const ListRows = React.forwardRef<HTMLDivElement, ListRowsProps>(
     const longPress = Boolean(selection) && longPressProp
     const longPressTick = (value: string) => {
       if (!selection) return
+      // A row that cannot be ticked: the long press says why, and selection mode does not start.
+      const refused = refusalOf(items().find((node) => node.dataset.value === value))
+      if (refused) {
+        refuse(refused)
+        return
+      }
       if (!selection.isSelected(value)) selection.setSelected(value, true)
       if (!selectingRef.current && selectionBack && typeof window !== "undefined" && !historyMark.current) {
         const mark = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`
@@ -335,6 +352,7 @@ const ListRows = React.forwardRef<HTMLDivElement, ListRowsProps>(
     const inList = (target: EventTarget | null) => target instanceof Node && Boolean(rootRef.current?.contains(target))
     const onPage = (target: EventTarget | null) => inList(target) || target === document.body || target === document.documentElement
     const isRow = (value: string | null) => value !== null && items().some((item) => item.dataset.slot === "list-row" && item.dataset.value === value)
+    const refusal = (value: string | null) => (value === null ? null : refusalOf(items().find((item) => item.dataset.slot === "list-row" && item.dataset.value === value)))
 
     const focusValue = (value: string, moveFocus: boolean) => {
       const item = items().find((node) => node.dataset.value === value) ?? null
@@ -354,7 +372,12 @@ const ListRows = React.forwardRef<HTMLDivElement, ListRowsProps>(
         delta === "first" ? 0 : delta === "last" ? values.length - 1 : at < 0 ? (delta > 0 ? 0 : values.length - 1) : Math.min(values.length - 1, Math.max(0, at + delta))
       const from = highlightRef.current
       const to = values[index]
-      if (extend && selection && from !== null && isRow(from) && isRow(to) && from !== to) selection.extend(from, to)
+      // A row that cannot be ticked (Δ-263) is stepped over by the range: from it, the range runs from
+      // the anchor; to it, nothing is ticked.
+      if (extend && selection && from !== null && isRow(from) && isRow(to) && from !== to && !refusal(to)) {
+        if (refusal(from)) selection.range(to)
+        else selection.extend(from, to)
+      }
       setHighlight(to)
       setKeyed(true)
       // The focus follows from the list or from nowhere; from the peek, only the highlight moves.
@@ -405,6 +428,11 @@ const ListRows = React.forwardRef<HTMLDivElement, ListRowsProps>(
       (event) => {
         const value = highlightRef.current
         if (!selection || !isRow(value)) return false
+        const refused = refusal(value)
+        if (refused) {
+          refuse(refused)
+          return true
+        }
         if (event.shiftKey) selection.range(value as string)
         else selection.toggle(value as string)
         return true
@@ -420,6 +448,11 @@ const ListRows = React.forwardRef<HTMLDivElement, ListRowsProps>(
         const value = from.closest<HTMLElement>('[data-slot="list-row"]')?.dataset.value ?? null
         if (value === null) return false
         setHighlight(value)
+        const refused = refusal(value)
+        if (refused) {
+          refuse(refused)
+          return true
+        }
         if (event.shiftKey) selection.range(value)
         else selection.toggle(value)
         return true
@@ -485,15 +518,15 @@ const ListRows = React.forwardRef<HTMLDivElement, ListRowsProps>(
       // A tick never moves the highlight (nor the peek that follows it): Shift and Ctrl or Cmd+click
       // tick and return first; only the plain press that opens the row sets the highlight.
       titlePress: (value, event) => {
-        if (selection && event.shiftKey) {
-          event.preventDefault()
-          selection.range(value)
-          return true
-        }
         // A link keeps Ctrl or Cmd+click for a new tab, as a middle click does.
-        if (selection && (event.ctrlKey || event.metaKey) && event.currentTarget.tagName !== "A") {
+        const shift = Boolean(selection) && event.shiftKey
+        const ctrl = Boolean(selection) && (event.ctrlKey || event.metaKey) && event.currentTarget.tagName !== "A"
+        if (shift || ctrl) {
           event.preventDefault()
-          selection.toggle(value)
+          const refused = refusal(value)
+          if (refused) refuse(refused)
+          else if (shift) selection!.range(value)
+          else selection!.toggle(value)
           return true
         }
         setHighlight(value)
@@ -503,12 +536,15 @@ const ListRows = React.forwardRef<HTMLDivElement, ListRowsProps>(
         event.preventDefault()
         event.stopPropagation()
         if (!selection) return
-        if (event.shiftKey) selection.range(value)
+        const refused = refusal(value)
+        if (refused) refuse(refused)
+        else if (event.shiftKey) selection.range(value)
         else selection.toggle(value)
       },
       selecting,
       longPress,
       longPressTick,
+      refuse,
     }
 
     return (
@@ -615,13 +651,15 @@ export interface ListRowCheckProps {
   label: string
   disabled?: boolean
   tabIndex?: number
+  /** Its description: the reason a row cannot be ticked (Δ-263). */
+  "aria-describedby"?: string
 }
 
 /**
  * The selection's check, which ListRow adds when ListRows has a selection: a click toggles the row and
  * sets the anchor, Shift+click ranges from the anchor, and neither opens the row nor moves the focus.
  */
-const ListRowCheck = React.forwardRef<HTMLButtonElement, ListRowCheckProps>(({ value, label, disabled, tabIndex = -1 }, ref) => {
+const ListRowCheck = React.forwardRef<HTMLButtonElement, ListRowCheckProps>(({ value, label, disabled, tabIndex = -1, "aria-describedby": describedBy }, ref) => {
   const context = useListRows("ListRowCheck")
   return (
     <Checkbox
@@ -630,6 +668,7 @@ const ListRowCheck = React.forwardRef<HTMLButtonElement, ListRowCheckProps>(({ v
       disabled={disabled}
       tabIndex={tabIndex}
       aria-label={label}
+      aria-describedby={describedBy}
       onMouseDown={(event) => {
         if (event.shiftKey) event.preventDefault()
       }}
@@ -654,7 +693,7 @@ ListRowCheck.displayName = "ListRowCheck"
  */
 export type ListRowLinkProps = React.AnchorHTMLAttributes<HTMLAnchorElement> & { href: string; ref?: React.Ref<HTMLAnchorElement> }
 
-export interface ListRowProps extends Omit<React.LiHTMLAttributes<HTMLLIElement>, "title" | "value"> {
+export interface ListRowProps extends Omit<React.LiHTMLAttributes<HTMLLIElement>, "title" | "value" | "unselectable"> {
   /** The row's key: its id in the selection and the highlight. */
   value: string
   /** The title, the row's name and its one press. */
@@ -694,10 +733,21 @@ export interface ListRowProps extends Omit<React.LiHTMLAttributes<HTMLLIElement>
   /** Its peek is open: aria-current="true", and the hover tone stays. */
   current?: boolean
   disabled?: boolean
+  /**
+   * Why the row cannot be ticked, in words ("Non payée"), such as a line a bulk action cannot apply to
+   * (Δ-263). Its check is disabled and described by it, the reason shows beside it whenever the checks
+   * show, and X, Space, a Shift or Ctrl press, a tap in selection mode and a long press tick nothing and
+   * say it. Its title opens as any row's. The caller leaves its id out of useSelection's ids, so Ctrl+A,
+   * a Shift range and "Select all 312" skip it.
+   */
+  unselectable?: string
 }
 
 const ListRow = React.forwardRef<HTMLLIElement, ListRowProps>(
-  ({ value, title, titleText, href, linkAs: LinkAs = "a", onOpen, leading, meta, controls, actions, check, current = false, disabled = false, className, ...props }, ref) => {
+  (
+    { value, title, titleText, href, linkAs: LinkAs = "a", onOpen, leading, meta, controls, actions, check, current = false, disabled = false, unselectable, className, ...props },
+    ref,
+  ) => {
     const context = useListRows("ListRow")
     const { selection, words } = context
     const id = React.useId()
@@ -705,7 +755,9 @@ const ListRow = React.forwardRef<HTMLLIElement, ListRowProps>(
     const highlighted = context.highlight === value
     const isTabStop = context.tabStop === value
     const name = titleText ?? (typeof title === "string" ? title : value)
-    const describedBy = [meta ? `${id}-meta` : null, controls ? `${id}-controls` : null].filter(Boolean).join(" ") || undefined
+    // A row that cannot be ticked (Δ-263) says why: its reason describes its check and its title.
+    const refusal = selection && check === undefined && unselectable ? unselectable : null
+    const describedBy = [refusal ? `${id}-unselectable` : null, meta ? `${id}-meta` : null, controls ? `${id}-controls` : null].filter(Boolean).join(" ") || undefined
     // Nothing to open (Δ-261): the title is text, and the row has no press of its own.
     const isStatic = href === undefined && onOpen === undefined
     const titleTab = isTabStop && (context.tabStopPart === "title" || (!selection && !check)) ? 0 : -1
@@ -797,7 +849,8 @@ const ListRow = React.forwardRef<HTMLLIElement, ListRowProps>(
     const pressTaken = (event: React.MouseEvent<HTMLElement>) => {
       if (context.selecting && selection && event.detail > 0 && !event.shiftKey && !event.ctrlKey && !event.metaKey) {
         event.preventDefault()
-        selection.toggle(value)
+        if (refusal) context.refuse(refusal)
+        else selection.toggle(value)
         return true
       }
       return false
@@ -824,6 +877,7 @@ const ListRow = React.forwardRef<HTMLLIElement, ListRowProps>(
         data-lead={leading ? "" : undefined}
         data-pressing={pressing ? "" : undefined}
         data-static={isStatic ? "" : undefined}
+        data-unselectable={refusal ? "" : undefined}
         className={cn("ud-list-row", className)}
         {...longPressProps}
         {...props}
@@ -865,7 +919,13 @@ const ListRow = React.forwardRef<HTMLLIElement, ListRowProps>(
             {check !== undefined ? (
               typeof check === "function" ? check({ tabIndex: checkTab, highlighted }) : check
             ) : (
-              <ListRowCheck value={value} label={words.select(name)} disabled={disabled} tabIndex={checkTab} />
+              <ListRowCheck
+                value={value}
+                label={words.select(name)}
+                disabled={disabled || Boolean(refusal)}
+                tabIndex={checkTab}
+                aria-describedby={refusal ? `${id}-unselectable` : undefined}
+              />
             )}
           </span>
         ) : null}
@@ -915,6 +975,12 @@ const ListRow = React.forwardRef<HTMLLIElement, ListRowProps>(
             {inner}
           </button>
         )}
+        {refusal ? (
+          // In the meta's place and tone, first; shown whenever the checks show (Δ-215's rules).
+          <span id={`${id}-unselectable`} data-slot="list-row-unselectable" className="ud-list-row-unselectable">
+            {refusal}
+          </span>
+        ) : null}
         {meta ? (
           <span id={`${id}-meta`} data-slot="list-row-meta-list" className="ud-list-row-meta">
             {meta}
