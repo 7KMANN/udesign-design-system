@@ -26,7 +26,7 @@ import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
 import { ContextMenu, ContextMenuContent, ContextMenuTrigger, type ContextMenuContentProps } from "@/components/ui/context-menu"
 import { EmptyState } from "@/components/ui/empty-state"
-import { ListRows } from "@/components/ui/list-row"
+import { ListRow, ListRows, type ListRowProps } from "@/components/ui/list-row"
 import { Menu, MenuContent, MenuTrigger } from "@/components/ui/menu"
 import { Pagination } from "@/components/ui/pagination"
 import { ResponsiveCollection } from "@/components/ui/responsive-collection"
@@ -281,7 +281,8 @@ export interface DataTableProps<TData extends RowData> extends Omit<React.HTMLAt
   linkAs?: React.ElementType
   /**
    * The id (getRowId) of the row its Peek shows, or null: its title gets aria-current="true" and its
-   * row data-current, and it keeps the hover tone; in the phone list its ListRow gets current (Δ-268).
+   * row data-current, and it keeps the hover tone; in the phone list its ListRow gets current (Δ-268)
+   * when mobile returns the ListRow itself. A mobile that wraps it passes current itself.
    */
   currentRow?: string | null
   /** The row's name: in its check, its menu and the menu's name, and after its title's text where the title's cell does not show it. Its code. */
@@ -1028,9 +1029,13 @@ function DataTableInner<TData extends RowData>(
   )
 }
 
-/** The phone list's row a Peek shows: its ListRow (the element mobile returned) gets current (Δ-268). */
+/**
+ * The phone list's row a Peek shows: the ListRow mobile returned gets current (Δ-268). Only a ListRow:
+ * any other node (a wrapper, a Fragment, a page's own row) is returned as it is, so no wrapper gets a
+ * prop it does not know, and such a mobile passes current itself (final review).
+ */
 function withCurrent(node: React.ReactNode): React.ReactNode {
-  return React.isValidElement<{ current?: boolean }>(node) ? React.cloneElement(node, { current: true }) : node
+  return React.isValidElement<ListRowProps>(node) && node.type === ListRow ? React.cloneElement(node, { current: true }) : node
 }
 
 // The phone list: the rows as ListRows, 25 a page, with the phone Pagination under them.
