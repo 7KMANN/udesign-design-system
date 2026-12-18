@@ -339,7 +339,9 @@ export function Workbench({ view, onChange, onOpenPage, pages, embed, design, th
                       key={quadrant.id}
                       className={`wb-quadrant ${quadrant.className}`.trim()}
                       data-block-quadrant={quadrant.id}
-                      aria-labelledby={`wb-block-${block.id}-${quadrant.id}`}
+                      // Named by its block too: a page with two blocks (nav-item's) would otherwise
+                      // hold two regions named "presentation, light" (axe landmark-unique).
+                      aria-labelledby={`wb-block-${block.id} wb-block-${block.id}-${quadrant.id}`}
                     >
                       <h4 id={`wb-block-${block.id}-${quadrant.id}`} className="wb-quadrant-title">
                         {quadrant.label}
