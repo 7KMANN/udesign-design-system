@@ -66,6 +66,11 @@ test.describe("CommittedInput (Δ-267)", () => {
     await field.scrollIntoViewIfNeeded()
     const before = await measure()
     const padding = await field.evaluate((node) => getComputedStyle(node).paddingInlineEnd)
+    // The example's save ends 400ms after Enter, less than the checks below take on a loaded machine.
+    // The page's clock stops before Enter, so the save stays open until the test runs the clock on.
+    const start = Date.now()
+    await page.clock.install({ time: start })
+    await page.clock.pauseAt(start + 60_000)
     await field.fill("14")
     await field.press("Enter")
     await expect(field).toHaveAttribute("aria-busy", "true")
@@ -78,7 +83,9 @@ test.describe("CommittedInput (Δ-267)", () => {
     expect(spin.x + spin.width, "the Spinner sits at the field's end, inside it").toBeLessThanOrEqual(control.x + control.width)
     expect(spin.x, "the Spinner sits in the field's end room").toBeGreaterThan(control.x + control.width - parseFloat(padding))
     expect(Math.abs(spin.y + spin.height / 2 - (control.y + control.height / 2)), "the Spinner is centred on the field").toBeLessThanOrEqual(1)
-    // It settles: the wait goes and the saved figure stays.
+    // It settles once the clock passes the save: the wait goes and the saved figure stays.
+    await page.clock.runFor(500)
+    await page.clock.resume()
     await expect(field).not.toHaveAttribute("aria-busy", { timeout: 5_000 })
     await expect(spinner).toHaveCount(0)
     await expect(field).toHaveValue("14,00")
