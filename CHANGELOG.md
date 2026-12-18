@@ -59,6 +59,7 @@ The shared parts and rules of the spec's v5.1.0 (ECH-527; the spec `docs/superpo
 
 - **Radix leaves the repository** (Δ-280): the eight `@radix-ui/*` dev dependencies, the frozen v4.3.0 copies (`showcase/src/workbench/v4/`) and the overlays' compare blocks (`overlay-compare.tsx`) are gone. The overlay-nesting fixture's foreign host is `?fixture=overlay-nesting&host=foreign` (it was `host=radix`): the fixture's own `<div role="dialog" aria-modal="true">`, which traps the focus, closes on Escape and on its backdrop, locks the page's scroll and gives the focus back, as a stock modal does. The restyle traces keep their measured v5 ceilings; their v4 comparison went with the copies.
 - New workbench pages: `committed-input`, `autocomplete`, `appearance-provider`, `fold`, `presence` and `code-block`; new examples on `list-row`, `peek`, `edit-grid`, `data-table`, `board`, `picker`, `choice-group`, `menu`, `app-shell`, `nav-item`, `confirm-dialog`, `toaster`, `filter-bar` and `metric-card`, and in `examples/static-catalog.html` (the filter row, the code block and three metric cards).
+- **The job queue opens its peek on a row of its list** (Δ-265): on a desk with no item in the address it opens J-2418 as before, or the list's first row when the address's filters leave J-2418 out, since `usePeek` now closes an item its list does not hold.
 
 ### For GlobalVision
 

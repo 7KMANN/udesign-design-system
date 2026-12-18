@@ -521,9 +521,12 @@ export function OpsQueue() {
   const peek = usePeek({ ids: codesShown, onOpenPage: (code) => openRecord(code), rowTitle: titleOf });
   const peekJob = peek.item ? (jobs.find((job) => job.code === peek.item) ?? null) : null;
   // The showcase opens on J-2418 from 1024px when the address names no item, and writes it (a
-  // replace: Back leaves the page, not the peek).
+  // replace: Back leaves the page, not the peek). When the address's filters leave J-2418 out, it
+  // opens on the list's first row: the peek shows a row of its list, and usePeek closes any other once
+  // the rows change (v5.1.0).
   React.useEffect(() => {
-    if (!peek.item && window.matchMedia(DESK).matches && jobs.some((job) => job.code === FIRST_JOB)) peek.step(FIRST_JOB);
+    const first = codesShown.includes(FIRST_JOB) ? FIRST_JOB : codesShown[0];
+    if (!peek.item && window.matchMedia(DESK).matches && first) peek.step(first);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   // The highlight follows the item the peek shows: Previous, Next, Back and Forward.
