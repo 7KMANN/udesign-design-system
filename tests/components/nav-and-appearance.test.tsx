@@ -730,7 +730,7 @@ describe("NavItem count while it loads (nav-count-loading, Δ-275)", () => {
   it("in the rail the placeholder leaves the sight with the count (D-103)", async () => {
     const fs = await import("node:fs")
     const css = fs.readFileSync("css/components.css", "utf8")
-    const block = css.slice(css.indexOf("/* v5.1.0 slice D (app shell)"), css.indexOf("/* v5.1.0 slice F"))
+    const block = css.slice(css.indexOf("/* v5.1.0: app shell. */"), css.indexOf("/* v5.1.0: static twins. */"))
     expect(block).toMatch(/\[data-sidebar="rail"\][^{]*\[data-slot="nav-item-count-loading"\][^{]*\{\s*display: none;/)
     expect(block).toMatch(/\[data-sidebar="auto"\][^{]*\[data-slot="nav-item-count-loading"\][^{]*\{\s*display: none;/)
   })
