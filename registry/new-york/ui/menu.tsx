@@ -228,6 +228,35 @@ const MenuItem = React.forwardRef<HTMLDivElement, MenuItemProps>(({ children, cl
 ))
 MenuItem.displayName = "MenuItem"
 
+export type MenuLinkItemProps = React.ComponentPropsWithoutRef<typeof MenuPrimitive.LinkItem> & ItemLookProps
+
+/**
+ * An item that opens a page (Δ-272 proposed): a link in the menu, MenuItem's look (icon, second
+ * line, shortcut), never destructive. A router's link goes through render (D-109, ban 17), so the
+ * link keeps its own behaviour (a new tab, the address on hover, the router's prefetch):
+ *
+ *   <MenuLinkItem render={<Link href="/jobs/42" />}>Ouvrir la fiche</MenuLinkItem>
+ *
+ * A page outside the app takes a plain href; a page of the app never does (ban 17). The arrows
+ * reach it as any item; Enter or a press follows it, and the menu closes (closeOnClick, true here
+ * where Base UI's default is false: a router that changes the page without a reload would leave the
+ * menu open over the new one).
+ */
+const MenuLinkItem = React.forwardRef<HTMLAnchorElement, MenuLinkItemProps>(({ children, className, closeOnClick = true, description, icon, shortcut, ...props }, ref) => (
+  <MenuPrimitive.LinkItem
+    ref={ref}
+    data-slot="menu-link-item"
+    closeOnClick={closeOnClick}
+    className={withBaseClassName(cn(menuItemClasses, "no-underline", description && "min-h-12"), className as StateClassName<MenuPrimitive.LinkItem.State>)}
+    {...props}
+  >
+    {icon ? <ItemIcon>{icon}</ItemIcon> : null}
+    <ItemText description={description}>{children}</ItemText>
+    {shortcut ? <MenuShortcut>{shortcut}</MenuShortcut> : null}
+  </MenuPrimitive.LinkItem>
+))
+MenuLinkItem.displayName = "MenuLinkItem"
+
 // The check column: 16px kept for every checkbox and radio item, so the labels line up whether
 // or not they are checked.
 const indicatorClasses = "flex size-4 shrink-0 items-center justify-center"
@@ -323,6 +352,7 @@ export {
   MenuGroup,
   MenuItem,
   MenuLabel,
+  MenuLinkItem,
   MenuRadioGroup,
   MenuRadioItem,
   MenuSeparator,

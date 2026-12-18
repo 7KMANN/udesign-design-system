@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { forwardRef, useState, type AnchorHTMLAttributes } from 'react';
 import { ArrowRight, Copy, Ellipsis, ExternalLink, Link2, Printer, Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -11,6 +11,7 @@ import {
   MenuGroup,
   MenuItem,
   MenuLabel,
+  MenuLinkItem,
   MenuRadioGroup,
   MenuRadioItem,
   MenuSeparator,
@@ -29,15 +30,22 @@ const keep = () => undefined;
 
 const STATIONS = ['Embroidery 1', 'Embroidery 2', 'DTF press', 'Packing'];
 
+// A router's link, as Next's <Link>: an <a> that handles its own press. Here it stays on the page.
+const RouterLink = forwardRef<HTMLAnchorElement, AnchorHTMLAttributes<HTMLAnchorElement>>((props, ref) => (
+  <a ref={ref} {...props} onClick={(event) => event.preventDefault()} />
+));
+RouterLink.displayName = 'RouterLink';
+
 // The record's "more" menu: a group, shortcuts, a submenu, and the destructive item last.
 function Items({ highlight = false, submenuOpen = false }: { highlight?: boolean; submenuOpen?: boolean }) {
   return (
     <>
       <MenuGroup>
         <MenuLabel>Job UD-1042</MenuLabel>
-        <MenuItem icon={<ExternalLink />} shortcut={<KbdGroup keys="enter" />} className={highlight ? 'bg-[var(--interactive-hover)]' : undefined}>
+        {/* Δ-272 (proposed): it opens a page, so it is a link, through the router's link (ban 17). */}
+        <MenuLinkItem render={<RouterLink href="/jobs/UD-1042" />} icon={<ExternalLink />} shortcut={<KbdGroup keys="enter" />} className={highlight ? 'bg-[var(--interactive-hover)]' : undefined}>
           Open
-        </MenuItem>
+        </MenuLinkItem>
         <MenuItem icon={<Link2 />} shortcut={<KbdGroup keys="mod+l" />}>
           Copy link
         </MenuItem>
@@ -146,6 +154,7 @@ export default examplePage({
   rules: [
     'D-78 (proposed), DESIGN.md "Menus and pickers": items at --control-height (32 on a mouse, 44 on touch and below 768px), a 16px icon column, 8px gaps',
     'D-78 (proposed): no accent and no input in a menu; a destructive item last, after a MenuSeparator, in --tone-danger-foreground',
+    'Δ-272 (proposed), ban 17: an item that opens a page ("Open") is a MenuLinkItem, through the router\'s link; it closes the menu when followed',
     'D-76 (proposed), DESIGN.md "Overlays": inside an open Dialog or Sheet it portals into it, is positioned fixed, and the first Escape closes the menu only',
     'D-80 (proposed): below 768px the same popup is pinned to the bottom edge: full width, --radius-lg top corners, a backdrop, a grab handle, at most 70svh',
     'D-85 (proposed): modal, so the closing press lands on the backdrop, never on the row under it (Q2)',

@@ -6,7 +6,7 @@ import { afterEach, describe, expect, it, vi } from "vitest"
 import { ContextMenu, ContextMenuContent, ContextMenuTrigger, isContextMenuKey } from "@/components/ui/context-menu"
 import { ListRow, ListRows } from "@/components/ui/list-row"
 import { Kbd, KbdGroup, kbdLabel, kbdLanguage, kbdPlatform } from "@/components/ui/kbd"
-import { Menu, MenuContent, MenuItem, MenuTrigger } from "@/components/ui/menu"
+import { Menu, MenuContent, MenuItem, MenuLinkItem, MenuTrigger } from "@/components/ui/menu"
 import { Picker, pickerMatches, pickerOrder, pickerWords } from "@/components/ui/picker"
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
@@ -390,5 +390,61 @@ describe("Picker option detail (Δ-271)", () => {
   it("finds an option by its description too (Δ-271)", () => {
     expect(pickerMatches(carriers[0], "directe")).toBe(true)
     expect(pickerMatches(carriers[0], "2 j")).toBe(false)
+  })
+})
+
+// v5.1.0 slice C (Δ-272 proposed): an item that opens a page is a link, through the router's link
+// (ban 17), so it keeps the link's own behaviour (a new tab, the address on hover) and the menu closes.
+describe("MenuLinkItem (Δ-272)", () => {
+  // A router's link, as Next's: an <a> that renders its children and handles its own click.
+  const FakeLink = React.forwardRef<HTMLAnchorElement, React.AnchorHTMLAttributes<HTMLAnchorElement>>((props, ref) => <a ref={ref} data-router="" {...props} />)
+  FakeLink.displayName = "FakeLink"
+
+  it("MenuLinkItem is a link in the menu, through the router's link (menu-link-item, ban 17, Δ-272)", async () => {
+    const user = userEvent.setup()
+    const followed = vi.fn((event: React.MouseEvent) => event.preventDefault())
+    render(
+      <Menu>
+        <MenuTrigger>Actions</MenuTrigger>
+        <MenuContent aria-label="Actions">
+          <MenuItem>Copier le lien</MenuItem>
+          <MenuLinkItem render={<FakeLink href="/jobs/42" onClick={followed} />} description="Dans un nouvel écran">
+            Ouvrir la fiche
+          </MenuLinkItem>
+        </MenuContent>
+      </Menu>,
+    )
+    // Opened by the keys, on the first item (plan 3.5).
+    act(() => screen.getByRole("button", { name: "Actions" }).focus())
+    await user.keyboard("{Enter}")
+    const item = await screen.findByRole("menuitem", { name: /^Ouvrir la fiche/ })
+    expect(item.tagName).toBe("A")
+    expect(item).toHaveAttribute("href", "/jobs/42")
+    expect(item).toHaveAttribute("data-router")
+    expect(item).toHaveAttribute("data-slot", "menu-link-item")
+    expect(item, "a second line grows it to 48, as a MenuItem").toHaveClass("min-h-12")
+    // The arrows reach it; Enter follows it and the menu closes.
+    await vi.waitFor(() => expect(screen.getByRole("menuitem", { name: "Copier le lien" })).toHaveFocus())
+    await user.keyboard("{ArrowDown}")
+    expect(item).toHaveFocus()
+    await user.keyboard("{Enter}")
+    expect(followed).toHaveBeenCalledTimes(1)
+    await vi.waitFor(() => expect(screen.queryByRole("menu")).toBeNull())
+  })
+
+  it("a page outside the app takes a plain href, and never a destructive look (Δ-272)", async () => {
+    const user = userEvent.setup()
+    render(
+      <Menu>
+        <MenuTrigger>Aide</MenuTrigger>
+        <MenuContent aria-label="Aide">
+          <MenuLinkItem href="https://example.test/docs">Documentation</MenuLinkItem>
+        </MenuContent>
+      </Menu>,
+    )
+    await user.click(screen.getByRole("button", { name: "Aide" }))
+    const item = await screen.findByRole("menuitem", { name: "Documentation" })
+    expect(item).toHaveAttribute("href", "https://example.test/docs")
+    expect(item).not.toHaveAttribute("data-variant", "destructive")
   })
 })
