@@ -91,6 +91,20 @@ describe("the params (W3-16)", () => {
     const state = readViewState(params("design=operations&theme=dark&method=DTF&status=ready"), CONFIG)
     expect(state).toEqual({ filters: [{ field: "status", op: "is", values: ["ready"] }] })
   })
+
+  it("readViewState keeps a single field's first value and is (filter-chip-single, Δ-281)", () => {
+    // A server read that takes one value and cannot negate: an address written by hand or by an older
+    // link keeps the first value, and "is not" is dropped.
+    const single: ViewStateConfig = { fields: [{ id: "status", single: true }, { id: "owner", param: "who" }] }
+    expect(readViewState(params("status=!paye,non-paye&who=!maya,jules"), single)).toEqual({
+      filters: [
+        { field: "status", op: "is", values: ["paye"] },
+        { field: "owner", op: "is-not", values: ["maya", "jules"] },
+      ],
+    })
+    expect(readViewState(params("status=paye"), single).filters).toEqual([{ field: "status", op: "is", values: ["paye"] }])
+    expect(readViewState(params("status=!"), single).filters).toEqual([])
+  })
 })
 
 describe("writing (W3-16)", () => {

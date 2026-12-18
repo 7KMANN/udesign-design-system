@@ -50,6 +50,11 @@ export interface FilterField<TOption extends FilterOption = FilterOption, TIcon 
   /** The address param, when it is not the id. */
   param?: string
   icon?: TIcon
+  /**
+   * The server reads one value and cannot negate (v5.1.0, Δ-281): the chip says "is" as plain text,
+   * its Picker takes one value, and an address's "is not" or extra values are dropped on reading.
+   */
+  single?: boolean
 }
 
 export interface ViewSort {
@@ -80,8 +85,8 @@ export interface ViewParamNames {
 export const DEFAULT_PARAM_NAMES: ViewParamNames = { q: "q", sort: "sort", group: "group", cols: "cols", view: "view", page: "page" }
 
 export interface ViewStateConfig {
-  /** The fields; only id and param are read here. */
-  fields: readonly Pick<FilterField, "id" | "param">[]
+  /** The fields; only id, param and single are read here. */
+  fields: readonly Pick<FilterField, "id" | "param" | "single">[]
   /** Other names for the list's own params: { page: "pg" }. */
   params?: Partial<ViewParamNames>
   /** Values that are not written because they are the default: the sort, the group, the columns. */
@@ -140,10 +145,14 @@ export function parseSort(raw: string | null): ViewSort | undefined {
 
 export const formatSort = (sort: ViewSort) => `${sort.desc ? "-" : ""}${sort.id}`
 
+/** A single field (Δ-281) keeps its first value and "is": the server it feeds takes nothing else. */
+const fitField = (field: Pick<FilterField, "single">, filter: FilterValue | null): FilterValue | null =>
+  filter && field.single ? { field: filter.field, op: "is", values: filter.values.slice(0, 1) } : filter
+
 /** The state the params hold. Params that are not the list's are not read. */
 export function readViewState(params: URLSearchParams, config: ViewStateConfig): ViewState {
   const names = namesOf(config)
-  const filters = config.fields.map((field) => parseFilterParam(field.id, params.get(paramOf(field)))).filter((f): f is FilterValue => f !== null)
+  const filters = config.fields.map((field) => fitField(field, parseFilterParam(field.id, params.get(paramOf(field))))).filter((f): f is FilterValue => f !== null)
   const state: ViewState = { filters }
   const q = params.get(names.q)
   if (q) state.q = q

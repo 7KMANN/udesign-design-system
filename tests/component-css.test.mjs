@@ -1059,3 +1059,11 @@ test("no text arrow stands in for an icon: the phone trail's back mark is the Ch
 // v5.1.0 slice E (confirm, undo, Radix): its tests here.
 
 // v5.1.0 slice F (filters and static twins): its tests here.
+
+// Δ-281: a single field's operator is "est" as plain text in the operator's segment. It reads as an
+// operator at rest and takes no hover and no press: the pointer passes through it to the chip.
+test("a single field's operator is text: no hover, no press, no hand (filter-chip-single, Δ-281)", () => {
+  const fixed = rules.find((r) => r.selector === ".ud-filter-chip-op[data-fixed]")
+  assert.ok(fixed, "the .ud-filter-chip-op[data-fixed] rule")
+  assert.match(fixed.body, /pointer-events:\s*none/)
+})

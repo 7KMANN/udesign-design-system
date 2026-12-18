@@ -2466,6 +2466,11 @@ html:has(.ud-dialog:modal, .ud-sheet:modal) { overflow: hidden; }
 }
 .ud-filter-chip-op,
 .ud-filter-chip-remove { color: var(--muted-foreground); }
+/* A single field (v5.1.0, Δ-281), whose server reads one value and no "is not": its operator is "est"
+   as plain text, <span class="ud-filter-chip-op" data-fixed>est</span>, so every chip reads field,
+   operator, value. It looks as an operator at rest and takes no hover and no press: the pointer
+   passes through it to the chip. */
+.ud-filter-chip-op[data-fixed] { pointer-events: none; }
 .ud-filter-chip-value { justify-content: flex-start; max-inline-size: 16rem; overflow: hidden; text-overflow: ellipsis; }
 /* The value's parts take its colour: muted text on a hover or pressed step falls under 4.5:1. */
 .ud-filter-chip-value * { color: inherit; }

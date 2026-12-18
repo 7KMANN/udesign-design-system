@@ -33,9 +33,25 @@ const FIELDS: FilterBarField[] = [
   },
 ];
 
-function Example({ name, initial, count }: { name: string; initial: FilterValue[]; count: number }) {
+// v5.1.0 (Δ-281): a field the server reads with one value and no "is not", such as GlobalVision's
+// to-buy list's paid status. Its chip says "est" as text and its Picker takes one value.
+const SINGLE_FIELDS: FilterBarField[] = [
+  {
+    id: 'paid',
+    label: 'Paiement',
+    kind: 'enum',
+    single: true,
+    options: [
+      { value: 'paye', label: 'Payé' },
+      { value: 'non-paye', label: 'Non payé' },
+    ],
+  },
+  FIELDS[1],
+];
+
+function Example({ name, initial, count, fields = FIELDS }: { name: string; initial: FilterValue[]; count: number; fields?: FilterBarField[] }) {
   const [filters, setFilters] = useState<FilterValue[]>(initial);
-  const bar = useFilterBar({ fields: FIELDS, value: filters, onValueChange: setFilters, lang: 'fr', shortcut: false });
+  const bar = useFilterBar({ fields, value: filters, onValueChange: setFilters, lang: 'fr', shortcut: false });
   return (
     <div className="grid gap-2" lang="fr-CA">
       {/* The toolbar: the search, then "+ Filtre" (from 768px, while nothing is set) and the phone's
@@ -63,6 +79,7 @@ export default examplePage({
     'Δ-107 amended (Δ-152): from 768px the chips sit in the view bar, under it in a drawer',
     'Rule 5: the accent never in chrome',
     'Ban 20: 32px on a mouse in operations, 44px on touch and below 768px',
+    'Δ-281 (proposed): a single field says "est" as text and takes one value',
   ],
   examples: [
     {
@@ -93,6 +110,23 @@ export default examplePage({
     {
       name: 'One filter, one value',
       render: () => <Example name="un filtre" initial={[{ field: 'status', op: 'is', values: ['waiting'] }]} count={3} />,
+    },
+    {
+      name: 'A single field',
+      render: () => (
+        <>
+          <Example
+            name="un seul choix"
+            fields={SINGLE_FIELDS}
+            initial={[
+              { field: 'paid', op: 'is', values: ['non-paye'] },
+              { field: 'method', op: 'is-not', values: ['DTF'] },
+            ]}
+            count={4}
+          />
+          <Note>&quot;Paiement&quot; is single (Δ-281, proposed): its server reads one value and no &quot;n&apos;est pas&quot;, so &quot;est&quot; is plain text and its values take one choice. &quot;Méthode&quot; beside it keeps its operator menu.</Note>
+        </>
+      ),
     },
   ],
   notInMatrix: {
