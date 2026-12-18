@@ -3641,3 +3641,54 @@ html:has(.ud-dialog:modal, .ud-sheet:modal) { overflow: hidden; }
 /* v5.1.0 slice D (app shell): its rules here. */
 
 /* v5.1.0 slice F (static twins): its rules here. */
+
+/* Static filter row: the twin of FilterBar for a page without React (v5.1.0, Δ-282), written by
+   udStatic.markup.filterBar or the Python filter_bar, run by dist/ud-static.js.
+   <div class="ud-filter-bar" role="group" aria-label="Filtres">
+     <span class="ud-filter-chip" ... data-field="status">... <select class="ud-filter-chip-op">,
+       <select class="ud-filter-chip-value">, <button class="ud-filter-chip-remove"> ...</span>
+     <span class="ud-filter-add"><select aria-label="Ajouter un filtre"><option value="">+ Filtre</option>...</select></span>
+   </div>
+   The row wraps, --space-2 apart. "+ Filtre" is a native select in the ghost Button's compact look:
+   no fill at rest, the hover and pressed steps, the press and the ring, never the accent. The chip's
+   operator and value are native selects in its segments, with no platform arrow (the React chip hides
+   its chevron too). Under 768px the selects' text is 16px, so a phone does not zoom on them. */
+.ud-filter-bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); min-width: 0; }
+.ud-filter-add { display: inline-flex; min-width: 0; max-inline-size: 100%; }
+.ud-filter-add > select {
+  box-sizing: border-box;
+  max-inline-size: 100%;
+  height: var(--control-height);
+  min-height: var(--touch-target-min);
+  margin: 0;
+  padding: 0 var(--control-padding-x-compact, 0.75rem);
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--foreground);
+  font: inherit;
+  font-size: var(--text-body, 1rem);
+  font-weight: var(--fw-medium);
+  line-height: var(--text-body-leading, 1.5rem);
+  text-overflow: ellipsis;
+  appearance: none;
+  cursor: pointer;
+  transition: var(--motion-duration-instant) var(--motion-easing-standard);
+  transition-property: transform, background-color, color;
+}
+@media (hover: hover) {
+  .ud-filter-add > select:hover { background: var(--interactive-hover); }
+}
+.ud-filter-add > select:active { transform: scale(var(--motion-press-scale)); background: var(--interactive-pressed); }
+.ud-filter-add > select:focus-visible { outline: var(--focus-ring-width, 2px) solid var(--interactive-focus); outline-offset: var(--focus-ring-offset, 2px); }
+.ud-filter-add > select:disabled { cursor: not-allowed; background: transparent; color: var(--interactive-disabled-foreground); transform: none; }
+select.ud-filter-chip-op,
+select.ud-filter-chip-value { appearance: none; }
+select.ud-filter-chip-op { text-align: center; text-align-last: center; }
+.ud-filter-add option,
+.ud-filter-chip option { background: var(--popover); color: var(--popover-foreground); font-weight: var(--fw-regular); }
+@media (max-width: 767.98px) {
+  .ud-filter-add > select,
+  select.ud-filter-chip-op,
+  select.ud-filter-chip-value { font-size: 1rem; }
+}

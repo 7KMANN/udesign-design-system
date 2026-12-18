@@ -21,11 +21,14 @@ the design system's dist/py/udstatic; never edit the copy. Python 3.8 or later, 
     copy_button                   ud-copy
     checkbox                      ud-checkbox
     kbd                           ud-kbd, ud-kbd-group
+    filter_bar, filter_chip,      ud-filter-bar, ud-filter-chip, ud-filter-add (v5.1.0, Δ-282)
+    filter_add
 """
 from .checkbox import checkbox
 from .choice_group import choice_group, swatch_picker
 from .copy import copy_button
 from .dialog import confirm, dialog, sheet
+from .filter_bar import filter_add, filter_bar, filter_chip
 from .kbd import kbd
 from .product_tile import product_tile
 from .toast import toast_region
@@ -36,6 +39,9 @@ __all__ = [
     'confirm',
     'copy_button',
     'dialog',
+    'filter_add',
+    'filter_bar',
+    'filter_chip',
     'kbd',
     'product_tile',
     'sheet',

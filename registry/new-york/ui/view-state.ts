@@ -57,6 +57,79 @@ export interface FilterField<TOption extends FilterOption = FilterOption, TIcon 
   single?: boolean
 }
 
+/**
+ * The filter bar's words (FilterBar in filter-bar.tsx, and the static filter row of dist/ud-static.js,
+ * v5.1.0, Δ-282), here with no React so both twins say the same. filter-bar.tsx re-exports them.
+ */
+export interface FilterBarWords {
+  /** "+ Filter": the toolbar's and the bar's add button. */
+  add: string
+  /** "+ Add filter", in the drawer. */
+  addRow: string
+  /** The add menu's name. */
+  fields: string
+  clear: string
+  done: string
+  /** The phone button: "Filters (3)", or "Filters" with none set. */
+  filters: (count: number) => string
+  title: string
+  /** The drawer's line under its title. */
+  live: string
+  is: string
+  isNot: string
+  /** The operator's name: "Status filter operator". */
+  operator: (field: string) => string
+  /** The remove's name: "Remove Status filter". */
+  remove: (field: string) => string
+  /** A chip's group name: "Status filter". */
+  chip: (field: string) => string
+  /** Several values: "2 statuses", else "2 values". */
+  count: (count: number, plural?: string) => string
+  /** Said politely after a change: "12 results"; a page passes its own noun ("12 jobs"). */
+  result: (count: number) => string
+  /** The bar's group name. */
+  bar: string
+}
+
+export const FILTER_BAR_WORDS: Record<"fr" | "en", FilterBarWords> = {
+  fr: {
+    add: "Filtre",
+    addRow: "Ajouter un filtre",
+    fields: "Filtrer par",
+    clear: "Effacer",
+    done: "Terminé",
+    filters: (count) => (count ? `Filtres (${count})` : "Filtres"),
+    title: "Filtres",
+    live: "Les changements s'appliquent tout de suite.",
+    is: "est",
+    isNot: "n'est pas",
+    operator: (field) => `Opérateur du filtre ${field}`,
+    remove: (field) => `Retirer le filtre ${field}`,
+    chip: (field) => `Filtre ${field}`,
+    count: (count, plural) => `${count} ${plural ?? "valeurs"}`,
+    result: (count) => (count === 1 ? "1 résultat" : `${count} résultats`),
+    bar: "Filtres",
+  },
+  en: {
+    add: "Filter",
+    addRow: "Add filter",
+    fields: "Filter by",
+    clear: "Clear",
+    done: "Done",
+    filters: (count) => (count ? `Filters (${count})` : "Filters"),
+    title: "Filters",
+    live: "Changes apply at once.",
+    is: "is",
+    isNot: "is not",
+    operator: (field) => `${field} filter operator`,
+    remove: (field) => `Remove ${field} filter`,
+    chip: (field) => `${field} filter`,
+    count: (count, plural) => `${count} ${plural ?? "values"}`,
+    result: (count) => (count === 1 ? "1 result" : `${count} results`),
+    bar: "Filters",
+  },
+}
+
 export interface ViewSort {
   id: string
   desc: boolean

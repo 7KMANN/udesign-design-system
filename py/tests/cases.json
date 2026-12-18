@@ -31,6 +31,14 @@
     { "js": "kbd", "py": "kbd", "options": { "keys": "mod+z" } },
     { "js": "kbd", "py": "kbd", "options": { "keys": "escape", "lang": "en" } },
     { "js": "kbd", "py": "kbd", "options": { "keys": "shift+enter" } },
-    { "js": "kbd", "py": "kbd", "options": { "keys": "j" } }
+    { "js": "kbd", "py": "kbd", "options": { "keys": "j" } },
+    { "js": "filterChip", "py": "filter_chip", "options": { "field": "status", "label": "Statut", "options": [{ "value": "attente", "label": "En attente" }, { "value": "production", "label": "En production" }, { "value": "pret", "label": "Prêt" }], "value": "production" } },
+    { "js": "filterChip", "py": "filter_chip", "options": { "field": "method", "label": "Method & \"type\"", "op": "is-not", "options": [{ "value": "<dtf>", "label": "DTF <b>" }, { "value": "brod", "label": "L'\"été\"" }], "value": "<dtf>", "lang": "en" } },
+    { "js": "filterChip", "py": "filter_chip", "options": { "field": "paid", "label": "Paiement", "single": true, "options": [{ "value": "paye", "label": "Payé" }, { "value": "non-paye", "label": "Non payé" }], "value": "inconnu" } },
+    { "js": "filterAdd", "py": "filter_add", "options": { "fields": [{ "id": "status", "label": "Statut" }, { "id": "owner", "label": "Responsable \"chef\"" }] } },
+    { "js": "filterAdd", "py": "filter_add", "options": { "fields": [], "lang": "en" } },
+    { "js": "filterBar", "py": "filter_bar", "options": { "chips": [{ "field": "status", "label": "Statut", "options": [{ "value": "pret", "label": "Prêt" }], "value": "pret" }, { "field": "paid", "label": "Paiement", "single": true, "options": [{ "value": "paye", "label": "Payé" }], "value": "paye" }], "add": { "fields": [{ "id": "method", "label": "Méthode" }] } } },
+    { "js": "filterBar", "py": "filter_bar", "options": { "chips": [{ "field": "s", "label": "Status", "options": [{ "value": "a", "label": "A" }], "value": "a", "op": "is-not" }], "lang": "en" } },
+    { "js": "filterBar", "py": "filter_bar", "options": {} }
   ]
 }

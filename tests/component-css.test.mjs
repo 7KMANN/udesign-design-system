@@ -88,7 +88,8 @@ const MIRROR = {
   // Wave 3 slice 3 (W3-17 to W3-22, D-90, D-92, D-95): each renders its static twin's classes.
   search: ["ud-search", "ud-search-clear"],
   "link-tabs": ["ud-link-tabs", "ud-link-tabs-item"],
-  "filter-bar": ["ud-filter-chip", "ud-filter-chip-field", "ud-filter-chip-op", "ud-filter-chip-value", "ud-filter-chip-remove"],
+  // v5.1.0 (Δ-282): the static filter row and its "+ Filtre" select.
+  "filter-bar": ["ud-filter-chip", "ud-filter-chip-field", "ud-filter-chip-op", "ud-filter-chip-value", "ud-filter-chip-remove", "ud-filter-bar", "ud-filter-add"],
   // Wave 3 slice 4 (W3-24 to W3-28, D-91, D-93): ToggleGroup renders these classes itself, so the React
   // group and a static page's checkboxes read one stylesheet (plan 3.10). The segmented ChoiceGroup
   // reads choice-group's classes, under data-variant="segmented".
@@ -1066,4 +1067,21 @@ test("a single field's operator is text: no hover, no press, no hand (filter-chi
   const fixed = rules.find((r) => r.selector === ".ud-filter-chip-op[data-fixed]")
   assert.ok(fixed, "the .ud-filter-chip-op[data-fixed] rule")
   assert.match(fixed.body, /pointer-events:\s*none/)
+})
+
+// Δ-282: the static filter row wraps, "+ Filtre" is a native select in the ghost button's look (no
+// fill at rest, the hover and pressed steps, the press, the ring), and the chip's own selects drop the
+// platform's arrow, as the React chip hides its chevron.
+test("the static filter row: it wraps, + Filtre looks like the ghost button, the chip's selects have no arrow (static-filter-bar, Δ-282)", () => {
+  const body = (selector) => rules.filter((r) => r.selector.split(",").map((s) => s.trim()).includes(selector)).map((r) => r.body).join(";")
+  assert.match(body(".ud-filter-bar"), /flex-wrap:\s*wrap/)
+  assert.match(body(".ud-filter-bar"), /gap:\s*var\(--space-2\)/)
+  const add = body(".ud-filter-add > select")
+  for (const part of [/appearance:\s*none/, /background:\s*transparent/, /height:\s*var\(--control-height\)/, /min-height:\s*var\(--touch-target-min\)/, /padding:\s*0 var\(--control-padding-x-compact/, /border-radius:\s*var\(--radius\)/, /font-weight:\s*var\(--fw-medium\)/, /cursor:\s*pointer/]) assert.match(add, part)
+  assert.match(body(".ud-filter-add > select:hover"), /background:\s*var\(--interactive-hover\)/)
+  assert.match(body(".ud-filter-add > select:active"), /background:\s*var\(--interactive-pressed\)/)
+  assert.match(body(".ud-filter-add > select:active"), /transform:\s*scale\(var\(--motion-press-scale\)\)/)
+  assert.match(body(".ud-filter-add > select:focus-visible"), /outline:[^;]*var\(--interactive-focus\)/)
+  assert.match(body("select.ud-filter-chip-op"), /appearance:\s*none/)
+  assert.match(body("select.ud-filter-chip-value"), /appearance:\s*none/)
 })

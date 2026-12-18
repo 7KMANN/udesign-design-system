@@ -25,12 +25,17 @@
    ud-alert-dismiss      hides its ud-alert after a cancelable "ud-dismiss" event; names itself
                          "Fermer" when it has no name.
    ud-product-tile       markup only.
+   ud-filter-bar         the filter row (v5.1.0, Δ-282): "+ Filtre" (.ud-filter-add select) sends a
+                         bubbling "ud-filter-add" { field } on a choice or Enter, never on the arrows of
+                         the closed select; a chip's remove sends a cancelable "ud-filter-remove"
+                         { field }, then takes the chip away. The page applies the filters itself.
 
    udStatic.open(id), udStatic.close(id)   open or close a ud-dialog or ud-sheet from a script.
    udStatic.markup.<part>(options)         the markup as a string, for parts built at runtime: dialog,
                                            sheet, confirm, toastRegion, choiceGroup, swatchPicker,
-                                           productTile, copyButton, checkbox, kbd. The generators'
-                                           Python helpers (dist/py/udstatic) write the same bytes.
+                                           productTile, copyButton, checkbox, kbd, filterBar,
+                                           filterChip, filterAdd. The generators' Python helpers
+                                           (dist/py/udstatic) write the same bytes.
 
    Words follow <html lang>: French, or English for en. */
 import { mount as mountAlerts } from "./alert"
@@ -38,6 +43,7 @@ import { markup as checkboxMarkup, mount as mountCheckboxes } from "./checkbox"
 import { markup as choiceGroupMarkup, mount as mountChoiceGroups, swatchMarkup } from "./choice-group"
 import { markup as copyMarkup, mount as mountCopy } from "./copy"
 import { close, confirmMarkup, markup as dialogMarkup, mount as mountDialogs, open, sheetMarkup } from "./dialog"
+import { addMarkup as filterAddMarkup, barMarkup as filterBarMarkup, chipMarkup as filterChipMarkup, mount as mountFilterBars } from "./filter-bar"
 import { markup as kbdMarkup, mount as mountKbd } from "./kbd"
 import { markup as productTileMarkup } from "./product-tile"
 import { mount as mountToasts, redoLast, toast, markup as toastRegionMarkup, undoLast } from "./toast"
@@ -52,6 +58,7 @@ function mount(root: ParentNode = document): void {
   mountCheckboxes(root)
   mountKbd(root)
   mountAlerts(root)
+  mountFilterBars(root)
 }
 
 const udStatic = {
@@ -75,6 +82,9 @@ const udStatic = {
     copyButton: copyMarkup,
     checkbox: checkboxMarkup,
     kbd: kbdMarkup,
+    filterBar: filterBarMarkup,
+    filterChip: filterChipMarkup,
+    filterAdd: filterAddMarkup,
   },
 }
 

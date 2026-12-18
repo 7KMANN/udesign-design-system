@@ -135,6 +135,12 @@ copies its map with it, so the browser's tools show the sources.
 - `ud-alert-dismiss`, the last child of a `ud-alert`: named "Fermer" or "Close" when it has no
   name, it sends a cancelable `ud-dismiss` event on the alert, then hides it and moves the focus to
   the next control.
+- `ud-filter-bar`, a filter row with no React (v5.1.0, `PROPOSED Δ-282`): `ud-filter-chip`s whose
+  operator and value are native selects, one value a chip (a single field says "est" as text), then
+  `ud-filter-add`, "+ Filtre" as a native select in the ghost button's look. A choice or Enter there
+  sends a bubbling `ud-filter-add` event `{ field }` from the row, never the arrow keys on the closed
+  select; a chip's remove sends a cancelable `ud-filter-remove` `{ field }`, then takes the chip
+  away. The page applies the filters itself. The words are `FilterBar`'s (`FILTER_BAR_WORDS`).
 - `udStatic.mount(root)` mounts markup added after the page loaded; `udStatic.markup` writes each
   part's markup.
 
@@ -142,7 +148,8 @@ The markup of each class is in its comment in `css/components.css`, and
 `examples/static-catalog.html` uses them all but the alert's forms, which the workbench alert page
 shows (`?component=alert`). A Python generator copies `dist/py/udstatic/` beside
 it and writes the same markup, byte for byte the script's (`swatch_picker`, `choice_group`,
-`product_tile`, `dialog`, `sheet`, `confirm`, `toast_region`, `copy_button`, `checkbox`, `kbd`),
+`product_tile`, `dialog`, `sheet`, `confirm`, `toast_region`, `copy_button`, `checkbox`, `kbd`,
+`filter_bar`, `filter_chip`, `filter_add`),
 every text through `html.escape`, with the standard library only. `dist/ud-gallery.js` stays a
 separate file.
 
