@@ -681,13 +681,14 @@ npm test
 npm run typecheck:registry
 npm run build-showcase
 npm run test:e2e
+npm run test:e2e:timing
 ```
 
 The Python helpers have their own tests, `python -m unittest discover -s py/tests` (`tests/static-build.test.mjs` also compares their output with the script's, and skips that check, saying so, where Python is missing).
 
 `npm run test:e2e` builds the showcase once and serves the build on 127.0.0.1:4173 (`npm run serve:e2e`, `scripts/e2e-server.mjs`), with `dist/`, `history/` and `proposals/` copied when the run starts. Edits made during a run reach the next run. Set `E2E_PORT` to run on another port. Set `E2E_WORKERS` to run with fewer workers than Playwright's default (half the cores), for example `E2E_WORKERS=4 npm run validate` on a machine that runs out of sockets (Windows `ERR_NO_BUFFER_SPACE`); a `--workers` flag on the command line still wins.
 
-The suite has two projects: `chromium`, and `engines` for the Firefox and WebKit legs (spec files named `<name>-firefox.spec.ts` or `<name>-webkit.spec.ts`). `npm run test:e2e` and `npm run validate` run both. `npm run test:e2e:quick` runs `chromium` without the tests whose title says axe, about half the suite's time (measured on the v5.0.1 run: 96 of 200 test-minutes); it is a check during the work, never a release check. `npm run test:e2e:engines` runs the legs alone. After a failed run, `npx playwright test --last-failed` reruns only what failed. Research and timings: `docs/research/2026-12-test-speed.md`.
+The suite has three projects: `chromium`; `engines` for the Firefox and WebKit legs (spec files named `<name>-firefox.spec.ts` or `<name>-webkit.spec.ts`); and `timing` for the speed limits. `npm run test:e2e` runs `chromium` and `engines`. `npm run test:e2e:timing` runs `timing` alone, one test at a time (`--workers=1`), and `npm run validate` runs it right after `npm run test:e2e`. The speed limits are the tests that hold a measured time or a traced count to a ceiling: W3-14's first render of 10,000 rows (`data-table.spec.ts`) and the restyle traces (`restyle-trace.spec.ts`). Two tests side by side slow each other past those limits, so they run after the rest, with the same limits. A new one takes `{ tag: "@timing" }`. A plain `npx playwright test <file>` runs all three projects at once, so a timing test runs beside the others there: for its verdict, run it with `npm run test:e2e:timing -- <file>`. `npm run test:e2e:quick` runs `chromium` without the tests whose title says axe, about half the suite's time (measured on the v5.0.1 run: 96 of 200 test-minutes); it is a check during the work, never a release check. `npm run test:e2e:engines` runs the legs alone. After a failed run, `npx playwright test --last-failed` reruns only what failed. Research and timings: `docs/research/2026-12-test-speed.md`.
 
 Run `npm run dev` for visual review. Check every design and theme combination at desktop, tablet, and 375px mobile widths. Keyboard through all controls and confirm that focus remains visible.
 

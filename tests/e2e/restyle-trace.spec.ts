@@ -21,6 +21,9 @@ import { goto } from "./navigate"
 //   same parts restyle no more than the v4.3.0 Radix part on the same page: the brief's ceiling.
 // - On ops-queue the document does not scroll, so the lock writes overflow alone: the ceiling is the
 //   figure measured as built. No Radix copy sits on the ops pages.
+//
+// Speed limits (@timing): the traces run alone, after the main run (`npm run test:e2e:timing`,
+// playwright.config.ts). The guard below them is not one: it runs in the main run.
 
 test.use({ launchOptions: { ignoreDefaultArgs: ["--hide-scrollbars"] } })
 
@@ -164,7 +167,7 @@ const AS_BUILT: Record<Part, number> = { dialog: 2800, sheet: 2750, select: 11_5
 // the comparison. As built on 2026-12-16 (1,794 to 1,906), plus a tenth: see D-110 and Δ-245.
 const ICON_BUTTONS = 2100
 
-test.describe("restyle trace (W5-14, D-110)", () => {
+test.describe("restyle trace (W5-14, D-110)", { tag: "@timing" }, () => {
   test.skip(({ browserName }) => browserName !== "chromium", "the trace is Chromium's")
 
   for (const part of ["dialog", "sheet", "select"] as const) {
@@ -235,4 +238,23 @@ test.describe("restyle trace (W5-14, D-110)", () => {
       expect(most(runs)).toBeLessThanOrEqual(200)
     })
   })
+})
+
+// The ops-queue trace's premise, in the main run (it reads the layout, not a time, so it needs no run
+// of its own): at 1280 by 900 the page fits the window, so the command menu's scroll lock writes
+// overflow alone. A showcase toolbar taller than its controls broke it twice: the Approvals link drawn
+// among the controls (wave 5), then the Approvals and Projects links' own line under the name (the
+// projects gallery, e52cdaf), which made the toolbar 82px instead of 80: the page scrolled by 2px and
+// the lock restyled the whole page, 3,030 elements a cycle against 238 to 241 at v5.0.0.
+test("ops-queue at 1280 by 900 fits the window: the toolbar's name block is no taller than its controls", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 })
+  await goto(page, "/?page=ops-queue")
+  await expect(page.getByRole("heading").first()).toBeVisible()
+  await page.evaluate(() => document.fonts.ready)
+  const fit = await page.evaluate(() => {
+    const height = (selector: string) => document.querySelector(selector)!.getBoundingClientRect().height
+    return { lockup: height(".showcase-lockup"), controls: height(".showcase-controls"), page: document.documentElement.scrollHeight, window: document.documentElement.clientHeight }
+  })
+  expect(fit.lockup, "the name, its line and its links are no taller than the controls beside them").toBeLessThanOrEqual(fit.controls)
+  expect(fit.page, "the page does not scroll").toBeLessThanOrEqual(fit.window)
 })

@@ -8,6 +8,11 @@ import { defineConfig } from "@playwright/test"
 const port = Number(process.env.E2E_PORT || 4173)
 const workers = process.env.E2E_WORKERS ? Number(process.env.E2E_WORKERS) : undefined
 const ENGINE_LEGS = /-(firefox|webkit)\.spec\.ts$/
+// The speed-limit tests: a measured time or a traced count against a ceiling (W3-14's first render,
+// the restyle traces). They carry the @timing tag and run in their own project, alone and after the
+// rest (Kaleb, 2026-12-17: "Run them alone, after the rest"), because two tests side by side slow
+// each other past the limits. Their limits are unchanged.
+const TIMING = /@timing/
 
 export default defineConfig({
   testDir: "./tests/e2e",
@@ -32,13 +37,18 @@ export default defineConfig({
     // The build takes a few seconds; a cold machine gets two minutes.
     timeout: 120_000,
   },
-  // Two projects so a run can leave the Firefox and WebKit legs out (`npm run test:e2e:quick`);
-  // `npm run test:e2e` and `npm run validate` run both, the same 1,786 tests as one project did.
+  // Three projects. `chromium` and `engines` (the Firefox and WebKit legs, left out by
+  // `npm run test:e2e:quick`) are the main run, `npm run test:e2e`. `timing` holds the @timing tests,
+  // one at a time: `npm run test:e2e:timing` (--workers=1), which `npm run validate` runs right after
+  // `npm run test:e2e`. A plain `npx playwright test` runs all three at once, so a timing test then
+  // runs beside the others: for its verdict, run it with `npm run test:e2e:timing`.
   // A leg is its own spec file named <name>-firefox.spec.ts or <name>-webkit.spec.ts with a
-  // top-level test.use({ browserName }); keep that name for a new leg or it runs in chromium.
+  // top-level test.use({ browserName }); keep that name for a new leg or it runs in chromium. A new
+  // speed-limit test takes { tag: "@timing" }; the timing tests are Chromium's.
   projects: [
-    { name: "chromium", testIgnore: ENGINE_LEGS },
-    { name: "engines", testMatch: ENGINE_LEGS },
+    { name: "chromium", testIgnore: ENGINE_LEGS, grepInvert: TIMING },
+    { name: "engines", testMatch: ENGINE_LEGS, grepInvert: TIMING },
+    { name: "timing", testIgnore: ENGINE_LEGS, grep: TIMING, workers: 1 },
   ],
   // The baselines were taken with no project, so their names carry none (board-matrix-win32.png):
   // this is Playwright's default path without {-projectName}.

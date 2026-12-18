@@ -525,10 +525,13 @@ test("the engine runs again when the tokens change", async ({ page }) => {
   // Operations' 1px focus offset (D-69), forced from the worktree's tokens.
   expect(await offset()).toBe("1px")
 
-  // A release snapshot replaces the tokens sheet; its rules are forced again.
-  const release = await page.evaluate(() => (window as unknown as { UD_VERSIONS?: string[] }).UD_VERSIONS?.[0])
-  expect(release).toBeTruthy()
-  await page.getByTestId("tokens-select").selectOption(release!)
+  // A release snapshot replaces the tokens sheet; its rules are forced again. A named snapshot, so the
+  // expectation does not move with the next release: v3.9.0's sheet has no --focus-ring-offset, so the
+  // button falls back to its own 2px. The test took the newest release before, and since v5.0.0
+  // (8d6ce3c) that one sets operations' 1px, the worktree's: the offset no longer changed.
+  const release = "v3.9.0"
+  await expect.poll(() => page.evaluate(() => (window as unknown as { UD_VERSIONS?: string[] }).UD_VERSIONS ?? [])).toContain(release)
+  await page.getByTestId("tokens-select").selectOption(release)
   await expect.poll(() => page.evaluate(() => (document.getElementById("tokens-link") as HTMLLinkElement).sheet?.href ?? "")).toContain(`/history/${release}/`)
   await expect.poll(async () => (await hoverFill()) !== (await restFill())).toBe(true)
   await expect.poll(offset).toBe("2px")

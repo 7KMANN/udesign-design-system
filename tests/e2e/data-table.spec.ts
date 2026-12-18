@@ -194,7 +194,8 @@ test.describe("10,000 virtual rows (W3-10, W3-14)", () => {
     expect(await rowCount(page)).toBeLessThan(80)
   })
 
-  test("W3-14: the first render, the rendered rows and the long tasks while scrolling", async ({ page }, info) => {
+  // A speed limit (@timing): it runs alone, after the main run (`npm run test:e2e:timing`, playwright.config.ts).
+  test("W3-14: the first render, the rendered rows and the long tasks while scrolling", { tag: "@timing" }, async ({ page }, info) => {
     const firstRow = async (rows: number) => {
       await page.setViewportSize({ width: 1440, height: 1000 })
       await page.goto(`/?embed=1&page=ops-table&design=operations&theme=light&viewport=desktop&tokens=current&rows=${rows}`)
