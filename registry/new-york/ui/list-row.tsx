@@ -50,11 +50,14 @@ import { useShortcut } from "@/components/ui/use-shortcut"
 export interface ListRowWords extends SelectionWords {
   /** The check's name: "Sélectionner 24 casquettes brodées". */
   select: (title: string) => string
-  /** ListRowsSelectAll's label: "Tout sélectionner" (Δ-264). */
-  selectAll: string
+  /**
+   * ListRowsSelectAll's label: "Tout sélectionner" (Δ-264). Optional, as every word a minor adds, so a
+   * v5.0.1 words record still types; LIST_ROW_WORDS' by default.
+   */
+  selectAll?: string
 }
 
-export const LIST_ROW_WORDS: Record<"fr" | "en", ListRowWords> = {
+export const LIST_ROW_WORDS: Record<"fr" | "en", Required<ListRowWords>> = {
   fr: { ...SELECTION_WORDS.fr, select: (title) => `Sélectionner ${title}`, selectAll: "Tout sélectionner" },
   en: { ...SELECTION_WORDS.en, select: (title) => `Select ${title}`, selectAll: "Select all" },
 }
@@ -120,13 +123,17 @@ function refusalOf(item: HTMLElement | null | undefined): string | null {
   return item.querySelector('[data-slot="list-row-unselectable"]')?.textContent || null
 }
 
-/** The element that takes the focus for an item: a group's toggle, a row's title, or its check with tabStop="check". */
+/**
+ * The element that takes the focus for an item: a group's toggle, a row's title, or its check with
+ * tabStop="check". Only an enabled check: a disabled one (a row that cannot be ticked, Δ-263) takes no
+ * focus, so its title does, and ListRow makes that title the Tab stop.
+ */
 function focusTarget(item: HTMLElement | null, part: "title" | "check"): HTMLElement | null {
   if (!item) return null
   if (item.matches('[data-slot="list-row-group-toggle"]')) return item
   if (part === "check") {
     const check = item.querySelector<HTMLElement>('[data-slot="list-row-check"] :is(button, input, [role="checkbox"])')
-    if (check) return check
+    if (check && !check.matches(':disabled, [aria-disabled="true"]')) return check
   }
   return item.querySelector<HTMLElement>('[data-slot="list-row-title"]')
 }
@@ -775,8 +782,11 @@ const ListRow = React.forwardRef<HTMLLIElement, ListRowProps>(
     const describedBy = [refusal ? `${id}-unselectable` : null, meta ? `${id}-meta` : null, controls ? `${id}-controls` : null].filter(Boolean).join(" ") || undefined
     // Nothing to open (Δ-261): the title is text, and the row has no press of its own.
     const isStatic = href === undefined && onOpen === undefined
-    const titleTab = isTabStop && (context.tabStopPart === "title" || (!selection && !check)) ? 0 : -1
-    const checkTab = isTabStop && context.tabStopPart === "check" ? 0 : -1
+    // With tabStop="check", the selection's check is the Tab stop only when it can take the focus: on a
+    // disabled row or one that cannot be ticked (Δ-263) the title is, as focusTarget falls back to it.
+    const checkOff = check === undefined && (disabled || Boolean(refusal))
+    const titleTab = isTabStop && (context.tabStopPart === "title" || (!selection && !check) || checkOff) ? 0 : -1
+    const checkTab = isTabStop && context.tabStopPart === "check" && !checkOff ? 0 : -1
     const spaceTook = React.useRef(false)
     // A check focused by a press is a tick, which never moves the highlight; focused by the keyboard
     // (Tab onto the task tool's check), it is the keyboard's place. On the slot, so a custom check
@@ -1061,7 +1071,7 @@ const ListRowsSelectAll = React.forwardRef<HTMLLabelElement, ListRowsSelectAllPr
         disabled={empty}
         onCheckedChange={() => (selection.page === "all" ? selection.clearPage() : selection.selectPage())}
       />
-      <span>{words.selectAll}</span>
+      <span>{words.selectAll ?? LIST_ROW_WORDS[language].selectAll}</span>
     </label>
   )
 })

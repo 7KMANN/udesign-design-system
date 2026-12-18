@@ -11,7 +11,7 @@ import { Menu, MenuContent, MenuItem, MenuRadioGroup, MenuRadioItem, MenuTrigger
 import { NativeSelect } from "@/components/ui/native-select"
 import { PICKER_WORDS, Picker, type PickerOption } from "@/components/ui/picker"
 import { useShortcut } from "@/components/ui/use-shortcut"
-import { FILTER_BAR_WORDS as SHARED_FILTER_BAR_WORDS, type AddressState, type FilterBarWords, type FilterField, type FilterOp, type FilterValue, type ViewState, type WriteMode } from "@/components/ui/view-state"
+import { FILTER_BAR_WORDS as SHARED_FILTER_BAR_WORDS, fitField, type AddressState, type FilterBarWords, type FilterField, type FilterOp, type FilterValue, type ViewState, type WriteMode } from "@/components/ui/view-state"
 
 // The filter bar (wave 3, W3-17 and W3-18, D-90 proposed; roadmap spec 12): a list's filters as
 // chips that exist only while set, "+ Filter" to add one, and the state in the address
@@ -215,7 +215,13 @@ export function useFilterBar({ fields, value, onValueChange, words: wordProps, l
   // kept during this render, which React then draws again before it commits.
   const [order, setOrder] = React.useState<string[]>([])
 
-  const set = value.filter((filter) => filter.values.length > 0)
+  // A single field's value fitted to one value and "is" (Δ-281, final review): useViewState's
+  // readViewParams or a page can hand it "is not" or several values, which its chip cannot say, so the
+  // chips, the count and every write of the bar carry what the chip shows.
+  const set = value.filter((filter) => filter.values.length > 0).map((filter) => {
+    const field = fields.find((candidate) => candidate.id === filter.field)
+    return field ? fitField(field, filter) : filter
+  })
   const shown = draft && !set.some((filter) => filter.field === draft.field) ? [...set, draft] : set
   const nextOrder = chipOrder(order, shown)
   if (nextOrder.length !== order.length || nextOrder.some((id, index) => id !== order[index])) setOrder(nextOrder)

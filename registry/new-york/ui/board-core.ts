@@ -242,8 +242,11 @@ export function limitState(count: number, limit?: number | null): LimitState {
 export interface BoardWords {
   /** The one hidden instruction every card's title points at. */
   instructions: string
-  /** The same on a read-only board, where nothing lifts (Δ-269). */
-  instructionsReadOnly: string
+  /**
+   * The same on a read-only board, where nothing lifts (Δ-269). Optional, as every word a minor adds,
+   * so a v5.0.1 words record still types; BOARD_WORDS' by default.
+   */
+  instructionsReadOnly?: string
   /** Lifted: "120 t-shirts DTF soulevée. En production, position 2 sur 6." */
   lifted: (title: string, column: string, position: number, count: number) => string
   /** Each step of a lifted card: "À faire, position 1 sur 4." */
@@ -276,7 +279,7 @@ export interface BoardWords {
   loading: string
 }
 
-export const BOARD_WORDS: Record<BoardLanguage, BoardWords> = {
+export const BOARD_WORDS: Record<BoardLanguage, Required<BoardWords>> = {
   fr: {
     instructions: "Espace pour soulever, flèches pour déplacer, Espace pour déposer, Échap pour annuler. S pour changer de colonne.",
     instructionsReadOnly: "Flèches pour parcourir, Entrée pour ouvrir.",

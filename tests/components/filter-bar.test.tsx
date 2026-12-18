@@ -345,6 +345,28 @@ describe("a single field (filter-chip-single, Δ-281)", () => {
     expect(within(row).getByRole("combobox", { name: /^Statut/ })).toHaveTextContent(/^Payé$/)
   })
 
+  // The final review: useViewState's readViewParams, or a page's own value, can hand a single field
+  // "is not" and several values (an old link, ?paid=!paye,non-paye). The bar fits it before it builds
+  // the chips, so what the chip says is what the bar writes: the first value and "est".
+  it("a single field handed is-not and several values shows and writes its first value and est (Δ-281)", async () => {
+    const user = userEvent.setup()
+    document.documentElement.lang = "fr-CA"
+    render(
+      <SingleScreen
+        initial={[
+          { field: "paid", op: "is-not", values: ["paye", "non-paye"] },
+          { field: "method", op: "is", values: ["DTF"] },
+        ]}
+      />,
+    )
+    const chip = screen.getByRole("group", { name: /Statut/ })
+    expect(within(chip).getByText("est")).toHaveAttribute("data-fixed")
+    expect(within(chip).getByRole("combobox", { name: /^Statut/ })).toHaveTextContent(/^Payé$/)
+    // The bar's next write, here removing the other chip, carries the value the chip shows.
+    await user.click(screen.getByRole("button", { name: "Retirer le filtre Method" }))
+    expect(latest).toEqual([{ field: "paid", op: "is", values: ["paye"] }])
+  })
+
   it("a field with no single keeps its operator menu (Δ-281)", () => {
     render(<FilterChip lang="en" field={FIELDS[0]} value={{ field: "status", op: "is", values: ["ready"] }} />)
     expect(screen.getByRole("button", { name: "Status filter operator: is" })).not.toHaveAttribute("data-fixed")

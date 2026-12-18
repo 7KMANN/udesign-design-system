@@ -107,6 +107,30 @@ describe("Autocomplete (Δ-270)", () => {
     expect(field).toHaveFocus()
   })
 
+  // Review Focus 2's last clause, in the component (the final review): a failure shows the retry row,
+  // never the suggestions of the text before it.
+  it("a newer text whose request fails shows only the retry row, never the older text's suggestions (Δ-270)", async () => {
+    const user = userEvent.setup()
+    let failing = false
+    const suggest = vi.fn(async () => {
+      if (failing) throw new Error("offline")
+      return STREETS
+    })
+    render(<Field suggest={suggest} />)
+    const field = screen.getByRole("combobox", { name: "Adresse" })
+    await user.type(field, "ru")
+    expect(await screen.findAllByRole("option")).toHaveLength(2)
+    expect(document.querySelectorAll('[data-slot="autocomplete-item"]')).toHaveLength(2)
+    failing = true
+    await user.type(field, "e")
+    await waitFor(() => expect(document.querySelector('[data-slot="autocomplete-retry"]')).not.toBeNull())
+    expect(suggest).toHaveBeenLastCalledWith("rue", expect.any(AbortSignal))
+    expect(field).toHaveValue("rue")
+    expect(document.querySelectorAll('[data-slot="autocomplete-retry"]')).toHaveLength(1)
+    expect(document.querySelectorAll('[data-slot="autocomplete-item"]')).toHaveLength(0)
+    expect(screen.getAllByRole("option")).toEqual([document.querySelector('[data-slot="autocomplete-retry"]')])
+  })
+
   it("under two characters it asks nothing and shows no list; an empty answer says so", async () => {
     const user = userEvent.setup()
     const suggest = vi.fn(async () => [] as Suggestion[])

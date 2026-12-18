@@ -432,4 +432,43 @@ describe("DataTable", () => {
     const items = within(screen.getByRole("list", { name: "Travaux" })).getAllByRole("listitem")
     expect(items.map((item) => item.querySelector(".ud-list-row-title")!.getAttribute("aria-current"))).toEqual([null, "true", null])
   })
+
+  // The final review: the clone took any element, so a mobile that wrapped its ListRow put current on
+  // the wrapper (React warned) and the phone row lost its mark. Only a ListRow is cloned now.
+  it("currentRow clones only a ListRow: a wrapped mobile row is left alone with no React warning, and passes current itself (Δ-268)", () => {
+    vi.stubGlobal("matchMedia", (query: string) => ({ matches: false, media: query, addEventListener() {}, removeEventListener() {} }))
+    const errors = vi.spyOn(console, "error").mockImplementation(() => undefined)
+    try {
+      const wrapped = render(
+        <Jobs
+          rows={jobs(3)}
+          currentRow="UD-2042"
+          mobile={(row) => (
+            <>
+              <ListRow value={row.code} title={row.client} titleText={row.code} onOpen={() => undefined} />
+            </>
+          )}
+        />,
+      )
+      expect(errors).not.toHaveBeenCalled()
+      expect(screen.getByRole("list", { name: "Travaux" }).querySelectorAll("[aria-current]")).toHaveLength(0)
+      wrapped.unmount()
+      render(
+        <Jobs
+          rows={jobs(3)}
+          currentRow="UD-2042"
+          mobile={(row) => (
+            <>
+              <ListRow value={row.code} title={row.client} titleText={row.code} onOpen={() => undefined} current={row.code === "UD-2042"} />
+            </>
+          )}
+        />,
+      )
+      expect(errors).not.toHaveBeenCalled()
+      const items = within(screen.getByRole("list", { name: "Travaux" })).getAllByRole("listitem")
+      expect(items.map((item) => item.querySelector(".ud-list-row-title")!.getAttribute("aria-current"))).toEqual([null, "true", null])
+    } finally {
+      errors.mockRestore()
+    }
+  })
 })

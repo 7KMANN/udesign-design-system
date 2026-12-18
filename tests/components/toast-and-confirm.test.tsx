@@ -604,4 +604,40 @@ describe("A refusal with its causes and actions (confirm-refusal-actions, Δ-278
     expect(alert).toHaveTextContent("Le serveur refuse.")
     expect(alert).not.toHaveTextContent("Modifiée")
   })
+
+  // The final review: React's usual condition, `error instanceof ChangedSince && <...>`, gives false
+  // for an error the page does not know. What a condition gives where there is nothing (false, true,
+  // null, undefined), a blank string and an empty list draw nothing, so the message line shows, as
+  // picker.tsx's hasText reads a second line.
+  it("a refusal that draws nothing a condition gives keeps the message line: false, true, a blank string (Δ-278)", async () => {
+    const nothing: React.ReactNode[] = [false, true, null, undefined, "", "   ", []]
+    for (const drawn of nothing) {
+      const { unmount } = render(<ConfirmDialog defaultOpen title="Supprimer la commande" onConfirm={() => Promise.reject(new Error("Le serveur refuse."))} refusal={() => drawn} />)
+      const dialog = await screen.findByRole("alertdialog")
+      await userEvent.click(within(dialog).getByRole("button", { name: "Supprimer la commande" }))
+      const alert = await within(dialog).findByRole("alert")
+      expect(alert, JSON.stringify(drawn) ?? "undefined").toHaveTextContent("Le serveur refuse.")
+      unmount()
+    }
+    // The usual form: the error it knows draws its cause, the one it does not keeps the message line.
+    for (const [thrown, said, unsaid] of [
+      [new Error("Le serveur refuse."), "Le serveur refuse.", "Modifiée"],
+      [new ChangedSince("Maya"), "Modifiée par Maya", "changed-since"],
+    ] as const) {
+      const { unmount } = render(
+        <ConfirmDialog
+          defaultOpen
+          title="Supprimer la commande"
+          onConfirm={() => Promise.reject(thrown)}
+          refusal={({ error }) => error instanceof ChangedSince && <AlertDescription>Modifiée par {error.by}</AlertDescription>}
+        />,
+      )
+      const dialog = await screen.findByRole("alertdialog")
+      await userEvent.click(within(dialog).getByRole("button", { name: "Supprimer la commande" }))
+      const alert = await within(dialog).findByRole("alert")
+      expect(alert).toHaveTextContent(said)
+      expect(alert).not.toHaveTextContent(unsaid)
+      unmount()
+    }
+  })
 })

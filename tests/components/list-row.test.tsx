@@ -502,6 +502,35 @@ describe("A row that cannot be ticked (row-unselectable-reason, Δ-263)", () => 
     expect(latest!.count).toBe(2)
   })
 
+  // The final review: with tabStop="check" its Tab stop was its disabled check, which takes no focus, so
+  // J or K onto it left the focus behind and the list had no Tab stop. Its title takes both instead.
+  it("with tabStop='check', J onto it focuses its title, the list's one Tab stop, and Tab comes back to it (Δ-263)", async () => {
+    const user = userEvent.setup()
+    render(
+      <>
+        <Unpaid tabStop="check" />
+        <button type="button">Après la liste</button>
+      </>,
+    )
+    await user.tab()
+    const checks = screen.getAllByRole("checkbox")
+    expect(document.activeElement).toBe(checks[0])
+    key("j")
+    const title = titles()[1]
+    expect(document.activeElement).toBe(title)
+    expect(title).toHaveAttribute("tabindex", "0")
+    expect(checks[1]).toHaveAttribute("tabindex", "-1")
+    expect([...document.querySelectorAll('[data-slot="list-rows"] [tabindex="0"]')]).toEqual([title])
+    await user.tab()
+    expect(screen.getByRole("button", { name: "Après la liste" })).toHaveFocus()
+    await user.tab({ shift: true })
+    expect(document.activeElement).toBe(title)
+    // The next row's check is its Tab stop again.
+    key("j")
+    expect(document.activeElement).toBe(checks[2])
+    expect(title).toHaveAttribute("tabindex", "-1")
+  })
+
   it("Ctrl+A ticks every other row when its id is left out of useSelection's ids", () => {
     render(<Unpaid />)
     act(() => titles()[0].focus())
@@ -580,6 +609,17 @@ describe("ListRowsSelectAll (select-all, Δ-264)", () => {
     unmount()
     render(<Headed ids={[]} />)
     expect(screen.getByRole("checkbox", { name: "Tout sélectionner" })).toHaveAttribute("data-disabled")
+  })
+
+  // The final review: selectAll is optional, so a v5.0.1 words record still types; a record without it
+  // takes LIST_ROW_WORDS' label.
+  it("words without selectAll keep the language's label (Δ-264)", () => {
+    function Unworded() {
+      const selection = useSelection({ ids: ["J-1"] })
+      return <ListRowsSelectAll selection={selection} words={{ selectAll: undefined }} />
+    }
+    render(<Unworded />)
+    expect(screen.getByRole("checkbox", { name: "Tout sélectionner" })).toBeInTheDocument()
   })
 })
 

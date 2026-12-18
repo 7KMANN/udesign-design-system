@@ -33,7 +33,8 @@ import { escapeHandledInside, type OverlayContainer } from "@/components/ui/use-
 // - v5.1.0 (Δ-278 proposed): a refusal can say more than its message. refusal({ error, retry, close })
 //   draws what the danger Alert holds under its title (the causes, a link, an AlertActions way
 //   forward such as "Recharger"); the thrown value reaches it as thrown. retry runs onConfirm again,
-//   close closes the dialog. A refusal that returns nothing, or no refusal, keeps the message line.
+//   close closes the dialog. A refusal that draws nothing (false, true, null, undefined, a blank
+//   string), or no refusal, keeps the message line.
 // - Words follow <html lang> (French first); every word is also a prop.
 
 type ConfirmLanguage = "fr" | "en"
@@ -89,8 +90,9 @@ export interface ConfirmDialogProps {
   onConfirm: () => void | Promise<void>
   /**
    * What the danger Alert holds under its title when onConfirm throws or rejects, in place of the
-   * error's message: the causes, a link, an AlertActions way forward ("Recharger"). Return nothing
-   * (undefined or null) to keep the message line for an error it does not know.
+   * error's message: the causes, a link, an AlertActions way forward ("Recharger"). Draw nothing
+   * (false, true, null, undefined or a blank string) to keep the message line for an error it does
+   * not know, so `({ error }) => error instanceof ChangedSince && <...>` works as it reads.
    */
   refusal?: (refusal: ConfirmRefusal) => React.ReactNode
   /** Anything more the person must see before choosing, under the description. */
@@ -244,13 +246,20 @@ function ConfirmDialog({
   )
 }
 
+// Nothing drawn: what a condition gives where there is nothing (false, true, null, undefined), a blank
+// string and an empty list, picker.tsx's hasText rule. So `error instanceof X && <...>` keeps the
+// message line for an error the page does not know (final review, Δ-278).
+const drawsSomething = (node: React.ReactNode) =>
+  node !== undefined && node !== null && typeof node !== "boolean" && !(typeof node === "string" && node.trim() === "") && !(Array.isArray(node) && node.length === 0)
+
 /**
  * What the refusal's Alert says under its title: the page's refusal, drawn in its own render so the
  * retry it hands over is only called from a press, or the message line when it draws nothing.
  */
 function ConfirmRefusalBody({ refusal, message, ...given }: ConfirmRefusal & { refusal: ConfirmDialogProps["refusal"]; message: string }) {
   const drawn = refusal ? refusal(given) : null
-  return drawn ?? (message ? <AlertDescription>{message}</AlertDescription> : null)
+  if (drawsSomething(drawn)) return drawn
+  return message ? <AlertDescription>{message}</AlertDescription> : null
 }
 
 export { ConfirmDialog }
