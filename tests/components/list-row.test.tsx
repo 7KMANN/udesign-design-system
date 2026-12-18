@@ -562,8 +562,8 @@ describe("A row that cannot be ticked (row-unselectable-reason, Δ-263)", () => 
   })
 })
 
-// v5.1.0 (Δ-264, select-all): a visible "Tout sélectionner" at the list's head ticks the page, as
-// Ctrl or Cmd+A does; a page partly ticked shows it mixed.
+// v5.1.0 (Δ-264, select-all): a visible "Tout sélectionner" beside the count, once a row is ticked,
+// ticks the page, as Ctrl or Cmd+A does; a page partly ticked shows it mixed.
 describe("ListRowsSelectAll (select-all, Δ-264)", () => {
   function Headed({ ids = JOBS.map((job) => job.id), lang }: { ids?: string[]; lang?: "fr" | "en" }) {
     const selection = useSelection({ ids })
