@@ -888,6 +888,7 @@ One line for each registry item with no entry above, saying what it is for. The 
 <!-- v5.1.0 slice A -->
 
 <!-- v5.1.0 slice B -->
+- `committed-input`: `CommittedInput`, an always-open field that saves on blur or Enter, never while typing, only when changed; figures read in French and English. `PROPOSED Δ-267`
 
 <!-- v5.1.0 slice C -->
 

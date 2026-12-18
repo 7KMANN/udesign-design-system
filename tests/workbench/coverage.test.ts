@@ -125,6 +125,7 @@ const PAGES_BY_BUILDER: Record<string, readonly string[]> = {
   // v5.1.0 slice A (lists): its pages here.
 
   // v5.1.0 slice B (figures, table, board): its pages here.
+  "v5.1.0 slice B (Δ-267)": ["committed-input"],
 
   // v5.1.0 slice C (pickers and menus): its pages here.
 

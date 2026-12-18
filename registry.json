@@ -768,6 +768,19 @@
       ]
     },
     {
+      "name": "committed-input",
+      "type": "registry:ui",
+      "title": "CommittedInput",
+      "description": "An always-open text, number or money field that saves on blur or Enter, never while typing, and only when the value changed; figures read in French and English.",
+      "docs": "<Field><FieldLabel htmlFor=\"cost\">Coût unitaire</FieldLabel><CommittedInput id=\"cost\" kind=\"money\" decimals={3} value={cost} onCommit={save} /></Field>, or <CommittedInput aria-label=\"Note\" value={note} onCommit={saveNote} /> for text. An always-open field that saves on blur or Enter, never while typing, and only when the value changed; Escape puts the value back (and lets the Escape through when there is nothing to put back, so a dialog still closes). kind \"text\" (the default) commits the trimmed text; kind \"number\" or \"money\" is type=\"text\" with inputMode=\"decimal\", starts with the exact figure (money at least at its decimals, 2 by default, 3 for a unit cost: \"0,035\"), reads either language's marks, the group spaces and a leading or trailing \"$\" (\"12.50\", \"1 234,567\", \"$12.50\"), rounds money to its decimals half away from zero (1,005 to 1,01), commits null when emptied, and commits nothing for a figure equal to the value (\"12,5\" against 12.5). A figure it cannot read keeps the text, aria-invalid, and says \"Entrez un nombre.\" in data-slot=\"committed-input-error\", which describes the field. onCommit(value) may return a promise: aria-busy, the field read only and a Spinner at its end, in room the field always keeps; a rejection puts the value back and the line says its message, or \"La modification n'a pas été enregistrée.\" The page keeps the value: while not focused the field follows a new value; a field left untouched never saves. Words in COMMITTED_INPUT_WORDS (fr, en), overridable by words; the language from lang or the nearest lang. grid-core.ts (the figures, as EditGrid reads them) and edit-core.ts (the keys and the refusal) install beside it. In core from v5.1.0. See DESIGN.md \"Every other item\" (Δ-267 proposed).",
+      "registryDependencies": ["utils", "@udesign/input", "@udesign/spinner"],
+      "files": [
+        { "path": "registry/new-york/ui/committed-input.tsx", "type": "registry:ui", "target": "components/ui/committed-input.tsx" },
+        { "path": "registry/new-york/ui/grid-core.ts", "type": "registry:lib", "target": "components/ui/grid-core.ts" },
+        { "path": "registry/new-york/ui/edit-core.ts", "type": "registry:lib", "target": "components/ui/edit-core.ts" }
+      ]
+    },
+    {
       "name": "timeline",
       "type": "registry:ui",
       "title": "Timeline",
@@ -928,7 +941,9 @@
         { "path": "registry/new-york/ui/peek-core.ts", "type": "registry:lib", "target": "components/ui/peek-core.ts" },
         { "path": "registry/new-york/ui/time-field.tsx", "type": "registry:ui", "target": "components/ui/time-field.tsx" },
         { "path": "registry/new-york/ui/editable-text.tsx", "type": "registry:ui", "target": "components/ui/editable-text.tsx" },
-        { "path": "registry/new-york/ui/edit-core.ts", "type": "registry:lib", "target": "components/ui/edit-core.ts" }
+        { "path": "registry/new-york/ui/edit-core.ts", "type": "registry:lib", "target": "components/ui/edit-core.ts" },
+        { "path": "registry/new-york/ui/committed-input.tsx", "type": "registry:ui", "target": "components/ui/committed-input.tsx" },
+        { "path": "registry/new-york/ui/grid-core.ts", "type": "registry:lib", "target": "components/ui/grid-core.ts" }
       ]
     }
   ]

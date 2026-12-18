@@ -465,6 +465,7 @@ New in v5.1.0 (unreleased); each line says whether it is in `core`:
 <!-- v5.1.0 slice A -->
 
 <!-- v5.1.0 slice B -->
+- `committed-input`, in `core`: `CommittedInput`, an always-open field that saves on blur or Enter, never while typing, and only when the value changed; Escape puts it back. Text by default; `kind="number"` or `kind="money"` reads either language's marks and a "$", money rounded to its `decimals` (2, or 3 for a unit cost): `<CommittedInput kind="money" decimals={3} value={cost} onCommit={save} />`. A promise shows a Spinner and `aria-busy`; a refusal puts the value back and says why under the field. It installs `grid-core.ts` beside it, which `core` now holds too.
 
 <!-- v5.1.0 slice C -->
 
