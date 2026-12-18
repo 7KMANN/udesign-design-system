@@ -242,6 +242,8 @@ export function limitState(count: number, limit?: number | null): LimitState {
 export interface BoardWords {
   /** The one hidden instruction every card's title points at. */
   instructions: string
+  /** The same on a read-only board, where nothing lifts (Δ-269). */
+  instructionsReadOnly: string
   /** Lifted: "120 t-shirts DTF soulevée. En production, position 2 sur 6." */
   lifted: (title: string, column: string, position: number, count: number) => string
   /** Each step of a lifted card: "À faire, position 1 sur 4." */
@@ -277,6 +279,7 @@ export interface BoardWords {
 export const BOARD_WORDS: Record<BoardLanguage, BoardWords> = {
   fr: {
     instructions: "Espace pour soulever, flèches pour déplacer, Espace pour déposer, Échap pour annuler. S pour changer de colonne.",
+    instructionsReadOnly: "Flèches pour parcourir, Entrée pour ouvrir.",
     lifted: (title, column, position, count) => `${title} soulevée. ${column}, position ${position} sur ${count}.`,
     moved: (column, position, count) => `${column}, position ${position} sur ${count}.`,
     dropped: (column, position) => `Déplacée vers ${column}, position ${position}.`,
@@ -301,6 +304,7 @@ export const BOARD_WORDS: Record<BoardLanguage, BoardWords> = {
   },
   en: {
     instructions: "Space to lift, arrows to move, Space to drop, Escape to cancel. S to change column.",
+    instructionsReadOnly: "Arrows to move around, Enter to open.",
     lifted: (title, column, position, count) => `${title} lifted. ${column}, position ${position} of ${count}.`,
     moved: (column, position, count) => `${column}, position ${position} of ${count}.`,
     dropped: (column, position) => `Moved to ${column}, position ${position}.`,

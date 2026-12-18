@@ -95,6 +95,8 @@ const requiredItems = [
   "property-list",
   "record-layout",
   "editable-text",
+  // v5.1.0 slice B (Δ-267): CommittedInput, in core, with grid-core.ts and edit-core.ts.
+  "committed-input",
   "timeline",
   // Wave 4 slice 5 (W4-28 to W4-33): its items here.
   // Wave 5 slice 3 (W5-15, W5-16; D-111 proposed): the Board, not in core, with board-core.ts.
@@ -737,6 +739,8 @@ const SLOTS = {
   "property-list.tsx": ["property-list", "property-items", "property-no-match", "property-group", "property", "property-label", "property-value", "property-lock", "property-reason", "property-empty", "property-text", "property-foot"],
   "record-layout.tsx": ["record-layout", "record-header", "record-main", "record-sidebar", "record-sidebar-body"],
   "editable-text.tsx": ["editable-text", "editable-text-field", "editable-text-control", "editable-text-error"],
+  // v5.1.0 slice B (Δ-267): CommittedInput.
+  "committed-input.tsx": ["committed-input", "committed-input-control", "committed-input-error"],
   "timeline.tsx": ["timeline", "timeline-day", "timeline-item", "timeline-hidden", "timeline-comment"],
   // Wave 4 slice 5 (W4-28 to W4-33): its files here.
   // Wave 5 slice 3 (W5-16): the Board.
@@ -863,6 +867,8 @@ const CORE_FILES = [
   // v5.1.0 slice A (lists): its core files here.
 
   // v5.1.0 slice B (figures, table, board): its core files here.
+  // Δ-267: CommittedInput, with the figures it reads as EditGrid does (grid-core.ts has no imports).
+  "committed-input.tsx", "grid-core.ts",
 
   // v5.1.0 slice C (pickers and menus): its core files here.
 
@@ -1330,7 +1336,8 @@ assert.match(staticCss, /\.ud-record \{[\s\S]*?var\(--content-max, none\)[\s\S]*
 // redo stack, and the Toaster takes Ctrl or Cmd+Shift+Z and Ctrl+Y.
 assert.match(files["edit-grid.tsx"], /^"use client"\r?\n/, "edit-grid.tsx must preserve its App Router client boundary")
 assert.ok(!core.files.some((file) => file.path.endsWith("/edit-grid.tsx")), "edit-grid is not in core")
-assert.ok(!core.files.some((file) => file.path.endsWith("/grid-core.ts")), "grid-core.ts installs with edit-grid, not core")
+// v5.1.0 (Δ-267): grid-core.ts joined core with CommittedInput (slice B's checks, at the end); it
+// still installs beside edit-grid.
 const gridItem = registry.items.find((item) => item.name === "edit-grid")
 assert.ok(gridItem.files.some((file) => file.path.endsWith("/grid-core.ts") && file.type === "registry:lib"), "edit-grid installs grid-core.ts as a lib")
 assert.ok(gridItem.dependencies.some((dependency) => dependency.startsWith("@tanstack/react-table@")), "edit-grid declares TanStack Table")
@@ -1348,6 +1355,11 @@ assert.match(files["toaster.tsx"], /shouldHandleRedoKey\(event\)/, "the Toaster 
 // v5.1.0 slice A (lists): its checks here.
 
 // v5.1.0 slice B (figures, table, board): its checks here.
+// Δ-267: CommittedInput is in core, and so is the figure model it shares with EditGrid (which imports
+// nothing, as the wave 5 slice 4 checks hold); its figures wear the profile's numeric pair, as a table's do.
+assert.ok(["committed-input.tsx", "grid-core.ts"].every((name) => core.files.some((file) => file.path.endsWith(`/${name}`))), "CommittedInput and grid-core.ts are in core from v5.1.0 (Δ-267)")
+assert.match(files["committed-input.tsx"], /\[font-family:var\(--font-numeric\)\] \[font-variant-numeric:var\(--font-numeric-variant\)\]/, "CommittedInput's figures wear --font-numeric")
+assert.match(files["committed-input.tsx"], /export const COMMITTED_INPUT_WORDS/, "CommittedInput's words are a record a page can read")
 
 // v5.1.0 slice C (pickers and menus): its checks here.
 

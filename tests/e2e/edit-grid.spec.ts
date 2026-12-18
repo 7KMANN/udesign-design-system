@@ -254,6 +254,25 @@ test.describe("the edit-grid workbench page", () => {
     }
   })
 
+  // v5.1.0 (Δ-266, proposed): the approval step of v510-money-3, as written for Kaleb. A click makes
+  // the cell current and a typed key replaces its value; a double click opens the editor at the end of
+  // "0,035", so typed figures would join it.
+  test("the approval step: click Fil's 0,035 $, type 0,0045 and press Enter: it saves 0,005 (Δ-266)", async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 })
+    await openWorkbench(page, "component=edit-grid&quadrants=1")
+    const costs = page.getByRole("grid", { name: /^Coûts unitaires, / }).first()
+    const at = (col: number) => costs.locator(`[data-grid-row="1"][data-grid-col="${col}"]`)
+    const text = async (col: number) => (await shown(at(col))).replace(/\s/g, " ")
+    expect(await text(0)).toBe("Fil, par 1 000 points")
+    expect(await text(2)).toBe("0,035 $")
+    await at(2).click()
+    await page.keyboard.type("0,0045")
+    await page.keyboard.press("Enter")
+    await expect.poll(() => text(2), { timeout: 10_000 }).toBe("0,005 $")
+    await expect(at(2)).not.toHaveAttribute("aria-invalid", "true")
+    await expect(at(2).locator('[data-slot="edit-grid-message"]')).toHaveCount(0)
+  })
+
   test("the edit-grid matrix matches its baseline", async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 900 })
     const bench = await openWorkbench(page, "embed=1&component=edit-grid&quadrants=1&viewport=desktop")

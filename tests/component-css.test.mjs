@@ -138,6 +138,7 @@ const MIRROR = {
   // v5.1.0 slice A (lists): its entries here.
 
   // v5.1.0 slice B (figures, table, board): its entries here.
+  "committed-input": "a field that saves on blur needs script; a static page posts a form",
 
   // v5.1.0 slice C (pickers and menus): its entries here.
 

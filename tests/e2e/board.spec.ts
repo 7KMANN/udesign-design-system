@@ -222,6 +222,58 @@ test.describe("the board on the workbench", () => {
     expect(await read(card(page, "J-2421"))).toEqual({ name: "Samuel", cut: true, dueWhole: true, oneLine: true })
   })
 
+  // v5.1.0 (board-read-only, Δ-269): a board with no onMove is a view others move. A held press and a
+  // drag past the threshold lift nothing (no ring, no copy, no grabbing cursor), so the release is the
+  // title's click and opens the card; the keys open too, and a card with no items has no "•••".
+  test("a read-only board: a held pointer starts no drag and the cards open (Δ-269)", async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 })
+    const bench = await openWorkbench(page, "embed=1&component=board")
+    const cell = bench.locator('td[data-wb-cell][data-wb-kind="react"][data-example="Read-only"]')
+    const region = cell.getByRole("region", { name: "Tableau, lecture seule" })
+    await region.scrollIntoViewIfNeeded()
+    await expect(region).toHaveAttribute("data-read-only", "")
+    const cardOf = (value: string) => region.locator(`[data-slot="board-card"][data-value="${value}"]`)
+    const titleOf = (value: string) => cardOf(value).locator('[data-slot="board-card-title"]')
+    const box = (await cardOf("R-1").boundingBox())!
+    const start = { x: box.x + 24, y: box.y + 14 }
+    await page.mouse.move(start.x, start.y)
+    await page.mouse.down()
+    await page.waitForTimeout(400)
+    await expect(cardOf("R-1")).not.toHaveAttribute("data-armed")
+    await page.mouse.move(start.x + 12, start.y + 12, { steps: 4 })
+    const held = await page.evaluate(({ x, y }) => {
+      const under = document.elementFromPoint(x, y)
+      return {
+        copies: document.querySelectorAll("[data-drag-copy]").length,
+        dragging: document.documentElement.hasAttribute("data-board-dragging"),
+        armed: document.querySelectorAll("[data-armed]").length,
+        cursor: under ? getComputedStyle(under).cursor : null,
+      }
+    }, { x: start.x + 12, y: start.y + 12 })
+    expect(held).toEqual({ copies: 0, dragging: false, armed: 0, cursor: "pointer" })
+    await page.mouse.move(start.x, start.y, { steps: 2 })
+    await page.mouse.up()
+    await expect(titleOf("R-1")).toHaveAttribute("aria-current", "true")
+    await expect(region.locator('[data-slot="board-announcer"]')).toHaveText("")
+    // The keys: Down to the next card, Enter opens it. Space lifts nothing.
+    await titleOf("R-1").focus()
+    await page.keyboard.press("ArrowDown")
+    await expect(titleOf("R-2")).toBeFocused()
+    await page.keyboard.press("Enter")
+    await expect(titleOf("R-2")).toHaveAttribute("aria-current", "true")
+    await page.keyboard.press("Space")
+    await expect(region).not.toHaveAttribute("data-lifted")
+    await expect(region.locator('[data-slot="board-announcer"]')).toHaveText("")
+    // The "•••" holds only the page's items: R-2 has none, so none; R-1's holds one, and no move.
+    await expect(cardOf("R-2").locator('[data-slot="board-card-actions"]')).toHaveCount(0)
+    await cardOf("R-1").getByRole("button", { name: /Plus d'actions pour/ }).click()
+    const menu = page.getByRole("menu", { name: /Plus d'actions pour 72 t-shirts/ })
+    await expect(menu.getByRole("menuitem")).toHaveText(["Ouvrir la commande"])
+    await page.keyboard.press("Escape")
+    // The locked card still shows its lock.
+    await expect(cardOf("R-3").locator('[data-slot="board-card-lock"]')).toBeVisible()
+  })
+
   test("the board matrix matches its baseline", async ({ page }) => {
     // As the other matrix baselines: 1280, four quadrants.
     await page.setViewportSize({ width: 1280, height: 900 })

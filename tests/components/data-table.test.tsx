@@ -397,4 +397,39 @@ describe("DataTable", () => {
     render(<Jobs rowTitle="qty" onOpen={() => undefined} rowLabel={() => ""} rows={jobs(1)} />)
     expect(screen.getByRole("button", { name: "10" })).toBeInTheDocument()
   })
+
+  // v5.1.0 (data-table-current-row, Δ-268): the row a Peek shows, as ListRow's current.
+  it("currentRow marks the open row's title aria-current and its row data-current, on the desk and in the phone list (data-table-current-row, Δ-268)", () => {
+    const desk = render(<Jobs onOpen={() => undefined} currentRow="UD-2043" />)
+    const current = desk.container.querySelector<HTMLTableRowElement>('tr[data-row-id="UD-2043"]')!
+    expect(current).toHaveAttribute("data-current")
+    expect(within(current).getByRole("button", { name: "UD-2043" })).toHaveAttribute("aria-current", "true")
+    expect(desk.container.querySelectorAll("[aria-current]")).toHaveLength(1)
+    expect(desk.container.querySelectorAll("tr[data-current]")).toHaveLength(1)
+    // It keeps the hover tone, over the sticky columns' surface, and a selected row keeps its fill.
+    expect(current.className).toContain("[&[data-current]:not([data-state=selected])]:bg-[var(--interactive-hover)]")
+    expect(current.className).toContain("forced-colors:[&[data-current]]:outline-[color:Highlight]")
+    // Moved to another row, or to none.
+    desk.rerender(<Jobs onOpen={() => undefined} currentRow="UD-2041" />)
+    expect(desk.container.querySelector('tr[data-row-id="UD-2043"]')).not.toHaveAttribute("data-current")
+    expect(within(desk.container.querySelector<HTMLElement>('tr[data-row-id="UD-2041"]')!).getByRole("button", { name: "UD-2041" })).toHaveAttribute("aria-current", "true")
+    desk.rerender(<Jobs onOpen={() => undefined} currentRow={null} />)
+    expect(desk.container.querySelectorAll("[aria-current], tr[data-current]")).toHaveLength(0)
+    desk.unmount()
+
+    // A phone width, as the file's other phone tests set it: the ListRow of UD-2043 has aria-current on its title.
+    vi.stubGlobal("matchMedia", (query: string) => ({ matches: false, media: query, addEventListener() {}, removeEventListener() {} }))
+    const phone = render(<Jobs currentRow="UD-2043" mobile={(row) => <ListRow value={row.code} title={row.client} titleText={row.code} onOpen={() => undefined} />} />)
+    expect(phone.container.querySelector("table")).toBeNull()
+    const list = screen.getByRole("list", { name: "Travaux" })
+    expect(list.querySelectorAll('[aria-current="true"]')).toHaveLength(1)
+    expect(within(list).getAllByRole("listitem")[2].querySelector(".ud-list-row-title")).toHaveAttribute("aria-current", "true")
+  })
+
+  it("currentRow leaves a ListRow the page marked itself alone, and marks nothing without a row (Δ-268)", () => {
+    vi.stubGlobal("matchMedia", (query: string) => ({ matches: false, media: query, addEventListener() {}, removeEventListener() {} }))
+    render(<Jobs rows={jobs(3)} mobile={(row) => <ListRow value={row.code} title={row.client} titleText={row.code} onOpen={() => undefined} current={row.code === "UD-2042"} />} />)
+    const items = within(screen.getByRole("list", { name: "Travaux" })).getAllByRole("listitem")
+    expect(items.map((item) => item.querySelector(".ud-list-row-title")!.getAttribute("aria-current"))).toEqual([null, "true", null])
+  })
 })

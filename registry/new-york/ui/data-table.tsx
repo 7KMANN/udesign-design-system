@@ -50,6 +50,9 @@ import type { UseSelectionResult } from "@/components/ui/use-selection"
 //   or Shift+Space ranges in the order shown; Escape clears the ticks when no popup is open.
 // - A row has no press (rule 2). It opens from its title cell (rowTitle): a link with rowHref, a
 //   button with onOpen. Cells hold figures people select and copy (planner's reading of Q2).
+// - currentRow names the row a Peek shows, as ListRow's current (Δ-268): its title aria-current, its
+//   <tr> data-current with the hover tone kept (a selected row keeps its fill) and, in forced colours,
+//   a Highlight frame inside the row (Δ-218); the phone list's ListRow gets current.
 // - rowActions(row) fills the row's trailing "•••" Menu and its ContextMenu (right click, Shift+F10,
 //   the menu key, a long press). The "•••" shows on hover, focus, while open and on touch.
 // - loading draws skeleton rows; empty draws an EmptyState by cause in a full-width cell.
@@ -231,6 +234,18 @@ function holdsText(outer: string, inner: string) {
   return false
 }
 
+// The row its Peek shows (currentRow, Δ-268) keeps the hover tone, as ListRow's current does; the
+// selector outweighs the sticky columns' surface on the rows, and a selected row keeps its fill. In
+// forced colours the tone is gone, so a Highlight frame inside the row says it (Δ-218): the row's
+// outline, and since a sticky cell paints over it, each sticky cell's own, clipped at its sides so no
+// line shows between cells (the row's first cell keeps its start edge).
+const currentRowClass = cn(
+  "[&[data-current]:not([data-state=selected])]:bg-[var(--interactive-hover)]",
+  "forced-colors:[&[data-current]]:outline forced-colors:[&[data-current]]:outline-[length:var(--focus-ring-width,2px)] forced-colors:[&[data-current]]:outline-[color:Highlight] forced-colors:[&[data-current]]:outline-offset-[calc(var(--focus-ring-width,2px)*-1)]",
+  "forced-colors:[&[data-current]>[data-sticky]]:outline forced-colors:[&[data-current]>[data-sticky]]:outline-[length:var(--focus-ring-width,2px)] forced-colors:[&[data-current]>[data-sticky]]:outline-[color:Highlight] forced-colors:[&[data-current]>[data-sticky]]:outline-offset-[calc(var(--focus-ring-width,2px)*-1)]",
+  "forced-colors:[&[data-current]>[data-sticky]]:[clip-path:inset(0_var(--focus-ring-width,2px))] forced-colors:[&[data-current]>[data-sticky]:first-child]:[clip-path:inset(0_var(--focus-ring-width,2px)_0_0)]",
+)
+
 // The trailing "•••": shown on the row's hover, on focus, while its menu is open and on touch, so a
 // long table does not repeat it on every row at rest.
 const moreClass =
@@ -262,6 +277,11 @@ export interface DataTableProps<TData extends RowData> extends Omit<React.HTMLAt
   rowHref?: (row: TData) => string
   /** Your router's link for rowHref (ban 17): it receives href, className and children. */
   linkAs?: React.ElementType
+  /**
+   * The id (getRowId) of the row its Peek shows, or null: its title gets aria-current="true" and its
+   * row data-current, and it keeps the hover tone; in the phone list its ListRow gets current (Δ-268).
+   */
+  currentRow?: string | null
   /** The row's name: in its check, its menu and the menu's name, and after its title's text where the title's cell does not show it. Its code. */
   rowLabel: (row: TData) => string
   /** The row's menu items: the trailing "•••" and the context menu. */
@@ -300,19 +320,21 @@ export interface DataTableProps<TData extends RowData> extends Omit<React.HTMLAt
 const COARSE_PAGE = 100
 
 type RowExtra = { index: number; measure?: (element: HTMLTableRowElement | null) => void; rowIndex: number }
-type RowRenderer<TData extends RowData> = (row: Row<DataTableFeatures, TData>, selected: boolean, extra?: RowExtra) => React.ReactNode
+type RowRenderer<TData extends RowData> = (row: Row<DataTableFeatures, TData>, selected: boolean, extra?: RowExtra, current?: boolean) => React.ReactNode
 
 interface MemoRowProps<TData extends RowData> {
   row: Row<DataTableFeatures, TData>
   selected: boolean
+  /** The row its Peek shows (currentRow). */
+  current: boolean
   index?: number
   rowIndex?: number
   measure?: (element: HTMLTableRowElement | null) => void
   render: RowRenderer<TData>
 }
 
-function MemoRowInner<TData extends RowData>({ row, selected, index, rowIndex, measure, render }: MemoRowProps<TData>) {
-  return <>{render(row, selected, index === undefined || rowIndex === undefined ? undefined : { index, rowIndex, measure })}</>
+function MemoRowInner<TData extends RowData>({ row, selected, current, index, rowIndex, measure, render }: MemoRowProps<TData>) {
+  return <>{render(row, selected, index === undefined || rowIndex === undefined ? undefined : { index, rowIndex, measure }, current)}</>
 }
 
 /** A body row, rendered again only when its row, its tick, its place or the renderer changes. */
@@ -357,6 +379,7 @@ function DataTableInner<TData extends RowData>(
     onOpen,
     rowHref,
     linkAs: LinkAs = "a",
+    currentRow = null,
     rowLabel,
     rowActions,
     rowActionsLabel,
@@ -560,7 +583,7 @@ function DataTableInner<TData extends RowData>(
   // One body row. Memoized with its inputs, so the rows already in the page do not render again as the
   // table scrolls; a tick, a sort or a column change renders them again.
   const renderRow: RowRenderer<TData> = React.useCallback(
-    (row, selected, extra) => {
+    (row, selected, extra, current = false) => {
       const id = row.id
       const own = rowProps?.(row.original) ?? {}
       const label = rowLabel(row.original)
@@ -575,7 +598,7 @@ function DataTableInner<TData extends RowData>(
         const extra = held || labelText === "" ? null : <span className="sr-only">{shown ? `, ${label}` : label}</span>
         if (rowHref) {
           return (
-            <LinkAs href={rowHref(row.original)} className={titleClass} data-slot="data-table-title">
+            <LinkAs href={rowHref(row.original)} className={titleClass} data-slot="data-table-title" aria-current={current ? "true" : undefined}>
               {content}
               {extra}
             </LinkAs>
@@ -583,7 +606,7 @@ function DataTableInner<TData extends RowData>(
         }
         if (onOpen) {
           return (
-            <button type="button" className={titleClass} data-slot="data-table-title" onClick={() => onOpen(row.original)}>
+            <button type="button" className={titleClass} data-slot="data-table-title" aria-current={current ? "true" : undefined} onClick={() => onOpen(row.original)}>
               {content}
               {extra}
             </button>
@@ -592,7 +615,16 @@ function DataTableInner<TData extends RowData>(
         return content
       }
       return (
-        <TableRow ref={extra?.measure} data-index={extra?.index} aria-rowindex={extra?.rowIndex} data-row-id={id} data-state={selected ? "selected" : undefined} {...own}>
+        <TableRow
+          ref={extra?.measure}
+          data-index={extra?.index}
+          aria-rowindex={extra?.rowIndex}
+          data-row-id={id}
+          data-state={selected ? "selected" : undefined}
+          data-current={current || undefined}
+          {...own}
+          className={cn(currentRowClass, own.className)}
+        >
           {withCheck ? (
             <TableCell className={checkCell} sticky={anySticky ? "start" : undefined} stickyOffset={0} data-slot="data-table-check">
               <Checkbox
@@ -651,7 +683,7 @@ function DataTableInner<TData extends RowData>(
     [leafColumns, withCheck, anySticky, stickyFor, virtual, rowTitle, rowHref, onOpen, LinkAs, rowLabel, rowActions, rowActionsLabel, rowProps, words, tick],
   )
   const rowElement = (row: Row<DataTableFeatures, TData>, extra?: RowExtra) => (
-    <MemoRow key={row.id} row={row} selected={ticked(row.id)} index={extra?.index} rowIndex={extra?.rowIndex} measure={extra?.measure} render={renderRow} />
+    <MemoRow key={row.id} row={row} selected={ticked(row.id)} current={currentRow !== null && row.id === currentRow} index={extra?.index} rowIndex={extra?.rowIndex} measure={extra?.measure} render={renderRow} />
   )
 
   const aggregateOf = (group: Group<TData>, id: string, kind: "sum" | "count") =>
@@ -971,6 +1003,7 @@ function DataTableInner<TData extends RowData>(
               items={groups.flatMap((group) => group.rows.map((row) => row.original))}
               getRowId={getRowId}
               render={mobile}
+              currentRow={currentRow}
               selection={selection}
               label={scrollLabel}
               pageSize={mobilePageSize}
@@ -991,11 +1024,17 @@ function DataTableInner<TData extends RowData>(
   )
 }
 
+/** The phone list's row a Peek shows: its ListRow (the element mobile returned) gets current (Δ-268). */
+function withCurrent(node: React.ReactNode): React.ReactNode {
+  return React.isValidElement<{ current?: boolean }>(node) ? React.cloneElement(node, { current: true }) : node
+}
+
 // The phone list: the rows as ListRows, 25 a page, with the phone Pagination under them.
 function PhoneList<TData extends RowData>({
   items,
   getRowId,
   render,
+  currentRow,
   selection,
   label,
   pageSize,
@@ -1007,6 +1046,7 @@ function PhoneList<TData extends RowData>({
   items: TData[]
   getRowId: (row: TData) => string
   render: (row: TData) => React.ReactNode
+  currentRow: string | null
   selection?: UseSelectionResult
   label: string
   pageSize: number
@@ -1029,9 +1069,10 @@ function PhoneList<TData extends RowData>({
   return (
     <div data-slot="data-table-phone" className="grid">
       <ListRows ref={listRef} aria-label={label} selection={selection} keys="list" lang={lang}>
-        {shown.map((row) => (
-          <React.Fragment key={getRowId(row)}>{render(row)}</React.Fragment>
-        ))}
+        {shown.map((row) => {
+          const id = getRowId(row)
+          return <React.Fragment key={id}>{id === currentRow ? withCurrent(render(row)) : render(row)}</React.Fragment>
+        })}
       </ListRows>
       {pageCount > 1 ? (
         <div className="flex justify-center px-[var(--space-4)] py-[var(--space-3)]">
