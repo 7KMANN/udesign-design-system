@@ -59,6 +59,8 @@ const requiredItems = [
   "confirm-dialog",
   "drawer",
   "copy-button",
+  // v5.1.0 slice F (Δ-283): the code block, in core, with copy-button.
+  "code-block",
   "use-selection",
   "use-shortcut",
   "list-row",
@@ -669,6 +671,8 @@ const SLOTS = {
   "data-table.tsx": ["data-table", "data-table-title", "data-table-check", "data-table-actions", "data-table-group-toggle", "data-table-footer", "data-table-phone"],
   "combobox.tsx": ["combobox-input-group", "combobox-input", "combobox-trigger", "combobox-positioner", "combobox-content", "combobox-list", "combobox-item", "combobox-item-indicator", "combobox-empty", "combobox-group", "combobox-group-label"],
   "confirm-dialog.tsx": ["confirm-dialog", "confirm-dialog-body", "confirm-dialog-error", "confirm-dialog-cancel", "confirm-dialog-confirm"],
+  // v5.1.0 slice F (Δ-283): the code block and inline code.
+  "code-block.tsx": ["code-block", "code-block-scroll", "code-block-code", "code"],
   "copy-button.tsx": ["copy-button-status"],
   "context-menu.tsx": ["context-menu-trigger", "context-menu-backdrop", "context-menu-positioner", "context-menu-content", "context-menu-handle"],
   "choice-group.tsx": ["choice-group", "choice-group-items", "choice-group-item", "choice-group-mark", "choice-label", "choice-detail", "choice-group-note"],
@@ -871,6 +875,7 @@ const CORE_FILES = [
   // v5.1.0 slice E (confirm, undo, Radix): its core files here.
 
   // v5.1.0 slice F (filters and static twins): its core files here.
+  "code-block.tsx",
 
 ]
 assert.deepEqual(core.files.map((file) => path.basename(file.path)).sort(), [...CORE_FILES].sort(), "core must install the complete supported source set, and only it")
@@ -1356,5 +1361,12 @@ assert.match(files["toaster.tsx"], /shouldHandleRedoKey\(event\)/, "the Toaster 
 // v5.1.0 slice E (confirm, undo, Radix): its checks here.
 
 // v5.1.0 slice F (filters and static twins): its checks here.
+// Δ-283: the code block wears its static twin's class, scrolls in a box in the Tab order, and copies
+// the code exactly with a ghost CopyButton, never the accent.
+assert.match(files["code-block.tsx"], /cn\("ud-code-block"/, "CodeBlock wears the static twin's class")
+assert.match(files["code-block.tsx"], /cn\("ud-code"/, "Code wears the static twin's class")
+assert.match(files["code-block.tsx"], /<pre data-slot="code-block-scroll" tabIndex=\{0\}>/, "a keyboard reaches the block's scroll box")
+assert.match(files["code-block.tsx"], /<CopyButton value=\{code\} selectTarget=\{\(\) => shown\.current\} variant="ghost"/, "the copy is the code exactly, ghost, and selects the code when it fails")
+assert.ok(registry.items.find((item) => item.name === "code-block").registryDependencies.includes("@udesign/copy-button"), "code-block installs copy-button")
 
 console.log(`registry contract passed for ${registry.items.length} items`)

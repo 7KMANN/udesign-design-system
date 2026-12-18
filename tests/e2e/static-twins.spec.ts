@@ -1,10 +1,35 @@
+import AxeBuilder from "@axe-core/playwright"
 import { expect, test, type Page } from "@playwright/test"
 import { openCatalog } from "./static-batch2"
 
 // v5.1.0 slice F (Δ-282 to Δ-284): the static twins in a real browser, as a product copies them:
-// examples/static-catalog.html with dist/tokens.css and dist/ud-static.js. The filter row's keys,
-// its look beside the ghost button, and its wrap at 375. The markup, the events and the Python twin
+// examples/static-catalog.html with dist/tokens.css and dist/ud-static.js, and both twins side by side
+// on their workbench pages. The filter row's keys, its look beside the ghost button, and its wrap at
+// 375; the code block's scroll box, its copy and its look. The markup, the events and the Python twin
 // are tests/static-build.test.mjs.
+
+const QUADRANTS = ["presentation-light", "presentation-dark", "operations-light", "operations-dark"] as const
+
+async function openWorkbench(page: Page, query: string) {
+  await page.goto(`/?${query}`)
+  const bench = page.getByTestId("workbench")
+  await expect(bench).toBeVisible({ timeout: 30_000 })
+  let last = -1
+  await expect
+    .poll(
+      async () => {
+        const count = Number(await bench.getAttribute("data-forced-rules"))
+        const held = count > 0 && count === last
+        last = count
+        return held
+      },
+      { intervals: [300], timeout: 30_000 },
+    )
+    .toBe(true)
+  await page.evaluate(() => document.fonts.ready)
+  await page.mouse.move(0, 0)
+  return bench
+}
 
 /** A computed style of an element, and of a ghost ud-btn made beside it for the comparison. */
 async function besideGhost(page: Page, selector: string) {
@@ -121,5 +146,140 @@ test.describe("the static filter row (static-filter-bar, Δ-282)", () => {
     await expect(add).toBeFocused()
     await expect(add.locator("option")).toHaveText(["+ Filtre", "Statut"])
     await expect(page.locator("#filtres-commandes-compte")).toHaveText("3 filtres appliqués")
+  })
+})
+
+const CODE = 'npm ci\nnpm run build\ncurl -X POST "https://udesign.ca/api/hooks/commandes?source=boutique&retour=1" -H "Content-Type: application/json" -d \'{"commande": "UD-2041"}\''
+
+test.describe("the code block (code-block, Δ-283)", () => {
+  test("the static code block scrolls in its own box from the keyboard, fits 375, and copies the code exactly (Δ-283)", async ({ page, context }) => {
+    await context.grantPermissions(["clipboard-read", "clipboard-write"])
+    // What the page hands the clipboard, exactly: Windows' clipboard reads a line break back as CRLF.
+    await page.addInitScript(() => {
+      const written: string[] = []
+      const write = navigator.clipboard.writeText.bind(navigator.clipboard)
+      Object.assign(window, { udWritten: written })
+      navigator.clipboard.writeText = (text: string) => {
+        written.push(text)
+        return write(text)
+      }
+    })
+    for (const width of [375, 1280]) {
+      await openCatalog(page, "operations", "light", width)
+      const block = page.locator("#script-installation")
+      const scroll = block.locator("pre")
+      await expect(block).toHaveAccessibleName("Script d'installation")
+      expect(await scroll.locator("code").textContent(), `${width}: the code as written`).toBe(CODE)
+      const box = await block.evaluate((el) => {
+        const rect = el.getBoundingClientRect()
+        const pre = el.querySelector("pre")!
+        const copy = el.querySelector(".ud-copy")!.getBoundingClientRect()
+        const code = pre.getBoundingClientRect()
+        return { right: rect.right, page: document.documentElement.clientWidth, sideways: document.documentElement.scrollWidth - document.documentElement.clientWidth, scrolls: pre.scrollWidth > pre.clientWidth, beside: copy.left >= code.right - 0.5 || copy.right <= code.left + 0.5, top: Math.abs(copy.top - rect.top) }
+      })
+      expect(box.right, `${width}: inside the page`).toBeLessThanOrEqual(box.page)
+      expect(box.sideways, `${width}: the page never scrolls sideways`).toBeLessThanOrEqual(0)
+      expect(box.scrolls, `${width}: the long line scrolls inside the block`).toBe(true)
+      expect(box.beside, `${width}: the copy sits beside the code, never over it`).toBe(true)
+      expect(box.top, `${width}: in the top corner`).toBeLessThanOrEqual(8)
+    }
+
+    // Tab reaches the box, its ring shows, and the arrow keys scroll it.
+    await page.evaluate(() => {
+      const before = document.createElement("button")
+      before.id = "avant-le-code"
+      before.textContent = "Avant"
+      document.getElementById("script-installation")!.before(before)
+    })
+    await page.locator("#avant-le-code").focus()
+    await page.keyboard.press("Tab")
+    const scroll = page.locator("#script-installation pre")
+    await expect(scroll).toBeFocused()
+    const ring = await scroll.evaluate((el) => {
+      const style = getComputedStyle(el)
+      const probe = document.createElement("span")
+      probe.style.color = "var(--interactive-focus)"
+      document.body.appendChild(probe)
+      const focus = getComputedStyle(probe).color
+      probe.remove()
+      return { visible: el.matches(":focus-visible"), colour: style.outlineColor, width: style.outlineWidth, style: style.outlineStyle, focus }
+    })
+    expect(ring.visible).toBe(true)
+    expect(ring.style).toBe("solid")
+    expect(ring.colour).toBe(ring.focus)
+    expect(parseFloat(ring.width)).toBeGreaterThanOrEqual(2)
+    await page.keyboard.press("ArrowRight")
+    await page.keyboard.press("ArrowRight")
+    await expect.poll(() => scroll.evaluate((el) => el.scrollLeft)).toBeGreaterThan(0)
+
+    // The copy: the code exactly, and "Copié" until the focus leaves.
+    const copy = page.locator("#script-installation .ud-copy")
+    await copy.click()
+    await expect(copy).toHaveText("Copié")
+    expect(await page.evaluate(() => (window as unknown as { udWritten: string[] }).udWritten), "the code exactly, once").toEqual([CODE])
+    expect((await page.evaluate(() => navigator.clipboard.readText())).replace(/\r\n/g, "\n"), "and it reached the clipboard").toBe(CODE)
+    const fill = await copy.evaluate((el) => getComputedStyle(el).backgroundColor)
+    const accent = await page.evaluate(() => {
+      const probe = document.createElement("span")
+      probe.style.color = "var(--primary)"
+      document.body.appendChild(probe)
+      const colour = getComputedStyle(probe).color
+      probe.remove()
+      return colour
+    })
+    expect(fill, "never the accent").not.toBe(accent)
+  })
+
+  test("CodeBlock and its static twin draw alike in every quadrant, and axe finds nothing (Δ-283)", async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 })
+    const bench = await openWorkbench(page, "component=code-block&quadrants=1&viewport=desktop")
+    await expect(page.getByRole("heading", { level: 1, name: "CodeBlock" })).toBeVisible()
+    const read = (selector: string) =>
+      bench.locator(selector).evaluateAll((nodes) =>
+        nodes.map((node) => {
+          const block = getComputedStyle(node)
+          const pre = node.querySelector("pre")
+          const code = pre ? getComputedStyle(pre) : null
+          const button = node.querySelector("button")
+          return {
+            background: block.backgroundColor,
+            colour: block.color,
+            radius: block.borderTopLeftRadius,
+            font: code?.fontFamily ?? block.fontFamily,
+            size: code?.fontSize ?? block.fontSize,
+            leading: code?.lineHeight ?? null,
+            padding: code?.paddingTop ?? block.paddingLeft,
+            whiteSpace: code?.whiteSpace ?? null,
+            overflow: code?.overflowX ?? null,
+            tab: pre?.tabIndex ?? null,
+            copy: button ? { height: getComputedStyle(button).height, background: getComputedStyle(button).backgroundColor, colour: getComputedStyle(button).color } : null,
+            width: Math.round(node.getBoundingClientRect().width),
+          }
+        }),
+      )
+    for (const quadrant of QUADRANTS) {
+      for (const example of ["A script, with its copy", "A long line scrolls", "Wrapped", "No copy"]) {
+        const where = `${quadrant} ${example}`
+        const cell = `[data-quadrant="${quadrant}"] td[data-wb-cell][data-example="${example}"]`
+        const react = await read(`${cell}[data-wb-kind="react"] [data-slot="code-block"]`)
+        const own = await read(`${cell}[data-wb-kind="static"] .ud-code-block`)
+        expect(react.length, where).toBe(1)
+        expect(own, where).toEqual(react)
+        expect(react[0].font, `${where}: the data face`).toContain("JetBrains Mono")
+        expect(react[0].tab, `${where}: in the Tab order`).toBe(0)
+        expect(react[0].whiteSpace, where).toBe(example === "Wrapped" ? "pre-wrap" : "pre")
+      }
+      const where = `${quadrant} Inline code`
+      const cell = `[data-quadrant="${quadrant}"] td[data-wb-cell][data-example="Inline code"]`
+      const react = await read(`${cell}[data-wb-kind="react"] [data-slot="code"]`)
+      expect(react.length, where).toBe(2)
+      expect(await read(`${cell}[data-wb-kind="static"] .ud-code`), where).toEqual(react)
+      expect(react[0].font, `${where}: the data face`).toContain("JetBrains Mono")
+    }
+    // One quadrant at a time, as tests/e2e/workbench-coverage.spec.ts does: the quadrants repeat the page.
+    for (const quadrant of QUADRANTS) {
+      const results = await new AxeBuilder({ page }).include(`[data-quadrant="${quadrant}"]`).analyze()
+      expect(results.violations.map((violation) => `${violation.id}: ${violation.nodes.map((node) => node.target.join(" ")).join(", ")}`), quadrant).toEqual([])
+    }
   })
 })

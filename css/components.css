@@ -3694,3 +3694,54 @@ select.ud-filter-chip-op { text-align: center; text-align-last: center; }
   select.ud-filter-chip-op,
   select.ud-filter-chip-value { font-size: 1rem; }
 }
+
+/* Code block (v5.1.0, Δ-283 proposed): a block of code someone reads or copies, the twin of CodeBlock,
+   which wears these classes itself. <div class="ud-code-block" role="region" aria-label="Script
+   d'installation"><pre tabindex="0"><code id="installation">npm i</code></pre><button class="ud-btn
+   ud-btn-ghost ud-copy" type="button" data-ud-copy="npm i" data-ud-copy-from="installation"><span
+   class="ud-copy-label">Copier</span></button></div>. The code in the data face (--font-data) on
+   --muted, every space kept; a long line scrolls inside the <pre>, which is in the Tab order so a
+   keyboard scrolls it, its focus ring inside its edge; data-wrap wraps the lines instead. The copy
+   sits in the top end corner, beside the code, never over it.
+   Inline code: <code class="ud-code">npm run build</code>, the data face on --muted, a step smaller
+   than its sentence, wrapping with it. */
+.ud-code-block {
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  min-width: 0;
+  max-inline-size: 100%;
+  border-radius: var(--radius);
+  background: var(--muted);
+  color: var(--foreground);
+}
+.ud-code-block > pre {
+  box-sizing: border-box;
+  min-width: 0;
+  margin: 0;
+  padding: var(--space-3);
+  overflow: auto;
+  white-space: pre;
+  tab-size: 4;
+  border-radius: inherit;
+  color: inherit;
+  font-family: var(--font-data);
+  font-size: var(--text-sm, 0.875rem);
+  line-height: var(--text-sm-leading, 1.25rem);
+}
+.ud-code-block > pre > code { padding: 0; background: none; color: inherit; font: inherit; }
+.ud-code-block[data-wrap] > pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+.ud-code-block > pre:focus-visible { outline: var(--focus-ring-width, 2px) solid var(--interactive-focus); outline-offset: calc(var(--focus-ring-width, 2px) * -1); }
+.ud-code-block > button { margin: var(--space-1); }
+.ud-code {
+  padding: 0 var(--space-1);
+  border-radius: var(--radius-sm);
+  background: var(--muted);
+  color: var(--foreground);
+  font-family: var(--font-data);
+  font-size: 0.875em;
+  overflow-wrap: anywhere;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}

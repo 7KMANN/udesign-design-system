@@ -39,6 +39,9 @@
     { "js": "filterAdd", "py": "filter_add", "options": { "fields": [], "lang": "en" } },
     { "js": "filterBar", "py": "filter_bar", "options": { "chips": [{ "field": "status", "label": "Statut", "options": [{ "value": "pret", "label": "Prêt" }], "value": "pret" }, { "field": "paid", "label": "Paiement", "single": true, "options": [{ "value": "paye", "label": "Payé" }], "value": "paye" }], "add": { "fields": [{ "id": "method", "label": "Méthode" }] } } },
     { "js": "filterBar", "py": "filter_bar", "options": { "chips": [{ "field": "s", "label": "Status", "options": [{ "value": "a", "label": "A" }], "value": "a", "op": "is-not" }], "lang": "en" } },
-    { "js": "filterBar", "py": "filter_bar", "options": {} }
+    { "js": "filterBar", "py": "filter_bar", "options": {} },
+    { "js": "codeBlock", "py": "code_block", "options": { "code": "  npm i\n\tnpm run build <prod> & \"vite\"\n", "label": "Script d'installation", "id": "installation" } },
+    { "js": "codeBlock", "py": "code_block", "options": { "code": "curl -X POST \"https://udesign.ca/hook?a=1&b=2\" -d '{\"ok\": true}'", "id": "hook", "wrap": true, "lang": "en" } },
+    { "js": "codeBlock", "py": "code_block", "options": { "code": "", "id": "vide", "copy": false } }
   ]
 }

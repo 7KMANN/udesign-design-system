@@ -473,6 +473,15 @@
       ]
     },
     {
+      "name": "code-block",
+      "type": "registry:ui",
+      "title": "CodeBlock",
+      "description": "A block of code shown exactly as written, scrolling in its own box, with its copy; and Code, the inline code of a sentence.",
+      "docs": "<CodeBlock code={script} label=\"Script d'installation\" />, <Code>npm run build</Code>. The code keeps every space and tab, in the data face on --muted. A long line scrolls inside the block's <pre>, which is in the Tab order so a keyboard scrolls it; wrap wraps the lines instead. label names the block as a region. A ghost CopyButton sits in the top end corner, beside the code, and copies it exactly; copy={false} leaves it out. Both wear the static twin's classes, ud-code-block and ud-code, from the token stylesheet: udStatic.markup.codeBlock and the Python code_block write the same block. See DESIGN.md \"Typography\".",
+      "registryDependencies": ["utils", "@udesign/copy-button"],
+      "files": [{ "path": "registry/new-york/ui/code-block.tsx", "type": "registry:ui", "target": "components/ui/code-block.tsx" }]
+    },
+    {
       "name": "drawer",
       "type": "registry:ui",
       "title": "Drawer",
@@ -885,6 +894,7 @@
         { "path": "registry/new-york/ui/confirm-dialog.tsx", "type": "registry:ui", "target": "components/ui/confirm-dialog.tsx" },
         { "path": "registry/new-york/ui/copy-button.tsx", "type": "registry:ui", "target": "components/ui/copy-button.tsx" },
         { "path": "registry/new-york/ui/copy-core.ts", "type": "registry:component", "target": "components/ui/copy-core.ts" },
+        { "path": "registry/new-york/ui/code-block.tsx", "type": "registry:ui", "target": "components/ui/code-block.tsx" },
         { "path": "registry/new-york/ui/use-appearance.ts", "type": "registry:hook", "target": "components/ui/use-appearance.ts" },
         { "path": "registry/new-york/ui/use-overlay.tsx", "type": "registry:hook", "target": "components/ui/use-overlay.tsx" },
         { "path": "registry/new-york/ui/spinner.tsx", "type": "registry:ui", "target": "components/ui/spinner.tsx" },

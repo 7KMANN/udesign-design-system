@@ -117,7 +117,7 @@ test("exposes udStatic with mount, open, close, toast, undo, redo and markup for
   const window = page("")
   const api = window.udStatic
   for (const name of ["mount", "open", "close", "toast", "undo", "redo"]) assert.equal(typeof api[name], "function", name)
-  assert.deepEqual(Object.keys(api.markup).sort(), ["checkbox", "choiceGroup", "confirm", "copyButton", "dialog", "filterAdd", "filterBar", "filterChip", "kbd", "productTile", "sheet", "swatchPicker", "toastRegion"])
+  assert.deepEqual(Object.keys(api.markup).sort(), ["checkbox", "choiceGroup", "codeBlock", "confirm", "copyButton", "dialog", "filterAdd", "filterBar", "filterChip", "kbd", "productTile", "sheet", "swatchPicker", "toastRegion"])
   for (const name of ["message", "success", "info", "warning", "error", "undo", "dismiss"]) assert.equal(typeof api.toast[name], "function", `toast.${name}`)
 })
 
@@ -644,4 +644,39 @@ test("the static filter bar's words are FILTER_BAR_WORDS (Δ-282)", async () => 
     assert.equal(add.getAttribute("aria-label"), words.addRow)
     assert.equal(add.options[0].textContent, `+ ${words.add}`)
   }
+})
+
+test("Code block: the code exactly as written in a scroll box a keyboard reaches, and its copy (code-block, Δ-283)", async () => {
+  const code = "  npm i\n\tnpm run build <prod> & \"vite\"\n"
+  const window = page("", { clipboard: { writeText: async (text) => written.push(text) } })
+  const written = []
+  const html = window.udStatic.markup.codeBlock({ code, label: "Script d'installation", id: "installation" })
+  assert.equal(
+    html,
+    `<div class="ud-code-block" role="region" aria-label="Script d&#x27;installation"><pre tabindex="0"><code id="installation">  npm i\n\tnpm run build &lt;prod&gt; &amp; &quot;vite&quot;\n</code></pre><button class="ud-btn ud-btn-ghost ud-copy" type="button" data-ud-copy="  npm i\n\tnpm run build &lt;prod&gt; &amp; &quot;vite&quot;\n" data-ud-copy-from="installation"><span class="ud-copy-label">Copier</span></button></div>`,
+  )
+  window.document.body.innerHTML = html
+  window.udStatic.mount(window.document)
+  const block = window.document.querySelector(".ud-code-block")
+  assert.equal(block.querySelector("code").textContent, code, "every space and the tab kept")
+  assert.equal(block.querySelector("pre").tabIndex, 0, "the scroll box is in the Tab order")
+  block.querySelector(".ud-copy").click()
+  await tick(window, 80)
+  assert.deepEqual(written, [code], "the copy is the code exactly, its first spaces and last line break too")
+
+  assert.equal(
+    window.udStatic.markup.codeBlock({ code: "x", id: "x1", wrap: true, copy: false }),
+    `<div class="ud-code-block" data-wrap><pre tabindex="0"><code id="x1">x</code></pre></div>`,
+    "no label, no region; wrap; no copy",
+  )
+  assert.match(window.udStatic.markup.codeBlock({ code: "x", id: "x2", lang: "en" }), /<span class="ud-copy-label">Copy<\/span>/)
+})
+
+test("the catalog's code block is the markup udStatic.markup.codeBlock writes (Δ-283)", () => {
+  const window = page("")
+  const code = 'npm ci\nnpm run build\ncurl -X POST "https://udesign.ca/api/hooks/commandes?source=boutique&retour=1" -H "Content-Type: application/json" -d \'{"commande": "UD-2041"}\''
+  const html = window.udStatic.markup.codeBlock({ code, label: "Script d'installation", id: "installation" })
+  const catalog = fs.readFileSync(path.join(root, "examples/static-catalog.html"), "utf8")
+  const block = catalog.match(/<div class="ud-code-block"[\s\S]*?<\/button><\/div>/)[0]
+  assert.equal(block.replace(/ id="script-installation" style="[^"]*"/, ""), html)
 })

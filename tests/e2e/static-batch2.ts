@@ -363,8 +363,8 @@ export function defineStaticBatch2(engine: BrowserName) {
         })
       }
       await openCatalog(page, "presentation", "light", 1280)
-      // By its class: its name is its words, which change.
-      const button = page.locator(".ud-copy")
+      // By its class: its name is its words, which change. The catalog's code block (Δ-283) has a copy too.
+      const button = page.locator('.ud-copy[data-ud-copy-from="lien-catalogue"]')
       await expect(button).toHaveAccessibleName("Copier le lien")
       await button.click()
       await expect(button).toHaveText("Copié")

@@ -559,6 +559,20 @@
             <div class="ud-filter-bar" role="group" aria-label="Filtres" id="filtres-commandes" style="margin-top: var(--space-6);"><span class="ud-filter-chip" role="group" aria-label="Filtre Statut" data-field="statut"><span class="ud-filter-chip-field">Statut</span><select class="ud-filter-chip-op" aria-label="Opérateur du filtre Statut"><option value="is" selected>est</option><option value="is-not">n&#x27;est pas</option></select><select class="ud-filter-chip-value" aria-label="Statut"><option value="attente">En attente</option><option value="production" selected>En production</option><option value="pret">Prête à ramasser</option></select><button class="ud-filter-chip-remove" type="button" aria-label="Retirer le filtre Statut"></button></span><span class="ud-filter-chip" role="group" aria-label="Filtre Paiement" data-field="paiement"><span class="ud-filter-chip-field">Paiement</span><span class="ud-filter-chip-op" data-fixed>est</span><select class="ud-filter-chip-value" aria-label="Paiement"><option value="paye" selected>Payée</option><option value="non-paye">Non payée</option></select><button class="ud-filter-chip-remove" type="button" aria-label="Retirer le filtre Paiement"></button></span><span class="ud-filter-add"><select aria-label="Ajouter un filtre"><option value="" selected>+ Filtre</option><option value="methode">Méthode</option><option value="responsable">Responsable</option></select></span></div>
             <p class="ud-label" id="filtres-commandes-compte" role="status" style="margin-top: var(--space-3);"></p>
         </section>
+        <section class="ud-page-section" aria-labelledby="installer-le-script">
+            <h2 id="installer-le-script" class="ud-h2">Installer le script</h2>
+            <!-- ud-code-block (v5.1.0, Δ-283 proposed): code shown exactly as written, written by
+                 udStatic.markup.codeBlock or the Python code_block. The <pre> is in the Tab order, so a keyboard
+                 scrolls a long line; data-wrap wraps it. The copy is a ghost ud-copy: data-ud-copy holds the code
+                 exactly, data-ud-copy-from names the <code>, selected when the clipboard refuses. Inline code is
+                 <code class="ud-code">. -->
+            <p class="ud-body" style="margin-top: var(--space-4);">Copiez le script, puis lancez <code class="ud-code">npm run build</code> dans le dossier du site.</p>
+            <div class="ud-code-block" role="region" aria-label="Script d&#x27;installation" id="script-installation" style="margin-top: var(--space-4);"><pre tabindex="0"><code id="installation">npm ci
+npm run build
+curl -X POST &quot;https://udesign.ca/api/hooks/commandes?source=boutique&amp;retour=1&quot; -H &quot;Content-Type: application/json&quot; -d &#x27;{&quot;commande&quot;: &quot;UD-2041&quot;}&#x27;</code></pre><button class="ud-btn ud-btn-ghost ud-copy" type="button" data-ud-copy="npm ci
+npm run build
+curl -X POST &quot;https://udesign.ca/api/hooks/commandes?source=boutique&amp;retour=1&quot; -H &quot;Content-Type: application/json&quot; -d &#x27;{&quot;commande&quot;: &quot;UD-2041&quot;}&#x27;" data-ud-copy-from="installation"><span class="ud-copy-label">Copier</span></button></div>
+        </section>
     </main>
 
     <!-- ud-contact-footer: the business's public contact, which the page writes. Placeholder data. -->

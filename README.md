@@ -149,7 +149,7 @@ The markup of each class is in its comment in `css/components.css`, and
 shows (`?component=alert`). A Python generator copies `dist/py/udstatic/` beside
 it and writes the same markup, byte for byte the script's (`swatch_picker`, `choice_group`,
 `product_tile`, `dialog`, `sheet`, `confirm`, `toast_region`, `copy_button`, `checkbox`, `kbd`,
-`filter_bar`, `filter_chip`, `filter_add`),
+`filter_bar`, `filter_chip`, `filter_add`, `code_block`),
 every text through `html.escape`, with the standard library only. `dist/ud-gallery.js` stays a
 separate file.
 
@@ -480,6 +480,7 @@ New in v5.1.0 (unreleased); each line says whether it is in `core`:
 <!-- v5.1.0 slice E -->
 
 <!-- v5.1.0 slice F -->
+- `code-block`, in `core`: `CodeBlock`, a block of code shown exactly as written, scrolling in its own box that a keyboard reaches, with a ghost `CopyButton` that copies it exactly (`<CodeBlock code={script} label="Script d'installation" />`, `wrap` wraps the lines), and `Code`, the inline code of a sentence. Both wear the static classes `ud-code-block` and `ud-code`, so the token stylesheet draws them; it installs `copy-button`. Static twin: `udStatic.markup.codeBlock({ code, id, label, copy, wrap, lang })` and the Python `code_block`. `PROPOSED Δ-283`
 
 Every part that renders an element names itself with `data-slot="<item>-<part>"` (`dialog-content`, `table-head`, `select-item`), after shadcn's convention, so an overlay stylesheet can reach it; static markup is reached by its `ud-*` class. A part that renders another item keeps that item's slot: `IconButton` is `button`, `StatusBadge` and `RollingConsistencyChip` are `badge`, and `MetricCard` is `card` with `data-tone`. A trigger or close given an element through `render` passes its slot to it, so a `Button` in `DialogTrigger render` is `dialog-trigger`. The slot is written before the caller's props, so a caller can set its own. `DialogContent`, `SheetContent`, `TooltipContent` and `SelectContent` take a `container` element to draw into in place of `<body>`.
 

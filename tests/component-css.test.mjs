@@ -146,6 +146,8 @@ const MIRROR = {
   // v5.1.0 slice E (confirm, undo, Radix): its entries here.
 
   // v5.1.0 slice F (filters and static twins): its entries here.
+  // Δ-283 (proposed): the code block and inline code, worn by CodeBlock and Code themselves.
+  "code-block": ["ud-code-block", "ud-code"],
 
 }
 
@@ -1085,4 +1087,19 @@ test("the static filter row: it wraps, + Filtre looks like the ghost button, the
   assert.match(body(".ud-filter-add > select:focus-visible"), /outline:[^;]*var\(--interactive-focus\)/)
   assert.match(body("select.ud-filter-chip-op"), /appearance:\s*none/)
   assert.match(body("select.ud-filter-chip-value"), /appearance:\s*none/)
+})
+
+test("the code block: the data face on --muted, scrolls in its own box, pre keeps every space; wrap wraps (code-block, Δ-283)", () => {
+  const body = (selector) => rules.filter((r) => r.selector.split(",").map((s) => s.trim()).includes(selector)).map((r) => r.body).join("\n")
+  assert.match(body(".ud-code-block"), /background:\s*var\(--muted\)/)
+  assert.match(body(".ud-code-block"), /color:\s*var\(--foreground\)/)
+  assert.match(body(".ud-code-block"), /border-radius:\s*var\(--radius\)/)
+  assert.match(body(".ud-code-block > pre"), /font-family:\s*var\(--font-data\)/)
+  assert.match(body(".ud-code-block > pre"), /overflow:\s*auto/)
+  assert.match(body(".ud-code-block > pre"), /white-space:\s*pre;/)
+  assert.match(body(".ud-code-block > pre"), /padding:\s*var\(--space-3\)/)
+  assert.match(body(".ud-code-block[data-wrap] > pre"), /white-space:\s*pre-wrap/)
+  assert.match(body(".ud-code-block > pre:focus-visible"), /outline:\s*var\(--focus-ring-width, 2px\) solid var\(--interactive-focus\)/)
+  assert.match(body(".ud-code"), /font-family:\s*var\(--font-data\)/)
+  assert.match(body(".ud-code"), /background:\s*var\(--muted\)/)
 })

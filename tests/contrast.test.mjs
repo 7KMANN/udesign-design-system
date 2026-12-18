@@ -689,3 +689,11 @@ for (const [themeName, tree] of profiles) {
   });
 }
 // Wave 5 slice 5 (integration): its pairs here.
+// v5.1.0 slice F (Δ-283): the code block is ink on --muted (checked above, with the keycaps); its scroll
+// box's focus ring is drawn inside its edge, on --muted, so it holds 3:1 there (WCAG 1.4.11).
+for (const [themeName, tree] of profiles) {
+  test(`${themeName} the code block's ink and its inner focus ring read on --muted`, () => {
+    assertPair(tree, 'role.foreground', 'role.muted');
+    assertOrPending(themeName, tree, 'interactive.focus', 'role.muted', 3, []);
+  });
+}
