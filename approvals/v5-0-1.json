@@ -59,10 +59,10 @@
       "lines": [
         "1. A Select's trigger no longer ends in a stray \"▼\" for screen readers; the page never drew it.",
         "2. A ChoiceGroup tells a screen reader it is required or invalid on the group itself, not on its wrapper.",
-        "3. A confirm's warning, under its description, is read aloud when the confirm opens.",
+        "3. A confirm's warning, under its description, is read aloud when the confirm opens. It sits where it did: a long address in it still wraps inside the confirm, and a warning with nothing to say leaves no extra space.",
         "4. A table has its own name, and a row's title also says the row's code when its cell shows only a number, a time or nothing.",
         "5. The command menu keeps every result the server found, in the server's order.",
-        "6. An open money field starts with the exact figure (0,035, not 0,04), and Enter without a change saves nothing.",
+        "6. In an edit grid on a computer or tablet, an open money field starts with the exact figure (0,035, not 0,04; a computed 0,30000000000000004 opens as 0,30), and Enter without a change saves nothing. On a phone the field still starts from the rounded figure until v5.1.0, and also saves nothing when left as it was.",
         "7. The design checker no longer flags a page that only starts a React app for having no app shell; it checks the React side instead.",
         "8. Twelve prop types are written as type aliases, so the newest Next.js lint stops warning about them.",
         "9. Peek's usage example puts the title inside the body, as the showcase does; the bulk bar's workbench note names its own inset.",
