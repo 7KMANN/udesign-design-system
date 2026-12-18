@@ -744,14 +744,16 @@ export function usePeek({ ids, address, param = "item", onOpenPage, rowTitle, li
   }, [store])
 
   // A row that leaves the list (filtered out, archived) moves the peek to the next row, else the
-  // previous one; an empty list closes it.
+  // previous one; with no neighbour left, or an empty list, it closes. An item that was never in the
+  // list (an address the rows do not hold) closes too, once the list has rows: a list still empty,
+  // as while it loads, keeps it. Checked when the list or the item changes.
   React.useEffect(() => {
     const previous = idsRef.current
     idsRef.current = ids
     const current = itemRef.current
-    if (current === null || ids.includes(current) || !previous.includes(current)) return
-    if (!ids.length) {
-      close()
+    if (current === null || ids.includes(current)) return
+    if (!previous.includes(current)) {
+      if (ids.length) close()
       return
     }
     const at = previous.indexOf(current)
@@ -759,7 +761,8 @@ export function usePeek({ ids, address, param = "item", onOpenPage, rowTitle, li
     const before = previous.slice(0, at).reverse().find((id) => ids.includes(id))
     const moved = after ?? before
     if (moved) step(moved)
-  }, [ids, close, step])
+    else close()
+  }, [ids, item, close, step])
 
   const { index, count } = peekPosition(ids, item)
   const before = peekStep(ids, item, -1)

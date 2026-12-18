@@ -350,3 +350,53 @@ describe("one peek for two lists (peek-two-lists, Δ-265)", () => {
     expect(title("48 t-shirts DTF")).toHaveFocus()
   })
 })
+
+// v5.1.0 review (ECH-527): a row that leaves the list moves the peek to a neighbour still in it; with
+// none left, or for an item that was never in the list, the peek closes instead of showing a missing
+// item. A list still empty (loading) keeps an item from the address until its rows arrive.
+describe("an item the list does not hold (usePeek, ECH-527)", () => {
+  function Changing({ ids, address }: { ids: string[]; address: ReturnType<typeof memoryAddress> }) {
+    const peek = usePeek({ ids, address, listId: "jobs" })
+    return <output data-testid="item">{peek.item ?? "none"}</output>
+  }
+  const shown = () => screen.getByTestId("item").textContent
+
+  it("a row that leaves still steps to its neighbour", () => {
+    const address = memoryAddress("?item=J-2")
+    const { rerender } = render(<Changing ids={["J-1", "J-2", "J-3"]} address={address} />)
+    rerender(<Changing ids={["J-1", "J-3"]} address={address} />)
+    expect(shown()).toBe("J-3")
+  })
+
+  it("closes when the open row leaves and none of its old neighbours is left", () => {
+    const address = memoryAddress("?item=J-2")
+    const { rerender } = render(<Changing ids={["J-1", "J-2", "J-3"]} address={address} />)
+    expect(shown()).toBe("J-2")
+    rerender(<Changing ids={["J-7", "J-8"]} address={address} />)
+    expect(shown()).toBe("none")
+    expect(address.read().get("item")).toBeNull()
+  })
+
+  it("closes an item that was never in the list", () => {
+    const address = memoryAddress("?item=J-9")
+    render(<Changing ids={["J-1", "J-2", "J-3"]} address={address} />)
+    expect(shown()).toBe("none")
+    expect(address.read().get("item")).toBeNull()
+  })
+
+  it("keeps an item from the address while the list is empty, and keeps it when its row arrives", () => {
+    const address = memoryAddress("?item=J-9")
+    const { rerender } = render(<Changing ids={[]} address={address} />)
+    expect(shown()).toBe("J-9")
+    rerender(<Changing ids={["J-9", "J-1"]} address={address} />)
+    expect(shown()).toBe("J-9")
+  })
+
+  it("closes an item from the address when the rows arrive without it", () => {
+    const address = memoryAddress("?item=J-9")
+    const { rerender } = render(<Changing ids={[]} address={address} />)
+    expect(shown()).toBe("J-9")
+    rerender(<Changing ids={["J-1"]} address={address} />)
+    expect(shown()).toBe("none")
+  })
+})
