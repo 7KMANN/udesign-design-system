@@ -171,13 +171,15 @@ test.describe("DatePicker by the keyboard (W4-17)", () => {
   })
 
   test("the cells are --control-height: 32 on a mouse in operations, 44 in presentation", async ({ page }) => {
+    // The popup slides in by 4px as it opens; a box read mid-slide comes back a hair off (44.00003,
+    // 43.99997), so each height is read until the slide has ended.
+    const dayHeight = async () => (await popup(page).getByRole("button", { name: "mercredi 23 décembre 2026" }).boundingBox())?.height
     await trigger(page).click()
-    const day = popup(page).getByRole("button", { name: "mercredi 23 décembre 2026" })
-    expect((await day.boundingBox())!.height).toBe(32)
+    await expect.poll(dayHeight).toBe(32)
     await page.keyboard.press("Escape")
     await openFrame(page, "date-picker", "Live, in a form", 1280, '[data-testid="date-field"]', "presentation")
     await trigger(page).click()
-    expect((await popup(page).getByRole("button", { name: "mercredi 23 décembre 2026" }).boundingBox())!.height).toBe(44)
+    await expect.poll(dayHeight).toBe(44)
   })
 
   for (const [design, theme] of [["operations", "light"], ["operations", "dark"], ["presentation", "light"], ["presentation", "dark"]] as const) {
