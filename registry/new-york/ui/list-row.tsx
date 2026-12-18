@@ -50,11 +50,13 @@ import { useShortcut } from "@/components/ui/use-shortcut"
 export interface ListRowWords extends SelectionWords {
   /** The check's name: "Sélectionner 24 casquettes brodées". */
   select: (title: string) => string
+  /** ListRowsSelectAll's label: "Tout sélectionner" (Δ-264). */
+  selectAll: string
 }
 
 export const LIST_ROW_WORDS: Record<"fr" | "en", ListRowWords> = {
-  fr: { ...SELECTION_WORDS.fr, select: (title) => `Sélectionner ${title}` },
-  en: { ...SELECTION_WORDS.en, select: (title) => `Select ${title}` },
+  fr: { ...SELECTION_WORDS.fr, select: (title) => `Sélectionner ${title}`, selectAll: "Tout sélectionner" },
+  en: { ...SELECTION_WORDS.en, select: (title) => `Select ${title}`, selectAll: "Select all" },
 }
 
 const useIsomorphicLayoutEffect = typeof window === "undefined" ? React.useEffect : React.useLayoutEffect
@@ -1002,4 +1004,54 @@ const ListRow = React.forwardRef<HTMLLIElement, ListRowProps>(
 )
 ListRow.displayName = "ListRow"
 
-export { ListRows, ListRowGroup, ListRow, ListRowMeta, ListRowCheck }
+export interface ListRowsSelectAllProps extends Omit<React.HTMLAttributes<HTMLLabelElement>, "onChange"> {
+  /** The list's useSelection: the box reads its page and ticks or clears it. */
+  selection: UseSelectionResult
+  /** Its label, in place of the page language's (LIST_ROW_WORDS.selectAll). */
+  words?: Partial<ListRowWords>
+  /** The label's language; by default the nearest lang, else <html lang>. */
+  lang?: "fr" | "en"
+}
+
+/**
+ * "Tout sélectionner" at a list's head (v5.1.0, Δ-264): a check with its visible label, for those who
+ * do not know Ctrl or Cmd+A. Checked when every row of the page is ticked, mixed when some are, disabled
+ * with no rows. A press ticks the page (selectPage), or clears it when all are ticked (clearPage). The
+ * caller puts it at the head of the list, in its toolbar, beside ListRows on the same useSelection.
+ */
+const ListRowsSelectAll = React.forwardRef<HTMLLabelElement, ListRowsSelectAllProps>(({ selection, words: wordProps, lang, className, ...props }, ref) => {
+  const labelRef = React.useRef<HTMLLabelElement | null>(null)
+  const [language, setLanguage] = React.useState<"fr" | "en">(lang ?? "fr")
+  useIsomorphicLayoutEffect(() => setLanguage(lang ?? selectionLanguage(labelRef.current)), [lang])
+  const words = { ...LIST_ROW_WORDS[language], ...wordProps }
+  const id = React.useId()
+  const empty = selection.ids.length === 0
+  return (
+    <label
+      ref={(node) => {
+        labelRef.current = node
+        if (typeof ref === "function") ref(node)
+        else if (ref) ref.current = node
+      }}
+      htmlFor={id}
+      data-slot="list-rows-select-all"
+      data-disabled={empty ? "" : undefined}
+      className={cn(
+        "inline-flex min-h-[var(--touch-target-min)] items-center gap-[var(--space-1)] text-[length:var(--text-sm,0.875rem)] leading-[var(--text-sm-leading,1.25rem)] text-[var(--foreground)] select-none data-[disabled]:text-[var(--interactive-disabled-foreground)]",
+        className,
+      )}
+      {...props}
+    >
+      <Checkbox
+        id={id}
+        checked={selection.page === "all" ? true : selection.page === "some" ? "indeterminate" : false}
+        disabled={empty}
+        onCheckedChange={() => (selection.page === "all" ? selection.clearPage() : selection.selectPage())}
+      />
+      <span>{words.selectAll}</span>
+    </label>
+  )
+})
+ListRowsSelectAll.displayName = "ListRowsSelectAll"
+
+export { ListRows, ListRowGroup, ListRow, ListRowMeta, ListRowCheck, ListRowsSelectAll }

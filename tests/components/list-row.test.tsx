@@ -3,7 +3,7 @@ import { act, fireEvent, render, screen, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { afterEach, describe, expect, it, vi } from "vitest"
 
-import { ListRow, ListRowGroup, ListRowMeta, ListRows, type ListRowLinkProps, type ListRowsProps } from "@/components/ui/list-row"
+import { ListRow, ListRowGroup, ListRowMeta, ListRows, ListRowsSelectAll, type ListRowLinkProps, type ListRowsProps } from "@/components/ui/list-row"
 import { useSelection, type UseSelectionResult } from "@/components/ui/use-selection"
 
 // ListRow (W3-05, D-86 proposed; Kaleb, Q2: "Title opens, controls work (Recommended)"). The title
@@ -530,6 +530,56 @@ describe("A row that cannot be ticked (row-unselectable-reason, Δ-263)", () => 
     } finally {
       vi.useRealTimers()
     }
+  })
+})
+
+// v5.1.0 (Δ-264, select-all): a visible "Tout sélectionner" at the list's head ticks the page, as
+// Ctrl or Cmd+A does; a page partly ticked shows it mixed.
+describe("ListRowsSelectAll (select-all, Δ-264)", () => {
+  function Headed({ ids = JOBS.map((job) => job.id), lang }: { ids?: string[]; lang?: "fr" | "en" }) {
+    const selection = useSelection({ ids })
+    latest = selection
+    return (
+      <div>
+        <ListRowsSelectAll selection={selection} lang={lang} />
+        <ListRows aria-label="Travaux" selection={selection}>
+          {JOBS.filter((job) => ids.includes(job.id)).map((job) => (
+            <ListRow key={job.id} value={job.id} title={job.title} onOpen={() => undefined} />
+          ))}
+        </ListRows>
+      </div>
+    )
+  }
+
+  it("ticks the page, shows some as mixed, and clears the page", async () => {
+    render(<Headed />)
+    const all = screen.getByRole("checkbox", { name: "Tout sélectionner" })
+    expect(all).not.toBeChecked()
+    await userEvent.click(all)
+    expect(latest!.page).toBe("all")
+    expect(all).toBeChecked()
+    await userEvent.click(screen.getByRole("checkbox", { name: "Sélectionner 48 t-shirts DTF" }))
+    expect(latest!.page).toBe("some")
+    expect(all).toHaveAttribute("aria-checked", "mixed")
+    await userEvent.click(all)
+    expect(latest!.page).toBe("all")
+    await userEvent.click(all)
+    expect(latest!.page).toBe("none")
+    expect(all).not.toBeChecked()
+  })
+
+  it("its visible label presses it, as the box does", async () => {
+    render(<Headed />)
+    await userEvent.click(screen.getByText("Tout sélectionner"))
+    expect(latest!.page).toBe("all")
+  })
+
+  it("says Select all in English and is disabled with no rows", () => {
+    const { unmount } = render(<Headed lang="en" />)
+    expect(screen.getByRole("checkbox", { name: "Select all" })).not.toHaveAttribute("data-disabled")
+    unmount()
+    render(<Headed ids={[]} />)
+    expect(screen.getByRole("checkbox", { name: "Tout sélectionner" })).toHaveAttribute("data-disabled")
   })
 })
 

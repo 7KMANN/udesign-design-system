@@ -1,7 +1,7 @@
 import { useId, useState, type CSSProperties, type ReactNode } from 'react';
 import { Avatar } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
-import { ListRow, ListRowGroup, ListRowMeta, ListRows } from '@/components/ui/list-row';
+import { ListRow, ListRowGroup, ListRowMeta, ListRows, ListRowsSelectAll } from '@/components/ui/list-row';
 import { Picker, type PickerOption } from '@/components/ui/picker';
 import { StatusBadge } from '@/components/ui/status-badge';
 import { useSelection } from '@/components/ui/use-selection';
@@ -246,6 +246,26 @@ function StaticUnpaidList({ label }: { label: string }) {
   );
 }
 
+// v5.1.0 (Δ-264, select-all): "Tout sélectionner" at the list's head, in its toolbar, on the list's
+// useSelection. One row is ticked, so it shows mixed; a press ticks the page, a second clears it.
+const SELECT_ALL = 'Tout sélectionner at its head';
+
+function SelectAllList({ label }: { label: string }) {
+  const selection = useSelection({ ids: JOBS.map((job) => job.id), defaultValue: { mode: 'some', ids: new Set(['J-2420']), anchor: 'J-2420' } });
+  return (
+    <div style={{ inlineSize: '100%' }}>
+      <div className="flex items-center px-[var(--space-1)]">
+        <ListRowsSelectAll selection={selection} />
+      </div>
+      <ListRows aria-label={label} keys="none" selection={selection}>
+        {JOBS.map((job) => (
+          <ListRow key={job.id} value={job.id} title={job.title} onOpen={() => undefined} meta={<ListRowMeta><Due job={job} /></ListRowMeta>} />
+        ))}
+      </ListRows>
+    </div>
+  );
+}
+
 /** The whole list: four rows, one ticked, the second highlighted, pickers that work in place. */
 function WholeList({ label, width, inset = false }: { label: string; width?: string; inset?: boolean }) {
   const selection = useSelection({ ids: JOBS.map((job) => job.id), defaultValue: { mode: 'some', ids: new Set(['J-2420']), anchor: 'J-2420' } });
@@ -374,6 +394,7 @@ export default examplePage({
     'Δ-215 (proposed, W4-34): no check at rest; hover on a mouse, a long press on touch; same row height',
     'Δ-261 (proposed, v5.1.0): a row with nothing to open has a text title, in the Tab order: no hand, no hover, no press; its controls work in place',
     'Δ-263 (proposed, v5.1.0): a row that cannot be ticked says why beside its disabled check, whenever the checks show; its title still opens',
+    'Δ-264 (proposed, v5.1.0): a visible "Tout sélectionner" (ListRowsSelectAll) at the list\'s head ticks the page, as Ctrl or Cmd+A does',
   ],
   examples: [
     ...ROWS.map((kind) => ({
@@ -393,6 +414,11 @@ export default examplePage({
       name: CANNOT_TICK,
       render: (cell: MatrixCell) => <UnpaidList label={named(cell, CANNOT_TICK)} />,
       static: (cell: MatrixCell) => <StaticUnpaidList label={`${named(cell, CANNOT_TICK)}, statique`} />,
+    },
+    {
+      name: SELECT_ALL,
+      render: (cell: MatrixCell) => <SelectAllList label={named(cell, SELECT_ALL)} />,
+      static: 'A static list has no page model: its head is a <label> with a native ud-checkbox, and the page\'s own script ticks its rows.',
     },
     {
       name: CANNOT_TICK_PHONE,
@@ -434,9 +460,11 @@ export default examplePage({
       ? ONE_LIST
       : ([...FRAMES, CANNOT_TICK_PHONE] as readonly string[]).includes(example) && state !== 'rest'
         ? 'A phone has no hover, and its press is the long press: tests/e2e/peek.spec.ts holds a row 650ms at 375 and finds it ticked.'
-        : example === CANNOT_TICK && state !== 'rest'
-          ? 'Its title takes hover, press and focus as any row above; its check is disabled in every state, and its reason stays.'
-          : null,
+        : example === SELECT_ALL && state !== 'rest'
+          ? 'Its box is the registry Checkbox, whose hover, press and focus are on the Checkbox page; the list under it is the whole list above.'
+          : example === CANNOT_TICK && state !== 'rest'
+            ? 'Its title takes hover, press and focus as any row above; its check is disabled in every state, and its reason stays.'
+            : null,
   notInMatrix: {
     Pending: 'A row has no pending state: a change saves in its Picker, which shows its own (D-79).',
     'Static keys': 'A static list has no J and K, no range and no bulk bar: those need ListRow (plan 3.10).',
@@ -448,7 +476,7 @@ export default examplePage({
   staticClasses: (example) =>
     STATIC_CLASSES[example] !== undefined
       ? STATIC_CLASSES[example]
-      : [...LISTS, ...FRAMES, CANNOT_TICK_PHONE].includes(example as never)
+      : [...LISTS, ...FRAMES, CANNOT_TICK_PHONE, SELECT_ALL].includes(example as never)
         ? null
         : 'ud-list-row, ud-checkbox',
   measure: '[data-slot="list-row"], .ud-list-row',
