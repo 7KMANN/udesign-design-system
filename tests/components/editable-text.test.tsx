@@ -396,3 +396,50 @@ describe("EditableText: validate and inputMode", () => {
     expect(field.className).toContain("max-md:[font-size:max(1rem,1em)]")
   })
 })
+
+// Δ-286: the field may start with a text other than the one shown, such as a figure shown rounded
+// ("0,04 $") whose field starts with the exact one ("0,035"). The edit grid's phone drawer uses it.
+describe("EditableText: editValue, the field's starting text (Δ-286)", () => {
+  it("starts the field with editValue while the value shows its own text; left as it started, nothing saves", async () => {
+    const user = userEvent.setup()
+    const onCommit = vi.fn()
+    const validate = vi.fn(() => null)
+    render(<EditableText label="Coût" value="0,04 $" editValue="0,035" onCommit={onCommit} validate={validate} />)
+    const value = screen.getByRole("button", { name: /Coût/ })
+    expect(value).toHaveTextContent("0,04 $")
+    await user.click(value)
+    expect(screen.getByRole("textbox", { name: "Coût" })).toHaveValue("0,035")
+    await user.keyboard("{Enter}")
+    expect(screen.queryByRole("textbox")).toBeNull()
+    await user.click(screen.getByRole("button", { name: /Coût/ }))
+    await user.tab()
+    expect(onCommit).not.toHaveBeenCalled()
+    expect(validate).not.toHaveBeenCalled()
+    expect(screen.getByRole("button", { name: /Coût/ })).toHaveTextContent("0,04 $")
+  })
+
+  it("a change saves the typed text, with editValue as the previous one", async () => {
+    const user = userEvent.setup()
+    const onCommit = vi.fn()
+    render(<EditableText label="Coût" value="0,04 $" editValue="0,035" onCommit={onCommit} />)
+    await user.click(screen.getByRole("button", { name: /Coût/ }))
+    await user.keyboard("0,05{Enter}")
+    expect(onCommit).toHaveBeenCalledWith("0,05", "0,035")
+  })
+
+  it("a refusal puts back the text that showed, not the field's starting text", async () => {
+    const user = userEvent.setup()
+    render(
+      <>
+        <Toaster />
+        <EditableText label="Coût" value="0,04 $" editValue="0,035" onCommit={() => Promise.reject(new Error("Refusé."))} />
+      </>,
+    )
+    await user.click(screen.getByRole("button", { name: /Coût/ }))
+    await user.keyboard("0,05{Enter}")
+    await waitFor(() => expect(screen.getByRole("button", { name: /Coût/ })).not.toHaveAttribute("aria-busy"))
+    expect(screen.getByRole("button", { name: /Coût/ })).toHaveTextContent("0,04 $")
+    await user.click(screen.getByRole("button", { name: /Coût/ }))
+    expect(screen.getByRole("textbox", { name: "Coût" })).toHaveValue("0,035")
+  })
+})

@@ -1588,6 +1588,9 @@ function EditGridInner<TData extends RowData>(
       <Property key={column.id} label={meta.label} lang={language}>
         <EditableText
           value={shown}
+          // The field starts with the exact figure while the drawer shows the rounded one, as the
+          // desk's field does (Δ-258, Δ-286).
+          editValue={isFigure(meta) ? draftOf(meta, value, language) : undefined}
           required={meta.required}
           lang={language}
           inputMode={meta.kind === "number" || meta.kind === "money" ? "decimal" : undefined}

@@ -36,6 +36,9 @@ import { cn } from "@/lib/utils"
 //   the reason and moves the focus to the value. undo={{ label }} fires toast.undo(label(next), () =>
 //   onCommit(previous, next)) once a change saved: Annuler for 8s, Ctrl or Cmd+Z after.
 // - The page keeps the value (controlled): it changes `value` once the change saved, or at once.
+// - editValue is the text the field starts with when it differs from the one shown (Δ-286): a figure
+//   shown rounded ("0,04 $") starts as the exact one ("0,035"). An edit left as it started saves
+//   nothing, onCommit gets editValue as the previous text, and a refusal puts back the text shown.
 // - Names: the value button is named by the property's label and the value (aria-labelledby), with a
 //   hidden hint, "Entrée pour modifier" (aria-describedby); the field is labelled by the label. Inside
 //   a Property the label is its <dt>; elsewhere pass `label`. Inside a heading pass labelAs="hint":
@@ -86,6 +89,12 @@ export const EDITABLE_TEXT_WORDS: Record<EditLanguage, EditableTextWords> = {
 export interface EditableTextProps {
   /** The saved value: the page keeps it. */
   value: string
+  /**
+   * The text the field starts with, when it differs from the one shown (Δ-286): a figure shown
+   * rounded, "0,04 $", starts as the exact one, "0,035". Left as it started, nothing saves; a change
+   * reaches onCommit with this text as the previous one. `value` by default.
+   */
+  editValue?: string
   /** Saves a change. Return a promise to show the wait; a rejection is a refusal, its message the reason. */
   onCommit: (next: string, previous: string) => void | Promise<unknown>
   /** The property's name, when it is not inside a Property. */
@@ -147,6 +156,7 @@ const EditableText = React.forwardRef<HTMLButtonElement, EditableTextProps>(
       className,
       defaultEditing = false,
       disabled = false,
+      editValue,
       inputClassName,
       inputMode,
       label: labelProp,
@@ -190,7 +200,9 @@ const EditableText = React.forwardRef<HTMLButtonElement, EditableTextProps>(
 
     const [editing, setEditing] = React.useState(defaultEditing)
     const editingRef = React.useRef(defaultEditing)
-    const [draft, setDraft] = React.useState(defaultEditing ? value : "")
+    const [draft, setDraft] = React.useState(defaultEditing ? (editValue ?? value) : "")
+    // The text the field started with: an edit left as it is saves nothing (Δ-286).
+    const startedFrom = React.useRef(editValue ?? value)
     // True for an empty required value (words.required), or the message validate gave.
     const [invalid, setInvalid] = React.useState<boolean | string>(false)
     // The change not yet saved, shown at once; cleared when the page's value moves or on a refusal.
@@ -205,7 +217,7 @@ const EditableText = React.forwardRef<HTMLButtonElement, EditableTextProps>(
         alive.current = false
       }
     }, [])
-    React.useEffect(() => setOptimistic(null), [value])
+    React.useEffect(() => setOptimistic(null), [value, editValue])
 
     const shown = optimistic ?? value
     const blank = shown.trim() === ""
@@ -217,7 +229,10 @@ const EditableText = React.forwardRef<HTMLButtonElement, EditableTextProps>(
 
     const start = () => {
       if (disabled || pending || editingRef.current) return
-      setDraft(shown)
+      // A change shown before the page's value moved starts as typed; else the field's own text.
+      const from = optimistic ?? editValue ?? value
+      startedFrom.current = from
+      setDraft(from)
       setInvalid(false)
       takeFocus.current = true
       setMode(true)
@@ -262,7 +277,9 @@ const EditableText = React.forwardRef<HTMLButtonElement, EditableTextProps>(
 
     const commit = (how: "key" | "blur") => {
       if (!editingRef.current) return
-      const previous = shown
+      // What showed comes back on a refusal; what the field started with is the change's previous text.
+      const before = shown
+      const previous = editValue === undefined ? before : startedFrom.current
       const plan = planCommit(draft, previous, { multiline, required })
       if (plan.kind === "invalid") {
         setInvalid(true)
@@ -283,14 +300,14 @@ const EditableText = React.forwardRef<HTMLButtonElement, EditableTextProps>(
       try {
         result = onCommit(next, previous)
       } catch (error) {
-        refuse(error, previous)
+        refuse(error, before)
         return
       }
       if (isThenable(result)) {
         setPending(true)
         result.then(
           () => saved(next, previous),
-          (error: unknown) => refuse(error, previous),
+          (error: unknown) => refuse(error, before),
         )
       } else saved(next, previous)
     }

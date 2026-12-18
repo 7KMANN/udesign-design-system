@@ -955,8 +955,8 @@ describe("a figure on the phone (the skeptic's pass)", () => {
     await waitFor(() => expect(onCommit).toHaveBeenCalledWith(expect.objectContaining({ rowId: "b", columnId: "qty", value: 30 })))
   })
 
-  // Δ-258 on the phone: the drawer's EditableText starts from the figure it shows, so an untouched
-  // field saves nothing. Starting it from the exact figure needs a new EditableText prop (v5.1.0).
+  // Δ-258 on the phone: an untouched field in the drawer saves nothing. Since Δ-286 it starts from the
+  // exact figure (EditableText's editValue), below.
   it("money: an untouched field in the drawer saves nothing (Δ-258)", async () => {
     vi.stubGlobal("matchMedia", (query: string) => ({ matches: false, media: query, addEventListener() {}, removeEventListener() {} }))
     const user = userEvent.setup()
@@ -971,6 +971,27 @@ describe("a figure on the phone (the skeptic's pass)", () => {
     await user.click(within(drawer).getByRole("button", { name: /Coût unitaire/ }))
     await user.tab()
     expect(within(drawer).queryByRole("textbox")).toBeNull()
+    expect(onCommit).not.toHaveBeenCalled()
+  })
+
+  // Δ-286: the drawer's field starts with the exact figure, as the desk's does (Δ-258), while the
+  // drawer still shows the rounded one; left as it started, it saves nothing.
+  it("money: the drawer's field starts with the exact figure while the drawer shows the rounded one (Δ-286)", async () => {
+    vi.stubGlobal("matchMedia", (query: string) => ({ matches: false, media: query, addEventListener() {}, removeEventListener() {} }))
+    const user = userEvent.setup()
+    const onCommit = vi.fn()
+    render(<Kept onCommit={onCommit} initial={[{ ...LINES[1], unit: 0.035, qty: 0.0000001 }]} />)
+    await user.click(screen.getByRole("button", { name: "Impression dos" }))
+    const drawer = await screen.findByRole("dialog")
+    const unit = within(drawer).getByRole("button", { name: /Coût unitaire/ })
+    expect(unit).toHaveTextContent("0,04 $")
+    await user.click(unit)
+    expect(within(drawer).getByRole("textbox")).toHaveValue("0,035")
+    await user.keyboard("{Enter}")
+    expect(within(drawer).getByRole("button", { name: /Coût unitaire/ })).toHaveTextContent("0,04 $")
+    await user.click(within(drawer).getByRole("button", { name: /Qté/ }))
+    expect(within(drawer).getByRole("textbox")).toHaveValue("0,0000001")
+    await user.keyboard("{Escape}")
     expect(onCommit).not.toHaveBeenCalled()
   })
 
