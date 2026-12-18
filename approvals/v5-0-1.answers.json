@@ -1,0 +1,22 @@
+{
+  "id": "v5-0-1",
+  "updated": "2026-12-18T07:25:16-05:00",
+  "answers": {
+    "v501-toast-inset": {
+      "verdict": "approved",
+      "at": "2026-12-18T07:24:22-05:00"
+    },
+    "v501-modal-toasts": {
+      "verdict": "approved",
+      "at": "2026-12-18T07:24:50-05:00"
+    },
+    "v501-static-table": {
+      "verdict": "approved",
+      "at": "2026-12-18T07:25:09-05:00"
+    },
+    "v501-batch": {
+      "verdict": "approved",
+      "at": "2026-12-18T07:25:16-05:00"
+    }
+  }
+}
