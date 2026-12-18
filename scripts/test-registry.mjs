@@ -1354,6 +1354,17 @@ assert.match(files["toaster.tsx"], /shouldHandleRedoKey\(event\)/, "the Toaster 
 // v5.1.0 slice D (shell and record): its checks here.
 
 // v5.1.0 slice E (confirm, undo, Radix): its checks here.
+// D-117 (proposed, amends D-115; Kaleb, 2026-12-17: "Confirm for steps that close or finish
+// (Recommended)"): a confirm replaces the instant undo where it is safer, and "Toasts and undo" says
+// the same three cases.
+const confirmLast = designDoc.match(/\*\*Confirm, last\.\*\*[^\n]*/)?.[0] ?? ""
+assert.match(confirmLast, /closes, finishes or hands something off/, '"Confirm, last" names the steps that confirm (D-117)')
+assert.match(confirmLast, /others see the effect at once/)
+assert.match(confirmLast, /a warning must be read first/)
+assert.match(confirmLast, /D-117/)
+const toastsAndUndo = designDoc.match(/### Toasts and undo\n[\s\S]*?(?=\n### )/)?.[0] ?? ""
+assert.match(toastsAndUndo, /closes, finishes or hands something off[\s\S]*others see the effect at once[\s\S]*a warning must be read first/, '"Toasts and undo" names the same three cases (D-117)')
+assert.match(toastsAndUndo, /D-117/)
 
 // v5.1.0 slice F (filters and static twins): its checks here.
 

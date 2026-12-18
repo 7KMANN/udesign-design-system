@@ -15,6 +15,9 @@ import { escapeHandledInside, type OverlayContainer } from "@/components/ui/use-
 //   (place an order, merge two records) gets the neutral confirm (tone "neutral", the accent confirm);
 // - a thing that goes to a trash gets a plain confirm (tone "trash", a secondary confirm);
 // - a delete with no trash and every NocoDB delete get the destructive confirm (the default).
+// D-117 (proposed, amends D-115; Kaleb, 2026-12-17: "Confirm for steps that close or finish
+// (Recommended)"): a step that closes, finishes or hands something off, that others see at once, or
+// with a warning to read first also confirms, neutral, in place of the undo.
 // A confirmed action is not on the undo stack.
 //
 // - On Base UI's AlertDialog since v5.0.0 (W5-09; D-109, Δ-226 proposed), with the registry's
