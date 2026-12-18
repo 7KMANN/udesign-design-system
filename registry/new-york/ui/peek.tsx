@@ -632,8 +632,12 @@ export interface UsePeekOptions {
   onOpenPage?: (id: string) => void
   /** The row's title, to give the focus back to; by default found by data-value under listId or the page. */
   rowTitle?: (id: string) => HTMLElement | null
-  /** The id of the ListRows, to look the row up in. */
-  listId?: string
+  /**
+   * The id of the ListRows to look the row up in, or the ids of several (Δ-265): two lists on one page
+   * share one peek, one usePeek above both, ids holding both lists' rows in page order. The lists are
+   * searched in turn.
+   */
+  listId?: string | readonly string[]
 }
 
 export interface UsePeekResult {
@@ -686,16 +690,21 @@ export function usePeek({ ids, address, param = "item", onOpenPage, rowTitle, li
   const lastItem = React.useRef<string | null>(item)
   if (item !== null) lastItem.current = item
 
+  // One key for the lists, so an array written inline does not make a new callback each render.
+  const listKey = listId === undefined ? "" : typeof listId === "string" ? listId : listId.join("\n")
   const findTitle = React.useCallback(
     (id: string | null) => {
       if (id === null || typeof document === "undefined") return null
       if (rowTitle) return rowTitle(id)
-      const scope: ParentNode = (listId ? document.getElementById(listId) : null) ?? document
-      const rows = scope.querySelectorAll<HTMLElement>('[data-slot=list-row]')
-      for (const row of rows) if (row.dataset.value === id) return row.querySelector<HTMLElement>('[data-slot=list-row-title]')
+      const lists = listKey ? listKey.split("\n").map((one) => document.getElementById(one)).filter((list): list is HTMLElement => list !== null) : []
+      const scopes: ParentNode[] = lists.length ? lists : [document]
+      for (const scope of scopes) {
+        const rows = scope.querySelectorAll<HTMLElement>('[data-slot=list-row]')
+        for (const row of rows) if (row.dataset.value === id) return row.querySelector<HTMLElement>('[data-slot=list-row-title]')
+      }
       return null
     },
-    [rowTitle, listId],
+    [rowTitle, listKey],
   )
 
   const show = React.useCallback(

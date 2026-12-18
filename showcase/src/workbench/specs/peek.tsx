@@ -91,6 +91,74 @@ function ListAndPeek({ start = 'UD-1050', mode }: { start?: string | null; mode?
   );
 }
 
+// v5.1.0 (Δ-265, peek-two-lists): two lists on one page share one peek, one usePeek above both,
+// listId naming both and ids holding both lists' rows in page order. One hook, one history entry: a
+// row of the second list opened while the first's shows replaces the entry, so one Back closes the
+// peek and the page stays. This frame keeps the browser's own address (the frame's), so Back is real.
+type Machine = { code: string; title: string; state: string; operator: string };
+const MACHINES: Machine[] = [
+  { code: 'M-01', title: 'Brodeuse Brother PR1050X', state: 'En marche', operator: 'Théo Gagnon' },
+  { code: 'M-02', title: 'Presse à chaud Hotronix', state: 'Arrêtée', operator: 'Rosalie Côté' },
+];
+const TWO_LISTS = 'Two lists, one peek';
+
+function TwoListsOnePeek() {
+  const ids = [...JOBS.map((job) => job.code), ...MACHINES.map((machine) => machine.code)];
+  const peek = usePeek({ ids, listId: ['wb-peek-jobs', 'wb-peek-machines'] });
+  const job = JOBS.find((item) => item.code === peek.item) ?? null;
+  const machine = MACHINES.find((item) => item.code === peek.item) ?? null;
+  return (
+    <AppShell className="h-svh min-h-0 grid-rows-[minmax(0,1fr)] md:grid-cols-[minmax(0,1fr)]">
+      <AppShellPanes>
+        <AppShellPane aria-label="Atelier">
+          <h2 className="ud-h3 m-0 px-[var(--space-4)] pt-[var(--space-3)]">Commandes</h2>
+          <ListRows id="wb-peek-jobs" aria-label="Commandes" onEscape={peek.escape}>
+            {JOBS.map((item) => (
+              <ListRow
+                key={item.code}
+                value={item.code}
+                title={item.title}
+                current={peek.item === item.code}
+                onOpen={(event) => peek.openFromRow(item.code, event)}
+                meta={<ListRowMeta>{item.due}</ListRowMeta>}
+              />
+            ))}
+          </ListRows>
+          <h2 className="ud-h3 m-0 px-[var(--space-4)] pt-[var(--space-6)]">Machines</h2>
+          <ListRows id="wb-peek-machines" aria-label="Machines" keys="none" onEscape={peek.escape}>
+            {MACHINES.map((item) => (
+              <ListRow
+                key={item.code}
+                value={item.code}
+                title={item.title}
+                current={peek.item === item.code}
+                onOpen={(event) => peek.openFromRow(item.code, event)}
+                meta={<ListRowMeta>{item.state}</ListRowMeta>}
+              />
+            ))}
+          </ListRows>
+        </AppShellPane>
+        <Peek {...peek.props} open={job !== null || machine !== null} label="Atelier">
+          {job ? <JobBody job={job} /> : null}
+          {machine ? (
+            <PeekBody>
+              <PeekTitle code={machine.code}>{machine.title}</PeekTitle>
+              <PeekSection title="Détails">
+                <DescriptionList variant="dense">
+                  <DescriptionTerm>État</DescriptionTerm>
+                  <DescriptionDetails>{machine.state}</DescriptionDetails>
+                  <DescriptionTerm>Opérateur</DescriptionTerm>
+                  <DescriptionDetails>{machine.operator}</DescriptionDetails>
+                </DescriptionList>
+              </PeekSection>
+            </PeekBody>
+          ) : null}
+        </Peek>
+      </AppShellPanes>
+    </AppShell>
+  );
+}
+
 // The static twin (W4-12, Δ-202): ud-list-detail. :target picks the record; with none targeted the
 // first shows. From 1024px the two sit side by side behind a 1px seam, below they stack.
 function StaticListDetail() {
@@ -149,6 +217,7 @@ export default examplePage({
     'Δ-197 (proposed): ?item= in the address; opening pushes, Previous and Next replace, Back closes',
     'D-96: the width is 360 to 720, never leaving the list under 22rem; a separator drags it, the arrows step it 16 (Shift 64), Enter resets it; ud-peek-width keeps it',
     'Rule 4: it comes in on standard and leaves on fast, opacity and 16px only; J and K swap the content with no motion',
+    'Δ-265 (proposed, v5.1.0): two lists on one page share one peek: one usePeek above both, listId naming both; one Back closes it',
   ],
   examples: [
     {
@@ -173,6 +242,14 @@ export default examplePage({
       render: () => (
         <FramedExample component="peek" example="Drawer, phone" title="Peek as a full-height drawer at 375px" width={375} height="40rem">
           <ListAndPeek start="UD-1052" />
+        </FramedExample>
+      ),
+    },
+    {
+      name: TWO_LISTS,
+      render: () => (
+        <FramedExample component="peek" example={TWO_LISTS} title="Two lists, one peek, at 1200px" width={1200} height="34rem">
+          <TwoListsOnePeek />
         </FramedExample>
       ),
     },
