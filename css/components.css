@@ -2396,11 +2396,15 @@ html:has(.ud-dialog:modal, .ud-sheet:modal) { overflow: hidden; }
 /* On a phone (v5.1.0, D-118 proposed, amends D-70): where a list's rows stack (the list under 40rem),
    a row of two lines (its meta or its controls under the title) takes the row divider above it, so one
    row's second line never reads as the next row's first. A list of one-line rows keeps space only,
-   and so does the task tool's row, one line on its own grid (data-scenario="task"). React ListRow, the
-   static twin and DataTable's and EditGrid's phone lists share it. */
+   and so does the task tool's row, one line on its own grid (data-scenario="task"). The line takes its
+   width from the row's top padding, so a row keeps its height (70 in operations, W4-34) and nothing in
+   it moves. React ListRow, the static twin and DataTable's and EditGrid's phone lists share it. */
 @media (max-width: 767.98px) {
   @container ud-list-rows (max-width: 39.99rem) {
-    .ud-list-row + .ud-list-row:has(> :is(.ud-list-row-meta, .ud-list-row-controls)) { border-block-start: var(--row-divider-width, 1px) solid var(--row-divider); }
+    .ud-list-row + .ud-list-row:has(> :is(.ud-list-row-meta, .ud-list-row-controls)) {
+      border-block-start: var(--row-divider-width, 1px) solid var(--row-divider);
+      padding-block-start: calc(var(--space-2) - var(--row-divider-width, 1px));
+    }
     [data-scenario="task"] .ud-list-row + .ud-list-row { border-block-start: 0; }
   }
 }
