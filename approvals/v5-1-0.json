@@ -44,7 +44,8 @@
       ],
       "page": "?component=list-row&quadrants=1",
       "views": [
-        "light"
+        "light",
+        "phone"
       ],
       "images": [
         {
@@ -54,6 +55,10 @@
         {
           "src": "v5-1-0/A-list-static-dark.png",
           "label": "Dark"
+        },
+        {
+          "src": "v5-1-0/A-list-static-phone.png",
+          "label": "Phone, 375: the React row (top) and the static one"
         }
       ]
     },
@@ -111,7 +116,8 @@
       ],
       "page": "?component=list-row&quadrants=1",
       "views": [
-        "light"
+        "light",
+        "phone"
       ],
       "options": [
         {
@@ -133,6 +139,10 @@
         {
           "src": "v5-1-0/A-select-all-dark.png",
           "label": "Dark"
+        },
+        {
+          "src": "v5-1-0/A-select-all-phone.png",
+          "label": "Phone, 375"
         }
       ]
     },
@@ -189,12 +199,21 @@
       ],
       "page": "?component=peek",
       "views": [
-        "light"
+        "light",
+        "dark"
       ],
       "images": [
         {
           "src": "v5-1-0/A-peek-two-lists-light.png",
           "label": "The two lists and the panel, 1200"
+        },
+        {
+          "src": "v5-1-0/A-peek-two-lists-phone-lists.png",
+          "label": "Phone, 375: the two lists"
+        },
+        {
+          "src": "v5-1-0/A-peek-two-lists-phone.png",
+          "label": "Phone, 375: a machine opened in the drawer, 5 of 6 across both lists"
         }
       ]
     },
@@ -454,7 +473,8 @@
       ],
       "page": "?component=nav-item&quadrants=1",
       "views": [
-        "light"
+        "light",
+        "phone"
       ],
       "images": [
         {
@@ -464,6 +484,10 @@
         {
           "src": "v5-1-0/D-nav-count-dark.png",
           "label": "Dark"
+        },
+        {
+          "src": "v5-1-0/D-nav-count-phone.png",
+          "label": "Phone, 375: the first row still loading"
         }
       ]
     },
@@ -479,12 +503,13 @@
       ],
       "page": "?component=fold&quadrants=1",
       "views": [
-        "light"
+        "light",
+        "phone"
       ],
       "images": [
         {
           "src": "v5-1-0/D-fold-light.png",
-          "label": "A garment line"
+          "label": "A garment line, presentation: the title in the display face"
         },
         {
           "src": "v5-1-0/D-fold-dark.png",
@@ -497,6 +522,10 @@
         {
           "src": "v5-1-0/D-fold-folded-light.png",
           "label": "Folded"
+        },
+        {
+          "src": "v5-1-0/D-fold-phone.png",
+          "label": "Phone, 375: the header wraps on a narrow screen"
         }
       ]
     },
@@ -600,7 +629,8 @@
       ],
       "page": "?component=toaster&quadrants=1",
       "views": [
-        "light"
+        "light",
+        "phone"
       ],
       "images": [
         {
@@ -610,6 +640,10 @@
         {
           "src": "v5-1-0/E-undo-reason-dark.png",
           "label": "Dark"
+        },
+        {
+          "src": "v5-1-0/E-undo-reason-phone.png",
+          "label": "Phone, 375: the title alone (top), the reason (bottom)"
         }
       ]
     },
@@ -625,7 +659,8 @@
       ],
       "page": "?component=confirm-dialog&quadrants=1",
       "views": [
-        "light"
+        "light",
+        "phone"
       ],
       "images": [
         {
@@ -635,6 +670,10 @@
         {
           "src": "v5-1-0/E-confirm-safer-dark.png",
           "label": "Dark"
+        },
+        {
+          "src": "v5-1-0/E-confirm-safer-phone.png",
+          "label": "Phone, 375: confirm or undo, and closing a Boutique"
         }
       ]
     },

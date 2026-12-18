@@ -11,7 +11,7 @@ import { cn } from "@/lib/utils"
 // draws this header twice inside its own parts (the Board's column, the DataTable's group heading).
 //
 // - <section data-slot="fold" aria-labelledby>: a region named by its title.
-// - The header row: the heading (h3 by default) holds the toggle, a <button> with aria-expanded and
+// - The header row: the heading (h3 by default, in the display face as a Card title is) holds the toggle, a <button> with aria-expanded and
 //   aria-controls, a chevron that turns on --motion-duration-fast, then the title. The toggle hovers,
 //   presses and shows its ring (rule 2), at least --touch-target-min high.
 // - meta: quiet facts after the title, outside the toggle and the heading ("3 tailles", a progress).
@@ -57,7 +57,7 @@ const Fold = React.forwardRef<HTMLElement, FoldProps>(
     return (
       <section ref={ref} data-slot="fold" data-state={open ? "open" : "closed"} aria-labelledby={`${id}-title`} className={cn("grid min-w-0 gap-2", className)} {...props}>
         <div data-slot="fold-header" className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
-          <Heading className="m-0 flex min-w-0 text-[length:var(--text-h3)] leading-[var(--text-body-leading,1.25rem)] font-[number:var(--fw-heading,600)]">
+          <Heading className="m-0 flex min-w-0 [font-family:var(--font-display)] text-[length:var(--text-h3)] leading-[var(--text-body-leading,1.25rem)] font-[number:var(--fw-heading,600)]">
             <button
               type="button"
               data-slot="fold-toggle"

@@ -147,6 +147,39 @@ test.describe("the static filter row (static-filter-bar, Δ-282)", () => {
     await expect(add.locator("option")).toHaveText(["+ Filtre", "Statut"])
     await expect(page.locator("#filtres-commandes-compte")).toHaveText("3 filtres appliqués")
   })
+
+  test("+ Filtre: a field the arrows showed, then picked in the list opened by the mouse or Alt+Down, is added (Δ-282)", async ({ page }) => {
+    await openCatalog(page, "operations", "light", 1280)
+    const row = page.locator("#filtres-commandes")
+    const chips = row.locator(".ud-filter-chip")
+    const add = page.locator(ADD)
+    await expect(chips).toHaveCount(2)
+
+    // The arrows on the closed select show "Responsable" and add nothing yet.
+    await add.focus()
+    await page.keyboard.press("ArrowDown")
+    await page.keyboard.press("ArrowDown")
+    await expect(add).toHaveValue("responsable")
+    await expect(chips).toHaveCount(2)
+    // Then the mouse opens the list, and the same field is picked in it (Chromium's own list: its keys
+    // reach the list, not the select, and it fires change only for a choice that differs).
+    await add.click()
+    await page.keyboard.type("r")
+    await page.keyboard.press("Enter")
+    await expect(chips, "the field the arrows showed, picked in the list").toHaveCount(3)
+    await expect(row.locator('.ud-filter-chip[data-field="responsable"]')).toBeVisible()
+    await expect(add).toHaveValue("")
+
+    // The same with Alt+Down, which opens the list from the keys.
+    await add.focus()
+    await page.keyboard.press("ArrowDown")
+    await expect(add).toHaveValue("methode")
+    await page.keyboard.press("Alt+ArrowDown")
+    await page.keyboard.type("m")
+    await page.keyboard.press("Enter")
+    await expect(chips, "Alt+Down, then the same field").toHaveCount(4)
+    await expect(row.locator('.ud-filter-chip[data-field="methode"]')).toBeVisible()
+  })
 })
 
 const CODE = 'npm ci\nnpm run build\ncurl -X POST "https://udesign.ca/api/hooks/commandes?source=boutique&retour=1" -H "Content-Type: application/json" -d \'{"commande": "UD-2041"}\''
