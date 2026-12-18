@@ -224,6 +224,15 @@ export function defineForcedColours(engine: BrowserName) {
           })
         const lit = popup.locator('[data-slot="picker-option"][data-highlighted]')
         await expect(lit).toHaveCount(1)
+        // The option's colours move on transition-colors (--motion-duration-instant, 70ms), the outline's
+        // colour with them, from CanvasText. Read as the highlight landed, the outline was still
+        // rgb(0, 0, 0): a frame of the change, not the state (the v5.0.1 full run; reproduced alone, with
+        // both transitions still running). The read waits until they have run to their end.
+        await expect
+          .poll(() => lit.evaluate((node) => node.getAnimations().filter((animation) => animation.playState === "running").length), {
+            message: "the highlighted option's transitions run to their end",
+          })
+          .toBe(0)
         const drawn = await outline(lit)
         expect(drawn.style).toBe("solid")
         expect(parseFloat(drawn.width)).toBeGreaterThanOrEqual(2)
