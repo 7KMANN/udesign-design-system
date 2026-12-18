@@ -1050,6 +1050,12 @@ test("no text arrow stands in for an icon: the phone trail's back mark is the Ch
 })
 
 // v5.1.0 slice A (lists): its tests here.
+test("phone list separation: rows of several lines get the row divider under 768px (D-118)", () => {
+  assert.match(css, /@media \(max-width: 767\.98px\)[\s\S]*@container ud-list-rows \(max-width: 39\.99rem\)[\s\S]*\.ud-list-row \+ \.ud-list-row[^{]*\{[^}]*border-block-start:\s*var\(--row-divider-width(?:, 1px)?\) solid var\(--row-divider\)/)
+  // Only a row with a second line (a meta or controls) takes it; a list of one-line rows keeps space.
+  // The width reads its hook with today's value as the fallback, as every static class does.
+  assert.match(css, /\.ud-list-row \+ \.ud-list-row:has\(> :is\(\.ud-list-row-meta, \.ud-list-row-controls\)\)/)
+})
 
 // v5.1.0 slice B (figures, table, board): its tests here.
 
