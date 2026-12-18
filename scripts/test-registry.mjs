@@ -1450,4 +1450,11 @@ assert.match(files["code-block.tsx"], /<pre data-slot="code-block-scroll" tabInd
 assert.match(files["code-block.tsx"], /<CopyButton value=\{code\} selectTarget=\{\(\) => shown\.current\} variant="ghost"/, "the copy is the code exactly, ghost, and selects the code when it fails")
 assert.ok(registry.items.find((item) => item.name === "code-block").registryDependencies.includes("@udesign/copy-button"), "code-block installs copy-button")
 
+// v5.1.0 slice G (Δ-285): the registry lint is kept in the repository, the rules eslint-config-next
+// runs on a product's copies (the React Compiler rules and typescript-eslint's recommended set), and
+// validate runs it.
+assert.match(pkg.scripts["lint:registry"] ?? "", /eslint registry/, "package.json has the registry lint (Δ-285)")
+assert.match(pkg.scripts.validate, /lint:registry/, "validate runs the registry lint (Δ-285)")
+assert.ok(fs.existsSync(path.join(root, "eslint.config.mjs")), "eslint.config.mjs holds the registry lint's rules (Δ-285)")
+
 console.log(`registry contract passed for ${registry.items.length} items`)

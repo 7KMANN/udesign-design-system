@@ -250,6 +250,7 @@ const Peek = React.forwardRef<HTMLElement, PeekProps>(
     const [ending, setEnding] = React.useState(false)
     React.useEffect(() => {
       if (open) {
+        // eslint-disable-next-line react-hooks/set-state-in-effect -- the aside comes a commit after open turns true, which the title's focus waits for; set in render it would come in the same commit
         setPresent(true)
         setEnding(false)
         return
@@ -281,7 +282,10 @@ const Peek = React.forwardRef<HTMLElement, PeekProps>(
     // The body usually leaves in the same commit, taking the focused title with it, so the aside also
     // remembers that the focus was inside until it moved somewhere real.
     const returnRef = React.useRef(returnFocus)
-    returnRef.current = returnFocus
+    // The newest returnFocus, set as the render commits (before the layout effect below reads it).
+    React.useInsertionEffect(() => {
+      returnRef.current = returnFocus
+    })
     const focusWithin = React.useRef(false)
     const lastOpen = React.useRef(open)
     useIsomorphicLayoutEffect(() => {
@@ -314,6 +318,7 @@ const Peek = React.forwardRef<HTMLElement, PeekProps>(
     const [said, setSaid] = React.useState("")
     React.useEffect(() => {
       if (!announceKey || !open) return
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- the live region empties a commit before the title is said, so the same title is said again
       setSaid("")
       const timer = window.setTimeout(() => {
         const title = titleRef.current?.textContent?.trim()
@@ -329,6 +334,7 @@ const Peek = React.forwardRef<HTMLElement, PeekProps>(
     // auto column cannot resolve).
     const [stored, setStored] = React.useState<number | null>(null)
     React.useEffect(() => {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- the stored width is read once in the browser, so the server's render and the first one in the browser agree
       if (widthProp === undefined && storageKey) setStored(readPeekWidth(undefined, storageKey))
     }, [widthProp, storageKey])
     const chosen = widthProp !== undefined ? widthProp : stored
@@ -553,6 +559,12 @@ const Peek = React.forwardRef<HTMLElement, PeekProps>(
 )
 Peek.displayName = "Peek"
 
+/** Sets a ref of either kind: the Peek's own title ref, or the caller's. */
+function setPeekRef<T>(ref: React.Ref<T> | undefined, node: T | null) {
+  if (typeof ref === "function") ref(node)
+  else if (ref) (ref as React.RefObject<T | null>).current = node
+}
+
 export interface PeekTitleProps extends React.HTMLAttributes<HTMLHeadingElement> {
   /** The item's code, in mono above the title: "J-2418". */
   code?: React.ReactNode
@@ -563,9 +575,8 @@ export interface PeekTitleProps extends React.HTMLAttributes<HTMLHeadingElement>
 const PeekTitle = React.forwardRef<HTMLHeadingElement, PeekTitleProps>(({ children, className, code, ...props }, ref) => {
   const context = React.useContext(PeekContext)
   const setRef = (node: HTMLHeadingElement | null) => {
-    if (context) context.titleRef.current = node
-    if (typeof ref === "function") ref(node)
-    else if (ref) ref.current = node
+    setPeekRef(context?.titleRef, node)
+    setPeekRef(ref, node)
   }
   const titleClasses = cn(
     "m-0 text-[length:1rem] font-semibold leading-[1.5rem] [font-family:var(--font-display)] [outline:2px_solid_transparent] focus-visible:[outline:var(--focus-ring-width,2px)_solid_var(--interactive-focus)] focus-visible:[outline-offset:var(--focus-ring-offset,2px)]",
@@ -686,9 +697,13 @@ export function usePeek({ ids, address, param = "item", onOpenPage, rowTitle, li
   const [announceKey, setAnnounceKey] = React.useState(0)
   const idsRef = React.useRef(ids)
   const itemRef = React.useRef(item)
-  itemRef.current = item
   const lastItem = React.useRef<string | null>(item)
-  if (item !== null) lastItem.current = item
+  // The open item, and the last one that was open, set as the render commits (before any layout
+  // effect, the Peek's focus return among them, reads them).
+  React.useInsertionEffect(() => {
+    itemRef.current = item
+    if (item !== null) lastItem.current = item
+  })
 
   // One key for the lists, so an array written inline does not make a new callback each render.
   const listKey = listId === undefined ? "" : typeof listId === "string" ? listId : listId.join("\n")

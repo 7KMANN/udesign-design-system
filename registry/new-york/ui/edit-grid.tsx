@@ -14,6 +14,7 @@ import {
   type Row,
   type RowData,
   type SortFn,
+  type TableFeatures,
   type SortingState,
   type ColumnVisibilityState as VisibilityState,
 } from "@tanstack/react-table"
@@ -128,8 +129,10 @@ export interface EditGridColumnMeta {
   /** An empty value may not save. */
   required?: boolean
   /** The value's own check: a message refuses it. */
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- the meta cannot name the row's type; unknown would refuse a column's (value, row) => row.qty
   validate?: (value: unknown, row: any) => string | null | undefined
   /** Whether this row's cell may change; true by default. */
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- the meta cannot name the row's type; unknown would refuse a column's (row) => row.done
   editable?: (row: any) => boolean
   /** The header's menu offers "Grouper par cette colonne". */
   groupable?: boolean
@@ -142,7 +145,7 @@ export interface EditGridColumnMeta {
 // One comparator for every column, as DataTable's: numbers by value, the rest as text with numbers in
 // it read as numbers and accents ignored.
 let collator: Intl.Collator | null = null
-const natural: SortFn<any, any> = (rowA, rowB, columnId) => {
+const natural: SortFn<TableFeatures, RowData> = (rowA, rowB, columnId) => {
   const a = rowA.getValue<unknown>(columnId)
   const b = rowB.getValue<unknown>(columnId)
   if (typeof a === "number" && typeof b === "number") return a - b
@@ -160,6 +163,7 @@ export const editGridFeatures = tableFeatures({
   columnMeta: metaHelper<EditGridColumnMeta>(),
 })
 export type EditGridFeatures = typeof editGridFeatures
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- TanStack's own value type for a list of columns, as col.columns returns; unknown refuses a typed column (col.accessor("qty") in an EditGridColumn<Line>[])
 export type EditGridColumn<TData extends RowData> = ColumnDef<EditGridFeatures, TData, any>
 
 /** The typed column helper: const col = editGridColumns<Line>(); col.columns([col.accessor("qty", { meta: {...} })]). */
@@ -445,6 +449,7 @@ function EditGridInner<TData extends RowData>(
   const columnsShown = visibleColumns.includes(firstColumn) ? visibleColumns : [firstColumn, ...visibleColumns]
   const groupColumn = grouping ? allColumns.find((column) => column.id === grouping) : undefined
 
+  /* eslint-disable react-hooks/preserve-manual-memoization -- the group column is a TanStack column, which the compiler takes as changed by every later call on the columns; the memo stands as written */
   const groups = React.useMemo(() => {
     if (!groupColumn) return null
     const buckets = new Map<string, AnyRow<TData>[]>()
@@ -462,6 +467,7 @@ function EditGridInner<TData extends RowData>(
       })
       .map(([key, rows]) => ({ key, rows }))
   }, [groupColumn, sortedRows])
+  /* eslint-enable react-hooks/preserve-manual-memoization */
 
   const bodyRows = groups ? groups.flatMap((group) => group.rows) : sortedRows
   const byId = React.useMemo(() => new Map(bodyRows.map((row) => [row.id, row])), [bodyRows])
@@ -556,7 +562,7 @@ function EditGridInner<TData extends RowData>(
       setActive(target)
       focusQueue.current = target
     },
-    [],
+    [setActive],
   )
   // After the render that set the cursor (a new row, a moved column), the focus follows.
   React.useLayoutEffect(() => {
@@ -603,7 +609,10 @@ function EditGridInner<TData extends RowData>(
     }
   }, [])
   const dataRef = React.useRef(data)
-  dataRef.current = data
+  // The newest rows, set as the render commits (before any layout effect or event can run).
+  React.useInsertionEffect(() => {
+    dataRef.current = data
+  })
 
   const lockedReason = (row: AnyRow<TData>) => locked?.(row.original) || null
   function editableAt(row: AnyRow<TData>, column: AnyColumn<TData>): boolean {
@@ -643,7 +652,8 @@ function EditGridInner<TData extends RowData>(
     const change: EditGridChange<TData> = { rowId: target.row, columnId: target.col, value, previous, row: original }
     const done = () =>
       setPending((now) => {
-        const { [key]: _, ...rest } = now
+        const rest = { ...now }
+        delete rest[key]
         return rest
       })
     return Promise.resolve()
@@ -762,6 +772,9 @@ function EditGridInner<TData extends RowData>(
   // A menu item that moves the focus itself (Dupliquer to the copy, Supprimer to its confirm): the
   // menu does not hand it back to its trigger when it closes.
   const menuMovesFocus = React.useRef(false)
+  // A new row (added or duplicated): the cursor goes to it once it renders (the effect below).
+  const pendingNew = React.useRef<{ row: string; edit: boolean } | null>(null)
+  const [, rerender] = React.useReducer((n: number) => n + 1, 0)
 
   const duplicate = async (row: AnyRow<TData>) => {
     menuMovesFocus.current = true
@@ -781,8 +794,6 @@ function EditGridInner<TData extends RowData>(
   }
 
   // A new row (added or duplicated) takes the cursor once it renders; an added one edits.
-  const pendingNew = React.useRef<{ row: string; edit: boolean } | null>(null)
-  const [, rerender] = React.useReducer((n: number) => n + 1, 0)
   React.useEffect(() => {
     const wanted = pendingNew.current
     if (!wanted) return
@@ -802,8 +813,41 @@ function EditGridInner<TData extends RowData>(
     }
   }
 
+  const readOnlySay = (row: AnyRow<TData> | undefined, column: AnyColumn<TData> | undefined) => {
+    const reason = row ? lockedReason(row) : null
+    const message = reason
+      ? language === "fr"
+        ? `${words.readOnly}\u00a0: ${reason}`
+        : `${words.readOnly}: ${reason}`
+      : column && metaOf(column).kind === "computed"
+        ? words.computed
+        : words.readOnly
+    say(message)
+    if (row && column) setNotice({ row: row.id, col: column.id, message })
+  }
+
   // ---------------------------------------------------------------------------------------------
   // Copy and paste: the browser's own events, so the clipboard needs no permission.
+
+  const pasteInto = (rowIndex: number, colIndex: number, text: string) => {
+    const row = byId.get(rowKeys[rowIndex])
+    const column = allColumns.find((item) => item.id === colKeys[colIndex])
+    if (!row || !column) return
+    if (!editableAt(row, column)) {
+      readOnlySay(row, column)
+      return
+    }
+    const meta = metaOf(column)
+    const parsed = parseValue(meta, text, language, words, true)
+    const message = parsed.ok ? checkValue(meta, parsed.value, row.original, words) : parsed.message
+    if (message || !parsed.ok) {
+      setProblem({ row: row.id, col: column.id, message: message ?? words.invalidValue })
+      say(message ?? words.invalidValue)
+      return
+    }
+    setProblem(null)
+    commitCell(row, column, parsed.value)
+  }
 
   const copySource = React.useRef<string | null>(null)
   React.useEffect(() => {
@@ -838,39 +882,6 @@ function EditGridInner<TData extends RowData>(
       document.removeEventListener("paste", onPaste)
     }
   })
-
-  const pasteInto = (rowIndex: number, colIndex: number, text: string) => {
-    const row = byId.get(rowKeys[rowIndex])
-    const column = allColumns.find((item) => item.id === colKeys[colIndex])
-    if (!row || !column) return
-    if (!editableAt(row, column)) {
-      readOnlySay(row, column)
-      return
-    }
-    const meta = metaOf(column)
-    const parsed = parseValue(meta, text, language, words, true)
-    const message = parsed.ok ? checkValue(meta, parsed.value, row.original, words) : parsed.message
-    if (message || !parsed.ok) {
-      setProblem({ row: row.id, col: column.id, message: message ?? words.invalidValue })
-      say(message ?? words.invalidValue)
-      return
-    }
-    setProblem(null)
-    commitCell(row, column, parsed.value)
-  }
-
-  const readOnlySay = (row: AnyRow<TData> | undefined, column: AnyColumn<TData> | undefined) => {
-    const reason = row ? lockedReason(row) : null
-    const message = reason
-      ? language === "fr"
-        ? `${words.readOnly}\u00a0: ${reason}`
-        : `${words.readOnly}: ${reason}`
-      : column && metaOf(column).kind === "computed"
-        ? words.computed
-        : words.readOnly
-    say(message)
-    if (row && column) setNotice({ row: row.id, col: column.id, message })
-  }
 
   // ---------------------------------------------------------------------------------------------
   // The keys

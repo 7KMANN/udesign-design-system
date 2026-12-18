@@ -73,7 +73,7 @@ function mergeRefs<T>(...refs: Array<React.Ref<T> | undefined>): React.RefCallba
 
 /** mergeRefs, kept stable while its refs are, so React does not detach and attach the node on every render. */
 function useMergedRefs<T>(...refs: Array<React.Ref<T> | undefined>): React.RefCallback<T> {
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+  // eslint-disable-next-line react-hooks/exhaustive-deps, react-hooks/use-memo -- the list is the refs given, as many as the caller merges; a literal list would cap that count
   return React.useMemo(() => mergeRefs(...refs), refs)
 }
 

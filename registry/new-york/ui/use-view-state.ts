@@ -176,6 +176,7 @@ export function useViewState({ store, builtIn, fields, address, params, defaults
   // A view= the store has not loaded yet is kept until it has; then an unknown one falls back.
   const view = find(read.view) ?? find(defaultId) ?? builtIn[0]
   const saved = view.state
+  /* eslint-disable react-hooks/refs -- the drafts are the hook's own store beside the address, read with it here: a render records the address's snapshot (Back and Forward change it with no handler to), and a handler writes a draft and reads it back in one call, which React state would answer with the old value */
   const state = read.state ?? drafts.current.get(view.id) ?? saved
   const dirty = !isSameView(state, saved, defaults)
   const displayDirty = !isSameView(withDisplay({ filters: [] }, displayOf(state)), withDisplay({ filters: [] }, displayOf(saved)), defaults)
@@ -186,6 +187,7 @@ export function useViewState({ store, builtIn, fields, address, params, defaults
     else drafts.current.delete(view.id)
   }
   const dirtyIds = new Set([...drafts.current.keys()].filter((id) => find(id) && !isSameView(drafts.current.get(id)!, find(id)!.state, defaults)))
+  /* eslint-enable react-hooks/refs */
 
   const write = (viewId: string | null, snapshot: ViewState | null, mode: "replace" | "push") => {
     addr.write(writeViewParams(addr.read(), names, viewId, snapshot), mode)

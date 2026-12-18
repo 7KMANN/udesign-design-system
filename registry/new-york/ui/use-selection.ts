@@ -84,11 +84,15 @@ export function useSelection({ ids, total, pruneOnChange = true, defaultValue, v
   const [inner, setInner] = React.useState<SelectionState>(defaultValue ?? emptySelection)
   const state = value ?? inner
   const stateRef = React.useRef(state)
-  stateRef.current = state
   const idsRef = React.useRef(ids)
-  idsRef.current = ids
   const onChangeRef = React.useRef(onValueChange)
-  onChangeRef.current = onValueChange
+  // The newest state, ids and callback, set as the render commits (before any layout effect or event
+  // can run), not during render.
+  React.useInsertionEffect(() => {
+    stateRef.current = state
+    idsRef.current = ids
+    onChangeRef.current = onValueChange
+  })
 
   const set = React.useCallback(
     (next: SelectionState) => {

@@ -313,6 +313,7 @@ function CommandMenuDialog({ store, recentStore, sources, groups, navigate, lang
   // Each opening starts clean: an empty field, the context back, Recent read again.
   React.useEffect(() => {
     if (!open) return
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- an opening reads Recent from storage and the language from the focus, which are only there once it has opened
     setQuery("")
     setDropped(false)
     setSub(null)

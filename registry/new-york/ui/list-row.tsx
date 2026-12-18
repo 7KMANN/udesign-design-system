@@ -109,6 +109,11 @@ function itemsIn(root: HTMLElement | null): HTMLElement[] {
   return root ? Array.from(root.querySelectorAll<HTMLElement>(ITEM)) : []
 }
 
+/** A mark for the history entry selection mode pushes, new each time it starts (read only in a handler). */
+function newHistoryMark(): string {
+  return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`
+}
+
 /** Why a row cannot be ticked (ListRow's unselectable, Δ-263), or null when it can. */
 function refusalOf(item: HTMLElement | null | undefined): string | null {
   if (!item?.hasAttribute("data-unselectable")) return null
@@ -202,7 +207,10 @@ const ListRows = React.forwardRef<HTMLDivElement, ListRowsProps>(
     const [inner, setInner] = React.useState<string | null>(defaultHighlight)
     const highlight = highlightProp !== undefined ? highlightProp : inner
     const highlightRef = React.useRef(highlight)
-    highlightRef.current = highlight
+    // The committed highlight, set as the render commits; setHighlight also sets it at once.
+    React.useInsertionEffect(() => {
+      highlightRef.current = highlight
+    })
     const setHighlight = React.useCallback(
       (value: string | null) => {
         if (value === highlightRef.current) return
@@ -291,7 +299,10 @@ const ListRows = React.forwardRef<HTMLDivElement, ListRowsProps>(
     const [innerSelecting, setInnerSelecting] = React.useState(defaultSelecting)
     const selecting = Boolean(selection) && (selectingProp ?? innerSelecting)
     const selectingRef = React.useRef(selecting)
-    selectingRef.current = selecting
+    // The committed mode, set as the render commits; setSelecting also sets it at once.
+    React.useInsertionEffect(() => {
+      selectingRef.current = selecting
+    })
     const setSelecting = React.useCallback(
       (next: boolean) => {
         if (next === selectingRef.current) return
@@ -312,7 +323,9 @@ const ListRows = React.forwardRef<HTMLDivElement, ListRowsProps>(
     // entry back off.
     const historyMark = React.useRef<string | null>(null)
     const clearRef = React.useRef<() => void>(() => undefined)
-    clearRef.current = () => selection?.clear()
+    React.useInsertionEffect(() => {
+      clearRef.current = () => selection?.clear()
+    })
     React.useEffect(() => {
       if (!selecting || !historyMark.current || typeof window === "undefined") return
       const mark = historyMark.current
@@ -343,7 +356,7 @@ const ListRows = React.forwardRef<HTMLDivElement, ListRowsProps>(
       }
       if (!selection.isSelected(value)) selection.setSelected(value, true)
       if (!selectingRef.current && selectionBack && typeof window !== "undefined" && !historyMark.current) {
-        const mark = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`
+        const mark = newHistoryMark()
         historyMark.current = mark
         window.history.pushState({ ...((window.history.state as Record<string, unknown> | null) ?? {}), udListSelecting: mark }, "")
       }

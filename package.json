@@ -41,8 +41,9 @@
     "test:e2e:timing": "playwright test --project=timing --workers=1",
     "test:registry-install": "node scripts/test-registry-install.mjs",
     "typecheck:registry": "tsc -p registry/tsconfig.json",
+    "lint:registry": "eslint registry",
     "build-showcase": "tsc && vite build",
-    "validate": "npm run build && node scripts/lint-design.mjs && npm run build:registry && npm run test:contracts && npm run typecheck:registry && npm run test:components && npm run test:registry-install && npm run build-showcase && npm run test:e2e && npm run test:e2e:timing"
+    "validate": "npm run build && node scripts/lint-design.mjs && npm run build:registry && npm run test:contracts && npm run typecheck:registry && npm run lint:registry && npm run test:components && npm run test:registry-install && npm run build-showcase && npm run test:e2e && npm run test:e2e:timing"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.12.1",
@@ -64,6 +65,8 @@
     "@vitejs/plugin-react": "^6.0.3",
     "axe-core": "^4.12.1",
     "clsx": "^2.1.1",
+    "eslint": "^9.39.5",
+    "eslint-plugin-react-hooks": "^7.1.1",
     "jsdom": "^29.1.1",
     "lucide-react": "^1.91.0",
     "react": "^19.3.1",
@@ -76,6 +79,7 @@
     "tailwind-merge": "^3.7.3",
     "tailwindcss": "^4.3.5",
     "typescript": "^5.9.3",
+    "typescript-eslint": "^8.76.0",
     "vite": "^8.1.4",
     "vitest": "^4.1.10"
   }

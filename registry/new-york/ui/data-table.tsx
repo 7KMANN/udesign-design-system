@@ -14,6 +14,7 @@ import {
   type Row,
   type RowData,
   type SortFn,
+  type TableFeatures,
   type SortingState,
   type ColumnVisibilityState as VisibilityState,
 } from "@tanstack/react-table"
@@ -91,7 +92,7 @@ export interface DataTableColumnMeta {
 // numbers (UD-2041 before UD-2100) and accents ignored. Ascending only; the table reverses it. One
 // shared collator: localeCompare with options builds one per call, which costs a second on 10,000 rows.
 let collator: Intl.Collator | null = null
-const natural: SortFn<any, any> = (rowA, rowB, columnId) => {
+const natural: SortFn<TableFeatures, RowData> = (rowA, rowB, columnId) => {
   const a = rowA.getValue<unknown>(columnId)
   const b = rowB.getValue<unknown>(columnId)
   if (typeof a === "number" && typeof b === "number") return a - b
@@ -108,6 +109,7 @@ export const dataTableFeatures = tableFeatures({
   columnMeta: metaHelper<DataTableColumnMeta>(),
 })
 export type DataTableFeatures = typeof dataTableFeatures
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- TanStack's own value type for a list of columns, as col.columns returns; unknown refuses a typed column (col.accessor("code") in a DataTableColumn<Job>[])
 export type DataTableColumn<TData extends RowData> = ColumnDef<DataTableFeatures, TData, any>
 
 /** The typed column helper: const col = dataTableColumns<Job>(); col.columns([col.accessor("code", {...})]). */
@@ -511,6 +513,7 @@ function DataTableInner<TData extends RowData>(
     }
     return out
   }, [])
+  // eslint-disable-next-line react-hooks/incompatible-library -- TanStack Virtual's own API; the compiler leaves DataTable unmemoized, as it is written to be
   const virtualizer = useVirtualizer<HTMLDivElement, HTMLTableRowElement>({
     count: virtual ? items.length : 0,
     getScrollElement: () => regionRef.current,
@@ -680,6 +683,7 @@ function DataTableInner<TData extends RowData>(
     // leafColumns: a column shown or hidden renders the rows again, as row.getVisibleCells() changes.
     // The table instance is not a dependency: TanStack 9 gives a new one on every render, and the
     // standalone FlexRender reads the cell alone.
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- leafColumns is read through row.getVisibleCells(), which the rule cannot see
     [leafColumns, withCheck, anySticky, stickyFor, virtual, rowTitle, rowHref, onOpen, LinkAs, rowLabel, rowActions, rowActionsLabel, rowProps, words, tick],
   )
   const rowElement = (row: Row<DataTableFeatures, TData>, extra?: RowExtra) => (

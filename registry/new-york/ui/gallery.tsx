@@ -96,7 +96,6 @@ const GallerySet = React.forwardRef<HTMLDivElement, GalleryProps>(
         swiper.current = null
       }
       // One Swiper per set of photos: a new set is a new key, so a new gallery.
-      // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [])
 
     // Another start within the same set: go there, as udGallery.show does.

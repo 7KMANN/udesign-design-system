@@ -141,7 +141,10 @@ export function useAppearance({
   })
   const [prefersDark, setPrefersDark] = React.useState(systemDark)
   const onChangeRef = React.useRef(onChange)
-  onChangeRef.current = onChange
+  // The newest callback, set as the render commits (before any layout effect or event can run).
+  React.useInsertionEffect(() => {
+    onChangeRef.current = onChange
+  })
 
   // System follows the media query while the page is open.
   React.useEffect(() => {
@@ -175,7 +178,10 @@ export function useAppearance({
   }, [resolvedTheme, appearance.density, productDensity, appearance.singleKeys])
 
   const current = React.useRef<Required<Appearance>>(appearance)
-  current.current = appearance
+  // The committed appearance, set as the render commits; update() also sets it at once.
+  React.useInsertionEffect(() => {
+    current.current = appearance
+  })
   const update = React.useCallback(
     (change: Partial<Required<Appearance>>) => {
       const value = current.current

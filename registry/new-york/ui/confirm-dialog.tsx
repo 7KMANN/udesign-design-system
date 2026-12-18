@@ -188,7 +188,6 @@ function ConfirmDialog({
   }
   const close = () => requestOpen(false)
   const message = error ? (error.thrown instanceof Error ? error.thrown.message : String(error.thrown)) : ""
-  const drawn = error && refusal ? refusal({ error: error.thrown, retry, close }) : null
 
   return (
     <AlertDialog.Root
@@ -229,7 +228,7 @@ function ConfirmDialog({
         {error !== null ? (
           <Alert tone="danger" icon live="assertive" data-slot="confirm-dialog-error">
             <AlertTitle>{failedLabel ?? words.failed}</AlertTitle>
-            {drawn ?? (message ? <AlertDescription>{message}</AlertDescription> : null)}
+            <ConfirmRefusalBody refusal={refusal} error={error.thrown} retry={retry} close={close} message={message} />
           </Alert>
         ) : null}
         <DialogFooter>
@@ -243,6 +242,15 @@ function ConfirmDialog({
       </DialogContent>
     </AlertDialog.Root>
   )
+}
+
+/**
+ * What the refusal's Alert says under its title: the page's refusal, drawn in its own render so the
+ * retry it hands over is only called from a press, or the message line when it draws nothing.
+ */
+function ConfirmRefusalBody({ refusal, message, ...given }: ConfirmRefusal & { refusal: ConfirmDialogProps["refusal"]; message: string }) {
+  const drawn = refusal ? refusal(given) : null
+  return drawn ?? (message ? <AlertDescription>{message}</AlertDescription> : null)
 }
 
 export { ConfirmDialog }

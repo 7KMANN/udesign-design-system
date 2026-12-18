@@ -133,6 +133,7 @@ const BulkBar = React.forwardRef<HTMLDivElement, BulkBarProps>(
       [ref],
     )
     const [language, setLanguage] = React.useState<"fr" | "en">(lang ?? "fr")
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- the list's language is read from the page once it is drawn: the list is another element, found by its id
     React.useEffect(() => setLanguage(lang ?? languageOf(listId ? document.getElementById(listId) : null)), [lang, listId])
     const words = { ...BULK_BAR_WORDS[language], ...wordProps }
     const phone = usePhone()

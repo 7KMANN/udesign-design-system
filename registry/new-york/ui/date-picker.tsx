@@ -348,6 +348,17 @@ function DatePicker(props: DatePickerProps) {
   const [language, setLanguage] = React.useState<DateLanguage>(lang ?? "fr")
   useIsomorphicLayoutEffect(() => setLanguage(lang ?? dateLanguageOf(triggerNode.current)), [lang])
   const words: DatePickerWords = { ...DATE_PICKER_WORDS[language], ...(due ? DUE_WORDS[language] : {}), ...wordProps }
+  // The calendar's labels change only with the words they say: made here, before any call reads the words.
+  const labels = React.useMemo(
+    () => ({
+      labelPrevious: () => words.previousMonth,
+      labelNext: () => words.nextMonth,
+      labelNav: () => words.months,
+      labelDayButton: (date: Date, modifiers: { today?: boolean; selected?: boolean }) =>
+        [formatDayLong(plainOf(date), language), modifiers.today ? words.todayMark : null, modifiers.selected ? words.selected : null].filter(Boolean).join(", "),
+    }),
+    [language, words.previousMonth, words.nextMonth, words.months, words.todayMark, words.selected],
+  )
 
   // Today moves at midnight on the shared minute, as the DueDate's does.
   React.useSyncExternalStore(todayProp ? stay : subscribeMinute, currentMinute, currentMinute)
@@ -471,17 +482,6 @@ function DatePicker(props: DatePickerProps) {
   if (min) matchers.push({ before: localDate(min) })
   if (max) matchers.push({ after: localDate(max) })
   if (dayDisabled) matchers.push((date: Date) => dayDisabled(plainOf(date)))
-
-  const labels = React.useMemo(
-    () => ({
-      labelPrevious: () => words.previousMonth,
-      labelNext: () => words.nextMonth,
-      labelNav: () => words.months,
-      labelDayButton: (date: Date, modifiers: { today?: boolean; selected?: boolean }) =>
-        [formatDayLong(plainOf(date), language), modifiers.today ? words.todayMark : null, modifiers.selected ? words.selected : null].filter(Boolean).join(", "),
-    }),
-    [language, words.previousMonth, words.nextMonth, words.months, words.todayMark, words.selected],
-  )
 
   return (
     <PopoverPrimitive.Root open={open} onOpenChange={(next) => handleOpen(next)} modal>

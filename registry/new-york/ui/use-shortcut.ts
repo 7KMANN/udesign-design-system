@@ -111,7 +111,10 @@ export function shouldHandleShortcut(event: KeyboardEvent, shortcut: string | Pa
 export function useShortcut(shortcut: string | readonly string[], handler: (event: KeyboardEvent) => void | boolean, options: ShortcutOptions = {}): void {
   const { target = "document", enabled = true, allowInFields = false, single, capture = false } = options
   const handlerRef = React.useRef(handler)
-  handlerRef.current = handler
+  // The newest handler, set as the render commits (before any layout effect or key can run), not during render.
+  React.useInsertionEffect(() => {
+    handlerRef.current = handler
+  })
   const keys = typeof shortcut === "string" ? [shortcut] : shortcut
   const signature = keys.join("\n")
 
