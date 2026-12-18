@@ -726,6 +726,8 @@ Choose `Select` when an option needs more than a line of text, such as an icon o
 
 Measured again from v5.0.0, when `Select` became Base UI's listbox (D-110): an open `Select`, `Dialog` or `Sheet` no longer touches `pointer-events` on `<body>`; Base UI's lock writes `overflow: hidden` on `<body>` and, with a classic scrollbar, `scrollbar-gutter: stable` on `<html>`, which restyles the whole page as it opens and as it closes. On D-43's page (about 4,780 elements, classic scrollbar) one open and Escape of a `Select` restyled 10,329 to 10,368 elements against 2,153 to 2,157 for v4.3.0's Radix one; with `scrollbar-gutter: stable` already on `<html>`, 78 to 113. On a phone, a Mac, or an operations screen whose document does not scroll, the lock costs what the list changes (168 to 244 elements). The choice above is unchanged: Kaleb accepted the cost (D-110, question 70: "Accept it"), so no page reserves the scrollbar's room. A press outside an open `Select` still never reaches what is under it (R69). `APPROVED 2026-12-16 D-110`
 
+A free text with suggestions fetched as one types (an address) is `Autocomplete`; a value picked from a known list stays a `Combobox` or `Picker`. The text is the value: a suggestion only fills it. It asks 150ms after the last key, from two characters, and shows only the newest text's suggestions, in the server's order; "Recherche…" while it waits, "La recherche a échoué." with "Réessayer" when it fails. Nothing is highlighted until the arrows move, so Enter keeps the typed text. It is anchored under the field, on a phone too, as a `Combobox`. `PROPOSED Δ-270`
+
 ### Choosing one of a few
 
 `ChoiceGroup` (`choice-group`) shows one choice as buttons, for a few short options read at a glance: a garment's sizes, a product's options, its colours as swatches (`variant="swatch"`). A long list, past a dozen or so, is a select. `APPROVED 2026-10-26 D-49` Options a person chooses by what each carries, such as each option's price, are rows (`variant="rows"`). `APPROVED 2026-10-27 D-59`
@@ -890,6 +892,7 @@ One line for each registry item with no entry above, saying what it is for. The 
 <!-- v5.1.0 slice B -->
 
 <!-- v5.1.0 slice C -->
+- `autocomplete`: `Autocomplete`, a free text such as an address with suggestions fetched as one types, anchored under the field (see "Choosing a select"). `PROPOSED Δ-270`
 
 <!-- v5.1.0 slice D -->
 

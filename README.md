@@ -467,6 +467,7 @@ New in v5.1.0 (unreleased); each line says whether it is in `core`:
 <!-- v5.1.0 slice B -->
 
 <!-- v5.1.0 slice C -->
+- `autocomplete`, in `core`: `Autocomplete`, a free text with suggestions fetched as one types, anchored under the field: an address, a map place, an organization. `<Autocomplete aria-label="Adresse" value={address} onValueChange={setAddress} suggest={(text, signal) => fetchPlaces(text, signal)} onPick={(place) => setPlaceId(place.value)} />`. The text is the value; `suggest` runs 150ms after the last key from two characters, each new text aborts the request before it, and a failure offers "Réessayer". It installs its runner, `autocomplete-core.ts`, and adds no dependency (Base UI is in `core`).
 
 <!-- v5.1.0 slice D -->
 

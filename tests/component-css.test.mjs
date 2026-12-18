@@ -139,6 +139,8 @@ const MIRROR = {
   // v5.1.0 slice B (figures, table, board): its entries here.
 
   // v5.1.0 slice C (pickers and menus): its entries here.
+  // Δ-270: no static twin.
+  autocomplete: "suggestions fetched as one types need script; a static page uses a plain ud-input",
 
   // v5.1.0 slice D (shell and record): its entries here.
 
