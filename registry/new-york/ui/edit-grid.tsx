@@ -31,6 +31,7 @@ import {
   WIDTH_MAX,
   cellKey,
   clampWidth,
+  figureDraft,
   formatMoney,
   formatNumber,
   move,
@@ -40,6 +41,7 @@ import {
   pendingKey,
   pendingOf,
   readWidths,
+  roundTo,
   rowAsCounted,
   sum,
   widthsKey,
@@ -110,6 +112,11 @@ export interface EditGridColumnMeta {
   format?: "money" | "number" | "text"
   /** The currency of a money column, CAD by default. */
   currency?: string
+  /**
+   * A money column's decimals (or a computed `format: "money"`'s), 2 by default; 3 for a unit cost
+   * such as 0,035 $. Shown, typed, rounded and summed at them (Δ-266).
+   */
+  decimals?: 2 | 3
   /** Pixels, 160 by default. */
   width?: number
   /** The least a drag or Alt+Left leaves it, 64 by default. */
@@ -239,7 +246,7 @@ export function showValue(meta: EditGridColumnMeta, value: unknown, lang: GridLa
   const kind = meta.kind === "computed" ? (meta.format ?? "number") : meta.kind
   switch (kind) {
     case "money":
-      return typeof value === "number" ? formatMoney(value, lang, meta.currency) : String(value)
+      return typeof value === "number" ? formatMoney(value, lang, meta.currency, meta.decimals) : String(value)
     case "number":
       return typeof value === "number" ? formatNumber(value, lang) : String(value)
     case "choice":
@@ -251,31 +258,18 @@ export function showValue(meta: EditGridColumnMeta, value: unknown, lang: GridLa
   }
 }
 
-/** A figure written out with every decimal it has: "0.035", "1e+21" as its 22 digits; no exponent, no group mark. */
-function plainFigure(value: number): string {
-  const [mantissa, power = "0"] = String(Math.abs(value)).split("e")
-  const [whole, fraction = ""] = mantissa.split(".")
-  const digits = whole + fraction
-  const point = whole.length + Number(power)
-  const written = point <= 0 ? `0.${"0".repeat(-point)}${digits}` : point >= digits.length ? digits + "0".repeat(point - digits.length) : `${digits.slice(0, point)}.${digits.slice(point)}`
-  return value < 0 ? `-${written}` : written
-}
-
 /**
- * A value as its field starts: a figure with the language's decimal mark and no group mark. Money
- * keeps every decimal it has, at least two ("0,035", "3,00"), so an untouched field reads back the
- * stored figure and saves nothing (Δ-258). It is written to 15 significant digits first, so a figure
- * computed before it was stored opens as the one meant (0.1 + 0.2 as "0,30", not "0,30000000000000004");
- * any decimal of up to 15 significant digits comes back exactly.
+ * A value as its field starts: a figure with the language's decimal mark and no group mark
+ * (figureDraft). Money keeps every decimal it has, at least its column's ("0,035", "3,00"), so an
+ * untouched field reads back the stored figure and saves nothing (Δ-258, Δ-266). It is written to 15
+ * significant digits first, so a figure computed before it was stored opens as the one meant (0.1 + 0.2
+ * as "0,30", not "0,30000000000000004"); any decimal of up to 15 significant digits comes back exactly.
  */
 function draftOf(meta: EditGridColumnMeta, value: unknown, lang: GridLanguage): string {
   if (isEmptyValue(value)) return ""
-  if (meta.kind === "money" && typeof value === "number" && Number.isFinite(value)) {
-    const [whole, fraction = ""] = plainFigure(Number(value.toPrecision(15))).split(".")
-    const figure = `${whole}.${fraction.padEnd(2, "0")}`
-    return lang === "fr" ? figure.replace(".", ",") : figure
+  if ((meta.kind === "money" || meta.kind === "number") && typeof value === "number" && Number.isFinite(value)) {
+    return figureDraft(value, lang, meta.kind === "money" ? (meta.decimals ?? 2) : 0)
   }
-  if (meta.kind === "number" && typeof value === "number") return lang === "fr" ? String(value).replace(".", ",") : String(value)
   return String(value)
 }
 
@@ -290,7 +284,7 @@ function parseValue(meta: EditGridColumnMeta, text: string, lang: GridLanguage, 
       if (trimmed === "") return { ok: true, value: null }
       const figure = parseNumber(trimmed, lang)
       if (figure === null) return { ok: false, message: words.invalidNumber }
-      return { ok: true, value: meta.kind === "money" ? Math.round(figure * 100) / 100 : figure }
+      return { ok: true, value: meta.kind === "money" ? roundTo(figure, meta.decimals ?? 2) : figure }
     }
     case "choice": {
       if (trimmed === "") return { ok: true, value: null }
@@ -1405,7 +1399,8 @@ function EditGridInner<TData extends RowData>(
     )
   }
 
-  const sumOf = (rows: AnyRow<TData>[], column: AnyColumn<TData>) => sum(rows.map((row) => valueOf(row, column) as number))
+  // A money column at 3 decimals sums in thousandths; every other figure in cents (Δ-266).
+  const sumOf = (rows: AnyRow<TData>[], column: AnyColumn<TData>) => sum(rows.map((row) => valueOf(row, column) as number), metaOf(column).decimals ?? 2)
   const sumText = (rows: AnyRow<TData>[], column: AnyColumn<TData>) => {
     const meta = metaOf(column)
     return showValue({ ...meta, kind: meta.kind === "computed" ? "computed" : meta.kind }, sumOf(rows, column), language, words)

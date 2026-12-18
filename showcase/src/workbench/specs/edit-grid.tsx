@@ -36,6 +36,21 @@ const COLUMNS = col.columns([
   col.accessor('billable', { meta: { label: 'Facturable', kind: 'toggle', width: 128 } }),
 ]);
 
+// v5.1.0 (Δ-266, proposed): unit costs at three decimals, as a supply's cost per stitch or per cm².
+// The unit cost is shown, typed, rounded and summed at three; the line's total stays at the cent.
+const UNIT_COSTS: Line[] = [
+  { id: 'fil', line: 'Fil, par 1 000 points', method: 'broderie', qty: 18, unit: 0.035, billable: true },
+  { id: 'encre', line: 'Encre DTF, par cm²', method: 'dtf', qty: 240, unit: 0.012, billable: true },
+  { id: 'film', line: 'Film DTF, par cm²', method: 'dtf', qty: 240, unit: 0.004, billable: true },
+];
+
+const COLUMNS_3 = col.columns([
+  col.accessor('line', { meta: { label: 'Ligne', kind: 'text', required: true, width: 208, minWidth: 144 } }),
+  col.accessor('qty', { meta: { label: 'Qté', kind: 'number', width: 80, minWidth: 64 } }),
+  col.accessor('unit', { meta: { label: 'Coût unitaire', kind: 'money', decimals: 3, sum: true, width: 144 } }),
+  col.accessor((line) => Math.round((line.qty ?? 0) * (line.unit ?? 0) * 100) / 100, { id: 'total', meta: { label: 'Total', kind: 'computed', format: 'money', sum: true, width: 112 } }),
+]);
+
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 const never = () => new Promise<void>(() => {});
 
@@ -49,11 +64,13 @@ interface GridProps {
   press?: { key: string; at: [number, number] };
   /** The numerisation line's unit cost is refused after 1.2s. */
   refuse?: boolean;
+  /** Unit costs at three decimals (Δ-266). */
+  thousandths?: boolean;
 }
 
 /** One live EditGrid: the example keeps its lines, as a product does. Nothing is saved. */
-function Grid({ label, lang = 'fr', grouped = false, stuck = false, press, refuse = false }: GridProps) {
-  const [lines, setLines] = useState(LINES);
+function Grid({ label, lang = 'fr', grouped = false, stuck = false, press, refuse = false, thousandths = false }: GridProps) {
+  const [lines, setLines] = useState(thousandths ? UNIT_COSTS : LINES);
   const id = useId();
   const box = useRef<HTMLDivElement>(null);
   const pressed = useRef(false);
@@ -75,7 +92,7 @@ function Grid({ label, lang = 'fr', grouped = false, stuck = false, press, refus
         id={`workbench-${id}`}
         aria-label={label}
         data={lines}
-        columns={COLUMNS}
+        columns={thousandths ? COLUMNS_3 : COLUMNS}
         getRowId={(line) => line.id}
         onCommit={save}
         locked={(line) => (line.invoice ? (lang === 'en' ? `On invoice ${line.invoice}` : `Facturée sur ${line.invoice}`) : null)}
@@ -114,6 +131,7 @@ export default examplePage({
     'Ban 15: a save shows its new value at once with a Spinner and aria-busy',
     'Rule 5: no accent-filled control in the grid; the header menus and "•••" are ghost',
     'Under 768px the rows are ListRows that open a full Drawer of Properties (Δ-236)',
+    'Δ-266 (proposed): a money column may take decimals: 3, for a unit cost; shown, typed, rounded and summed at three',
   ],
   states: ['rest'],
   examples: [
@@ -158,6 +176,15 @@ export default examplePage({
         <>
           <Grid label={`Coûts, refus, ${cell.label}`} refuse />
           <Note>Change the numérisation line’s unit cost and press Enter: the save is refused after 1.2s, the value comes back and an error toast says why; the focus stays.</Note>
+        </>
+      ),
+    },
+    {
+      name: 'Unit costs, three decimals',
+      render: (cell) => (
+        <>
+          <Grid label={`Coûts unitaires, ${cell.label}`} thousandths />
+          <Note>Coût unitaire has decimals: 3: 0,035 $ shows, edits and saves as 0,035; a fourth decimal rounds as a person does (0,0045 to 0,005); its sum is at three. The line’s total stays at the cent.</Note>
         </>
       ),
     },

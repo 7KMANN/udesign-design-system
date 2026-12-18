@@ -5,6 +5,7 @@ import {
   WIDTH_STEP,
   cellKey,
   clampWidth,
+  figureDraft,
   formatMoney,
   formatNumber,
   isPrintableKey,
@@ -16,6 +17,7 @@ import {
   pendingKey,
   pendingOf,
   readWidths,
+  roundTo,
   rowAsCounted,
   sum,
   widthsKey,
@@ -335,6 +337,55 @@ describe("sum", () => {
   it("counts an empty value or a non-figure as 0", () => {
     expect(sum([12.5, null, undefined, Number.NaN, 7.5])).toBe(20)
     expect(sum([])).toBe(0)
+  })
+})
+
+// v5.1.0 (edit-grid-money-decimals, Δ-266): a unit cost of 0,035 $ keeps its third decimal, shown,
+// typed, rounded and summed at the column's decimals. figureDraft is the field's start, shared with
+// CommittedInput; roundTo rounds as a person does (1,005 to 1,01), which Math.round on 100.49999 does not.
+describe("money with three decimals (Δ-266)", () => {
+  it("formats, drafts, rounds and sums at the column's decimals", () => {
+    expect(formatMoney(0.035, "fr", "CAD", 3)).toBe("0,035\u00a0$")
+    expect(formatMoney(0.035, "en", "CAD", 3)).toBe("$0.035")
+    expect(formatMoney(12.5, "fr")).toBe("12,50\u00a0$")
+    expect(figureDraft(0.035, "fr", 2)).toBe("0,035")
+    expect(figureDraft(3, "fr", 2)).toBe("3,00")
+    expect(figureDraft(1234.5, "en", 2)).toBe("1234.50")
+    expect(roundTo(1.005, 2)).toBe(1.01)
+    expect(roundTo(0.0355, 3)).toBe(0.036)
+    expect(sum([0.001, 0.002], 3)).toBe(0.003)
+    expect(sum([0.1, 0.2])).toBe(0.3)
+  })
+
+  it("drafts a figure with no decimals asked as it is, and reads back what it drafts (Δ-266)", () => {
+    expect(figureDraft(3, "fr")).toBe("3")
+    expect(figureDraft(2.5, "fr")).toBe("2,5")
+    expect(figureDraft(-0.035, "en", 2)).toBe("-0.035")
+    expect(figureDraft(0.1 + 0.2, "fr", 2)).toBe("0,30")
+    expect(figureDraft(1e21, "en", 2)).toBe("1000000000000000000000.00")
+    expect(figureDraft(0.0000001, "fr")).toBe("0,0000001")
+    for (const value of [0, 0.035, 12.5, -3.25, 1234.567]) {
+      expect(parseNumber(figureDraft(value, "fr", 2), "fr")).toBe(value)
+      expect(parseNumber(figureDraft(value, "en", 3), "en")).toBe(value)
+    }
+  })
+
+  it("rounds half away from zero, as a person does, and leaves a figure already at its decimals alone (Δ-266)", () => {
+    expect(roundTo(-1.005, 2)).toBe(-1.01)
+    expect(roundTo(0.285 * 3, 2)).toBe(0.86)
+    expect(roundTo(12.5, 2)).toBe(12.5)
+    expect(roundTo(0.035, 2)).toBe(0.04)
+    expect(roundTo(0.035, 3)).toBe(0.035)
+    expect(roundTo(0, 3)).toBe(0)
+    expect(roundTo(1e21, 2)).toBe(1e21)
+    expect(roundTo(0.0000001, 2)).toBe(0)
+  })
+
+  it("writes money at three decimals as either language does, and keeps the currency's own by default (Δ-266)", () => {
+    expect(formatMoney(1234.5, "fr", "CAD", 3).replace(/[\u00a0\u202f]/g, " ")).toBe("1 234,500 $")
+    expect(formatMoney(1234.5, "en", "CAD", 3)).toBe("$1,234.500")
+    expect(formatMoney(0.035, "fr", "CAD", 2).replace(/[\u00a0\u202f]/g, " ")).toBe("0,04 $")
+    expect(parseNumber(formatMoney(0.035, "fr", "CAD", 3), "fr")).toBe(0.035)
   })
 })
 

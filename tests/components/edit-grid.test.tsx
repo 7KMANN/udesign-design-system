@@ -326,6 +326,58 @@ describe("editing a cell", () => {
     expect(onCommit).not.toHaveBeenCalled()
   })
 
+  // v5.1.0 (edit-grid-money-decimals, Δ-266): a unit cost at three decimals is shown, typed, saved and
+  // summed at three; at two, a typed 0,035 would save 0,04.
+  it("a money column with decimals: 3 shows 0,035 $, edits from 0,035, commits 0,035 and sums to three decimals (Δ-266)", async () => {
+    const user = userEvent.setup()
+    const onCommit = vi.fn()
+    const columns = col.columns([
+      col.accessor("line", { meta: { label: "Ligne", kind: "text", required: true, width: 200 } }),
+      col.accessor("unit", { meta: { label: "Coût unitaire", kind: "money", decimals: 3, sum: true, width: 128 } }),
+    ])
+    render(
+      <Kept
+        onCommit={onCommit}
+        columns={columns}
+        initial={[
+          { ...LINES[0], id: "a", unit: 0.035 },
+          { ...LINES[1], id: "b", unit: 0.002 },
+        ]}
+      />,
+    )
+    const text = (element: Element) => element.textContent!.replace(/\s/g, " ")
+    expect(text(cell(1, 1))).toBe("0,035 $")
+    expect(text(document.querySelector('tfoot [data-sum="unit"]')!)).toBe("0,037 $")
+    // It edits from the exact figure; an untouched field saves nothing.
+    act(() => cell(1, 1).focus())
+    await user.keyboard("{F2}")
+    expect(within(cell(1, 1)).getByRole("textbox")).toHaveValue("0,035")
+    await user.keyboard("{Enter}")
+    expect(onCommit).not.toHaveBeenCalled()
+    // A typed figure keeps its third decimal; a fourth rounds as a person does, and one that rounds
+    // to the stored figure saves nothing.
+    act(() => cell(2, 1).focus())
+    await user.keyboard("0,0015{Enter}")
+    expect(onCommit).not.toHaveBeenCalled()
+    act(() => cell(2, 1).focus())
+    await user.keyboard("0,0045{Enter}")
+    await waitFor(() => expect(onCommit).toHaveBeenCalledWith(expect.objectContaining({ rowId: "b", columnId: "unit", value: 0.005 })))
+    onCommit.mockClear()
+    act(() => cell(2, 1).focus())
+    await user.keyboard("0,001{Enter}")
+    await waitFor(() => expect(onCommit).toHaveBeenCalledWith(expect.objectContaining({ rowId: "b", columnId: "unit", value: 0.001 })))
+    await waitFor(() => expect(text(document.querySelector('tfoot [data-sum="unit"]')!)).toBe("0,036 $"))
+  })
+
+  it("a money column without decimals still rounds a typed figure to the cent (Δ-266)", async () => {
+    const user = userEvent.setup()
+    const onCommit = vi.fn()
+    render(<Kept onCommit={onCommit} />)
+    act(() => cell(1, 3).focus())
+    await user.keyboard("1,005{Enter}")
+    await waitFor(() => expect(onCommit).toHaveBeenCalledWith(expect.objectContaining({ rowId: "a", columnId: "unit", value: 1.01 })))
+  })
+
   it("a second click on the active cell edits it, as a double click does", async () => {
     const user = userEvent.setup()
     render(<Kept />)

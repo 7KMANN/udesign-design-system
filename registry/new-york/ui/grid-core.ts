@@ -343,9 +343,57 @@ function formatter(lang: GridLanguage, options: Intl.NumberFormatOptions): Intl.
   return found
 }
 
-/** Money as the interface writes it: "12,50 $" in French, "$12.50" in English. */
-export function formatMoney(value: number, lang: GridLanguage = "fr", currency = "CAD"): string {
-  return formatter(lang, { style: "currency", currency, currencyDisplay: "narrowSymbol" }).format(value)
+/**
+ * Money as the interface writes it: "12,50 $" in French, "$12.50" in English. `decimals` (2 or 3, for
+ * a unit cost such as "0,035 $") writes exactly that many; without it the currency's own (2 for CAD).
+ */
+export function formatMoney(value: number, lang: GridLanguage = "fr", currency = "CAD", decimals?: 2 | 3): string {
+  const options: Intl.NumberFormatOptions = { style: "currency", currency, currencyDisplay: "narrowSymbol" }
+  if (decimals !== undefined) Object.assign(options, { minimumFractionDigits: decimals, maximumFractionDigits: decimals })
+  return formatter(lang, options).format(value)
+}
+
+/** A figure written out with every decimal it has: "0.035", 1e21 as its 22 digits; no exponent, no group mark. */
+function plainFigure(value: number): string {
+  const [mantissa, power = "0"] = String(Math.abs(value)).split("e")
+  const [whole, fraction = ""] = mantissa.split(".")
+  const digits = whole + fraction
+  const point = whole.length + Number(power)
+  const written = point <= 0 ? `0.${"0".repeat(-point)}${digits}` : point >= digits.length ? digits + "0".repeat(point - digits.length) : `${digits.slice(0, point)}.${digits.slice(point)}`
+  return value < 0 ? `-${written}` : written
+}
+
+/**
+ * The figure as it was meant: written to 15 significant digits, so one computed before it was stored
+ * reads as the one meant (0.1 + 0.2 as 0.3, not 0.30000000000000004). Any decimal of up to 15
+ * significant digits comes back exactly.
+ */
+const meant = (value: number) => Number(value.toPrecision(15))
+
+/**
+ * A figure as a field starts (Δ-266): the exact figure, with the language's decimal mark, no group
+ * mark and at least `minDecimals` decimals ("0,035" and "3,00" at 2; "2,5" and "3" at 0). Money's
+ * field starts at its column's decimals; an untouched field reads back the stored figure and saves
+ * nothing (Δ-258). EditGrid and CommittedInput share it.
+ */
+export function figureDraft(value: number, lang: GridLanguage, minDecimals = 0): string {
+  if (!Number.isFinite(value)) return ""
+  const [whole, fraction = ""] = plainFigure(meant(value)).split(".")
+  const decimals = fraction.padEnd(minDecimals, "0")
+  const figure = decimals ? `${whole}.${decimals}` : whole
+  return lang === "fr" ? figure.replace(".", ",") : figure
+}
+
+/**
+ * The figure rounded to `decimals`, as a person rounds (Δ-266): on its decimal digits, half away from
+ * zero, so 1.005 is 1.01 and -1.005 is -1.01 (Math.round on 1.005 * 100, 100.49999999999999, gives
+ * 1.00). The figure is read as it was meant first (0.285 * 3 as 0.855, so 0.86).
+ */
+export function roundTo(value: number, decimals: number): number {
+  if (!Number.isFinite(value)) return value
+  const shifted = Number(`${plainFigure(Math.abs(meant(value)))}e${decimals}`)
+  const rounded = Number(`${plainFigure(Math.round(shifted))}e-${decimals}`)
+  return value < 0 && rounded !== 0 ? -rounded : rounded
 }
 
 /** A figure as the interface writes it: "1 234,5" in French, "1,234.5" in English, up to two decimals. */
@@ -353,14 +401,18 @@ export function formatNumber(value: number, lang: GridLanguage = "fr"): string {
   return formatter(lang, { maximumFractionDigits: 2 }).format(value)
 }
 
-/** The sum of the figures, added in cents so 0.1 + 0.2 is 0.3. Empty and non-figures count as 0. */
-export function sum(values: ReadonlyArray<number | null | undefined>): number {
-  let cents = 0
+/**
+ * The sum of the figures, added in units of `10 ** -decimals` (cents by default, so 0.1 + 0.2 is 0.3;
+ * thousandths for a money column at 3 decimals, Δ-266). Empty and non-figures count as 0.
+ */
+export function sum(values: ReadonlyArray<number | null | undefined>, decimals = 2): number {
+  const unit = 10 ** decimals
+  let units = 0
   for (const value of values) {
     if (typeof value !== "number" || !Number.isFinite(value)) continue
-    cents += Math.round(value * 100)
+    units += Math.round(value * unit)
   }
-  return cents / 100
+  return units / unit
 }
 
 // ---------------------------------------------------------------------------------------------
