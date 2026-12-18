@@ -540,9 +540,14 @@ function CommandMenuDialog({ store, recentStore, sources, groups, navigate, lang
                           {row.item.icon}
                         </span>
                         <span className="flex min-w-0 flex-1 items-baseline gap-2">
-                          <span className="min-w-0 truncate">{row.item.label}</span>
+                          <span lang={row.item.lang} className="min-w-0 truncate">
+                            {row.item.label}
+                          </span>
                           {row.item.disabled || row.item.description ? (
-                            <span className="min-w-0 shrink truncate text-[length:var(--text-sm,0.875rem)] leading-[var(--text-sm-leading,1.25rem)] text-[var(--muted-foreground)]">{row.item.disabled || row.item.description}</span>
+                            // The item's own description is in its language (Δ-273); a disabled item's reason is the menu's.
+                            <span lang={row.item.disabled ? undefined : row.item.lang} className="min-w-0 shrink truncate text-[length:var(--text-sm,0.875rem)] leading-[var(--text-sm-leading,1.25rem)] text-[var(--muted-foreground)]">
+                              {row.item.disabled || row.item.description}
+                            </span>
                           ) : null}
                         </span>
                         {row.item.shortcut ? <KbdGroup keys={row.item.shortcut.join("+")} className="shrink-0" /> : null}

@@ -213,3 +213,38 @@ describe("CommandMenu", () => {
     expect(screen.queryByRole("dialog")).toBeNull()
   })
 })
+
+// v5.1.0 slice C (Δ-273 proposed): an item in another language than the menu's says so (WCAG 3.1.2),
+// so a screen reader reads "Dashboard" in English inside a French menu.
+describe("CommandMenu item language (Δ-273)", () => {
+  function Mixed() {
+    useCommands(
+      [
+        { id: "dash", label: "Dashboard", description: "Tableau de bord, version anglaise", lang: "en", group: "goto" },
+        { id: "queue", label: "File des travaux", group: "goto" },
+        { id: "locked", label: "Billing", description: "Not in this plan", disabled: "Pas dans ce forfait", lang: "en", group: "goto" },
+      ],
+      [],
+    )
+    return <main />
+  }
+
+  it("an item in another language marks its label with lang (WCAG 3.1.2, command-item-lang, Δ-273)", async () => {
+    document.documentElement.lang = "fr-CA"
+    const user = userEvent.setup()
+    render(
+      <CommandMenuProvider recentStore={memoryRecentStore()}>
+        <Mixed />
+      </CommandMenuProvider>,
+    )
+    await user.keyboard("{Control>}k{/Control}")
+    await screen.findByRole("dialog", { name: "Menu des commandes" })
+    expect(await screen.findByText("Dashboard")).toHaveAttribute("lang", "en")
+    expect(screen.getByText("Tableau de bord, version anglaise"), "its description is in its language too").toHaveAttribute("lang", "en")
+    expect(screen.getByText("File des travaux")).not.toHaveAttribute("lang")
+    // A disabled item's reason is the menu's words, in the menu's language.
+    expect(screen.getByText("Billing")).toHaveAttribute("lang", "en")
+    expect(screen.getByText("Pas dans ce forfait")).not.toHaveAttribute("lang")
+    document.documentElement.lang = "en"
+  })
+})
