@@ -269,6 +269,88 @@ describe("FilterBar and AddFilter (W3-18)", () => {
   })
 })
 
+// v5.1.0 (Δ-281): a field the server reads with one value and no "is not". Its chip keeps "est" as
+// plain text in the operator's place, and its value Picker takes one value and closes on the choice.
+const PAID: FilterBarField = {
+  id: "paid",
+  label: "Statut",
+  kind: "enum",
+  single: true,
+  options: [
+    { value: "paye", label: "Payé" },
+    { value: "non-paye", label: "Non payé" },
+  ],
+}
+
+function SingleScreen({ initial = [] }: { initial?: FilterValue[] }) {
+  const [filters, setFilters] = React.useState<FilterValue[]>(initial)
+  latest = filters
+  const bar = useFilterBar({ fields: [PAID, FIELDS[1]], value: filters, onValueChange: setFilters, lang: "fr" })
+  return (
+    <>
+      <div role="toolbar" aria-label="Achats">
+        <AddFilter bar={bar} />
+        <FilterDrawer bar={bar} />
+      </div>
+      <FilterBar bar={bar} />
+    </>
+  )
+}
+
+describe("a single field (filter-chip-single, Δ-281)", () => {
+  it("a single field's chip has no operator menu and its picker takes one value (filter-chip-single, Δ-281)", async () => {
+    const user = userEvent.setup()
+    document.documentElement.lang = "fr-CA"
+    render(<SingleScreen initial={[{ field: "paid", op: "is", values: ["paye"] }]} />)
+    const chip = screen.getByRole("group", { name: /Statut/ })
+    expect(chip.querySelector('button[data-slot="filter-chip-op"]')).toBeNull()
+    expect(within(chip).queryByRole("button", { name: /Opérateur/ })).toBeNull()
+    const fixed = within(chip).getByText("est")
+    expect(fixed).toHaveAttribute("data-fixed")
+    expect(fixed).toHaveClass("ud-filter-chip-op")
+    expect(fixed.tagName).toBe("SPAN")
+    // The four segments still read field, operator, value, remove, so every chip reads the same.
+    const shown = [...chip.children].filter((child) => !(child as HTMLElement).hidden && !(child instanceof HTMLInputElement))
+    expect(shown.map((child) => [...child.classList].find((name) => name.startsWith("ud-filter-chip-")))).toEqual(["ud-filter-chip-field", "ud-filter-chip-op", "ud-filter-chip-value", "ud-filter-chip-remove"])
+    // Choose "Payé" then "Non payé": one value, and the Picker closes on each choice.
+    const value = within(chip).getByRole("combobox", { name: /^Statut/ })
+    expect(value).toHaveTextContent(/^Payé$/)
+    await user.click(value)
+    await user.click(await screen.findByRole("option", { name: "Non payé" }))
+    await waitFor(() => expect(latest).toEqual([{ field: "paid", op: "is", values: ["non-paye"] }]))
+    await waitFor(() => expect(screen.queryByRole("option")).toBeNull())
+    expect(within(screen.getByRole("group", { name: /Statut/ })).getByRole("combobox", { name: /^Statut/ })).toHaveTextContent(/^Non payé$/)
+  })
+
+  it("+ Filtre adds a single field with one choice that closes its values (Δ-281)", async () => {
+    const user = userEvent.setup()
+    document.documentElement.lang = "fr-CA"
+    render(<SingleScreen />)
+    await user.click(screen.getByRole("button", { name: "Filtre" }))
+    await user.click(within(await screen.findByRole("menu", { name: "Filtrer par" })).getByRole("menuitem", { name: "Statut" }))
+    await user.click(await screen.findByRole("option", { name: "Payé" }))
+    await waitFor(() => expect(latest).toEqual([{ field: "paid", op: "is", values: ["paye"] }]))
+    await waitFor(() => expect(screen.queryByRole("option")).toBeNull())
+  })
+
+  it("the phone drawer's row says est as text and takes one value (Δ-281)", async () => {
+    setNarrow(true)
+    document.documentElement.lang = "fr-CA"
+    render(<SingleScreen initial={[{ field: "paid", op: "is", values: ["paye"] }]} />)
+    fireEvent.keyDown(document.body, { key: "f" })
+    const drawer = await screen.findByRole("dialog", { name: "Filtres" })
+    const row = within(drawer).getByRole("group", { name: "Statut" })
+    expect(within(row).queryByRole("combobox", { name: /Opérateur/ })).toBeNull()
+    expect(within(row).getByText("est")).toHaveAttribute("data-fixed")
+    expect(within(row).getByRole("combobox", { name: /^Statut/ })).toHaveTextContent(/^Payé$/)
+  })
+
+  it("a field with no single keeps its operator menu (Δ-281)", () => {
+    render(<FilterChip lang="en" field={FIELDS[0]} value={{ field: "status", op: "is", values: ["ready"] }} />)
+    expect(screen.getByRole("button", { name: "Status filter operator: is" })).not.toHaveAttribute("data-fixed")
+  })
+})
+
 describe("useViewAddress (W3-18)", () => {
   it("reads the store and writes through it", () => {
     const address = memoryAddress("status=ready")

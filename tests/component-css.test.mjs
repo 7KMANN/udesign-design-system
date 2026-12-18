@@ -71,7 +71,8 @@ const MIRROR = {
   "rolling-consistency-chip": "motion primitive over Badge; no static use",
   moment: "gamification, gated behind data-game; no static use",
   "status-badge": "StatusBadge is Badge with a required tone and busy: ud-badge and ud-spinner are its twin",
-  "metric-card": "no generator wrote one",
+  // v5.1.0 slice F (Δ-284 proposed): the static twin, on ud-card.
+  "metric-card": ["ud-metric-card", "ud-metric-card-label", "ud-metric-card-value", "ud-metric-card-change", "ud-metric-card-trend", "ud-metric-card-detail"],
   "responsive-collection": "a show/hide wrapper with no surface of its own",
   spinner: ["ud-spinner", "ud-spinner-sm"],
   skeleton: ["ud-skeleton"],
@@ -89,7 +90,8 @@ const MIRROR = {
   // Wave 3 slice 3 (W3-17 to W3-22, D-90, D-92, D-95): each renders its static twin's classes.
   search: ["ud-search", "ud-search-clear"],
   "link-tabs": ["ud-link-tabs", "ud-link-tabs-item"],
-  "filter-bar": ["ud-filter-chip", "ud-filter-chip-field", "ud-filter-chip-op", "ud-filter-chip-value", "ud-filter-chip-remove"],
+  // v5.1.0 (Δ-282): the static filter row and its "+ Filtre" select.
+  "filter-bar": ["ud-filter-chip", "ud-filter-chip-field", "ud-filter-chip-op", "ud-filter-chip-value", "ud-filter-chip-remove", "ud-filter-bar", "ud-filter-add"],
   // Wave 3 slice 4 (W3-24 to W3-28, D-91, D-93): ToggleGroup renders these classes itself, so the React
   // group and a static page's checkboxes read one stylesheet (plan 3.10). The segmented ChoiceGroup
   // reads choice-group's classes, under data-variant="segmented".
@@ -152,6 +154,8 @@ const MIRROR = {
   // v5.1.0 slice E (confirm, undo, Radix): its entries here.
 
   // v5.1.0 slice F (filters and static twins): its entries here.
+  // Δ-283 (proposed): the code block and inline code, worn by CodeBlock and Code themselves.
+  "code-block": ["ud-code-block", "ud-code"],
 
 }
 
@@ -1115,3 +1119,58 @@ test('a static shell with data-sidebar="none" has one column from 768px (D-119)'
 // v5.1.0 slice E (confirm, undo, Radix): its tests here.
 
 // v5.1.0 slice F (filters and static twins): its tests here.
+
+// Δ-281: a single field's operator is "est" as plain text in the operator's segment. It reads as an
+// operator at rest and takes no hover and no press: the pointer passes through it to the chip.
+test("a single field's operator is text: no hover, no press, no hand (filter-chip-single, Δ-281)", () => {
+  const fixed = rules.find((r) => r.selector === ".ud-filter-chip-op[data-fixed]")
+  assert.ok(fixed, "the .ud-filter-chip-op[data-fixed] rule")
+  assert.match(fixed.body, /pointer-events:\s*none/)
+})
+
+// Δ-282: the static filter row wraps, "+ Filtre" is a native select in the ghost button's look (no
+// fill at rest, the hover and pressed steps, the press, the ring), and the chip's own selects drop the
+// platform's arrow, as the React chip hides its chevron.
+test("the static filter row: it wraps, + Filtre looks like the ghost button, the chip's selects have no arrow (static-filter-bar, Δ-282)", () => {
+  const body = (selector) => rules.filter((r) => r.selector.split(",").map((s) => s.trim()).includes(selector)).map((r) => r.body).join(";")
+  assert.match(body(".ud-filter-bar"), /flex-wrap:\s*wrap/)
+  assert.match(body(".ud-filter-bar"), /gap:\s*var\(--space-2\)/)
+  assert.match(body(".ud-filter-add[hidden]"), /display:\s*none/, "a hidden + Filtre stays hidden")
+  const add = body(".ud-filter-add > select")
+  for (const part of [/appearance:\s*none/, /background:\s*transparent/, /height:\s*var\(--control-height\)/, /min-height:\s*var\(--touch-target-min\)/, /padding:\s*0 var\(--control-padding-x-compact/, /border-radius:\s*var\(--radius\)/, /font-weight:\s*var\(--fw-medium\)/, /cursor:\s*pointer/]) assert.match(add, part)
+  assert.match(body(".ud-filter-add > select:hover"), /background:\s*var\(--interactive-hover\)/)
+  assert.match(body(".ud-filter-add > select:active"), /background:\s*var\(--interactive-pressed\)/)
+  assert.match(body(".ud-filter-add > select:active"), /transform:\s*scale\(var\(--motion-press-scale\)\)/)
+  assert.match(body(".ud-filter-add > select:focus-visible"), /outline:[^;]*var\(--interactive-focus\)/)
+  assert.match(body("select.ud-filter-chip-op"), /appearance:\s*none/)
+  assert.match(body("select.ud-filter-chip-value"), /appearance:\s*none/)
+})
+
+test("the code block: the data face on --muted, scrolls in its own box, pre keeps every space; wrap wraps (code-block, Δ-283)", () => {
+  const body = (selector) => rules.filter((r) => r.selector.split(",").map((s) => s.trim()).includes(selector)).map((r) => r.body).join("\n")
+  assert.match(body(".ud-code-block"), /background:\s*var\(--muted\)/)
+  assert.match(body(".ud-code-block"), /color:\s*var\(--foreground\)/)
+  assert.match(body(".ud-code-block"), /border-radius:\s*var\(--radius\)/)
+  assert.match(body(".ud-code-block > pre"), /font-family:\s*var\(--font-data\)/)
+  assert.match(body(".ud-code-block > pre"), /overflow:\s*auto/)
+  assert.match(body(".ud-code-block > pre"), /white-space:\s*pre;/)
+  assert.match(body(".ud-code-block > pre"), /padding:\s*var\(--space-3\)/)
+  assert.match(body(".ud-code-block[data-wrap] > pre"), /white-space:\s*pre-wrap/)
+  assert.match(body(".ud-code-block > pre:focus-visible"), /outline:\s*var\(--focus-ring-width, 2px\) solid var\(--interactive-focus\)/)
+  assert.match(body(".ud-code"), /font-family:\s*var\(--font-data\)/)
+  assert.match(body(".ud-code"), /background:\s*var\(--muted\)/)
+})
+
+test("the static metric card: MetricCard's sizes on ud-card, the change in its metric tone, the word hidden (static-metric-card, Δ-284)", () => {
+  const body = (selector) => rules.filter((r) => r.selector.split(",").map((s) => s.trim()).includes(selector)).map((r) => r.body).join("\n")
+  assert.match(body(".ud-metric-card-value"), /font-family:\s*var\(--font-numeric\)/)
+  assert.match(body(".ud-metric-card-value"), /font-variant-numeric:\s*var\(--font-numeric-variant\)/)
+  assert.match(body(".ud-metric-card-change"), /font-family:\s*var\(--font-numeric\)/)
+  for (const tone of ["positive", "negative", "neutral"]) {
+    assert.match(body(`.ud-metric-card-change[data-tone="${tone}"]`), new RegExp(`color:\\s*var\\(--metric-${tone}-foreground\\)`), tone)
+  }
+  assert.doesNotMatch(css, /\.ud-metric-card[^{]*\{[^}]*--metric-[a-z]+-(?:surface|border)/, "no tone fill or border on the card (D-71)")
+  assert.match(body(".ud-metric-card-trend"), /clip-path:\s*inset\(50%\)/, "the direction word is heard, not drawn")
+  assert.match(body(".ud-metric-card-label"), /color:\s*var\(--muted-foreground\)/)
+  assert.match(body(".ud-metric-card-detail"), /color:\s*var\(--muted-foreground\)/)
+})

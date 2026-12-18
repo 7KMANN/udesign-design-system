@@ -63,6 +63,8 @@ const requiredItems = [
   "confirm-dialog",
   "drawer",
   "copy-button",
+  // v5.1.0 slice F (Δ-283): the code block, in core, with copy-button.
+  "code-block",
   "use-selection",
   "use-shortcut",
   "list-row",
@@ -555,7 +557,7 @@ assert.ok(files["card.tsx"].includes("font-[number:var(--fw-heading,600)]"), "Ca
 assert.doesNotMatch(files["metric-card.tsx"], /--metric-[a-z]+-(?:surface|border)/, "MetricCard draws no tone fill or border (D-71)")
 assert.match(files["metric-card.tsx"], /const arrows = \{ up: ArrowUp, down: ArrowDown, flat: Minus \}/, "the change carries an arrow, never colour alone (ban 11)")
 assert.match(files["metric-card.tsx"], /<span data-slot="metric-card-trend" className="sr-only">/, "a word only a screen reader hears says the direction (Δ-146)")
-assert.match(files["metric-card.tsx"], /fr: \{ up: "hausse", down: "baisse", flat: "stable" \}/, "the French direction words (Δ-146)")
+assert.match(files["metric-core.ts"], /fr: \{ up: "hausse", down: "baisse", flat: "stable" \}/, "the French direction words (Δ-146), in the core both twins read (Δ-284)")
 assert.match(files["metric-card.tsx"], /^"use client"/, "MetricCard reads the nearest lang after it mounts, so it is a client component (Δ-146)")
 // W0-30's audit: the source compiles the same in Tailwind 3 (this repository) and Tailwind 4 (the
 // products). Checked against Tailwind 4.1 output, in every registry file and every example:
@@ -680,6 +682,8 @@ const SLOTS = {
   "data-table.tsx": ["data-table", "data-table-title", "data-table-check", "data-table-actions", "data-table-group-toggle", "data-table-footer", "data-table-phone"],
   "combobox.tsx": ["combobox-input-group", "combobox-input", "combobox-trigger", "combobox-positioner", "combobox-content", "combobox-list", "combobox-item", "combobox-item-indicator", "combobox-empty", "combobox-group", "combobox-group-label"],
   "confirm-dialog.tsx": ["confirm-dialog", "confirm-dialog-body", "confirm-dialog-error", "confirm-dialog-cancel", "confirm-dialog-confirm"],
+  // v5.1.0 slice F (Δ-283): the code block and inline code.
+  "code-block.tsx": ["code-block", "code-block-scroll", "code-block-code", "code"],
   "copy-button.tsx": ["copy-button-status"],
   "context-menu.tsx": ["context-menu-trigger", "context-menu-backdrop", "context-menu-positioner", "context-menu-content", "context-menu-handle"],
   "choice-group.tsx": ["choice-group", "choice-group-items", "choice-group-item", "choice-group-mark", "choice-label", "choice-detail", "choice-description", "choice-group-note"],
@@ -901,6 +905,8 @@ const CORE_FILES = [
   // v5.1.0 slice E (confirm, undo, Radix): its core files here.
 
   // v5.1.0 slice F (filters and static twins): its core files here.
+  "code-block.tsx",
+  "metric-core.ts",
 
 ]
 assert.deepEqual(core.files.map((file) => path.basename(file.path)).sort(), [...CORE_FILES].sort(), "core must install the complete supported source set, and only it")
@@ -1432,5 +1438,16 @@ assert.match(toastsAndUndo, /closes, finishes or hands something off[\s\S]*other
 assert.match(toastsAndUndo, /D-117/)
 
 // v5.1.0 slice F (filters and static twins): its checks here.
+// Δ-284: MetricCard and its static twin read one core with no React; MetricCard re-exports its names.
+assert.doesNotMatch(files["metric-core.ts"], /from "react"|lucide-react/, "metric-core.ts imports no React, so dist/ud-static.js can run it")
+assert.match(files["metric-card.tsx"], /from "@\/components\/ui\/metric-core"/, "MetricCard reads the shared metric core")
+assert.match(files["metric-card.tsx"], /export type \{ MetricLanguage, MetricTone, MetricTrend \}/, "MetricCard re-exports the core's types")
+// Δ-283: the code block wears its static twin's class, scrolls in a box in the Tab order, and copies
+// the code exactly with a ghost CopyButton, never the accent.
+assert.match(files["code-block.tsx"], /cn\("ud-code-block"/, "CodeBlock wears the static twin's class")
+assert.match(files["code-block.tsx"], /cn\("ud-code"/, "Code wears the static twin's class")
+assert.match(files["code-block.tsx"], /<pre data-slot="code-block-scroll" tabIndex=\{0\}>/, "a keyboard reaches the block's scroll box")
+assert.match(files["code-block.tsx"], /<CopyButton value=\{code\} selectTarget=\{\(\) => shown\.current\} variant="ghost"/, "the copy is the code exactly, ghost, and selects the code when it fails")
+assert.ok(registry.items.find((item) => item.name === "code-block").registryDependencies.includes("@udesign/copy-button"), "code-block installs copy-button")
 
 console.log(`registry contract passed for ${registry.items.length} items`)

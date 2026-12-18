@@ -32,6 +32,22 @@
     { "js": "kbd", "py": "kbd", "options": { "keys": "mod+z" } },
     { "js": "kbd", "py": "kbd", "options": { "keys": "escape", "lang": "en" } },
     { "js": "kbd", "py": "kbd", "options": { "keys": "shift+enter" } },
-    { "js": "kbd", "py": "kbd", "options": { "keys": "j" } }
+    { "js": "kbd", "py": "kbd", "options": { "keys": "j" } },
+    { "js": "filterChip", "py": "filter_chip", "options": { "field": "status", "label": "Statut", "options": [{ "value": "attente", "label": "En attente" }, { "value": "production", "label": "En production" }, { "value": "pret", "label": "Prêt" }], "value": "production" } },
+    { "js": "filterChip", "py": "filter_chip", "options": { "field": "method", "label": "Method & \"type\"", "op": "is-not", "options": [{ "value": "<dtf>", "label": "DTF <b>" }, { "value": "brod", "label": "L'\"été\"" }], "value": "<dtf>", "lang": "en" } },
+    { "js": "filterChip", "py": "filter_chip", "options": { "field": "paid", "label": "Paiement", "single": true, "options": [{ "value": "paye", "label": "Payé" }, { "value": "non-paye", "label": "Non payé" }], "value": "inconnu" } },
+    { "js": "filterAdd", "py": "filter_add", "options": { "fields": [{ "id": "status", "label": "Statut" }, { "id": "owner", "label": "Responsable \"chef\"" }] } },
+    { "js": "filterAdd", "py": "filter_add", "options": { "fields": [], "lang": "en" } },
+    { "js": "filterBar", "py": "filter_bar", "options": { "chips": [{ "field": "status", "label": "Statut", "options": [{ "value": "pret", "label": "Prêt" }], "value": "pret" }, { "field": "paid", "label": "Paiement", "single": true, "options": [{ "value": "paye", "label": "Payé" }], "value": "paye" }], "add": { "fields": [{ "id": "method", "label": "Méthode" }] } } },
+    { "js": "filterBar", "py": "filter_bar", "options": { "chips": [{ "field": "s", "label": "Status", "options": [{ "value": "a", "label": "A" }], "value": "a", "op": "is-not" }], "lang": "en" } },
+    { "js": "filterBar", "py": "filter_bar", "options": {} },
+    { "js": "codeBlock", "py": "code_block", "options": { "code": "  npm i\n\tnpm run build <prod> & \"vite\"\n", "label": "Script d'installation", "id": "installation" } },
+    { "js": "codeBlock", "py": "code_block", "options": { "code": "curl -X POST \"https://udesign.ca/hook?a=1&b=2\" -d '{\"ok\": true}'", "id": "hook", "wrap": true, "lang": "en" } },
+    { "js": "codeBlock", "py": "code_block", "options": { "code": "", "id": "vide", "copy": false } },
+    { "js": "metricCard", "py": "metric_card", "options": { "label": "Commandes", "value": "48", "change": "+8", "tone": "positive", "detail": "depuis lundi" } },
+    { "js": "metricCard", "py": "metric_card", "options": { "label": "Reprints <this> week", "value": 3, "change": "−2", "tone": "positive", "trend": "down", "detail": "from \"last\" week", "lang": "en" } },
+    { "js": "metricCard", "py": "metric_card", "options": { "label": "Travaux à l'heure", "value": "91 %", "change": "−4 points", "tone": "negative" } },
+    { "js": "metricCard", "py": "metric_card", "options": { "label": "Soumissions", "value": 18.0, "change": 0, "lang": "en" } },
+    { "js": "metricCard", "py": "metric_card", "options": { "label": "Kangourous en stock", "value": "1 240", "change": "" } }
   ]
 }

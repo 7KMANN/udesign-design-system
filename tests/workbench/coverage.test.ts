@@ -136,6 +136,7 @@ const PAGES_BY_BUILDER: Record<string, readonly string[]> = {
   // v5.1.0 slice E (confirm, undo, Radix): its pages here.
 
   // v5.1.0 slice F (filters and static twins): its pages here.
+  "v5.1.0 slice F (Δ-283)": ["code-block"],
 
 }
 

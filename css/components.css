@@ -2521,6 +2521,11 @@ html:has(.ud-dialog:modal, .ud-sheet:modal) { overflow: hidden; }
 }
 .ud-filter-chip-op,
 .ud-filter-chip-remove { color: var(--muted-foreground); }
+/* A single field (v5.1.0, Δ-281), whose server reads one value and no "is not": its operator is "est"
+   as plain text, <span class="ud-filter-chip-op" data-fixed>est</span>, so every chip reads field,
+   operator, value. It looks as an operator at rest and takes no hover and no press: the pointer
+   passes through it to the chip. */
+.ud-filter-chip-op[data-fixed] { pointer-events: none; }
 .ud-filter-chip-value { justify-content: flex-start; max-inline-size: 16rem; overflow: hidden; text-overflow: ellipsis; }
 /* The value's parts take its colour: muted text on a hover or pressed step falls under 4.5:1. */
 .ud-filter-chip-value * { color: inherit; }
@@ -3729,3 +3734,165 @@ html:has(.ud-dialog:modal, .ud-sheet:modal) { overflow: hidden; }
 }
 
 /* v5.1.0 slice F (static twins): its rules here. */
+
+/* Static filter row: the twin of FilterBar for a page without React (v5.1.0, Δ-282), written by
+   udStatic.markup.filterBar or the Python filter_bar, run by dist/ud-static.js.
+   <div class="ud-filter-bar" role="group" aria-label="Filtres">
+     <span class="ud-filter-chip" ... data-field="status">... <select class="ud-filter-chip-op">,
+       <select class="ud-filter-chip-value">, <button class="ud-filter-chip-remove"> ...</span>
+     <span class="ud-filter-add"><select aria-label="Ajouter un filtre"><option value="">+ Filtre</option>...</select></span>
+   </div>
+   The row wraps, --space-2 apart. "+ Filtre" is a native select in the ghost Button's compact look:
+   no fill at rest, the hover and pressed steps, the press and the ring, never the accent. The chip's
+   operator and value are native selects in its segments, with no platform arrow (the React chip hides
+   its chevron too). Under 768px the selects' text is 16px, so a phone does not zoom on them. */
+.ud-filter-bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); min-width: 0; }
+.ud-filter-add { display: inline-flex; min-width: 0; max-inline-size: 100%; }
+/* A page hides "+ Filtre" once every field has its chip, as AddFilter goes: hidden wins over the display. */
+.ud-filter-bar[hidden], .ud-filter-add[hidden] { display: none; }
+.ud-filter-add > select {
+  box-sizing: border-box;
+  max-inline-size: 100%;
+  height: var(--control-height);
+  min-height: var(--touch-target-min);
+  margin: 0;
+  padding: 0 var(--control-padding-x-compact, 0.75rem);
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--foreground);
+  font: inherit;
+  font-size: var(--text-body, 1rem);
+  font-weight: var(--fw-medium);
+  line-height: var(--text-body-leading, 1.5rem);
+  text-overflow: ellipsis;
+  appearance: none;
+  cursor: pointer;
+  transition: var(--motion-duration-instant) var(--motion-easing-standard);
+  transition-property: transform, background-color, color;
+}
+@media (hover: hover) {
+  .ud-filter-add > select:hover { background: var(--interactive-hover); }
+}
+.ud-filter-add > select:active { transform: scale(var(--motion-press-scale)); background: var(--interactive-pressed); }
+.ud-filter-add > select:focus-visible { outline: var(--focus-ring-width, 2px) solid var(--interactive-focus); outline-offset: var(--focus-ring-offset, 2px); }
+.ud-filter-add > select:disabled { cursor: not-allowed; background: transparent; color: var(--interactive-disabled-foreground); transform: none; }
+select.ud-filter-chip-op,
+select.ud-filter-chip-value { appearance: none; }
+select.ud-filter-chip-op { text-align: center; text-align-last: center; }
+.ud-filter-add option,
+.ud-filter-chip option { background: var(--popover); color: var(--popover-foreground); font-weight: var(--fw-regular); }
+@media (max-width: 767.98px) {
+  .ud-filter-add > select,
+  select.ud-filter-chip-op,
+  select.ud-filter-chip-value { font-size: 1rem; }
+}
+
+/* Code block (v5.1.0, Δ-283 proposed): a block of code someone reads or copies, the twin of CodeBlock,
+   which wears these classes itself. <div class="ud-code-block" role="region" aria-label="Script
+   d'installation"><pre tabindex="0"><code id="installation">npm i</code></pre><button class="ud-btn
+   ud-btn-ghost ud-copy" type="button" data-ud-copy="npm i" data-ud-copy-from="installation"><span
+   class="ud-copy-label">Copier</span></button></div>. The code in the data face (--font-data) on
+   --muted, every space kept; a long line scrolls inside the <pre>, which is in the Tab order so a
+   keyboard scrolls it, its focus ring inside its edge; data-wrap wraps the lines instead. The copy
+   sits in the top end corner, beside the code, never over it.
+   Inline code: <code class="ud-code">npm run build</code>, the data face on --muted, a step smaller
+   than its sentence, wrapping with it. */
+.ud-code-block {
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  min-width: 0;
+  max-inline-size: 100%;
+  border-radius: var(--radius);
+  background: var(--muted);
+  color: var(--foreground);
+}
+.ud-code-block > pre {
+  box-sizing: border-box;
+  min-width: 0;
+  margin: 0;
+  padding: var(--space-3);
+  overflow: auto;
+  white-space: pre;
+  tab-size: 4;
+  border-radius: inherit;
+  color: inherit;
+  font-family: var(--font-data);
+  font-size: var(--text-sm, 0.875rem);
+  line-height: var(--text-sm-leading, 1.25rem);
+}
+.ud-code-block > pre > code { padding: 0; background: none; color: inherit; font: inherit; }
+.ud-code-block[data-wrap] > pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+.ud-code-block > pre:focus-visible { outline: var(--focus-ring-width, 2px) solid var(--interactive-focus); outline-offset: calc(var(--focus-ring-width, 2px) * -1); }
+.ud-code-block > button { margin: var(--space-1); }
+.ud-code {
+  padding: 0 var(--space-1);
+  border-radius: var(--radius-sm);
+  background: var(--muted);
+  color: var(--foreground);
+  font-family: var(--font-data);
+  font-size: 0.875em;
+  overflow-wrap: anywhere;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+/* Metric card (v5.1.0, Δ-284 proposed): one figure and its change, the twin of MetricCard, on ud-card.
+   <div class="ud-card ud-metric-card" data-tone="positive"><p class="ud-metric-card-label">Commandes</p>
+   <p class="ud-metric-card-value">48</p><div class="ud-metric-card-change" data-tone="positive"
+   data-trend="up"><svg ... aria-hidden="true"></svg><span class="ud-metric-card-trend">hausse </span>+8
+   </div><div class="ud-metric-card-detail">depuis lundi</div></div>, as udStatic.markup.metricCard and
+   the Python metric_card write it. MetricCard's sizes: the label 14/20 at weight 500 in the quiet text,
+   the figure 24/32 at weight 600 in the figures' face, then the change and the detail on one line that
+   wraps, the change in its metric tone (D-71: never the card) with its sign and an arrow, and the
+   direction word only a screen reader hears (Δ-146). */
+.ud-metric-card { flex-direction: row; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); }
+.ud-metric-card-label {
+  flex-basis: 100%;
+  margin: 0 0 var(--space-1);
+  color: var(--muted-foreground);
+  font-size: var(--text-sm, 0.875rem);
+  font-weight: var(--fw-medium);
+  line-height: var(--text-sm-leading, 1.25rem);
+}
+.ud-metric-card-value {
+  flex-basis: 100%;
+  margin: 0;
+  font-family: var(--font-numeric);
+  font-variant-numeric: var(--font-numeric-variant);
+  font-size: 1.5rem;
+  font-weight: var(--fw-semibold);
+  line-height: 2rem;
+}
+.ud-metric-card-change {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  font-family: var(--font-numeric);
+  font-variant-numeric: var(--font-numeric-variant);
+  font-size: var(--text-sm, 0.875rem);
+  font-weight: var(--fw-medium);
+  line-height: var(--text-sm-leading, 1.25rem);
+}
+.ud-metric-card-change[data-tone="positive"] { color: var(--metric-positive-foreground); }
+.ud-metric-card-change[data-tone="negative"] { color: var(--metric-negative-foreground); }
+.ud-metric-card-change[data-tone="neutral"] { color: var(--metric-neutral-foreground); }
+.ud-metric-card-change > svg { flex-shrink: 0; inline-size: 1rem; block-size: 1rem; }
+.ud-metric-card-trend {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  border: 0;
+  white-space: nowrap;
+}
+.ud-metric-card-detail {
+  color: var(--muted-foreground);
+  font-size: var(--text-sm, 0.875rem);
+  line-height: var(--text-sm-leading, 1.25rem);
+}

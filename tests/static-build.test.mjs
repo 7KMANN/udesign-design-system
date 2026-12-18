@@ -117,7 +117,7 @@ test("exposes udStatic with mount, open, close, toast, undo, redo and markup for
   const window = page("")
   const api = window.udStatic
   for (const name of ["mount", "open", "close", "toast", "undo", "redo"]) assert.equal(typeof api[name], "function", name)
-  assert.deepEqual(Object.keys(api.markup).sort(), ["checkbox", "choiceGroup", "confirm", "copyButton", "dialog", "kbd", "productTile", "sheet", "swatchPicker", "toastRegion"])
+  assert.deepEqual(Object.keys(api.markup).sort(), ["checkbox", "choiceGroup", "codeBlock", "confirm", "copyButton", "dialog", "filterAdd", "filterBar", "filterChip", "kbd", "metricCard", "productTile", "sheet", "swatchPicker", "toastRegion"])
   for (const name of ["message", "success", "info", "warning", "error", "undo", "dismiss"]) assert.equal(typeof api.toast[name], "function", `toast.${name}`)
 })
 
@@ -164,7 +164,7 @@ test("the Python helpers write the same bytes as udStatic.markup for every share
     const fromScript = window.udStatic.markup[item.js](item.options)
     assert.equal(fromPython[i], fromScript, `case ${i}: ${item.py} and markup.${item.js} differ`)
   })
-  assert.ok(new Set(cases.map((item) => item.js)).size === 10, "every part has a shared case")
+  assert.deepEqual([...new Set(cases.map((item) => item.js))].sort(), Object.keys(window.udStatic.markup).sort(), "every part has a shared case")
 })
 
 test("ChoiceGroup: one Tab stop, the arrows, Home and End choose, the keys stop at the group, and a change event", () => {
@@ -522,4 +522,259 @@ test("every id on the static pages is unique", () => {
     const twice = [...new Set(ids.filter((id, index) => ids.indexOf(id) !== index))]
     assert.deepEqual(twice, [], `${name} repeats an id`)
   }
+})
+
+// v5.1.0 slice F (Δ-282 to Δ-284): the static filter row, the code block and the metric card.
+
+/** FILTER_BAR_WORDS and the other word records of a registry file with no import, read from its source. */
+async function registryModule(name) {
+  const ts = (await import("typescript")).default
+  const source = fs.readFileSync(path.join(root, "registry/new-york/ui", name), "utf8")
+  const js = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 } }).outputText
+  return import(`data:text/javascript;base64,${Buffer.from(js).toString("base64")}`)
+}
+
+const STATUS_OPTIONS = [{ value: "attente", label: "En attente" }, { value: "production", label: "En production" }, { value: "pret", label: "Prêt" }]
+const PAID_OPTIONS = [{ value: "paye", label: "Payé" }, { value: "non-paye", label: "Non payé" }]
+
+function filterRow(window) {
+  const doc = window.document
+  doc.body.insertAdjacentHTML("beforeend", window.udStatic.markup.filterBar({
+    chips: [
+      { field: "status", label: "Statut", options: STATUS_OPTIONS, value: "production" },
+      { field: "paid", label: "Paiement", single: true, options: PAID_OPTIONS, value: "paye" },
+    ],
+    add: { fields: [{ id: "method", label: "Méthode" }, { id: "owner", label: "Responsable" }] },
+  }))
+  window.udStatic.mount(doc.body)
+  const bar = doc.querySelector(".ud-filter-bar")
+  return { doc, bar, add: bar.querySelector(".ud-filter-add select") }
+}
+
+test("Filter bar: the markup is the chip's four segments, native selects, and + Filtre first (static-filter-bar, Δ-282)", () => {
+  const window = page("")
+  const { bar, add } = filterRow(window)
+  assert.equal(bar.getAttribute("role"), "group")
+  assert.equal(bar.getAttribute("aria-label"), "Filtres")
+  const status = bar.querySelector('.ud-filter-chip[data-field="status"]')
+  assert.equal(status.getAttribute("role"), "group")
+  assert.equal(status.getAttribute("aria-label"), "Filtre Statut")
+  assert.deepEqual([...status.children].map((child) => `${child.tagName.toLowerCase()}.${child.className}`), ["span.ud-filter-chip-field", "select.ud-filter-chip-op", "select.ud-filter-chip-value", "button.ud-filter-chip-remove"])
+  const op = status.querySelector(".ud-filter-chip-op")
+  assert.equal(op.getAttribute("aria-label"), "Opérateur du filtre Statut")
+  assert.deepEqual([...op.options].map((o) => [o.value, o.textContent, o.selected]), [["is", "est", true], ["is-not", "n'est pas", false]])
+  const value = status.querySelector(".ud-filter-chip-value")
+  assert.equal(value.getAttribute("aria-label"), "Statut")
+  assert.equal(value.value, "production", "one value per chip: a static chip's value is one native select")
+  assert.equal(status.querySelector(".ud-filter-chip-remove").getAttribute("aria-label"), "Retirer le filtre Statut")
+  assert.equal(status.querySelector(".ud-filter-chip-remove").getAttribute("type"), "button")
+  // A single field (Δ-281): "est" as plain text in the operator's segment.
+  const paid = bar.querySelector('.ud-filter-chip[data-field="paid"]')
+  const fixed = paid.querySelector(".ud-filter-chip-op")
+  assert.equal(fixed.tagName, "SPAN")
+  assert.equal(fixed.hasAttribute("data-fixed"), true)
+  assert.equal(fixed.textContent, "est")
+  // + Filtre: the first option, chosen, then the fields.
+  assert.equal(add.closest(".ud-filter-add").parentElement, bar, "the add select sits in the row, after the chips")
+  assert.equal(add.getAttribute("aria-label"), "Ajouter un filtre")
+  assert.deepEqual([...add.options].map((o) => [o.value, o.textContent]), [["", "+ Filtre"], ["method", "Méthode"], ["owner", "Responsable"]])
+  assert.equal(add.selectedIndex, 0)
+  // The op and the value fire their native change; the page applies the filters itself.
+  const heard = []
+  bar.addEventListener("change", (event) => heard.push(event.target.className))
+  op.value = "is-not"
+  op.dispatchEvent(new window.Event("change", { bubbles: true }))
+  assert.deepEqual(heard, ["ud-filter-chip-op"])
+})
+
+test("Filter bar: + Filtre adds by a choice or Enter, never by arrows on the closed select, and a chip's remove can be cancelled (static-filter-bar, Δ-282)", () => {
+  const window = page("")
+  const { doc, bar, add } = filterRow(window)
+  const added = []
+  bar.addEventListener("ud-filter-add", (event) => {
+    assert.equal(event.bubbles, true)
+    assert.equal(event.target, bar, "sent from the row")
+    added.push(event.detail.field)
+  })
+  const change = () => add.dispatchEvent(new window.Event("change", { bubbles: true }))
+
+  // A choice in the open list (a pointer): one event, and the select is back on "+ Filtre".
+  add.dispatchEvent(new window.MouseEvent("mousedown", { bubbles: true }))
+  add.value = "method"
+  change()
+  assert.deepEqual(added, ["method"])
+  assert.equal(add.selectedIndex, 0)
+  assert.equal(add.options[add.selectedIndex].textContent, "+ Filtre")
+
+  // The arrows on the closed select (Chromium on Windows fires change on each): nothing until Enter.
+  add.focus()
+  key(window, add, "ArrowDown")
+  add.value = "method"
+  change()
+  key(window, add, "ArrowDown")
+  add.value = "owner"
+  change()
+  assert.deepEqual(added, ["method"], "no chip from an arrow")
+  key(window, add, "Enter")
+  assert.deepEqual(added, ["method", "owner"], "Enter adds the field the arrows reached")
+  assert.equal(add.selectedIndex, 0)
+  key(window, add, "Enter")
+  assert.deepEqual(added, ["method", "owner"], "Enter on + Filtre adds nothing")
+
+  // Arrows then leaving: nothing added, and the select says "+ Filtre" again.
+  key(window, add, "ArrowDown")
+  add.value = "method"
+  change()
+  add.blur()
+  assert.deepEqual(added, ["method", "owner"])
+  assert.equal(add.selectedIndex, 0)
+
+  // Opening the list from the keys (Alt+ArrowDown, F4 or Space), then a choice: one event.
+  add.focus()
+  key(window, add, "ArrowDown", { altKey: true })
+  add.value = "owner"
+  change()
+  assert.deepEqual(added, ["method", "owner", "owner"])
+
+  // Remove: cancelable; cancelled, the chip stays; else it goes and the add select has the focus.
+  const removed = []
+  let cancel = true
+  doc.addEventListener("ud-filter-remove", (event) => {
+    removed.push(event.detail.field)
+    if (cancel) event.preventDefault()
+  })
+  const remove = () => bar.querySelector('.ud-filter-chip[data-field="status"] .ud-filter-chip-remove')
+  remove().click()
+  assert.deepEqual(removed, ["status"])
+  assert.ok(bar.querySelector('.ud-filter-chip[data-field="status"]'), "a cancelled remove keeps the chip")
+  cancel = false
+  remove().click()
+  assert.deepEqual(removed, ["status", "status"])
+  assert.equal(bar.querySelector('.ud-filter-chip[data-field="status"]'), null)
+  assert.equal(doc.activeElement, add, "the focus goes to + Filtre")
+})
+
+test("the catalog's filter row is the markup udStatic.markup.filterBar writes (Δ-282)", () => {
+  const window = page("")
+  const html = window.udStatic.markup.filterBar({
+    chips: [
+      { field: "statut", label: "Statut", options: [{ value: "attente", label: "En attente" }, { value: "production", label: "En production" }, { value: "pret", label: "Prête à ramasser" }], value: "production" },
+      { field: "paiement", label: "Paiement", single: true, options: [{ value: "paye", label: "Payée" }, { value: "non-paye", label: "Non payée" }], value: "paye" },
+    ],
+    add: { fields: [{ id: "methode", label: "Méthode" }, { id: "responsable", label: "Responsable" }] },
+  })
+  const catalog = fs.readFileSync(path.join(root, "examples/static-catalog.html"), "utf8")
+  const row = catalog.match(/<div class="ud-filter-bar"[^>]*>[\s\S]*?<\/div>/)[0]
+  assert.equal(row.replace(/ id="filtres-commandes" style="[^"]*"/, ""), html)
+})
+
+test("the static filter bar's words are FILTER_BAR_WORDS (Δ-282)", async () => {
+  const { FILTER_BAR_WORDS } = await registryModule("view-state.ts")
+  const window = page("")
+  for (const lang of ["fr", "en"]) {
+    const words = FILTER_BAR_WORDS[lang]
+    const host = window.document.createElement("div")
+    host.innerHTML = window.udStatic.markup.filterBar({
+      lang,
+      chips: [{ field: "s", label: "Status", options: STATUS_OPTIONS, value: "pret", op: "is-not" }, { field: "p", label: "Paid", single: true, options: PAID_OPTIONS, value: "paye", lang }],
+      add: { fields: [{ id: "m", label: "Method" }], lang },
+    })
+    assert.equal(host.querySelector(".ud-filter-bar").getAttribute("aria-label"), words.bar)
+    const chip = host.querySelector('[data-field="s"]')
+    assert.equal(chip.getAttribute("aria-label"), words.chip("Status"))
+    assert.equal(chip.querySelector(".ud-filter-chip-op").getAttribute("aria-label"), words.operator("Status"))
+    assert.deepEqual([...chip.querySelectorAll(".ud-filter-chip-op option")].map((o) => o.textContent), [words.is, words.isNot])
+    assert.equal(chip.querySelector(".ud-filter-chip-op").value, "is-not")
+    assert.equal(chip.querySelector(".ud-filter-chip-remove").getAttribute("aria-label"), words.remove("Status"))
+    assert.equal(host.querySelector('[data-field="p"] .ud-filter-chip-op').textContent, words.is)
+    const add = host.querySelector(".ud-filter-add select")
+    assert.equal(add.getAttribute("aria-label"), words.addRow)
+    assert.equal(add.options[0].textContent, `+ ${words.add}`)
+  }
+})
+
+test("Code block: the code exactly as written in a scroll box a keyboard reaches, and its copy (code-block, Δ-283)", async () => {
+  const code = "  npm i\n\tnpm run build <prod> & \"vite\"\n"
+  const window = page("", { clipboard: { writeText: async (text) => written.push(text) } })
+  const written = []
+  const html = window.udStatic.markup.codeBlock({ code, label: "Script d'installation", id: "installation" })
+  assert.equal(
+    html,
+    `<div class="ud-code-block" role="region" aria-label="Script d&#x27;installation"><pre tabindex="0"><code id="installation">  npm i\n\tnpm run build &lt;prod&gt; &amp; &quot;vite&quot;\n</code></pre><button class="ud-btn ud-btn-ghost ud-copy" type="button" data-ud-copy="  npm i\n\tnpm run build &lt;prod&gt; &amp; &quot;vite&quot;\n" data-ud-copy-from="installation"><span class="ud-copy-label">Copier</span></button></div>`,
+  )
+  window.document.body.innerHTML = html
+  window.udStatic.mount(window.document)
+  const block = window.document.querySelector(".ud-code-block")
+  assert.equal(block.querySelector("code").textContent, code, "every space and the tab kept")
+  assert.equal(block.querySelector("pre").tabIndex, 0, "the scroll box is in the Tab order")
+  block.querySelector(".ud-copy").click()
+  await tick(window, 80)
+  assert.deepEqual(written, [code], "the copy is the code exactly, its first spaces and last line break too")
+
+  assert.equal(
+    window.udStatic.markup.codeBlock({ code: "x", id: "x1", wrap: true, copy: false }),
+    `<div class="ud-code-block" data-wrap><pre tabindex="0"><code id="x1">x</code></pre></div>`,
+    "no label, no region; wrap; no copy",
+  )
+  assert.match(window.udStatic.markup.codeBlock({ code: "x", id: "x2", lang: "en" }), /<span class="ud-copy-label">Copy<\/span>/)
+})
+
+test("the catalog's code block is the markup udStatic.markup.codeBlock writes (Δ-283)", () => {
+  const window = page("")
+  const code = 'npm ci\nnpm run build\ncurl -X POST "https://udesign.ca/api/hooks/commandes?source=boutique&retour=1" -H "Content-Type: application/json" -d \'{"commande": "UD-2041"}\''
+  const html = window.udStatic.markup.codeBlock({ code, label: "Script d'installation", id: "installation" })
+  const catalog = fs.readFileSync(path.join(root, "examples/static-catalog.html"), "utf8")
+  const block = catalog.match(/<div class="ud-code-block"[\s\S]*?<\/button><\/div>/)[0]
+  assert.equal(block.replace(/ id="script-installation" style="[^"]*"/, ""), html)
+})
+
+test("Metric card: the static twin writes the label, the figure, the arrow, the hidden direction word and the tone (static-metric-card, Δ-284)", async () => {
+  const window = page("")
+  const markup = window.udStatic.markup.metricCard
+  const up = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 7-7 7 7"/><path d="M12 19V5"/></svg>'
+  assert.equal(
+    markup({ label: "Commandes", value: "48", change: "+8", tone: "positive", detail: "depuis lundi" }),
+    `<div class="ud-card ud-metric-card" data-tone="positive"><p class="ud-metric-card-label">Commandes</p><p class="ud-metric-card-value">48</p><div class="ud-metric-card-change" data-tone="positive" data-trend="up">${up}<span class="ud-metric-card-trend">hausse </span>+8</div><div class="ud-metric-card-detail">depuis lundi</div></div>`,
+  )
+  window.document.body.innerHTML = markup({ label: "Commandes", value: "48", change: "+8", tone: "positive" })
+  const change = window.document.querySelector(".ud-metric-card-change")
+  assert.equal(change.getAttribute("data-tone"), "positive")
+  assert.equal(change.getAttribute("data-trend"), "up")
+  assert.equal(change.querySelector(".ud-metric-card-trend").textContent, "hausse ")
+  assert.equal(change.querySelector("svg").getAttribute("aria-hidden"), "true", "the arrow is decoration; the word says the direction")
+  assert.equal(window.document.querySelector(".ud-metric-card-detail"), null, "no detail, no line")
+
+  // Fewer reprints: good news going down. The tone colours, the arrow and the word follow the trend.
+  const reprints = markup({ label: "Reprises", value: 3, change: "−2", tone: "positive", trend: "down", lang: "en" })
+  assert.match(reprints, /data-tone="positive" data-trend="down"><svg[^>]*><path d="M12 5v14"\/><path d="m19 12-7 7-7-7"\/><\/svg><span class="ud-metric-card-trend">down <\/span>−2</)
+  assert.match(markup({ label: "Soumissions", value: "18", change: "±0" }), /data-tone="neutral" data-trend="flat"><svg[^>]*><path d="M5 12h14"\/><\/svg><span class="ud-metric-card-trend">stable <\/span>/)
+  assert.equal(
+    markup({ label: "Kangourous en stock", value: "1 240" }),
+    '<div class="ud-card ud-metric-card" data-tone="neutral"><p class="ud-metric-card-label">Kangourous en stock</p><p class="ud-metric-card-value">1 240</p></div>',
+    "no change, no arrow and no word",
+  )
+  assert.match(markup({ label: "<b>", value: "\"&\"", change: "<i>" }), /<p class="ud-metric-card-label">&lt;b&gt;<\/p><p class="ud-metric-card-value">&quot;&amp;&quot;<\/p>.*&lt;i&gt;<\/div>/)
+
+  // The words are MetricCard's, from the one core.
+  const core = await registryModule("metric-core.ts")
+  for (const lang of ["fr", "en"]) {
+    for (const trend of ["up", "down", "flat"]) {
+      const tone = { up: "positive", down: "negative", flat: "neutral" }[trend]
+      assert.equal(core.METRIC_DEFAULT_TREND[tone], trend)
+      assert.match(markup({ label: "x", value: "1", change: "1", tone, lang }), new RegExp(`<span class="ud-metric-card-trend">${core.METRIC_TREND_WORDS[lang][trend]} </span>`))
+    }
+  }
+})
+
+test("the catalog's metric cards are the markup udStatic.markup.metricCard writes (Δ-284)", () => {
+  const window = page("")
+  const markup = window.udStatic.markup.metricCard
+  const week = "depuis la semaine dernière"
+  const html = [
+    markup({ label: "Commandes cette semaine", value: "42", change: "+8", tone: "positive", detail: week }),
+    markup({ label: "Reprises cette semaine", value: "3", change: "−2", tone: "positive", trend: "down", detail: week }),
+    markup({ label: "Travaux à l'heure", value: "91 %", change: "−4 points", tone: "negative", detail: week }),
+  ].join("")
+  const catalog = fs.readFileSync(path.join(root, "examples/static-catalog.html"), "utf8")
+  assert.equal(catalog.match(/<div id="chiffres" style="[^"]*">([\s\S]*?)<\/div>\n/)[1], html)
 })

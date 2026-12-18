@@ -50,6 +50,84 @@ export interface FilterField<TOption extends FilterOption = FilterOption, TIcon 
   /** The address param, when it is not the id. */
   param?: string
   icon?: TIcon
+  /**
+   * The server reads one value and cannot negate (v5.1.0, Δ-281): the chip says "is" as plain text,
+   * its Picker takes one value, and an address's "is not" or extra values are dropped on reading.
+   */
+  single?: boolean
+}
+
+/**
+ * The filter bar's words (FilterBar in filter-bar.tsx, and the static filter row of dist/ud-static.js,
+ * v5.1.0, Δ-282), here with no React so both twins say the same. filter-bar.tsx re-exports them.
+ */
+export interface FilterBarWords {
+  /** "+ Filter": the toolbar's and the bar's add button. */
+  add: string
+  /** "+ Add filter", in the drawer. */
+  addRow: string
+  /** The add menu's name. */
+  fields: string
+  clear: string
+  done: string
+  /** The phone button: "Filters (3)", or "Filters" with none set. */
+  filters: (count: number) => string
+  title: string
+  /** The drawer's line under its title. */
+  live: string
+  is: string
+  isNot: string
+  /** The operator's name: "Status filter operator". */
+  operator: (field: string) => string
+  /** The remove's name: "Remove Status filter". */
+  remove: (field: string) => string
+  /** A chip's group name: "Status filter". */
+  chip: (field: string) => string
+  /** Several values: "2 statuses", else "2 values". */
+  count: (count: number, plural?: string) => string
+  /** Said politely after a change: "12 results"; a page passes its own noun ("12 jobs"). */
+  result: (count: number) => string
+  /** The bar's group name. */
+  bar: string
+}
+
+export const FILTER_BAR_WORDS: Record<"fr" | "en", FilterBarWords> = {
+  fr: {
+    add: "Filtre",
+    addRow: "Ajouter un filtre",
+    fields: "Filtrer par",
+    clear: "Effacer",
+    done: "Terminé",
+    filters: (count) => (count ? `Filtres (${count})` : "Filtres"),
+    title: "Filtres",
+    live: "Les changements s'appliquent tout de suite.",
+    is: "est",
+    isNot: "n'est pas",
+    operator: (field) => `Opérateur du filtre ${field}`,
+    remove: (field) => `Retirer le filtre ${field}`,
+    chip: (field) => `Filtre ${field}`,
+    count: (count, plural) => `${count} ${plural ?? "valeurs"}`,
+    result: (count) => (count === 1 ? "1 résultat" : `${count} résultats`),
+    bar: "Filtres",
+  },
+  en: {
+    add: "Filter",
+    addRow: "Add filter",
+    fields: "Filter by",
+    clear: "Clear",
+    done: "Done",
+    filters: (count) => (count ? `Filters (${count})` : "Filters"),
+    title: "Filters",
+    live: "Changes apply at once.",
+    is: "is",
+    isNot: "is not",
+    operator: (field) => `${field} filter operator`,
+    remove: (field) => `Remove ${field} filter`,
+    chip: (field) => `${field} filter`,
+    count: (count, plural) => `${count} ${plural ?? "values"}`,
+    result: (count) => (count === 1 ? "1 result" : `${count} results`),
+    bar: "Filters",
+  },
 }
 
 export interface ViewSort {
@@ -80,8 +158,8 @@ export interface ViewParamNames {
 export const DEFAULT_PARAM_NAMES: ViewParamNames = { q: "q", sort: "sort", group: "group", cols: "cols", view: "view", page: "page" }
 
 export interface ViewStateConfig {
-  /** The fields; only id and param are read here. */
-  fields: readonly Pick<FilterField, "id" | "param">[]
+  /** The fields; only id, param and single are read here. */
+  fields: readonly Pick<FilterField, "id" | "param" | "single">[]
   /** Other names for the list's own params: { page: "pg" }. */
   params?: Partial<ViewParamNames>
   /** Values that are not written because they are the default: the sort, the group, the columns. */
@@ -140,10 +218,14 @@ export function parseSort(raw: string | null): ViewSort | undefined {
 
 export const formatSort = (sort: ViewSort) => `${sort.desc ? "-" : ""}${sort.id}`
 
+/** A single field (Δ-281) keeps its first value and "is": the server it feeds takes nothing else. */
+const fitField = (field: Pick<FilterField, "single">, filter: FilterValue | null): FilterValue | null =>
+  filter && field.single ? { field: filter.field, op: "is", values: filter.values.slice(0, 1) } : filter
+
 /** The state the params hold. Params that are not the list's are not read. */
 export function readViewState(params: URLSearchParams, config: ViewStateConfig): ViewState {
   const names = namesOf(config)
-  const filters = config.fields.map((field) => parseFilterParam(field.id, params.get(paramOf(field)))).filter((f): f is FilterValue => f !== null)
+  const filters = config.fields.map((field) => fitField(field, parseFilterParam(field.id, params.get(paramOf(field))))).filter((f): f is FilterValue => f !== null)
   const state: ViewState = { filters }
   const q = params.get(names.q)
   if (q) state.q = q

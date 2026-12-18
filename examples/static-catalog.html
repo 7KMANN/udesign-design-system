@@ -547,6 +547,40 @@
         </section>
         <!-- Wave 5 slice 4 (the edit grid, D-112): its static parts here. -->
         <!-- Wave 5 slice 5 (integration): its static parts here. -->
+        <!-- v5.1.0 slice F (filters and static twins): its static parts here. -->
+        <section class="ud-page-section" aria-labelledby="commandes-filtrees">
+            <h2 id="commandes-filtrees" class="ud-h2">Filtrer les commandes</h2>
+            <!-- ud-filter-bar (v5.1.0, Δ-282 proposed): the filter row of a page without React, written by
+                 udStatic.markup.filterBar or the Python filter_bar. Each chip holds one value in a native select;
+                 "Paiement" is a single field (Δ-281), so "est" is plain text. "+ Filtre" (ud-filter-add) is a native
+                 select in the ghost button's look: a choice or Enter sends "ud-filter-add" { field }, never the
+                 arrow keys of the closed select. A chip's remove sends a cancelable "ud-filter-remove" { field },
+                 then takes the chip away. This page's own script, at the end, adds the chips. -->
+            <div class="ud-filter-bar" role="group" aria-label="Filtres" id="filtres-commandes" style="margin-top: var(--space-6);"><span class="ud-filter-chip" role="group" aria-label="Filtre Statut" data-field="statut"><span class="ud-filter-chip-field">Statut</span><select class="ud-filter-chip-op" aria-label="Opérateur du filtre Statut"><option value="is" selected>est</option><option value="is-not">n&#x27;est pas</option></select><select class="ud-filter-chip-value" aria-label="Statut"><option value="attente">En attente</option><option value="production" selected>En production</option><option value="pret">Prête à ramasser</option></select><button class="ud-filter-chip-remove" type="button" aria-label="Retirer le filtre Statut"></button></span><span class="ud-filter-chip" role="group" aria-label="Filtre Paiement" data-field="paiement"><span class="ud-filter-chip-field">Paiement</span><span class="ud-filter-chip-op" data-fixed>est</span><select class="ud-filter-chip-value" aria-label="Paiement"><option value="paye" selected>Payée</option><option value="non-paye">Non payée</option></select><button class="ud-filter-chip-remove" type="button" aria-label="Retirer le filtre Paiement"></button></span><span class="ud-filter-add"><select aria-label="Ajouter un filtre"><option value="" selected>+ Filtre</option><option value="methode">Méthode</option><option value="responsable">Responsable</option></select></span></div>
+            <p class="ud-label" id="filtres-commandes-compte" role="status" style="margin-top: var(--space-3);"></p>
+        </section>
+        <section class="ud-page-section" aria-labelledby="semaine-en-chiffres">
+            <h2 id="semaine-en-chiffres" class="ud-h2">La semaine en chiffres</h2>
+            <!-- ud-metric-card (v5.1.0, Δ-284 proposed): MetricCard's twin on ud-card, written by
+                 udStatic.markup.metricCard or the Python metric_card. The change is in its metric tone with its
+                 sign and an arrow, and a word only a screen reader hears says the direction ("hausse", "baisse",
+                 "stable"); fewer reprises is good news going down. The card itself carries no tone. -->
+            <div id="chiffres" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: var(--space-4); margin-top: var(--space-4);"><div class="ud-card ud-metric-card" data-tone="positive"><p class="ud-metric-card-label">Commandes cette semaine</p><p class="ud-metric-card-value">42</p><div class="ud-metric-card-change" data-tone="positive" data-trend="up"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 7-7 7 7"/><path d="M12 19V5"/></svg><span class="ud-metric-card-trend">hausse </span>+8</div><div class="ud-metric-card-detail">depuis la semaine dernière</div></div><div class="ud-card ud-metric-card" data-tone="positive"><p class="ud-metric-card-label">Reprises cette semaine</p><p class="ud-metric-card-value">3</p><div class="ud-metric-card-change" data-tone="positive" data-trend="down"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></svg><span class="ud-metric-card-trend">baisse </span>−2</div><div class="ud-metric-card-detail">depuis la semaine dernière</div></div><div class="ud-card ud-metric-card" data-tone="negative"><p class="ud-metric-card-label">Travaux à l&#x27;heure</p><p class="ud-metric-card-value">91 %</p><div class="ud-metric-card-change" data-tone="negative" data-trend="down"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></svg><span class="ud-metric-card-trend">baisse </span>−4 points</div><div class="ud-metric-card-detail">depuis la semaine dernière</div></div></div>
+        </section>
+        <section class="ud-page-section" aria-labelledby="installer-le-script">
+            <h2 id="installer-le-script" class="ud-h2">Installer le script</h2>
+            <!-- ud-code-block (v5.1.0, Δ-283 proposed): code shown exactly as written, written by
+                 udStatic.markup.codeBlock or the Python code_block. The <pre> is in the Tab order, so a keyboard
+                 scrolls a long line; data-wrap wraps it. The copy is a ghost ud-copy: data-ud-copy holds the code
+                 exactly, data-ud-copy-from names the <code>, selected when the clipboard refuses. Inline code is
+                 <code class="ud-code">. -->
+            <p class="ud-body" style="margin-top: var(--space-4);">Copiez le script, puis lancez <code class="ud-code">npm run build</code> dans le dossier du site.</p>
+            <div class="ud-code-block" role="region" aria-label="Script d&#x27;installation" id="script-installation" style="margin-top: var(--space-4);"><pre tabindex="0"><code id="installation">npm ci
+npm run build
+curl -X POST &quot;https://udesign.ca/api/hooks/commandes?source=boutique&amp;retour=1&quot; -H &quot;Content-Type: application/json&quot; -d &#x27;{&quot;commande&quot;: &quot;UD-2041&quot;}&#x27;</code></pre><button class="ud-btn ud-btn-ghost ud-copy" type="button" data-ud-copy="npm ci
+npm run build
+curl -X POST &quot;https://udesign.ca/api/hooks/commandes?source=boutique&amp;retour=1&quot; -H &quot;Content-Type: application/json&quot; -d &#x27;{&quot;commande&quot;: &quot;UD-2041&quot;}&#x27;" data-ud-copy-from="installation"><span class="ud-copy-label">Copier</span></button></div>
+        </section>
     </main>
 
     <!-- ud-contact-footer: the business's public contact, which the page writes. Placeholder data. -->
@@ -571,6 +605,43 @@
                 show();
                 window.udStatic.toast.undo("T-shirt coton épais ajouté", function () { items -= 1; show(); });
             });
+
+            // The filter row (Δ-282): the page adds a chip for the field chosen in "+ Filtre", gives the field
+            // back to "+ Filtre" when its chip goes, and says how many filters are set.
+            var row = document.getElementById("filtres-commandes");
+            var said = document.getElementById("filtres-commandes-compte");
+            var fields = {
+                statut: { label: "Statut", options: [{ value: "attente", label: "En attente" }, { value: "production", label: "En production" }, { value: "pret", label: "Prête à ramasser" }] },
+                paiement: { label: "Paiement", single: true, options: [{ value: "paye", label: "Payée" }, { value: "non-paye", label: "Non payée" }] },
+                methode: { label: "Méthode", options: [{ value: "broderie", label: "Broderie" }, { value: "dtf", label: "Impression DTF" }, { value: "ecusson", label: "Écusson" }] },
+                responsable: { label: "Responsable", options: [{ value: "maya", label: "Maya" }, { value: "elise", label: "Élise" }] }
+            };
+            var sayFilters = function () {
+                var n = row.querySelectorAll(".ud-filter-chip").length;
+                said.textContent = n === 1 ? "1 filtre appliqué" : n + " filtres appliqués";
+            };
+            row.addEventListener("ud-filter-add", function (event) {
+                var id = event.detail.field;
+                var field = fields[id];
+                var add = row.querySelector(".ud-filter-add");
+                add.insertAdjacentHTML("beforebegin", window.udStatic.markup.filterChip({ field: id, label: field.label, single: field.single, options: field.options, value: field.options[0].value }));
+                var chip = add.previousElementSibling;
+                window.udStatic.mount(chip);
+                add.querySelector('option[value="' + id + '"]').remove();
+                add.hidden = add.querySelectorAll("option").length < 2;
+                chip.querySelector(".ud-filter-chip-value").focus();
+                sayFilters();
+            });
+            row.addEventListener("ud-filter-remove", function (event) {
+                var field = fields[event.detail.field];
+                var add = row.querySelector(".ud-filter-add");
+                if (field) {
+                    add.querySelector("select").insertAdjacentHTML("beforeend", '<option value="' + event.detail.field + '">' + field.label + "</option>");
+                    add.hidden = false;
+                }
+                window.setTimeout(sayFilters, 0);
+            });
+            sayFilters();
         });
     </script>
 </body>

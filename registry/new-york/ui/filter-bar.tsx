@@ -11,7 +11,7 @@ import { Menu, MenuContent, MenuItem, MenuRadioGroup, MenuRadioItem, MenuTrigger
 import { NativeSelect } from "@/components/ui/native-select"
 import { PICKER_WORDS, Picker, type PickerOption } from "@/components/ui/picker"
 import { useShortcut } from "@/components/ui/use-shortcut"
-import type { AddressState, FilterField, FilterOp, FilterValue, ViewState, WriteMode } from "@/components/ui/view-state"
+import { FILTER_BAR_WORDS as SHARED_FILTER_BAR_WORDS, type AddressState, type FilterBarWords, type FilterField, type FilterOp, type FilterValue, type ViewState, type WriteMode } from "@/components/ui/view-state"
 
 // The filter bar (wave 3, W3-17 and W3-18, D-90 proposed; roadmap spec 12): a list's filters as
 // chips that exist only while set, "+ Filter" to add one, and the state in the address
@@ -36,6 +36,9 @@ import type { AddressState, FilterField, FilterOp, FilterValue, ViewState, Write
 // - FilterDrawer: under 768px "Filters (3)" in the toolbar opens a bottom Drawer, one row per filter
 //   (its label, the operator, a field Picker, remove), "+ Add filter", a slot for the display options,
 //   then Clear and Done. Changes apply live.
+// - A single field (v5.1.0, Δ-281), for a server read that takes one value and cannot negate: its
+//   chip says "est" as plain text where the operator menu would be, so every chip reads the same, and
+//   its Picker takes one value and closes on the choice. "+ Filter" and the drawer do the same.
 // - Words follow <html lang> (French unless it starts with "en"); every word is a prop.
 
 export type FilterBarField = FilterField<PickerOption, React.ReactNode> & {
@@ -43,74 +46,10 @@ export type FilterBarField = FilterField<PickerOption, React.ReactNode> & {
   plural?: string
 }
 
-export interface FilterBarWords {
-  /** "+ Filter": the toolbar's and the bar's add button. */
-  add: string
-  /** "+ Add filter", in the drawer. */
-  addRow: string
-  /** The add menu's name. */
-  fields: string
-  clear: string
-  done: string
-  /** The phone button: "Filters (3)", or "Filters" with none set. */
-  filters: (count: number) => string
-  title: string
-  /** The drawer's line under its title. */
-  live: string
-  is: string
-  isNot: string
-  /** The operator's name: "Status filter operator". */
-  operator: (field: string) => string
-  /** The remove's name: "Remove Status filter". */
-  remove: (field: string) => string
-  /** A chip's group name: "Status filter". */
-  chip: (field: string) => string
-  /** Several values: "2 statuses", else "2 values". */
-  count: (count: number, plural?: string) => string
-  /** Said politely after a change: "12 results"; a page passes its own noun ("12 jobs"). */
-  result: (count: number) => string
-  /** The bar's group name. */
-  bar: string
-}
-
-export const FILTER_BAR_WORDS: Record<"fr" | "en", FilterBarWords> = {
-  fr: {
-    add: "Filtre",
-    addRow: "Ajouter un filtre",
-    fields: "Filtrer par",
-    clear: "Effacer",
-    done: "Terminé",
-    filters: (count) => (count ? `Filtres (${count})` : "Filtres"),
-    title: "Filtres",
-    live: "Les changements s'appliquent tout de suite.",
-    is: "est",
-    isNot: "n'est pas",
-    operator: (field) => `Opérateur du filtre ${field}`,
-    remove: (field) => `Retirer le filtre ${field}`,
-    chip: (field) => `Filtre ${field}`,
-    count: (count, plural) => `${count} ${plural ?? "valeurs"}`,
-    result: (count) => (count === 1 ? "1 résultat" : `${count} résultats`),
-    bar: "Filtres",
-  },
-  en: {
-    add: "Filter",
-    addRow: "Add filter",
-    fields: "Filter by",
-    clear: "Clear",
-    done: "Done",
-    filters: (count) => (count ? `Filters (${count})` : "Filters"),
-    title: "Filters",
-    live: "Changes apply at once.",
-    is: "is",
-    isNot: "is not",
-    operator: (field) => `${field} filter operator`,
-    remove: (field) => `Remove ${field} filter`,
-    chip: (field) => `${field} filter`,
-    count: (count, plural) => `${count} ${plural ?? "values"}`,
-    result: (count) => (count === 1 ? "1 result" : `${count} results`),
-    bar: "Filters",
-  },
-}
+// The words live in view-state.ts (v5.1.0, Δ-282), which has no React, so the static filter row
+// (dist/ud-static.js) says what this one says. Re-exported here, where they always were.
+export type { FilterBarWords }
+export const FILTER_BAR_WORDS: Record<"fr" | "en", FilterBarWords> = SHARED_FILTER_BAR_WORDS
 
 const languageOf = (lang?: "fr" | "en"): "fr" | "en" => lang ?? (typeof document !== "undefined" && /^en/i.test(document.documentElement.lang) ? "en" : "fr")
 
@@ -147,6 +86,19 @@ function FilterChip({ field, value, onValueChange, onRemove, open, onOpenChange,
   const language = languageOf(lang)
   const words = filterBarWords(wordProps, language)
   const opWord = value.op === "is-not" ? words.isNot : words.is
+  const picker = {
+    trigger: "chip" as const,
+    showLabel: false,
+    label: field.label,
+    items: field.options,
+    open,
+    onOpenChange,
+    disabled,
+    isolate: false,
+    words: { ...PICKER_WORDS[language], count: (count: number) => words.count(count, field.plural) },
+    className: "ud-filter-chip-value [&_[data-slot=picker-chevron]]:hidden",
+    "data-testid": `filter-chip-value-${field.id}`,
+  }
   return (
     // A held chip says so on its group: its field text takes the disabled colours too, outside any
     // disabled control, and aria-disabled tells a checker and a screen reader why.
@@ -155,43 +107,39 @@ function FilterChip({ field, value, onValueChange, onRemove, open, onOpenChange,
         {field.icon ? <span aria-hidden="true" className="contents">{field.icon}</span> : null}
         {field.label}
       </span>
-      <Menu>
-        <MenuTrigger
-          disabled={disabled}
-          data-slot="filter-chip-op"
-          aria-label={`${words.operator(field.label)}: ${opWord}`}
-          render={<button type="button" className="ud-filter-chip-op" />}
-        >
-          {opWord}
-        </MenuTrigger>
-        <MenuContent aria-label={words.operator(field.label)}>
-          <MenuRadioGroup value={value.op} onValueChange={(op: unknown) => onValueChange?.({ ...value, op: op as FilterOp })}>
-            {/* Two words: the choice is the whole errand, so the menu closes on it (a radio item stays open by default). */}
-            <MenuRadioItem value="is" closeOnClick>
-              {words.is}
-            </MenuRadioItem>
-            <MenuRadioItem value="is-not" closeOnClick>
-              {words.isNot}
-            </MenuRadioItem>
-          </MenuRadioGroup>
-        </MenuContent>
-      </Menu>
-      <Picker
-        multiple
-        trigger="chip"
-        showLabel={false}
-        label={field.label}
-        items={field.options}
-        value={value.values}
-        onValueChange={(values) => onValueChange?.({ ...value, values })}
-        open={open}
-        onOpenChange={onOpenChange}
-        disabled={disabled}
-        isolate={false}
-        words={{ ...PICKER_WORDS[language], count: (count) => words.count(count, field.plural) }}
-        className="ud-filter-chip-value [&_[data-slot=picker-chevron]]:hidden"
-        data-testid={`filter-chip-value-${field.id}`}
-      />
+      {field.single ? (
+        // One value and no "is not" (Δ-281): the word stays, as text, so the chip reads as the others do.
+        <span data-slot="filter-chip-op" data-fixed="" className="ud-filter-chip-op">
+          {words.is}
+        </span>
+      ) : (
+        <Menu>
+          <MenuTrigger
+            disabled={disabled}
+            data-slot="filter-chip-op"
+            aria-label={`${words.operator(field.label)}: ${opWord}`}
+            render={<button type="button" className="ud-filter-chip-op" />}
+          >
+            {opWord}
+          </MenuTrigger>
+          <MenuContent aria-label={words.operator(field.label)}>
+            <MenuRadioGroup value={value.op} onValueChange={(op: unknown) => onValueChange?.({ ...value, op: op as FilterOp })}>
+              {/* Two words: the choice is the whole errand, so the menu closes on it (a radio item stays open by default). */}
+              <MenuRadioItem value="is" closeOnClick>
+                {words.is}
+              </MenuRadioItem>
+              <MenuRadioItem value="is-not" closeOnClick>
+                {words.isNot}
+              </MenuRadioItem>
+            </MenuRadioGroup>
+          </MenuContent>
+        </Menu>
+      )}
+      {field.single ? (
+        <Picker {...picker} value={value.values[0] ?? null} onValueChange={(next) => onValueChange?.({ ...value, op: "is", values: next == null ? [] : [next] })} />
+      ) : (
+        <Picker {...picker} multiple value={value.values} onValueChange={(values) => onValueChange?.({ ...value, values })} />
+      )}
       <IconButton variant="ghost" icon={null} label={words.remove(field.label)} onClick={onRemove} disabled={disabled} data-slot="filter-chip-remove" className="ud-filter-chip-remove" />
     </span>
   )
@@ -485,27 +433,48 @@ function FilterDrawer({ bar, children, className }: FilterDrawerProps) {
                   {field.label}
                 </span>
                 <div className="flex items-center gap-2">
-                  <NativeSelect
-                    aria-label={bar.words.operator(field.label)}
-                    value={filter.op}
-                    onChange={(event) => bar.change({ ...filter, op: event.target.value as FilterOp })}
-                    className="w-auto shrink-0"
-                  >
-                    <option value="is">{bar.words.is}</option>
-                    <option value="is-not">{bar.words.isNot}</option>
-                  </NativeSelect>
-                  <Picker
-                    multiple
-                    trigger="field"
-                    label={field.label}
-                    items={field.options}
-                    value={filter.values}
-                    onValueChange={(values) => bar.change({ ...filter, values })}
-                    open={bar.openField === filter.field && bar.drawerOpen}
-                    onOpenChange={(open) => bar.setOpen(filter.field, open)}
-                    words={{ ...PICKER_WORDS[bar.language], count: (count) => bar.words.count(count, field.plural) }}
-                    className="min-w-0 flex-1"
-                  />
+                  {field.single ? (
+                    // A single field (Δ-281): "est" as text, where the other rows have their operator.
+                    <span data-fixed="" className="shrink-0 px-2 text-[length:var(--text-sm,0.875rem)] leading-[var(--text-sm-leading,1.25rem)] text-[var(--muted-foreground)]">
+                      {bar.words.is}
+                    </span>
+                  ) : (
+                    <NativeSelect
+                      aria-label={bar.words.operator(field.label)}
+                      value={filter.op}
+                      onChange={(event) => bar.change({ ...filter, op: event.target.value as FilterOp })}
+                      className="w-auto shrink-0"
+                    >
+                      <option value="is">{bar.words.is}</option>
+                      <option value="is-not">{bar.words.isNot}</option>
+                    </NativeSelect>
+                  )}
+                  {field.single ? (
+                    <Picker
+                      trigger="field"
+                      label={field.label}
+                      items={field.options}
+                      value={filter.values[0] ?? null}
+                      onValueChange={(next) => bar.change({ ...filter, op: "is", values: next == null ? [] : [next] })}
+                      open={bar.openField === filter.field && bar.drawerOpen}
+                      onOpenChange={(open) => bar.setOpen(filter.field, open)}
+                      words={PICKER_WORDS[bar.language]}
+                      className="min-w-0 flex-1"
+                    />
+                  ) : (
+                    <Picker
+                      multiple
+                      trigger="field"
+                      label={field.label}
+                      items={field.options}
+                      value={filter.values}
+                      onValueChange={(values) => bar.change({ ...filter, values })}
+                      open={bar.openField === filter.field && bar.drawerOpen}
+                      onOpenChange={(open) => bar.setOpen(filter.field, open)}
+                      words={{ ...PICKER_WORDS[bar.language], count: (count) => bar.words.count(count, field.plural) }}
+                      className="min-w-0 flex-1"
+                    />
+                  )}
                   <IconButton variant="ghost" icon={<X className="size-4" aria-hidden="true" />} label={bar.words.remove(field.label)} onClick={() => bar.remove(filter.field)} />
                 </div>
               </div>
