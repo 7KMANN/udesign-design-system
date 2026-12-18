@@ -35,13 +35,14 @@
     "test": "npm run test:contracts && npm run test:components",
     "test:contracts": "node --test tests/design-utils.test.mjs tests/release-utils.test.mjs tests/token-contract.test.mjs tests/contrast.test.mjs tests/motion-adoption.test.mjs tests/checker.test.mjs tests/component-css.test.mjs tests/gallery-build.test.mjs tests/static-build.test.mjs && node scripts/test-registry.mjs",
     "test:components": "vitest run",
-    "test:e2e": "playwright test",
+    "test:e2e": "playwright test --project=chromium --project=engines",
     "test:e2e:quick": "playwright test --project=chromium --grep-invert axe",
     "test:e2e:engines": "playwright test --project=engines",
+    "test:e2e:timing": "playwright test --project=timing --workers=1",
     "test:registry-install": "node scripts/test-registry-install.mjs",
     "typecheck:registry": "tsc -p registry/tsconfig.json",
     "build-showcase": "tsc && vite build",
-    "validate": "npm run build && node scripts/lint-design.mjs && npm run build:registry && npm run test:contracts && npm run typecheck:registry && npm run test:components && npm run test:registry-install && npm run build-showcase && npm run test:e2e"
+    "validate": "npm run build && node scripts/lint-design.mjs && npm run build:registry && npm run test:contracts && npm run typecheck:registry && npm run test:components && npm run test:registry-install && npm run build-showcase && npm run test:e2e && npm run test:e2e:timing"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.12.1",

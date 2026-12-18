@@ -21,6 +21,9 @@ import { goto } from "./navigate"
 //   same parts restyle no more than the v4.3.0 Radix part on the same page: the brief's ceiling.
 // - On ops-queue the document does not scroll, so the lock writes overflow alone: the ceiling is the
 //   figure measured as built. No Radix copy sits on the ops pages.
+//
+// Speed limits (@timing): the traces run alone, after the main run (`npm run test:e2e:timing`,
+// playwright.config.ts).
 
 test.use({ launchOptions: { ignoreDefaultArgs: ["--hide-scrollbars"] } })
 
@@ -164,7 +167,7 @@ const AS_BUILT: Record<Part, number> = { dialog: 2800, sheet: 2750, select: 11_5
 // the comparison. As built on 2026-12-16 (1,794 to 1,906), plus a tenth: see D-110 and Δ-245.
 const ICON_BUTTONS = 2100
 
-test.describe("restyle trace (W5-14, D-110)", () => {
+test.describe("restyle trace (W5-14, D-110)", { tag: "@timing" }, () => {
   test.skip(({ browserName }) => browserName !== "chromium", "the trace is Chromium's")
 
   for (const part of ["dialog", "sheet", "select"] as const) {
