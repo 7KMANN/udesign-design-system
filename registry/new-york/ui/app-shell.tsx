@@ -23,10 +23,25 @@ import { cn } from "@/lib/utils"
 // shell and ud-app-shell[data-sidebar]): the column, the NavItems' labels and counts out of sight
 // but in their names, the group headings hidden. The person's choice is useSidebarMode() and the
 // toggle SidebarToggle, both in nav-item. It sets no state, so it stays a server component.
+//
+// No sidebar (v5.1.0, D-119 proposed, amends D-19; gap sidebar-single-screen): "a tool with one screen
+// does not need a sidebar". sidebar="none" draws one column at every width: leave AppShellSidebar out,
+// put the lockup at the toolbar's start, and the Appearance setting, if the sidebar held it, behind a
+// toolbar button that opens it in a Dialog. From 768px the work panel keeps its inset on the left too
+// (css/components.css, for this shell and ud-app-shell[data-sidebar="none"] alike). The screen is still
+// in AppShell (ban 27).
+//
+//   <AppShell sidebar="none">
+//     <AppShellToolbar><Lockup className="h-6" /><h1 className="ud-h1 mr-auto">…</h1>…</AppShellToolbar>
+//     <AppShellPanes>…</AppShellPanes>
+//   </AppShell>
 
 export interface AppShellProps extends React.HTMLAttributes<HTMLDivElement> {
-  /** How the sidebar shows from 768px: "full" (--sidebar-width), "rail" (--sidebar-rail-width) or "auto" (the rail at 880px or less). */
-  sidebar?: "full" | "rail" | "auto"
+  /**
+   * How the sidebar shows from 768px: "full" (--sidebar-width), "rail" (--sidebar-rail-width), "auto" (the
+   * rail at 880px or less), or "none", a tool with one screen: no sidebar, one column (D-119).
+   */
+  sidebar?: "full" | "rail" | "auto" | "none"
 }
 
 const AppShell = React.forwardRef<HTMLDivElement, AppShellProps>(
@@ -36,7 +51,8 @@ const AppShell = React.forwardRef<HTMLDivElement, AppShellProps>(
       data-slot="app-shell"
       data-sidebar={sidebar}
       className={cn(
-        "grid min-h-svh grid-rows-[auto_minmax(0,1fr)] max-md:grid-cols-[minmax(0,1fr)] bg-[var(--background)] text-[var(--foreground)] text-[length:var(--text-body)] leading-[var(--text-body-leading,1.25rem)] [font-variant-numeric:var(--font-numeric-variant)] md:h-svh md:grid-cols-[var(--sidebar-width,14rem)_minmax(0,1fr)] md:overflow-hidden",
+        "grid min-h-svh grid-rows-[auto_minmax(0,1fr)] max-md:grid-cols-[minmax(0,1fr)] bg-[var(--background)] text-[var(--foreground)] text-[length:var(--text-body)] leading-[var(--text-body-leading,1.25rem)] [font-variant-numeric:var(--font-numeric-variant)] md:h-svh md:overflow-hidden",
+        sidebar === "none" ? "md:grid-cols-[minmax(0,1fr)]" : "md:grid-cols-[var(--sidebar-width,14rem)_minmax(0,1fr)]",
         className,
       )}
       {...props}

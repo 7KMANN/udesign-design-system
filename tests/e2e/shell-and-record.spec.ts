@@ -1,0 +1,116 @@
+import AxeBuilder from "@axe-core/playwright"
+import { expect, test, type Locator, type Page } from "@playwright/test"
+
+// v5.1.0 slice D (shell and record; Tasks 17 to 20): the shell with no sidebar (D-119 proposed,
+// amends D-19) and Presence (Δ-277 proposed, under D-113), in Chromium. Each React example is a
+// workbench frame opened on its own (?wbframe=), so its width is the window's; the page keeps the
+// component's other examples in a hidden copy, so every locator starts at the frame's stage.
+
+type Theme = "light" | "dark"
+
+const frameUrl = (component: string, example: string, theme: Theme = "light") =>
+  `/?embed=1&page=system&design=operations&theme=${theme}&viewport=desktop&tokens=current&component=${component}&wbframe=${encodeURIComponent(`${component}:${example}`)}`
+
+const stage = (page: Page) => page.locator(".wbx-stage")
+
+async function openFrame(page: Page, component: string, example: string, width: number, ready: string, theme: Theme = "light") {
+  await page.setViewportSize({ width, height: width < 768 ? 812 : 900 })
+  await page.goto(frameUrl(component, example, theme))
+  await expect(stage(page).locator(ready).first()).toBeVisible({ timeout: 30_000 })
+  await page.evaluate(() => document.fonts.ready)
+  await page.mouse.move(0, 0)
+}
+
+// A frame page is one example alone, with no main landmark, h1 or regions of its own: the rules
+// workbench-coverage.spec.ts turns off for a frame.
+const FRAME_RULES_OFF = ["landmark-one-main", "page-has-heading-one", "region"]
+const axeViolations = async (page: Page, include = ".wbx-stage") => {
+  const result = await new AxeBuilder({ page }).include(include).disableRules(FRAME_RULES_OFF).analyze()
+  return result.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`)
+}
+
+const box = async (locator: Locator) => {
+  const rect = await locator.boundingBox()
+  if (!rect) throw new Error("no box")
+  return rect
+}
+
+test.describe("a tool with one screen has no sidebar (sidebar-single-screen, D-119)", () => {
+  for (const width of [1280, 375]) {
+    test(`no sidebar at ${width}: the toolbar starts at the left edge with the lockup, the pane fills the width (D-119)`, async ({ page }) => {
+      await openFrame(page, "app-shell", "No sidebar, 1280px", width, '[data-slot="app-shell"][data-sidebar="none"]')
+      const shell = stage(page).locator('[data-slot="app-shell"]')
+      await expect(shell).toHaveAttribute("data-sidebar", "none")
+      await expect(shell.locator('[data-slot="app-shell-sidebar"]')).toHaveCount(0)
+      const viewport = await page.evaluate(() => document.documentElement.clientWidth)
+      // The panel's inset from 768px is the token's own (8px in operations); under 768px it runs full bleed.
+      const token = await shell.evaluate((node) => parseFloat(getComputedStyle(node).getPropertyValue("--shell-inset")) || 0)
+      const inset = width >= 768 ? token : 0
+      if (width >= 768) expect(token).toBeGreaterThan(0)
+      // One column: the toolbar starts at the left edge, inset as on its other sides, and spans the width.
+      const toolbar = shell.locator('[data-slot="app-shell-toolbar"]')
+      const bar = await box(toolbar)
+      expect(bar.x).toBeCloseTo(inset, 0)
+      expect(bar.width).toBeCloseTo(viewport - 2 * inset, 0)
+      // The lockup leads it, after the toolbar's own padding (and its 1px rim from 768px).
+      await expect(toolbar.locator(":scope > *").first()).toHaveAttribute("data-slot", "lockup")
+      const lockup = await box(toolbar.locator('[data-slot="lockup"]'))
+      const padding = await toolbar.evaluate((node) => parseFloat(getComputedStyle(node).paddingLeft) + parseFloat(getComputedStyle(node).borderLeftWidth))
+      expect(lockup.x - bar.x).toBeCloseTo(padding, 0)
+      // The pane fills the width, under the toolbar, inside the panel's rim.
+      const panes = await box(shell.locator('[data-slot="app-shell-panes"]'))
+      expect(panes.x).toBeCloseTo(inset, 0)
+      expect(panes.width).toBeCloseTo(viewport - 2 * inset, 0)
+      const pane = await box(shell.locator('[data-slot="app-shell-pane"]').first())
+      const rim = width >= 768 ? 1 : 0
+      expect(pane.x).toBeCloseTo(inset + rim, 0)
+      expect(pane.width).toBeCloseTo(viewport - 2 * inset - 2 * rim, 0)
+      expect(pane.y).toBeGreaterThanOrEqual(bar.y + bar.height - 1)
+      // Nothing sideways.
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(viewport)
+      expect(await axeViolations(page)).toEqual([])
+    })
+  }
+
+  test("the Appearance setting sits behind a toolbar button that opens it in a dialog, and the focus comes back (D-119)", async ({ page }) => {
+    await openFrame(page, "app-shell", "No sidebar, 1280px", 1280, '[data-slot="app-shell"][data-sidebar="none"]')
+    const trigger = stage(page).getByRole("button", { name: "Apparence" })
+    await trigger.click()
+    const dialog = page.getByRole("dialog", { name: "Apparence" })
+    await expect(dialog).toBeVisible()
+    await expect(dialog.getByRole("radiogroup", { name: "Thème" })).toBeVisible()
+    expect(await axeViolations(page, "body")).toEqual([])
+    await page.keyboard.press("Escape")
+    await expect(dialog).toHaveCount(0)
+    await expect(trigger).toBeFocused()
+  })
+
+  test('the static twin ud-app-shell[data-sidebar="none"]: one column from 768px, the panel inset on four sides (D-119)', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 1000 })
+    await page.goto("/?component=app-shell&design=operations&theme=light")
+    await expect(page.getByTestId("workbench")).toBeVisible({ timeout: 30_000 })
+    const title = "ud-app-shell with no sidebar at 1280px"
+    await page.locator(`iframe[title="${title}"]`).first().scrollIntoViewIfNeeded()
+    const frame = page.frameLocator(`iframe[title="${title}"]`).first()
+    const shell = frame.locator('.ud-app-shell[data-sidebar="none"]')
+    await expect(shell).toBeVisible({ timeout: 30_000 })
+    const measures = await shell.evaluate((node) => {
+      const toolbar = node.querySelector(".ud-app-shell-toolbar")!.getBoundingClientRect()
+      const panes = node.querySelector(".ud-app-shell-panes")!.getBoundingClientRect()
+      return {
+        columns: getComputedStyle(node).gridTemplateColumns.split(" ").length,
+        inset: parseFloat(getComputedStyle(node).getPropertyValue("--shell-inset")),
+        toolbarLeft: toolbar.left,
+        toolbarRight: node.getBoundingClientRect().right - toolbar.right,
+        panesLeft: panes.left,
+        first: node.querySelector(".ud-app-shell-toolbar > *")!.getAttribute("class"),
+      }
+    })
+    expect(measures.columns).toBe(1)
+    expect(measures.inset).toBeGreaterThan(0)
+    expect(measures.toolbarLeft).toBeCloseTo(measures.inset, 0)
+    expect(measures.toolbarRight).toBeCloseTo(measures.inset, 0)
+    expect(measures.panesLeft).toBeCloseTo(measures.inset, 0)
+    expect(measures.first).toContain("ud-lockup")
+  })
+})
