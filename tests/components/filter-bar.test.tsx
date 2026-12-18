@@ -271,7 +271,7 @@ describe("FilterBar and AddFilter (W3-18)", () => {
   })
 })
 
-// v5.1.0 (Δ-281): a field the server reads with one value and no "is not". Its chip keeps "est" as
+// v5.1.0 (Δ-281): a field the server reads with one value and no "is not". Its chip keeps "is" as
 // plain text in the operator's place, and its value Picker takes one value and closes on the choice.
 const PAID: FilterBarField = {
   id: "paid",
@@ -349,8 +349,8 @@ describe("a single field (filter-chip-single, Δ-281)", () => {
 
   // The final review: useViewState's readViewParams, or a page's own value, can hand a single field
   // "is not" and several values (an old link, ?paid=!paye,non-paye). The bar fits it before it builds
-  // the chips, so what the chip says is what the bar writes: the first value and "est".
-  it("a single field handed is-not and several values shows and writes its first value and est (Δ-281)", async () => {
+  // the chips, so what the chip says is what the bar writes: the first value and "is".
+  it("a single field handed is-not and several values shows and writes its first value and is (Δ-281)", async () => {
     const user = userEvent.setup()
     document.documentElement.lang = "fr-CA"
     render(
