@@ -647,6 +647,13 @@ const ListRowCheck = React.forwardRef<HTMLButtonElement, ListRowCheckProps>(({ v
 })
 ListRowCheck.displayName = "ListRowCheck"
 
+/**
+ * What linkAs receives (v5.1.0, Δ-262): every prop the plain <a> title gets (href, className,
+ * data-slot, tabIndex, aria-current, aria-describedby, the focus, mouse, key and click handlers,
+ * children). A router's link (Next's Link) takes them as they are.
+ */
+export type ListRowLinkProps = React.AnchorHTMLAttributes<HTMLAnchorElement> & { href: string; ref?: React.Ref<HTMLAnchorElement> }
+
 export interface ListRowProps extends Omit<React.LiHTMLAttributes<HTMLLIElement>, "title" | "value"> {
   /** The row's key: its id in the selection and the highlight. */
   value: string
@@ -656,6 +663,11 @@ export interface ListRowProps extends Omit<React.LiHTMLAttributes<HTMLLIElement>
   titleText?: string
   /** Opens a page: the title is a link. */
   href?: string
+  /**
+   * The product's router link for the href title (ban 17), as DataTable's linkAs: linkAs={Link}, so an
+   * open never reloads the page. Read only with href. A plain <a> without it (Δ-262).
+   */
+  linkAs?: React.ElementType<ListRowLinkProps>
   /**
    * Opens in the page (a peek): the title is a button. It receives the click, whose detail is 0 when
    * a key opened it (Enter, O), so a peek can keep the focus on the row (usePeek's openFromRow).
@@ -685,7 +697,7 @@ export interface ListRowProps extends Omit<React.LiHTMLAttributes<HTMLLIElement>
 }
 
 const ListRow = React.forwardRef<HTMLLIElement, ListRowProps>(
-  ({ value, title, titleText, href, onOpen, leading, meta, controls, actions, check, current = false, disabled = false, className, ...props }, ref) => {
+  ({ value, title, titleText, href, linkAs: LinkAs = "a", onOpen, leading, meta, controls, actions, check, current = false, disabled = false, className, ...props }, ref) => {
     const context = useListRows("ListRow")
     const { selection, words } = context
     const id = React.useId()
@@ -858,21 +870,24 @@ const ListRow = React.forwardRef<HTMLLIElement, ListRowProps>(
           </span>
         ) : null}
         {href !== undefined ? (
-          <a
-            {...titleProps}
-            href={disabled ? undefined : href}
-            aria-disabled={disabled || undefined}
-            onClick={(event) => {
-              if (disabled) {
-                event.preventDefault()
-                return
-              }
-              if (pressTaken(event)) return
-              context.titlePress(value, event)
-            }}
-          >
-            {inner}
-          </a>
+          // The router's link (linkAs) takes what the plain <a> takes. A disabled row keeps a plain <a>
+          // with no href, so no router can still move to it.
+          disabled ? (
+            <a {...titleProps} aria-disabled onClick={(event) => event.preventDefault()}>
+              {inner}
+            </a>
+          ) : (
+            <LinkAs
+              {...titleProps}
+              href={href}
+              onClick={(event: React.MouseEvent<HTMLAnchorElement>) => {
+                if (pressTaken(event)) return
+                context.titlePress(value, event)
+              }}
+            >
+              {inner}
+            </LinkAs>
+          )
         ) : isStatic ? (
           // Text in the Tab order: the keys, the ticks and the description as a button title's, no press.
           <span

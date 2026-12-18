@@ -3,7 +3,7 @@ import { act, fireEvent, render, screen, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { afterEach, describe, expect, it, vi } from "vitest"
 
-import { ListRow, ListRowGroup, ListRowMeta, ListRows, type ListRowsProps } from "@/components/ui/list-row"
+import { ListRow, ListRowGroup, ListRowMeta, ListRows, type ListRowLinkProps, type ListRowsProps } from "@/components/ui/list-row"
 import { useSelection, type UseSelectionResult } from "@/components/ui/use-selection"
 
 // ListRow (W3-05, D-86 proposed; Kaleb, Q2: "Title opens, controls work (Recommended)"). The title
@@ -356,6 +356,72 @@ describe("ListRow (D-86)", () => {
     expect(screen.queryByText("24 casquettes brodées")).toBeNull()
     fireEvent.click(toggle)
     expect(toggle).toHaveAttribute("aria-expanded", "true")
+  })
+})
+
+// v5.1.0 (Δ-262, list-row-router-link, ban 17): with a router, the title is the router's link, so an
+// open never reloads the page. linkAs gets every prop the plain <a> title gets, and its ref.
+describe("ListRow linkAs (list-row-router-link, Δ-262)", () => {
+  const FakeLink = React.forwardRef<HTMLAnchorElement, ListRowLinkProps>((props, ref) => <a ref={ref} data-router="" {...props} />)
+  FakeLink.displayName = "FakeLink"
+
+  function RouterRows({ onNavigate }: { onNavigate?: (href: string) => void }) {
+    const selection = useSelection({ ids: ["J-1", "J-2"] })
+    latest = selection
+    const Link = React.useMemo(
+      () =>
+        React.forwardRef<HTMLAnchorElement, ListRowLinkProps>(({ onClick, ...props }, ref) => (
+          <FakeLink
+            ref={ref}
+            {...props}
+            onClick={(event) => {
+              onClick?.(event)
+              if (event.defaultPrevented || event.ctrlKey || event.metaKey) return
+              event.preventDefault()
+              onNavigate?.(props.href)
+            }}
+          />
+        )),
+      [onNavigate],
+    )
+    return (
+      <ListRows aria-label="Travaux" selection={selection}>
+        <ListRow value="J-1" title="24 casquettes brodées" href="/jobs/J-1" linkAs={Link} meta={<ListRowMeta>Pour le 18 déc.</ListRowMeta>} />
+        <ListRow value="J-2" title="48 t-shirts DTF" href="/jobs/J-2" linkAs={Link} />
+      </ListRows>
+    )
+  }
+
+  it("renders the router's link with the title's href, focus and keys (list-row-router-link, ban 17, Δ-262)", async () => {
+    const onNavigate = vi.fn()
+    render(<RouterRows onNavigate={onNavigate} />)
+    const first = screen.getByRole("link", { name: /24 casquettes/ })
+    expect(first).toHaveAttribute("data-router")
+    expect(first).toHaveAttribute("href", "/jobs/J-1")
+    expect(first).toHaveAttribute("tabindex", "0")
+    expect(first).toHaveAttribute("data-slot", "list-row-title")
+    expect(first).toHaveClass("ud-list-row-title")
+    expect(first).toHaveAccessibleDescription("Pour le 18 déc.")
+    // J moves the focus to the second row's link, which is the router's too.
+    act(() => first.focus())
+    key("j")
+    const second = screen.getByRole("link", { name: /48 t-shirts/ })
+    expect(document.activeElement).toBe(second)
+    expect(second).toHaveAttribute("data-router")
+    // Ctrl+click on a link title ticks nothing (the browser's new tab); a plain click goes through the router.
+    fireEvent.click(second, { ctrlKey: true })
+    expect(latest!.count).toBe(0)
+    await userEvent.click(first)
+    expect(onNavigate).toHaveBeenCalledWith("/jobs/J-1")
+  })
+
+  it("is read only with href: an onOpen row keeps its button", () => {
+    render(
+      <ListRows aria-label="Travaux">
+        <ListRow value="J-1" title="24 casquettes brodées" onOpen={() => undefined} linkAs={FakeLink} />
+      </ListRows>,
+    )
+    expect(screen.getByRole("button", { name: "24 casquettes brodées" })).not.toHaveAttribute("data-router")
   })
 })
 
