@@ -220,5 +220,6 @@ What it proves, and what it does not:
 - The engines legs are not in it: they never move, so one engines run on this PC serves as both
   reference and share.
 - Balance: with the engines legs here, a 67% share of Chromium leaves this PC the longer side.
-  When this PC is short of memory, a plan made from both parts with `--share=0.99` gives the second
-  runner all of Chromium, and this PC runs only the engines legs and the timing run.
+  When this PC is short of memory, a plan made from both parts with `--share=0.99` should give the
+  second runner all or nearly all of Chromium (check the split `plan` prints), and this PC runs the
+  engines legs and the timing run. Not tried: there is no measured engines run yet.
