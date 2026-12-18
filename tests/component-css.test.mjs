@@ -134,6 +134,18 @@ const MIRROR = {
   "edit-grid": "needs script (the keys, the cursor, the commit and its refusal, the undo toast); a static page edits through a form of ud-table rows with ud-input cells that posts to the server",
   // Wave 5 slice 5 (integration): its entries here.
   core: "a bundle, not a component",
+  // v5.1.0 slice A (lists): its entries here.
+
+  // v5.1.0 slice B (figures, table, board): its entries here.
+
+  // v5.1.0 slice C (pickers and menus): its entries here.
+
+  // v5.1.0 slice D (shell and record): its entries here.
+
+  // v5.1.0 slice E (confirm, undo, Radix): its entries here.
+
+  // v5.1.0 slice F (filters and static twins): its entries here.
+
 }
 
 // Static batch 1's new patterns (D-74, roadmap spec 22): classes a generated page needs before their
@@ -1035,3 +1047,15 @@ test("no text arrow stands in for an icon: the phone trail's back mark is the Ch
   assert.match(rule[1], /display: inline-block/)
   assert.match(rule[1], /vertical-align: middle/)
 })
+
+// v5.1.0 slice A (lists): its tests here.
+
+// v5.1.0 slice B (figures, table, board): its tests here.
+
+// v5.1.0 slice C (pickers and menus): its tests here.
+
+// v5.1.0 slice D (shell and record): its tests here.
+
+// v5.1.0 slice E (confirm, undo, Radix): its tests here.
+
+// v5.1.0 slice F (filters and static twins): its tests here.

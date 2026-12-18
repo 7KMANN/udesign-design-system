@@ -133,6 +133,22 @@ The design system has more authority than a product's own rules. Where a product
 
 A tool may keep a small deviation for its own quirks when it is contained, in one file or one class, and marked at the spot with a `DS-GAP: <what> (<why>)` comment that its docs list. Whenever the design system can cover it, the part moves here and the mark goes. `APPROVED 2026-12-16 D-106` (Kaleb, GlobalVision Q3: "This is deviation and is accepted because the design system cannot cover it all but it needs to be contained. and clearly show if we can find a way to implement it to the design system then good but each tool might have their own quirks"; the `DS-GAP` mark is the lead's reading)
 
+## Adoption
+
+The products adapt to the design system, not the design system to each product. Five points say how.
+
+**A product adapts by default.** Where the design system has a part or a rule, the product uses it, even when its own version was nicer.
+
+**The design system adds a part only when two or more tools need it,** or when any tool clearly would: a field, a list behaviour, an accessibility need.
+
+**A real one-tool need stays local,** small and marked with its reason (the `DS-GAP` mark of "Authority"), like ECHELON's task row. Kaleb, 2026-12-13: "This is deviation and is accepted because the design system cannot cover it all but it needs to be contained".
+
+**A rule several tools fight is changed here,** never worked around in each tool.
+
+**The design system's rules outrank a product's own,** as "Authority" says (D-106). A product's docs may add rules for its own domain; they never restate or contradict a rule here.
+
+`APPROVED 2026-12-17 D-116` (Kaleb: "Adopt the rule (Recommended)")
+
 ## Profiles
 
 Pick the profile with one question: **is this screen presented to someone, or operated by someone?**
@@ -868,6 +884,18 @@ One line for each registry item with no entry above, saying what it is for. The 
 - `counter`: a count beside a label, in the tag shape and the neutral tone; nothing shows at 0 (D-72, proposed).
 - `task-check`: the tick of a task row, inside `data-scenario="task"` only (see "Task tool, D-65").
 - `progress-ring`, `rolling-consistency-chip` and `moment`: see "Motion primitives".
+
+<!-- v5.1.0 slice A -->
+
+<!-- v5.1.0 slice B -->
+
+<!-- v5.1.0 slice C -->
+
+<!-- v5.1.0 slice D -->
+
+<!-- v5.1.0 slice E -->
+
+<!-- v5.1.0 slice F -->
 
 ## Registry components
 

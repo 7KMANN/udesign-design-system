@@ -122,6 +122,18 @@ const PAGES_BY_BUILDER: Record<string, readonly string[]> = {
   // Wave 5 slice 4 (the edit grid, D-112): its pages here.
   "wave 5 slice 4 (W5-21)": ["edit-grid"],
   // Wave 5 slice 5 (integration): its pages here.
+  // v5.1.0 slice A (lists): its pages here.
+
+  // v5.1.0 slice B (figures, table, board): its pages here.
+
+  // v5.1.0 slice C (pickers and menus): its pages here.
+
+  // v5.1.0 slice D (shell and record): its pages here.
+
+  // v5.1.0 slice E (confirm, undo, Radix): its pages here.
+
+  // v5.1.0 slice F (filters and static twins): its pages here.
+
 }
 
 const components = registry.items

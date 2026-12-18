@@ -819,6 +819,11 @@ for (const item of registry.items) {
     assert.ok(componentsSection.includes(`\`${item.name}\``), `DESIGN.md "Components" does not name \`${item.name}\`; add a line under "Every other item"`)
   }
 }
+// v5.1.0 (D-116): the adoption rule has its section, after Authority and before the profiles.
+const adoption = designDoc.match(/## Authority[\s\S]*?(## Adoption[\s\S]*?)## Profiles/)
+assert.ok(adoption, 'DESIGN.md has no "## Adoption" section between "## Authority" and "## Profiles"')
+for (const phrase of ["adapts by default", "two or more tools", "stays local", "is changed", "outrank"]) assert.match(adoption[1], new RegExp(phrase), `the adoption section says "${phrase}"`)
+assert.match(adoption[1], /D-116/, "the adoption section cites D-116")
 
 const core = registry.items.find((item) => item.name === "core")
 assert.equal(core.type, "registry:item")
@@ -855,6 +860,18 @@ const CORE_FILES = [
   "filter-bar.tsx", "view-state.ts", "toggle-group.tsx", "use-view-state.ts", "saved-views-core.ts", "saved-views.tsx",
   "display-options.tsx", "command-menu.tsx", "command-core.ts", "peek.tsx", "peek-core.ts", "time-field.tsx",
   "editable-text.tsx", "edit-core.ts",
+  // v5.1.0 slice A (lists): its core files here.
+
+  // v5.1.0 slice B (figures, table, board): its core files here.
+
+  // v5.1.0 slice C (pickers and menus): its core files here.
+
+  // v5.1.0 slice D (shell and record): its core files here.
+
+  // v5.1.0 slice E (confirm, undo, Radix): its core files here.
+
+  // v5.1.0 slice F (filters and static twins): its core files here.
+
 ]
 assert.deepEqual(core.files.map((file) => path.basename(file.path)).sort(), [...CORE_FILES].sort(), "core must install the complete supported source set, and only it")
 // W2-28, W2-29: ChoiceGroup's core and CopyButton with its core are in core (D-83).
@@ -1327,5 +1344,17 @@ assert.match(files["edit-grid.tsx"], /<ConfirmDialog/, "a deleted line confirms 
 assert.match(files["edit-grid.tsx"], /<ResponsiveCollection mount="one"/, "under 768px only the list mounts")
 assert.match(files["undo-core.ts"], /export function shouldHandleRedoKey/, "undo-core has the redo key's guard")
 assert.match(files["toaster.tsx"], /shouldHandleRedoKey\(event\)/, "the Toaster takes the redo keys")
+
+// v5.1.0 slice A (lists): its checks here.
+
+// v5.1.0 slice B (figures, table, board): its checks here.
+
+// v5.1.0 slice C (pickers and menus): its checks here.
+
+// v5.1.0 slice D (shell and record): its checks here.
+
+// v5.1.0 slice E (confirm, undo, Radix): its checks here.
+
+// v5.1.0 slice F (filters and static twins): its checks here.
 
 console.log(`registry contract passed for ${registry.items.length} items`)

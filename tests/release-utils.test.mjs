@@ -220,7 +220,9 @@ test("DECISIONS.md round 31 holds wave 5's entries, approved by Kaleb with his c
 // each one approved). The seven bugs moved to v5.1.0 are named with their reasons.
 test("DECISIONS.md round 32 holds v5.0.1's records, Δ-249 to Δ-260", () => {
   const decisions = readFileSync("docs/v2/DECISIONS.md", "utf8")
-  const round = decisions.slice(decisions.indexOf("## Round 32 - "))
+  // Round 33 (v5.1.0) follows it, so the round ends where the next one starts.
+  const end = decisions.indexOf("## Round 33 - ")
+  const round = decisions.slice(decisions.indexOf("## Round 32 - "), end < 0 ? undefined : end)
   assert.ok(round.startsWith("## Round 32 - 2026-12-17 (v5.0.1, fixes)"))
   assert.doesNotMatch(round, /\u2014/, "no em dash")
   for (let id = 249; id <= 260; id++) {
@@ -229,7 +231,7 @@ test("DECISIONS.md round 32 holds v5.0.1's records, Δ-249 to Δ-260", () => {
   for (const moved of ["list-row-router-link", "data-table-current-row", "peek-two-lists", "undo-result-words", "board-read-only", "command-item-lang", "appearance-script-client"]) {
     assert.ok(round.includes(`\`${moved}\``), `${moved} moves to v5.1.0`)
   }
-  assert.match(round, /The next derived ID is Δ-261\.\n?$/)
+  assert.match(round, /The next derived ID is Δ-261\.\n*$/)
 })
 
 test("a named version must come after the current one", () => {

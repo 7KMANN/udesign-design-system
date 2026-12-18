@@ -5555,3 +5555,26 @@ The next derived ID is Δ-249.
 - **Tests:** `tests/components/registry-types.test.ts`, "declares no empty interface, which eslint-config-next 16 refuses (no-empty-object-type, Δ-260)" (it listed the 12 names on v5.0.0); `npm run typecheck:registry`.
 
 The next derived ID is Δ-261.
+
+## Round 33 - 2026-12-17 (v5.1.0, shared parts and rules)
+
+**Numbers:** round 32 ends at Δ-260 (its last line names Δ-261 next) and the last decision is D-115 (round 31), so this round takes the numbers of the plan's "Records" table with no shift: its decisions are D-116 to D-119 and its derived entries Δ-261 to Δ-285. D-116 is written first, by the plan's Task 1; release prep (Task 30) writes the rest from the slices' reports, then the round's last line, the next derived ID.
+
+**Evidence:** the spec `docs/superpowers/specs/2026-12-17-v5.1-refining-design.md` (approved by Kaleb 2026-12-17), section 2 (the adoption rule) and section 5.1 "v5.1.0: shared parts and rules"; the gaps in `docs/research/2026-12-components/v5.1-gap-inventory.md`; the items round 32 moved here ("Moved to v5.1.0"); the plan `docs/superpowers/plans/2026-12-17-v5.1.0-parts-and-rules.md` (ECH-527), built on `feat/v4-waves` after v5.0.1.
+
+**Status:** D-116 is `APPROVED`: Kaleb adopted the rule with the spec. Every other entry of this round stays `PROPOSED` until Kaleb answers the approval set (`approvals/v5-1-0.json`, `?approve=v5-1-0`). Nothing here is released.
+
+### D-116 · The adoption rule · `APPROVED` Kaleb, 2026-12-17 · reads with D-106
+
+Adopted by Kaleb on 2026-12-17 with the spec: "Adopt the rule (Recommended)".
+
+**Kaleb (2026-12-17),** on the direction: "maybe it should be the other way around where globalvision adapts to the design system that is the goal after all". Until v5.0.0 the design system often grew to fit GlobalVision; from v5.1 the tools adapt to it.
+
+- **1. A product adapts by default.** Where the design system has a part or a rule, the product uses it, even when its own version was nicer.
+- **2. The design system adds a part only when two or more tools need it,** or any tool clearly would (a field, a list behaviour, an accessibility need).
+- **3. A real one-tool need stays local,** small and marked with its reason, like ECHELON's task row (Kaleb, 2026-12-13: "This is deviation and is accepted because the design system cannot cover it all but it needs to be contained"). The mark is D-106's `DS-GAP` comment; a contained deviation keeps it, with "contained" in its reason, and D-106 is not amended (the spec's call, section 7).
+- **4. A rule several tools fight is changed** in the design system, never worked around in each tool.
+- **5. The design system's rules outrank a product's own** (Kaleb, 2026-12-13: "per project bans need to be revised. The design system has more authority"). A product's docs may add rules for its own domain; they never restate or contradict a design system rule. D-106 (DESIGN.md "Authority") holds this already, and D-116 reads with it rather than restating it.
+- **Where it lives:** DESIGN.md "Adoption", between "Authority" and "Profiles", one short paragraph a point.
+- **Tests:** `scripts/test-registry.mjs`, after the "Components" check: the section stands between "Authority" and "Profiles", says its five points ("adapts by default", "two or more tools", "stays local", "is changed", "outrank") and cites D-116.
+- **Source:** the spec, section 2; the plan's Task 1.

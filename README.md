@@ -460,6 +460,20 @@ Installed by name, not in `core`:
 - `rolling-consistency-chip`: a count over a trailing window, such as "4 of the last 7", in place of a streak.
 - `moment`: a bounded reaction for a closed loop, for gamification only: inert without `data-game="on"`.
 
+New in v5.1.0 (unreleased); each line says whether it is in `core`:
+
+<!-- v5.1.0 slice A -->
+
+<!-- v5.1.0 slice B -->
+
+<!-- v5.1.0 slice C -->
+
+<!-- v5.1.0 slice D -->
+
+<!-- v5.1.0 slice E -->
+
+<!-- v5.1.0 slice F -->
+
 Every part that renders an element names itself with `data-slot="<item>-<part>"` (`dialog-content`, `table-head`, `select-item`), after shadcn's convention, so an overlay stylesheet can reach it; static markup is reached by its `ud-*` class. A part that renders another item keeps that item's slot: `IconButton` is `button`, `StatusBadge` and `RollingConsistencyChip` are `badge`, and `MetricCard` is `card` with `data-tone`. A trigger or close given an element through `render` passes its slot to it, so a `Button` in `DialogTrigger render` is `dialog-trigger`. The slot is written before the caller's props, so a caller can set its own. `DialogContent`, `SheetContent`, `TooltipContent` and `SelectContent` take a `container` element to draw into in place of `<body>`.
 
 Generated JSON under `public/r/` is release output. Edit the registry source and rebuild instead of patching generated JSON.
