@@ -316,6 +316,12 @@ test.describe("Toaster (W2-19)", () => {
     expect(await shown(close)).toBe(true)
     const box = (await close.boundingBox())!
     expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(44)
+    // Reachable: in view, above the dialog's content and not clipped by its scroll box, so a tap
+    // (Playwright's, which waits until the close takes the touch) closes the toast.
+    await expect(close).toBeInViewport()
+    await close.tap()
+    await expect(lone).toHaveCount(0)
+    await expect(dialog).toBeVisible()
     await context.close()
   })
 
