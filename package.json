@@ -45,7 +45,8 @@
     "typecheck:registry": "tsc -p registry/tsconfig.json",
     "lint:registry": "eslint registry",
     "build-showcase": "tsc && vite build",
-    "validate": "npm run build && node scripts/lint-design.mjs && npm run build:registry && npm run test:contracts && npm run typecheck:registry && npm run lint:registry && npm run test:components && npm run test:registry-install && npm run build-showcase && npm run test:e2e -- --retries=1 && npm run test:e2e:timing"
+    "validate": "npm run build && node scripts/lint-design.mjs && npm run build:registry && npm run test:contracts && npm run typecheck:registry && npm run lint:registry && npm run test:components && npm run test:registry-install && npm run build-showcase && npm run test:e2e -- --retries=1 && npm run test:e2e:timing",
+    "validate:split": "node scripts/e2e-split.mjs validate"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.12.1",

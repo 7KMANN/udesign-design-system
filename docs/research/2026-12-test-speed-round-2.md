@@ -163,3 +163,37 @@ compare a baseline picture, on the same commit (2026-12-18):
 | This PC, 2 workers, same guard | 86 of 87 | 7.3 min | One timeout while free memory was under 2 GB; no picture differed |
 
 Round 2's first four commits were merged into `feat/v4-waves` on 2026-12-18.
+
+## Splitting validate's main run (branch `chore/test-split`)
+
+Kaleb (2026-12-18): build a split of the release check's main browser run, about two thirds of it on
+the second runner, and prove it before a release uses it. `npm run validate` and `npm run release`
+stay as they were; the split is `npm run validate:split`, and a release uses it only when
+`E2E_SPLIT_PLAN` is set.
+
+- Only the Chromium project can go to the second runner: the engines legs need Firefox and
+  WebKit. The timing run is never split; it runs alone on this machine after its side, as in
+  validate.
+- The unit is a spec file of a project, placed longest first by its measured time.
+- Each side writes Playwright's JSON report. The second runner sends back a summary, not the
+  report: its commit, counts, and per spec file the number of tests, how many passed, their time
+  and a hash of the passed tests' names, then each test that passed only on retry, failed or was
+  skipped, by name. Pictures and logs stay where they ran.
+- `join` holds each side to the plan and to one commit.
+
+The procedure, for the proof and again whenever the spec files change a lot:
+
+1. Reference: an unsplit main run of one commit, with `--retries=1` and a JSON report. It may come
+   in parts on different machines, as long as each spec file runs once: here, Chromium whole on
+   the second runner and the engines legs on this PC. Each part gives a summary
+   (`npm run test:e2e:split -- summarize <report.json> --out=<file>`).
+2. Plan: `npm run test:e2e:split -- plan <reference parts> --out=.e2e-split/plan.json`. It prints
+   the second runner's projects and spec files.
+3. Split, same commit: the second runner runs its projects and files with `--retries=1` and a JSON
+   report, and sends back its summary; this PC runs `npm run validate:split`.
+4. Proof: `npm run test:e2e:split -- compare --reference=<parts> --split=<this PC's report>,<summary>`.
+   Spec file by spec file, the split ran the same number of tests as the reference and passed the
+   same ones. A test that passed only on retry counts as passed, and every one is listed by name
+   for both runs.
+
+The proof's result is recorded here once it has run.

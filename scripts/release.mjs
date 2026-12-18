@@ -86,7 +86,8 @@ try {
   for (const directory of generatedDirectories) {
     rmSync(new URL(directory.source, ROOT), { recursive: true, force: true });
   }
-  execSync('npm run validate', { stdio: 'inherit', cwd: ROOT });
+  // With E2E_SPLIT_PLAN set, the main browser run is split with a second machine (scripts/e2e-split.mjs).
+  execSync(process.env.E2E_SPLIT_PLAN ? 'npm run validate:split' : 'npm run validate', { stdio: 'inherit', cwd: ROOT });
 } catch {
   for (const directory of generatedDirectories) {
     const source = new URL(directory.source, ROOT);
