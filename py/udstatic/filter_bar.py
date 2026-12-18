@@ -1,6 +1,6 @@
 """ud-filter-bar: the static filter row, the twin of js/static/filter-bar.ts (v5.1.0, Δ-282).
 
-A chip holds one value in a native select; a single field (Δ-281) says "est" as text. "+ Filtre" is a
+A chip holds one value in a native select; a single field (Δ-281) says "is" as text. "+ Filtre" is a
 native select whose first option is the words. dist/ud-static.js sends "ud-filter-add" { field } on a
 choice or Enter (never on the arrows of the closed select) and a cancelable "ud-filter-remove" { field };
 the page applies the filters itself. The words are FILTER_BAR_WORDS of the registry's view-state.ts.
@@ -12,7 +12,7 @@ from typing import Any, Dict, List, Mapping, Optional, Sequence
 from ._html import attr, esc
 
 WORDS = {
-    'fr': {'add': 'Filtre', 'addRow': 'Ajouter un filtre', 'is': 'est', 'isNot': "n'est pas", 'bar': 'Filtres',
+    'fr': {'add': 'Filtre', 'addRow': 'Ajouter un filtre', 'is': 'is', 'isNot': 'is not', 'bar': 'Filtres',
            'operator': 'Opérateur du filtre %s', 'remove': 'Retirer le filtre %s', 'chip': 'Filtre %s'},
     'en': {'add': 'Filter', 'addRow': 'Add filter', 'is': 'is', 'isNot': 'is not', 'bar': 'Filters',
            'operator': '%s filter operator', 'remove': 'Remove %s filter', 'chip': '%s filter'},
@@ -25,7 +25,7 @@ def _option(value: str, label: str, selected: bool) -> str:
 
 def filter_chip(field: str, label: str, options: Sequence[Mapping[str, Any]], value: Optional[str] = None,
                 op: str = 'is', single: bool = False, lang: str = 'fr') -> str:
-    """One set filter: the field, the operator (a select, or "est" as text when single), the value, the remove."""
+    """One set filter: the field, the operator (a select, or "is" as text when single), the value, the remove."""
     words = WORDS[lang]
     if single:
         operator = '<span class="ud-filter-chip-op" data-fixed>%s</span>' % esc(words['is'])

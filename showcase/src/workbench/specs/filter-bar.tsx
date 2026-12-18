@@ -35,7 +35,7 @@ const FIELDS: FilterBarField[] = [
 ];
 
 // v5.1.0 (Δ-281): a field the server reads with one value and no "is not", such as GlobalVision's
-// to-buy list's paid status. Its chip says "est" as text and its Picker takes one value.
+// to-buy list's paid status. Its chip says "is" as text and its Picker takes one value.
 const SINGLE_FIELDS: FilterBarField[] = [
   {
     id: 'paid',
@@ -93,7 +93,7 @@ export default examplePage({
     'Δ-107 amended (Δ-152): from 768px the chips sit in the view bar, under it in a drawer',
     'Rule 5: the accent never in chrome',
     'Ban 20: 32px on a mouse in operations, 44px on touch and below 768px',
-    'Δ-281 (proposed): a single field says "est" as text and takes one value',
+    'Δ-281 (proposed): a single field says "is" as text and takes one value; operators are English in every language (Kaleb)',
   ],
   examples: [
     {
@@ -151,7 +151,7 @@ export default examplePage({
             ]}
             count={4}
           />
-          <Note>&quot;Paiement&quot; is single (Δ-281, proposed): its server reads one value and no &quot;n&apos;est pas&quot;, so &quot;est&quot; is plain text and its values take one choice. &quot;Méthode&quot; beside it keeps its operator menu.</Note>
+          <Note>&quot;Paiement&quot; is single (Δ-281, proposed): its server reads one value and no &quot;is not&quot;, so &quot;is&quot; is plain text and its values take one choice. The operators are English in every language (Kaleb, 2026-12-18). &quot;Méthode&quot; beside it keeps its operator menu.</Note>
         </>
       ),
       static: () => (

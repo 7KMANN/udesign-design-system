@@ -116,7 +116,9 @@ describe("FilterChip (W3-17)", () => {
     document.documentElement.lang = "fr-CA"
     render(<FilterChip field={{ ...FIELDS[0], label: "Statut", plural: "statuts" }} value={{ field: "status", op: "is", values: ["production", "ready"] }} />)
     expect(screen.getByRole("group", { name: "Filtre Statut" })).toBeInTheDocument()
-    expect(screen.getByRole("button", { name: "Opérateur du filtre Statut: est" })).toBeInTheDocument()
+    // Kaleb, 2026-12-18 (v510-filter-single): "English everywhere: is, is not". The operator is the
+    // same English word in every language; the field, the values and the labels stay French.
+    expect(screen.getByRole("button", { name: "Opérateur du filtre Statut: is" })).toHaveTextContent(/^is$/)
     expect(screen.getByRole("button", { name: "Retirer le filtre Statut" })).toBeInTheDocument()
     expect(screen.getByRole("combobox", { name: /^Statut/ })).toHaveTextContent("2 statuts")
     expect(filterBarWords(undefined, "fr").filters(3)).toBe("Filtres (3)")
@@ -305,7 +307,7 @@ describe("a single field (filter-chip-single, Δ-281)", () => {
     const chip = screen.getByRole("group", { name: /Statut/ })
     expect(chip.querySelector('button[data-slot="filter-chip-op"]')).toBeNull()
     expect(within(chip).queryByRole("button", { name: /Opérateur/ })).toBeNull()
-    const fixed = within(chip).getByText("est")
+    const fixed = within(chip).getByText("is")
     expect(fixed).toHaveAttribute("data-fixed")
     expect(fixed).toHaveClass("ud-filter-chip-op")
     expect(fixed.tagName).toBe("SPAN")
@@ -341,7 +343,7 @@ describe("a single field (filter-chip-single, Δ-281)", () => {
     const drawer = await screen.findByRole("dialog", { name: "Filtres" })
     const row = within(drawer).getByRole("group", { name: "Statut" })
     expect(within(row).queryByRole("combobox", { name: /Opérateur/ })).toBeNull()
-    expect(within(row).getByText("est")).toHaveAttribute("data-fixed")
+    expect(within(row).getByText("is")).toHaveAttribute("data-fixed")
     expect(within(row).getByRole("combobox", { name: /^Statut/ })).toHaveTextContent(/^Payé$/)
   })
 
@@ -360,7 +362,7 @@ describe("a single field (filter-chip-single, Δ-281)", () => {
       />,
     )
     const chip = screen.getByRole("group", { name: /Statut/ })
-    expect(within(chip).getByText("est")).toHaveAttribute("data-fixed")
+    expect(within(chip).getByText("is")).toHaveAttribute("data-fixed")
     expect(within(chip).getByRole("combobox", { name: /^Statut/ })).toHaveTextContent(/^Payé$/)
     // The bar's next write, here removing the other chip, carries the value the chip shows.
     await user.click(screen.getByRole("button", { name: "Retirer le filtre Method" }))

@@ -37,7 +37,7 @@ import { FILTER_BAR_WORDS as SHARED_FILTER_BAR_WORDS, fitField, type AddressStat
 //   (its label, the operator, a field Picker, remove), "+ Add filter", a slot for the display options,
 //   then Clear and Done. Changes apply live.
 // - A single field (v5.1.0, Δ-281), for a server read that takes one value and cannot negate: its
-//   chip says "est" as plain text where the operator menu would be, so every chip reads the same, and
+//   chip says "is" as plain text (English in every language, Kaleb 2026-12-18) where the operator menu would be, so every chip reads the same, and
 //   its Picker takes one value and closes on the choice. "+ Filter" and the drawer do the same.
 // - Words follow <html lang> (French unless it starts with "en"); every word is a prop.
 
@@ -447,7 +447,7 @@ function FilterDrawer({ bar, children, className }: FilterDrawerProps) {
                 </span>
                 <div className="flex items-center gap-2">
                   {field.single ? (
-                    // A single field (Δ-281): "est" as text, where the other rows have their operator.
+                    // A single field (Δ-281): "is" as text, where the other rows have their operator.
                     <span data-fixed="" className="shrink-0 px-2 text-[length:var(--text-sm,0.875rem)] leading-[var(--text-sm-leading,1.25rem)] text-[var(--muted-foreground)]">
                       {bar.words.is}
                     </span>

@@ -101,8 +101,10 @@ export const FILTER_BAR_WORDS: Record<"fr" | "en", FilterBarWords> = {
     filters: (count) => (count ? `Filtres (${count})` : "Filtres"),
     title: "Filtres",
     live: "Les changements s'appliquent tout de suite.",
-    is: "est",
-    isNot: "n'est pas",
+    // The operator is the same English word in every language (Kaleb, 2026-12-18: "English everywhere:
+    // is, is not"); the field, the values and the labels stay in the page's language.
+    is: "is",
+    isNot: "is not",
     operator: (field) => `Opérateur du filtre ${field}`,
     remove: (field) => `Retirer le filtre ${field}`,
     chip: (field) => `Filtre ${field}`,

@@ -681,8 +681,8 @@
       "id": "v510-filter-single",
       "group": "static",
       "kind": "question",
-      "title": "A filter that takes one value says \"est\" as plain text",
-      "what": "Some lists can only filter by one value and cannot say \"is not\" (GlobalVision's paid status). Their chip now says \"est\" as plain text and its list takes one choice.",
+      "title": "A filter that takes one value says \"is\" as plain text",
+      "what": "Some lists can only filter by one value and cannot say \"is not\" (GlobalVision's paid status). Their chip now says \"is\" as plain text and its list takes one choice. Every operator is English in every language: \"is\", \"is not\" (Kaleb, 2026-12-18).",
       "try": "In 'A single field', open Paiement's value and pick Payé: the list closes on the choice.",
       "records": [
         "Δ-281"

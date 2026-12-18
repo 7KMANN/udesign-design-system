@@ -137,7 +137,7 @@ copies its map with it, so the browser's tools show the sources.
   name, it sends a cancelable `ud-dismiss` event on the alert, then hides it and moves the focus to
   the next control.
 - `ud-filter-bar`, a filter row with no React (v5.1.0, `PROPOSED Δ-282`): `ud-filter-chip`s whose
-  operator and value are native selects, one value a chip (a single field says "est" as text), then
+  operator and value are native selects, one value a chip (a single field says "is" as text; operators are English in every language), then
   `ud-filter-add`, "+ Filtre" as a native select in the ghost button's look. A choice or Enter there
   sends a bubbling `ud-filter-add` event `{ field }` from the row, never the arrow keys on the closed
   select; a chip's remove sends a cancelable `ud-filter-remove` `{ field }`, then takes the chip
