@@ -184,7 +184,7 @@ function StaticMachineRow({ state, label }: { state: MatrixState; label: string 
 // one. Its id is left out of useSelection's ids. One row is ticked, so every check shows; the unpaid
 // line's check is disabled and its reason shows beside it, in the meta's place. Its title still opens.
 const CANNOT_TICK = 'Cannot be ticked';
-const CANNOT_TICK_PHONE = 'At 375, a row that cannot be ticked';
+const CANNOT_TICK_PHONE = 'At 375, cannot be ticked';
 const UNPAID = 'J-2419';
 const TICKED = 'J-2418';
 
@@ -193,7 +193,7 @@ function UnpaidList({ label, phone = false }: { label: string; phone?: boolean }
   const ids = jobs.filter((job) => job.id !== UNPAID).map((job) => job.id);
   const selection = useSelection({ ids, defaultValue: { mode: 'some', ids: new Set([TICKED]), anchor: TICKED } });
   return (
-    <ListRows aria-label={label} keys="none" selection={selection} defaultSelecting={phone} selectionBack={false} style={phone ? undefined : CELL}>
+    <ListRows aria-label={label} keys="none" selection={selection} defaultSelecting={phone} selectionBack={false} style={phone ? undefined : { inlineSize: '100%' }}>
       {jobs.map((job) => (
         <ListRow
           key={job.id}
@@ -208,44 +208,6 @@ function UnpaidList({ label, phone = false }: { label: string; phone?: boolean }
   );
 }
 
-function StaticUnpaidList({ label }: { label: string }) {
-  const base = useId();
-  return (
-    <div className="ud-list-rows" style={CELL}>
-      <ul aria-label={label}>
-        {JOBS.slice(0, 2).map((job) => {
-          const unpaid = job.id === UNPAID;
-          return (
-            <li key={job.id} className="ud-list-row">
-              <span className="ud-list-row-check">
-                <input
-                  type="checkbox"
-                  className="ud-checkbox"
-                  aria-label={`Sélectionner ${job.title}`}
-                  defaultChecked={job.id === TICKED}
-                  disabled={unpaid}
-                  aria-describedby={unpaid ? `${base}-reason` : undefined}
-                />
-              </span>
-              <button type="button" className="ud-list-row-title" aria-describedby={`${base}-${job.id}`}>
-                {job.title}
-              </button>
-              {unpaid ? (
-                <span className="ud-list-row-unselectable" id={`${base}-reason`}>
-                  Non payée
-                </span>
-              ) : null}
-              <span className="ud-list-row-meta" id={`${base}-${job.id}`}>
-                <span>{job.late ? `En retard, ${job.due}` : `Pour le ${job.due}`}</span>
-              </span>
-            </li>
-          );
-        })}
-      </ul>
-    </div>
-  );
-}
-
 // v5.1.0 (Δ-264, select-all): "Tout sélectionner" at the list's head, in its toolbar, on the list's
 // useSelection. One row is ticked, so it shows mixed; a press ticks the page, a second clears it.
 const SELECT_ALL = 'Tout sélectionner at its head';
@@ -255,9 +217,9 @@ function SelectAllList({ label }: { label: string }) {
   return (
     <div style={{ inlineSize: '100%' }}>
       <div className="flex items-center px-[var(--space-1)]">
-        <ListRowsSelectAll selection={selection} />
+        <ListRowsSelectAll selection={selection} lang="fr" />
       </div>
-      <ListRows aria-label={label} keys="none" selection={selection}>
+      <ListRows aria-label={label} keys="none" selection={selection} lang="fr">
         {JOBS.map((job) => (
           <ListRow key={job.id} value={job.id} title={job.title} onOpen={() => undefined} meta={<ListRowMeta><Due job={job} /></ListRowMeta>} />
         ))}
@@ -413,7 +375,9 @@ export default examplePage({
     {
       name: CANNOT_TICK,
       render: (cell: MatrixCell) => <UnpaidList label={named(cell, CANNOT_TICK)} />,
-      static: (cell: MatrixCell) => <StaticUnpaidList label={`${named(cell, CANNOT_TICK)}, statique`} />,
+      // A whole static list needs the row's width, which a static cell of this matrix does not take.
+      static:
+        'The static row: its ud-checkbox disabled and described by a ud-list-row-unselectable span after the title ("Non payée"), which shows whenever the checks show, by the same rules.',
     },
     {
       name: SELECT_ALL,

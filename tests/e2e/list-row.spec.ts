@@ -628,7 +628,12 @@ test.describe("Workbench pages (W3-05, W3-06)", () => {
   test("a whole list on the workbench: J, X, Shift+J and Escape inside it", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 1000 })
     await openWorkbench(page, "component=list-row")
-    const list = page.locator('[data-slot="list-rows"]').filter({ has: page.locator('[data-slot="list-row-controls"]') }).first()
+    // The first whole list with pickers (v5.1.0's machine row, a list of one, comes before it).
+    const list = page
+      .locator('[data-slot="list-rows"]')
+      .filter({ has: page.locator('[data-slot="list-row-controls"]') })
+      .filter({ hasText: "60 tuques avec écusson" })
+      .first()
     const titles = list.locator('[data-slot="list-row-title"]')
     await titles.nth(0).focus()
     await page.keyboard.press("j")
