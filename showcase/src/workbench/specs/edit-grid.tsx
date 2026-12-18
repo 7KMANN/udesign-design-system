@@ -37,7 +37,8 @@ const COLUMNS = col.columns([
 ]);
 
 // v5.1.0 (Δ-266, proposed): unit costs at three decimals, as a supply's cost per stitch or per cm².
-// The unit cost is shown, typed, rounded and summed at three; the line's total stays at the cent.
+// The unit cost is shown, typed and rounded at three (a summed column at 3 sums at three); the line's
+// total stays at the cent.
 const UNIT_COSTS: Line[] = [
   { id: 'fil', line: 'Fil, par 1 000 points', method: 'broderie', qty: 18, unit: 0.035, billable: true },
   { id: 'encre', line: 'Encre DTF, par cm²', method: 'dtf', qty: 240, unit: 0.012, billable: true },
@@ -47,7 +48,7 @@ const UNIT_COSTS: Line[] = [
 const COLUMNS_3 = col.columns([
   col.accessor('line', { meta: { label: 'Ligne', kind: 'text', required: true, width: 208, minWidth: 144 } }),
   col.accessor('qty', { meta: { label: 'Qté', kind: 'number', width: 80, minWidth: 64 } }),
-  col.accessor('unit', { meta: { label: 'Coût unitaire', kind: 'money', decimals: 3, sum: true, width: 144 } }),
+  col.accessor('unit', { meta: { label: 'Coût unitaire', kind: 'money', decimals: 3, width: 144 } }),
   col.accessor((line) => Math.round((line.qty ?? 0) * (line.unit ?? 0) * 100) / 100, { id: 'total', meta: { label: 'Total', kind: 'computed', format: 'money', sum: true, width: 112 } }),
 ]);
 
@@ -184,7 +185,7 @@ export default examplePage({
       render: (cell) => (
         <>
           <Grid label={`Coûts unitaires, ${cell.label}`} thousandths />
-          <Note>Coût unitaire has decimals: 3: 0,035 $ shows, edits and saves as 0,035; a fourth decimal rounds as a person does (0,0045 to 0,005); its sum is at three. The line’s total stays at the cent.</Note>
+          <Note>Coût unitaire has decimals: 3: 0,035 $ shows, edits and saves as 0,035; a fourth decimal rounds as a person does (0,0045 to 0,005). The line’s total stays at the cent.</Note>
         </>
       ),
     },
