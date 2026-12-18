@@ -155,4 +155,50 @@ test.describe("who else is viewing a record (presence, Δ-277)", () => {
     await expect(tooltip).toHaveCount(0)
     expect(await axeViolations(page)).toEqual([])
   })
+
+  // Review fix: the row title's stretched press (its ::after) lay over the dot, so a hover never
+  // reached its Tooltip and a press opened the row; and each dot was a Tab stop in a list that keeps one.
+  test("presence: in a row's meta the dot's Tooltip opens on hover, and Tab from a row title never lands on a dot (Δ-277)", async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 })
+    await page.goto("/?component=presence&design=operations&theme=light")
+    await expect(page.getByTestId("workbench")).toBeVisible({ timeout: 30_000 })
+    const list = page.getByRole("list", { name: "Commandes" }).filter({ visible: true }).first()
+    await expect(list).toBeVisible({ timeout: 30_000 })
+    await page.evaluate(() => document.fonts.ready)
+    await page.mouse.move(0, 0)
+    const dots = list.locator('[data-slot="presence"][data-variant="dot"]')
+    await expect(dots).toHaveCount(2)
+    const names = ["Aussi sur cette fiche\u00a0: Jules et Maya", "Aussi sur cette fiche\u00a0: Léa"]
+    for (const [index, name] of names.entries()) {
+      const dot = dots.nth(index)
+      await expect(dot).toHaveAttribute("aria-label", name)
+      // The dot is on top at its centre, not the title's stretched press.
+      const hit = await dot.evaluate((node) => {
+        const rect = node.getBoundingClientRect()
+        return document.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2)?.closest('[data-slot="presence"]') === node
+      })
+      expect(hit).toBe(true)
+      // A hover opens its Tooltip with the same sentence; leaving closes it.
+      const centre = await box(dot)
+      await page.mouse.move(centre.x + centre.width / 2, centre.y + centre.height / 2)
+      const tooltip = page.getByRole("tooltip").filter({ hasText: name })
+      await expect(tooltip).toBeVisible()
+      expect(await tooltip.evaluate((node) => node.textContent)).toBe(name)
+      await page.mouse.move(0, 0)
+      await expect(tooltip).toHaveCount(0)
+    }
+    // One Tab stop in the list: Tab from the first row's title leaves the list, past every dot.
+    const titles = list.locator('[data-slot="list-row-title"]')
+    await titles.first().focus()
+    await expect(titles.first()).toBeFocused()
+    await page.keyboard.press("Tab")
+    const landed = await list.evaluate((root) => {
+      const active = document.activeElement
+      return { inList: !!active && root.contains(active), dot: !!active?.closest('[data-slot="presence"][data-variant="dot"]') }
+    })
+    expect(landed).toEqual({ inList: false, dot: false })
+    // The sentence still reaches a screen reader: the title's description is its meta.
+    await expect(titles.first()).toHaveAccessibleDescription(/^Aussi sur cette fiche\s: Jules et Maya\s18 déc\.$/)
+    expect(await axeViolations(page, 'ul[aria-label="Commandes"]')).toEqual([])
+  })
 })

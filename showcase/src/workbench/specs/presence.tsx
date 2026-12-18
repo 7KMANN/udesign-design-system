@@ -81,7 +81,8 @@ function Rows() {
             <>
               {row.viewers.length > 0 ? (
                 <ListRowMeta>
-                  <Presence people={row.viewers} variant="dot" />
+                  {/* Out of the Tab order: the row's title is the list's one stop, and its description carries the sentence. */}
+                  <Presence people={row.viewers} variant="dot" tabIndex={-1} />
                 </ListRowMeta>
               ) : null}
               <ListRowMeta>{row.due}</ListRowMeta>
@@ -118,6 +119,7 @@ export default examplePage({
   rules: [
     'Δ-277 (proposed, D-113\'s terms, amends D-64): three avatars then +n, the whole named by one sentence, the names in a Tooltip',
     'The avatars are hidden: one role="img" element, a Tab stop, its Tooltip on hover and on keyboard focus',
+    'In a ListRow\'s meta the dot takes tabIndex={-1}: the row\'s title stays the one Tab stop and its description carries the sentence; a hover still opens the Tooltip',
     'Ban 12: the +n tag is a tag, never a pill',
     'Nobody: nothing renders; a person on two tabs counts once',
   ],

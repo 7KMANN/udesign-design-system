@@ -4,6 +4,7 @@ import { render, screen, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { describe, expect, it } from "vitest"
 
+import { ListRow, ListRowMeta, ListRows } from "@/components/ui/list-row"
 import { Presence, PRESENCE_WORDS, type PresencePerson } from "@/components/ui/presence"
 
 // v5.1.0 slice D (Task 20, Δ-277 proposed, D-113's terms, amends D-64): who else is viewing a record.
@@ -104,6 +105,47 @@ describe("Presence (presence, D-113, Δ-277)", () => {
     // textContent itself: toHaveTextContent folds the no-break space into a plain one.
     expect((await screen.findByRole("tooltip")).textContent).toBe("Aussi sur cette fiche\u00a0: Jules et Maya")
     expect(presence).not.toHaveAttribute("aria-describedby")
+  })
+
+  // Review fix: in a ListRow's meta the title's stretched press (its ::after) lay over the dot, so a
+  // hover never reached its Tooltip, and the dot was a second Tab stop in a list that keeps one.
+  it("in a ListRow's meta: over the row's stretched press, out of the Tab order, the sentence in the title's description (Δ-277)", async () => {
+    const user = userEvent.setup()
+    render(
+      <ListRows aria-label="Commandes" keys="none">
+        <ListRow
+          value="J-2418"
+          title="48 casquettes brodées"
+          onOpen={() => undefined}
+          meta={
+            <>
+              <ListRowMeta>
+                <Presence people={people("Jules", "Maya")} variant="dot" tabIndex={-1} />
+              </ListRowMeta>
+              <ListRowMeta>18 déc.</ListRowMeta>
+            </>
+          }
+        />
+      </ListRows>,
+    )
+    const dot = screen.getByRole("img", { name: "Aussi sur cette fiche\u00a0: Jules et Maya" })
+    // Raised as the row's controls are (.ud-list-row-controls), so a hover reaches it; a tap in
+    // selection mode, or on touch, where no Tooltip opens, goes through to the row.
+    expect(dot).toHaveClass("relative", "z-[1]", "[.ud-list-rows[data-selecting]_&]:pointer-events-none", "pointer-coarse:pointer-events-none")
+    // The caller's tabIndex wins over the Tab stop: the row's title stays the list's one stop.
+    expect(dot).toHaveAttribute("tabindex", "-1")
+    const title = screen.getByRole("button", { name: "48 casquettes brodées" })
+    // The title's description is its meta, which holds the dot. (jsdom's accname skips a descendant's
+    // aria-label in a description; browsers read it, so the e2e test checks the description itself.)
+    const described = (title.getAttribute("aria-describedby") ?? "").split(" ").map((id) => document.getElementById(id))
+    expect(described.some((node) => node?.contains(dot))).toBe(true)
+    await user.tab()
+    expect(title).toHaveFocus()
+    await user.tab()
+    expect(dot).not.toHaveFocus()
+    // A mouse's hover still opens its Tooltip.
+    await user.hover(dot)
+    expect((await screen.findByRole("tooltip")).textContent).toBe("Aussi sur cette fiche\u00a0: Jules et Maya")
   })
 
   it("axe finds nothing on the stack and the dot", async () => {

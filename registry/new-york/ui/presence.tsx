@@ -9,16 +9,21 @@ import { cn } from "@/lib/utils"
 // Presence (v5.1.0, Δ-277 proposed, D-113's terms, amends D-64): who else is viewing a record.
 // - stack: up to max (3) small Avatars, overlapping, then a "+n" tag for the rest. For a record's
 //   header, beside its actions.
-// - dot: an 8px success dot, for a row's meta, where a stack would crowd the line.
+// - dot: an 8px success dot, for a row's meta, where a stack would crowd the line. In a ListRow it
+//   takes tabIndex={-1}: the row's title stays the list's one Tab stop, and the title's description,
+//   the meta, carries the sentence.
 // - The avatars and the tag are hidden; the whole is one role="img" element named by one sentence
 //   ("Aussi sur cette fiche : Jules, Maya, Léa et 2 autres"). It is a Tab stop, and a Tooltip says the
 //   same sentence on hover and on a keyboard's focus; the Tooltip repeats the name, so it describes
-//   nothing (aria-describedby left off, as IconButton does).
+//   nothing (aria-describedby left off, as IconButton does). A tabIndex given wins.
+// - It sits over a row's stretched press (the title's ::after), as the row's controls do, so a
+//   mouse's hover reaches the Tooltip. On touch, where no Tooltip opens, and in a list's selection
+//   mode, it takes no pointer: the tap goes through to the row.
 // - Nobody: nothing renders. A person on two tabs counts once: the first entry for an id wins.
 // - The page brings the people from its live feed (a socket, a poll); Presence only draws them.
 //
-//   <Presence people={viewers} />                 // in a RecordHeader's actions
-//   <Presence people={viewers} variant="dot" />   // in a ListRow's meta
+//   <Presence people={viewers} />                               // in a RecordHeader's actions
+//   <Presence people={viewers} variant="dot" tabIndex={-1} />   // in a ListRow's meta
 
 export interface PresencePerson {
   /** The person's id: one entry per id. */
@@ -82,7 +87,8 @@ const Presence = React.forwardRef<HTMLSpanElement, PresenceProps>(({ className, 
       tabIndex={0}
       lang={lang}
       className={cn(
-        "inline-flex shrink-0 items-center rounded-[var(--radius)] align-middle",
+        "relative z-[1] inline-flex shrink-0 items-center rounded-[var(--radius)] align-middle",
+        "pointer-coarse:pointer-events-none [.ud-list-rows[data-selecting]_&]:pointer-events-none",
         "focus-visible:outline focus-visible:outline-[length:var(--focus-ring-width,2px)] focus-visible:outline-offset-[length:var(--focus-ring-offset,2px)] focus-visible:outline-[color:var(--interactive-focus)]",
         variant === "dot" ? "size-4 justify-center" : "gap-1",
         className,
