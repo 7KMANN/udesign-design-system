@@ -196,4 +196,29 @@ The procedure, for the proof and again whenever the spec files change a lot:
    same ones. A test that passed only on retry counts as passed, and every one is listed by name
    for both runs.
 
-The proof's result is recorded here once it has run.
+### The proof (2026-12-18, commit `5798bf1`)
+
+| Run | Where | Tests | Passed | Passed on retry | Skipped | Wall |
+|---|---|---|---|---|---|---|
+| Reference: Chromium, unsplit | second runner, 2 workers | 1,156 | 1,148 | 0 | 8 | 64.1 min |
+| Split: the second runner's share, 31 spec files (67% of the measured time) | second runner | 588 | 580 | 0 | 8 | 37.1 min |
+| Split: this PC's share, 16 spec files | second runner (see below) | 568 | 567 | 1 | 0 | 20.4 min |
+
+`compare`: the split passed exactly the tests the reference passed, spec file by spec file, and ran
+each once. The 8 skipped tests are the same known gaps in both runs. Passed only on retry: none in
+the reference; in the split, saved-views.spec.ts "a toggle: one Tab stop, the arrows move, Space
+presses; on shows the check and the selected fill".
+
+What it proves, and what it does not:
+
+- It proves the split's mechanics on one commit: the plan, each side running exactly its spec
+  files, the summaries, and the join and compare.
+- It does not prove that this PC draws its share as the second runner does: this PC could not stay
+  above its 1 GB memory floor that evening (three dev servers and two test runs of other work), so
+  Kaleb moved its 16 files to the second runner. The evidence across the two machines is the 87
+  baseline tests above, where every picture matched.
+- The engines legs are not in it: they never move, so one engines run on this PC serves as both
+  reference and share.
+- Balance: with the engines legs here, a 67% share of Chromium leaves this PC the longer side.
+  When this PC is short of memory, a plan made from both parts with `--share=0.99` gives the second
+  runner all of Chromium, and this PC runs only the engines legs and the timing run.
