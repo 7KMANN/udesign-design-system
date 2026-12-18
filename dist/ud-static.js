@@ -884,16 +884,18 @@ Words follow <html lang>: French, or English for en. */
 				detail: { field }
 			}));
 		};
-		select.addEventListener("mousedown", () => {
+		const opening = () => {
+			if (fromKeys && select.selectedIndex !== 0) select.selectedIndex = 0;
 			fromKeys = false;
-		});
+		};
+		select.addEventListener("mousedown", opening);
 		select.addEventListener("keydown", (event) => {
 			if (event.key === "Enter") {
 				if (select.value) {
 					event.preventDefault();
 					commit();
 				}
-			} else if (opens(event, mac)) fromKeys = false;
+			} else if (opens(event, mac)) opening();
 			else if (MOVES.includes(event.key) || event.key.length === 1 && !event.ctrlKey && !event.metaKey && !event.altKey) fromKeys = true;
 		});
 		select.addEventListener("change", () => {
