@@ -44,6 +44,12 @@ The shared parts and rules of the spec's v5.1.0 (ECH-527; the spec `docs/superpo
 - **Six overlay keyframes leave `dist/tokens.css`** (Δ-280): `ud-overlay-in` and `-out`, `ud-dialog-in` and `-out`, `ud-sheet-in` and `-out`, v4's Radix overlays' motion. No product uses them (read on 2026-12-18 in GlobalVision, Boutique, UDesign Pages, the status page and XKEYSCORE).
 - **W3-14 is judged by the median of five runs** (repository tooling, nothing installed changes; Kaleb, 2026-12-18: "Judge by median of 5 runs (Recommended)"): the timing test loads 30 rows and 10,000 rows five times each and compares the two medians against the same 1,000 ms limit, so one slow run alone no longer fails it. The limit and the row gates are unchanged (DECISIONS round 33).
 
+### After Kaleb's review
+
+Changes from Kaleb's answers to the approval set `?approve=v5-1-0` (2026-12-18), each test first.
+
+- **A static row's control keeps its ring inside the row** (`list-row`, Δ-261; Kaleb, `v510-list-static`: "Looks good but the sélection box overlaps"): the control's focus ring is drawn inside the control, so it no longer crosses the row's edge, and while a control holds the focus the row's own ring gives way to it. CSS only, React and static twin alike.
+
 ### Rules
 
 - **D-116, the adoption rule** (`APPROVED` Kaleb, 2026-12-17): a product adapts to the design system by default; the design system adds a part only when two or more tools need it, or any tool clearly would; a real one-tool need stays local, small and marked (`DS-GAP`); a rule several tools fight is changed in the design system; the design system's rules outrank a product's own. DESIGN.md "Adoption".

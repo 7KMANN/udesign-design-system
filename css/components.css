@@ -2203,6 +2203,12 @@ html:has(.ud-dialog:modal, .ud-sheet:modal) { overflow: hidden; }
 .ud-list-row[data-static] > .ud-list-row-title::after { pointer-events: none; }
 .ud-list-rows[data-selecting] .ud-list-row[data-static] > .ud-list-row-title::after { pointer-events: auto; }
 .ud-list-row[data-static] > .ud-list-row-title::before { content: none; }
+/* Its control's ring (v5.1.0 review, Kaleb: "the sélection box overlaps"): the controls sit in the
+   row's padding, so a ring drawn outside the control crossed the row's edge and the row's own ring.
+   It is drawn inside the control instead, and while a control holds the focus the row's ring gives
+   way to it: one ring, on what the keys act on. */
+.ud-list-row[data-static] > .ud-list-row-controls :focus-visible { outline-offset: calc(var(--focus-ring-width, 2px) * -1); }
+.ud-list-row[data-static]:has(> .ud-list-row-controls :focus-visible) > .ud-list-row-title::after { outline: none; }
 .ud-list-row-check,
 .ud-list-row-controls,
 .ud-list-row-actions {
