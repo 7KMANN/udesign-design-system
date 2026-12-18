@@ -1,25 +1,5 @@
-import { useState } from 'react';
 import { TaskCheck, type TaskCheckHue } from '@/components/ui/task-check';
-import { v4CompareBlock } from '../example-kit';
 import type { ComponentSpec } from '../types';
-import { TaskCheck as V4TaskCheck } from '../v4/task-check';
-
-// The v4 compare block (W5-05, W5-06): a tick per hue on Radix and on Base UI, each live, in its
-// scenario region (D-65).
-function CompareTicks({ version }: { version: 'v4' | 'v5' }) {
-  const [done, setDone] = useState<Record<string, boolean>>({ business: true });
-  const Part = version === 'v4' ? V4TaskCheck : TaskCheck;
-  return (
-    <div data-scenario="task" className="grid gap-2">
-      {(['day', 'business', 'ideas', 'dev'] as const).map((hue) => (
-        <div key={hue} className="wbx-compare-item">
-          <Part hue={hue} checked={done[hue] ?? false} onCheckedChange={(next: boolean) => setDone((all) => ({ ...all, [hue]: next }))} aria-label={`Task in ${hue}, ${version}`} />
-          <span>{hue}</span>
-        </div>
-      ))}
-    </div>
-  );
-}
 
 // Rows: the real checked value. Blocks: the four list hues (a kind of work, never a status). Every
 // cell is its own data-scenario="task" region: the --task-* tokens exist nowhere else (D-65).
@@ -66,5 +46,4 @@ export default {
     </div>
   ),
   measure: '[data-hue]',
-  blocks: [v4CompareBlock('TaskCheck', () => <CompareTicks version="v4" />, () => <CompareTicks version="v5" />)],
 } satisfies ComponentSpec;

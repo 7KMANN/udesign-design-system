@@ -1,43 +1,5 @@
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { v4CompareBlock } from '../example-kit';
 import type { ComponentSpec } from '../types';
-import * as V4 from '../v4/tabs';
-
-// The v4 compare block (W5-05, W5-07): both looks with a disabled tab, on Radix and on Base UI. Left
-// and Right move and open a tab in both; v5 stops on the disabled tab (it never opens), v4 skipped it.
-function CompareTabs({ version }: { version: 'v4' | 'v5' }) {
-  return (['track', 'underline'] as const).map((variant) =>
-    version === 'v4' ? (
-      <V4.Tabs key={variant} defaultValue="notes">
-        <V4.TabsList variant={variant} aria-label={`Project views, ${variant}, v4`}>
-          <V4.TabsTrigger value="notes">Notes</V4.TabsTrigger>
-          <V4.TabsTrigger value="files">Files</V4.TabsTrigger>
-          <V4.TabsTrigger value="history" disabled>
-            History
-          </V4.TabsTrigger>
-          <V4.TabsTrigger value="invoices">Invoices</V4.TabsTrigger>
-        </V4.TabsList>
-        <V4.TabsContent value="notes">The notes panel.</V4.TabsContent>
-        <V4.TabsContent value="files">The files panel.</V4.TabsContent>
-        <V4.TabsContent value="invoices">The invoices panel.</V4.TabsContent>
-      </V4.Tabs>
-    ) : (
-      <Tabs key={variant} defaultValue="notes">
-        <TabsList variant={variant} aria-label={`Project views, ${variant}, v5`}>
-          <TabsTrigger value="notes">Notes</TabsTrigger>
-          <TabsTrigger value="files">Files</TabsTrigger>
-          <TabsTrigger value="history" disabled>
-            History
-          </TabsTrigger>
-          <TabsTrigger value="invoices">Invoices</TabsTrigger>
-        </TabsList>
-        <TabsContent value="notes">The notes panel.</TabsContent>
-        <TabsContent value="files">The files panel.</TabsContent>
-        <TabsContent value="invoices">The invoices panel.</TabsContent>
-      </Tabs>
-    ),
-  );
-}
 
 // Rows: the real selection. Blocks: the look (W3-21, D-92 proposed): the filled track, and the
 // underline bar for a page's sections. Each cell is a TabsList holding one TabsTrigger, so the forced
@@ -85,12 +47,4 @@ export default {
     </Tabs>
   ),
   measure: '[role="tab"]',
-  blocks: [
-    v4CompareBlock(
-      'Tabs',
-      () => <CompareTabs version="v4" />,
-      () => <CompareTabs version="v5" />,
-      'Both looks on Radix (v4.3.0) and on Base UI (v5.0.0), both live. They must look the same. The arrows open the tab they reach in both; v5 stops on the disabled History tab without opening it, where v4 skipped it.',
-    ),
-  ],
 } satisfies ComponentSpec;

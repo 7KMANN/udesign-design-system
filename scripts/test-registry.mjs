@@ -955,14 +955,12 @@ assert.deepEqual(RADIX_LEFT, [], "no registry part is left on Radix in v5.0.0 (W
 for (const item of registry.items) {
   assert.ok(!(item.dependencies ?? []).some((dependency) => dependency.startsWith("@radix-ui/")), `${item.name} names no @radix-ui/* package (Δ-240)`)
 }
-// Outside the registry, @radix-ui/* may be imported only by the frozen v4.3.0 copies of the compare
-// harness (W5-05, Δ-221) and by the host=radix overlay fixture (slice 2, W5-08), which keeps the
-// foreign-dialog fallback tested.
-const RADIX_ALLOWED = [
-  /^showcase\/src\/workbench\/v4\/[a-z-]+\.tsx$/,
-  // w5 slice 2 (W5-10, Δ-227): the host=radix overlay-nesting fixture, a consumer's own Radix dialog.
-  /^showcase\/src\/fixtures-main\.tsx$/,
-]
+// v5.1.0 (Δ-280): the showcase's Radix copies are gone; no file imports @radix-ui/*, and package.json names none.
+// The frozen v4.3.0 copies of the compare harness (W5-05, Δ-221) went after Kaleb's approval, and the
+// overlay-nesting fixture's foreign host is its own <div role="dialog" aria-modal="true"> (host=foreign),
+// which keeps the foreign-dialog fallback tested with no Radix.
+const packageNames = JSON.parse(fs.readFileSync(path.join(root, "package.json"), "utf8"))
+assert.deepEqual(Object.keys({ ...packageNames.dependencies, ...packageNames.devDependencies }).filter((name) => name.startsWith("@radix-ui/")), [], "package.json names no @radix-ui/* package (Δ-280)")
 const radixImport = /from "@radix-ui\/|import\("@radix-ui\//
 for (const item of registry.items) {
   if (item.name === "core") continue
@@ -979,15 +977,20 @@ const walk = (dir) =>
     if (entry.isDirectory()) return entry.name === "node_modules" ? [] : walk(rel)
     return /\.(?:tsx?|mjs|jsx?)$/.test(entry.name) ? [rel] : []
   })
-for (const file of ["registry", "showcase/src", "examples", "tests"].flatMap(walk)) {
-  if (!radixImport.test(fs.readFileSync(path.join(root, file), "utf8"))) continue
-  const leftFile = RADIX_LEFT.some((name) => file === `registry/new-york/ui/${name}.tsx`)
-  assert.ok(leftFile || RADIX_ALLOWED.some((pattern) => pattern.test(file)), `${file} imports @radix-ui/*: only ${RADIX_LEFT.join(", ")}, the v4 compare copies and the host=radix fixture may (D-109)`)
+for (const file of ["registry", "showcase/src", "examples", "tests", "scripts", "js"].flatMap(walk)) {
+  assert.doesNotMatch(fs.readFileSync(path.join(root, file), "utf8"), radixImport, `${file} imports @radix-ui/* (Δ-280)`)
 }
+assert.ok(!fs.existsSync(path.join(root, "showcase/src/workbench/v4")), "the frozen v4 copies are gone (Δ-280)")
+assert.ok(!fs.existsSync(path.join(root, "showcase/src/workbench/overlay-compare.tsx")), "the overlays' compare blocks are gone (Δ-280)")
+// The overlay keyframes kept for those copies "until v5.1.0" go with them: no product's copied
+// components/ui uses them (read on 2026-12-18: GlobalVision, Boutique, UDesign Pages, the status page,
+// XKEYSCORE).
+assert.doesNotMatch(fs.readFileSync(path.join(root, "css/registry.css"), "utf8"), /@keyframes ud-(?:overlay|dialog|sheet)-(?:in|out)\b/, "the v4 overlay keyframes are gone from css/registry.css (Δ-280)")
 // The asChild shim is gone (W5-25, Δ-239; Kaleb: "Remove it; the codemod converts (Recommended)"):
 // no file, no item installs it, and asChild is named in no code of the registry, the showcase, the
-// examples or the tests, except the frozen v4 copies, the codemod with its fixtures and test, and a
-// Radix part's own asChild (the host=radix fixture and the v4 triggers of the overlay compare blocks).
+// examples or the tests, except the codemod with its fixtures and test. (Until v5.1.0 also the frozen v4
+// copies and a Radix part's own asChild in the host=radix fixture and the overlay compare blocks, which
+// went with Radix, Δ-280.)
 assert.ok(!fs.existsSync(path.join(root, "registry/new-york/ui/as-child-shim.ts")), "the asChild shim is deleted (Δ-239)")
 for (const item of registry.items) {
   assert.ok(!item.files.some((file) => file.path.endsWith("/as-child-shim.ts")), `${item.name} installs no asChild shim (Δ-239)`)
@@ -997,7 +1000,6 @@ for (const name of ["button", "badge", "pressable", "skeleton", "link-tabs", "na
   assert.ok(item.dependencies.includes("@base-ui/react@~1.9.0"), `${name} renders through Base UI's useRender (D-109)`)
 }
 const ASCHILD_ALLOWED = [
-  /^showcase\/src\/workbench\/v4\//,
   /^tests\/fixtures\/codemod-v5\//,
   /^tests\/components\/codemod-v5\.test\.ts$/,
   // The test that holds asChild gone from the parts' types and the registry, and the type check it holds
@@ -1005,21 +1007,11 @@ const ASCHILD_ALLOWED = [
   /^tests\/components\/render\.test\.tsx$/,
   /^registry\/test-support\/no-as-child\.ts$/,
 ]
-// A Radix part's own asChild: the line names a Radix namespace (RadixDialog.) or a v4 copy (P.).
-// The two files that draw a Radix part next to a v5 one keep asChild on that Radix part only: the
-// host=radix fixture's own Radix dialog, and the compare blocks' frozen v4 copies (named V4<Part>.<part>,
-// never through an alias the v5 side shares, where asChild would reach a Base UI part).
-const RADIX_ASCHILD_FILES = {
-  "showcase/src/fixtures-main.tsx": /<RadixDialog\.[A-Za-z]+ asChild>/,
-  "showcase/src/workbench/overlay-compare.tsx": /<V4[A-Za-z]+\.[A-Za-z]+ asChild>|^\s*(?:\/\/|\{\/\*).*asChild \(Radix\)/,
-}
 for (const file of ["registry", "showcase/src", "examples", "tests"].flatMap(walk)) {
   if (ASCHILD_ALLOWED.some((pattern) => pattern.test(file))) continue
   const lines = fs.readFileSync(path.join(root, file), "utf8").split("\n")
   lines.forEach((line, index) => {
-    if (!/\basChild\b/.test(line)) return
-    const radix = RADIX_ASCHILD_FILES[file]
-    assert.ok(radix && radix.test(line), `${file}:${index + 1} names asChild; v5.0.0 composes with render (W5-25, Δ-239)`)
+    assert.doesNotMatch(line, /\basChild\b/, `${file}:${index + 1} names asChild; v5.0.0 composes with render (W5-25, Δ-239)`)
   })
 }
 for (const name of ["button", "badge", "pressable", "skeleton", "link-tabs", "nav-item"]) {
@@ -1109,8 +1101,8 @@ assert.doesNotMatch(dialogContentClasses, /(?:^|[\s":])-?(?:translate|scale|rota
 
 // Wave 2 slice 3 (W2-19 to W2-23, D-77, D-80 to D-82). The Toaster adds sonner and stays out of core;
 // ConfirmDialog is in core; the Drawer adds Base UI and stays out. Nothing transformed stays on an
-// open Dialog or Sheet (spike 3.5). The overlay keyframes stay in css/registry.css for the frozen v4
-// copies of the compare harness and a consumer's own v4 files, until v5.1.0 (wave 5 slice 2).
+// open Dialog or Sheet (spike 3.5). The overlay keyframes kept in css/registry.css for the frozen v4
+// copies of the compare harness went with them in v5.1.0 (Δ-280; asserted with the Radix checks).
 const toasterItem = registry.items.find((item) => item.name === "toaster")
 assert.ok(toasterItem.dependencies.includes("sonner@^2.0.8"), "the Toaster wraps sonner")
 assert.ok(toasterItem.files.some((file) => file.path.endsWith("/undo-core.ts")), "undo-core.ts ships with the Toaster")
@@ -1154,11 +1146,10 @@ assert.match(files["sheet.tsx"], /motion-reduce:data-\[starting-style\]:opacity-
 assert.match(files["sheet.tsx"], /bottom: "[^"]*rounded-t-\[var\(--radius-lg\)\]/, "a bottom sheet rounds its top corners")
 assert.match(files["sheet.tsx"], /top: "[^"]*rounded-b-\[var\(--radius-lg\)\]/, "a top sheet rounds its bottom corners")
 assert.doesNotMatch(files["dialog.tsx"] + files["sheet.tsx"], /forwards/, "the overlay keyframes keep no forwards fill")
+// The dialog and sheet keyframes went in v5.1.0 with the v4 copies that used them (Δ-280); the
+// toast's countdown stays.
 const registryCss = fs.readFileSync(path.join(root, "css/registry.css"), "utf8")
-for (const name of ["ud-overlay-in", "ud-overlay-out", "ud-dialog-in", "ud-dialog-out", "ud-sheet-in", "ud-sheet-out", "ud-toast-countdown"]) {
-  assert.match(registryCss, new RegExp(`@keyframes ${name} \\{`), `css/registry.css defines ${name}`)
-}
-assert.doesNotMatch(registryCss.replace(/@keyframes ud-toast-countdown[^\n]*/, ""), /\btransform\s*:/, "the dialog and sheet keyframes animate scale and translate, never transform")
+assert.match(registryCss, /@keyframes ud-toast-countdown \{/, "css/registry.css defines ud-toast-countdown")
 assert.match(files["tooltip.tsx"], /--motion-delay-tooltip/, "the tooltip delay comes from --motion-delay-tooltip")
 assert.match(files["tooltip.tsx"], /aria-keyshortcuts=/, "a tooltip's shortcut is named on its trigger")
 
@@ -1428,6 +1419,17 @@ assert.ok(registry.items.find((item) => item.name === "use-appearance").files.so
 assert.deepEqual(registry.items.find((item) => item.name === "appearance-provider").registryDependencies, ["@udesign/use-appearance"])
 
 // v5.1.0 slice E (confirm, undo, Radix): its checks here.
+// D-117 (proposed, amends D-115; Kaleb, 2026-12-17: "Confirm for steps that close or finish
+// (Recommended)"): a confirm replaces the instant undo where it is safer, and "Toasts and undo" says
+// the same three cases.
+const confirmLast = designDoc.match(/\*\*Confirm, last\.\*\*[^\n]*/)?.[0] ?? ""
+assert.match(confirmLast, /closes, finishes or hands something off/, '"Confirm, last" names the steps that confirm (D-117)')
+assert.match(confirmLast, /others see the effect at once/)
+assert.match(confirmLast, /a warning must be read first/)
+assert.match(confirmLast, /D-117/)
+const toastsAndUndo = designDoc.match(/### Toasts and undo\n[\s\S]*?(?=\n### )/)?.[0] ?? ""
+assert.match(toastsAndUndo, /closes, finishes or hands something off[\s\S]*others see the effect at once[\s\S]*a warning must be read first/, '"Toasts and undo" names the same three cases (D-117)')
+assert.match(toastsAndUndo, /D-117/)
 
 // v5.1.0 slice F (filters and static twins): its checks here.
 

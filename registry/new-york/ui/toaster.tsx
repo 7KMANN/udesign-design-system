@@ -352,6 +352,12 @@ export interface UndoOptions {
   hold?: boolean
   /** Runs when the window ends without an undo, or the toast is closed: the hold's change is sent. */
   onCommit?: () => void
+  /**
+   * Why an undo or a redo failed, in the caller's words (v5.1.0, Δ-279 proposed): given what onUndo
+   * (or redo) threw, it returns the line under "Impossible d'annuler" ("Maya l'a déjà expédiée") in
+   * place of the change's title. undefined keeps the title. A raw error message never shows on its own.
+   */
+  reason?: (error: unknown) => string | undefined
   /** The element the change came from: its nearest lang picks the words, and the toast copies its region. */
   from?: Element | null
   lang?: ToastLanguage
@@ -373,6 +379,8 @@ interface UndoRecord {
   lang: ToastLanguage
   /** Where the change came from, so that toast keeps its region. */
   from?: Element | null
+  /** The caller's words for a failure (Δ-279). */
+  reason?: (error: unknown) => string | undefined
 }
 
 const records = new Map<string, UndoRecord>()
@@ -387,8 +395,22 @@ function commit(record: UndoRecord) {
 }
 
 /**
- * Undoes one entry: closes its toast, runs it, then says so; a failure says so and stays. A redoable
- * entry moves to the redo stack (undo-core.ts) and keeps its record, for the words of its redo.
+ * The line under a failed undo or redo: the caller's reason for what was thrown, else the change's
+ * title. A reason that throws, or returns nothing, keeps the title (Δ-279).
+ */
+function failureLine(record: UndoRecord | undefined, error: unknown, title: string): string {
+  if (!record?.reason) return title
+  try {
+    return record.reason(error) || title
+  } catch {
+    return title
+  }
+}
+
+/**
+ * Undoes one entry: closes its toast, runs it, then says so; a failure says so, in the caller's
+ * words when it gave a reason, and stays. A redoable entry moves to the redo stack (undo-core.ts)
+ * and keeps its record, for the words of its redo.
  */
 async function runUndo(entry: UndoEntry): Promise<void> {
   const record = records.get(entry.id)
@@ -398,8 +420,8 @@ async function runUndo(entry: UndoEntry): Promise<void> {
   try {
     await undoStack.undo(entry)
     show("success", words.undone, said)
-  } catch {
-    show("danger", words.undoFailed, said)
+  } catch (error) {
+    show("danger", words.undoFailed, { ...said, description: failureLine(record, error, entry.title) })
   } finally {
     if (!entry.redo) records.delete(entry.id)
   }
@@ -416,9 +438,9 @@ async function runRedo(): Promise<void> {
     await undoStack.redo()
     if (record) record.undone = false
     show("success", redoneTitle(words, lang, entry.title), said)
-  } catch {
+  } catch (error) {
     records.delete(entry.id)
-    show("danger", words.redoFailed, { ...said, description: entry.title })
+    show("danger", words.redoFailed, { ...said, description: failureLine(record, error, entry.title) })
   }
 }
 
@@ -472,7 +494,7 @@ function UndoWindow({ entryId, revision, ...view }: ToastProps & { entryId: stri
 /**
  * Shows an undo toast for a change that has already applied, and puts the change on the undo stack.
  * Returns the entry's id. The action and Ctrl or Cmd+Z run onUndo; then "Annulé" shows, or
- * "Impossible d'annuler" stays when onUndo throws or rejects.
+ * "Impossible d'annuler" stays when onUndo throws or rejects, with options.reason's words for it.
  */
 function undo(title: string, onUndo: () => void | Promise<void>, options: UndoOptions = {}): string {
   const id = options.id ?? (options.group ? `${options.group}-${nextUndoId++}` : `undo-${nextUndoId++}`)
@@ -501,6 +523,7 @@ function undo(title: string, onUndo: () => void | Promise<void>, options: UndoOp
     words,
     lang,
     from: options.from,
+    reason: options.reason,
   }
   records.set(id, record)
   const redo = options.redo && !options.hold ? options.redo : undefined

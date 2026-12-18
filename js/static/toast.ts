@@ -22,6 +22,10 @@
 //                                                      a field, applies it again and says "Rétabli : …"
 //                                                      for 5s (wave 5 slice 4, W3-36); a new change
 //                                                      empties the redo stack
+//   udStatic.toast.undo("Statut : Prêt", restore, { reason: (error) => "Maya l'a déjà expédiée" })
+//                                                      a failed undo or redo says the caller's words
+//                                                      under "Impossible d'annuler" in place of the
+//                                                      title; undefined keeps it (v5.1.0, Δ-279)
 //
 // Timers wait while the pointer or the focus is on a toast, or the page is hidden. While a ud-dialog or
 // ud-sheet is open, a new toast shows in its slot, since everything outside it is inert; the toasts
@@ -102,6 +106,8 @@ export interface UndoOptions {
   hold?: boolean
   /** Runs when the window ends without an undo, or the toast is closed. */
   onCommit?: () => void
+  /** Why an undo or a redo failed, in the caller's words, from what it threw; undefined keeps the title (Δ-279). */
+  reason?: (error: unknown) => string | undefined
   from?: Element | null
   lang?: ToastLanguage
   words?: Partial<ToastWords>
@@ -333,6 +339,8 @@ interface UndoRecord {
   lang: ToastLanguage
   /** Where the change came from, so that toast keeps its region. */
   from?: Element | null
+  /** The caller's words for a failure (Δ-279). */
+  reason?: (error: unknown) => string | undefined
 }
 
 const records = new Map<string, UndoRecord>()
@@ -344,7 +352,17 @@ function commit(record: UndoRecord): void {
   record.onCommit?.()
 }
 
-/** Undoes one entry: closes its toast, runs it, then says so; a failure says so and stays. A redoable entry keeps its record. */
+/** The line under a failed undo or redo: the caller's reason, else the title; a reason that throws keeps the title (Δ-279). */
+function failureLine(record: UndoRecord | undefined, error: unknown, title: string): string {
+  if (!record || !record.reason) return title
+  try {
+    return record.reason(error) || title
+  } catch {
+    return title
+  }
+}
+
+/** Undoes one entry: closes its toast, runs it, then says so; a failure says so, in the caller's words when given, and stays. A redoable entry keeps its record. */
 async function runUndo(entry: UndoEntry): Promise<void> {
   const record = records.get(entry.id)
   const words = record?.words ?? wordsFor(null, undefined, undefined).words
@@ -353,8 +371,8 @@ async function runUndo(entry: UndoEntry): Promise<void> {
   try {
     await undoStack.undo(entry)
     show("success", words.undone, said)
-  } catch {
-    show("danger", words.undoFailed, said)
+  } catch (error) {
+    show("danger", words.undoFailed, { ...said, description: failureLine(record, error, entry.title) })
   } finally {
     if (!entry.redo) records.delete(entry.id)
   }
@@ -371,9 +389,9 @@ async function runRedo(): Promise<void> {
     await undoStack.redo()
     if (record) record.undone = false
     show("success", redoneTitle(words, lang, entry.title), said)
-  } catch {
+  } catch (error) {
     records.delete(entry.id)
-    show("danger", words.redoFailed, { ...said, description: entry.title })
+    show("danger", words.redoFailed, { ...said, description: failureLine(record, error, entry.title) })
   }
 }
 
@@ -385,7 +403,7 @@ function undo(title: string, onUndo: () => void | Promise<void>, options: UndoOp
   const toastId = options.group ? `undo-toast-group-${options.group}` : `undo-toast-${id}`
   const { lang, words } = wordsFor(options.from, options.lang, options.words)
   if (options.group) groupShown.set(options.group, id)
-  const record: UndoRecord = { toastId, hold: Boolean(options.hold), undone: false, committed: false, onCommit: options.onCommit, words, lang, from: options.from }
+  const record: UndoRecord = { toastId, hold: Boolean(options.hold), undone: false, committed: false, onCommit: options.onCommit, words, lang, from: options.from, reason: options.reason }
   records.set(id, record)
   const redo = options.redo && !options.hold ? options.redo : undefined
   const entry: UndoEntry = {

@@ -69,6 +69,21 @@ function Live() {
         >
           Undo that fails
         </Button>
+        <Button
+          variant="secondary"
+          onClick={() =>
+            toast.undo(
+              'Statut : Prêt',
+              () => {
+                throw new Error('shipped');
+              },
+              // The caller's words for the failure (reason, Δ-279): the raw message never shows.
+              { reason: (error) => (error instanceof Error && error.message === 'shipped' ? 'Maya l’a déjà expédiée' : undefined), lang: 'fr' },
+            )
+          }
+        >
+          Undo that fails, with its reason
+        </Button>
         <Button variant="secondary" onClick={() => toast.success('Lien copié', { lang: 'fr' })}>
           Success, 5s
         </Button>
@@ -107,6 +122,7 @@ export default examplePage({
     'DESIGN.md "Toasts and undo": --popover, --shadow-3, --radius-lg; the tone\'s icon (Badge B) with its word; one ghost action and a ghost close; never the accent',
     'D-77: success --toast-duration (5s); an error stays until closed; every timer waits on hover and on focus',
     'D-77: inside an open Dialog, Sheet or Drawer the toasts render in its toast slot (use-overlay)',
+    'Δ-279 (proposed, v5.1.0): reason turns a failed undo or redo into the caller\'s words, the line under "Impossible d\'annuler" in place of the change; a raw error message never shows on its own',
     'Rule 4: it enters on standard and leaves on fast',
   ],
   examples: [
@@ -131,6 +147,10 @@ export default examplePage({
     {
       name: 'Error, stays until closed',
       render: () => <Toast className={box} lang="fr" tone="danger" title="Impossible d'annuler" description="Commande déplacée" onClose={none} />,
+    },
+    {
+      name: 'Undo failed, with its reason',
+      render: () => <Toast className={box} lang="fr" tone="danger" title="Impossible d'annuler" description="Maya l’a déjà expédiée" onClose={none} />,
     },
     {
       name: 'Long title',

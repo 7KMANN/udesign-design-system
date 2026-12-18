@@ -216,48 +216,14 @@ html[data-wbx-frame] #root {
   line-height: var(--text-sm-leading);
 }
 
-/* Wave 5 slice 1 (W5-04, W5-05): the v4 compare harness and the render rows, SpecBlocks under a
-   matrix. Two sides side by side from a 40rem block, stacked under it; each side names its version
-   in words, never colour alone. */
-.wbx-compare {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
-  gap: var(--space-3);
-}
-
-.wbx-compare-side {
-  display: grid;
-  align-content: start;
-  gap: var(--space-2);
-  min-inline-size: 0;
-  margin: 0;
-}
-
-.wbx-compare-caption,
+/* Wave 5 slice 1 (W5-04): the render rows, a SpecBlock under a matrix. (The v4 compare harness beside
+   them went in v5.1.0, Δ-280.) */
 .wbx-render-label {
   margin: 0;
   color: var(--muted-foreground);
   font-size: var(--text-xs);
   line-height: var(--text-xs-leading);
   font-weight: var(--fw-semibold);
-}
-
-.wbx-compare-body {
-  display: grid;
-  gap: var(--space-3);
-  min-inline-size: 0;
-}
-
-/* One example in a compare side: the part, then its words. */
-.wbx-compare-item {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-2);
-  min-inline-size: 0;
-  color: var(--foreground);
-  font-size: var(--text-sm);
-  line-height: var(--text-sm-leading);
 }
 
 .wbx-render {

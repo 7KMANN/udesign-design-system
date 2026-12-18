@@ -15,6 +15,9 @@ import { escapeHandledInside, type OverlayContainer } from "@/components/ui/use-
 //   (place an order, merge two records) gets the neutral confirm (tone "neutral", the accent confirm);
 // - a thing that goes to a trash gets a plain confirm (tone "trash", a secondary confirm);
 // - a delete with no trash and every NocoDB delete get the destructive confirm (the default).
+// D-117 (proposed, amends D-115; Kaleb, 2026-12-17: "Confirm for steps that close or finish
+// (Recommended)"): a step that closes, finishes or hands something off, that others see at once, or
+// with a warning to read first also confirms, neutral, in place of the undo.
 // A confirmed action is not on the undo stack.
 //
 // - On Base UI's AlertDialog since v5.0.0 (W5-09; D-109, Δ-226 proposed), with the registry's
@@ -27,6 +30,10 @@ import { escapeHandledInside, type OverlayContainer } from "@/components/ui/use-
 // - onConfirm may return a promise: while it runs the confirm is pending and the dialog holds
 //   (Escape and Cancel wait, D-40); it closes when the promise resolves; when it rejects the dialog
 //   stays open with the error in an inline Alert, and the confirm can be pressed again.
+// - v5.1.0 (Δ-278 proposed): a refusal can say more than its message. refusal({ error, retry, close })
+//   draws what the danger Alert holds under its title (the causes, a link, an AlertActions way
+//   forward such as "Recharger"); the thrown value reaches it as thrown. retry runs onConfirm again,
+//   close closes the dialog. A refusal that returns nothing, or no refusal, keeps the message line.
 // - Words follow <html lang> (French first); every word is also a prop.
 
 type ConfirmLanguage = "fr" | "en"
@@ -39,6 +46,16 @@ const CONFIRM_WORDS: Record<ConfirmLanguage, { cancel: string; failed: string }>
 const confirmLanguage = (): ConfirmLanguage => (typeof document !== "undefined" && /^en/i.test(document.documentElement.lang) ? "en" : "fr")
 
 type ConfirmTone = "destructive" | "trash" | "neutral"
+
+/** What a refusal is drawn from: the value onConfirm threw or rejected with, and the two ways on. */
+export interface ConfirmRefusal {
+  /** The value onConfirm threw or rejected with, as it was thrown. */
+  error: unknown
+  /** Runs onConfirm again: the confirm holds while it runs, as on its first press. */
+  retry: () => void
+  /** Closes the dialog; the focus goes back as on Cancel. */
+  close: () => void
+}
 
 // The confirm's Button for each tone (D-81, D-115): red for a delete, secondary for the trash, the
 // accent for a step that is not a delete.
@@ -70,6 +87,12 @@ export interface ConfirmDialogProps {
   tone?: ConfirmTone
   /** Runs on confirm. A promise holds the dialog open until it settles. */
   onConfirm: () => void | Promise<void>
+  /**
+   * What the danger Alert holds under its title when onConfirm throws or rejects, in place of the
+   * error's message: the causes, a link, an AlertActions way forward ("Recharger"). Return nothing
+   * (undefined or null) to keep the message line for an error it does not know.
+   */
+  refusal?: (refusal: ConfirmRefusal) => React.ReactNode
   /** Anything more the person must see before choosing, under the description. */
   children?: React.ReactNode
   /** The width: sm (the default here, 320) or md (480). */
@@ -95,6 +118,7 @@ function ConfirmDialog({
   onConfirm,
   onOpenChange,
   open: openProp,
+  refusal,
   size = "sm",
   title,
   tone = "destructive",
@@ -103,8 +127,10 @@ function ConfirmDialog({
   const [uncontrolled, setUncontrolled] = React.useState(defaultOpen ?? false)
   const open = openProp ?? uncontrolled
   const [pending, setPending] = React.useState(false)
-  const [error, setError] = React.useState<string | null>(null)
+  // The thrown value, kept as it was thrown; null while there is no refusal to show.
+  const [error, setError] = React.useState<{ thrown: unknown } | null>(null)
   const cancelRef = React.useRef<HTMLButtonElement>(null)
+  const confirmRef = React.useRef<HTMLButtonElement>(null)
   const words = CONFIRM_WORDS[confirmLanguage()]
   // The children are part of what the dialog says (Δ-255): they sit in a body that describes the
   // dialog after the description. Children React renders as nothing (false, null) give no body, so
@@ -136,7 +162,7 @@ function ConfirmDialog({
     try {
       result = onConfirm()
     } catch (thrown) {
-      setError(thrown instanceof Error ? thrown.message : String(thrown))
+      setError({ thrown })
       return
     }
     if (!result || typeof (result as Promise<void>).then !== "function") {
@@ -150,9 +176,19 @@ function ConfirmDialog({
       setOpen(false)
     } catch (thrown) {
       setPending(false)
-      setError(thrown instanceof Error ? thrown.message : String(thrown))
+      setError({ thrown })
     }
   }
+
+  // The refusal's two ways on. Retry: the pressed control leaves with the Alert, so the confirm,
+  // which shows the wait, takes the focus. Close: as Cancel.
+  const retry = () => {
+    confirmRef.current?.focus()
+    void confirm()
+  }
+  const close = () => requestOpen(false)
+  const message = error ? (error.thrown instanceof Error ? error.thrown.message : String(error.thrown)) : ""
+  const drawn = error && refusal ? refusal({ error: error.thrown, retry, close }) : null
 
   return (
     <AlertDialog.Root
@@ -193,14 +229,14 @@ function ConfirmDialog({
         {error !== null ? (
           <Alert tone="danger" icon live="assertive" data-slot="confirm-dialog-error">
             <AlertTitle>{failedLabel ?? words.failed}</AlertTitle>
-            {error ? <AlertDescription>{error}</AlertDescription> : null}
+            {drawn ?? (message ? <AlertDescription>{message}</AlertDescription> : null)}
           </Alert>
         ) : null}
         <DialogFooter>
           <Button ref={cancelRef} type="button" variant="outline" data-slot="confirm-dialog-cancel" aria-disabled={pending || undefined} onClick={() => requestOpen(false)}>
             {cancelLabel ?? words.cancel}
           </Button>
-          <Button type="button" variant={CONFIRM_VARIANT[tone] ?? "destructive"} data-slot="confirm-dialog-confirm" pending={pending} onClick={() => void confirm()}>
+          <Button ref={confirmRef} type="button" variant={CONFIRM_VARIANT[tone] ?? "destructive"} data-slot="confirm-dialog-confirm" pending={pending} onClick={() => void confirm()}>
             {confirmLabel ?? title}
           </Button>
         </DialogFooter>

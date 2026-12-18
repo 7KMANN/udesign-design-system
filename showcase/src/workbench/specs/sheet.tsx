@@ -2,7 +2,6 @@ import { Button } from '@/components/ui/button';
 import { Lockup } from '@/components/ui/lockup';
 import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { examplePage, FramedExample } from '../example-kit';
-import { sheetCompare } from '../overlay-compare';
 import type { ComponentSpec } from '../types';
 
 const keep = () => undefined;
@@ -148,5 +147,4 @@ export default examplePage({
       'SheetContent portals to <body> unless its container prop names another element (W0-07); the overlay goes with it. The workbench still shows each open state as a frame of its own, because a sheet docks to the viewport\'s edge, not a grid cell\'s.',
     'Static twin': 'None ships: a sheet needs script for its focus trap and dismissal. The static shell opens its nav with the native popover instead (AppShell page).',
   },
-  blocks: [sheetCompare],
 }) satisfies ComponentSpec;

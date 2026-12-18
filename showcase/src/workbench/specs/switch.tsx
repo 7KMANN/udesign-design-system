@@ -1,26 +1,5 @@
-import { useId } from 'react';
 import { Switch } from '@/components/ui/switch';
-import { v4CompareBlock } from '../example-kit';
 import type { ComponentSpec } from '../types';
-import { Switch as V4Switch } from '../v4/switch';
-
-// The v4 compare block (W5-05, W5-07): the same switches on Radix and on Base UI, named by a label.
-const COMPARE = [
-  { label: 'Off', on: false, disabled: false },
-  { label: 'On', on: true, disabled: false },
-  { label: 'On, disabled', on: true, disabled: true },
-] as const;
-
-function CompareSwitches({ version }: { version: 'v4' | 'v5' }) {
-  const base = useId();
-  const Part = version === 'v4' ? V4Switch : Switch;
-  return COMPARE.map((item, index) => (
-    <div key={item.label} className="wbx-compare-item">
-      <Part id={`${base}-${index}`} defaultChecked={item.on} disabled={item.disabled} />
-      <label htmlFor={`${base}-${index}`}>{item.label}</label>
-    </div>
-  ));
-}
 
 // Rows: the real checked value.
 const CHECKED = ['off', 'on'] as const;
@@ -51,5 +30,4 @@ export default {
     <Switch aria-label={cell.label} defaultChecked={cell.values.checked === 'on'} disabled={cell.state === 'disabled'} />
   ),
   measure: ':scope > button',
-  blocks: [v4CompareBlock('Switch', () => <CompareSwitches version="v4" />, () => <CompareSwitches version="v5" />)],
 } satisfies ComponentSpec;
