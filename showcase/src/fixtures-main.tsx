@@ -717,8 +717,9 @@ function OverlayNesting() {
 // - ?fixture=toasts: each button fires one toast call on the page's one Toaster; ran counts the changes
 //   still applied, sent counts the holds that ended without an undo.
 // - ?fixture=dialogs: a Dialog in each size, a Sheet on each side (the left one a navigation sheet
-//   with no description), a ConfirmDialog whose action can be refused, a Drawer with and without snap
-//   points, and a Tooltip with a shortcut.
+//   with no description), a ConfirmDialog whose action can be refused, one whose children hold a long
+//   address and a long name, one whose only child renders nothing (Δ-255), a Drawer with and without
+//   snap points, and a Tooltip with a shortcut.
 const slice3 = new URLSearchParams(location.search);
 if (slice3.get('fixture') === 'toasts' || slice3.get('fixture') === 'dialogs') {
   // design-ok: a test fixture that shows both profiles (AGENTS.md rule 6).
@@ -812,6 +813,11 @@ function Toasts() {
   );
 }
 
+/** A warning with nothing to say renders nothing, as a product's conditional one does (Δ-255). */
+function NoWarning() {
+  return null;
+}
+
 function Dialogs() {
   const [refuse, setRefuse] = useState(false);
   const [deleted, setDeleted] = useState(0);
@@ -892,6 +898,40 @@ function Dialogs() {
         <span>
           Supprimées <output data-testid="deleted">{deleted}</output>
         </span>
+        <ConfirmDialog
+          trigger={
+            <Button variant="secondary" data-testid="open-confirm-long">
+              Fermer la boutique
+            </Button>
+          }
+          title="Fermer la boutique"
+          description="Les commandes s'arrêtent."
+          tone="neutral"
+          onConfirm={() => undefined}
+        >
+          <p className="m-0 break-words">
+            Le lien https://boutique.exemple.test/brasseriedulac/commandesdenoel2026fermeturedescommandesetdesepreuvesdeproduction ne
+            mènera plus nulle part.
+          </p>
+          <ul className="m-0 grid list-none gap-1 p-0">
+            <li className="truncate" data-testid="confirm-long-name">
+              Épreuve finale approuvée, t-shirts de Noël de la Brasserie du Lac, devant, dos et manches.pdf
+            </li>
+          </ul>
+        </ConfirmDialog>
+        <ConfirmDialog
+          trigger={
+            <Button variant="secondary" data-testid="open-confirm-nothing">
+              Archiver
+            </Button>
+          }
+          title="Archiver la commande"
+          description="Elle va dans la corbeille."
+          tone="trash"
+          onConfirm={() => undefined}
+        >
+          <NoWarning />
+        </ConfirmDialog>
       </div>
       <div className="flex flex-wrap gap-2">
         <Drawer>

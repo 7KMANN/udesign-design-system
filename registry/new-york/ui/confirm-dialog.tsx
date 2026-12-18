@@ -108,7 +108,8 @@ function ConfirmDialog({
   const words = CONFIRM_WORDS[confirmLanguage()]
   // The children are part of what the dialog says (Δ-255): they sit in a body that describes the
   // dialog after the description. Children React renders as nothing (false, null) give no body, so
-  // aria-describedby never names a missing id.
+  // aria-describedby never names a missing id; a child component that returns null gives an empty
+  // body, hidden, which adds nothing to the description.
   const descriptionId = React.useId()
   const bodyId = React.useId()
   const hasBody = React.Children.toArray(children).length > 0
@@ -181,8 +182,11 @@ function ConfirmDialog({
           {description ? <DialogDescription id={descriptionId}>{description}</DialogDescription> : null}
         </DialogHeader>
         {hasBody ? (
-          // The content's own 16px gap, kept inside the body, so nothing moves.
-          <div data-slot="confirm-dialog-body" id={bodyId} className="grid min-w-0 gap-4">
+          // The content's own 16px gap and its one column, minmax(0, 1fr), kept inside the body, so
+          // nothing moves: a long address wraps and a truncated name truncates within the dialog's
+          // width. A child component that renders nothing leaves the body empty, and an empty body
+          // takes no row and no gap, as no children did.
+          <div data-slot="confirm-dialog-body" id={bodyId} className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-4 empty:hidden">
             {children}
           </div>
         ) : null}

@@ -316,6 +316,12 @@ test.describe("Toaster (W2-19)", () => {
     expect(await shown(close)).toBe(true)
     const box = (await close.boundingBox())!
     expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(44)
+    // Reachable: in view, above the dialog's content and not clipped by its scroll box, so a tap
+    // (Playwright's, which waits until the close takes the touch) closes the toast.
+    await expect(close).toBeInViewport()
+    await close.tap()
+    await expect(lone).toHaveCount(0)
+    await expect(dialog).toBeVisible()
     await context.close()
   })
 
@@ -421,6 +427,43 @@ test.describe("ConfirmDialog (W2-20)", () => {
     const cancel = (await dialog.getByRole("button", { name: "Annuler" }).boundingBox())!
     expect(confirm.x + confirm.width).toBeLessThanOrEqual(box.x + box.width)
     expect(confirm.y + confirm.height).toBeLessThanOrEqual(cancel.y)
+  })
+
+  // The children sit in a body of their own (Δ-255): its one column is the content's, minmax(0, 1fr),
+  // so a long address wraps and a long name truncates inside the dialog instead of widening it.
+  test("at 375 a long address and a truncated name among its children stay inside it (Δ-255)", async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 })
+    await page.getByTestId("open-confirm-long").click()
+    const dialog = page.getByRole("alertdialog", { name: "Fermer la boutique" })
+    await settle(dialog)
+    expect(await dialog.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true)
+    const box = (await dialog.boundingBox())!
+    for (const child of await dialog.locator('[data-slot="confirm-dialog-body"] > *').all()) {
+      const inner = (await child.boundingBox())!
+      expect(inner.x + inner.width).toBeLessThanOrEqual(box.x + box.width)
+    }
+    // The name is longer than its line and truncates, where a widened column held it whole.
+    expect(await page.getByTestId("confirm-long-name").evaluate((el) => el.scrollWidth > el.clientWidth)).toBe(true)
+  })
+
+  // A child that renders nothing (a warning with nothing to say) leaves an empty body, which takes no
+  // row and no gap (Δ-255): the header and the footer are as far apart as with no children, as in v5.0.0.
+  test("a child that renders nothing leaves the gap between the header and the footer as it was (Δ-255)", async ({ page }) => {
+    const gap = async (open: string) => {
+      await page.getByTestId(open).click()
+      const dialog = page.getByRole("alertdialog")
+      await settle(dialog)
+      const header = (await dialog.locator('[data-slot="dialog-header"]').boundingBox())!
+      const footer = (await dialog.locator('[data-slot="dialog-footer"]').boundingBox())!
+      const measured = footer.y - (header.y + header.height)
+      await page.keyboard.press("Escape")
+      await expect(dialog).toHaveCount(0)
+      return measured
+    }
+    const none = await gap("open-confirm")
+    const nothing = await gap("open-confirm-nothing")
+    expect(nothing).toBeCloseTo(none, 0)
+    expect(none).toBeCloseTo(16, 0)
   })
 })
 
