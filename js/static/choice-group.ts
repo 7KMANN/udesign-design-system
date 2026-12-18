@@ -31,6 +31,8 @@ export interface StaticChoice {
   swatch?: string
   /** Rows only: a short figure at the row's end, such as a price. */
   detail?: string
+  /** Rows only: a second line under the label, quiet, that describes the radio (Δ-271). */
+  description?: string
 }
 
 export interface ChoiceGroupOptions {
@@ -60,22 +62,28 @@ export interface SwatchPickerOptions extends Omit<ChoiceGroupOptions, "variant">
 
 /** The id of a group's note: the group's id, else its name, plus "-note". */
 const noteIdOf = (options: ChoiceGroupOptions) => `${options.id ?? options.name ?? "ud-choice"}-note`
+/** The id of a row's description: the group's id, else its name, plus "-description-" and the row's index. */
+const descriptionIdOf = (options: ChoiceGroupOptions, index: number) => `${options.id ?? options.name ?? "ud-choice"}-description-${index}`
 
-function choiceMarkup(choice: StaticChoice, options: Required<Pick<ChoiceGroupOptions, "variant">> & ChoiceGroupOptions, chosen: string | null, stop: string | undefined, unavailableWord: string): string {
+const filled = (text: string | undefined | null) => text !== undefined && text !== null && String(text).trim() !== ""
+
+function choiceMarkup(choice: StaticChoice, index: number, options: Required<Pick<ChoiceGroupOptions, "variant">> & ChoiceGroupOptions, chosen: string | null, stop: string | undefined, unavailableWord: string): string {
   const unavailable = Boolean(choice.disabled)
   const { variant } = options
-  const detailed = variant === "rows" && choice.detail !== undefined && choice.detail !== null && String(choice.detail).trim() !== ""
+  const detailed = variant === "rows" && filled(choice.detail)
+  // A row's second line describes its radio and is not part of its name (Δ-271).
+  const descriptionId = variant === "rows" && filled(choice.description) ? descriptionIdOf(options, index) : null
   // The whole name in one string: the label, the detail, the words for a choice that cannot be had.
   const name = [choice.label, detailed ? choice.detail : null, unavailable ? unavailableWord : null].filter((part) => part !== null).join(", ")
   // A button or a segment shows its words; a swatch or a row carries more than its label shows.
   const needsName = (variant !== "button" && variant !== "segmented") || unavailable
-  const open = `<button class="ud-choice" type="button" role="radio" data-slot="choice-group-item"${attr("value", choice.value)}${attr("aria-checked", choice.value === chosen ? "true" : "false")}${attr("tabindex", choice.value === stop ? "0" : "-1")}${attr("data-unavailable", unavailable ? "true" : null)}${attr("disabled", unavailable || Boolean(options.disabled))}${attr("aria-label", needsName ? name : null)}>`
+  const open = `<button class="ud-choice" type="button" role="radio" data-slot="choice-group-item"${attr("value", choice.value)}${attr("aria-checked", choice.value === chosen ? "true" : "false")}${attr("tabindex", choice.value === stop ? "0" : "-1")}${attr("data-unavailable", unavailable ? "true" : null)}${attr("disabled", unavailable || Boolean(options.disabled))}${attr("aria-label", needsName ? name : null)}${attr("aria-describedby", descriptionId)}>`
   let inner: string
   if (variant === "swatch") {
     // One declaration: a ";" or a brace in the data cannot add another.
     inner = `<span class="ud-choice-swatch"${attr("style", `--swatch: ${(choice.swatch ?? "transparent").replace(/[;{}]/g, "")}`)}></span>`
   } else if (variant === "rows") {
-    inner = `<span class="ud-choice-mark"></span><span class="ud-choice-label">${esc(choice.label)}</span>${detailed ? `<span class="ud-choice-detail">${esc(choice.detail)}</span>` : ""}`
+    inner = `<span class="ud-choice-mark"></span><span class="ud-choice-label">${esc(choice.label)}</span>${detailed ? `<span class="ud-choice-detail">${esc(choice.detail)}</span>` : ""}${descriptionId ? `<span class="ud-choice-description"${attr("id", descriptionId)}>${esc(choice.description)}</span>` : ""}`
   } else if (variant === "segmented") {
     // data-text: a hidden 600 copy reserves the chosen label's width (W3-25), as the React segment does.
     inner = `<span class="ud-choice-label"${attr("data-text", choice.label)}>${esc(choice.label)}</span>`
@@ -97,7 +105,7 @@ export function markup(options: ChoiceGroupOptions): string {
   const noteId = options.note ? noteIdOf(options) : null
   const columns = variant === "button" ? choiceColumnVars(options.choices.length).map(([name, count]) => `${name}: ${count}`).join("; ") : null
   const intrinsic = choiceIntrinsic(options.choices.length, variant)
-  const items = options.choices.map((choice) => choiceMarkup(choice, { ...options, variant }, chosen, stop, unavailableWord)).join("")
+  const items = options.choices.map((choice, index) => choiceMarkup(choice, index, { ...options, variant }, chosen, stop, unavailableWord)).join("")
   return (
     `<div class="ud-choice-group"${attr("id", options.id)} data-slot="choice-group"${attr("data-variant", variant)}${attr("data-name", options.name)}${attr("style", `--choice-intrinsic: ${intrinsic}rem`)}>` +
     `<div class="ud-choice-group-items" role="radiogroup" data-slot="choice-group-items"${attr("data-variant", variant)}${attr("aria-label", options.label)}${attr("aria-labelledby", options.labelledBy)}${attr("aria-describedby", noteId)}${attr("aria-disabled", options.disabled ? "true" : null)}${attr("style", columns)}>` +

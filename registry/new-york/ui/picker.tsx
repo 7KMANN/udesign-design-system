@@ -39,6 +39,17 @@ export interface PickerOption {
   /** Other words that find it: a code, a former name. */
   keywords?: readonly string[]
   disabled?: boolean
+  /**
+   * A second line under the label, quiet: what tells two options apart (a carrier's service, a
+   * client's town). It describes the option (aria-describedby), and the row grows to 48, as a Menu
+   * item's does (D-78). A string description also finds it. Δ-271 (proposed).
+   */
+  description?: React.ReactNode
+  /**
+   * Quiet text at the row's end in tabular figures: a date, a total, a delay. Read in the option's
+   * name, after its label. Δ-271 (proposed).
+   */
+  detail?: React.ReactNode
 }
 
 export interface PickerGroup {
@@ -107,11 +118,20 @@ const isGrouped = (items: PickerItems): items is readonly PickerGroup[] => items
 /** Lower case with the accents taken off, so "theo" finds "Théo". */
 const fold = (text: string) => text.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase()
 
-/** Does an option match the search? Its label or one of its keywords holds the query. */
+// No second line and no detail: nothing at all, what a condition gives where there is none (false,
+// true, null, ""), a blank string and an empty list, as a ChoiceGroup row's detail.
+const hasText = (node: React.ReactNode) =>
+  node !== undefined && node !== null && typeof node !== "boolean" && !(typeof node === "string" && node.trim() === "") && !(Array.isArray(node) && node.length === 0)
+
+/** Does an option match the search? Its label, one of its keywords or a string description holds the query. */
 export function pickerMatches(option: PickerOption, query: string): boolean {
   const q = fold(query.trim())
   if (!q) return true
-  return fold(option.label).includes(q) || (option.keywords ?? []).some((word) => fold(word).includes(q))
+  return (
+    fold(option.label).includes(q) ||
+    (option.keywords ?? []).some((word) => fold(word).includes(q)) ||
+    (typeof option.description === "string" && fold(option.description).includes(q))
+  )
 }
 
 /** The options with the chosen ones first, in their own order, then the rest; group by group when grouped. */
@@ -337,6 +357,7 @@ function Picker(props: PickerProps) {
   const host = useHostContainer(anchorNode, container)
   const region = useRegionAttributes(anchorNode)
   const guardRef = useEscapeGuard<HTMLDivElement>()
+  const optionId = React.useId()
   const popupNode = React.useRef<HTMLDivElement>(null)
   // The focus goes back to the trigger when it closes (plan 3.5), even where a press on a button does
   // not focus it (WebKit, Safari): Base UI would otherwise return it to what had it before.
@@ -358,6 +379,10 @@ function Picker(props: PickerProps) {
   const option = (o: PickerOption) => {
     const isChosen = chosenSet.has(o.value)
     const isMixed = !isChosen && mixedSet.has(o.value)
+    const described = hasText(o.description)
+    const detailed = hasText(o.detail)
+    // A value may hold spaces, which an id cannot.
+    const descriptionId = described ? `${optionId}-description-${encodeURIComponent(o.value)}` : undefined
     return (
       <ComboboxPrimitive.Item
         key={o.value}
@@ -365,7 +390,8 @@ function Picker(props: PickerProps) {
         disabled={o.disabled}
         data-slot="picker-option"
         data-mixed={isMixed || undefined}
-        className={comboboxItemClasses}
+        aria-describedby={descriptionId}
+        className={cn(comboboxItemClasses, described && "min-h-12")}
         onPointerDownCapture={tapSelects}
       >
         {o.icon ? (
@@ -373,10 +399,29 @@ function Picker(props: PickerProps) {
             {o.icon}
           </span>
         ) : null}
-        <span className="min-w-0 flex-1 truncate">
-          {o.label}
-          {isMixed ? <span className="sr-only">{`, ${words.mixed}`}</span> : null}
+        <span className="grid min-w-0 flex-1">
+          {/* With a detail, its whole name in one box, label and detail: as two boxes, Chromium puts a space before the comma. */}
+          <span aria-hidden={detailed || undefined} className="min-w-0 truncate">
+            {o.label}
+            {isMixed && !detailed ? <span className="sr-only">{`, ${words.mixed}`}</span> : null}
+          </span>
+          {described ? (
+            <span aria-hidden="true" id={descriptionId} data-slot="picker-option-description" className="min-w-0 truncate text-[length:var(--text-sm,0.875rem)] leading-[var(--text-sm-leading,1.25rem)] text-[var(--muted-foreground)]">
+              {o.description}
+            </span>
+          ) : null}
         </span>
+        {detailed ? (
+          <>
+            <span aria-hidden="true" data-slot="picker-option-detail" className="shrink-0 text-end text-[length:var(--text-sm,0.875rem)] leading-[var(--text-sm-leading,1.25rem)] text-[var(--muted-foreground)] [font-family:var(--font-numeric)] [font-variant-numeric:var(--font-numeric-variant)]">
+              {o.detail}
+            </span>
+            <span className="sr-only">
+              {o.label}, {o.detail}
+              {isMixed ? `, ${words.mixed}` : null}
+            </span>
+          </>
+        ) : null}
         <span aria-hidden="true" data-slot="picker-mark" className="ml-auto flex size-4 shrink-0 items-center justify-center">
           {isChosen ? <Check /> : isMixed ? <Minus className="text-[var(--muted-foreground)]" /> : null}
         </span>

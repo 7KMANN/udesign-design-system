@@ -392,3 +392,26 @@ test.describe("production table (W2-18)", () => {
     expect(after.violations.filter((violation) => !known.has(violation.id)).map((violation) => `${violation.id}: ${violation.help}`)).toEqual([])
   })
 })
+
+// v5.1.0 slice C (Δ-271 proposed): an option with a second line grows to 48, as a menu item's does
+// (D-78), on a mouse in operations too, where a one-line option is 32. The workbench frame on its own.
+test("a Picker option with a description is at least 48px high (Δ-271)", async ({ page }) => {
+  await page.setViewportSize({ width: 1024, height: 800 })
+  await page.goto(`/?embed=1&page=system&design=operations&theme=light&viewport=desktop&tokens=current&component=picker&wbframe=${encodeURIComponent("picker:Open, a second line and a detail")}`)
+  const popup = page.locator('[data-slot="picker-content"]')
+  await expect(popup).toBeVisible({ timeout: 30_000 })
+  await page.evaluate(() => document.fonts.ready)
+  const described = popup.getByRole("option", { name: "Purolator Ground, $18.40" })
+  await expect(described).toHaveAccessibleDescription("Door to door, signed for")
+  const plain = popup.getByRole("option", { name: "Local courier, $9.00" })
+  const [tall, short] = [(await described.boundingBox())!, (await plain.boundingBox())!]
+  expect(tall.height).toBeGreaterThanOrEqual(47.5)
+  expect(short.height, "an option with no second line keeps the control's height").toBeLessThan(47.5)
+  // The second line under the label, the price at the end on the label's row.
+  const label = (await described.locator("span.truncate").first().boundingBox())!
+  const second = (await described.locator('[data-slot="picker-option-description"]').boundingBox())!
+  const price = (await described.locator('[data-slot="picker-option-detail"]').boundingBox())!
+  expect(second.y).toBeGreaterThanOrEqual(label.y + label.height - 0.5)
+  expect(price.x).toBeGreaterThan(label.x + label.width)
+  expect(price.x + price.width).toBeLessThanOrEqual(tall.x + tall.width)
+})

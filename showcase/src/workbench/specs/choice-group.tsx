@@ -16,6 +16,8 @@ const choiceFor = (cell: MatrixCell): Choice => ({
   // design-ok: a product colour, the swatch's own data (ban 3 allows it).
   swatch: cell.values.variant === 'swatch' ? '#1f2a44' : undefined,
   detail: cell.values.variant === 'rows' ? '$0.00' : undefined,
+  // Δ-271 (proposed): a row's second line, quiet, under the label; the other variants take none.
+  description: cell.values.variant === 'rows' ? 'Logo on the chest' : undefined,
 });
 
 export default {
@@ -32,6 +34,7 @@ export default {
     'Ban 20: 44px targets on touch',
     'D-49: a few short options as buttons',
     'D-59: options chosen by their detail are rows',
+    'Δ-271 (proposed): a row may carry a quiet second line under its label, which describes its radio',
     'D-93 (proposed, amends D-49): a few views or modes in a toolbar are segmented; the knob does not slide',
     'D-83 (proposed): the static ud-choice-group runs the same choice-group-core.ts',
     'DESIGN.md Interaction states: selected is more than a colour shift',
@@ -71,7 +74,7 @@ export default {
             label: 'Size',
             lang: 'en',
             variant: cell.values.variant as ChoiceGroupProps['variant'],
-            choices: [{ value: choice.value, label: String(choice.label), disabled: choice.disabled, swatch: choice.swatch, detail: choice.detail === undefined ? undefined : String(choice.detail) }],
+            choices: [{ value: choice.value, label: String(choice.label), disabled: choice.disabled, swatch: choice.swatch, detail: choice.detail === undefined ? undefined : String(choice.detail), description: choice.description === undefined ? undefined : String(choice.description) }],
             value: cell.values.choice === 'chosen' ? 'm' : null,
             disabled: cell.state === 'disabled',
           })}

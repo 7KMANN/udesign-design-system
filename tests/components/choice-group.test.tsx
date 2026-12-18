@@ -354,3 +354,40 @@ describe("ChoiceGroup rows", () => {
     expect((await axe.run(container)).violations).toEqual([])
   })
 })
+
+// v5.1.0 slice C (Δ-271 proposed): a rows choice with a second line under its label.
+describe("ChoiceGroup rows with a description (Δ-271)", () => {
+  const options: Choice[] = [
+    { value: "both", label: "Broderie devant et dos", detail: "79 $", description: "Logo au cœur, nom au dos" },
+    { value: "front", label: "Broderie devant seulement", detail: "53 $" },
+    { value: "back", label: "Broderie au dos seulement", detail: "59 $", description: "Nom au dos", disabled: true },
+  ]
+
+  it("a rows choice with a description shows it under the label and describes the radio (Δ-271)", () => {
+    render(<ChoiceGroup aria-label="Option" variant="rows" choices={options} unavailableLabel="non disponible" />)
+    const both = screen.getByRole("radio", { name: "Broderie devant et dos, 79 $" })
+    expect(both).toHaveAccessibleDescription("Logo au cœur, nom au dos")
+    const description = both.querySelector('[data-slot="choice-description"]')!
+    expect(description).toHaveTextContent("Logo au cœur, nom au dos")
+    expect(description).toHaveAttribute("aria-hidden", "true")
+    // After the label and the detail, on a line of its own, quiet.
+    expect([...both.children].map((child) => child.getAttribute("data-slot") ?? child.getAttribute("class"))).toEqual(
+      expect.arrayContaining(["choice-label", "choice-detail", "choice-description"]),
+    )
+    expect(both.lastElementChild?.previousElementSibling).toBe(description)
+    expect(description).toHaveClass("basis-full", "ps-7", "text-[length:var(--text-sm,0.875rem)]", "text-[var(--muted-foreground)]", "group-disabled:text-inherit")
+    expect(screen.getByRole("radio", { name: "Broderie devant seulement, 53 $" })).not.toHaveAccessibleDescription()
+    expect(screen.getByRole("radio", { name: "Broderie au dos seulement, 59 $, non disponible" })).toHaveAccessibleDescription("Nom au dos")
+  })
+
+  it("the button and swatch variants ignore a description (Δ-271)", () => {
+    render(<ChoiceGroup aria-label="Taille" choices={[{ value: "M", label: "M", description: "Coupe ample" }]} />)
+    expect(screen.getByRole("radio", { name: "M" })).not.toHaveAccessibleDescription()
+    expect(document.querySelector('[data-slot="choice-description"]')).toBeNull()
+  })
+
+  it("renders rows with a description without axe violations (Δ-271)", async () => {
+    const { container } = render(<ChoiceGroup aria-label="Option" variant="rows" choices={options} value="both" unavailableLabel="non disponible" />)
+    expect((await axe.run(container)).violations).toEqual([])
+  })
+})

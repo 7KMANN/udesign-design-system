@@ -3632,6 +3632,19 @@ html:has(.ud-dialog:modal, .ud-sheet:modal) { overflow: hidden; }
 /* v5.1.0 slice B (board): its rules here. */
 
 /* v5.1.0 slice C (choice detail): its rules here. */
+/* A rows choice's second line (Δ-271 proposed): under the label, on a line of its own, lined up with
+   the label past the mark (1rem) and the gap; quiet, a step smaller. A choice that cannot be had keeps
+   its disabled colour. The React row draws the same (choice-group.tsx). */
+.ud-choice-description {
+  flex-basis: 100%;
+  min-width: 0;
+  padding-inline-start: calc(1rem + var(--space-3));
+  color: var(--muted-foreground);
+  font-size: var(--text-sm, 0.875rem);
+  line-height: var(--text-sm-leading, 1.25rem);
+  overflow-wrap: anywhere;
+}
+.ud-choice:disabled .ud-choice-description { color: inherit; }
 
 /* v5.1.0 slice D (app shell): its rules here. */
 

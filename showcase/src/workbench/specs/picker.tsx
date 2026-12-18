@@ -37,6 +37,13 @@ const OWNERS: PickerGroup[] = [
   { label: 'DTF and packing', options: [person('Samuel'), person('Maya', ['me'])] },
 ];
 
+// Δ-271 (proposed): options told apart by a second line, with a figure at their end.
+const SHIPPING: PickerOption[] = [
+  { value: 'purolator', label: 'Purolator Ground', description: 'Door to door, signed for', detail: '$18.40' },
+  { value: 'canada-post', label: 'Canada Post Expedited', description: 'To the nearest post office', detail: '$14.95' },
+  { value: 'courier', label: 'Local courier', detail: '$9.00' },
+  { value: 'pickup', label: 'Pickup at the shop', description: 'Granby, Monday to Friday, 8 to 5', detail: '$0.00' },
+];
 const COLOURS: PickerOption[] = ['Navy', 'Black', 'Heather grey', 'Forest', 'Maroon', 'White'].map((label) => ({ value: label.toLowerCase(), label }));
 
 /** A live picker: one choice, applied at once. */
@@ -153,6 +160,7 @@ export default examplePage({
     'D-85 (proposed): modal; its backdrop takes the closing press',
     'D-80 (proposed): below 768px it opens on the bottom edge; opened by touch, the search waits for a tap so the keyboard does not cover the list',
     'Rule 3: loading keeps the options; the spinner waits --motion-delay-indicator',
+    'Δ-271 (proposed): an option may carry a quiet second line (its description, 48 high, as a menu item) and a detail at its end in tabular figures, read in its name',
     'Plan 3.5: the focus starts in the search; Up and Down wrap; Home, End; Enter picks; Space types a space; Esc closes and returns the focus',
   ],
   states: ['rest', 'hover', 'pressed', 'focus-visible', 'disabled'],
@@ -228,6 +236,16 @@ export default examplePage({
         <FramedExample component="picker" example="Open, create row" title="Picker, open with the create row" width={1024} height="16rem">
           <Stage note="Only where the page can create: onCreate turns the row on.">
             <OpenPicker items={COLOURS} label="Colour" value="navy" search="Royal blue" onCreate={keep} />
+          </Stage>
+        </FramedExample>
+      ),
+    },
+    {
+      name: 'Open, a second line and a detail',
+      render: () => (
+        <FramedExample component="picker" example="Open, a second line and a detail" title="Picker, open with options that carry a second line and a price" width={1024} height="24rem">
+          <Stage note="The second line describes the option and grows it to 48; the price is read in its name. An option with neither stays one line.">
+            <OpenPicker items={SHIPPING} label="Shipping" value="purolator" />
           </Stage>
         </FramedExample>
       ),

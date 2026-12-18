@@ -51,7 +51,7 @@ const MIRROR = {
   alert: ["ud-alert", "ud-alert-neutral", "ud-alert-info", "ud-alert-success", "ud-alert-warning", "ud-alert-danger", "ud-alert-progress", "ud-alert-brand", "ud-alert-title", "ud-alert-description", "ud-alert-icon", "ud-alert-actions", "ud-alert-dismiss", "ud-alert-flush"],
   select: "Base UI behaviour, and a native <select> is ban 9",
   "native-select": ["ud-native-select"],
-  "choice-group": ["ud-choice-group", "ud-choice-group-items", "ud-choice", "ud-choice-label", "ud-choice-swatch", "ud-choice-mark", "ud-choice-detail", "ud-choice-group-note"],
+  "choice-group": ["ud-choice-group", "ud-choice-group-items", "ud-choice", "ud-choice-label", "ud-choice-swatch", "ud-choice-mark", "ud-choice-detail", "ud-choice-description", "ud-choice-group-note"],
   gallery: ["ud-gallery", "ud-gallery-main", "ud-gallery-thumbs", "ud-gallery-thumb", "ud-gallery-whole", "ud-gallery-view", "ud-gallery-view-close"],
   // W4-13 (D-98): ud-description-list-dense is variant="dense"'s twin.
   "description-list": ["ud-description-list", "ud-description-list-dense"],
@@ -1055,6 +1055,35 @@ test("no text arrow stands in for an icon: the phone trail's back mark is the Ch
 // v5.1.0 slice B (figures, table, board): its tests here.
 
 // v5.1.0 slice C (pickers and menus): its tests here.
+// Δ-271 (proposed): a rows choice's second line. The static twin writes it and ties it to its radio;
+// the stylesheet puts it on a line of its own, past the mark, quiet. Python writes the same bytes
+// (py/tests/cases.json, tests/static-build.test.mjs).
+test("ChoiceGroup rows: a description is a line of its own under the label that describes the radio (Δ-271)", async () => {
+  const { JSDOM } = await import("jsdom")
+  const { window } = new JSDOM("<!doctype html><html lang=\"fr-CA\"><body></body></html>", { runScripts: "outside-only" })
+  window.eval(fs.readFileSync(path.join(root, "dist/ud-static.js"), "utf8"))
+  const choices = [
+    { value: "both", label: "Devant et dos", detail: "79 $", description: "Logo au cœur, nom au dos" },
+    { value: "front", label: "Devant seulement", detail: "53 $" },
+  ]
+  window.document.body.innerHTML = window.udStatic.markup.choiceGroup({ variant: "rows", id: "option", label: "Option", choices })
+  const [both, front] = window.document.querySelectorAll('[role="radio"]')
+  const description = both.querySelector(".ud-choice-description")
+  assert.ok(description, "the rows choice writes its description")
+  assert.equal(description.textContent, "Logo au cœur, nom au dos")
+  assert.equal(both.getAttribute("aria-describedby"), description.id)
+  assert.equal(description.id, "option-description-0")
+  assert.equal(both.getAttribute("aria-label"), "Devant et dos, 79 $", "the description is not in the name")
+  assert.equal(front.hasAttribute("aria-describedby"), false)
+  window.document.body.innerHTML = window.udStatic.markup.choiceGroup({ label: "Taille", choices: [{ value: "M", label: "M", description: "Coupe ample" }] })
+  assert.equal(window.document.querySelector(".ud-choice-description"), null, "a button ignores a description")
+  const rule = rules.find((r) => r.selector === ".ud-choice-description")
+  assert.ok(rule, "css/components.css styles .ud-choice-description")
+  assert.match(rule.body, /flex-basis:\s*100%/, "a line of its own")
+  assert.match(rule.body, /padding-inline-start:\s*calc\(1rem \+ var\(--space-3\)\)/, "lined up with the label, past the mark and the gap")
+  assert.match(rule.body, /color:\s*var\(--muted-foreground\)/, "quiet")
+  assert.ok(rules.some((r) => r.selector === ".ud-choice:disabled .ud-choice-description" && /color:\s*inherit/.test(r.body)), "a choice that cannot be had keeps its disabled colour")
+})
 
 // v5.1.0 slice D (shell and record): its tests here.
 

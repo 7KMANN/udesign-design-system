@@ -59,9 +59,11 @@ def _has_detail(detail: object) -> bool:
     return detail is not None and str(detail).strip() != ''
 
 
-def _choice(choice: dict, variant: str, chosen: Optional[str], stop: Optional[str], word: str, group_disabled: bool) -> str:
+def _choice(choice: dict, index: int, base: str, variant: str, chosen: Optional[str], stop: Optional[str], word: str, group_disabled: bool) -> str:
     unavailable = bool(choice.get('disabled'))
     detailed = variant == 'rows' and _has_detail(choice.get('detail'))
+    # A row's second line describes its radio and is not part of its name (Δ-271).
+    description_id = '%s-description-%d' % (base, index) if variant == 'rows' and _has_detail(choice.get('description')) else None
     parts = [choice['label']]
     if detailed:
         parts.append(str(choice['detail']))
@@ -70,21 +72,23 @@ def _choice(choice: dict, variant: str, chosen: Optional[str], stop: Optional[st
     name = ', '.join(str(part) for part in parts)
     # A button or a segment shows its words; a swatch or a row carries more than its label shows.
     needs_name = variant not in ('button', 'segmented') or unavailable
-    opened = '<button class="ud-choice" type="button" role="radio" data-slot="choice-group-item"%s%s%s%s%s%s>' % (
+    opened = '<button class="ud-choice" type="button" role="radio" data-slot="choice-group-item"%s%s%s%s%s%s%s>' % (
         attr('value', choice['value']),
         attr('aria-checked', 'true' if choice['value'] == chosen else 'false'),
         attr('tabindex', '0' if choice['value'] == stop else '-1'),
         attr('data-unavailable', 'true' if unavailable else None),
         attr('disabled', unavailable or group_disabled),
         attr('aria-label', name if needs_name else None),
+        attr('aria-describedby', description_id),
     )
     if variant == 'swatch':
         swatch = re.sub(r'[;{}]', '', choice.get('swatch') or 'transparent')
         inner = '<span class="ud-choice-swatch"%s></span>' % attr('style', '--swatch: ' + swatch)
     elif variant == 'rows':
-        inner = '<span class="ud-choice-mark"></span><span class="ud-choice-label">%s</span>%s' % (
+        inner = '<span class="ud-choice-mark"></span><span class="ud-choice-label">%s</span>%s%s' % (
             esc(choice['label']),
             '<span class="ud-choice-detail">%s</span>' % esc(choice['detail']) if detailed else '',
+            '<span class="ud-choice-description"%s>%s</span>' % (attr('id', description_id), esc(choice['description'])) if description_id else '',
         )
     elif variant == 'segmented':
         # data-text: a hidden 600 copy reserves the chosen label's width (W3-25), as the React segment does.
@@ -112,12 +116,13 @@ def choice_group(
     available = [choice for choice in choices if not choice.get('disabled')]
     chosen = value if value is not None and any(choice['value'] == value for choice in available) else None
     stop = chosen if chosen is not None else (None if disabled or not available else available[0]['value'])
-    note_id = '%s-note' % (id if id is not None else name if name is not None else 'ud-choice') if note else None
+    base = id if id is not None else name if name is not None else 'ud-choice'
+    note_id = '%s-note' % base if note else None
     columns: Optional[str] = None
     if variant == 'button':
         columns = '; '.join('--choice-columns-%d: %d' % (i + 1, choice_columns(len(choices), r)) for i, r in enumerate(CHOICE_RANGES))
     intrinsic = choice_intrinsic(len(choices), variant)
-    items = ''.join(_choice(choice, variant, chosen, stop, word, disabled) for choice in choices)
+    items = ''.join(_choice(choice, index, base, variant, chosen, stop, word, disabled) for index, choice in enumerate(choices))
     out: List[str] = [
         '<div class="ud-choice-group"%s data-slot="choice-group"%s%s%s>' % (
             attr('id', id), attr('data-variant', variant), attr('data-name', name), attr('style', '--choice-intrinsic: %srem' % num(intrinsic))),

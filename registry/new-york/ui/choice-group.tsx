@@ -21,6 +21,12 @@ export interface Choice {
    * counts: pass undefined for none.
    */
   detail?: React.ReactNode
+  /**
+   * Rows only: a second line under the label, quiet, what the label leaves out (where the logo goes,
+   * what the price includes). It describes the radio (aria-describedby) and is not part of its name.
+   * The button and swatch variants ignore it. Δ-271 (proposed).
+   */
+  description?: React.ReactNode
 }
 
 export interface ChoiceGroupProps extends Omit<React.HTMLAttributes<HTMLDivElement>, "onChange" | "defaultValue"> {
@@ -168,9 +174,10 @@ const ChoiceGroup = React.forwardRef<HTMLDivElement, ChoiceGroupProps>(
           className={segmented ? "ud-choice-group-items" : variant === "swatch" ? "flex flex-wrap gap-2" : "grid gap-2"}
           style={columns}
         >
-          {choices.map((choice) => {
+          {choices.map((choice, index) => {
             const unavailable = Boolean(choice.disabled)
             const detailed = variant === "rows" && hasDetail(choice.detail)
+            const descriptionId = variant === "rows" && hasDetail(choice.description) ? `${noteId}-description-${index}` : undefined
             return (
               <button
                 key={choice.value}
@@ -182,6 +189,7 @@ const ChoiceGroup = React.forwardRef<HTMLDivElement, ChoiceGroupProps>(
                 role="radio"
                 data-slot="choice-group-item"
                 aria-checked={choice.value === chosen}
+                aria-describedby={descriptionId}
                 data-unavailable={unavailable || undefined}
                 disabled={unavailable || disabled}
                 tabIndex={choice.value === stop ? 0 : -1}
@@ -208,6 +216,12 @@ const ChoiceGroup = React.forwardRef<HTMLDivElement, ChoiceGroupProps>(
                     {detailed ? (
                       <span aria-hidden="true" data-slot="choice-detail" className="ms-auto min-w-0 text-end font-semibold [font-family:var(--font-numeric)] [font-variant-numeric:var(--font-numeric-variant)] [overflow-wrap:anywhere]">
                         {choice.detail}
+                      </span>
+                    ) : null}
+                    {/* A line of its own under the label, lined up with it past the mark (1rem and the 0.75rem gap). A row that cannot be had keeps its disabled colour. */}
+                    {descriptionId ? (
+                      <span aria-hidden="true" id={descriptionId} data-slot="choice-description" className="min-w-0 basis-full ps-7 text-[length:var(--text-sm,0.875rem)] leading-[var(--text-sm-leading,1.25rem)] text-[var(--muted-foreground)] [overflow-wrap:anywhere] group-disabled:text-inherit">
+                        {choice.description}
                       </span>
                     ) : null}
                     {/* Its whole name in one box, label, detail and the words: as several boxes, Chromium puts a space before each comma. */}
