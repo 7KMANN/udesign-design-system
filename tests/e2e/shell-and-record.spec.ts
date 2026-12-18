@@ -172,12 +172,15 @@ test.describe("who else is viewing a record (presence, Δ-277)", () => {
     for (const [index, name] of names.entries()) {
       const dot = dots.nth(index)
       await expect(dot).toHaveAttribute("aria-label", name)
-      // The dot is on top at its centre, not the title's stretched press.
+      // The dot is on top at its centre, not the title's stretched press (in view: elementFromPoint
+      // answers null outside the window).
+      await dot.scrollIntoViewIfNeeded()
       const hit = await dot.evaluate((node) => {
         const rect = node.getBoundingClientRect()
-        return document.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2)?.closest('[data-slot="presence"]') === node
+        const found = document.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2)
+        return found?.closest('[data-slot="presence"]') === node ? "presence" : `${found?.tagName}.${found?.className}`
       })
-      expect(hit).toBe(true)
+      expect(hit, name).toBe("presence")
       // A hover opens its Tooltip with the same sentence; leaving closes it.
       const centre = await box(dot)
       await page.mouse.move(centre.x + centre.width / 2, centre.y + centre.height / 2)
