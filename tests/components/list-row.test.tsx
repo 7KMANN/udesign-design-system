@@ -580,10 +580,21 @@ describe("ListRowsSelectAll (select-all, Δ-264)", () => {
     )
   }
 
+  // Kaleb's answer to v510-select-all, 2026-12-18: "once-ticked", "Shown only once a row is ticked,
+  // beside the count". Nothing ticked, nothing drawn; the first tick shows it, mixed.
+  it("shows only once a row is ticked (once-ticked, Kaleb 2026-12-18)", async () => {
+    render(<Headed />)
+    expect(screen.queryByRole("checkbox", { name: "Tout sélectionner" })).toBeNull()
+    await userEvent.click(screen.getByRole("checkbox", { name: "Sélectionner 48 t-shirts DTF" }))
+    const all = screen.getByRole("checkbox", { name: "Tout sélectionner" })
+    expect(all).toHaveAttribute("aria-checked", "mixed")
+  })
+
   it("ticks the page, shows some as mixed, and clears the page", async () => {
     render(<Headed />)
+    await userEvent.click(screen.getByRole("checkbox", { name: "Sélectionner 48 t-shirts DTF" }))
     const all = screen.getByRole("checkbox", { name: "Tout sélectionner" })
-    expect(all).not.toBeChecked()
+    expect(all).toHaveAttribute("aria-checked", "mixed")
     await userEvent.click(all)
     expect(latest!.page).toBe("all")
     expect(all).toBeChecked()
@@ -594,28 +605,36 @@ describe("ListRowsSelectAll (select-all, Δ-264)", () => {
     expect(latest!.page).toBe("all")
     await userEvent.click(all)
     expect(latest!.page).toBe("none")
+    // Cleared from the box itself, it stays while it holds the focus, so the focus is not lost; it
+    // goes when the focus leaves it.
+    expect(all).toHaveFocus()
     expect(all).not.toBeChecked()
+    await userEvent.tab()
+    expect(screen.queryByRole("checkbox", { name: "Tout sélectionner" })).toBeNull()
   })
 
   it("its visible label presses it, as the box does", async () => {
     render(<Headed />)
+    await userEvent.click(screen.getByRole("checkbox", { name: "Sélectionner 48 t-shirts DTF" }))
     await userEvent.click(screen.getByText("Tout sélectionner"))
     expect(latest!.page).toBe("all")
   })
 
-  it("says Select all in English and is disabled with no rows", () => {
+  it("says Select all in English, and with no rows nothing is drawn", async () => {
     const { unmount } = render(<Headed lang="en" />)
+    // The fixture's rows stay French; only the box takes lang.
+    await userEvent.click(screen.getByRole("checkbox", { name: "Sélectionner 48 t-shirts DTF" }))
     expect(screen.getByRole("checkbox", { name: "Select all" })).not.toHaveAttribute("data-disabled")
     unmount()
     render(<Headed ids={[]} />)
-    expect(screen.getByRole("checkbox", { name: "Tout sélectionner" })).toHaveAttribute("data-disabled")
+    expect(screen.queryByRole("checkbox", { name: "Tout sélectionner" })).toBeNull()
   })
 
   // The final review: selectAll is optional, so a v5.0.1 words record still types; a record without it
   // takes LIST_ROW_WORDS' label.
   it("words without selectAll keep the language's label (Δ-264)", () => {
     function Unworded() {
-      const selection = useSelection({ ids: ["J-1"] })
+      const selection = useSelection({ ids: ["J-1"], defaultValue: { mode: "some", ids: new Set(["J-1"]), anchor: "J-1" } })
       return <ListRowsSelectAll selection={selection} words={{ selectAll: undefined }} />
     }
     render(<Unworded />)

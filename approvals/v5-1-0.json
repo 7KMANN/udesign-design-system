@@ -109,8 +109,8 @@
       "group": "lists",
       "kind": "question",
       "title": "A visible \"Tout sélectionner\" for a list",
-      "what": "A list can show \"Tout sélectionner\" at its head: it ticks every row of the page, shows a dash when some are ticked, and clears them when all are. Ctrl or Cmd+A does the same.",
-      "try": "In 'Tout sélectionner at its head', press Tout sélectionner, then tick one row off.",
+      "what": "A list can show \"Tout sélectionner\" beside the count, once a row is ticked: it ticks every row of the page, shows a dash when some are ticked, and clears them when all are. Ctrl or Cmd+A does the same.",
+      "try": "In 'Tout sélectionner when ticked', press Tout sélectionner, then tick one row off.",
       "records": [
         "Δ-264"
       ],
@@ -123,12 +123,12 @@
         {
           "value": "always",
           "label": "A \"Tout sélectionner\" check at the list's head, always shown (Recommended)",
-          "recommended": true,
-          "asBuilt": true
+          "recommended": true
         },
         {
           "value": "once-ticked",
-          "label": "Shown only once a row is ticked, beside the count"
+          "label": "Shown only once a row is ticked, beside the count",
+          "asBuilt": true
         }
       ],
       "images": [

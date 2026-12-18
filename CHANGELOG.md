@@ -49,6 +49,7 @@ The shared parts and rules of the spec's v5.1.0 (ECH-527; the spec `docs/superpo
 Changes from Kaleb's answers to the approval set `?approve=v5-1-0` (2026-12-18), each test first.
 
 - **A static row's control keeps its ring inside the row** (`list-row`, Δ-261; Kaleb, `v510-list-static`: "Looks good but the sélection box overlaps"): the control's focus ring is drawn inside the control, so it no longer crosses the row's edge, and while a control holds the focus the row's own ring gives way to it. CSS only, React and static twin alike.
+- **"Tout sélectionner" shows only once a row is ticked, beside the count** (`list-row`, Δ-264; Kaleb, `v510-select-all`: "once-ticked", "Shown only once a row is ticked, beside the count", in place of the built "always"): `ListRowsSelectAll` draws nothing while nothing is ticked; cleared from the box itself, it stays while it holds the focus and goes when the focus leaves it. The caller puts it beside the selection's count. It has no static twin.
 
 ### Rules
 

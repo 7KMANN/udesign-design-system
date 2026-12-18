@@ -1037,18 +1037,25 @@ export interface ListRowsSelectAllProps extends Omit<React.HTMLAttributes<HTMLLa
 }
 
 /**
- * "Tout sélectionner" at a list's head (v5.1.0, Δ-264): a check with its visible label, for those who
- * do not know Ctrl or Cmd+A. Checked when every row of the page is ticked, mixed when some are, disabled
- * with no rows. A press ticks the page (selectPage), or clears it when all are ticked (clearPage). The
- * caller puts it at the head of the list, in its toolbar, beside ListRows on the same useSelection.
+ * "Tout sélectionner" (v5.1.0, Δ-264): a check with its visible label, for those who do not know Ctrl
+ * or Cmd+A. It shows only once a row is ticked (Kaleb, 2026-12-18: "Shown only once a row is ticked,
+ * beside the count"): with nothing ticked it draws nothing. Checked when every row of the page is
+ * ticked, mixed when some are. A press ticks the page (selectPage), or clears it when all are ticked
+ * (clearPage); cleared from the box itself, it stays while it holds the focus, so the focus is not
+ * lost, and goes when the focus leaves it. The caller puts it beside the selection's count, on the
+ * same useSelection as ListRows.
  */
 const ListRowsSelectAll = React.forwardRef<HTMLLabelElement, ListRowsSelectAllProps>(({ selection, words: wordProps, lang, className, ...props }, ref) => {
   const labelRef = React.useRef<HTMLLabelElement | null>(null)
   const [language, setLanguage] = React.useState<"fr" | "en">(lang ?? "fr")
-  useIsomorphicLayoutEffect(() => setLanguage(lang ?? selectionLanguage(labelRef.current)), [lang])
+  const [held, setHeld] = React.useState(false)
+  const shown = selection.count > 0 || held
+  // Read once it is drawn: with nothing ticked there is no label to read the language from.
+  useIsomorphicLayoutEffect(() => setLanguage(lang ?? selectionLanguage(labelRef.current)), [lang, shown])
   const words = { ...LIST_ROW_WORDS[language], ...wordProps }
   const id = React.useId()
   const empty = selection.ids.length === 0
+  if (!shown) return null
   return (
     <label
       ref={(node) => {
@@ -1064,6 +1071,14 @@ const ListRowsSelectAll = React.forwardRef<HTMLLabelElement, ListRowsSelectAllPr
         className,
       )}
       {...props}
+      onFocus={(event) => {
+        setHeld(true)
+        props.onFocus?.(event)
+      }}
+      onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setHeld(false)
+        props.onBlur?.(event)
+      }}
     >
       <Checkbox
         id={id}

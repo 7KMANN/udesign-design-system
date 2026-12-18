@@ -2,6 +2,7 @@ import { useId, useState, type CSSProperties, type ReactNode } from 'react';
 import { Avatar } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { ListRow, ListRowGroup, ListRowMeta, ListRows, ListRowsSelectAll } from '@/components/ui/list-row';
+import { BULK_BAR_WORDS } from '@/components/ui/bulk-bar';
 import { Picker, type PickerOption } from '@/components/ui/picker';
 import { StatusBadge } from '@/components/ui/status-badge';
 import { useSelection } from '@/components/ui/use-selection';
@@ -208,15 +209,21 @@ function UnpaidList({ label, phone = false }: { label: string; phone?: boolean }
   );
 }
 
-// v5.1.0 (Δ-264, select-all): "Tout sélectionner" at the list's head, in its toolbar, on the list's
-// useSelection. One row is ticked, so it shows mixed; a press ticks the page, a second clears it.
-const SELECT_ALL = 'Tout sélectionner at its head';
+// v5.1.0 (Δ-264, select-all): "Tout sélectionner" beside the selection's count, on the list's
+// useSelection. Kaleb, 2026-12-18 ("once-ticked"): it shows only once a row is ticked. One row is
+// ticked, so it shows mixed; a press ticks the page, a second clears it.
+const SELECT_ALL = 'Tout sélectionner when ticked';
 
 function SelectAllList({ label }: { label: string }) {
   const selection = useSelection({ ids: JOBS.map((job) => job.id), defaultValue: { mode: 'some', ids: new Set(['J-2420']), anchor: 'J-2420' } });
   return (
     <div style={{ inlineSize: '100%' }}>
-      <div className="flex items-center px-[var(--space-1)]">
+      <div className="flex min-h-[var(--touch-target-min)] items-center gap-[var(--space-3)] px-[var(--space-1)]">
+        {selection.count > 0 ? (
+          <span className="text-[length:var(--text-sm,0.875rem)] font-medium [font-variant-numeric:var(--font-numeric-variant)]">
+            {BULK_BAR_WORDS.fr.count(selection.count)}
+          </span>
+        ) : null}
         <ListRowsSelectAll selection={selection} lang="fr" />
       </div>
       <ListRows aria-label={label} keys="none" selection={selection} lang="fr">
@@ -356,7 +363,7 @@ export default examplePage({
     'Δ-215 (proposed, W4-34): no check at rest; hover on a mouse, a long press on touch; same row height',
     'Δ-261 (proposed, v5.1.0): a row with nothing to open has a text title, in the Tab order: no hand, no hover, no press; its controls work in place',
     'Δ-263 (proposed, v5.1.0): a row that cannot be ticked says why beside its disabled check, whenever the checks show; its title still opens',
-    'Δ-264 (proposed, v5.1.0): a visible "Tout sélectionner" (ListRowsSelectAll) at the list\'s head ticks the page, as Ctrl or Cmd+A does',
+    'Δ-264 (proposed, v5.1.0): a visible "Tout sélectionner" (ListRowsSelectAll) beside the count, shown once a row is ticked (Kaleb, once-ticked), ticks the page, as Ctrl or Cmd+A does',
   ],
   examples: [
     ...ROWS.map((kind) => ({
