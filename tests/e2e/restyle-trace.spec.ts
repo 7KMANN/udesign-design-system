@@ -12,15 +12,14 @@ import { goto } from "./navigate"
 //
 // What it asserts, element counts only (durations depend on the machine; they are written to the log
 // and to D-110):
-// - On the long presentation pages, the v4.3.0 part (the frozen Radix copy in the workbench compare
-//   block, Δ-221) is measured beside the v5.0.0 one, on the same page in the same run. As built, Base UI's
-//   scroll lock writes scrollbar-gutter on <html>, which restyles the whole page twice per cycle, so the
-//   Dialog, the Sheet and the Select restyle more than v4.3.0 did; their ceiling is the figure measured
-//   as built (2026-12-16, plus a tenth), so a regression still fails.
-// - With scrollbar-gutter: stable already on <html> (option b in D-110, for Kaleb; not shipped), the
-//   same parts restyle no more than the v4.3.0 Radix part on the same page: the brief's ceiling.
+// - On the long presentation pages, the v5 part opened from the page's own trigger. As built, Base UI's
+//   scroll lock writes scrollbar-gutter on <html>, which restyles the whole page twice per cycle; the
+//   ceiling is the figure measured as built (2026-12-16, plus a tenth), so a regression still fails.
+//   Until v5.1.0 the frozen v4.3.0 Radix copy in the page's compare block (Δ-221) was measured beside
+//   it, with and without scrollbar-gutter: stable on <html> (D-110's option b); v5.1.0 took the copies
+//   out (Δ-280), so the comparison went with them and the measured ceilings stay.
 // - On ops-queue the document does not scroll, so the lock writes overflow alone: the ceiling is the
-//   figure measured as built. No Radix copy sits on the ops pages.
+//   figure measured as built.
 //
 // Speed limits (@timing): the traces run alone, after the main run (`npm run test:e2e:timing`,
 // playwright.config.ts). The guard below them is not one: it runs in the main run.
@@ -100,14 +99,12 @@ const most = (runs: Cycle[]) => Math.max(...runs.map((run) => run.restyled))
 const least = (runs: Cycle[]) => Math.min(...runs.map((run) => run.restyled))
 
 type Part = "dialog" | "sheet" | "select" | "tooltip"
-type Variant = "v4" | "v5" | "v5 with the gutter"
 
-/** The long presentation page of each part: its workbench page, whose compare block holds both. */
-async function longPage(page: Page, part: Part, variant: Variant) {
+/** The long presentation page of each part: its workbench page, with the part's own live trigger. */
+async function longPage(page: Page, part: Part) {
   await goto(page, `/?page=system&component=${part}&design=presentation&theme=light`)
-  const side = page.locator(`[data-testid="v4-compare"] [data-version="${variant === "v4" ? "v4" : "v5"}"]`).first()
-  await expect(side).toBeVisible()
-  // The compare block's frames load their own documents; measured once they have.
+  await expect(page.getByTestId("workbench")).toBeVisible()
+  // The page's frames load their own documents; measured once they have.
   await expect(page.locator(".wbx-frame-loading")).toHaveCount(0, { timeout: 60_000 })
   // D-43's page: the showcase and about 3,800 elements more.
   if (part === "select") {
@@ -117,20 +114,18 @@ async function longPage(page: Page, part: Part, variant: Variant) {
       document.body.appendChild(box)
     })
   }
-  if (variant === "v5 with the gutter") await page.addStyleTag({ content: "html { scrollbar-gutter: stable }" })
   const bar = await page.evaluate(() => window.innerWidth - document.documentElement.clientWidth)
   expect(bar, "a classic scrollbar takes room in the window").toBeGreaterThan(0)
-  return side
 }
 
-async function measureLong(browser: Browser, page: Page, part: Part, variant: Variant): Promise<Cycle[]> {
-  const side = await longPage(page, part, variant)
+async function measureLong(browser: Browser, page: Page, part: Part): Promise<Cycle[]> {
+  await longPage(page, part)
   const frame = await mainFrame(page)
-  const version = variant === "v4" ? "v4" : "v5"
   const runs: Cycle[] = []
   for (let run = 0; run < 3; run += 1) {
     if (part === "dialog" || part === "sheet") {
-      const trigger = side.getByRole("button", { name: `Ouvrir (${version})` })
+      // The page's "Trigger" example: "Open dialog", "Open sheet".
+      const trigger = page.getByRole("button", { name: `Open ${part}`, exact: true }).first()
       // D-85's page: scrolled down 600px.
       await trigger.scrollIntoViewIfNeeded()
       await page.evaluate(() => window.scrollTo(0, Math.max(window.scrollY, 600)))
@@ -138,17 +133,19 @@ async function measureLong(browser: Browser, page: Page, part: Part, variant: Va
       runs.push(await cycle(browser, page, frame, () => trigger.click(), page.getByRole("dialog")))
       expect(await page.evaluate(() => window.scrollY), "the page keeps its scroll").toBe(before)
     } else if (part === "select") {
-      const trigger = side.getByRole("combobox", { name: "Méthode", exact: true })
+      // The matrix's first trigger: its rest cell, nothing chosen.
+      const trigger = page.getByRole("combobox", { name: "Garment size", exact: true }).first()
       await trigger.scrollIntoViewIfNeeded()
       runs.push(await cycle(browser, page, frame, () => trigger.click(), page.getByRole("listbox")))
     } else {
-      await side.getByRole("button", { name: "Survoler ou Tab" }).scrollIntoViewIfNeeded()
-      // The keyboard opens it at once: focus the button before, then Tab.
-      await side.getByRole("button", { name: "Rechercher les travaux" }).focus()
+      // The page's "Trigger" example: the keyboard opens a tooltip at once, so focus the button before
+      // and Tab to the next, "About this order", a label with no shortcut, as the v4 compare's was.
+      await page.getByRole("button", { name: "About this order", exact: true }).first().scrollIntoViewIfNeeded()
+      await page.getByRole("button", { name: "Focus for help", exact: true }).first().focus()
       runs.push(await cycle(browser, page, frame, () => page.keyboard.press("Tab"), page.getByRole("tooltip")))
     }
   }
-  report(`${part}, long presentation page, ${variant}`, runs)
+  report(`${part}, long presentation page, v5`, runs)
   return runs
 }
 
@@ -163,31 +160,26 @@ const AS_BUILT: Record<Part, number> = { dialog: 2800, sheet: 2750, select: 11_5
 // style pass, another cause, which a bisection of the page's :has() rules ties to the non-subject and
 // state forms (.ud-filter-chip:has(:disabled) > * alone reproduces it, and others do too). A plain
 // focus and blur costs the same there. Open issue for v5.1.0 (Δ-245). The cycle closes the tooltip by
-// moving the pointer away, as a person does. No v4 IconButton sits on that page; the tooltip page holds
-// the comparison. As built on 2026-12-16 (1,794 to 1,906), plus a tenth: see D-110 and Δ-245.
+// moving the pointer away, as a person does. As built on 2026-12-16 (1,794 to 1,906), plus a tenth: see
+// D-110 and Δ-245.
 const ICON_BUTTONS = 2100
 
 test.describe("restyle trace (W5-14, D-110)", { tag: "@timing" }, () => {
   test.skip(({ browserName }) => browserName !== "chromium", "the trace is Chromium's")
 
   for (const part of ["dialog", "sheet", "select"] as const) {
-    test(`${part} on a long presentation page: as built under its measured ceiling; with the gutter on <html>, no more than v4.3.0`, async ({ browser, page }) => {
+    test(`${part} on a long presentation page: as built, under its measured ceiling`, async ({ browser, page }) => {
       await page.setViewportSize({ width: 1280, height: 900 })
-      const v4 = await measureLong(browser, page, part, "v4")
-      const v5 = await measureLong(browser, page, part, "v5")
-      const gutter = await measureLong(browser, page, part, "v5 with the gutter")
-      expect(most(v5), `${part} as built: no more than the figure measured on 2026-12-16 (v4.3.0 restyled ${least(v4)} to ${most(v4)})`).toBeLessThanOrEqual(AS_BUILT[part])
-      expect(most(gutter), `${part} with scrollbar-gutter: stable on <html> (D-110 option b): no more than v4.3.0's Radix part on the same page`).toBeLessThanOrEqual(least(v4))
+      const v5 = await measureLong(browser, page, part)
+      expect(most(v5), `${part} as built: no more than the figure measured on 2026-12-16 (restyled ${least(v5)} to ${most(v5)})`).toBeLessThanOrEqual(AS_BUILT[part])
     })
   }
 
-  test("tooltip on its page: under its measured ceiling, beside v4.3.0", async ({ browser, page }) => {
+  test("tooltip on its page: under its measured ceiling", async ({ browser, page }) => {
     await page.setViewportSize({ width: 1280, height: 900 })
-    const v4 = await measureLong(browser, page, "tooltip", "v4")
-    const v5 = await measureLong(browser, page, "tooltip", "v5")
-    // A tooltip locks nothing: its cost is its own popup's few elements, a handful more on Base UI
-    // (its positioner) than on Radix.
-    expect(most(v5), `tooltip as built (v4.3.0 restyled ${least(v4)} to ${most(v4)})`).toBeLessThanOrEqual(AS_BUILT.tooltip)
+    const v5 = await measureLong(browser, page, "tooltip")
+    // A tooltip locks nothing: its cost is its own popup's few elements.
+    expect(most(v5), `tooltip as built (restyled ${least(v5)} to ${most(v5)})`).toBeLessThanOrEqual(AS_BUILT.tooltip)
   })
 
   test("tooltip over the IconButton page's 20 and more IconButtons: under its measured ceiling", async ({ browser, page }) => {

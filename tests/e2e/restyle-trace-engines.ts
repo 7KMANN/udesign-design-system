@@ -5,7 +5,8 @@ import { goto } from "./navigate"
 // D-110), one engine per spec file (restyle-trace-firefox.spec.ts, restyle-trace-webkit.spec.ts).
 // Neither engine gives Playwright a style trace, so a leg cannot count restyled elements as the
 // Chromium trace does. It checks what D-45 and D-85 are about instead, on the same long presentation
-// pages, for the frozen v4.3.0 Radix part and the v5.0.0 Base UI part side by side:
+// pages, for the Base UI part opened from the page's own trigger (until v5.1.0 also for the frozen
+// v4.3.0 Radix copy beside it, which v5.1.0 took out, Δ-280):
 // - the page keeps its scroll while the overlay is open and after it closes;
 // - nothing behind it moves sideways when the lock takes the scrollbar away (the content box keeps its
 //   left edge and its width);
@@ -65,44 +66,43 @@ async function cycle(page: Page, probe: Locator, open: () => Promise<void>, open
 export function defineRestyleEngine(engine: BrowserName) {
   test.describe(`restyle trace, ${engine} leg (W5-28, D-110)`, () => {
     for (const part of ["dialog", "sheet", "select"] as const satisfies readonly Part[]) {
-      test(`${part} on a long presentation page, v4.3.0 and v5.0.0: the scroll kept, nothing behind moves, the lock leaves nothing`, async ({ page }) => {
+      test(`${part} on a long presentation page: the scroll kept, nothing behind moves, the lock leaves nothing`, async ({ page }) => {
         await page.setViewportSize({ width: 1280, height: 900 })
         await goto(page, `/?page=system&component=${part}&design=presentation&theme=light`)
-        await expect(page.locator('[data-testid="v4-compare"]').first()).toBeVisible()
+        await expect(page.getByTestId("workbench")).toBeVisible()
         await expect(page.locator(".wbx-frame-loading")).toHaveCount(0, { timeout: 60_000 })
         // Both engines draw overlay scrollbars headless here, which take no room (measured 0px; Firefox's
         // ui.useOverlayScrollbars and a styled ::-webkit-scrollbar in WebKit did not change it), so the
         // sideways check holds with no scrollbar to take away; the classic 15px case is Chromium's leg.
         const bar = await page.evaluate(() => window.innerWidth - document.documentElement.clientWidth)
         const lines: string[] = [`scrollbar ${bar}px`]
-        for (const version of ["v4", "v5"] as const) {
-          const side = page.locator(`[data-testid="v4-compare"] [data-version="${version}"]`).first()
-          // What sits behind the overlay: the compare block itself, measured for its left edge and width.
-          const probe = page.locator('[data-testid="v4-compare"]').first()
-          const runs: Cycle[] = []
-          for (let run = 0; run < 3; run += 1) {
-            if (part === "select") {
-              const trigger = side.getByRole("combobox", { name: "Méthode", exact: true })
-              await trigger.scrollIntoViewIfNeeded()
-              runs.push(await cycle(page, probe, () => trigger.click(), page.getByRole("listbox")))
-            } else {
-              const trigger = side.getByRole("button", { name: `Ouvrir (${version})` })
-              await trigger.scrollIntoViewIfNeeded()
-              // D-85's page: scrolled down 600px.
-              await page.evaluate(() => window.scrollTo(0, Math.max(window.scrollY, 600)))
-              runs.push(await cycle(page, probe, () => trigger.click(), page.getByRole("dialog")))
-            }
+        // What sits behind the overlay: the workbench's main column, measured for its left edge and width.
+        const probe = page.locator(".wb-main").first()
+        const runs: Cycle[] = []
+        for (let run = 0; run < 3; run += 1) {
+          if (part === "select") {
+            // The matrix's first trigger: its rest cell, nothing chosen.
+            const trigger = page.getByRole("combobox", { name: "Garment size", exact: true }).first()
+            await trigger.scrollIntoViewIfNeeded()
+            runs.push(await cycle(page, probe, () => trigger.click(), page.getByRole("listbox")))
+          } else {
+            // The page's "Trigger" example: "Open dialog", "Open sheet".
+            const trigger = page.getByRole("button", { name: `Open ${part}`, exact: true }).first()
+            await trigger.scrollIntoViewIfNeeded()
+            // D-85's page: scrolled down 600px.
+            await page.evaluate(() => window.scrollTo(0, Math.max(window.scrollY, 600)))
+            runs.push(await cycle(page, probe, () => trigger.click(), page.getByRole("dialog")))
           }
-          for (const [index, run] of runs.entries()) {
-            const where = `${part} ${version}, cycle ${index + 1}`
-            expect(run.scrollOpen, `${where}: the page keeps its scroll while open`).toBe(run.scrollBefore)
-            expect(run.scrollAfter, `${where}: the page keeps its scroll after it closes`).toBe(run.scrollBefore)
-            expect(run.shift, `${where}: what is behind does not move sideways`).toBeLessThanOrEqual(0.5)
-            expect(run.widthChange, `${where}: what is behind keeps its width`).toBeLessThanOrEqual(0.5)
-            expect(run.styleAfter, `${where}: the lock leaves nothing on <html> and <body>`).toBe(run.styleBefore)
-          }
-          lines.push(`${version}: open to the second frame ${runs.map((run) => run.openMs).join(", ")}ms`)
         }
+        for (const [index, run] of runs.entries()) {
+          const where = `${part}, cycle ${index + 1}`
+          expect(run.scrollOpen, `${where}: the page keeps its scroll while open`).toBe(run.scrollBefore)
+          expect(run.scrollAfter, `${where}: the page keeps its scroll after it closes`).toBe(run.scrollBefore)
+          expect(run.shift, `${where}: what is behind does not move sideways`).toBeLessThanOrEqual(0.5)
+          expect(run.widthChange, `${where}: what is behind keeps its width`).toBeLessThanOrEqual(0.5)
+          expect(run.styleAfter, `${where}: the lock leaves nothing on <html> and <body>`).toBe(run.styleBefore)
+        }
+        lines.push(`open to the second frame ${runs.map((run) => run.openMs).join(", ")}ms`)
         const line = `${part}, ${engine}, long presentation page: ${lines.join("; ")}`
         console.log(`[restyle] ${line}`)
         test.info().annotations.push({ type: "restyle", description: line })

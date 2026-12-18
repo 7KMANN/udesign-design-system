@@ -3,7 +3,6 @@ import { Button } from '@/components/ui/button';
 import { IconButton } from '@/components/ui/icon-button';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { examplePage, FramedExample } from '../example-kit';
-import { tooltipCompare } from '../overlay-compare';
 import type { ComponentSpec } from '../types';
 
 const keep = () => undefined;
@@ -127,5 +126,4 @@ export default examplePage({
     Touch: 'A tap never opens it (Base UI opens on a mouse\'s hover and on keyboard focus only); tests/e2e/overlays-slice3.spec.ts taps the trigger at 375 and finds no tooltip.',
     'Inside a Drawer': 'It works inside the Base UI Drawer: the first Escape closes the tooltip, the second the drawer (showcase/fixtures.html?fixture=overlay-nesting&host=drawer&widget=tooltip).',
   },
-  blocks: [tooltipCompare],
 }) satisfies ComponentSpec;

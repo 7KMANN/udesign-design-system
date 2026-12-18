@@ -29,11 +29,15 @@ import { NO_TOUCH_DRAG, NO_TOUCH_HOLD } from "./touch-reach"
 // inside it, and the Select and Tooltip have checks of their own below.
 //
 // Wave 5 slice 2 (W5-10, W5-13; Δ-227, Δ-230 proposed): the Dialog and the Sheet are Base UI's now,
-// so a popup inside them portals to <body> (as in the Drawer) and nothing hides it. "radix" is a
-// consumer's own Radix dialog (@radix-ui/react-dialog used directly in the fixture): the foreign host,
-// whose popups still portal into it. Check 3 also asks that the focus goes back to the button that
-// opened the host, and the Select and the Tooltip (Base UI's since v5.0.0) run in every host.
-const HOSTS = ["dialog", "sheet", "drawer", "radix", "none"] as const
+// so a popup inside them portals to <body> (as in the Drawer) and nothing hides it. "foreign" is a
+// consumer's own modal that is not the registry's: the foreign host, whose popups still portal into it.
+// Until v5.1.0 it was a Radix dialog ("radix", @radix-ui/react-dialog used directly in the fixture);
+// v5.1.0 (Δ-280) took Radix out of the showcase, and the fixture draws its own <div role="dialog"
+// aria-modal="true">, what any third-party modal renders, with a stock modal's focus trap, Escape,
+// backdrop press and scroll lock (ForeignDialog in showcase/src/fixtures-main.tsx). Check 3 also asks
+// that the focus goes back to the button that opened the host, and the Select and the Tooltip (Base
+// UI's since v5.0.0) run in every host.
+const HOSTS = ["dialog", "sheet", "drawer", "foreign", "none"] as const
 /** The hosts the registry draws on Base UI: a popup inside them portals to <body>, beside them. */
 const BASE_UI_HOSTS: readonly Host[] = ["dialog", "sheet", "drawer"]
 const SIZES = [
@@ -135,7 +139,7 @@ const WIDGETS: readonly Widget[] = [
   },
   {
     name: "menu",
-    hosts: ["dialog", "sheet", "drawer", "radix"],
+    hosts: ["dialog", "sheet", "drawer", "foreign"],
     closesOnItem: true,
     popup: '[data-testid="widget-popup"]',
     scroller: '[data-testid="widget-popup"]',
@@ -174,7 +178,7 @@ const WIDGETS: readonly Widget[] = [
   },
   {
     name: "picker",
-    hosts: ["dialog", "sheet", "drawer", "radix"],
+    hosts: ["dialog", "sheet", "drawer", "foreign"],
     closesOnItem: true,
     popup: '[data-slot="picker-content"]',
     scroller: '[data-slot="picker-list"]',
@@ -419,7 +423,7 @@ export function defineOverlayNesting(engine: BrowserName) {
               await openWidget(page, w, size.touch, engine)
               // In a Base UI host (the Drawer, and since v5.0.0 the Dialog and the Sheet) a child popup
               // portals to <body> as a child of the host's own tree (D-80, Δ-129, Δ-227), so the focus
-              // may sit in the popup or in the host. In a Radix host the popup sits inside it.
+              // may sit in the popup or in the host. In a foreign host the popup sits inside it.
               const inScope = BASE_UI_HOSTS.includes(hostName) ? `[data-testid="host"], ${w.popup}` : '[data-testid="host"]'
               // Polled, not read once: at the host's last control Tab lands on the Drawer's focus guard,
               // which moves the focus back to the first control on the next animation frame (Base UI's
@@ -539,8 +543,8 @@ export function defineOverlayNesting(engine: BrowserName) {
               // nor inert reaches the popup, and it is not inside the host's box.
               expect(await popup(page, w).evaluate((el) => Boolean(el.closest('[aria-hidden="true"], [inert]')))).toBe(false)
               expect(await popup(page, w).evaluate((el) => Boolean(el.closest('[data-testid="host"]')))).toBe(false)
-            } else if (hostName === "radix") {
-              // Portalled into the foreign host, so Radix does not hide it: it sits inside the host's tree.
+            } else if (hostName === "foreign") {
+              // Portalled into the foreign host, so its aria-modal does not hide it: it sits inside the host's tree.
               expect(await popup(page, w).evaluate((el) => Boolean(el.closest('[data-testid="host"]')))).toBe(true)
             }
             await atRest(page, w)
@@ -552,9 +556,9 @@ export function defineOverlayNesting(engine: BrowserName) {
         }
       }
 
-      // Plan section 2.2: a submenu, and a picker inside a popover, inside each host (and a Radix
+      // Plan section 2.2: a submenu, and a picker inside a popover, inside each host (and a foreign
       // one since v5.0.0, W5-13).
-      for (const hostName of ["dialog", "sheet", "radix"] as const) {
+      for (const hostName of ["dialog", "sheet", "foreign"] as const) {
         for (const name of ["menu", "context-menu"] as const) {
           const w = WIDGETS.find((entry) => entry.name === name)!
           if (!w.hosts.includes(hostName)) continue
@@ -608,9 +612,9 @@ export function defineOverlayNesting(engine: BrowserName) {
           const outer = page.getByTestId("outer-popup")
           await expect(outer).toBeVisible()
           await openWidget(page, picker, size.touch, engine)
-          // The picker's popup portals to <body> beside a Base UI host, or into a Radix one, above the
+          // The picker's popup portals to <body> beside a Base UI host, or into a foreign one, above the
           // popover either way, never clipped by it (Δ-227).
-          expect(await popup(page, picker).evaluate((el) => Boolean(el.closest('[data-testid="host"]')))).toBe(hostName === "radix")
+          expect(await popup(page, picker).evaluate((el) => Boolean(el.closest('[data-testid="host"]')))).toBe(hostName === "foreign")
           expect(await popup(page, picker).evaluate((el) => Boolean(el.closest('[data-testid="outer-popup"]')))).toBe(false)
           const option = picker.item(page)
           if (size.touch) await tap(option)
@@ -634,8 +638,8 @@ export function defineOverlayNesting(engine: BrowserName) {
       // W2-22: the Select and the Tooltip inside the Drawer, and since v5.0.0 (both on Base UI, W5-11,
       // W5-12) inside every host. The Select picks and Escape closes one layer at a time; the Tooltip
       // opens on focus, Escape closes the tooltip only, and a tap never shows one (D-82). A toast fired
-      // inside a registry host shows in its slot (W2-19); a Radix host has no slot.
-      for (const hostName of ["dialog", "sheet", "drawer", "radix"] as const) {
+      // inside a registry host shows in its slot (W2-19); a foreign host has no slot.
+      for (const hostName of ["dialog", "sheet", "drawer", "foreign"] as const) {
         test(`a Select inside a ${hostName}: it picks, then Escape closes the list, then the host`, async ({ page }) => {
           // Base UI's Select picks an option on its pointerup after a pointerdown on the trigger; a tap
           // in Playwright's WebKit at 375 sends no click after it (wave 2 open issue 1, as the
@@ -696,7 +700,7 @@ export function defineOverlayNesting(engine: BrowserName) {
           expect(errors, "no console error (check 7)").toEqual([])
         })
 
-        if (hostName === "radix") continue
+        if (hostName === "foreign") continue
         test(`an undo toast fired inside the ${hostName} shows in its slot and its action works`, async ({ page }) => {
           const errors = watchErrors(page)
           await goto(page, fixture(hostName, "toast"))
@@ -852,15 +856,15 @@ export function defineOverlayNesting(engine: BrowserName) {
         }
       }
 
-      // W3-32 (D-94 proposed): the command menu is a modal of its own, a Radix Dialog around Base UI
+      // W3-32 (D-94 proposed): the command menu is a modal of its own, a registry Dialog around Base UI
       // Autocomplete, so it portals to <body> beside the host rather than into it: the checks are its
       // own. It opens over each host from a field by Ctrl+K and from its button; an action runs after it
       // closes and the focus goes back; Tab stays in it; Escape closes it, then the host; its list
       // scrolls and the page does not; axe adds nothing; no console error. Full screen at 375.
-      // A consumer's own Radix dialog is left out: its focus trap and outside press treat the command
+      // A consumer's own foreign modal is left out: its focus trap and outside press treat the command
       // menu (a registry Dialog on Base UI since v5.0.0, portalled to <body>) as outside it. A consumer
       // moves its dialogs to the registry's (CHANGELOG v5.0.0, For GlobalVision; Δ-227).
-      for (const hostName of HOSTS.filter((name) => name !== "radix")) {
+      for (const hostName of HOSTS.filter((name) => name !== "foreign")) {
         const where = hostName === "none" ? "on a bare page" : `over a ${hostName}`
         const menu = (page: Page) => page.locator("[data-command-menu]")
         const field = (page: Page) => page.getByRole("combobox", { name: "Search commands" })

@@ -3,7 +3,6 @@ import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { examplePage, FramedExample } from '../example-kit';
-import { dialogCompare } from '../overlay-compare';
 import type { ComponentSpec } from '../types';
 
 // Copied from the System matrix (pages/KitchenSink.tsx, HeldDialogDemo). While its action runs, the
@@ -173,5 +172,4 @@ export default examplePage({
       'DialogContent portals to <body> unless its container prop names another element (W0-07); the overlay goes with it. The workbench still shows each open state as a frame: the showcase itself, at the frame\'s width, drawing only that dialog, because the dialog is placed against the viewport, not a grid cell.',
     'Static twin': 'None ships: a dialog needs script for its focus trap and dismissal (tests/component-css.test.mjs).',
   },
-  blocks: [dialogCompare],
 }) satisfies ComponentSpec;

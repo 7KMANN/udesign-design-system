@@ -105,40 +105,7 @@ export function examplePage(page: ExamplePage): ComponentSpec {
 /** A line of explanation inside an example, never colour alone. */
 export const Note = ({ children }: { children: ReactNode }) => <p className="wbx-note">{children}</p>;
 
-// The v4 compare harness and the render rows (wave 5 slice 1) -----------------------------------
-
-/**
- * The v4.3.0 part on Radix beside the v5.0.0 part on Base UI (W5-05, Δ-221), as a SpecBlock under a
- * moved part's matrix: the same states, both live, so a press, a key or a label behaves in each as it
- * will after the move. The v4 side draws a frozen copy from showcase/src/workbench/v4/, which goes
- * after Kaleb's approval, in v5.1.0. Give each side the same examples; only the import differs.
- *
- *   blocks: [v4CompareBlock('Checkbox', <Boxes Part={V4Checkbox} version="v4" />, <Boxes Part={Checkbox} version="v5" />)]
- */
-export function V4Compare({ v4, v5 }: { v4: ReactNode; v5: ReactNode }) {
-  return (
-    <div className="wbx-compare" data-testid="v4-compare">
-      <figure className="wbx-compare-side" data-version="v4">
-        <figcaption className="wbx-compare-caption">v4.3.0, on Radix</figcaption>
-        <div className="wbx-compare-body">{v4}</div>
-      </figure>
-      <figure className="wbx-compare-side" data-version="v5">
-        <figcaption className="wbx-compare-caption">v5.0.0, on Base UI</figcaption>
-        <div className="wbx-compare-body">{v5}</div>
-      </figure>
-    </div>
-  );
-}
-
-/** The SpecBlock that holds a V4Compare, its heading and its line. */
-export function v4CompareBlock(name: string, v4: () => ReactNode, v5: () => ReactNode, note?: string): SpecBlock {
-  return {
-    id: 'v4-compare',
-    title: `${name}: v4 beside v5`,
-    note: note ?? `The same ${name.toLowerCase()} states on Radix (v4.3.0) and on Base UI (v5.0.0), both live. They must look the same; press, tab and use the keys in each.`,
-    render: () => <V4Compare v4={v4()} v5={v5()} />,
-  };
-}
+// The render rows (wave 5 slice 1; the v4 compare harness beside them went in v5.1.0, Δ-280) ----------
 
 /**
  * A part composed through render (W5-04, D-109, Δ-220): each example names how it is drawn, the

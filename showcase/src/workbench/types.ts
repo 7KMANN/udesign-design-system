@@ -50,8 +50,8 @@ export interface StaticTwin {
 }
 
 /**
- * A block under the matrix (wave 5 slice 1, W5-04, W5-05): a comparison or a composition that is not
- * a cell, such as the v4 part beside the v5 part (V4Compare) or a part drawn through render. It is
+ * A block under the matrix (wave 5 slice 1, W5-04): a composition that is not a cell, such as a part
+ * drawn through render (renderBlock). It is
  * drawn once per quadrant with &quadrants=1, else once, and never inside .wb-quadrants, so the
  * matrix's screenshot does not see it. Its render is a component: it may hold state.
  */

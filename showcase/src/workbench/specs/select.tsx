@@ -1,5 +1,4 @@
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { selectCompare } from '../overlay-compare';
 import type { ComponentSpec } from '../types';
 
 // Rows: nothing chosen yet (the placeholder), a choice, and the real aria-invalid="true".
@@ -46,5 +45,4 @@ export default {
     </Select>
   ),
   measure: ':scope > button',
-  blocks: [selectCompare],
 } satisfies ComponentSpec;

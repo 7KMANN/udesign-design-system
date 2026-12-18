@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
+import { createPortal } from 'react-dom';
 import ReactDOM from 'react-dom/client';
-import * as RadixDialog from '@radix-ui/react-dialog';
 import 'swiper/css/bundle';
 import { ChoiceGroup } from '@/components/ui/choice-group';
 import { DescriptionDetails, DescriptionList, DescriptionTerm } from '@/components/ui/description-list';
@@ -257,17 +257,18 @@ function Footer() {
 }
 
 // W2-09: the overlay nesting fixture (base-ui-spike.md section 14; the checks in tests/e2e/overlay-nesting.ts, one spec per engine).
-// ?fixture=overlay-nesting&host=dialog|sheet|drawer|radix|none&widget=popover, plus:
-// - host=radix (W5-10, Δ-227 proposed): a consumer's own Radix dialog, @radix-ui/react-dialog used
-//   directly, the foreign host whose popups portal into it (use-overlay's findHostElement);
+// ?fixture=overlay-nesting&host=dialog|sheet|drawer|foreign|none&widget=popover, plus:
+// - host=foreign (v5.1.0, Δ-280; host=radix before, W5-10, Δ-227): a consumer's own modal that is not
+//   the registry's, the fixture's own <div role="dialog" aria-modal="true"> (ForeignDialog below), the
+//   foreign host whose popups portal into it (use-overlay's findHostElement keys on the dialog role);
 // - design and theme: the profile and theme on <html> (operations and light by default);
 // - long=1: the popup holds 40 lines, so it scrolls inside the room the positioner measures;
 // - region=1: the page sits in a region with data-scenario and data-density, which the overlays copy.
 // - footer=1 (host=drawer): a DrawerFooter with a full-width button at the drawer's foot, where a
 //   toast in the drawer's slot shows on a phone; the toast must paint over it (the merge of wave 5,
 //   slice 4 open issue 1).
-// Each slice adds its widgets to WIDGETS (Menu, ContextMenu, Combobox, Picker; slice 3 the Radix
-// Select and Tooltip and the toasts) and its hosts (slice 3 the Drawer).
+// Each slice adds its widgets to WIDGETS (Menu, ContextMenu, Combobox, Picker; slice 3 the Select and
+// Tooltip and the toasts) and its hosts (slice 3 the Drawer).
 const nesting = new URLSearchParams(location.search);
 if (nesting.get('fixture') === 'overlay-nesting') {
   // design-ok: a test fixture that shows both profiles (AGENTS.md rule 6).
@@ -501,7 +502,7 @@ function PickerWidget({ long, inPopover = false }: { long: boolean; inPopover?: 
   );
 }
 
-// Wave 2 slice 3 (W2-22): the Radix Select and Tooltip, which must work inside the Base UI Drawer too,
+// Wave 2 slice 3 (W2-22): the Select and Tooltip (Base UI since v5.0.0), which must work inside the Drawer too,
 // and (W2-19) a toast fired from inside the host, which renders in the host's toast slot.
 function SelectWidget({ long }: { long: boolean }) {
   const [ran, setRan] = useState(0);
@@ -559,7 +560,7 @@ function ToastWidget() {
   );
 }
 
-// W3-32 (D-94 proposed): the command menu, a modal of its own (a Radix Dialog around Base UI
+// W3-32 (D-94 proposed): the command menu, a modal of its own (a registry Dialog around Base UI
 // Autocomplete), opened inside each host by its button or Ctrl or Cmd+K. "Copy link" runs; long=1 adds
 // 40 rows, so its list scrolls.
 function CommandMenuItems({ long, onRun }: { long: boolean; onRun: () => void }) {
@@ -605,6 +606,128 @@ const WIDGETS: Record<string, (props: { long: boolean }) => React.ReactNode> = {
   toast: () => <ToastWidget />,
   'command-menu': (props) => <CommandMenuWidget {...props} />,
 };
+
+// Every element Tab can reach, as a focus trap reads them: enabled, shown, with a tab index of 0 or more.
+function tabbablesIn(container: HTMLElement): HTMLElement[] {
+  return Array.from(container.querySelectorAll<HTMLElement>('*')).filter((element) => {
+    if (element.tabIndex < 0 || element.hidden || (element as HTMLButtonElement).disabled) return false;
+    if (element instanceof HTMLInputElement && element.type === 'hidden') return false;
+    return element.getClientRects().length > 0 && getComputedStyle(element).visibility !== 'hidden';
+  });
+}
+
+// The foreign host (v5.1.0, Δ-280): what any third-party modal renders, a <div role="dialog"
+// aria-modal="true"> in a portal of its own on <body>, written here with no library, in place of the
+// Radix dialog the fixture used until v5.1.0. It does what a stock modal does, as Radix's did: the focus
+// goes to its first control and is trapped inside (Tab wraps at the ends, a focus that lands outside
+// comes back), an Escape closes it unless something inside already handled it (its listener runs in
+// the capture phase on the document and skips a prevented Escape, as Radix's does, so use-overlay's
+// guard keeps the first Escape for an open popup), a press on its backdrop closes it, the page under
+// it does not scroll, and the focus goes back to its trigger when it closes.
+function ForeignDialog({ children }: { children: React.ReactNode }) {
+  const [open, setOpen] = useState(false);
+  const trigger = React.useRef<HTMLButtonElement>(null);
+  const content = React.useRef<HTMLDivElement>(null);
+  const titleId = React.useId();
+  const descriptionId = React.useId();
+  React.useEffect(() => {
+    const node = content.current;
+    if (!open || !node) return;
+    const doc = node.ownerDocument;
+    let last: HTMLElement | null = null;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape' || event.defaultPrevented || event.isComposing) return;
+      event.preventDefault();
+      setOpen(false);
+    };
+    const onFocusIn = (event: FocusEvent) => {
+      const target = event.target as HTMLElement | null;
+      if (target && node.contains(target)) last = target;
+      else (last ?? node).focus();
+    };
+    const onFocusOut = (event: FocusEvent) => {
+      const next = event.relatedTarget as HTMLElement | null;
+      if (next && !node.contains(next)) (last ?? node).focus();
+    };
+    // A focused control removed from inside (a popup's item as it closes) leaves the focus on <body>:
+    // it comes back to the dialog.
+    const watch = new MutationObserver(() => {
+      if (doc.activeElement === doc.body) node.focus();
+    });
+    const overflow = doc.body.style.overflow;
+    doc.body.style.overflow = 'hidden';
+    doc.addEventListener('keydown', onKeyDown, { capture: true });
+    doc.addEventListener('focusin', onFocusIn);
+    doc.addEventListener('focusout', onFocusOut);
+    watch.observe(node, { childList: true, subtree: true });
+    (tabbablesIn(node)[0] ?? node).focus();
+    return () => {
+      doc.removeEventListener('keydown', onKeyDown, { capture: true });
+      doc.removeEventListener('focusin', onFocusIn);
+      doc.removeEventListener('focusout', onFocusOut);
+      watch.disconnect();
+      doc.body.style.overflow = overflow;
+      trigger.current?.focus();
+    };
+  }, [open]);
+  // Tab at the last control goes to the first, Shift+Tab at the first to the last.
+  const onKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
+    if (event.key !== 'Tab' || event.altKey || event.ctrlKey || event.metaKey) return;
+    const container = event.currentTarget;
+    const all = tabbablesIn(container);
+    const focused = document.activeElement;
+    if (!all.length) {
+      if (focused === container) event.preventDefault();
+      return;
+    }
+    if (!event.shiftKey && focused === all[all.length - 1]) {
+      event.preventDefault();
+      all[0].focus();
+    } else if (event.shiftKey && focused === all[0]) {
+      event.preventDefault();
+      all[all.length - 1].focus();
+    }
+  };
+  return (
+    <>
+      <Button ref={trigger} data-testid="open-host" aria-haspopup="dialog" aria-expanded={open} onClick={() => setOpen(true)}>
+        Open the foreign dialog
+      </Button>
+      {open
+        ? createPortal(
+            <>
+              <div className="fixed inset-0 z-[var(--z-modal,50)] bg-[var(--backdrop)]/60" data-testid="foreign-backdrop" onClick={() => setOpen(false)} />
+              <div
+                ref={content}
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby={titleId}
+                aria-describedby={descriptionId}
+                tabIndex={-1}
+                data-testid="host"
+                onKeyDown={onKeyDown}
+                className="fixed inset-0 z-[var(--z-modal,50)] m-auto grid h-fit w-[calc(100%-2rem)] max-w-[30rem] gap-4 rounded-[var(--radius-lg)] bg-[var(--surface-raised)] p-6 text-[var(--surface-raised-foreground)] outline-none [box-shadow:var(--shadow-3)]"
+              >
+                <div className="grid gap-1.5">
+                  <h2 id={titleId} className="ud-h3 m-0">
+                    Review the order
+                  </h2>
+                  <p id={descriptionId} className="m-0 text-[var(--muted-foreground)]">
+                    A popup inside a consumer's own modal, not the registry's.
+                  </p>
+                </div>
+                {children}
+                <Button variant="outline" data-testid="close-host" onClick={() => setOpen(false)}>
+                  Close the foreign dialog
+                </Button>
+              </div>
+            </>,
+            document.body,
+          )
+        : null}
+    </>
+  );
+}
 
 function OverlayNesting() {
   const host = nesting.get('host') ?? 'dialog';
@@ -673,31 +796,7 @@ function OverlayNesting() {
           </DrawerContent>
         </Drawer>
       )}
-      {host === 'radix' && (
-        <RadixDialog.Root>
-          <RadixDialog.Trigger asChild>
-            <Button data-testid="open-host">Open the Radix dialog</Button>
-          </RadixDialog.Trigger>
-          <RadixDialog.Portal>
-            <RadixDialog.Overlay className="fixed inset-0 z-[var(--z-modal,50)] bg-[var(--backdrop)]/60" />
-            <RadixDialog.Content
-              data-testid="host"
-              className="fixed inset-0 z-[var(--z-modal,50)] m-auto grid h-fit w-[calc(100%-2rem)] max-w-[30rem] gap-4 rounded-[var(--radius-lg)] bg-[var(--surface-raised)] p-6 text-[var(--surface-raised-foreground)] [box-shadow:var(--shadow-3)]"
-            >
-              <div className="grid gap-1.5">
-                <RadixDialog.Title className="ud-h3 m-0">Review the order</RadixDialog.Title>
-                <RadixDialog.Description className="m-0 text-[var(--muted-foreground)]">A popup inside a consumer's own Radix dialog.</RadixDialog.Description>
-              </div>
-              {inside}
-              <RadixDialog.Close asChild>
-                <Button variant="outline" data-testid="close-host">
-                  Close the Radix dialog
-                </Button>
-              </RadixDialog.Close>
-            </RadixDialog.Content>
-          </RadixDialog.Portal>
-        </RadixDialog.Root>
-      )}
+      {host === 'foreign' && <ForeignDialog>{inside}</ForeignDialog>}
       {host === 'none' && inside}
       {/* The toast widget's Toaster, mounted for it alone: the other widgets have no toast. */}
       {widgetName === 'toast' && <Toaster />}

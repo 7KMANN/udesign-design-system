@@ -5,7 +5,6 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { ConfirmDialog, type ConfirmRefusal } from '@/components/ui/confirm-dialog';
 import { toast } from '@/components/ui/toaster';
 import { examplePage, FramedExample, Note } from '../example-kit';
-import { confirmDialogCompare } from '../overlay-compare';
 import type { ComponentSpec } from '../types';
 
 // A frame keeps its dialog open: Cancel and Escape change nothing there.
@@ -248,7 +247,6 @@ export default examplePage({
       ),
     },
   ],
-  blocks: [confirmDialogCompare],
   notInMatrix: {
     'Static twin': 'The static ud-dialog of wave 2 slice 4 (W2-26) has the role="alertdialog" form for confirms; its confirm button takes ud-btn-destructive, ud-btn-secondary for the trash, or ud-btn-primary for the neutral tone (udStatic.markup.confirm({ tone })).',
     Focus: 'Cancel takes the focus on open, so Enter does nothing it cannot take back; tests/e2e/overlays-slice3.spec.ts checks it.',
