@@ -85,6 +85,9 @@ export function autocompleteWords(lang?: "fr" | "en", words?: Partial<Autocomple
 const RETRY: Suggestion = { value: "\u0000retry", label: "" }
 
 const rowTextClasses = "text-[length:var(--text-sm,0.875rem)] leading-[var(--text-sm-leading,1.25rem)] text-[var(--muted-foreground)]"
+// A row's press is comboboxItemClasses' own, named again (cn keeps one copy) so the checker, which
+// reads one file at a time, finds it here (ban 16).
+const itemClasses = cn(comboboxItemClasses, "[&:active:not([data-disabled])]:bg-[var(--interactive-pressed)]")
 
 const Autocomplete = React.forwardRef<HTMLInputElement, AutocompleteProps>(
   (
@@ -139,7 +142,6 @@ const Autocomplete = React.forwardRef<HTMLInputElement, AutocompleteProps>(
       onValueChange(suggestion.label)
       onPick?.(suggestion)
     }
-
     return (
       <AutocompletePrimitive.Root
         items={items}
@@ -217,7 +219,7 @@ const Autocomplete = React.forwardRef<HTMLInputElement, AutocompleteProps>(
                       value={RETRY}
                       data-slot="autocomplete-retry"
                       lang={lang}
-                      className={comboboxItemClasses}
+                      className={itemClasses}
                       onPointerDownCapture={tapSelects}
                       onClick={() => runner.retry()}
                     >
@@ -233,7 +235,7 @@ const Autocomplete = React.forwardRef<HTMLInputElement, AutocompleteProps>(
                       value={item}
                       data-slot="autocomplete-item"
                       aria-describedby={item.description ? `${id}-description-${index}` : undefined}
-                      className={cn(comboboxItemClasses, item.description && "min-h-12")}
+                      className={cn(itemClasses, item.description && "min-h-12")}
                       onPointerDownCapture={tapSelects}
                       onClick={() => pick(item)}
                     >

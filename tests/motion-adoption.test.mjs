@@ -125,6 +125,8 @@ const PRESS_EXEMPT = {
   "board.tsx#3": "BoardCard's title wears the static skin, ud-board-card-title, stretched over the card: its press is .ud-board-card-title:active::before on --interactive-pressed in css/components.css, held by tests/component-css.test.mjs and bin/rules.mjs PRESSED_CLASSES (W5-16, D-111 proposed)",
   // Wave 4 slice 3.
   "breadcrumbs.tsx#1": "Breadcrumbs writes the static skin's markup inside ud-breadcrumbs: its chevron's press is .ud-breadcrumbs-menu:active and its links' .ud-breadcrumbs a[href]:active in css/components.css, held by tests/component-css.test.mjs and bin/rules.mjs PRESSED_CLASSES: one press for the React and the static breadcrumbs (W4-19, D-102 proposed)",
+  // v5.1.0 slice C.
+  "autocomplete.tsx#1": "Autocomplete's rows (a suggestion, the retry) take the shared comboboxItemClasses, which hold the press on the pressed step, as ComboboxItem does (Δ-270 proposed)",
 }
 
 test("every interactive primitive acknowledges a press", () => {
