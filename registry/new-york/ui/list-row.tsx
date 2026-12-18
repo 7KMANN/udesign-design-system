@@ -120,13 +120,17 @@ function refusalOf(item: HTMLElement | null | undefined): string | null {
   return item.querySelector('[data-slot="list-row-unselectable"]')?.textContent || null
 }
 
-/** The element that takes the focus for an item: a group's toggle, a row's title, or its check with tabStop="check". */
+/**
+ * The element that takes the focus for an item: a group's toggle, a row's title, or its check with
+ * tabStop="check". Only an enabled check: a disabled one (a row that cannot be ticked, Δ-263) takes no
+ * focus, so its title does, and ListRow makes that title the Tab stop.
+ */
 function focusTarget(item: HTMLElement | null, part: "title" | "check"): HTMLElement | null {
   if (!item) return null
   if (item.matches('[data-slot="list-row-group-toggle"]')) return item
   if (part === "check") {
     const check = item.querySelector<HTMLElement>('[data-slot="list-row-check"] :is(button, input, [role="checkbox"])')
-    if (check) return check
+    if (check && !check.matches(':disabled, [aria-disabled="true"]')) return check
   }
   return item.querySelector<HTMLElement>('[data-slot="list-row-title"]')
 }
@@ -775,8 +779,11 @@ const ListRow = React.forwardRef<HTMLLIElement, ListRowProps>(
     const describedBy = [refusal ? `${id}-unselectable` : null, meta ? `${id}-meta` : null, controls ? `${id}-controls` : null].filter(Boolean).join(" ") || undefined
     // Nothing to open (Δ-261): the title is text, and the row has no press of its own.
     const isStatic = href === undefined && onOpen === undefined
-    const titleTab = isTabStop && (context.tabStopPart === "title" || (!selection && !check)) ? 0 : -1
-    const checkTab = isTabStop && context.tabStopPart === "check" ? 0 : -1
+    // With tabStop="check", the selection's check is the Tab stop only when it can take the focus: on a
+    // disabled row or one that cannot be ticked (Δ-263) the title is, as focusTarget falls back to it.
+    const checkOff = check === undefined && (disabled || Boolean(refusal))
+    const titleTab = isTabStop && (context.tabStopPart === "title" || (!selection && !check) || checkOff) ? 0 : -1
+    const checkTab = isTabStop && context.tabStopPart === "check" && !checkOff ? 0 : -1
     const spaceTook = React.useRef(false)
     // A check focused by a press is a tick, which never moves the highlight; focused by the keyboard
     // (Tab onto the task tool's check), it is the keyboard's place. On the slot, so a custom check
