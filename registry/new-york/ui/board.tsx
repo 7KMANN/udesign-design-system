@@ -202,10 +202,10 @@ interface BoardContextValue {
   setOwnerFor: (value: string | null) => void
   move: (value: string, to: string, index: number, via: BoardMove["via"]) => void
   pointerDown: (event: React.PointerEvent<HTMLElement>, value: string, locked: boolean) => void
-  /** A card's click after a drag or a long press opens nothing. */
-  swallowClick: React.MutableRefObject<boolean>
-  /** Space lifted or dropped on the way down: its key up must not click the title open. */
-  spaceTook: React.MutableRefObject<boolean>
+  /** A card's click after a drag or a long press opens nothing: true once after one, and clears it. */
+  takeSwallowClick: () => boolean
+  /** Space lifted or dropped on the way down, so its key up must not click the title open: true once, and clears it. */
+  takeSpace: () => boolean
   focusCard: (value: string) => void
   open: (value: string, event: React.MouseEvent<HTMLElement>) => void
 }
@@ -393,17 +393,21 @@ const Board = React.forwardRef<HTMLDivElement, BoardProps>(
     useIsomorphicLayoutEffect(() => setLanguage(lang ?? boardLanguage(rootRef.current)), [lang])
     const words = React.useMemo(() => ({ ...BOARD_WORDS[language], ...wordProps }), [language, wordProps])
     const wordsRef = React.useRef(words)
-    wordsRef.current = words
     // Read-only (Δ-269): what the page said, or no onMove. The handlers read it from the ref.
     const readOnly = readOnlyProp ?? onMove === undefined
     const readOnlyRef = React.useRef(readOnly)
-    readOnlyRef.current = readOnly
 
     // The highlight: the page's or the board's own.
     const [inner, setInner] = React.useState<string | null>(defaultHighlight)
     const highlight = highlightProp !== undefined ? highlightProp : inner
     const highlightRef = React.useRef(highlight)
-    highlightRef.current = highlight
+    // The newest words, mode and highlight, set as the render commits (before any layout effect or key
+    // can run), not during render; setHighlight also sets the highlight at once.
+    React.useInsertionEffect(() => {
+      wordsRef.current = words
+      readOnlyRef.current = readOnly
+      highlightRef.current = highlight
+    })
     const setHighlight = React.useCallback(
       (value: string | null) => {
         if (value === highlightRef.current) return
@@ -525,7 +529,6 @@ const Board = React.forwardRef<HTMLDivElement, BoardProps>(
         onMove?.({ value, from, to, index, via })
       },
       // columnLabel reads the ref.
-      // eslint-disable-next-line react-hooks/exhaustive-deps
       [onMove, say, setHighlight],
     )
 
@@ -610,6 +613,8 @@ const Board = React.forwardRef<HTMLDivElement, BoardProps>(
 
     // The pointer's drag ------------------------------------------------------------------------------
     const drag = React.useRef<DragRecord | null>(null)
+    // A card's click after a drag or a long press opens nothing (takeSwallowClick).
+    const swallowClick = React.useRef(false)
     const [dragging, setDragging] = React.useState(false)
 
     const aim = (x: number, y: number) => {
@@ -860,7 +865,6 @@ const Board = React.forwardRef<HTMLDivElement, BoardProps>(
       [],
     )
 
-    const swallowClick = React.useRef(false)
     const spaceTook = React.useRef(false)
 
     // The keys ------------------------------------------------------------------------------------------
@@ -882,7 +886,7 @@ const Board = React.forwardRef<HTMLDivElement, BoardProps>(
     // J and K. keys="page" listens on the document too: from the page outside the board (its peek)
     // only the highlight moves, as ListRow's do; from nowhere (<body>) the focus follows.
     const pageKeys = keys === "page"
-    const jk = (key: "j" | "k") => (event: KeyboardEvent) => {
+    const jk = (key: "j" | "k", event: KeyboardEvent) => {
       if (lifted()) return false
       const node = event.target as Node | null
       const inBoard = node instanceof Node && Boolean(rootRef.current?.contains(node))
@@ -896,8 +900,8 @@ const Board = React.forwardRef<HTMLDivElement, BoardProps>(
     useShortcut("ArrowUp", (event) => (lifted() ? (stepGrab("ArrowUp"), true) : fromCards(event) && go("ArrowUp")), { target })
     useShortcut("ArrowLeft", (event) => (lifted() ? (stepGrab("ArrowLeft"), true) : fromCards(event) && go("ArrowLeft")), { target })
     useShortcut("ArrowRight", (event) => (lifted() ? (stepGrab("ArrowRight"), true) : fromCards(event) && go("ArrowRight")), { target })
-    useShortcut("j", jk("j"), { target: pageKeys ? "document" : target })
-    useShortcut("k", jk("k"), { target: pageKeys ? "document" : target })
+    useShortcut("j", (event) => jk("j", event), { target: pageKeys ? "document" : target })
+    useShortcut("k", (event) => jk("k", event), { target: pageKeys ? "document" : target })
     useShortcut("Home", (event) => (lifted() ? (stepGrab("Home"), true) : fromCards(event) && go("Home")), { target })
     useShortcut("End", (event) => (lifted() ? (stepGrab("End"), true) : fromCards(event) && go("End")), { target })
     useShortcut("ctrl+Home", (event) => !lifted() && fromCards(event) && go("ctrl+Home"), { target })
@@ -991,7 +995,9 @@ const Board = React.forwardRef<HTMLDivElement, BoardProps>(
     // and K) leaves the columns and the cards alone: the handlers are stable and call the latest ones,
     // and the highlight is the focus store's (Δ-248).
     const latest = React.useRef({ setHighlight, move, pointerDown, onOpen })
-    latest.current = { setHighlight, move, pointerDown, onOpen }
+    React.useInsertionEffect(() => {
+      latest.current = { setHighlight, move, pointerDown, onOpen }
+    })
     const handlers = React.useMemo(
       () => ({
         setHighlight: (value: string) => latest.current.setHighlight(value),
@@ -1001,6 +1007,17 @@ const Board = React.forwardRef<HTMLDivElement, BoardProps>(
       }),
       [],
     )
+    // The two marks a card reads once and clears: the board owns them, so the card asks.
+    const takeSwallowClick = React.useCallback(() => {
+      const was = swallowClick.current
+      swallowClick.current = false
+      return was
+    }, [])
+    const takeSpace = React.useCallback(() => {
+      const was = spaceTook.current
+      spaceTook.current = false
+      return was
+    }, [])
     const context = React.useMemo<BoardContextValue>(
       () => ({
         words,
@@ -1017,12 +1034,12 @@ const Board = React.forwardRef<HTMLDivElement, BoardProps>(
         setStatusFor,
         ownerFor,
         setOwnerFor,
-        swallowClick,
-        spaceTook,
+        takeSwallowClick,
+        takeSpace,
         focusCard,
         ...handlers,
       }),
-      [words, readOnly, headingLevel, instructionsId, focusStore, columns, layout, moving, menuFor, statusFor, ownerFor, focusCard, handlers],
+      [words, readOnly, headingLevel, instructionsId, focusStore, columns, layout, moving, menuFor, setMenuFor, statusFor, setStatusFor, ownerFor, setOwnerFor, takeSwallowClick, takeSpace, focusCard, handlers],
     )
 
     return (
@@ -1324,8 +1341,8 @@ const BoardCard = React.forwardRef<HTMLLIElement, BoardCardProps>(
       onFocus: () => context.setHighlight(value),
       onKeyUp: (event: React.KeyboardEvent<HTMLElement>) => {
         // Space lifted or dropped on its way down: its key up must not click the title open.
-        if (event.key === " " && context.spaceTook.current) event.preventDefault()
-        context.spaceTook.current = false
+        const took = context.takeSpace()
+        if (event.key === " " && took) event.preventDefault()
       },
     }
 
@@ -1374,8 +1391,7 @@ const BoardCard = React.forwardRef<HTMLLIElement, BoardCardProps>(
         // The click a drag or a long press ends with opens nothing; a key's click (detail 0) always goes through.
         onClickCapture={(event) => {
           onClickCapture?.(event)
-          if (context.swallowClick.current && event.detail > 0) {
-            context.swallowClick.current = false
+          if (event.detail > 0 && context.takeSwallowClick()) {
             event.preventDefault()
             event.stopPropagation()
           }

@@ -605,6 +605,7 @@ function useToasterContainer(): HTMLElement | null {
     const node = document.createElement("div")
     node.setAttribute("data-slot", "toaster")
     node.style.display = "contents"
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- the toasts' element is made in the browser after the first render, so the server's render and the first one in the browser agree
     setContainer(node)
     return () => node.remove()
   }, [])

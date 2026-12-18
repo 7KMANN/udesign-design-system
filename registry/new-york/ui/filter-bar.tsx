@@ -189,6 +189,13 @@ export interface FilterBarState {
   addRef: React.RefObject<HTMLButtonElement | null>
 }
 
+/** The order chips first showed in: the order so far, a new field after it, a field gone dropped. */
+function chipOrder(order: readonly string[], shown: readonly FilterValue[]): string[] {
+  const next = [...order]
+  for (const filter of shown) if (!next.includes(filter.field)) next.push(filter.field)
+  return next.filter((id) => shown.some((filter) => filter.field === id))
+}
+
 const isNarrow = () => typeof window !== "undefined" && typeof window.matchMedia === "function" && window.matchMedia("(max-width: 767.98px)").matches
 
 export function useFilterBar({ fields, value, onValueChange, words: wordProps, lang, shortcut = "f" }: UseFilterBarOptions): FilterBarState {
@@ -201,21 +208,22 @@ export function useFilterBar({ fields, value, onValueChange, words: wordProps, l
   const [drawerOpen, setDrawerOpen] = React.useState(false)
   const pending = React.useRef<string | null>(null)
   const addRef = React.useRef<HTMLButtonElement | null>(null)
-  const [focusAdd, setFocusAdd] = React.useState(false)
-  // The order chips first showed in, so one emptied while open keeps its place.
-  const order = React.useRef<string[]>([])
+  // Each ask moves the focus to "+ Filter" once, after the render it asked for.
+  const [focusAddAsked, setFocusAddAsked] = React.useState(0)
+  const focusAdd = () => setFocusAddAsked((asked) => asked + 1)
+  // The order chips first showed in, so one emptied while open keeps its place. A change of it is
+  // kept during this render, which React then draws again before it commits.
+  const [order, setOrder] = React.useState<string[]>([])
 
   const set = value.filter((filter) => filter.values.length > 0)
   const shown = draft && !set.some((filter) => filter.field === draft.field) ? [...set, draft] : set
-  for (const filter of shown) if (!order.current.includes(filter.field)) order.current.push(filter.field)
-  order.current = order.current.filter((id) => shown.some((filter) => filter.field === id))
-  const chips = [...shown].sort((a, b) => order.current.indexOf(a.field) - order.current.indexOf(b.field))
+  const nextOrder = chipOrder(order, shown)
+  if (nextOrder.length !== order.length || nextOrder.some((id, index) => id !== order[index])) setOrder(nextOrder)
+  const chips = [...shown].sort((a, b) => nextOrder.indexOf(a.field) - nextOrder.indexOf(b.field))
 
   React.useEffect(() => {
-    if (!focusAdd) return
-    setFocusAdd(false)
-    addRef.current?.focus()
-  }, [focusAdd])
+    if (focusAddAsked) addRef.current?.focus()
+  }, [focusAddAsked])
 
   const without = (field: string) => set.filter((filter) => filter.field !== field)
   const change = (next: FilterValue) => {
@@ -232,7 +240,7 @@ export function useFilterBar({ fields, value, onValueChange, words: wordProps, l
   const remove = (field: string) => {
     if (draft?.field === field) setDraft(null)
     if (set.some((filter) => filter.field === field)) onValueChange(without(field))
-    if (chips.length <= 1) setFocusAdd(true)
+    if (chips.length <= 1) focusAdd()
   }
   const clear = () => {
     setDraft(null)
@@ -243,7 +251,7 @@ export function useFilterBar({ fields, value, onValueChange, words: wordProps, l
     setOpenField(open ? field : null)
     if (!open && draft?.field === field && !draft.values.length) {
       setDraft(null)
-      if (!set.length) setFocusAdd(true)
+      if (!set.length) focusAdd()
     }
   }
   const pick = (field: string) => {
@@ -347,13 +355,12 @@ function FilterBar({ bar, count, className, children, ...props }: FilterBarProps
     .map((filter) => `${filter.field}:${filter.op}:${filter.values.join(",")}`)
     .join("|")
   // Said once per change of the filters, with the count that change left; never on the first render.
-  const previous = React.useRef(key)
-  React.useEffect(() => {
-    if (previous.current === key) return
-    previous.current = key
+  // Set during the render that sees the change, which React draws again before it commits.
+  const [saidFor, setSaidFor] = React.useState(key)
+  if (saidFor !== key) {
+    setSaidFor(key)
     if (count !== undefined) setSaid(bar.words.result(count))
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [key])
+  }
   return (
     <>
       {bar.chips.length ? (

@@ -128,7 +128,10 @@ const useIsomorphicLayoutEffect = typeof window === "undefined" ? React.useEffec
 export function useSidebarMode({ storageKey = SIDEBAR_STORAGE_KEY, defaultMode = "full", initial, onChange }: UseSidebarModeOptions = {}): UseSidebarModeResult {
   const [mode, setModeState] = React.useState<SidebarMode>(isMode(initial) ? initial : isMode(defaultMode) ? defaultMode : "full")
   const onChangeRef = React.useRef(onChange)
-  onChangeRef.current = onChange
+  // The newest callback, set as the render commits (before any layout effect or event can run).
+  React.useInsertionEffect(() => {
+    onChangeRef.current = onChange
+  })
 
   useIsomorphicLayoutEffect(() => {
     if (isMode(initial)) return
@@ -155,7 +158,10 @@ export function useSidebarMode({ storageKey = SIDEBAR_STORAGE_KEY, defaultMode =
   )
 
   const current = React.useRef(mode)
-  current.current = mode
+  // The committed mode, set as the render commits; setMode also sets it at once.
+  React.useInsertionEffect(() => {
+    current.current = mode
+  })
   const setMode = React.useCallback(
     (next: SidebarMode) => {
       if (!isMode(next) || next === current.current) return
@@ -270,14 +276,19 @@ function keyboardFocus(element: Element): boolean {
   }
 }
 
+/** Sets the caller's ref, of either kind. */
+function setForwardedRef<T>(ref: React.ForwardedRef<T>, node: T | null) {
+  if (typeof ref === "function") ref(node)
+  else if (ref) ref.current = node
+}
+
 /** One ref for the component's own use and the caller's. */
 function useComposedRef<T>(ref: React.ForwardedRef<T>) {
   const own = React.useRef<T | null>(null)
   const set = React.useCallback(
     (node: T | null) => {
       own.current = node
-      if (typeof ref === "function") ref(node)
-      else if (ref) ref.current = node
+      setForwardedRef(ref, node)
     },
     [ref],
   )
