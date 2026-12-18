@@ -71,11 +71,14 @@ interface ExampleProps {
   label: string;
   height?: string;
   phone?: boolean;
+  /** The third row starts as the row a peek shows (currentRow, Δ-268); a title moves it. */
+  current?: boolean;
 }
 
 /** One live DataTable: sorts, groups, ticks and pages in place. Nothing is saved. */
-function Example({ rows = 8, grouped = false, ticked = 0, loading = false, empty, page: paged = false, bar = false, label, height, phone = false }: ExampleProps) {
+function Example({ rows = 8, grouped = false, ticked = 0, loading = false, empty, page: paged = false, bar = false, label, height, phone = false, current = false }: ExampleProps) {
   const data = useMemo(() => jobs(rows), [rows]);
+  const [open, setOpen] = useState<string | null>(current ? (data[2]?.code ?? null) : null);
   const [page, setPage] = useState(2);
   const shown = paged ? data.slice((page - 1) * 5, page * 5) : data;
   const ids = useMemo(() => shown.map((row) => row.code), [shown]);
@@ -95,8 +98,10 @@ function Example({ rows = 8, grouped = false, ticked = 0, loading = false, empty
         grouping={grouped ? 'step' : null}
         selection={selection}
         rowTitle="code"
-        // The workbench stays on its page: the title opens nothing here.
-        onOpen={() => undefined}
+        // The workbench stays on its page: the title opens nothing here, but in the current row's
+        // example it moves the mark, as a peek would.
+        onOpen={current ? (row) => setOpen(row.code) : () => undefined}
+        currentRow={current ? open : undefined}
         rowActions={(row) => (
           <>
             <MenuItem icon={<Archive />}>Archiver {row.code}</MenuItem>
@@ -118,7 +123,7 @@ function Example({ rows = 8, grouped = false, ticked = 0, loading = false, empty
                   value={row.code}
                   title={row.item}
                   titleText={row.code}
-                  onOpen={() => undefined}
+                  onOpen={current ? () => setOpen(row.code) : () => undefined}
                   meta={
                     <ListRowMeta>
                       <StatusBadge tone={stepOf(row.step).tone}>{stepOf(row.step).label}</StatusBadge>
@@ -157,6 +162,7 @@ export default examplePage({
     'Rule 2: a table row has no press; its title, check and "•••" each have their own',
     'Rule 5: never the accent in a repeated row',
     'Wave 1 issue 3: the sticky header and columns take the surface’s own fill',
+    'Δ-268 (proposed): currentRow marks the row the peek shows, as ListRow’s current; Δ-218: its Highlight frame in forced colours',
   ],
   states: ['rest'],
   examples: [
@@ -168,6 +174,15 @@ export default examplePage({
         <>
           <Example label={`Travaux cochés, ${cell.label}`} rows={6} ticked={2} bar />
           <Note>Two rows ticked: the view bar holds BulkBar placement="bar" and keeps its height (Δ-101). Shift+click a check to tick a range; Escape clears.</Note>
+        </>
+      ),
+    },
+    {
+      name: 'Current row, the peek’s',
+      render: (cell) => (
+        <>
+          <Example label={`Travaux, aperçu ouvert, ${cell.label}`} rows={6} ticked={1} current phone />
+          <Note>currentRow names the row the peek shows (Δ-268, proposed): its title is aria-current, its row keeps the hover tone, a ticked row keeps its fill; in forced colours a Highlight frame. Press another title to move it. Under 768px its ListRow gets current.</Note>
         </>
       ),
     },
