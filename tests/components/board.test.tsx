@@ -5,7 +5,7 @@ import axe from "axe-core"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
 import { Board, BoardCard, BoardColumn, DRAG_HOLD_MS, DRAG_THRESHOLD, type BoardMove } from "@/components/ui/board"
-import { moveValue, type BoardColumnLayout } from "@/components/ui/board-core"
+import { moveValue, type BoardColumnLayout, type BoardWords } from "@/components/ui/board-core"
 import { LONG_PRESS_MS } from "@/components/ui/list-row"
 import { MenuItem } from "@/components/ui/menu"
 import { Picker } from "@/components/ui/picker"
@@ -762,6 +762,7 @@ describe("A read-only board (board-read-only, Δ-269)", () => {
     withMenu = ["J-1"],
     locked = [],
     lang = "fr",
+    words,
   }: {
     onOpen?: (value: string) => void
     onMove?: (move: BoardMove) => void
@@ -769,10 +770,11 @@ describe("A read-only board (board-read-only, Δ-269)", () => {
     withMenu?: string[]
     locked?: string[]
     lang?: "fr" | "en"
+    words?: Partial<BoardWords>
   }) {
     return (
       <div lang={lang}>
-        <Board label="Production" onOpen={(value) => onOpen(value)} onMove={onMove} readOnly={readOnly}>
+        <Board label="Production" onOpen={(value) => onOpen(value)} onMove={onMove} readOnly={readOnly} words={words}>
           {START.map((column) => (
             <BoardColumn key={column.column} value={column.column} label={LABELS[column.column]}>
               {column.values.map((value) => (
@@ -869,5 +871,13 @@ describe("A read-only board (board-read-only, Δ-269)", () => {
     expect(said()).toBe("48 t-shirts DTF soulevée. À faire, position 2 sur 2.")
     await user.keyboard("{Escape}")
     expect(said()).toBe("Déplacement annulé.")
+  })
+
+  // The final review: instructionsReadOnly is optional, so a v5.0.1 words record still types; a record
+  // without it takes BOARD_WORDS' instruction.
+  it("words without instructionsReadOnly keep the language's read-only instruction (Δ-269)", () => {
+    render(<Viewer words={{ instructionsReadOnly: undefined }} />)
+    const instruction = screen.getByText("Flèches pour parcourir, Entrée pour ouvrir.")
+    expect(titleOf("J-1").getAttribute("aria-describedby")).toContain(instruction.id)
   })
 })

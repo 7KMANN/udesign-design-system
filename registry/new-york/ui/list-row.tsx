@@ -50,11 +50,14 @@ import { useShortcut } from "@/components/ui/use-shortcut"
 export interface ListRowWords extends SelectionWords {
   /** The check's name: "Sélectionner 24 casquettes brodées". */
   select: (title: string) => string
-  /** ListRowsSelectAll's label: "Tout sélectionner" (Δ-264). */
-  selectAll: string
+  /**
+   * ListRowsSelectAll's label: "Tout sélectionner" (Δ-264). Optional, as every word a minor adds, so a
+   * v5.0.1 words record still types; LIST_ROW_WORDS' by default.
+   */
+  selectAll?: string
 }
 
-export const LIST_ROW_WORDS: Record<"fr" | "en", ListRowWords> = {
+export const LIST_ROW_WORDS: Record<"fr" | "en", Required<ListRowWords>> = {
   fr: { ...SELECTION_WORDS.fr, select: (title) => `Sélectionner ${title}`, selectAll: "Tout sélectionner" },
   en: { ...SELECTION_WORDS.en, select: (title) => `Select ${title}`, selectAll: "Select all" },
 }
@@ -1068,7 +1071,7 @@ const ListRowsSelectAll = React.forwardRef<HTMLLabelElement, ListRowsSelectAllPr
         disabled={empty}
         onCheckedChange={() => (selection.page === "all" ? selection.clearPage() : selection.selectPage())}
       />
-      <span>{words.selectAll}</span>
+      <span>{words.selectAll ?? LIST_ROW_WORDS[language].selectAll}</span>
     </label>
   )
 })

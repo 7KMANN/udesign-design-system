@@ -1082,7 +1082,7 @@ const Board = React.forwardRef<HTMLDivElement, BoardProps>(
           {children}
           {/* The one instruction every card's title points at, and the one polite region. */}
           <span id={instructionsId} className="sr-only">
-            {readOnly ? words.instructionsReadOnly : words.instructions}
+            {readOnly ? (words.instructionsReadOnly ?? BOARD_WORDS[language].instructionsReadOnly) : words.instructions}
           </span>
           <span role="status" className="sr-only" data-slot="board-announcer">
             {announcement}

@@ -610,6 +610,17 @@ describe("ListRowsSelectAll (select-all, Δ-264)", () => {
     render(<Headed ids={[]} />)
     expect(screen.getByRole("checkbox", { name: "Tout sélectionner" })).toHaveAttribute("data-disabled")
   })
+
+  // The final review: selectAll is optional, so a v5.0.1 words record still types; a record without it
+  // takes LIST_ROW_WORDS' label.
+  it("words without selectAll keep the language's label (Δ-264)", () => {
+    function Unworded() {
+      const selection = useSelection({ ids: ["J-1"] })
+      return <ListRowsSelectAll selection={selection} words={{ selectAll: undefined }} />
+    }
+    render(<Unworded />)
+    expect(screen.getByRole("checkbox", { name: "Tout sélectionner" })).toBeInTheDocument()
+  })
 })
 
 // v5.1.0 (Δ-261, list-row-static): a row with no href and no onOpen, such as a machine with its
