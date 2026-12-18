@@ -17,8 +17,9 @@
 // as text, <span class="ud-filter-chip-op" data-fixed>. The page applies the filters itself:
 // - a field chosen in "+ Filtre" sends a bubbling "ud-filter-add" event { field } from the row, and
 //   the select goes back to "+ Filtre". The arrow keys on the closed select (Chromium on Windows
-//   fires "change" on each) add nothing until Enter; leaving it puts "+ Filtre" back. On a Mac the
-//   arrows open the list, so a choice there adds at once;
+//   fires "change" on each) add nothing until Enter; leaving it puts "+ Filtre" back, and so does
+//   opening the list (the mouse, Alt+Down, Space or F4), so the field on show can still be picked in
+//   it. On a Mac the arrows open the list, so a choice there adds at once;
 // - a chip's remove sends a cancelable "ud-filter-remove" { field } and, unless the page cancels it,
 //   takes the chip away and gives the focus to "+ Filtre";
 // - the operator and the value fire their native "change".
@@ -105,16 +106,20 @@ function mountAdd(select: HTMLSelectElement, mac: boolean): void {
     const from = select.closest(".ud-filter-bar") ?? select.closest(".ud-filter-add") ?? select
     from.dispatchEvent(new CustomEvent("ud-filter-add", { bubbles: true, detail: { field } }))
   }
-  select.addEventListener("mousedown", () => {
+  // The list is about to open. A field the keys put on show goes back to "+ Filtre" first: the list
+  // fires change only for a choice that differs, so picking that same field in it would add nothing.
+  const opening = () => {
+    if (fromKeys && select.selectedIndex !== 0) select.selectedIndex = 0
     fromKeys = false
-  })
+  }
+  select.addEventListener("mousedown", opening)
   select.addEventListener("keydown", (event) => {
     if (event.key === "Enter") {
       if (select.value) {
         event.preventDefault()
         commit()
       }
-    } else if (opens(event, mac)) fromKeys = false
+    } else if (opens(event, mac)) opening()
     else if (MOVES.includes(event.key) || (event.key.length === 1 && !event.ctrlKey && !event.metaKey && !event.altKey)) fromKeys = true
   })
   select.addEventListener("change", () => {
