@@ -129,7 +129,7 @@ const PAGES_BY_BUILDER: Record<string, readonly string[]> = {
   // v5.1.0 slice C (pickers and menus): its pages here.
 
   // v5.1.0 slice D (shell and record): its pages here.
-  "v5.1.0 slice D (Δ-274)": ["appearance-provider"],
+  "v5.1.0 slice D (Δ-274, Δ-276)": ["appearance-provider", "fold"],
 
   // v5.1.0 slice E (confirm, undo, Radix): its pages here.
 

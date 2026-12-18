@@ -142,6 +142,7 @@ const MIRROR = {
 
   // v5.1.0 slice D (shell and record): its entries here.
   "appearance-provider": "a context for React; a static page writes data-theme and data-density on <html> itself",
+  fold: "its buttons sit beside the toggle, which a static ud-disclosure summary cannot hold; D-83 adds no module for it",
 
   // v5.1.0 slice E (confirm, undo, Radix): its entries here.
 

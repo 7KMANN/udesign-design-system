@@ -98,6 +98,8 @@ const requiredItems = [
   "record-layout",
   "editable-text",
   "timeline",
+  // v5.1.0 slice D (Δ-276): Fold, in core.
+  "fold",
   // Wave 4 slice 5 (W4-28 to W4-33): its items here.
   // Wave 5 slice 3 (W5-15, W5-16; D-111 proposed): the Board, not in core, with board-core.ts.
   "board",
@@ -745,6 +747,7 @@ const SLOTS = {
   // v5.1.0 slice D (shell and record): the server-safe script and the provider (Δ-274).
   "appearance-script.tsx": ["appearance-script"],
   "appearance-provider.tsx": [],
+  "fold.tsx": ["fold", "fold-header", "fold-toggle", "fold-title", "fold-meta", "fold-actions", "fold-body"],
   // Wave 4 slice 5 (W4-28 to W4-33): its files here.
   // Wave 5 slice 3 (W5-16): the Board.
   "board.tsx": ["board", "board-announcer", "board-column", "board-column-icon", "board-column-name", "board-column-count", "board-column-toggle", "board-limit-icon", "board-column-sum", "board-column-actions", "board-column-more", "board-cards", "board-card-loading", "board-drop-slot", "board-empty", "board-card", "board-card-title", "board-card-lock", "board-card-owner", "board-card-actions", "board-card-status"],
@@ -878,6 +881,8 @@ const CORE_FILES = [
   // v5.1.0 slice D (shell and record): its core files here.
   // Δ-274: the server-safe appearance script (use-appearance installs it) and AppearanceProvider.
   "appearance-script.tsx", "appearance-provider.tsx",
+  // Δ-276: Fold, the section that folds with its own buttons.
+  "fold.tsx",
 
   // v5.1.0 slice E (confirm, undo, Radix): its core files here.
 
@@ -1367,6 +1372,11 @@ assert.match(files["toaster.tsx"], /shouldHandleRedoKey\(event\)/, "the Toaster 
 assert.match(files["nav-item.tsx"], /countLoading \? \(\s*\/\/[^\n]*\n[^\n]*\n\s*<Skeleton\s+data-slot="nav-item-count-loading"/, "a loading count is a Skeleton the counter's size")
 assert.match(files["nav-item.tsx"], /<Counter count=\{count\} \{\.\.\.countProps\} \/>/)
 assert.ok(registry.items.find((item) => item.name === "nav-item").registryDependencies.includes("@udesign/skeleton"), "nav-item names @udesign/skeleton")
+// Δ-276: Fold's toggle is a button in its heading; its actions sit beside it; the body hides while folded.
+assert.match(files["fold.tsx"], /^"use client"\r?\n/, "fold.tsx must preserve its App Router client boundary")
+assert.match(files["fold.tsx"], /<Heading[^>]*>\s*<button\s+type="button"\s+data-slot="fold-toggle"\s+aria-expanded=\{open\}\s+aria-controls=/, "the toggle is a button inside the heading")
+assert.match(files["fold.tsx"], /<\/Heading>[\s\S]*data-slot="fold-meta"[\s\S]*data-slot="fold-actions"/, "the meta and the actions sit after the heading, outside the toggle")
+assert.match(files["fold.tsx"], /data-slot="fold-body" id=\{`\$\{id\}-body`\} hidden=\{!open\}/)
 // Δ-274: a server root layout can import appearance-script (no "use client", no client import); the
 // provider is a client component that calls the hook once and renders its context.
 assert.doesNotMatch(files["appearance-script.tsx"], /^["']use client["']/m, "appearance-script.tsx stays a server-safe module")

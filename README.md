@@ -470,6 +470,7 @@ New in v5.1.0 (unreleased); each line says whether it is in `core`:
 
 <!-- v5.1.0 slice D -->
 - `appearance-provider`, in `core`: `AppearanceProvider`, the Appearance setting held once for the whole app (`<AppearanceProvider onChange={saveForUser}>{children}</AppearanceProvider>` in the root layout, with `useAppearance`'s options), and `useAppearanceContext()`, which the settings section and every page read; it throws outside a provider. Its server half is `appearance-script.tsx`, which `use-appearance` installs beside it with no `"use client"`: a server root layout writes `<AppearanceScript />` (`storageKey`, `defaultTheme`, `defaultDensity`, `nonce`) in `<head>` (Δ-274).
+- `fold`, in `core`: `Fold`, a section that folds with its own buttons beside the fold (`<Fold title="Casquettes" meta="3 tailles" actions={…}>…</Fold>`): a region named by its title, the toggle a button in the heading (`headingLevel`, 3 by default), `meta` after the title, `actions` beside the toggle; open by default, `defaultOpen`, or `open` and `onOpenChange`. No static twin: a `ud-disclosure` summary cannot hold buttons (Δ-276).
 
 <!-- v5.1.0 slice E -->
 

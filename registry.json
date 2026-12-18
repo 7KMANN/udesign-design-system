@@ -749,6 +749,16 @@
       "files": [{ "path": "registry/new-york/ui/disclosure.tsx", "type": "registry:ui", "target": "components/ui/disclosure.tsx" }]
     },
     {
+      "name": "fold",
+      "type": "registry:ui",
+      "title": "Fold",
+      "description": "A section that folds, with its own buttons beside the fold: a garment line's Dupliquer and Retirer, a project group's Détails and its progress.",
+      "docs": "<Fold title=\"Casquettes\" meta=\"3 tailles\" actions={<><IconButton icon={<Copy />} label=\"Dupliquer\" /><IconButton icon={<Trash2 />} label=\"Retirer\" /></>}>…</Fold>. A <section> named by its title (a region); its heading (h3, headingLevel 2 to 6) holds the toggle, a button with aria-expanded and aria-controls: a chevron that turns on --motion-duration-fast, then the title. meta sits after the title, quiet, outside the toggle; actions sit beside it, never inside (ghost or secondary: never the accent on a repeated block). The body is hidden while folded. Open by default; defaultOpen, or open and onOpenChange. The toggle hovers, presses and shows its ring, at least --touch-target-min high. A heading that only shows or hides text is a Disclosure. No static twin: a ud-disclosure summary cannot hold buttons. In core. See DESIGN.md \"Records\" (Δ-276 proposed).",
+      "dependencies": ["lucide-react@~1.91.0"],
+      "registryDependencies": ["utils"],
+      "files": [{ "path": "registry/new-york/ui/fold.tsx", "type": "registry:ui", "target": "components/ui/fold.tsx" }]
+    },
+    {
       "name": "property-list",
       "type": "registry:ui",
       "title": "PropertyList",
@@ -919,6 +929,7 @@
         { "path": "registry/new-york/ui/breadcrumbs.tsx", "type": "registry:ui", "target": "components/ui/breadcrumbs.tsx" },
         { "path": "registry/new-york/ui/steps.tsx", "type": "registry:ui", "target": "components/ui/steps.tsx" },
         { "path": "registry/new-york/ui/disclosure.tsx", "type": "registry:ui", "target": "components/ui/disclosure.tsx" },
+        { "path": "registry/new-york/ui/fold.tsx", "type": "registry:ui", "target": "components/ui/fold.tsx" },
         { "path": "registry/new-york/ui/property-list.tsx", "type": "registry:ui", "target": "components/ui/property-list.tsx" },
         { "path": "registry/new-york/ui/record-layout.tsx", "type": "registry:ui", "target": "components/ui/record-layout.tsx" },
         { "path": "registry/new-york/ui/popover.tsx", "type": "registry:ui", "target": "components/ui/popover.tsx" },
