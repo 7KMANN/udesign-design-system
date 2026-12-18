@@ -437,6 +437,19 @@
       "files": [{ "path": "registry/new-york/ui/picker.tsx", "type": "registry:ui", "target": "components/ui/picker.tsx" }]
     },
     {
+      "name": "autocomplete",
+      "type": "registry:ui",
+      "title": "Autocomplete",
+      "description": "Base UI autocomplete for a free text with suggestions fetched as one types, anchored under the field: an address, a map place, an organization.",
+      "docs": "<Autocomplete aria-label=\"Adresse\" value={address} onValueChange={setAddress} suggest={(text, signal) => fetchPlaces(text, signal)} onPick={(place) => setPlaceId(place.value)} />. The text is the value; a suggestion only fills it, and onPick says which. suggest runs 150ms after the last key from two characters (minLength, delay), each new text aborts the request before it, and only the newest text's suggestions show, in the server's order. \"Recherche…\" while it waits; \"La recherche a échoué.\" with \"Réessayer\" when it fails. Nothing is highlighted until the arrows move, so Enter keeps the typed text. Non-modal and anchored under the field on a phone too; inside an open Dialog or Sheet the first Escape closes the list only (use-overlay). A value picked from a known list stays a Combobox or a Picker. autocomplete-core.ts (installed beside it, no React) holds the runner. Words follow lang, else <html lang>, and every word is a prop (words). In core from v5.1.0 (Δ-270). See DESIGN.md \"Choosing a select\".",
+      "dependencies": ["@base-ui/react@~1.9.0", "lucide-react@~1.91.0"],
+      "registryDependencies": ["utils", "@udesign/use-overlay", "@udesign/combobox", "@udesign/input", "@udesign/spinner"],
+      "files": [
+        { "path": "registry/new-york/ui/autocomplete.tsx", "type": "registry:ui", "target": "components/ui/autocomplete.tsx" },
+        { "path": "registry/new-york/ui/autocomplete-core.ts", "type": "registry:lib", "target": "components/ui/autocomplete-core.ts" }
+      ]
+    },
+    {
       "name": "toaster",
       "type": "registry:ui",
       "title": "Toaster",
@@ -925,6 +938,8 @@
         { "path": "registry/new-york/ui/context-menu.tsx", "type": "registry:ui", "target": "components/ui/context-menu.tsx" },
         { "path": "registry/new-york/ui/combobox.tsx", "type": "registry:ui", "target": "components/ui/combobox.tsx" },
         { "path": "registry/new-york/ui/picker.tsx", "type": "registry:ui", "target": "components/ui/picker.tsx" },
+        { "path": "registry/new-york/ui/autocomplete.tsx", "type": "registry:ui", "target": "components/ui/autocomplete.tsx" },
+        { "path": "registry/new-york/ui/autocomplete-core.ts", "type": "registry:lib", "target": "components/ui/autocomplete-core.ts" },
         { "path": "registry/new-york/ui/drawer.tsx", "type": "registry:ui", "target": "components/ui/drawer.tsx" },
         { "path": "registry/new-york/ui/toaster.tsx", "type": "registry:ui", "target": "components/ui/toaster.tsx" },
         { "path": "registry/new-york/ui/bulk-bar.tsx", "type": "registry:ui", "target": "components/ui/bulk-bar.tsx" },

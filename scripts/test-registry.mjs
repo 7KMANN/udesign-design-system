@@ -55,6 +55,8 @@ const requiredItems = [
   "context-menu",
   "combobox",
   "picker",
+  // v5.1.0 slice C (Δ-270): Autocomplete, in core, with autocomplete-core.ts.
+  "autocomplete",
   "toaster",
   "confirm-dialog",
   "drawer",
@@ -673,7 +675,7 @@ const SLOTS = {
   "confirm-dialog.tsx": ["confirm-dialog", "confirm-dialog-body", "confirm-dialog-error", "confirm-dialog-cancel", "confirm-dialog-confirm"],
   "copy-button.tsx": ["copy-button-status"],
   "context-menu.tsx": ["context-menu-trigger", "context-menu-backdrop", "context-menu-positioner", "context-menu-content", "context-menu-handle"],
-  "choice-group.tsx": ["choice-group", "choice-group-items", "choice-group-item", "choice-group-mark", "choice-label", "choice-detail", "choice-group-note"],
+  "choice-group.tsx": ["choice-group", "choice-group-items", "choice-group-item", "choice-group-mark", "choice-label", "choice-detail", "choice-description", "choice-group-note"],
   "description-list.tsx": ["description-list", "description-term", "description-details"],
   "drawer.tsx": ["drawer-trigger", "drawer-close", "drawer-backdrop", "drawer-viewport", "drawer-content", "drawer-handle", "drawer-body", "drawer-header", "drawer-footer", "drawer-title", "drawer-description"],
   "dialog.tsx": ["dialog-trigger", "dialog-close", "dialog-overlay", "dialog-content", "dialog-header", "dialog-footer", "dialog-title", "dialog-description"],
@@ -686,14 +688,16 @@ const SLOTS = {
   "kbd.tsx": ["kbd", "kbd-group"],
   "list-row.tsx": ["list-rows", "list-row-group", "list-row-group-toggle", "list-row", "list-row-check", "list-row-title", "list-row-meta-list", "list-row-meta", "list-row-controls", "list-row-actions", "list-row-unselectable", "list-rows-select-all"],
   "lockup.tsx": ["lockup"],
-  "menu.tsx": ["menu-trigger", "menu-backdrop", "menu-positioner", "menu-content", "menu-handle", "menu-sub-positioner", "menu-sub-content", "menu-item", "menu-item-icon", "menu-item-indicator", "menu-checkbox-item", "menu-radio-group", "menu-radio-item", "menu-sub-trigger", "menu-group", "menu-label", "menu-separator", "menu-shortcut"],
+  "menu.tsx": ["menu-trigger", "menu-backdrop", "menu-positioner", "menu-content", "menu-handle", "menu-sub-positioner", "menu-sub-content", "menu-item", "menu-link-item", "menu-item-icon", "menu-item-indicator", "menu-checkbox-item", "menu-radio-group", "menu-radio-item", "menu-sub-trigger", "menu-group", "menu-label", "menu-separator", "menu-shortcut"],
   "metric-card.tsx": ["metric-card-label", "metric-card-value", "metric-card-change", "metric-card-trend", "metric-card-detail"],
   "moment.tsx": ["moment"],
   "native-select.tsx": ["native-select", "native-select-control", "native-select-icon"],
   "nav-item.tsx": ["nav-item", "nav-item-label", "nav-group", "nav-group-heading", "sidebar-toggle"],
   "page-canvas.tsx": ["page-canvas", "page-section", "page-header", "contact-footer"],
   "pagination.tsx": ["pagination"],
-  "picker.tsx": ["picker", "picker-backdrop", "picker-positioner", "picker-content", "picker-handle", "picker-search", "picker-input", "picker-loading", "picker-empty", "picker-list", "picker-create", "picker-group", "picker-group-label", "picker-option", "picker-mark", "picker-reverted", "picker-chevron"],
+  "picker.tsx": ["picker", "picker-backdrop", "picker-positioner", "picker-content", "picker-handle", "picker-search", "picker-input", "picker-loading", "picker-empty", "picker-list", "picker-create", "picker-group", "picker-group-label", "picker-option", "picker-option-description", "picker-option-detail", "picker-mark", "picker-reverted", "picker-chevron"],
+  // v5.1.0 slice C (Δ-270): Autocomplete.
+  "autocomplete.tsx": ["autocomplete", "autocomplete-status", "autocomplete-positioner", "autocomplete-content", "autocomplete-searching", "autocomplete-empty", "autocomplete-list", "autocomplete-retry", "autocomplete-item", "autocomplete-item-description"],
   "popover.tsx": ["popover-trigger", "popover-positioner", "popover-content", "popover-title", "popover-description"],
   "pressable.tsx": ["pressable"],
   "progress-ring.tsx": ["progress-ring"],
@@ -871,6 +875,8 @@ const CORE_FILES = [
   "committed-input.tsx", "grid-core.ts",
 
   // v5.1.0 slice C (pickers and menus): its core files here.
+  // Δ-270: Autocomplete and its runner (no React), on the Base UI core already holds.
+  "autocomplete.tsx", "autocomplete-core.ts",
 
   // v5.1.0 slice D (shell and record): its core files here.
 
@@ -1362,6 +1368,20 @@ assert.match(files["committed-input.tsx"], /\[font-family:var\(--font-numeric\)\
 assert.match(files["committed-input.tsx"], /export const COMMITTED_INPUT_WORDS/, "CommittedInput's words are a record a page can read")
 
 // v5.1.0 slice C (pickers and menus): its checks here.
+// Δ-270: Autocomplete, a free text with suggestions fetched as one types. Its runner is plain, the
+// server's order stands (Base UI's own filtering off), and it waits the command menu's 150ms.
+assert.match(files["autocomplete.tsx"], /^"use client"\r?\n/, "autocomplete.tsx must preserve its App Router client boundary")
+assert.ok(core.files.some((file) => file.path.endsWith("/autocomplete.tsx")), "autocomplete is in core from v5.1.0")
+const autocompleteItem = registry.items.find((item) => item.name === "autocomplete")
+assert.ok(autocompleteItem.files.some((file) => file.path.endsWith("/autocomplete-core.ts") && file.type === "registry:lib"), "autocomplete installs autocomplete-core.ts as a lib")
+assert.deepEqual(autocompleteItem.dependencies, ["@base-ui/react@~1.9.0", "lucide-react@~1.91.0"], "autocomplete adds no runtime dependency")
+assert.doesNotMatch(files["autocomplete-core.ts"], /from "|import\(/, "autocomplete-core.ts imports nothing: no React, no other item")
+assert.match(files["autocomplete-core.ts"], /export const SUGGEST_DELAY = 150\b/, "a server search runs 150ms after the last key (DESIGN.md \"Command menu\")")
+assert.match(files["autocomplete.tsx"], /from "@base-ui\/react\/autocomplete"/, "Autocomplete is Base UI's")
+assert.match(files["autocomplete.tsx"], /filteredItems=\{items\}/, "the server's suggestions are never filtered again")
+assert.match(files["autocomplete.tsx"], /comboboxSurfaceClasses/, "Autocomplete wears the Combobox's surface")
+assert.match(files["autocomplete.tsx"], /useEscapeGuard/, "inside a Dialog the first Escape closes the list only")
+assert.match(designDoc, /### Choosing a select[\s\S]*?`Autocomplete`[\s\S]*?PROPOSED Δ-270[\s\S]*?### Choosing one of a few/, "DESIGN.md \"Choosing a select\" says when an Autocomplete")
 
 // v5.1.0 slice D (shell and record): its checks here.
 

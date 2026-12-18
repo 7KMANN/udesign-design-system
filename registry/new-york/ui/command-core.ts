@@ -23,6 +23,12 @@ export interface CommandItem<Icon = unknown> {
   icon?: Icon
   /** The muted second text: "J-2418", "Ouvre la fiche". */
   description?: string
+  /**
+   * The language of its label and description when it is not the menu's, as a BCP 47 tag: "en" for
+   * "Dashboard" in a French menu. Both carry lang, so a screen reader reads them in it (WCAG 3.1.2).
+   * A disabled item's reason is the menu's words and keeps the menu's language. Δ-273 (proposed).
+   */
+  lang?: string
   /** Words that find it besides its label: codes, the other language's words. */
   keywords?: string[]
   /** Keys drawn at the end with Kbd: ["mod", "z"]. A hint only; the menu binds nothing. */
