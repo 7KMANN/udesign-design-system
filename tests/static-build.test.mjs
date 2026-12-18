@@ -400,6 +400,53 @@ test("Toast undo: Annuler undoes, Ctrl+Z undoes after the toast closed, never in
   assert.deepEqual(sent, ["tick"], "closing ends the hold and sends")
 })
 
+// v5.1.0 (Δ-279 proposed): the static twin of toast.undo's reason. A failed undo or redo says the
+// caller's words under "Impossible d'annuler"; undefined, or a reason that throws, keeps the title.
+test("Toast undo: a failed undo says the caller's reason (Δ-279)", async () => {
+  const window = page(window_region())
+  const doc = window.document
+  const seen = []
+  const failure = new window.Error("verrou")
+  window.udStatic.toast.undo(
+    "Statut : Prêt",
+    () => {
+      throw failure
+    },
+    { reason: (error) => (seen.push(error), "Maya l'a déjà expédiée") },
+  )
+  doc.querySelector(".ud-toast .ud-toast-action").click()
+  await tick(window, 5)
+  const failed = [...doc.querySelectorAll(".ud-toast")].find((toast) => toast.querySelector(".ud-toast-title").textContent === "Impossible d'annuler")
+  assert.ok(failed, "Impossible d'annuler shows")
+  assert.equal(failed.getAttribute("data-tone"), "danger")
+  assert.equal(failed.querySelector(".ud-toast-description").textContent, "Maya l'a déjà expédiée")
+  assert.equal(seen[0], failure, "the reason reads what was thrown")
+
+  window.udStatic.toast.dismiss()
+  await tick(window, 5)
+  window.udStatic.toast.undo("Prix : 12,50 $", () => Promise.reject(new window.Error("verrou")), { reason: () => undefined })
+  key(window, doc.body, "z", { ctrlKey: true })
+  await tick(window, 5)
+  assert.equal([...doc.querySelectorAll(".ud-toast-description")].at(-1).textContent, "Prix : 12,50 $", "undefined keeps the title")
+
+  window.udStatic.toast.dismiss()
+  await tick(window, 5)
+  window.udStatic.toast.undo("Prix : 13,00 $", () => {}, {
+    redo: () => Promise.reject(new window.Error("verrou")),
+    reason: () => {
+      throw new window.Error("oops")
+    },
+  })
+  key(window, doc.body, "z", { ctrlKey: true })
+  await tick(window, 5)
+  key(window, doc.body, "z", { ctrlKey: true, shiftKey: true })
+  await tick(window, 5)
+  const redo = [...doc.querySelectorAll(".ud-toast")].at(-1)
+  assert.equal(redo.querySelector(".ud-toast-title").textContent, "Impossible de rétablir")
+  assert.equal(redo.querySelector(".ud-toast-description").textContent, "Prix : 13,00 $", "a reason that throws keeps the title")
+  assert.doesNotMatch(doc.body.textContent, /verrou|oops/, "a raw error message never shows")
+})
+
 test("Toast: while a dialog is open a toast goes into its slot, and comes back to the region when it closes", async () => {
   const window = page(window_region())
   const doc = window.document

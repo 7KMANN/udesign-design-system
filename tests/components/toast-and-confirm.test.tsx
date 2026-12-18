@@ -119,6 +119,74 @@ describe("toast.undo and Ctrl+Z (W2-19)", () => {
     expect(undoStack.size).toBe(0)
   })
 
+  // v5.1.0 (Δ-279 proposed): why an undo failed, in the caller's words. A raw error message never
+  // shows on its own; "Annulé" and "Impossible d'annuler" stay the words (D-77).
+  it("an undo that fails says the caller's reason under Impossible d'annuler (undo-result-words, Δ-279)", async () => {
+    const thrown = new Error("verrou")
+    const reason = vi.fn(() => "Maya l'a déjà expédiée")
+    render(<Toaster />)
+    act(() => {
+      toast.undo(
+        "Statut : Prêt",
+        () => {
+          throw thrown
+        },
+        { reason },
+      )
+    })
+    await userEvent.click(within((await screen.findByText("Statut : Prêt")).closest('[data-slot="toast"]') as HTMLElement).getByRole("button", { name: /Annuler/ }))
+    const failed = await screen.findByText("Impossible d'annuler")
+    const box = failed.closest('[data-slot="toast"]') as HTMLElement
+    expect(box).toHaveAttribute("data-tone", "danger")
+    expect(within(box).getByText("Maya l'a déjà expédiée")).toBeInTheDocument()
+    expect(within(box).queryByText("Statut : Prêt")).toBeNull()
+    expect(within(box).queryByText(/verrou/)).toBeNull()
+    expect(reason).toHaveBeenCalledWith(thrown)
+  })
+
+  it("with no reason, or a reason that returns undefined, the line stays the change's title (Δ-279)", async () => {
+    render(<Toaster />)
+    act(() => {
+      toast.undo("Statut : Prêt", () => Promise.reject(new Error("verrou")), { reason: () => undefined })
+    })
+    await screen.findByText("Statut : Prêt")
+    ctrlZ()
+    const box = (await screen.findByText("Impossible d'annuler")).closest('[data-slot="toast"]') as HTMLElement
+    expect(within(box).getByText("Statut : Prêt")).toBeInTheDocument()
+    expect(within(box).queryByText(/verrou/)).toBeNull()
+  })
+
+  it("a reason that throws keeps the title, and a redo that fails says the caller's reason too (Δ-279)", async () => {
+    render(<Toaster />)
+    act(() => {
+      toast.undo("Statut : Prêt", () => Promise.reject(new Error("verrou")), {
+        reason: () => {
+          throw new Error("oops")
+        },
+      })
+    })
+    await screen.findByText("Statut : Prêt")
+    ctrlZ()
+    const box = (await screen.findByText("Impossible d'annuler")).closest('[data-slot="toast"]') as HTMLElement
+    expect(within(box).getByText("Statut : Prêt")).toBeInTheDocument()
+    act(() => {
+      toast.dismiss()
+    })
+    act(() => {
+      toast.undo("Prix : 12,50 $", () => undefined, {
+        redo: () => Promise.reject(new Error("verrou")),
+        reason: (error) => (error instanceof Error && error.message === "verrou" ? "La ligne est facturée" : undefined),
+      })
+    })
+    await screen.findByText("Prix : 12,50 $")
+    ctrlZ()
+    await screen.findByText("Annulé")
+    fireEvent.keyDown(window, { key: "z", ctrlKey: true, shiftKey: true })
+    const redo = (await screen.findByText("Impossible de rétablir")).closest('[data-slot="toast"]') as HTMLElement
+    expect(within(redo).getByText("La ligne est facturée")).toBeInTheDocument()
+    expect(within(redo).queryByText("Prix : 12,50 $")).toBeNull()
+  })
+
   it("holds a tick: nothing is sent until the window ends", async () => {
     document.documentElement.style.setProperty("--task-undo-window", "80ms")
     const onCommit = vi.fn()
