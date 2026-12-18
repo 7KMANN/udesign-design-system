@@ -2208,7 +2208,7 @@ html:has(.ud-dialog:modal, .ud-sheet:modal) { overflow: hidden; }
    It is drawn inside the control instead, and while a control holds the focus the row's ring gives
    way to it: one ring, on what the keys act on. */
 .ud-list-row[data-static] > .ud-list-row-controls :focus-visible { outline-offset: calc(var(--focus-ring-width, 2px) * -1); }
-.ud-list-row[data-static]:has(> .ud-list-row-controls :focus-visible) > .ud-list-row-title::after { outline: none; }
+.ud-list-row[data-static]:has(> .ud-list-row-controls :focus-visible) > .ud-list-row-title::after { outline-style: none; }
 .ud-list-row-check,
 .ud-list-row-controls,
 .ud-list-row-actions {
