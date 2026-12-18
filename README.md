@@ -469,6 +469,7 @@ New in v5.1.0 (unreleased); each line says whether it is in `core`:
 <!-- v5.1.0 slice C -->
 
 <!-- v5.1.0 slice D -->
+- `appearance-provider`, in `core`: `AppearanceProvider`, the Appearance setting held once for the whole app (`<AppearanceProvider onChange={saveForUser}>{children}</AppearanceProvider>` in the root layout, with `useAppearance`'s options), and `useAppearanceContext()`, which the settings section and every page read; it throws outside a provider. Its server half is `appearance-script.tsx`, which `use-appearance` installs beside it with no `"use client"`: a server root layout writes `<AppearanceScript />` (`storageKey`, `defaultTheme`, `defaultDensity`, `nonce`) in `<head>` (Δ-274).
 
 <!-- v5.1.0 slice E -->
 

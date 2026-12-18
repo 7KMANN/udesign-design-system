@@ -254,6 +254,8 @@ Single-key shortcuts are part of Appearance: `singleKeys` is "on" by default, or
 
 Set both attributes before first paint when server rendering (`appearanceScript` in `<head>`). A theme or density control must expose its current state, update the document attribute, and preserve the person's choice according to the host application's preference policy.
 
+A React app holds the setting once in `AppearanceProvider`; its settings section and its pages read `useAppearanceContext()`. A server layout writes `<AppearanceScript />` from `appearance-script`. `PROPOSED Δ-274`
+
 ## Visual conviction
 
 Every sentence in this section and the next carries its provenance. `CANON` cites the canon line it restates. `APPROVED` carries the date the owner approved an inference, recorded in `docs/v2/DECISIONS.md`.
@@ -892,6 +894,7 @@ One line for each registry item with no entry above, saying what it is for. The 
 <!-- v5.1.0 slice C -->
 
 <!-- v5.1.0 slice D -->
+- `appearance-provider`: `AppearanceProvider`, the Appearance setting held once for the whole app, and `useAppearanceContext()`, which its settings section and its pages read (see "Appearance: theme and density"). `PROPOSED Δ-274`
 
 <!-- v5.1.0 slice E -->
 

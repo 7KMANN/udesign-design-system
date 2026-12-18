@@ -48,6 +48,8 @@ const requiredItems = [
   "nav-item",
   "counter",
   "use-appearance",
+  // v5.1.0 slice D (Δ-274): AppearanceProvider, in core.
+  "appearance-provider",
   "use-overlay",
   "popover",
   "kbd",
@@ -495,7 +497,9 @@ assert.match(files["use-appearance.ts"], /setAttribute\("data-theme", theme\)/)
 assert.doesNotMatch(files["use-appearance.ts"], /[!=]==?\s*"floor"/, "the floor density is gone (Δ-142): the hook keeps no pinned value")
 assert.match(files["use-appearance.ts"], /if \(density === "auto"\) element\.removeAttribute\("data-density"\)/)
 assert.match(files["use-appearance.ts"], /setAttribute\("data-density-default", "compact"\)/)
-assert.match(files["use-appearance.ts"], /export function appearanceScript\(/)
+// v5.1.0 (Δ-274): the script lives in appearance-script.tsx, with no "use client", and the hook re-exports it.
+assert.match(files["appearance-script.tsx"], /export function appearanceScript\(/)
+assert.match(files["use-appearance.ts"], /export \{[^}]*\bappearanceScript\b[^}]*\} from "@\/components\/ui\/appearance-script"/)
 // Every small text reads --text-sm or --text-xs. Its line height comes with it, unless the
 // element sets its own leading-*, which already overrode Tailwind's text-sm line height.
 assert.doesNotMatch(allSource, /(?:^|[\s"'`])(?:[\w-]+:)*text-(?:sm|xs)(?=[\s"'`]|$)/m, "a Tailwind text-sm or text-xs literal ignores the --text-sm and --text-xs hooks")
@@ -738,6 +742,9 @@ const SLOTS = {
   "record-layout.tsx": ["record-layout", "record-header", "record-main", "record-sidebar", "record-sidebar-body"],
   "editable-text.tsx": ["editable-text", "editable-text-field", "editable-text-control", "editable-text-error"],
   "timeline.tsx": ["timeline", "timeline-day", "timeline-item", "timeline-hidden", "timeline-comment"],
+  // v5.1.0 slice D (shell and record): the server-safe script and the provider (Δ-274).
+  "appearance-script.tsx": ["appearance-script"],
+  "appearance-provider.tsx": [],
   // Wave 4 slice 5 (W4-28 to W4-33): its files here.
   // Wave 5 slice 3 (W5-16): the Board.
   "board.tsx": ["board", "board-announcer", "board-column", "board-column-icon", "board-column-name", "board-column-count", "board-column-toggle", "board-limit-icon", "board-column-sum", "board-column-actions", "board-column-more", "board-cards", "board-card-loading", "board-drop-slot", "board-empty", "board-card", "board-card-title", "board-card-lock", "board-card-owner", "board-card-actions", "board-card-status"],
@@ -756,6 +763,8 @@ const NO_ELEMENT = ["DialogPortal", "SheetPortal", "Popover", "Menu", "MenuSub",
 // Wave 5 slice 2 (W5-08, W5-11): Dialog and Sheet set aria-modal's context and ignore an Escape a
 // layer inside handled; Select builds its items from its children; ContextMenu keeps its close for Tab.
 const NO_ELEMENT_WRAPPERS = { Drawer: "DrawerPrimitive.Root", Tooltip: "TooltipPrimitive.Root", TooltipProvider: "TooltipPrimitive.Provider", CommandMenuProvider: "CommandStoreContext.Provider", Dialog: "DialogPrimitive.Root", Sheet: "SheetPrimitive.Root", Select: "SelectPrimitive.Root", ContextMenu: "ContextMenuPrimitive.Root" }
+// v5.1.0 slice D (Δ-274): AppearanceProvider holds the Appearance setting and renders only its context.
+NO_ELEMENT_WRAPPERS.AppearanceProvider = "AppearanceContext.Provider"
 // The Toaster (W2-19) renders sonner's region through a portal into a container of its own, which
 // moves into an open host's toast slot.
 const PORTALLED = ["Toaster"]
@@ -867,6 +876,8 @@ const CORE_FILES = [
   // v5.1.0 slice C (pickers and menus): its core files here.
 
   // v5.1.0 slice D (shell and record): its core files here.
+  // Δ-274: the server-safe appearance script (use-appearance installs it) and AppearanceProvider.
+  "appearance-script.tsx", "appearance-provider.tsx",
 
   // v5.1.0 slice E (confirm, undo, Radix): its core files here.
 
@@ -1352,6 +1363,15 @@ assert.match(files["toaster.tsx"], /shouldHandleRedoKey\(event\)/, "the Toaster 
 // v5.1.0 slice C (pickers and menus): its checks here.
 
 // v5.1.0 slice D (shell and record): its checks here.
+// Δ-274: a server root layout can import appearance-script (no "use client", no client import); the
+// provider is a client component that calls the hook once and renders its context.
+assert.doesNotMatch(files["appearance-script.tsx"], /^["']use client["']/m, "appearance-script.tsx stays a server-safe module")
+assert.doesNotMatch(files["appearance-script.tsx"], /from "@\/components\/ui\/(?!appearance-script")/, "appearance-script.tsx imports no registry module")
+assert.match(files["appearance-script.tsx"], /dangerouslySetInnerHTML=\{\{ __html: appearanceScript\(/)
+assert.match(files["appearance-provider.tsx"], /^"use client"\r?\n/, "appearance-provider.tsx must preserve its App Router client boundary")
+assert.match(files["appearance-provider.tsx"], /useAppearanceContext needs an AppearanceProvider above it/)
+assert.ok(registry.items.find((item) => item.name === "use-appearance").files.some((file) => file.path.endsWith("/appearance-script.tsx")), "use-appearance installs appearance-script.tsx")
+assert.deepEqual(registry.items.find((item) => item.name === "appearance-provider").registryDependencies, ["@udesign/use-appearance"])
 
 // v5.1.0 slice E (confirm, undo, Radix): its checks here.
 
