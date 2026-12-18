@@ -2132,7 +2132,10 @@ html:has(.ud-dialog:modal, .ud-sheet:modal) { overflow: hidden; }
    folds it. One line from a 40rem list; narrower, the title takes the first line and the meta and
    controls the second. A meta item with data-drop="1" leaves first as the list narrows (56rem),
    then data-drop="2" (48rem), then data-drop="3" (40rem). --row-inset and --row-radius (0 by
-   default) give the row an inset pill. */
+   default) give the row an inset pill. A row with nothing to open (a machine with its switch,
+   v5.1.0, Δ-261 proposed) is static: data-static on the row and its title a <span
+   class="ud-list-row-title" tabindex="0">, text with no pointer hand, no hover and no press; its
+   controls work in place. */
 .ud-list-rows { container: ud-list-rows / inline-size; }
 .ud-list-rows ul { margin: 0; padding: 0; list-style: none; }
 /* Room for a floating bulk bar (BulkBar sets --bulk-bar-room on the list while it shows): a row the
@@ -2191,6 +2194,15 @@ html:has(.ud-dialog:modal, .ud-sheet:modal) { overflow: hidden; }
    peek: ListRows sets data-keyboard until the next press. */
 .ud-list-rows[data-keyboard] .ud-list-row[data-highlighted] > .ud-list-row-title::after { outline: var(--focus-ring-width, 2px) solid var(--interactive-focus); outline-offset: calc(var(--focus-ring-width, 2px) * -1); }
 .ud-list-row-title:disabled { cursor: not-allowed; color: var(--interactive-disabled-foreground); }
+/* A static row (Δ-261): nothing to open, so no hand and no press. Its title's ::after stays over the
+   row for the ring, but takes no pointer, so a press beside its controls lands on nothing; in
+   selection mode it takes the pointer again, so a tap anywhere on the row toggles it, as on any row.
+   Its hover and press tones are left out where they are set (:not([data-static])). */
+.ud-list-row[data-static],
+.ud-list-row[data-static] > .ud-list-row-title { cursor: auto; }
+.ud-list-row[data-static] > .ud-list-row-title::after { pointer-events: none; }
+.ud-list-rows[data-selecting] .ud-list-row[data-static] > .ud-list-row-title::after { pointer-events: auto; }
+.ud-list-row[data-static] > .ud-list-row-title::before { content: none; }
 .ud-list-row-check,
 .ud-list-row-controls,
 .ud-list-row-actions {
@@ -2257,6 +2269,30 @@ html:has(.ud-dialog:modal, .ud-sheet:modal) { overflow: hidden; }
   .ud-list-rows:not([data-slot]) .ud-list-row[data-lead] .ud-list-row-lead { visibility: hidden; }
   .ud-list-rows:not([data-slot]) .ud-list-row:not([data-lead]):has(> .ud-list-row-check) { padding-inline-start: calc(var(--list-row-padding-x, var(--space-4)) + var(--list-row-check-room)); }
 }
+/* A row that cannot be ticked (v5.1.0, Δ-263 proposed): its check is disabled, and its reason ("Non
+   payée") shows whenever the checks show, by the rules above, in the meta's place and tone, first: the
+   second line's start when stacked, after the title on one line. At rest it takes no room; it is
+   still the check's description for a screen reader.
+   <span class="ud-list-row-check"><input type="checkbox" class="ud-checkbox" disabled aria-describedby="r2" aria-label="…"></span>
+   <a class="ud-list-row-title" href="…">…</a>
+   <span class="ud-list-row-unselectable" id="r2">Non payée</span> */
+.ud-list-row-unselectable {
+  order: 2;
+  display: none;
+  align-items: center;
+  min-width: 0;
+  color: var(--muted-foreground);
+  font-size: var(--text-sm, 0.875rem);
+  line-height: var(--text-sm-leading, 1.25rem);
+}
+:is(.ud-list-rows[data-ticking], .ud-list-rows[data-selecting], .ud-list-rows:has(.ud-list-row-check :checked)) .ud-list-row > .ud-list-row-unselectable,
+.ud-list-rows[data-keyboard] .ud-list-row[data-highlighted] > .ud-list-row-unselectable { display: inline-flex; }
+@media (hover: hover) and (pointer: fine) and (min-width: 768px) {
+  .ud-list-row:is(:hover, :has(:focus-visible)) > .ud-list-row-unselectable { display: inline-flex; }
+}
+@media (hover: none), (pointer: coarse), (max-width: 767.98px) {
+  .ud-list-rows:not([data-slot]) .ud-list-row > .ud-list-row-unselectable { display: inline-flex; }
+}
 /* A long press holds the pressed tone; on touch it selects no text and opens no callout. It listens
    on the whole row, the controls too (ListRow). */
 .ud-list-row[data-pressing] { background: var(--interactive-pressed); }
@@ -2297,9 +2333,12 @@ html:has(.ud-dialog:modal, .ud-sheet:modal) { overflow: hidden; }
 /* States: never the accent. Hover, the highlighted row (J and K) and the open one take the hover tone;
    a press the pressed tone; a ticked row the selected fill with its bar, kept under the pointer. */
 @media (hover: hover) {
-  .ud-list-row:hover { background: var(--interactive-hover); }
+  .ud-list-row:not([data-static]):hover { background: var(--interactive-hover); }
 }
-.ud-list-row[data-highlighted],
+/* A static row (Δ-261) shows its highlight only while the keys move it: a press on its text moves the
+   keyboard's place there and draws nothing, as a row with no press must. */
+.ud-list-row[data-highlighted]:not([data-static]),
+.ud-list-rows[data-keyboard] .ud-list-row[data-static][data-highlighted],
 .ud-list-row:has(> .ud-list-row-title[aria-current]:not([aria-current="false"])),
 .ud-list-row:has(> .ud-list-row-title:focus-visible) { background: var(--interactive-hover); }
 /* Its menu is open (the row's ContextMenu sets data-menu-open, or its "•••"): the row keeps the hover
@@ -2324,7 +2363,7 @@ html:has(.ud-dialog:modal, .ud-sheet:modal) { overflow: hidden; }
   background: var(--interactive-selected-border);
   pointer-events: none;
 }
-.ud-list-row:has(> .ud-list-row-title:active) { background: var(--interactive-pressed); }
+.ud-list-row:not([data-static]):has(> .ud-list-row-title:active) { background: var(--interactive-pressed); }
 /* Chromium matches the rule above but does not restyle the row on a real press (:has with :active), so
    the press is also a layer of its own: the title's ::before, under the row's words, over its fill. */
 .ud-list-row { isolation: isolate; }
@@ -2348,11 +2387,27 @@ html:has(.ud-dialog:modal, .ud-sheet:modal) { overflow: hidden; }
   .ud-list-row::after { display: none; }
   .ud-list-row-title { flex: 1 1 15rem; }
   .ud-list-row-meta { order: 0; flex-wrap: nowrap; white-space: nowrap; }
+  .ud-list-row-unselectable { order: 0; white-space: nowrap; }
   .ud-list-row-controls { order: 0; margin-inline-start: 0; margin-block: 0; }
 }
 @container ud-list-rows (max-width: 55.98rem) { .ud-list-row-meta > [data-drop="1"] { display: none; } }
 @container ud-list-rows (max-width: 47.98rem) { .ud-list-row-meta > [data-drop="2"] { display: none; } }
 @container ud-list-rows (max-width: 39.98rem) { .ud-list-row-meta > [data-drop="3"] { display: none; } }
+/* On a phone (v5.1.0, D-118 proposed, amends D-70): where a list's rows stack (the list under 40rem),
+   a row of two lines (its meta or its controls under the title) takes the row divider above it, so one
+   row's second line never reads as the next row's first. A list of one-line rows keeps space only,
+   and so does the task tool's row, one line on its own grid (data-scenario="task"). The line takes its
+   width from the row's top padding, so a row keeps its height (70 in operations, W4-34) and nothing in
+   it moves. React ListRow, the static twin and DataTable's and EditGrid's phone lists share it. */
+@media (max-width: 767.98px) {
+  @container ud-list-rows (max-width: 39.99rem) {
+    .ud-list-row + .ud-list-row:has(> :is(.ud-list-row-meta, .ud-list-row-controls)) {
+      border-block-start: var(--row-divider-width, 1px) solid var(--row-divider);
+      padding-block-start: calc(var(--space-2) - var(--row-divider-width, 1px));
+    }
+    [data-scenario="task"] .ud-list-row + .ud-list-row { border-block-start: 0; }
+  }
+}
 /* A group: its heading folds it (Enter, Space, a press; T on a highlighted row in ListRow) and sticks
    to the top of the pane. The heading sits on the list's surface, --list-group-fill (the page by
    default; the work panel's --card where the list sits in it). */

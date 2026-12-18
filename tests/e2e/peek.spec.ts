@@ -410,3 +410,38 @@ test.describe("The peek's workbench page (W4-11)", () => {
     })
   }
 })
+
+// v5.1.0 (Δ-265, peek-two-lists): two lists on one page share one peek, one usePeek above both with
+// listId naming both. The spec's frame, opened as its own page so its address is the browser's: the
+// open pushes one entry, the switch to the other list replaces it, and one Back closes the peek and
+// stays on the page.
+test.describe("One peek for two lists (Δ-265)", () => {
+  test("two lists, one peek: switch lists, then Back closes the peek and stays on the page (Δ-265)", async ({ page }) => {
+    await page.setViewportSize({ width: 1200, height: 900 })
+    const frame = encodeURIComponent("peek:Two lists, one peek")
+    await page.goto(`/?embed=1&page=system&design=operations&theme=light&viewport=desktop&tokens=current&component=peek&wbframe=${frame}`)
+    const jobs = page.getByRole("list", { name: "Commandes" })
+    const machines = page.getByRole("list", { name: "Machines" })
+    await expect(machines.locator('[data-slot="list-row"]').first()).toBeVisible({ timeout: 30_000 })
+    const length = () => page.evaluate(() => window.history.length)
+    const before = await length()
+
+    await jobs.getByText("48 hoodies brodés, cœur").click()
+    await expect.poll(() => item(page)).toBe("UD-1050")
+    await expect(peekTitle(page)).toContainText("48 hoodies brodés, cœur")
+    expect(await length()).toBe(before + 1)
+
+    // The other list's row, while the first's shows: the entry is replaced, not pushed.
+    await machines.getByText("Brodeuse Brother PR1050X").click()
+    await expect.poll(() => item(page)).toBe("M-01")
+    await expect(peekTitle(page)).toContainText("Brodeuse Brother PR1050X")
+    expect(await length()).toBe(before + 1)
+
+    await page.goBack()
+    await expect(peek(page)).toHaveCount(0)
+    expect(await item(page)).toBeNull()
+    // Still this page: the lists, and the frame's own address.
+    await expect(machines).toBeVisible()
+    expect(new URL(page.url()).searchParams.get("wbframe")).toBe("peek:Two lists, one peek")
+  })
+})

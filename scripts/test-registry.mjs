@@ -682,7 +682,7 @@ const SLOTS = {
   "icon-button.tsx": [],
   "input.tsx": ["input"],
   "kbd.tsx": ["kbd", "kbd-group"],
-  "list-row.tsx": ["list-rows", "list-row-group", "list-row-group-toggle", "list-row", "list-row-check", "list-row-title", "list-row-meta-list", "list-row-meta", "list-row-controls", "list-row-actions"],
+  "list-row.tsx": ["list-rows", "list-row-group", "list-row-group-toggle", "list-row", "list-row-check", "list-row-title", "list-row-meta-list", "list-row-meta", "list-row-controls", "list-row-actions", "list-row-unselectable", "list-rows-select-all"],
   "lockup.tsx": ["lockup"],
   "menu.tsx": ["menu-trigger", "menu-backdrop", "menu-positioner", "menu-content", "menu-handle", "menu-sub-positioner", "menu-sub-content", "menu-item", "menu-item-icon", "menu-item-indicator", "menu-checkbox-item", "menu-radio-group", "menu-radio-item", "menu-sub-trigger", "menu-group", "menu-label", "menu-separator", "menu-shortcut"],
   "metric-card.tsx": ["metric-card-label", "metric-card-value", "metric-card-change", "metric-card-trend", "metric-card-detail"],

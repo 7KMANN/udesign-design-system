@@ -3,7 +3,7 @@ import { act, fireEvent, render, screen, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { afterEach, describe, expect, it, vi } from "vitest"
 
-import { ListRow, ListRowGroup, ListRowMeta, ListRows, type ListRowsProps } from "@/components/ui/list-row"
+import { ListRow, ListRowGroup, ListRowMeta, ListRows, ListRowsSelectAll, type ListRowLinkProps, type ListRowsProps } from "@/components/ui/list-row"
 import { useSelection, type UseSelectionResult } from "@/components/ui/use-selection"
 
 // ListRow (W3-05, D-86 proposed; Kaleb, Q2: "Title opens, controls work (Recommended)"). The title
@@ -356,5 +356,304 @@ describe("ListRow (D-86)", () => {
     expect(screen.queryByText("24 casquettes brodées")).toBeNull()
     fireEvent.click(toggle)
     expect(toggle).toHaveAttribute("aria-expanded", "true")
+  })
+})
+
+// v5.1.0 (Δ-262, list-row-router-link, ban 17): with a router, the title is the router's link, so an
+// open never reloads the page. linkAs gets every prop the plain <a> title gets, and its ref.
+describe("ListRow linkAs (list-row-router-link, Δ-262)", () => {
+  const FakeLink = React.forwardRef<HTMLAnchorElement, ListRowLinkProps>((props, ref) => <a ref={ref} data-router="" {...props} />)
+  FakeLink.displayName = "FakeLink"
+
+  function RouterRows({ onNavigate }: { onNavigate?: (href: string) => void }) {
+    const selection = useSelection({ ids: ["J-1", "J-2"] })
+    latest = selection
+    const Link = React.useMemo(
+      () =>
+        React.forwardRef<HTMLAnchorElement, ListRowLinkProps>(({ onClick, ...props }, ref) => (
+          <FakeLink
+            ref={ref}
+            {...props}
+            onClick={(event) => {
+              onClick?.(event)
+              if (event.defaultPrevented || event.ctrlKey || event.metaKey) return
+              event.preventDefault()
+              onNavigate?.(props.href)
+            }}
+          />
+        )),
+      [onNavigate],
+    )
+    return (
+      <ListRows aria-label="Travaux" selection={selection}>
+        <ListRow value="J-1" title="24 casquettes brodées" href="/jobs/J-1" linkAs={Link} meta={<ListRowMeta>Pour le 18 déc.</ListRowMeta>} />
+        <ListRow value="J-2" title="48 t-shirts DTF" href="/jobs/J-2" linkAs={Link} />
+      </ListRows>
+    )
+  }
+
+  it("renders the router's link with the title's href, focus and keys (list-row-router-link, ban 17, Δ-262)", async () => {
+    const onNavigate = vi.fn()
+    render(<RouterRows onNavigate={onNavigate} />)
+    const first = screen.getByRole("link", { name: /24 casquettes/ })
+    expect(first).toHaveAttribute("data-router")
+    expect(first).toHaveAttribute("href", "/jobs/J-1")
+    expect(first).toHaveAttribute("tabindex", "0")
+    expect(first).toHaveAttribute("data-slot", "list-row-title")
+    expect(first).toHaveClass("ud-list-row-title")
+    expect(first).toHaveAccessibleDescription("Pour le 18 déc.")
+    // J moves the focus to the second row's link, which is the router's too.
+    act(() => first.focus())
+    key("j")
+    const second = screen.getByRole("link", { name: /48 t-shirts/ })
+    expect(document.activeElement).toBe(second)
+    expect(second).toHaveAttribute("data-router")
+    // Ctrl+click on a link title ticks nothing (the browser's new tab); a plain click goes through the router.
+    fireEvent.click(second, { ctrlKey: true })
+    expect(latest!.count).toBe(0)
+    await userEvent.click(first)
+    expect(onNavigate).toHaveBeenCalledWith("/jobs/J-1")
+  })
+
+  it("is read only with href: an onOpen row keeps its button", () => {
+    render(
+      <ListRows aria-label="Travaux">
+        <ListRow value="J-1" title="24 casquettes brodées" onOpen={() => undefined} linkAs={FakeLink} />
+      </ListRows>,
+    )
+    expect(screen.getByRole("button", { name: "24 casquettes brodées" })).not.toHaveAttribute("data-router")
+  })
+})
+
+// v5.1.0 (Δ-263, row-unselectable-reason): a row a bulk action cannot apply to (an unpaid line) says
+// why beside its disabled check, and still opens. The caller leaves its id out of useSelection's ids,
+// so Ctrl+A, Shift ranges and "Select all 312" skip it.
+describe("A row that cannot be ticked (row-unselectable-reason, Δ-263)", () => {
+  function Unpaid({ onOpen = () => undefined, ...props }: { onOpen?: (id: string) => void } & Partial<ListRowsProps>) {
+    const selection = useSelection({ ids: JOBS.filter((job) => job.id !== "J-2").map((job) => job.id) })
+    latest = selection
+    const [highlight, setHighlight] = React.useState<string | null>(null)
+    return (
+      <ListRows aria-label="Travaux" selection={selection} highlight={highlight} onHighlightChange={setHighlight} {...props}>
+        {JOBS.map((job) => (
+          <ListRow
+            key={job.id}
+            value={job.id}
+            title={job.title}
+            onOpen={() => onOpen(job.id)}
+            meta={<ListRowMeta>{job.due}</ListRowMeta>}
+            unselectable={job.id === "J-2" ? "Non payée" : undefined}
+          />
+        ))}
+      </ListRows>
+    )
+  }
+  const status = () => within(screen.getByRole("list", { name: "Travaux" }).parentElement!).getByRole("status")
+
+  it("disables its check, describes it by the reason, and its title still opens", async () => {
+    const onOpen = vi.fn()
+    render(<Unpaid onOpen={onOpen} />)
+    const check = screen.getByRole("checkbox", { name: "Sélectionner 48 t-shirts DTF" })
+    expect(check).toHaveAttribute("data-disabled")
+    expect(check).toHaveAccessibleDescription("Non payée")
+    const reason = rowOf("48 t-shirts DTF").querySelector('[data-slot="list-row-unselectable"]')
+    expect(reason).toHaveClass("ud-list-row-unselectable")
+    expect(reason).toHaveTextContent("Non payée")
+    expect(rowOf("48 t-shirts DTF")).toHaveAttribute("data-unselectable")
+    // The other rows' checks are as they were.
+    expect(screen.getByRole("checkbox", { name: "Sélectionner 60 tuques" })).not.toHaveAttribute("data-disabled")
+    expect(rowOf("60 tuques").querySelector('[data-slot="list-row-unselectable"]')).toBeNull()
+    await userEvent.click(screen.getByRole("button", { name: /48 t-shirts DTF/ }))
+    expect(onOpen).toHaveBeenCalledWith("J-2")
+  })
+
+  it("X, Space and a tap in selection mode tick nothing and say the reason", () => {
+    render(<Unpaid defaultSelecting />)
+    act(() => titles()[1].focus())
+    key("x")
+    expect(latest!.count).toBe(0)
+    expect(status()).toHaveTextContent("Non payée")
+    key(" ")
+    key("x", { shiftKey: true })
+    expect(latest!.count).toBe(0)
+    // A Ctrl or Shift press on its title ticks nothing either.
+    fireEvent.click(titles()[1], { ctrlKey: true })
+    fireEvent.click(titles()[1], { shiftKey: true })
+    expect(latest!.count).toBe(0)
+    // In selection mode a tap toggles a row; on this one it ticks nothing and says why.
+    fireEvent.click(titles()[0], { detail: 1 })
+    expect(latest!.selectedIds).toEqual(["J-1"])
+    fireEvent.click(titles()[1], { detail: 1 })
+    expect(latest!.selectedIds).toEqual(["J-1"])
+    expect(status()).toHaveTextContent("Non payée")
+  })
+
+  it("Shift+J ranges over the rows that can be ticked and steps over this one", () => {
+    render(<Unpaid />)
+    act(() => titles()[0].focus())
+    key("x")
+    key("j", { shiftKey: true })
+    expect(document.activeElement).toBe(titles()[1])
+    expect(latest!.isSelected("J-2")).toBe(false)
+    expect(latest!.count).toBe(1)
+    key("j", { shiftKey: true })
+    expect(latest!.selectedIds).toEqual(["J-1", "J-3"])
+    expect(latest!.isSelected("J-2")).toBe(false)
+    expect(latest!.count).toBe(2)
+  })
+
+  it("Ctrl+A ticks every other row when its id is left out of useSelection's ids", () => {
+    render(<Unpaid />)
+    act(() => titles()[0].focus())
+    key("a", { ctrlKey: true })
+    expect(latest!.selectedIds).toEqual(["J-1", "J-3", "J-4"])
+    expect(screen.getByRole("checkbox", { name: "Sélectionner 48 t-shirts DTF" })).not.toBeChecked()
+  })
+
+  it("a long press on it ticks nothing and does not enter selection mode", () => {
+    vi.useFakeTimers()
+    try {
+      render(<Unpaid />)
+      const press = (type: string) => {
+        const event = new MouseEvent(type, { bubbles: true, cancelable: true, button: 0, clientX: 10, clientY: 10 })
+        Object.defineProperty(event, "pointerType", { value: "touch" })
+        Object.defineProperty(event, "isPrimary", { value: true })
+        Object.defineProperty(event, "pointerId", { value: 1 })
+        act(() => void titles()[1].dispatchEvent(event))
+      }
+      press("pointerdown")
+      act(() => void vi.advanceTimersByTime(600))
+      press("pointerup")
+      expect(latest!.count).toBe(0)
+      expect(document.querySelector('[data-slot="list-rows"]')).not.toHaveAttribute("data-selecting")
+      expect(status()).toHaveTextContent("Non payée")
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+})
+
+// v5.1.0 (Δ-264, select-all): a visible "Tout sélectionner" at the list's head ticks the page, as
+// Ctrl or Cmd+A does; a page partly ticked shows it mixed.
+describe("ListRowsSelectAll (select-all, Δ-264)", () => {
+  function Headed({ ids = JOBS.map((job) => job.id), lang }: { ids?: string[]; lang?: "fr" | "en" }) {
+    const selection = useSelection({ ids })
+    latest = selection
+    return (
+      <div>
+        <ListRowsSelectAll selection={selection} lang={lang} />
+        <ListRows aria-label="Travaux" selection={selection}>
+          {JOBS.filter((job) => ids.includes(job.id)).map((job) => (
+            <ListRow key={job.id} value={job.id} title={job.title} onOpen={() => undefined} />
+          ))}
+        </ListRows>
+      </div>
+    )
+  }
+
+  it("ticks the page, shows some as mixed, and clears the page", async () => {
+    render(<Headed />)
+    const all = screen.getByRole("checkbox", { name: "Tout sélectionner" })
+    expect(all).not.toBeChecked()
+    await userEvent.click(all)
+    expect(latest!.page).toBe("all")
+    expect(all).toBeChecked()
+    await userEvent.click(screen.getByRole("checkbox", { name: "Sélectionner 48 t-shirts DTF" }))
+    expect(latest!.page).toBe("some")
+    expect(all).toHaveAttribute("aria-checked", "mixed")
+    await userEvent.click(all)
+    expect(latest!.page).toBe("all")
+    await userEvent.click(all)
+    expect(latest!.page).toBe("none")
+    expect(all).not.toBeChecked()
+  })
+
+  it("its visible label presses it, as the box does", async () => {
+    render(<Headed />)
+    await userEvent.click(screen.getByText("Tout sélectionner"))
+    expect(latest!.page).toBe("all")
+  })
+
+  it("says Select all in English and is disabled with no rows", () => {
+    const { unmount } = render(<Headed lang="en" />)
+    expect(screen.getByRole("checkbox", { name: "Select all" })).not.toHaveAttribute("data-disabled")
+    unmount()
+    render(<Headed ids={[]} />)
+    expect(screen.getByRole("checkbox", { name: "Tout sélectionner" })).toHaveAttribute("data-disabled")
+  })
+})
+
+// v5.1.0 (Δ-261, list-row-static): a row with no href and no onOpen, such as a machine with its
+// switch, has nothing to open. Its title is text in the Tab order, with the same keys; no press.
+describe("A row with nothing to open (list-row-static, Δ-261)", () => {
+  const MACHINES = [
+    { id: "m1", name: "Brother PR1050X" },
+    { id: "m2", name: "Epson F2100" },
+  ]
+  function Machines({ onSwitch = () => undefined }: { onSwitch?: (id: string) => void }) {
+    const selection = useSelection({ ids: MACHINES.map((machine) => machine.id) })
+    latest = selection
+    return (
+      <ListRows aria-label="Machines" selection={selection}>
+        {MACHINES.map((machine) => (
+          <ListRow
+            key={machine.id}
+            value={machine.id}
+            title={machine.name}
+            meta={<ListRowMeta>En marche</ListRowMeta>}
+            controls={
+              <button type="button" onClick={() => onSwitch(machine.id)}>
+                Arrêter
+              </button>
+            }
+          />
+        ))}
+      </ListRows>
+    )
+  }
+
+  it("draws its title as text in the Tab order, with no button and no link", () => {
+    render(
+      <ListRows aria-label="Machines">
+        <ListRow value="m1" title="Brother PR1050X" controls={<button type="button">Arrêter</button>} />
+      </ListRows>,
+    )
+    const title = screen.getByText("Brother PR1050X")
+    expect(title.tagName).toBe("SPAN")
+    expect(title).toHaveAttribute("data-slot", "list-row-title")
+    expect(title).toHaveClass("ud-list-row-title")
+    expect(title).toHaveAttribute("tabindex", "0")
+    expect(title.closest("li")).toHaveAttribute("data-static")
+    expect(screen.queryByRole("button", { name: "Brother PR1050X" })).toBeNull()
+    expect(screen.queryByRole("link", { name: "Brother PR1050X" })).toBeNull()
+    // Its control is described to a screen reader as a button title's is.
+    expect(title).toHaveAttribute("aria-describedby")
+  })
+
+  it("Enter and O open nothing, and J and K still move the highlight", () => {
+    const onSwitch = vi.fn()
+    render(<Machines onSwitch={onSwitch} />)
+    const [first, second] = MACHINES.map((machine) => screen.getByText(machine.name))
+    act(() => first.focus())
+    key("Enter")
+    key("o")
+    expect(onSwitch).not.toHaveBeenCalled()
+    key("j")
+    expect(document.activeElement).toBe(second)
+    expect(second.closest("li")).toHaveAttribute("data-highlighted")
+    key("k")
+    expect(document.activeElement).toBe(first)
+    // The ticks work as on any row: X ticks the highlighted one.
+    key("x")
+    expect(latest!.selectedIds).toEqual(["m1"])
+  })
+
+  it("its control works in place, and a row with a button or a link title is not static", async () => {
+    const onSwitch = vi.fn()
+    render(<Machines onSwitch={onSwitch} />)
+    await userEvent.click(within(screen.getByText("Epson F2100").closest("li")!).getByRole("button", { name: "Arrêter" }))
+    expect(onSwitch).toHaveBeenCalledWith("m2")
+    render(<Queue />)
+    expect(rowOf("24 casquettes brodées")).not.toHaveAttribute("data-static")
   })
 })

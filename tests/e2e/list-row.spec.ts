@@ -494,6 +494,53 @@ test.describe("ListRow on the job queue at 375 (W3-07)", () => {
   })
 })
 
+// v5.1.0 (D-118 proposed, amends D-70; ECH-582): on a phone, where a list's rows stack, a row of two
+// lines takes the row divider above it. A list of one-line rows keeps space only.
+test.describe("Phone list separation (phone-list-separation, D-118)", () => {
+  const topLine = (row: Locator) => row.evaluate((element) => getComputedStyle(element).borderTopWidth)
+
+  test("rows of two lines are separated at 375 and not at 1280 (phone-list-separation, D-118)", async ({ page }) => {
+    await openQueue(page, "mobile")
+    const rows = page.locator(ROW)
+    expect(await topLine(rows.first()), "the first row has nothing above it").toBe("0px")
+    expect(await topLine(rows.nth(1))).toBe("1px")
+    expect(await topLine(rows.nth(2))).toBe("1px")
+    // The divider is the table's: --row-divider.
+    const [line, divider] = await rows.nth(1).evaluate((element) => {
+      const probe = document.createElement("span")
+      probe.style.color = "var(--row-divider)"
+      element.append(probe)
+      const colour = getComputedStyle(probe).color
+      probe.remove()
+      return [getComputedStyle(element).borderTopColor, colour]
+    })
+    expect(line).toBe(divider)
+    // A list of one-line rows (titles alone, in the same stylesheet) keeps space only.
+    const oneLine = await page.evaluate(() => {
+      const host = document.createElement("div")
+      host.className = "ud-list-rows"
+      host.innerHTML =
+        '<ul aria-label="Une ligne"><li class="ud-list-row"><button type="button" class="ud-list-row-title">Brodeuse</button></li><li class="ud-list-row"><button type="button" class="ud-list-row-title">Presse</button></li></ul>'
+      document.querySelector("#queue-list")!.after(host)
+      const width = getComputedStyle(host.querySelectorAll("li")[1]).borderTopWidth
+      host.remove()
+      return width
+    })
+    expect(oneLine).toBe("0px")
+    // At 1280 the rows are one line and keep space only (D-70).
+    await page.setViewportSize({ width: 1280, height: 900 })
+    await expect.poll(() => topLine(rows.nth(1))).toBe("0px")
+  })
+
+  test("the task tool's one-line rows keep space only at 375 (D-118)", async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 })
+    await page.goto("/?embed=1&page=task&design=operations&theme=light&viewport=mobile&tokens=current")
+    const rows = page.locator(".ud-list-row.tt-row")
+    await expect(rows.nth(1)).toBeVisible({ timeout: 30_000 })
+    expect(await topLine(rows.nth(1))).toBe("0px")
+  })
+})
+
 test.describe("Workbench pages (W3-05, W3-06)", () => {
   for (const name of ["list-row", "bulk-bar"]) {
     test(`axe finds nothing in any quadrant of ${name}`, async ({ page }) => {
@@ -538,10 +585,55 @@ test.describe("Workbench pages (W3-05, W3-06)", () => {
     })
   }
 
+  // v5.1.0 (Δ-261, list-row-static): a row with nothing to open, a machine with its switch. Its title is
+  // text: no hand, no hover tone, no press tone; its control works in place.
+  test("a static row: no pointer cursor, no hover tone, its control still works (Δ-261)", async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 })
+    await openWorkbench(page, "component=list-row")
+    const cell = page.locator('td[data-wb-kind="react"][data-state="rest"][data-example="Nothing to open"]').first()
+    const row = cell.locator('[data-slot="list-row"]')
+    await expect(row).toHaveAttribute("data-static", "")
+    const title = row.locator('[data-slot="list-row-title"]')
+    expect(await title.evaluate((node) => node.tagName)).toBe("SPAN")
+    await row.scrollIntoViewIfNeeded()
+    const look = () =>
+      row.evaluate((node) => ({
+        row: getComputedStyle(node).cursor,
+        title: getComputedStyle(node.querySelector('[data-slot="list-row-title"]')!).cursor,
+        background: getComputedStyle(node).backgroundColor,
+      }))
+    const rest = await look()
+    expect(rest.row).not.toBe("pointer")
+    expect(rest.title).not.toBe("pointer")
+    // Pointed at, on the title and on the meta under it: the same fill.
+    await title.hover()
+    await settle(page)
+    expect((await look()).background).toBe(rest.background)
+    await row.getByTestId("machine-state").hover()
+    await settle(page)
+    expect((await look()).background).toBe(rest.background)
+    // Held down on the title: no press tone either.
+    const box = (await title.boundingBox())!
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
+    await page.mouse.down()
+    await settle(page)
+    expect((await look()).background).toBe(rest.background)
+    await page.mouse.up()
+    // Its control works in place.
+    await row.getByRole("button", { name: "Arrêter" }).click()
+    await expect(row.getByTestId("machine-state")).toHaveText("Arrêtée")
+    await expect(row.getByRole("button", { name: "Démarrer" })).toBeVisible()
+  })
+
   test("a whole list on the workbench: J, X, Shift+J and Escape inside it", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 1000 })
     await openWorkbench(page, "component=list-row")
-    const list = page.locator('[data-slot="list-rows"]').filter({ has: page.locator('[data-slot="list-row-controls"]') }).first()
+    // The first whole list with pickers (v5.1.0's machine row, a list of one, comes before it).
+    const list = page
+      .locator('[data-slot="list-rows"]')
+      .filter({ has: page.locator('[data-slot="list-row-controls"]') })
+      .filter({ hasText: "60 tuques avec écusson" })
+      .first()
     const titles = list.locator('[data-slot="list-row-title"]')
     await titles.nth(0).focus()
     await page.keyboard.press("j")

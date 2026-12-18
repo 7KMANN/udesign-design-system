@@ -275,3 +275,78 @@ describe("the header's actions", () => {
     expect(screen.getByRole("button", { name: "Copy link" })).toBeInTheDocument()
   })
 })
+
+// v5.1.0 (Δ-265, peek-two-lists): two lists on one page share one peek, one usePeek above both with
+// listId naming both. One hook means one history entry: a row of the second list opened while the
+// first's shows replaces it, so one Back closes the peek and no history.back() races a push.
+describe("one peek for two lists (peek-two-lists, Δ-265)", () => {
+  const LIST_A = [
+    { id: "A-1", title: "24 casquettes brodées" },
+    { id: "A-2", title: "48 t-shirts DTF" },
+  ]
+  const LIST_B = [{ id: "B-1", title: "Brodeuse Brother PR1050X" }]
+
+  function TwoLists({ address }: { address: ReturnType<typeof memoryAddress> }) {
+    const peek = usePeek({ ids: [...LIST_A, ...LIST_B].map((row) => row.id), address, listId: ["list-a", "list-b"] })
+    const shown = [...LIST_A, ...LIST_B].find((row) => row.id === peek.item) ?? null
+    const list = (id: string, label: string, rows: typeof LIST_A) => (
+      <ListRows id={id} aria-label={label} onEscape={peek.escape}>
+        {rows.map((row) => (
+          <ListRow key={row.id} value={row.id} title={row.title} current={peek.item === row.id} onOpen={(event) => peek.openFromRow(row.id, event)} />
+        ))}
+      </ListRows>
+    )
+    return (
+      <>
+        {/* Another list on the page, not the peek's, holds a row of the same value first: the title is
+            looked up in the peek's lists only. */}
+        <ListRows id="recent" aria-label="Récents" keys="none">
+          <ListRow value="B-1" title="Brodeuse (récents)" />
+        </ListRows>
+        {list("list-a", "Travaux", LIST_A)}
+        {list("list-b", "Machines", LIST_B)}
+        <Peek {...peek.props} open={shown !== null} mode="docked" label="Aperçu" lang="fr">
+          {shown ? (
+            <PeekBody>
+              <PeekTitle code={shown.id}>{shown.title}</PeekTitle>
+            </PeekBody>
+          ) : null}
+        </Peek>
+      </>
+    )
+  }
+
+  it("opening a row of the second list while the first's row shows replaces the entry, and one Back closes the peek", async () => {
+    const address = memoryAddress("")
+    render(<TwoLists address={address} />)
+    fireEvent.click(title("24 casquettes brodées"), { detail: 1 })
+    await frames()
+    expect(address.entries).toEqual(["", "item=A-1"])
+    fireEvent.click(title("Brodeuse Brother PR1050X"), { detail: 1 })
+    await frames()
+    // Still two entries: the switch replaced the peek's own.
+    expect(address.entries).toEqual(["", "item=B-1"])
+    expect(screen.getByRole("complementary", { name: "Brodeuse Brother PR1050X" })).toBeInTheDocument()
+    act(() => address.back())
+    expect(address.read().get("item")).toBeNull()
+    await waitFor(() => expect(screen.queryByRole("complementary")).toBeNull())
+  })
+
+  it("Escape gives the focus back to the open row's title in whichever list holds it", async () => {
+    render(<TwoLists address={memoryAddress("")} />)
+    fireEvent.click(title("Brodeuse Brother PR1050X"), { detail: 1 })
+    await frames()
+    const heading = screen.getByRole("heading", { level: 2 })
+    expect(heading).toHaveFocus()
+    fireEvent.keyDown(heading, { key: "Escape" })
+    await frames()
+    const inListB = document.getElementById("list-b")!.querySelector('[data-value="B-1"] [data-slot="list-row-title"]')
+    expect(document.activeElement).toBe(inListB)
+    // The first list's rows are found too.
+    fireEvent.click(title("48 t-shirts DTF"), { detail: 1 })
+    await frames()
+    fireEvent.keyDown(screen.getByRole("heading", { level: 2 }), { key: "Escape" })
+    await frames()
+    expect(title("48 t-shirts DTF")).toHaveFocus()
+  })
+})

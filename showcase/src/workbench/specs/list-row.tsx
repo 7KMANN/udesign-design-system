@@ -1,6 +1,7 @@
-import { useState, type CSSProperties, type ReactNode } from 'react';
+import { useId, useState, type CSSProperties, type ReactNode } from 'react';
 import { Avatar } from '@/components/ui/avatar';
-import { ListRow, ListRowGroup, ListRowMeta, ListRows } from '@/components/ui/list-row';
+import { Button } from '@/components/ui/button';
+import { ListRow, ListRowGroup, ListRowMeta, ListRows, ListRowsSelectAll } from '@/components/ui/list-row';
 import { Picker, type PickerOption } from '@/components/ui/picker';
 import { StatusBadge } from '@/components/ui/status-badge';
 import { useSelection } from '@/components/ui/use-selection';
@@ -130,6 +131,103 @@ function StaticRow({ kind, state, label }: { kind: Kind; state: MatrixState; lab
   );
 }
 
+// v5.1.0 (Δ-261, list-row-static): a row with nothing to open, a machine with its switch. Its title is
+// text, in the Tab order, with no hover and no press; its control works in place.
+const NOTHING_TO_OPEN = 'Nothing to open';
+const MACHINE = { id: 'M-01', name: 'Brodeuse Brother PR1050X' } as const;
+
+function MachineRow({ state, label }: { state: MatrixState; label: string }) {
+  const [running, setRunning] = useState(true);
+  const disabled = state === 'disabled';
+  return (
+    <ListRows aria-label={label} keys="none" style={CELL}>
+      <ListRow
+        value={MACHINE.id}
+        title={MACHINE.name}
+        disabled={disabled}
+        meta={<ListRowMeta data-testid="machine-state">{running ? 'En marche' : 'Arrêtée'}</ListRowMeta>}
+        controls={
+          <Button variant="ghost" disabled={disabled} onClick={() => setRunning((on) => !on)}>
+            {running ? 'Arrêter' : 'Démarrer'}
+          </Button>
+        }
+      />
+    </ListRows>
+  );
+}
+
+function StaticMachineRow({ state, label }: { state: MatrixState; label: string }) {
+  const id = useId();
+  const disabled = state === 'disabled';
+  return (
+    <div className="ud-list-rows" style={CELL}>
+      <ul aria-label={label}>
+        <li className="ud-list-row" data-static="" data-disabled={disabled ? '' : undefined}>
+          <span className="ud-list-row-title" tabIndex={0} aria-describedby={id} aria-disabled={disabled || undefined}>
+            {MACHINE.name}
+          </span>
+          <span className="ud-list-row-meta" id={id}>
+            <span>En marche</span>
+          </span>
+          <span className="ud-list-row-controls">
+            <button type="button" className="ud-btn ud-btn-ghost" disabled={disabled}>
+              Arrêter
+            </button>
+          </span>
+        </li>
+      </ul>
+    </div>
+  );
+}
+
+// v5.1.0 (Δ-263, row-unselectable-reason): a line a bulk action cannot apply to, such as an unpaid
+// one. Its id is left out of useSelection's ids. One row is ticked, so every check shows; the unpaid
+// line's check is disabled and its reason shows beside it, in the meta's place. Its title still opens.
+const CANNOT_TICK = 'Cannot be ticked';
+const CANNOT_TICK_PHONE = 'At 375, cannot be ticked';
+const UNPAID = 'J-2419';
+const TICKED = 'J-2418';
+
+function UnpaidList({ label, phone = false }: { label: string; phone?: boolean }) {
+  const jobs = phone ? JOBS : JOBS.slice(0, 2);
+  const ids = jobs.filter((job) => job.id !== UNPAID).map((job) => job.id);
+  const selection = useSelection({ ids, defaultValue: { mode: 'some', ids: new Set([TICKED]), anchor: TICKED } });
+  return (
+    <ListRows aria-label={label} keys="none" selection={selection} defaultSelecting={phone} selectionBack={false} style={phone ? undefined : { inlineSize: '100%' }}>
+      {jobs.map((job) => (
+        <ListRow
+          key={job.id}
+          value={job.id}
+          title={job.title}
+          onOpen={() => undefined}
+          unselectable={job.id === UNPAID ? 'Non payée' : undefined}
+          meta={<ListRowMeta><Due job={job} /></ListRowMeta>}
+        />
+      ))}
+    </ListRows>
+  );
+}
+
+// v5.1.0 (Δ-264, select-all): "Tout sélectionner" at the list's head, in its toolbar, on the list's
+// useSelection. One row is ticked, so it shows mixed; a press ticks the page, a second clears it.
+const SELECT_ALL = 'Tout sélectionner at its head';
+
+function SelectAllList({ label }: { label: string }) {
+  const selection = useSelection({ ids: JOBS.map((job) => job.id), defaultValue: { mode: 'some', ids: new Set(['J-2420']), anchor: 'J-2420' } });
+  return (
+    <div style={{ inlineSize: '100%' }}>
+      <div className="flex items-center px-[var(--space-1)]">
+        <ListRowsSelectAll selection={selection} lang="fr" />
+      </div>
+      <ListRows aria-label={label} keys="none" selection={selection} lang="fr">
+        {JOBS.map((job) => (
+          <ListRow key={job.id} value={job.id} title={job.title} onOpen={() => undefined} meta={<ListRowMeta><Due job={job} /></ListRowMeta>} />
+        ))}
+      </ListRows>
+    </div>
+  );
+}
+
 /** The whole list: four rows, one ticked, the second highlighted, pickers that work in place. */
 function WholeList({ label, width, inset = false }: { label: string; width?: string; inset?: boolean }) {
   const selection = useSelection({ ids: JOBS.map((job) => job.id), defaultValue: { mode: 'some', ids: new Set(['J-2420']), anchor: 'J-2420' } });
@@ -213,6 +311,14 @@ const ONE_LIST = 'A whole list: its rows take hover, press and focus as the sing
 
 const named = (cell: MatrixCell, example: string) => `Travaux, ${example.toLowerCase()}, ${cell.state}`;
 
+/** The static row's classes, where they are not the plain row and its check. */
+const STATIC_CLASSES: Record<string, string> = {
+  'Title only': 'ud-list-row',
+  'With a 24px avatar': 'ud-list-row, ud-list-row-lead, ud-avatar-sm',
+  [NOTHING_TO_OPEN]: 'ud-list-row[data-static], ud-btn-ghost',
+  [CANNOT_TICK]: 'ud-list-row-unselectable, ud-checkbox:disabled',
+};
+
 const listFor = (example: string, label: string): ReactNode => {
   if (example === 'Stacked under 40rem') return <WholeList label={label} width="22rem" />;
   if (example === 'Grouped, folds with its heading') return <Grouped label={label} />;
@@ -248,6 +354,9 @@ export default examplePage({
     'Ban 11: a ticked row is a fill, a bar and the box, never a colour alone',
     'Ban 16: no control without a pressed state',
     'Δ-215 (proposed, W4-34): no check at rest; hover on a mouse, a long press on touch; same row height',
+    'Δ-261 (proposed, v5.1.0): a row with nothing to open has a text title, in the Tab order: no hand, no hover, no press; its controls work in place',
+    'Δ-263 (proposed, v5.1.0): a row that cannot be ticked says why beside its disabled check, whenever the checks show; its title still opens',
+    'Δ-264 (proposed, v5.1.0): a visible "Tout sélectionner" (ListRowsSelectAll) at the list\'s head ticks the page, as Ctrl or Cmd+A does',
   ],
   examples: [
     ...ROWS.map((kind) => ({
@@ -258,6 +367,32 @@ export default examplePage({
           ? 'A static list has no J and K: the highlight needs ListRow.'
           : (cell: MatrixCell) => <StaticRow kind={kind} state={cell.state} label={`${named(cell, kind)}, statique`} />,
     })),
+    {
+      name: NOTHING_TO_OPEN,
+      render: (cell: MatrixCell) => <MachineRow state={cell.state} label={`Machines, ${cell.state}`} />,
+      static: (cell: MatrixCell) => <StaticMachineRow state={cell.state} label={`Machines, ${cell.state}, statique`} />,
+    },
+    {
+      name: CANNOT_TICK,
+      render: (cell: MatrixCell) => <UnpaidList label={named(cell, CANNOT_TICK)} />,
+      // A whole static list needs the row's width, which a static cell of this matrix does not take.
+      static:
+        'The static row: its ud-checkbox disabled and described by a ud-list-row-unselectable span after the title ("Non payée"), which shows whenever the checks show, by the same rules.',
+    },
+    {
+      name: SELECT_ALL,
+      render: (cell: MatrixCell) => <SelectAllList label={named(cell, SELECT_ALL)} />,
+      static: 'A static list has no page model: its head is a <label> with a native ud-checkbox, and the page\'s own script ticks its rows.',
+    },
+    {
+      name: CANNOT_TICK_PHONE,
+      render: () => (
+        <FramedExample component="list-row" example={CANNOT_TICK_PHONE} title={`ListRow, ${CANNOT_TICK_PHONE.toLowerCase()}`} width={375} height="21rem">
+          <UnpaidList label="Travaux, mode sélection, une ligne non payée" phone />
+        </FramedExample>
+      ),
+      static: 'Selection mode needs ListRows: a static list has no long press. Its reason shows whenever its checks show, as above.',
+    },
     ...LISTS.map((example) => ({
       name: example,
       render: (cell: MatrixCell) => listFor(example, named(cell, example)),
@@ -287,9 +422,13 @@ export default examplePage({
   notApplicable: (example, state) =>
     (LISTS as readonly string[]).includes(example) && state !== 'rest'
       ? ONE_LIST
-      : (FRAMES as readonly string[]).includes(example) && state !== 'rest'
+      : ([...FRAMES, CANNOT_TICK_PHONE] as readonly string[]).includes(example) && state !== 'rest'
         ? 'A phone has no hover, and its press is the long press: tests/e2e/peek.spec.ts holds a row 650ms at 375 and finds it ticked.'
-        : null,
+        : example === SELECT_ALL && state !== 'rest'
+          ? 'Its box is the registry Checkbox, whose hover, press and focus are on the Checkbox page; the list under it is the whole list above.'
+          : example === CANNOT_TICK && state !== 'rest'
+            ? 'Its title takes hover, press and focus as any row above; its check is disabled in every state, and its reason stays.'
+            : null,
   notInMatrix: {
     Pending: 'A row has no pending state: a change saves in its Picker, which shows its own (D-79).',
     'Static keys': 'A static list has no J and K, no range and no bulk bar: those need ListRow (plan 3.10).',
@@ -299,12 +438,10 @@ export default examplePage({
   staticLabel: 'Static ud-list-row',
   // Short, so the row heading does not run into its cells; the full family is in the stylesheet.
   staticClasses: (example) =>
-    example === 'Title only'
-      ? 'ud-list-row'
-      : example === 'With a 24px avatar'
-        ? 'ud-list-row, ud-list-row-lead, ud-avatar-sm'
-        : [...LISTS, ...FRAMES].includes(example as never)
-          ? null
-          : 'ud-list-row, ud-checkbox',
+    STATIC_CLASSES[example] !== undefined
+      ? STATIC_CLASSES[example]
+      : [...LISTS, ...FRAMES, CANNOT_TICK_PHONE, SELECT_ALL].includes(example as never)
+        ? null
+        : 'ud-list-row, ud-checkbox',
   measure: '[data-slot="list-row"], .ud-list-row',
 }) satisfies ComponentSpec;

@@ -76,8 +76,9 @@ const MIRROR = {
   spinner: ["ud-spinner", "ud-spinner-sm"],
   skeleton: ["ud-skeleton"],
   // Wave 3 slice 1 (W3-03 to W3-06, D-86, D-87, D-88): ListRow renders these classes itself, so the
-  // React row and the static one read one stylesheet (plan 3.10).
-  "list-row": ["ud-list-rows", "ud-list-row", "ud-list-row-check", "ud-list-row-title", "ud-list-row-meta", "ud-list-row-controls", "ud-list-row-actions", "ud-list-group", "ud-list-group-toggle", "ud-list-row-lead"],
+  // React row and the static one read one stylesheet (plan 3.10). v5.1.0 (Δ-263): the reason a row
+  // cannot be ticked, ud-list-row-unselectable.
+  "list-row": ["ud-list-rows", "ud-list-row", "ud-list-row-check", "ud-list-row-title", "ud-list-row-meta", "ud-list-row-controls", "ud-list-row-actions", "ud-list-group", "ud-list-group-toggle", "ud-list-row-lead", "ud-list-row-unselectable"],
   // Wave 3 slice 2 (W3-09, W3-12): DataTable draws with Table, so its static form is ud-table; Pagination
   // writes ud-pagination's own markup, one stylesheet for both (D-95 proposed).
   "data-table": "a static table is ud-table (the row lines, the sticky header, ud-table-sticky-start); sorting, grouping, the selection and virtual rows need script (plan 3.10)",
@@ -1049,6 +1050,12 @@ test("no text arrow stands in for an icon: the phone trail's back mark is the Ch
 })
 
 // v5.1.0 slice A (lists): its tests here.
+test("phone list separation: rows of several lines get the row divider under 768px (D-118)", () => {
+  assert.match(css, /@media \(max-width: 767\.98px\)[\s\S]*@container ud-list-rows \(max-width: 39\.99rem\)[\s\S]*\.ud-list-row \+ \.ud-list-row[^{]*\{[^}]*border-block-start:\s*var\(--row-divider-width(?:, 1px)?\) solid var\(--row-divider\)/)
+  // Only a row with a second line (a meta or controls) takes it; a list of one-line rows keeps space.
+  // The width reads its hook with today's value as the fallback, as every static class does.
+  assert.match(css, /\.ud-list-row \+ \.ud-list-row:has\(> :is\(\.ud-list-row-meta, \.ud-list-row-controls\)\)/)
+})
 
 // v5.1.0 slice B (figures, table, board): its tests here.
 
