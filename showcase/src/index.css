@@ -111,7 +111,7 @@
 }
 
 .showcase-lockup small {
-  margin-block-start: 0.2rem;
+  margin-block-start: 0.1rem;
   color: var(--muted-foreground);
   font-size: 0.72rem;
 }
@@ -166,7 +166,10 @@
   font-size: 0.78rem;
 }
 
-/* The Approvals entry (D-114 proposed): a small link beside the name, so the toolbar keeps its width. */
+/* The Approvals and Projects links (D-114, ECH-580): small, on their own line under the name, so the
+   toolbar keeps its width. The name block stays no taller than the controls beside it (53px against
+   55px at 1280): taller, the toolbar grows, ops-queue's page scrolls at 1280 by 900 and every dialog's
+   scroll lock restyles the whole page (restyle-trace.spec.ts holds it). Hence the 0.1rem steps. */
 .showcase-lockup-title {
   display: flex;
   align-items: center;
@@ -177,7 +180,7 @@
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-2);
-  margin-block-start: var(--space-1);
+  margin-block-start: 0.1rem;
 }
 
 .showcase-link {
