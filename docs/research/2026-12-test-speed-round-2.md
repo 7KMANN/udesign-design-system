@@ -148,9 +148,18 @@ last night's 12.2 h of browser runs would have needed about 9 h, over four slots
 - `scripts/e2e-runner-guard.ps1`: runs Playwright on a machine that does other work, inside limits
   given as parameters: a time window, a memory floor to start and one to keep running, BelowNormal
   priority, a number of workers, one run at a time; it samples the machine's load every 15 s.
+  BelowNormal is not simply inherited: Playwright starts Chromium with
+  `--disable-renderer-backgrounding`, so Chromium sets each renderer to Normal itself, 2 or 3 at a
+  time with 2 workers. The guard lowers them again every second and counts them in its samples.
 
 ## A second runner
 
-The second-runner trial is documented in a private handoff.
+The second-runner trial is documented in a private handoff. Its proof run, the 87 tests that
+compare a baseline picture, on the same commit (2026-12-18):
 
-Nothing is merged or pushed.
+| Machine | Passed | Wall time | Note |
+|---|---|---|---|
+| The second runner, 2 workers at BelowNormal | 87 of 87 | 3.4 min | Every picture matched the win32 baselines |
+| This PC, 2 workers, same guard | 86 of 87 | 7.3 min | One timeout while free memory was under 2 GB; no picture differed |
+
+Round 2's first four commits were merged into `feat/v4-waves` on 2026-12-18.
