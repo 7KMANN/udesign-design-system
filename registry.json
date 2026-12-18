@@ -264,7 +264,10 @@
       "description": "Data readout separating positive, negative, and neutral movement from status semantics.",
       "dependencies": ["lucide-react@~1.91.0"],
       "registryDependencies": ["utils", "@udesign/card"],
-      "files": [{ "path": "registry/new-york/ui/metric-card.tsx", "type": "registry:component", "target": "components/ui/metric-card.tsx" }]
+      "files": [
+        { "path": "registry/new-york/ui/metric-card.tsx", "type": "registry:component", "target": "components/ui/metric-card.tsx" },
+        { "path": "registry/new-york/ui/metric-core.ts", "type": "registry:lib", "target": "components/ui/metric-core.ts" }
+      ]
     },
     {
       "name": "empty-state",
@@ -895,6 +898,7 @@
         { "path": "registry/new-york/ui/copy-button.tsx", "type": "registry:ui", "target": "components/ui/copy-button.tsx" },
         { "path": "registry/new-york/ui/copy-core.ts", "type": "registry:component", "target": "components/ui/copy-core.ts" },
         { "path": "registry/new-york/ui/code-block.tsx", "type": "registry:ui", "target": "components/ui/code-block.tsx" },
+        { "path": "registry/new-york/ui/metric-core.ts", "type": "registry:lib", "target": "components/ui/metric-core.ts" },
         { "path": "registry/new-york/ui/use-appearance.ts", "type": "registry:hook", "target": "components/ui/use-appearance.ts" },
         { "path": "registry/new-york/ui/use-overlay.tsx", "type": "registry:hook", "target": "components/ui/use-overlay.tsx" },
         { "path": "registry/new-york/ui/spinner.tsx", "type": "registry:ui", "target": "components/ui/spinner.tsx" },

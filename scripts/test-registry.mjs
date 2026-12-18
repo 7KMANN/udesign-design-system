@@ -546,7 +546,7 @@ assert.ok(files["card.tsx"].includes("font-[number:var(--fw-heading,600)]"), "Ca
 assert.doesNotMatch(files["metric-card.tsx"], /--metric-[a-z]+-(?:surface|border)/, "MetricCard draws no tone fill or border (D-71)")
 assert.match(files["metric-card.tsx"], /const arrows = \{ up: ArrowUp, down: ArrowDown, flat: Minus \}/, "the change carries an arrow, never colour alone (ban 11)")
 assert.match(files["metric-card.tsx"], /<span data-slot="metric-card-trend" className="sr-only">/, "a word only a screen reader hears says the direction (Δ-146)")
-assert.match(files["metric-card.tsx"], /fr: \{ up: "hausse", down: "baisse", flat: "stable" \}/, "the French direction words (Δ-146)")
+assert.match(files["metric-core.ts"], /fr: \{ up: "hausse", down: "baisse", flat: "stable" \}/, "the French direction words (Δ-146), in the core both twins read (Δ-284)")
 assert.match(files["metric-card.tsx"], /^"use client"/, "MetricCard reads the nearest lang after it mounts, so it is a client component (Δ-146)")
 // W0-30's audit: the source compiles the same in Tailwind 3 (this repository) and Tailwind 4 (the
 // products). Checked against Tailwind 4.1 output, in every registry file and every example:
@@ -876,6 +876,7 @@ const CORE_FILES = [
 
   // v5.1.0 slice F (filters and static twins): its core files here.
   "code-block.tsx",
+  "metric-core.ts",
 
 ]
 assert.deepEqual(core.files.map((file) => path.basename(file.path)).sort(), [...CORE_FILES].sort(), "core must install the complete supported source set, and only it")
@@ -1361,6 +1362,10 @@ assert.match(files["toaster.tsx"], /shouldHandleRedoKey\(event\)/, "the Toaster 
 // v5.1.0 slice E (confirm, undo, Radix): its checks here.
 
 // v5.1.0 slice F (filters and static twins): its checks here.
+// Δ-284: MetricCard and its static twin read one core with no React; MetricCard re-exports its names.
+assert.doesNotMatch(files["metric-core.ts"], /from "react"|lucide-react/, "metric-core.ts imports no React, so dist/ud-static.js can run it")
+assert.match(files["metric-card.tsx"], /from "@\/components\/ui\/metric-core"/, "MetricCard reads the shared metric core")
+assert.match(files["metric-card.tsx"], /export type \{ MetricLanguage, MetricTone, MetricTrend \}/, "MetricCard re-exports the core's types")
 // Δ-283: the code block wears its static twin's class, scrolls in a box in the Tab order, and copies
 // the code exactly with a ghost CopyButton, never the accent.
 assert.match(files["code-block.tsx"], /cn\("ud-code-block"/, "CodeBlock wears the static twin's class")

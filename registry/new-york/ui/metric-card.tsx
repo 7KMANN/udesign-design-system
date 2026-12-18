@@ -4,17 +4,21 @@ import * as React from "react"
 import { ArrowDown, ArrowUp, Minus } from "lucide-react"
 
 import { Card, CardContent, CardHeader } from "@/components/ui/card"
+import {
+  METRIC_DEFAULT_TREND,
+  METRIC_TREND_WORDS as SHARED_TREND_WORDS,
+  type MetricLanguage,
+  type MetricTone,
+  type MetricTrend,
+} from "@/components/ui/metric-core"
 import { cn } from "@/lib/utils"
 
-export type MetricTone = "positive" | "negative" | "neutral"
-export type MetricTrend = "up" | "down" | "flat"
-export type MetricLanguage = "fr" | "en"
+// The tones, directions and words live in metric-core.ts (v5.1.0, Δ-284), which the static twin
+// ud-metric-card reads too; they are re-exported here, so an import from metric-card keeps working.
+export type { MetricLanguage, MetricTone, MetricTrend }
 
 /** The word a screen reader hears for the direction, before the change (Δ-146). */
-export const METRIC_TREND_WORDS: Record<MetricLanguage, Record<MetricTrend, string>> = {
-  fr: { up: "hausse", down: "baisse", flat: "stable" },
-  en: { up: "up", down: "down", flat: "no change" },
-}
+export const METRIC_TREND_WORDS: Record<MetricLanguage, Record<MetricTrend, string>> = SHARED_TREND_WORDS
 
 /** The language of the words: the nearest lang above the element, else <html lang>. English when it starts with "en". */
 export function metricLanguage(from?: Element | null): MetricLanguage {
@@ -51,7 +55,7 @@ const changeTones: Record<MetricTone, string> = {
   negative: "text-[var(--metric-negative-foreground)]",
   neutral: "text-[var(--metric-neutral-foreground)]",
 }
-const trendOf: Record<MetricTone, MetricTrend> = { positive: "up", negative: "down", neutral: "flat" }
+const trendOf = METRIC_DEFAULT_TREND
 const arrows = { up: ArrowUp, down: ArrowDown, flat: Minus } as const
 
 const MetricCard = React.forwardRef<HTMLDivElement, MetricCardProps>(

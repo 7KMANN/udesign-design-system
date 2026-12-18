@@ -283,3 +283,52 @@ test.describe("the code block (code-block, Δ-283)", () => {
     }
   })
 })
+
+test.describe("the static metric card (static-metric-card, Δ-284)", () => {
+  test("the static metric card matches MetricCard's figure size, change colour and arrow at 375 and 1280 (Δ-284)", async ({ page }) => {
+    const examples = ["Positive", "Negative", "Neutral", "Good news, going down", "No detail", "A long label and figure"]
+    for (const [width, viewport] of [[1280, "desktop"], [375, "mobile"]] as const) {
+      await page.setViewportSize({ width, height: 900 })
+      const bench = await openWorkbench(page, `component=metric-card&quadrants=1&viewport=${viewport}`)
+      const read = (selector: string) =>
+        bench.locator(selector).evaluate((card) => {
+          const style = (node: Element | null) => (node ? getComputedStyle(node) : null)
+          const box = (node: Element | null) => (node ? node.getBoundingClientRect() : null)
+          const root = card.getBoundingClientRect()
+          const at = (node: Element | null) => {
+            const rect = box(node)
+            return rect ? { x: Math.round(rect.left - root.left), y: Math.round(rect.top - root.top), w: Math.round(rect.width), h: Math.round(rect.height) } : null
+          }
+          const pick = (node: Element | null, keys: string[]) => {
+            const computed = style(node)
+            return computed ? Object.fromEntries(keys.map((key) => [key, computed.getPropertyValue(key)])) : null
+          }
+          const label = card.querySelector('[data-slot="metric-card-label"], .ud-metric-card-label')
+          const value = card.querySelector('[data-slot="metric-card-value"], .ud-metric-card-value')
+          const change = card.querySelector('[data-slot="metric-card-change"], .ud-metric-card-change')
+          const detail = card.querySelector('[data-slot="metric-card-detail"], .ud-metric-card-detail')
+          const arrow = change?.querySelector("svg") ?? null
+          const word = card.querySelector('[data-slot="metric-card-trend"], .ud-metric-card-trend')
+          return {
+            card: { ...pick(card, ["background-color", "border-top-color", "border-top-width", "border-top-left-radius", "box-shadow"]), w: Math.round(root.width), h: Math.round(root.height) },
+            label: { ...pick(label, ["font-size", "line-height", "font-weight", "color"]), at: at(label) },
+            value: { ...pick(value, ["font-family", "font-size", "line-height", "font-weight", "font-variant-numeric", "color"]), at: at(value) },
+            change: change ? { ...pick(change, ["font-family", "font-size", "font-weight", "color"]), trend: change.getAttribute("data-trend"), at: at(change) } : null,
+            arrow: arrow ? { paths: [...arrow.querySelectorAll("path")].map((path) => path.getAttribute("d")), stroke: style(arrow)!.stroke, at: at(arrow), hidden: arrow.getAttribute("aria-hidden") } : null,
+            word: word ? { text: word.textContent, drawn: (box(word)!.width > 1 || box(word)!.height > 1) } : null,
+            detail: detail ? { ...pick(detail, ["font-size", "color"]), at: at(detail) } : null,
+          }
+        })
+      for (const quadrant of QUADRANTS) {
+        for (const example of examples) {
+          const where = `${width} ${quadrant} ${example}`
+          const cell = `[data-quadrant="${quadrant}"] td[data-wb-cell][data-example="${example}"]`
+          const react = await read(`${cell}[data-wb-kind="react"] [data-slot="card"]`)
+          const own = await read(`${cell}[data-wb-kind="static"] .ud-metric-card`)
+          expect(own, where).toEqual(react)
+          if (react.word) expect(react.word.drawn, `${where}: the word is heard, not drawn`).toBe(false)
+        }
+      }
+    }
+  })
+})

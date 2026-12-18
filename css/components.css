@@ -3745,3 +3745,61 @@ select.ud-filter-chip-op { text-align: center; text-align-last: center; }
   -webkit-box-decoration-break: clone;
   box-decoration-break: clone;
 }
+
+/* Metric card (v5.1.0, Δ-284 proposed): one figure and its change, the twin of MetricCard, on ud-card.
+   <div class="ud-card ud-metric-card" data-tone="positive"><p class="ud-metric-card-label">Commandes</p>
+   <p class="ud-metric-card-value">48</p><div class="ud-metric-card-change" data-tone="positive"
+   data-trend="up"><svg ... aria-hidden="true"></svg><span class="ud-metric-card-trend">hausse </span>+8
+   </div><div class="ud-metric-card-detail">depuis lundi</div></div>, as udStatic.markup.metricCard and
+   the Python metric_card write it. MetricCard's sizes: the label 14/20 at weight 500 in the quiet text,
+   the figure 24/32 at weight 600 in the figures' face, then the change and the detail on one line that
+   wraps, the change in its metric tone (D-71: never the card) with its sign and an arrow, and the
+   direction word only a screen reader hears (Δ-146). */
+.ud-metric-card { flex-direction: row; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); }
+.ud-metric-card-label {
+  flex-basis: 100%;
+  margin: 0 0 var(--space-1);
+  color: var(--muted-foreground);
+  font-size: var(--text-sm, 0.875rem);
+  font-weight: var(--fw-medium);
+  line-height: var(--text-sm-leading, 1.25rem);
+}
+.ud-metric-card-value {
+  flex-basis: 100%;
+  margin: 0;
+  font-family: var(--font-numeric);
+  font-variant-numeric: var(--font-numeric-variant);
+  font-size: 1.5rem;
+  font-weight: var(--fw-semibold);
+  line-height: 2rem;
+}
+.ud-metric-card-change {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  font-family: var(--font-numeric);
+  font-variant-numeric: var(--font-numeric-variant);
+  font-size: var(--text-sm, 0.875rem);
+  font-weight: var(--fw-medium);
+  line-height: var(--text-sm-leading, 1.25rem);
+}
+.ud-metric-card-change[data-tone="positive"] { color: var(--metric-positive-foreground); }
+.ud-metric-card-change[data-tone="negative"] { color: var(--metric-negative-foreground); }
+.ud-metric-card-change[data-tone="neutral"] { color: var(--metric-neutral-foreground); }
+.ud-metric-card-change > svg { flex-shrink: 0; inline-size: 1rem; block-size: 1rem; }
+.ud-metric-card-trend {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  border: 0;
+  white-space: nowrap;
+}
+.ud-metric-card-detail {
+  color: var(--muted-foreground);
+  font-size: var(--text-sm, 0.875rem);
+  line-height: var(--text-sm-leading, 1.25rem);
+}

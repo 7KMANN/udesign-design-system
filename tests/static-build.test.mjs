@@ -117,7 +117,7 @@ test("exposes udStatic with mount, open, close, toast, undo, redo and markup for
   const window = page("")
   const api = window.udStatic
   for (const name of ["mount", "open", "close", "toast", "undo", "redo"]) assert.equal(typeof api[name], "function", name)
-  assert.deepEqual(Object.keys(api.markup).sort(), ["checkbox", "choiceGroup", "codeBlock", "confirm", "copyButton", "dialog", "filterAdd", "filterBar", "filterChip", "kbd", "productTile", "sheet", "swatchPicker", "toastRegion"])
+  assert.deepEqual(Object.keys(api.markup).sort(), ["checkbox", "choiceGroup", "codeBlock", "confirm", "copyButton", "dialog", "filterAdd", "filterBar", "filterChip", "kbd", "metricCard", "productTile", "sheet", "swatchPicker", "toastRegion"])
   for (const name of ["message", "success", "info", "warning", "error", "undo", "dismiss"]) assert.equal(typeof api.toast[name], "function", `toast.${name}`)
 })
 
@@ -679,4 +679,55 @@ test("the catalog's code block is the markup udStatic.markup.codeBlock writes (�
   const catalog = fs.readFileSync(path.join(root, "examples/static-catalog.html"), "utf8")
   const block = catalog.match(/<div class="ud-code-block"[\s\S]*?<\/button><\/div>/)[0]
   assert.equal(block.replace(/ id="script-installation" style="[^"]*"/, ""), html)
+})
+
+test("Metric card: the static twin writes the label, the figure, the arrow, the hidden direction word and the tone (static-metric-card, Δ-284)", async () => {
+  const window = page("")
+  const markup = window.udStatic.markup.metricCard
+  const up = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 7-7 7 7"/><path d="M12 19V5"/></svg>'
+  assert.equal(
+    markup({ label: "Commandes", value: "48", change: "+8", tone: "positive", detail: "depuis lundi" }),
+    `<div class="ud-card ud-metric-card" data-tone="positive"><p class="ud-metric-card-label">Commandes</p><p class="ud-metric-card-value">48</p><div class="ud-metric-card-change" data-tone="positive" data-trend="up">${up}<span class="ud-metric-card-trend">hausse </span>+8</div><div class="ud-metric-card-detail">depuis lundi</div></div>`,
+  )
+  window.document.body.innerHTML = markup({ label: "Commandes", value: "48", change: "+8", tone: "positive" })
+  const change = window.document.querySelector(".ud-metric-card-change")
+  assert.equal(change.getAttribute("data-tone"), "positive")
+  assert.equal(change.getAttribute("data-trend"), "up")
+  assert.equal(change.querySelector(".ud-metric-card-trend").textContent, "hausse ")
+  assert.equal(change.querySelector("svg").getAttribute("aria-hidden"), "true", "the arrow is decoration; the word says the direction")
+  assert.equal(window.document.querySelector(".ud-metric-card-detail"), null, "no detail, no line")
+
+  // Fewer reprints: good news going down. The tone colours, the arrow and the word follow the trend.
+  const reprints = markup({ label: "Reprises", value: 3, change: "−2", tone: "positive", trend: "down", lang: "en" })
+  assert.match(reprints, /data-tone="positive" data-trend="down"><svg[^>]*><path d="M12 5v14"\/><path d="m19 12-7 7-7-7"\/><\/svg><span class="ud-metric-card-trend">down <\/span>−2</)
+  assert.match(markup({ label: "Soumissions", value: "18", change: "±0" }), /data-tone="neutral" data-trend="flat"><svg[^>]*><path d="M5 12h14"\/><\/svg><span class="ud-metric-card-trend">stable <\/span>/)
+  assert.equal(
+    markup({ label: "Kangourous en stock", value: "1 240" }),
+    '<div class="ud-card ud-metric-card" data-tone="neutral"><p class="ud-metric-card-label">Kangourous en stock</p><p class="ud-metric-card-value">1 240</p></div>',
+    "no change, no arrow and no word",
+  )
+  assert.match(markup({ label: "<b>", value: "\"&\"", change: "<i>" }), /<p class="ud-metric-card-label">&lt;b&gt;<\/p><p class="ud-metric-card-value">&quot;&amp;&quot;<\/p>.*&lt;i&gt;<\/div>/)
+
+  // The words are MetricCard's, from the one core.
+  const core = await registryModule("metric-core.ts")
+  for (const lang of ["fr", "en"]) {
+    for (const trend of ["up", "down", "flat"]) {
+      const tone = { up: "positive", down: "negative", flat: "neutral" }[trend]
+      assert.equal(core.METRIC_DEFAULT_TREND[tone], trend)
+      assert.match(markup({ label: "x", value: "1", change: "1", tone, lang }), new RegExp(`<span class="ud-metric-card-trend">${core.METRIC_TREND_WORDS[lang][trend]} </span>`))
+    }
+  }
+})
+
+test("the catalog's metric cards are the markup udStatic.markup.metricCard writes (Δ-284)", () => {
+  const window = page("")
+  const markup = window.udStatic.markup.metricCard
+  const week = "depuis la semaine dernière"
+  const html = [
+    markup({ label: "Commandes cette semaine", value: "42", change: "+8", tone: "positive", detail: week }),
+    markup({ label: "Reprises cette semaine", value: "3", change: "−2", tone: "positive", trend: "down", detail: week }),
+    markup({ label: "Travaux à l'heure", value: "91 %", change: "−4 points", tone: "negative", detail: week }),
+  ].join("")
+  const catalog = fs.readFileSync(path.join(root, "examples/static-catalog.html"), "utf8")
+  assert.equal(catalog.match(/<div id="chiffres" style="[^"]*">([\s\S]*?)<\/div>\n/)[1], html)
 })
