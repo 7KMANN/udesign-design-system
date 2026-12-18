@@ -45,7 +45,7 @@ export interface SuggestRunner {
   input(text: string): void
   /** Asks again for the last text, at once (the "Réessayer" row). */
   retry(): void
-  /** Aborts what waits or runs and sends no more state for it. input() starts again after it. */
+  /** Aborts what waits or runs, sends no more state for it and forgets the text: input() asks again after it, the same text too. */
   dispose(): void
 }
 
@@ -110,6 +110,11 @@ export function createSuggestRunner({ suggest, onState, delay = SUGGEST_DELAY, m
       emit({ status: "loading", text })
       ask(text)
     },
-    dispose: cancel,
+    dispose() {
+      // Forgets the text too, without a word to onState: after React's StrictMode remount, the same
+      // text asks again rather than waiting on a request that was aborted.
+      cancel()
+      state = { status: "idle" }
+    },
   }
 }

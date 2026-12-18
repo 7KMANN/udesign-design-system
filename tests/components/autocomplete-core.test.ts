@@ -162,4 +162,19 @@ describe("createSuggestRunner (autocomplete, Δ-270)", () => {
     expect(suggest).toHaveBeenCalledTimes(1)
     runner.dispose()
   })
+  // React's StrictMode mounts, unmounts and mounts again: dispose then the same text must ask again.
+  it("after dispose the same text asks again, so a remount is not left waiting", async () => {
+    const { calls, suggest } = fakeServer()
+    const states: SuggestState[] = []
+    const runner = createSuggestRunner({ suggest, onState: (state) => states.push(state) })
+    runner.input("rue S")
+    runner.dispose()
+    runner.input("rue S")
+    vi.advanceTimersByTime(SUGGEST_DELAY)
+    expect(suggest).toHaveBeenCalledTimes(1)
+    calls[0].resolve([{ value: "a", label: "1200 rue Shefford" }])
+    await flush()
+    expect(states.at(-1)).toEqual({ status: "ready", text: "rue S", items: [{ value: "a", label: "1200 rue Shefford" }] })
+    runner.dispose()
+  })
 })

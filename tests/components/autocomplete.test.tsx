@@ -122,4 +122,20 @@ describe("Autocomplete (Δ-270)", () => {
     expect(screen.getAllByRole("status").filter((node) => node.textContent === AUTOCOMPLETE_WORDS.en.empty)).toHaveLength(1)
     expect(AUTOCOMPLETE_WORDS.fr).toEqual({ searching: "Recherche…", failed: "La recherche a échoué.", retry: "Réessayer", empty: "Aucune suggestion" })
   })
+
+  // A page held open (defaultOpen) under StrictMode, as the showcase's development build runs it.
+  it("opened at mount on its text, it shows that text's suggestions under StrictMode too", async () => {
+    const suggest = vi.fn(async () => STREETS)
+    function Held() {
+      const [value, setValue] = React.useState("1200 rue")
+      return <Autocomplete aria-label="Adresse" value={value} onValueChange={setValue} suggest={suggest} delay={0} defaultOpen />
+    }
+    render(
+      <React.StrictMode>
+        <Held />
+      </React.StrictMode>,
+    )
+    expect(await screen.findByRole("option", { name: STREETS[1].label })).toBeInTheDocument()
+    expect(screen.queryByText(AUTOCOMPLETE_WORDS.en.searching)).toBeNull()
+  })
 })

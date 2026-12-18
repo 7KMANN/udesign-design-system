@@ -105,9 +105,16 @@ const Autocomplete = React.forwardRef<HTMLInputElement, AutocompleteProps>(
       () => createSuggestRunner({ suggest: (text, signal) => suggestRef.current(text, signal), onState: setState, delay, minLength }),
       [delay, minLength],
     )
-    React.useEffect(() => () => runner.dispose(), [runner])
-    // A workbench page opens it at mount on the text it holds.
+    // A workbench page opens it at mount on the text it holds, once per mount: StrictMode's remount
+    // disposed the first request, so it asks again.
     const opened = React.useRef(false)
+    React.useEffect(
+      () => () => {
+        runner.dispose()
+        opened.current = false
+      },
+      [runner],
+    )
     React.useEffect(() => {
       if (!defaultOpen || opened.current) return
       opened.current = true
