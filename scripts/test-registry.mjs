@@ -48,6 +48,8 @@ const requiredItems = [
   "nav-item",
   "counter",
   "use-appearance",
+  // v5.1.0 slice D (Δ-274): AppearanceProvider, in core.
+  "appearance-provider",
   "use-overlay",
   "popover",
   "kbd",
@@ -100,6 +102,9 @@ const requiredItems = [
   // v5.1.0 slice B (Δ-267): CommittedInput, in core, with grid-core.ts and edit-core.ts.
   "committed-input",
   "timeline",
+  // v5.1.0 slice D (Δ-276): Fold, in core. (Δ-277): Presence, by name.
+  "fold",
+  "presence",
   // Wave 4 slice 5 (W4-28 to W4-33): its items here.
   // Wave 5 slice 3 (W5-15, W5-16; D-111 proposed): the Board, not in core, with board-core.ts.
   "board",
@@ -499,7 +504,9 @@ assert.match(files["use-appearance.ts"], /setAttribute\("data-theme", theme\)/)
 assert.doesNotMatch(files["use-appearance.ts"], /[!=]==?\s*"floor"/, "the floor density is gone (Δ-142): the hook keeps no pinned value")
 assert.match(files["use-appearance.ts"], /if \(density === "auto"\) element\.removeAttribute\("data-density"\)/)
 assert.match(files["use-appearance.ts"], /setAttribute\("data-density-default", "compact"\)/)
-assert.match(files["use-appearance.ts"], /export function appearanceScript\(/)
+// v5.1.0 (Δ-274): the script lives in appearance-script.tsx, with no "use client", and the hook re-exports it.
+assert.match(files["appearance-script.tsx"], /export function appearanceScript\(/)
+assert.match(files["use-appearance.ts"], /export \{[^}]*\bappearanceScript\b[^}]*\} from "@\/components\/ui\/appearance-script"/)
 // Every small text reads --text-sm or --text-xs. Its line height comes with it, unless the
 // element sets its own leading-*, which already overrode Tailwind's text-sm line height.
 assert.doesNotMatch(allSource, /(?:^|[\s"'`])(?:[\w-]+:)*text-(?:sm|xs)(?=[\s"'`]|$)/m, "a Tailwind text-sm or text-xs literal ignores the --text-sm and --text-xs hooks")
@@ -692,7 +699,7 @@ const SLOTS = {
   "metric-card.tsx": ["metric-card-label", "metric-card-value", "metric-card-change", "metric-card-trend", "metric-card-detail"],
   "moment.tsx": ["moment"],
   "native-select.tsx": ["native-select", "native-select-control", "native-select-icon"],
-  "nav-item.tsx": ["nav-item", "nav-item-label", "nav-group", "nav-group-heading", "sidebar-toggle"],
+  "nav-item.tsx": ["nav-item", "nav-item-label", "nav-group", "nav-group-heading", "sidebar-toggle", "nav-item-count-loading"],
   "page-canvas.tsx": ["page-canvas", "page-section", "page-header", "contact-footer"],
   "pagination.tsx": ["pagination"],
   "picker.tsx": ["picker", "picker-backdrop", "picker-positioner", "picker-content", "picker-handle", "picker-search", "picker-input", "picker-loading", "picker-empty", "picker-list", "picker-create", "picker-group", "picker-group-label", "picker-option", "picker-option-description", "picker-option-detail", "picker-mark", "picker-reverted", "picker-chevron"],
@@ -746,6 +753,11 @@ const SLOTS = {
   // v5.1.0 slice B (Δ-267): CommittedInput.
   "committed-input.tsx": ["committed-input", "committed-input-control", "committed-input-error"],
   "timeline.tsx": ["timeline", "timeline-day", "timeline-item", "timeline-hidden", "timeline-comment"],
+  // v5.1.0 slice D (shell and record): the server-safe script and the provider (Δ-274).
+  "appearance-script.tsx": ["appearance-script"],
+  "appearance-provider.tsx": [],
+  "fold.tsx": ["fold", "fold-header", "fold-toggle", "fold-title", "fold-meta", "fold-actions", "fold-body"],
+  "presence.tsx": ["presence", "presence-dot", "presence-more"],
   // Wave 4 slice 5 (W4-28 to W4-33): its files here.
   // Wave 5 slice 3 (W5-16): the Board.
   "board.tsx": ["board", "board-announcer", "board-column", "board-column-icon", "board-column-name", "board-column-count", "board-column-toggle", "board-limit-icon", "board-column-sum", "board-column-actions", "board-column-more", "board-cards", "board-card-loading", "board-drop-slot", "board-empty", "board-card", "board-card-title", "board-card-lock", "board-card-owner", "board-card-actions", "board-card-status"],
@@ -764,6 +776,8 @@ const NO_ELEMENT = ["DialogPortal", "SheetPortal", "Popover", "Menu", "MenuSub",
 // Wave 5 slice 2 (W5-08, W5-11): Dialog and Sheet set aria-modal's context and ignore an Escape a
 // layer inside handled; Select builds its items from its children; ContextMenu keeps its close for Tab.
 const NO_ELEMENT_WRAPPERS = { Drawer: "DrawerPrimitive.Root", Tooltip: "TooltipPrimitive.Root", TooltipProvider: "TooltipPrimitive.Provider", CommandMenuProvider: "CommandStoreContext.Provider", Dialog: "DialogPrimitive.Root", Sheet: "SheetPrimitive.Root", Select: "SelectPrimitive.Root", ContextMenu: "ContextMenuPrimitive.Root" }
+// v5.1.0 slice D (Δ-274): AppearanceProvider holds the Appearance setting and renders only its context.
+NO_ELEMENT_WRAPPERS.AppearanceProvider = "AppearanceContext.Provider"
 // The Toaster (W2-19) renders sonner's region through a portal into a container of its own, which
 // moves into an open host's toast slot.
 const PORTALLED = ["Toaster"]
@@ -879,6 +893,10 @@ const CORE_FILES = [
   "autocomplete.tsx", "autocomplete-core.ts",
 
   // v5.1.0 slice D (shell and record): its core files here.
+  // Δ-274: the server-safe appearance script (use-appearance installs it) and AppearanceProvider.
+  "appearance-script.tsx", "appearance-provider.tsx",
+  // Δ-276: Fold, the section that folds with its own buttons.
+  "fold.tsx",
 
   // v5.1.0 slice E (confirm, undo, Radix): its core files here.
 
@@ -1384,6 +1402,30 @@ assert.match(files["autocomplete.tsx"], /useEscapeGuard/, "inside a Dialog the f
 assert.match(designDoc, /### Choosing a select[\s\S]*?`Autocomplete`[\s\S]*?PROPOSED Δ-270[\s\S]*?### Choosing one of a few/, "DESIGN.md \"Choosing a select\" says when an Autocomplete")
 
 // v5.1.0 slice D (shell and record): its checks here.
+// Δ-275: NavItem holds its count's room while it loads, and countProps reach the Counter and the placeholder.
+assert.match(files["nav-item.tsx"], /countLoading \? \(\s*(?:\/\/[^\n]*\n\s*)*<Skeleton\s+data-slot="nav-item-count-loading"/, "a loading count is a Skeleton the counter's size")
+assert.match(files["nav-item.tsx"], /<Counter count=\{count\} \{\.\.\.countProps\} \/>/)
+assert.ok(registry.items.find((item) => item.name === "nav-item").registryDependencies.includes("@udesign/skeleton"), "nav-item names @udesign/skeleton")
+// Δ-276: Fold's toggle is a button in its heading; its actions sit beside it; the body hides while folded.
+assert.match(files["fold.tsx"], /^"use client"\r?\n/, "fold.tsx must preserve its App Router client boundary")
+assert.match(files["fold.tsx"], /<Heading[^>]*>\s*<button\s+type="button"\s+data-slot="fold-toggle"\s+aria-expanded=\{open\}\s+aria-controls=/, "the toggle is a button inside the heading")
+assert.match(files["fold.tsx"], /<\/Heading>[\s\S]*data-slot="fold-meta"[\s\S]*data-slot="fold-actions"/, "the meta and the actions sit after the heading, outside the toggle")
+assert.match(files["fold.tsx"], /data-slot="fold-body" id=\{`\$\{id\}-body`\} hidden=\{!open\}/)
+// Δ-277: Presence is one named image whose Tooltip repeats its name; not in core.
+assert.match(files["presence.tsx"], /^"use client"\r?\n/, "presence.tsx must preserve its App Router client boundary")
+assert.match(files["presence.tsx"], /role="img"\s+aria-label=\{label\}\s+tabIndex=\{0\}/, "Presence is one role=img element named by its sentence, a Tab stop")
+assert.match(files["presence.tsx"], /<TooltipTrigger render=\{trigger\} aria-describedby=\{undefined\} \/>/, "its Tooltip repeats the name and describes nothing")
+assert.ok(!registry.items.find((item) => item.name === "core").files.some((file) => file.path.endsWith("/presence.tsx")), "Presence is installed by name, not in core")
+assert.deepEqual(registry.items.find((item) => item.name === "presence").registryDependencies, ["utils", "@udesign/avatar", "@udesign/tooltip"])
+// Δ-274: a server root layout can import appearance-script (no "use client", no client import); the
+// provider is a client component that calls the hook once and renders its context.
+assert.doesNotMatch(files["appearance-script.tsx"], /^["']use client["']/m, "appearance-script.tsx stays a server-safe module")
+assert.doesNotMatch(files["appearance-script.tsx"], /from "@\/components\/ui\/(?!appearance-script")/, "appearance-script.tsx imports no registry module")
+assert.match(files["appearance-script.tsx"], /dangerouslySetInnerHTML=\{\{ __html: appearanceScript\(/)
+assert.match(files["appearance-provider.tsx"], /^"use client"\r?\n/, "appearance-provider.tsx must preserve its App Router client boundary")
+assert.match(files["appearance-provider.tsx"], /useAppearanceContext needs an AppearanceProvider above it/)
+assert.ok(registry.items.find((item) => item.name === "use-appearance").files.some((file) => file.path.endsWith("/appearance-script.tsx")), "use-appearance installs appearance-script.tsx")
+assert.deepEqual(registry.items.find((item) => item.name === "appearance-provider").registryDependencies, ["@udesign/use-appearance"])
 
 // v5.1.0 slice E (confirm, undo, Radix): its checks here.
 

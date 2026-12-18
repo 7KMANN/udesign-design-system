@@ -2,6 +2,18 @@
 
 import * as React from "react"
 
+import {
+  APPEARANCE_STORAGE_KEY,
+  DARK_QUERY,
+  isDensity,
+  isSingleKeys,
+  isTheme,
+  type AppearanceDensity,
+  type AppearanceSingleKeys,
+  type AppearanceTheme,
+  type ProductDensity,
+} from "@/components/ui/appearance-script"
+
 /**
  * The Appearance setting (D-70, D-11 amended): theme and density, chosen once for the whole app in
  * its settings page and set on the document root, beside data-design.
@@ -25,16 +37,24 @@ import * as React from "react"
  * Stores the pair in localStorage under storageKey (pass null to store nothing), and calls onChange
  * when the person changes it, so a product with accounts saves it per user. initial takes the saved
  * value from the server and wins over the local copy. Put appearanceScript(storageKey) in <head> so
- * the attributes are set before the first paint.
+ * the attributes are set before the first paint: a server layout writes <AppearanceScript /> from
+ * appearance-script, which has no "use client". Call the hook once per app: AppearanceProvider holds
+ * it, and the settings section and the pages read useAppearanceContext() (Δ-274).
  */
 
-export type AppearanceTheme = "light" | "dark" | "system"
-/** The person's density: "auto" until they choose, then "default" (44px rows) or "compact" (36px). */
-export type AppearanceDensity = "auto" | "default" | "compact"
-/** A product's own density while the person has not chosen. */
-export type ProductDensity = "default" | "compact"
-/** Single-key shortcuts: on by default; off for a person they get in the way of (WCAG 2.1.4). */
-export type AppearanceSingleKeys = "on" | "off"
+// The types, the storage key and the pre-paint script live in appearance-script.tsx, a module without
+// "use client", so a server root layout can write the script (Δ-274); this module re-exports them, so
+// its own import path still works.
+export {
+  APPEARANCE_STORAGE_KEY,
+  AppearanceScript,
+  appearanceScript,
+  type AppearanceDensity,
+  type AppearanceScriptProps,
+  type AppearanceSingleKeys,
+  type AppearanceTheme,
+  type ProductDensity,
+} from "@/components/ui/appearance-script"
 
 export interface Appearance {
   theme: AppearanceTheme
@@ -68,14 +88,6 @@ export interface UseAppearanceResult extends Appearance {
   setSingleKeys: (singleKeys: AppearanceSingleKeys) => void
 }
 
-export const APPEARANCE_STORAGE_KEY = "ud-appearance"
-const DARK_QUERY = "(prefers-color-scheme: dark)"
-const THEMES: readonly AppearanceTheme[] = ["light", "dark", "system"]
-const DENSITIES: readonly AppearanceDensity[] = ["auto", "default", "compact"]
-
-const isTheme = (value: unknown): value is AppearanceTheme => THEMES.includes(value as AppearanceTheme)
-const isDensity = (value: unknown): value is AppearanceDensity => DENSITIES.includes(value as AppearanceDensity)
-const isSingleKeys = (value: unknown): value is AppearanceSingleKeys => value === "on" || value === "off"
 
 function readStored(storageKey: string | null): Partial<Appearance> {
   if (!storageKey || typeof window === "undefined") return {}
@@ -188,20 +200,4 @@ export function useAppearance({
   const setSingleKeys = React.useCallback((singleKeys: AppearanceSingleKeys) => update({ singleKeys }), [update])
 
   return { ...appearance, resolvedTheme, resolvedDensity, setTheme, setDensity, setSingleKeys }
-}
-
-/**
- * A script for <head>, so data-theme, data-density, data-density-default and data-single-keys are on <html> before
- * the first paint and the page never flashes the other theme or density. Pass the same
- * defaultTheme and defaultDensity as the hook. Next.js: <script dangerouslySetInnerHTML={{ __html:
- * appearanceScript() }} /> in the root layout's <head>, with suppressHydrationWarning on <html>.
- */
-export function appearanceScript(
-  storageKey: string = APPEARANCE_STORAGE_KEY,
-  { defaultTheme = "system", defaultDensity = "default" }: { defaultTheme?: AppearanceTheme; defaultDensity?: ProductDensity } = {},
-): string {
-  const key = JSON.stringify(storageKey)
-  const theme = JSON.stringify(isTheme(defaultTheme) ? defaultTheme : "system")
-  const productDefault = defaultDensity === "compact" ? `d.setAttribute("data-density-default","compact");` : ""
-  return `(function(){var d=document.documentElement,s={};try{s=JSON.parse(localStorage.getItem(${key})||"null")||{}}catch(e){}var t=s.theme==="light"||s.theme==="dark"||s.theme==="system"?s.theme:${theme};if(t==="system")t=window.matchMedia&&window.matchMedia(${JSON.stringify(DARK_QUERY)}).matches?"dark":"light";d.setAttribute("data-theme",t);${productDefault}if(s.density==="compact"||s.density==="default")d.setAttribute("data-density",s.density);else d.removeAttribute("data-density");if(s.singleKeys==="off")d.setAttribute("data-single-keys","off")})()`
 }

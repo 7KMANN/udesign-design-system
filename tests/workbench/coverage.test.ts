@@ -131,6 +131,7 @@ const PAGES_BY_BUILDER: Record<string, readonly string[]> = {
   "v5.1.0 slice C (Δ-270)": ["autocomplete"],
 
   // v5.1.0 slice D (shell and record): its pages here.
+  "v5.1.0 slice D (Δ-274, Δ-276, Δ-277)": ["appearance-provider", "fold", "presence"],
 
   // v5.1.0 slice E (confirm, undo, Radix): its pages here.
 

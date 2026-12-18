@@ -580,3 +580,168 @@ describe("the sidebar rail (W4-28, D-103)", () => {
     expect(fs.readFileSync("dist/tokens.css", "utf8")).toContain('[data-sidebar="rail"]')
   })
 })
+
+// v5.1.0 slice D (Task 16, Δ-274; gaps appearance-script-client and appearance-provider): the
+// pre-paint script lives in a module without "use client", so a server root layout can write it, and
+// one AppearanceProvider holds the setting for the whole app, so the settings section and every page
+// read the same state (XKEYSCORE and GlobalVision each wrote this context around useAppearance).
+describe("appearance-script and AppearanceProvider (appearance-script-client, appearance-provider, Δ-274)", () => {
+  const root = document.documentElement
+
+  beforeEach(() => {
+    localStorage.clear()
+    for (const name of ["data-theme", "data-density", "data-density-default", "data-single-keys"]) root.removeAttribute(name)
+  })
+
+  afterEach(() => {
+    for (const name of ["data-theme", "data-density", "data-density-default", "data-single-keys"]) root.removeAttribute(name)
+  })
+
+  it("appearance-script has no use client and imports no client module", async () => {
+    const fs = await import("node:fs")
+    const source = fs.readFileSync("registry/new-york/ui/appearance-script.tsx", "utf8")
+    expect(source).not.toMatch(/^["']use client["']/m)
+    expect(source).not.toMatch(/from ["'](?:@\/components\/ui\/|\.\/)(?!appearance-script)/)
+    // The hook's own module imports it from there and says so.
+    expect(fs.readFileSync("registry/new-york/ui/use-appearance.ts", "utf8")).toMatch(/from "@\/components\/ui\/appearance-script"/)
+  })
+
+  it("appearanceScript from use-appearance and from appearance-script write the same script", async () => {
+    const server = await import("@/components/ui/appearance-script")
+    const client = await import("@/components/ui/use-appearance")
+    expect(client.APPEARANCE_STORAGE_KEY).toBe(server.APPEARANCE_STORAGE_KEY)
+    expect(server.APPEARANCE_STORAGE_KEY).toBe("ud-appearance")
+    for (const args of [[], ["app"], ["app", { defaultTheme: "dark" }], ["app", { defaultTheme: "light", defaultDensity: "compact" }]] as const) {
+      expect(client.appearanceScript(...(args as Parameters<typeof appearanceScript>))).toBe(server.appearanceScript(...(args as Parameters<typeof appearanceScript>)))
+    }
+    // It still sets the attributes before React mounts.
+    localStorage.setItem("app", JSON.stringify({ theme: "dark", density: "compact", singleKeys: "off" }))
+    new Function(server.appearanceScript("app"))()
+    expect(root).toHaveAttribute("data-theme", "dark")
+    expect(root).toHaveAttribute("data-density", "compact")
+    expect(root).toHaveAttribute("data-single-keys", "off")
+  })
+
+  it("AppearanceScript renders the script with its nonce", async () => {
+    const { AppearanceScript, appearanceScript: script } = await import("@/components/ui/appearance-script")
+    const { container } = render(<AppearanceScript storageKey="app" defaultTheme="dark" defaultDensity="compact" nonce="n0nce" />)
+    const element = container.querySelector("script") as HTMLScriptElement
+    expect(element).not.toBeNull()
+    expect(element.innerHTML).toBe(script("app", { defaultTheme: "dark", defaultDensity: "compact" }))
+    expect(element.nonce || element.getAttribute("nonce")).toBe("n0nce")
+    // With nothing given, the hook's own defaults.
+    const { container: plain } = render(<AppearanceScript />)
+    expect((plain.querySelector("script") as HTMLScriptElement).innerHTML).toBe(script())
+  })
+
+  it("AppearanceProvider shares one state: a setting changed in one consumer shows in the other", async () => {
+    const { AppearanceProvider, useAppearanceContext } = await import("@/components/ui/appearance-provider")
+    const user = userEvent.setup()
+    const onChange = vi.fn()
+    function Settings() {
+      const appearance = useAppearanceContext()
+      return (
+        <div>
+          <button type="button" onClick={() => appearance.setDensity("compact")}>Compacte</button>
+          <button type="button" onClick={() => appearance.setTheme("dark")}>Sombre</button>
+        </div>
+      )
+    }
+    function Page() {
+      const { density, resolvedTheme } = useAppearanceContext()
+      return <p data-testid="page">{`${resolvedTheme} ${density}`}</p>
+    }
+    render(
+      <AppearanceProvider storageKey={null} defaultTheme="light" onChange={onChange}>
+        <Settings />
+        <Page />
+      </AppearanceProvider>,
+    )
+    expect(screen.getByTestId("page")).toHaveTextContent("light auto")
+    await user.click(screen.getByRole("button", { name: "Compacte" }))
+    expect(screen.getByTestId("page")).toHaveTextContent("light compact")
+    await user.click(screen.getByRole("button", { name: "Sombre" }))
+    expect(screen.getByTestId("page")).toHaveTextContent("dark compact")
+    // One hook writes <html>, and the product's onChange hears each change once.
+    expect(root).toHaveAttribute("data-theme", "dark")
+    expect(root).toHaveAttribute("data-density", "compact")
+    expect(onChange).toHaveBeenCalledTimes(2)
+    // storageKey null stores nothing.
+    expect(localStorage.length).toBe(0)
+  })
+
+  it("useAppearanceContext outside a provider throws, naming the provider", async () => {
+    const { useAppearanceContext } = await import("@/components/ui/appearance-provider")
+    const quiet = vi.spyOn(console, "error").mockImplementation(() => {})
+    expect(() => renderHook(() => useAppearanceContext())).toThrow("useAppearanceContext needs an AppearanceProvider above it")
+    quiet.mockRestore()
+  })
+})
+
+// v5.1.0 slice D (Task 18, Δ-275; gap nav-count-loading): a sidebar count comes from a server, so
+// while it loads a placeholder the counter's size holds its room (D-58) and nothing jumps when it
+// comes; countProps reach the Counter and the placeholder alike (a test hook, a class).
+describe("NavItem count while it loads (nav-count-loading, Δ-275)", () => {
+  it("countLoading holds the counter's room with a hidden placeholder, then the count replaces it (nav-count-loading, Δ-275)", () => {
+    const { rerender } = render(<NavItem countLoading>Commandes</NavItem>)
+    const item = screen.getByRole("button", { name: "Commandes" })
+    const placeholder = item.querySelector('[data-slot="nav-item-count-loading"]') as HTMLElement
+    expect(placeholder).not.toBeNull()
+    // Phrasing content inside the button, hidden from assistive technology, the counter's square.
+    expect(placeholder.tagName).toBe("SPAN")
+    expect(placeholder).toHaveAttribute("aria-hidden", "true")
+    expect(placeholder).toHaveClass("h-[var(--counter-height,1.25rem)]", "w-[var(--counter-height,1.25rem)]", "shrink-0", "rounded-[var(--badge-radius,4px)]", "bg-[var(--tone-neutral-surface)]")
+    expect(placeholder).not.toHaveClass("bg-[var(--muted)]")
+    expect(item.querySelector('[data-slot="counter"]')).toBeNull()
+    // Last in the item, where the Counter goes.
+    expect(item.lastElementChild).toBe(placeholder)
+    // A count given while it still loads waits: the placeholder stays.
+    rerender(<NavItem countLoading count={14}>Commandes</NavItem>)
+    expect(item.querySelector('[data-slot="nav-item-count-loading"]')).not.toBeNull()
+    expect(item.querySelector('[data-slot="counter"]')).toBeNull()
+    // The count comes: the Counter takes the placeholder's place, and the name gains the count.
+    rerender(<NavItem count={14}>Commandes</NavItem>)
+    expect(item.querySelector('[data-slot="nav-item-count-loading"]')).toBeNull()
+    expect(item.querySelector('[data-slot="counter"]')).toHaveTextContent("14")
+    expect(screen.getByRole("button", { name: /^Commandes\s?14$/ })).toBe(item)
+    // A count of 0 once loaded takes no room, as before (D-72).
+    rerender(<NavItem count={0}>Commandes</NavItem>)
+    expect(item.querySelector('[data-slot="nav-item-count-loading"], [data-slot="counter"]')).toBeNull()
+  })
+
+  it("countProps reach the Counter and the placeholder", () => {
+    const { rerender } = render(
+      <NavItem countLoading countProps={{ "data-testid": "jobs-count", className: "ms-auto" }}>
+        Travaux
+      </NavItem>,
+    )
+    expect(screen.getByTestId("jobs-count")).toHaveAttribute("data-slot", "nav-item-count-loading")
+    expect(screen.getByTestId("jobs-count")).toHaveClass("ms-auto")
+    rerender(
+      <NavItem count={7} countProps={{ "data-testid": "jobs-count", className: "ms-auto" }}>
+        Travaux
+      </NavItem>,
+    )
+    expect(screen.getByTestId("jobs-count")).toHaveAttribute("data-slot", "counter")
+    expect(screen.getByTestId("jobs-count")).toHaveClass("ms-auto")
+    expect(screen.getByTestId("jobs-count")).toHaveTextContent("7")
+  })
+
+  it("in the rail the placeholder leaves the sight with the count (D-103)", async () => {
+    const fs = await import("node:fs")
+    const css = fs.readFileSync("css/components.css", "utf8")
+    const block = css.slice(css.indexOf("/* v5.1.0 slice D (app shell)"), css.indexOf("/* v5.1.0 slice F"))
+    expect(block).toMatch(/\[data-sidebar="rail"\][^{]*\[data-slot="nav-item-count-loading"\][^{]*\{\s*display: none;/)
+    expect(block).toMatch(/\[data-sidebar="auto"\][^{]*\[data-slot="nav-item-count-loading"\][^{]*\{\s*display: none;/)
+  })
+
+  it("axe finds nothing on an item whose count is loading", async () => {
+    const { container } = render(
+      <nav aria-label="Principal">
+        <NavItem countLoading>Commandes</NavItem>
+        <NavItem count={3}>Soumissions</NavItem>
+      </nav>,
+    )
+    expect((await axe.run(container)).violations.map((v) => v.id)).toEqual([])
+  })
+})

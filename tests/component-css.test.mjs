@@ -145,6 +145,9 @@ const MIRROR = {
   autocomplete: "suggestions fetched as one types need script; a static page uses a plain ud-input",
 
   // v5.1.0 slice D (shell and record): its entries here.
+  "appearance-provider": "a context for React; a static page writes data-theme and data-density on <html> itself",
+  fold: "its buttons sit beside the toggle, which a static ud-disclosure summary cannot hold; D-83 adds no module for it",
+  presence: "who is viewing comes from a live feed and needs script; no static tool shows it",
 
   // v5.1.0 slice E (confirm, undo, Radix): its entries here.
 
@@ -1094,6 +1097,20 @@ test("ChoiceGroup rows: a description is a line of its own under the label that 
 })
 
 // v5.1.0 slice D (shell and record): its tests here.
+
+test('a static shell with data-sidebar="none" has one column from 768px (D-119)', () => {
+  assert.match(css, /\.ud-app-shell\[data-sidebar="none"\]\s*\{[^}]*grid-template-columns:\s*minmax\(0, 1fr\)/)
+  // From 768px the work panel keeps its inset on the left too, where the sidebar would have stood, for
+  // the React parts and ud-app-shell alike.
+  const plain = css.replace(/\/\*[\s\S]*?\*\//g, "")
+  const inset = plain.match(/:is\(\[data-slot="app-shell"\], \.ud-app-shell\)\[data-sidebar="none"\] > :is\(([^)]*)\)\s*\{([^}]*)\}/)
+  assert.ok(inset, "the toolbar, the header and the panes of a shell with no sidebar take the left inset")
+  for (const part of ['[data-slot="app-shell-toolbar"]', '[data-slot="app-shell-header"]', '[data-slot="app-shell-panes"]', ".ud-app-shell-toolbar", ".ud-app-shell-panes"]) assert.ok(inset[1].includes(part), part)
+  assert.match(inset[2], /margin-inline-start:\s*var\(--shell-inset, 0px\)/)
+  // Both rules sit inside the 768px query: under it the panel runs full bleed, as before (D-69).
+  const block = plain.slice(plain.indexOf('.ud-app-shell[data-sidebar="none"]') - 200, plain.indexOf('.ud-app-shell[data-sidebar="none"]'))
+  assert.match(block, /@media \(min-width: 768px\) \{\s*$/)
+})
 
 // v5.1.0 slice E (confirm, undo, Radix): its tests here.
 

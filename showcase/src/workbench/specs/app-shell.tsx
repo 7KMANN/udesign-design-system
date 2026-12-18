@@ -1,6 +1,11 @@
-import { ClipboardList, Factory, FileText, LayoutDashboard, Menu, Users } from 'lucide-react';
+import { useState } from 'react';
+import { ClipboardList, Ellipsis, Factory, FileText, LayoutDashboard, Menu, Palette, Users } from 'lucide-react';
 import { AppShell, AppShellPane, AppShellPanes, AppShellSidebar, AppShellToolbar } from '@/components/ui/app-shell';
 import { Button } from '@/components/ui/button';
+import { ChoiceGroup } from '@/components/ui/choice-group';
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import { IconButton } from '@/components/ui/icon-button';
+import { Menu as ActionMenu, MenuContent, MenuItem, MenuTrigger } from '@/components/ui/menu';
 import { Input } from '@/components/ui/input';
 import { Lockup } from '@/components/ui/lockup';
 import { NavGroup, NavItem, SidebarToggle, useSidebarMode } from '@/components/ui/nav-item';
@@ -142,6 +147,119 @@ function RailParts() {
   );
 }
 
+// No sidebar (v5.1.0, D-119 proposed, amends D-19): "a tool with one screen does not need a sidebar"
+// (Boutique's staff page; Gatts, whose sidebar holds one nav item and the Appearance disclosure). One
+// column at every width: the lockup leads the toolbar, the pane fills the width, and from md the work
+// panel keeps its inset on the left too. The Appearance setting the sidebar held moves behind a
+// toolbar button that opens it in a Dialog (option a, recommended), or into the toolbar's "•••" (option
+// b). The frame's theme stays the cell's: the choice here is shown, not applied.
+const ORDERS: [string, string, string][] = [
+  ['B-1042', 'Équipe Rivière-du-Loup, 24 hoodies', 'À préparer'],
+  ['B-1043', 'Club de soccer, 36 maillots', 'En production'],
+  ['B-1044', 'École Saint-Jean, 60 t-shirts', 'Prête'],
+];
+const THEMES = [
+  { value: 'light', label: 'Clair' },
+  { value: 'dark', label: 'Sombre' },
+  { value: 'system', label: 'Système' },
+];
+
+/** The Appearance setting in a Dialog, as the sidebar's disclosure held it. */
+function AppearanceDialogBody() {
+  const [theme, setTheme] = useState('system');
+  return (
+    <DialogContent closeLabel="Fermer">
+      <DialogHeader>
+        <DialogTitle>Apparence</DialogTitle>
+        <DialogDescription>S’applique à tout l’outil, sur cet appareil.</DialogDescription>
+      </DialogHeader>
+      <div className="grid gap-2">
+        <span id="no-sidebar-theme" className="font-medium">
+          Thème
+        </span>
+        <ChoiceGroup aria-labelledby="no-sidebar-theme" choices={THEMES} value={theme} onValueChange={setTheme} />
+      </div>
+    </DialogContent>
+  );
+}
+
+function OneScreenPanes() {
+  return (
+    <AppShellPanes>
+      <AppShellPane aria-label="Commandes">
+        <div className="grid gap-2 p-[var(--surface-padding,1rem)]">
+          <h2 className="ud-h3">Commandes de la boutique</h2>
+          <ul className="m-0 grid gap-2 p-0 [list-style:none]">
+            {ORDERS.map(([code, title, status]) => (
+              <li key={code} className="grid gap-px">
+                <span className="font-medium">{`${code} · ${title}`}</span>
+                <span className="text-[var(--muted-foreground)]">{status}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </AppShellPane>
+    </AppShellPanes>
+  );
+}
+
+function NoSidebar() {
+  return (
+    <AppShell sidebar="none">
+      <AppShellToolbar>
+        <Lockup className="h-6" />
+        <h1 className="ud-h1 mr-auto min-w-0 truncate">Commandes</h1>
+        <Dialog>
+          <DialogTrigger render={<IconButton variant="ghost" icon={<Palette aria-hidden="true" />} label="Apparence" />} />
+          <AppearanceDialogBody />
+        </Dialog>
+      </AppShellToolbar>
+      <OneScreenPanes />
+    </AppShell>
+  );
+}
+
+/** Option b: Appearance as an item of the toolbar's "•••", which opens the same Dialog. */
+function NoSidebarMore() {
+  const [open, setOpen] = useState(false);
+  return (
+    <AppShell sidebar="none">
+      <AppShellToolbar>
+        <Lockup className="h-6" />
+        <h1 className="ud-h1 mr-auto min-w-0 truncate">Commandes</h1>
+        <ActionMenu>
+          <MenuTrigger render={<IconButton variant="ghost" icon={<Ellipsis aria-hidden="true" />} label="Plus d’actions" />} />
+          <MenuContent align="end">
+            <MenuItem icon={<Palette />} onClick={() => setOpen(true)}>
+              Apparence
+            </MenuItem>
+          </MenuContent>
+        </ActionMenu>
+        <Dialog open={open} onOpenChange={setOpen}>
+          <AppearanceDialogBody />
+        </Dialog>
+      </AppShellToolbar>
+      <OneScreenPanes />
+    </AppShell>
+  );
+}
+
+const STATIC_NO_SIDEBAR = `
+<style>body { margin: 0; }</style>
+<div class="ud-app-shell" data-sidebar="none">
+  <header class="ud-app-shell-toolbar">
+    ${STATIC_LOCKUP.replace('<svg class="ud-lockup"', '<svg class="ud-lockup" style="height: 1.5rem"')}
+    <h1 class="ud-h1" style="margin: 0 auto 0 0;">Commandes</h1>
+    <button class="ud-btn ud-btn-ghost" type="button">Apparence</button>
+  </header>
+  <main class="ud-app-shell-panes">
+    <section class="ud-app-shell-pane" aria-label="Commandes" style="padding: var(--surface-padding, 1rem);">
+      <h2 class="ud-h3">ud-app-shell[data-sidebar="none"]</h2>
+      <p class="ud-label">One column at every width; from 768px the panel keeps its inset on four sides. A real page writes the attribute on its body: &lt;body class="ud-app-shell" data-sidebar="none"&gt;.</p>
+    </section>
+  </main>
+</div>`;
+
 // The rail's static twin: ud-app-shell[data-sidebar="rail"], each item's title its tooltip, no script.
 // The groups are written open: a closed <details> keeps its items folded, with no heading to open it.
 const RAIL_ICONS: Record<string, string> = {
@@ -223,6 +341,7 @@ export default examplePage({
     'D-69 (proposed): from md the toolbar and panes are one work panel, inset 8px from the canvas with 10px corners and a 1px rim; full bleed below md',
     'D-69 (proposed): the toolbar is 44px and its controls keep their own size, 32px on a mouse from md',
     'D-103 (proposed): sidebar="rail" is --sidebar-rail-width (4rem) from md, the icons alone, each item\'s name and count in a Tooltip; "auto" folds at 880px or less; the toggle and Ctrl or Cmd+\\ keep the person\'s choice (ud-sidebar)',
+    'D-119 (proposed, amends D-19): a tool with one screen has no sidebar, sidebar="none": one column, the lockup at the toolbar\'s start, Appearance behind a toolbar button',
   ],
   examples: [
     {
@@ -257,6 +376,37 @@ export default examplePage({
       static: () => (
         <StaticFrame title="ud-app-shell with the rail at 1280px" pin="operations" width={1280} height="26rem" html={{ body: STATIC_RAIL, bodyClass: 'ud-app-shell', bodySidebar: 'rail' }} />
       ),
+    },
+    {
+      name: 'No sidebar, 1280px',
+      render: () => (
+        <FramedExample component="app-shell" example="No sidebar, 1280px" title="AppShell with no sidebar at 1280px" pin="operations" width={1280} height="26rem">
+          <NoSidebar />
+        </FramedExample>
+      ),
+      static: () => (
+        <StaticFrame title="ud-app-shell with no sidebar at 1280px" pin="operations" width={1280} height="26rem" html={{ body: STATIC_NO_SIDEBAR }} />
+      ),
+    },
+    {
+      name: 'No sidebar, phone 375px',
+      render: () => (
+        <FramedExample component="app-shell" example="No sidebar, phone 375px" title="AppShell with no sidebar at 375px" pin="operations" width={375} height="30rem">
+          <NoSidebar />
+        </FramedExample>
+      ),
+      static: () => (
+        <StaticFrame title="ud-app-shell with no sidebar at 375px" pin="operations" width={375} height="30rem" html={{ body: STATIC_NO_SIDEBAR }} />
+      ),
+    },
+    {
+      name: 'No sidebar, Appearance in •••',
+      render: () => (
+        <FramedExample component="app-shell" example="No sidebar, Appearance in •••" title="AppShell with no sidebar, Appearance in the toolbar's menu, at 1280px" pin="operations" width={1280} height="26rem">
+          <NoSidebarMore />
+        </FramedExample>
+      ),
+      static: 'Option b of the approval question; the static page is the same as option a.',
     },
     {
       name: 'Parts, at the cell\'s width',

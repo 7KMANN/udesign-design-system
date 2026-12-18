@@ -3707,4 +3707,25 @@ html:has(.ud-dialog:modal, .ud-sheet:modal) { overflow: hidden; }
 
 /* v5.1.0 slice D (app shell): its rules here. */
 
+/* No sidebar (v5.1.0, D-119 proposed, amends D-19): a tool with one screen leaves the sidebar out.
+   AppShell sidebar="none" writes data-sidebar="none" on the shell; a static page writes it on
+   ud-app-shell: <body class="ud-app-shell" data-sidebar="none">, with no ud-app-shell-sidebar and no
+   menu button. One column at every width: the lockup leads the toolbar, and the Appearance setting, if
+   the sidebar held it, sits behind a toolbar button that opens it in a dialog. From 768px the work
+   panel keeps its inset on the left too, where the sidebar stood; under 768px it runs full bleed. */
+@media (min-width: 768px) {
+  .ud-app-shell[data-sidebar="none"] { grid-template-columns: minmax(0, 1fr); }
+  :is([data-slot="app-shell"], .ud-app-shell)[data-sidebar="none"] > :is([data-slot="app-shell-toolbar"], [data-slot="app-shell-header"], [data-slot="app-shell-panes"], .ud-app-shell-toolbar, .ud-app-shell-panes) { margin-inline-start: var(--shell-inset, 0px); }
+}
+
+/* NavItem's count while it loads (v5.1.0, Δ-275 proposed): a placeholder the counter's size holds its
+   room (D-58). In the rail the count leaves the sight but stays in the name; the placeholder has no
+   name to keep, so it leaves altogether. */
+@media (min-width: 768px) {
+  [data-sidebar="rail"] :is([data-slot="app-shell-sidebar"], .ud-app-shell-sidebar) [data-slot="nav-item-count-loading"] { display: none; }
+}
+@media (min-width: 768px) and (max-width: 880px) {
+  [data-sidebar="auto"] :is([data-slot="app-shell-sidebar"], .ud-app-shell-sidebar) [data-slot="nav-item-count-loading"] { display: none; }
+}
+
 /* v5.1.0 slice F (static twins): its rules here. */
