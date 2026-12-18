@@ -1,0 +1,106 @@
+{
+  "id": "v5-1-0",
+  "updated": "2026-12-18T15:47:53-05:00",
+  "answers": {
+    "v510-list-static": {
+      "verdict": "change",
+      "note": "Looks good but the sélection box overlaps",
+      "at": "2026-12-18T15:19:29-05:00"
+    },
+    "v510-unselectable": {
+      "verdict": "approved",
+      "option": "meta-place",
+      "at": "2026-12-18T15:40:47-05:00"
+    },
+    "v510-select-all": {
+      "verdict": "approved",
+      "option": "once-ticked",
+      "at": "2026-12-18T15:41:55-05:00"
+    },
+    "v510-phone-separation": {
+      "verdict": "approved",
+      "option": "divider",
+      "at": "2026-12-18T15:42:12-05:00"
+    },
+    "v510-peek-two-lists": {
+      "verdict": "approved",
+      "at": "2026-12-18T15:42:34-05:00"
+    },
+    "v510-money-3": {
+      "verdict": "approved",
+      "at": "2026-12-18T15:42:53-05:00"
+    },
+    "v510-drawer-figure": {
+      "verdict": "approved",
+      "at": "2026-12-18T15:43:04-05:00"
+    },
+    "v510-committed-input": {
+      "verdict": "approved",
+      "at": "2026-12-18T15:43:09-05:00"
+    },
+    "v510-table-current": {
+      "verdict": "approved",
+      "at": "2026-12-18T15:43:13-05:00"
+    },
+    "v510-board-read-only": {
+      "verdict": "approved",
+      "at": "2026-12-18T15:43:17-05:00"
+    },
+    "v510-autocomplete": {
+      "verdict": "approved",
+      "at": "2026-12-18T15:43:21-05:00"
+    },
+    "v510-option-detail": {
+      "verdict": "approved",
+      "at": "2026-12-18T15:43:35-05:00"
+    },
+    "v510-no-sidebar": {
+      "verdict": "approved",
+      "option": "toolbar-button",
+      "at": "2026-12-18T15:44:04-05:00"
+    },
+    "v510-nav-count": {
+      "verdict": "approved",
+      "at": "2026-12-18T15:44:18-05:00"
+    },
+    "v510-fold": {
+      "verdict": "approved",
+      "at": "2026-12-18T15:44:22-05:00"
+    },
+    "v510-presence": {
+      "verdict": "approved",
+      "option": "three-avatars",
+      "at": "2026-12-18T15:44:47-05:00"
+    },
+    "v510-confirm-refusal": {
+      "verdict": "approved",
+      "at": "2026-12-18T15:45:11-05:00"
+    },
+    "v510-undo-reason": {
+      "verdict": "approved",
+      "at": "2026-12-18T15:45:33-05:00"
+    },
+    "v510-confirm-safer": {
+      "verdict": "approved",
+      "at": "2026-12-18T15:45:41-05:00"
+    },
+    "v510-filter-single": {
+      "verdict": "change",
+      "option": "est-text",
+      "note": "Operator follow the universal words meaning english only but yes A",
+      "at": "2026-12-18T15:47:23-05:00"
+    },
+    "v510-static-filter": {
+      "verdict": "approved",
+      "at": "2026-12-18T15:47:36-05:00"
+    },
+    "v510-code-block": {
+      "verdict": "approved",
+      "at": "2026-12-18T15:47:40-05:00"
+    },
+    "v510-static-metric": {
+      "verdict": "approved",
+      "at": "2026-12-18T15:47:53-05:00"
+    }
+  }
+}
