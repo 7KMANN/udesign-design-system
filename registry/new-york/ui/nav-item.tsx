@@ -310,12 +310,13 @@ const NavItem = React.forwardRef<HTMLButtonElement, NavItemProps>(
         </span>
         {countLoading ? (
           // A span, since a button holds phrasing content only; the slot goes before countProps, as the
-          // Counter's does, so a caller can set its own.
+          // Counter's does, so a caller can set its own. The Counter's own fill, not the Skeleton's muted
+          // one: on the sidebar's surface the room reads as the counter's, its figure still to come.
           <Skeleton
             data-slot="nav-item-count-loading"
             {...countProps}
             render={<span />}
-            className={cn("block h-[var(--counter-height,1.25rem)] w-[var(--counter-height,1.25rem)] shrink-0 rounded-[var(--badge-radius,4px)]", countProps?.className)}
+            className={cn("block h-[var(--counter-height,1.25rem)] w-[var(--counter-height,1.25rem)] shrink-0 rounded-[var(--badge-radius,4px)] bg-[var(--tone-neutral-surface)]", countProps?.className)}
           />
         ) : (
           <Counter count={count} {...countProps} />

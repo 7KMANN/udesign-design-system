@@ -33,8 +33,9 @@ const garmentActions = (
 
 const projectMeta = (
   <>
-    <span>7 sur 12</span>
-    <Progress value={7} max={12} label="Pièces prêtes, Boutique Rivière-du-Loup" valueText="7 pièces prêtes sur 12" className="w-24" />
+    <span className="whitespace-nowrap">7 sur 12</span>
+    {/* ud-progress fills its box: give it its own width. */}
+    <Progress value={7} max={12} label="Pièces prêtes, Boutique Rivière-du-Loup" valueText="7 pièces prêtes sur 12" style={{ inlineSize: '6rem', flex: 'none' }} />
   </>
 );
 

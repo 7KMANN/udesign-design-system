@@ -1369,7 +1369,7 @@ assert.match(files["toaster.tsx"], /shouldHandleRedoKey\(event\)/, "the Toaster 
 
 // v5.1.0 slice D (shell and record): its checks here.
 // Δ-275: NavItem holds its count's room while it loads, and countProps reach the Counter and the placeholder.
-assert.match(files["nav-item.tsx"], /countLoading \? \(\s*\/\/[^\n]*\n[^\n]*\n\s*<Skeleton\s+data-slot="nav-item-count-loading"/, "a loading count is a Skeleton the counter's size")
+assert.match(files["nav-item.tsx"], /countLoading \? \(\s*(?:\/\/[^\n]*\n\s*)*<Skeleton\s+data-slot="nav-item-count-loading"/, "a loading count is a Skeleton the counter's size")
 assert.match(files["nav-item.tsx"], /<Counter count=\{count\} \{\.\.\.countProps\} \/>/)
 assert.ok(registry.items.find((item) => item.name === "nav-item").registryDependencies.includes("@udesign/skeleton"), "nav-item names @udesign/skeleton")
 // Δ-276: Fold's toggle is a button in its heading; its actions sit beside it; the body hides while folded.

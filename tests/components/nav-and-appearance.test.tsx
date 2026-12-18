@@ -690,7 +690,8 @@ describe("NavItem count while it loads (nav-count-loading, Δ-275)", () => {
     // Phrasing content inside the button, hidden from assistive technology, the counter's square.
     expect(placeholder.tagName).toBe("SPAN")
     expect(placeholder).toHaveAttribute("aria-hidden", "true")
-    expect(placeholder).toHaveClass("h-[var(--counter-height,1.25rem)]", "w-[var(--counter-height,1.25rem)]", "shrink-0", "rounded-[var(--badge-radius,4px)]")
+    expect(placeholder).toHaveClass("h-[var(--counter-height,1.25rem)]", "w-[var(--counter-height,1.25rem)]", "shrink-0", "rounded-[var(--badge-radius,4px)]", "bg-[var(--tone-neutral-surface)]")
+    expect(placeholder).not.toHaveClass("bg-[var(--muted)]")
     expect(item.querySelector('[data-slot="counter"]')).toBeNull()
     // Last in the item, where the Counter goes.
     expect(item.lastElementChild).toBe(placeholder)
