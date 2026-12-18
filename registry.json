@@ -248,6 +248,15 @@
       "files": [{ "path": "registry/new-york/ui/avatar.tsx", "type": "registry:component", "target": "components/ui/avatar.tsx" }]
     },
     {
+      "name": "presence",
+      "type": "registry:ui",
+      "title": "Presence",
+      "description": "Who else is viewing a record: a stack of small avatars then +n in its header, or a dot in a row's meta, named by one sentence with the names in a Tooltip.",
+      "docs": "<Presence people={viewers} /> in a record's header; <Presence people={viewers} variant=\"dot\" /> in a ListRow's meta. people ({ id, name }[]) come from the page's live feed; Presence only draws them. stack: up to max (3) sm Avatars, overlapping, then a +n tag (never a pill); dot: an 8px --tone-success-solid dot. The avatars are hidden: the whole is one role=\"img\" element named by one sentence (\"Aussi sur cette fiche : Jules, Maya, Léa et 2 autres\"), a Tab stop, and a Tooltip says the same on hover and on a keyboard's focus. Nobody renders nothing; one entry per id, the first wins. lang=\"en\" or words (PRESENCE_WORDS) for the words. Not in core. See DESIGN.md \"Records\" (Δ-277 proposed, under D-113, amends D-64).",
+      "registryDependencies": ["utils", "@udesign/avatar", "@udesign/tooltip"],
+      "files": [{ "path": "registry/new-york/ui/presence.tsx", "type": "registry:ui", "target": "components/ui/presence.tsx" }]
+    },
+    {
       "name": "task-check",
       "type": "registry:ui",
       "title": "Task check",

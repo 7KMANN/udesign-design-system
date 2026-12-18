@@ -98,8 +98,9 @@ const requiredItems = [
   "record-layout",
   "editable-text",
   "timeline",
-  // v5.1.0 slice D (Δ-276): Fold, in core.
+  // v5.1.0 slice D (Δ-276): Fold, in core. (Δ-277): Presence, by name.
   "fold",
+  "presence",
   // Wave 4 slice 5 (W4-28 to W4-33): its items here.
   // Wave 5 slice 3 (W5-15, W5-16; D-111 proposed): the Board, not in core, with board-core.ts.
   "board",
@@ -748,6 +749,7 @@ const SLOTS = {
   "appearance-script.tsx": ["appearance-script"],
   "appearance-provider.tsx": [],
   "fold.tsx": ["fold", "fold-header", "fold-toggle", "fold-title", "fold-meta", "fold-actions", "fold-body"],
+  "presence.tsx": ["presence", "presence-dot", "presence-more"],
   // Wave 4 slice 5 (W4-28 to W4-33): its files here.
   // Wave 5 slice 3 (W5-16): the Board.
   "board.tsx": ["board", "board-announcer", "board-column", "board-column-icon", "board-column-name", "board-column-count", "board-column-toggle", "board-limit-icon", "board-column-sum", "board-column-actions", "board-column-more", "board-cards", "board-card-loading", "board-drop-slot", "board-empty", "board-card", "board-card-title", "board-card-lock", "board-card-owner", "board-card-actions", "board-card-status"],
@@ -1377,6 +1379,12 @@ assert.match(files["fold.tsx"], /^"use client"\r?\n/, "fold.tsx must preserve it
 assert.match(files["fold.tsx"], /<Heading[^>]*>\s*<button\s+type="button"\s+data-slot="fold-toggle"\s+aria-expanded=\{open\}\s+aria-controls=/, "the toggle is a button inside the heading")
 assert.match(files["fold.tsx"], /<\/Heading>[\s\S]*data-slot="fold-meta"[\s\S]*data-slot="fold-actions"/, "the meta and the actions sit after the heading, outside the toggle")
 assert.match(files["fold.tsx"], /data-slot="fold-body" id=\{`\$\{id\}-body`\} hidden=\{!open\}/)
+// Δ-277: Presence is one named image whose Tooltip repeats its name; not in core.
+assert.match(files["presence.tsx"], /^"use client"\r?\n/, "presence.tsx must preserve its App Router client boundary")
+assert.match(files["presence.tsx"], /role="img"\s+aria-label=\{label\}\s+tabIndex=\{0\}/, "Presence is one role=img element named by its sentence, a Tab stop")
+assert.match(files["presence.tsx"], /<TooltipTrigger render=\{trigger\} aria-describedby=\{undefined\} \/>/, "its Tooltip repeats the name and describes nothing")
+assert.ok(!registry.items.find((item) => item.name === "core").files.some((file) => file.path.endsWith("/presence.tsx")), "Presence is installed by name, not in core")
+assert.deepEqual(registry.items.find((item) => item.name === "presence").registryDependencies, ["utils", "@udesign/avatar", "@udesign/tooltip"])
 // Δ-274: a server root layout can import appearance-script (no "use client", no client import); the
 // provider is a client component that calls the hook once and renders its context.
 assert.doesNotMatch(files["appearance-script.tsx"], /^["']use client["']/m, "appearance-script.tsx stays a server-safe module")

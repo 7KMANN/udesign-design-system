@@ -114,3 +114,45 @@ test.describe("a tool with one screen has no sidebar (sidebar-single-screen, D-1
     expect(measures.first).toContain("ud-lockup")
   })
 })
+
+// Task 20 (Δ-277 proposed, under D-113, amends D-64): Presence in a record's header. One named image,
+// a Tab stop; its Tooltip opens on a keyboard's focus with the same sentence, and the stack fits the
+// header at a phone's width.
+test.describe("who else is viewing a record (presence, Δ-277)", () => {
+  test("presence: the tooltip opens on keyboard focus and the stack fits a record header at 375 (Δ-277)", async ({ page }) => {
+    await openFrame(page, "presence", "In a record header", 375, '[data-slot="presence"]')
+    const header = stage(page).locator('[data-slot="app-shell-header"]')
+    const presence = header.getByRole("img", { name: "Aussi sur cette fiche\u00a0: Jules, Maya, Léa et 2\u00a0autres" })
+    await expect(presence).toBeVisible()
+    // Three avatars and the tag, on one line, inside the header and the window.
+    await expect(presence.locator('[data-slot="avatar"]')).toHaveCount(3)
+    await expect(presence.locator('[data-slot="presence-more"]')).toHaveText("+2")
+    const viewport = await page.evaluate(() => document.documentElement.clientWidth)
+    const stack = await box(presence)
+    const top = await box(header)
+    expect(stack.x).toBeGreaterThanOrEqual(top.x)
+    expect(stack.x + stack.width).toBeLessThanOrEqual(Math.min(top.x + top.width, viewport) + 0.5)
+    expect(stack.height).toBeLessThanOrEqual(26)
+    const tops = await presence.locator('[data-slot="avatar"], [data-slot="presence-more"]').evaluateAll((nodes) => nodes.map((node) => Math.round(node.getBoundingClientRect().top + node.getBoundingClientRect().height / 2)))
+    expect(new Set(tops).size).toBe(1)
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(viewport)
+    // The keyboard reaches it with Tab, and its Tooltip says the sentence, describing nothing.
+    let reached = false
+    for (let step = 0; step < 20 && !reached; step += 1) {
+      await page.keyboard.press("Tab")
+      reached = await presence.evaluate((node) => node === document.activeElement)
+    }
+    expect(reached).toBe(true)
+    // Its own Tooltip: the next button's (Copier le lien) has one too.
+    const tooltip = page.getByRole("tooltip").filter({ hasText: "Aussi sur cette fiche" })
+    await expect(tooltip).toBeVisible()
+    expect(await tooltip.evaluate((node) => node.textContent)).toBe("Aussi sur cette fiche\u00a0: Jules, Maya, Léa et 2\u00a0autres")
+    await expect(presence).not.toHaveAttribute("aria-describedby", /.+/)
+    // Its focus ring shows.
+    expect(await presence.evaluate((node) => getComputedStyle(node).outlineStyle)).not.toBe("none")
+    // Tab on: the Tooltip goes with the focus.
+    await page.keyboard.press("Tab")
+    await expect(tooltip).toHaveCount(0)
+    expect(await axeViolations(page)).toEqual([])
+  })
+})
