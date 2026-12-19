@@ -696,8 +696,9 @@ Words follow <html lang>: French, or English for en. */
 			filters: (count) => count ? `Filtres (${count})` : "Filtres",
 			title: "Filtres",
 			live: "Les changements s'appliquent tout de suite.",
-			is: "est",
-			isNot: "n'est pas",
+			is: "is",
+			isNot: "is not",
+			operatorLang: "en",
 			operator: (field) => `Opérateur du filtre ${field}`,
 			remove: (field) => `Retirer le filtre ${field}`,
 			chip: (field) => `Filtre ${field}`,
@@ -829,11 +830,12 @@ Words follow <html lang>: French, or English for en. */
 	}
 	//#endregion
 	//#region js/static/filter-bar.ts
-	var option = (value, label, selected) => `<option value="${esc(value)}"${attr("selected", selected)}>${esc(label)}</option>`;
+	var option = (value, label, selected, lang) => `<option value="${esc(value)}"${attr("lang", lang)}${attr("selected", selected)}>${esc(label)}</option>`;
 	/** One set filter: the field, the operator, the value and the remove. */
 	function chipMarkup({ field, label, op = "is", single = false, options, value = null, lang = "fr" }) {
 		const words = FILTER_BAR_WORDS[lang];
-		const operator = single ? `<span class="ud-filter-chip-op" data-fixed>${esc(words.is)}</span>` : `<select class="ud-filter-chip-op" aria-label="${esc(words.operator(label))}">${option("is", words.is, op !== "is-not")}${option("is-not", words.isNot, op === "is-not")}</select>`;
+		const opLang = words.operatorLang;
+		const operator = single ? `<span class="ud-filter-chip-op" data-fixed${attr("lang", opLang)}>${esc(words.is)}</span>` : `<select class="ud-filter-chip-op" aria-label="${esc(words.operator(label))}">${option("is", words.is, op !== "is-not", opLang)}${option("is-not", words.isNot, op === "is-not", opLang)}</select>`;
 		const values = options.map((item) => option(item.value, item.label, item.value === value)).join("");
 		return `<span class="ud-filter-chip" role="group" aria-label="${esc(words.chip(label))}" data-field="${esc(field)}"><span class="ud-filter-chip-field">${esc(label)}</span>${operator}<select class="ud-filter-chip-value" aria-label="${esc(label)}">${values}</select><button class="ud-filter-chip-remove" type="button" aria-label="${esc(words.remove(label))}"></button></span>`;
 	}
