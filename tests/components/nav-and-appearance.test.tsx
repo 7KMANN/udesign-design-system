@@ -150,6 +150,30 @@ describe("NavItem and NavGroup (W1-11, D-69)", () => {
     removeStyles()
   })
 
+  // v5.2.0 (P-08): an open group's chevron is quiet until the heading is hovered or focused, on a
+  // device that hovers; a folded group keeps its chevron, so it says that it is folded. Touch keeps
+  // every chevron (the hiding is inside @media (hover: hover)).
+  it("hides an open group's chevron until its heading is hovered or focused, and always shows a folded one's", async () => {
+    render(
+      <>
+        <NavGroup label="Shop">
+          <NavItem>Embroidery</NavItem>
+        </NavGroup>
+        <NavGroup label="Finance" defaultOpen={false}>
+          <NavItem>Invoices</NavItem>
+        </NavGroup>
+      </>,
+    )
+    const chevron = (name: string) => screen.getByRole("button", { name }).querySelector("svg")!
+    const quiet = ["[@media(hover:hover)]:opacity-0", "group-hover/nav-heading:opacity-100", "group-focus-visible/nav-heading:opacity-100"]
+    expect(screen.getByRole("button", { name: "Shop" })).toHaveClass("group/nav-heading")
+    for (const name of quiet) expect(chevron("Shop")).toHaveClass(name)
+    expect(chevron("Shop").getAttribute("class")).toMatch(/transition-\[transform,opacity\]/)
+    for (const name of quiet) expect(chevron("Finance")).not.toHaveClass(name)
+    await userEvent.click(screen.getByRole("button", { name: "Finance" }))
+    expect(chevron("Finance")).toHaveClass("[@media(hover:hover)]:opacity-0")
+  })
+
   it("follows a controlled open state", async () => {
     const onOpenChange = vi.fn()
     render(

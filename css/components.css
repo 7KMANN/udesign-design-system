@@ -990,8 +990,13 @@ main:has(> :last-child > .ud-page-section-band:last-child) + .ud-contact-footer 
 }
 .ud-nav-group > summary::-webkit-details-marker { display: none; }
 /* The chevron: down when open, pointing at the heading when closed. */
-.ud-nav-group > summary::after { content: ""; flex-shrink: 0; margin-inline: auto 0.25rem; inline-size: 0.3125rem; block-size: 0.3125rem; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: rotate(-45deg); }
+.ud-nav-group > summary::after { content: ""; flex-shrink: 0; margin-inline: auto 0.25rem; inline-size: 0.3125rem; block-size: 0.3125rem; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: rotate(-45deg); transition: opacity var(--motion-duration-fast) var(--motion-easing-standard); }
 .ud-nav-group[open] > summary::after { transform: translateY(-0.125rem) rotate(45deg); }
+/* v5.2.0 (P-08): as NavGroup's, an open group's chevron waits for its heading's hover or focus where a
+   pointer hovers; a folded group's always shows, so it says that it is folded; touch keeps both. */
+@media (hover: hover) {
+  .ud-nav-group[open] > summary:not(:hover, :focus-visible)::after { opacity: 0; }
+}
 @media (hover: hover) {
   .ud-nav-group > summary:hover { background: var(--interactive-hover); }
 }

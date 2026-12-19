@@ -1216,3 +1216,16 @@ test("operations leads a disclosure with its chevron; presentation keeps it at t
   assert.match(rule(".ud-disclosure > summary::after"), /margin-inline-start:\s*auto/, "presentation keeps the end chevron")
   assert.match(rule(".ud-disclosure[open] > summary::after"), /transform:\s*none/, "the turn stays")
 })
+
+// v5.2.0 (P-08): the static nav group's chevron, as NavGroup's: an open group's shows on hover or focus
+// on a device that hovers, a folded group's always, and touch keeps every one.
+test("an open static nav group's chevron shows on hover or focus where a pointer hovers; a folded one's always (P-08)", () => {
+  const bare = css.replace(/\/\*[\s\S]*?\*\//g, "")
+  const at = bare.indexOf(".ud-nav-group[open] > summary:not(:hover, :focus-visible)::after")
+  assert.ok(at > 0, "an open group's chevron at rest has a rule")
+  const media = bare.lastIndexOf("@media", at)
+  assert.match(bare.slice(media, at), /^@media \(hover: hover\) \{[^}]*$/, "inside @media (hover: hover), so touch keeps it")
+  assert.match(bare.slice(at, bare.indexOf("}", at)), /opacity:\s*0/)
+  assert.match(bare, /\.ud-nav-group > summary::after \{[^}]*transition:\s*opacity var\(--motion-duration-fast\) var\(--motion-easing-standard\)/)
+  assert.doesNotMatch(bare, /\.ud-nav-group:not\(\[open\]\)[^{]*::after\s*\{[^}]*opacity:\s*0/, "a folded group's chevron never hides")
+})
