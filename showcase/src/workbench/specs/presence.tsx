@@ -1,6 +1,5 @@
 import { Copy, Ellipsis } from 'lucide-react';
 import { AppShell, AppShellHeader, AppShellPane, AppShellPanes } from '@/components/ui/app-shell';
-import { Badge } from '@/components/ui/badge';
 import { Breadcrumbs, type BreadcrumbItem } from '@/components/ui/breadcrumbs';
 import { Button } from '@/components/ui/button';
 import { IconButton } from '@/components/ui/icon-button';
@@ -48,8 +47,9 @@ function Header() {
         }
         accent={<Button>Facturer</Button>}
         title="48 casquettes brodées"
-        badge={<Badge tone="neutral">Brodé</Badge>}
-        description="Club de soccer Les Faucons, livrée le 18 décembre"
+        // v5.2.0 (P-17): a category is words in the line under the title (D-75); the one box after the
+        // title is the record's status.
+        description="Brodé · Club de soccer Les Faucons, livrée le 18 décembre"
       />
       <AppShellPanes>
         <AppShellPane aria-label="Aperçu">
