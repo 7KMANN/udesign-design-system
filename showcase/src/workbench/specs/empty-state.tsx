@@ -112,7 +112,7 @@ export default examplePage({
   ],
   notInMatrix: {
     'Several actions': 'At most one: action wins over onClear and onRetry, and only the first of several shows (tests/components/wave3-slice5.test.tsx).',
-    'In a table': 'DataTable passes its empty cause through (?component=data-table); the job queue shows no-results with "Clear filters" (?page=ops-queue&q=zzz).',
+    'In a table': 'DataTable passes its empty cause through (?component=data-table); the job queue says "Clear search" for a search alone (?page=ops-queue&q=zzz) and "Clear filters" once a filter is set.',
   },
   staticLabel: 'Static ud-empty-state',
   staticClasses: () => 'ud-empty-state',

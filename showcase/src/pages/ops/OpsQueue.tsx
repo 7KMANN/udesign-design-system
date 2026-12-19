@@ -1005,7 +1005,10 @@ export function OpsQueue() {
                         lang="en"
                         title="No jobs match"
                         description={needle ? `Nothing in ${VIEW_TITLE[view].toLowerCase()} matches "${query.trim()}".` : 'No job in this view matches these filters.'}
-                        action={<Button variant="secondary" onClick={() => views.update((state) => ({ ...state, q: '', filters: [] }))}>Clear filters</Button>}
+                        // The part writes the word for what is set (v5.2.0, P-22): a search alone is
+                        // cleared by Clear search, anything with a filter by Clear filters.
+                        clears={needle && views.state.filters.length === 0 ? 'search' : 'filters'}
+                        onClear={() => views.update((state) => ({ ...state, q: '', filters: [] }))}
                       />
                     </div>
                   )}

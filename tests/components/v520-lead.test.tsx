@@ -1,9 +1,11 @@
 import fs from "node:fs"
 import path from "node:path"
 import { render, screen, within } from "@testing-library/react"
-import { afterEach, describe, expect, it, vi } from "vitest"
+import userEvent from "@testing-library/user-event"
+import { afterEach, beforeAll, describe, expect, it, vi } from "vitest"
 
 import { EditGrid, editGridColumns } from "@/components/ui/edit-grid"
+import App from "../../showcase/src/App"
 
 // v5.2.0, the lead's work where two slices met (ECH-527; the slices' records in
 // docs/research/2026-12-components/v5.2.0/): what one slice left for another's file. What the browser
@@ -12,8 +14,24 @@ import { EditGrid, editGridColumns } from "@/components/ui/edit-grid"
 const root = path.resolve(__dirname, "../..")
 const read = (file: string) => fs.readFileSync(path.join(root, file), "utf8").replace(/\/\*[\s\S]*?\*\//g, "")
 
+const open = (search: string) => window.history.replaceState(null, "", `/${search}`)
+
+beforeAll(() => {
+  window.matchMedia ??= ((query: string) => ({
+    matches: query.includes("min-width") || query.includes("fine") || query.includes("hover: hover"),
+    media: query,
+    onchange: null,
+    addEventListener() {},
+    removeEventListener() {},
+    addListener() {},
+    removeListener() {},
+    dispatchEvent: () => false,
+  })) as unknown as typeof window.matchMedia
+})
+
 afterEach(() => {
   vi.unstubAllGlobals()
+  open("")
 })
 
 // P-10 (slice 3's finding, in slice 2's page and slice 1's part): the cost page added its own 16px
@@ -39,5 +57,33 @@ describe("P-10: the cost lines on a phone", () => {
     // The box: 32px, no touch floor of its own; the target: a ::before 6px out all round, 44px.
     expect(more).toHaveClass("size-8", "min-h-0", "min-w-0", "before:absolute", "before:-inset-1.5", "before:content-['']")
     expect(more.className).not.toMatch(/size-\[var\(--control-height\)\]|min-h-\[var\(--touch-target-min\)\]/)
+  })
+})
+
+// P-22 (slice 2's part, slice 3's page): the job queue wrote its own "Clear filters" under a search
+// that left nothing with no filter set. EmptyState now says what its action clears; the page says
+// which is set, and the part writes the word.
+describe("P-22: the job queue's empty state says what it clears", () => {
+  it("a search alone that leaves nothing offers Clear search, which empties the search", async () => {
+    const user = userEvent.setup()
+    open("?page=ops-queue&q=zzz")
+    render(<App />)
+    await screen.findByRole("heading", { level: 1, name: "Job queue" })
+    await screen.findByText("No jobs match")
+    expect(screen.queryByRole("button", { name: "Clear filters" })).toBeNull()
+    await user.click(screen.getByRole("button", { name: "Clear search" }))
+    expect(screen.queryByText("No jobs match")).toBeNull()
+    expect(new URLSearchParams(window.location.search).get("q")).toBeNull()
+  })
+
+  it.each([
+    ["a filter alone", "?page=ops-queue&status=picked-up"],
+    ["a filter and a search", "?page=ops-queue&status=ready&q=zzz"],
+  ])("%s that leaves nothing offers Clear filters", async (_, search) => {
+    open(search)
+    render(<App />)
+    await screen.findByText("No jobs match")
+    expect(screen.getByRole("button", { name: "Clear filters" })).toBeInTheDocument()
+    expect(screen.queryByRole("button", { name: "Clear search" })).toBeNull()
   })
 })
