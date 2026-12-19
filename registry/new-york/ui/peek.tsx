@@ -786,13 +786,26 @@ export function usePeek({ ids, address, param = "item", onOpenPage, rowTitle, li
   // as while it loads, keeps it. Checked on the first render and when the rows change, not when the
   // item changes alone (Back, Forward, show): a list the server reads for the address lands after
   // the address, so the item waits for it rather than close against the list still in hand.
+  // On a page the server rendered, the first render is hydration's: it reads the server's snapshot,
+  // which holds no item, and the address's item comes on the render after. The first check waits for
+  // that item (v5.2.0), so an address naming a row the list never held still closes after a full
+  // page load. An address with no item spends it at once, as before.
   const checkedFor = React.useRef<typeof store | null>(null)
+  const awaited = React.useRef<string | null>(null)
   React.useEffect(() => {
     const previous = idsRef.current
     idsRef.current = ids
-    const first = checkedFor.current !== store
-    checkedFor.current = store
-    const current = itemRef.current
+    const current = item
+    let first = false
+    if (checkedFor.current !== store) {
+      checkedFor.current = store
+      const inAddress = store.peek.read()
+      awaited.current = current === null && inAddress !== null ? inAddress : null
+      first = awaited.current === null
+    } else if (awaited.current !== null && current !== null) {
+      first = current === awaited.current
+      awaited.current = null
+    }
     if (current === null || ids.includes(current)) return
     if (!previous.includes(current)) {
       if (ids.length && (first || !sameRows(previous, ids))) close()
@@ -804,7 +817,7 @@ export function usePeek({ ids, address, param = "item", onOpenPage, rowTitle, li
     const moved = after ?? before
     if (moved) step(moved)
     else close()
-  }, [ids, store, close, step])
+  }, [ids, item, store, close, step])
 
   const { index, count } = peekPosition(ids, item)
   const before = peekStep(ids, item, -1)
