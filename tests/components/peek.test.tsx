@@ -429,3 +429,78 @@ describe("an item the list does not hold (usePeek, ECH-527)", () => {
     expect(address.read().get("item")).toBeNull()
   })
 })
+
+// v5.2.0 (P-13, Q-10): the header's bottom edge. Docked beside a list, the header band carries the
+// header divider, so the line under the list's tabs runs on across the seam. In the drawer the header
+// sticks over the body: it draws an edge only once the body has scrolled under it (a sentinel above
+// the header, watched in the drawer's scroll box), never at rest, so text is not sliced by an invisible
+// line. Floating, it sits over the list with no seam to meet: no edge.
+describe("the header's edge (v5.2.0, P-13, Q-10)", () => {
+  const header = () => document.querySelector<HTMLElement>('[data-slot="peek-header"]')!
+
+  it("docked, the header draws the header divider under it; floating, none", () => {
+    const { unmount } = render(<Harness initial="?item=J-1" mode="docked" />)
+    expect(header().className).toMatch(/border-b(\s|$)/)
+    expect(header().className).toContain("border-[var(--header-divider)]")
+    unmount()
+    render(<Harness initial="?item=J-1" mode="floating" />)
+    expect(header().className).not.toMatch(/border-b(\s|$)/)
+  })
+
+  it("in the drawer, the edge shows once the body scrolls under the header, and goes at the top", async () => {
+    const observers: { callback: IntersectionObserverCallback; options?: IntersectionObserverInit; targets: Element[]; disconnected: boolean }[] = []
+    class FakeObserver {
+      record: (typeof observers)[number]
+      constructor(callback: IntersectionObserverCallback, options?: IntersectionObserverInit) {
+        this.record = { callback, options, targets: [], disconnected: false }
+        observers.push(this.record)
+      }
+      observe(target: Element) {
+        this.record.targets.push(target)
+      }
+      unobserve() {}
+      disconnect() {
+        this.record.disconnected = true
+      }
+      takeRecords() {
+        return []
+      }
+    }
+    vi.stubGlobal("IntersectionObserver", FakeObserver)
+    try {
+      render(<Harness initial="?item=J-3" mode="drawer" />)
+      await screen.findByRole("dialog", { name: "60 tuques" })
+      await frames()
+      const watching = observers.find((observer) => observer.targets.some((target) => target.getAttribute("data-slot") === "peek-sentinel"))
+      expect(watching, "a sentinel is watched").toBeTruthy()
+      const sentinel = watching!.targets[0]
+      // The sentinel sits above the header, in the drawer's scroll box, which is the observer's root.
+      expect(sentinel.nextElementSibling).toBe(header())
+      expect(watching!.options?.root).toBe(sentinel.closest('[data-slot="drawer-body"]'))
+      expect(header()).not.toHaveAttribute("data-scrolled")
+      const tell = (isIntersecting: boolean) =>
+        act(() => watching!.callback([{ isIntersecting, target: sentinel } as unknown as IntersectionObserverEntry], watching as unknown as IntersectionObserver))
+      tell(false)
+      expect(header()).toHaveAttribute("data-scrolled", "")
+      expect(header().className).toContain("data-[scrolled]:border-b")
+      tell(true)
+      expect(header()).not.toHaveAttribute("data-scrolled")
+    } finally {
+      vi.unstubAllGlobals()
+    }
+  })
+
+  it("without IntersectionObserver the drawer's header stays without an edge", async () => {
+    const saved = (globalThis as { IntersectionObserver?: unknown }).IntersectionObserver
+    vi.stubGlobal("IntersectionObserver", undefined)
+    try {
+      render(<Harness initial="?item=J-3" mode="drawer" />)
+      await screen.findByRole("dialog", { name: "60 tuques" })
+      await frames()
+      expect(header()).not.toHaveAttribute("data-scrolled")
+    } finally {
+      vi.unstubAllGlobals()
+      if (saved) (globalThis as { IntersectionObserver?: unknown }).IntersectionObserver = saved
+    }
+  })
+})

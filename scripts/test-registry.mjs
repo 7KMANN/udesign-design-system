@@ -743,7 +743,7 @@ const SLOTS = {
   "due-date.tsx": ["due-date"],
   "relative-time.tsx": ["relative-time"],
   // Wave 4 slice 2 (W4-09 to W4-16): its files here.
-  "peek.tsx": ["peek-status", "peek-probe", "peek", "peek-resize", "peek-header", "peek-position", "peek-previous", "peek-next", "peek-open-page", "peek-copy-link", "peek-close", "peek-scroll", "peek-title", "peek-title-block", "peek-code", "peek-body", "peek-section"],
+  "peek.tsx": ["peek-status", "peek-probe", "peek", "peek-resize", "peek-header", "peek-position", "peek-previous", "peek-next", "peek-open-page", "peek-copy-link", "peek-close", "peek-scroll", "peek-title", "peek-title-block", "peek-code", "peek-body", "peek-section", "peek-sentinel"],
   // Wave 4 slice 3 (W4-17 to W4-21): its files here.
   "date-picker.tsx": ["date-picker", "date-picker-backdrop", "date-picker-positioner", "date-picker-content", "date-picker-handle", "date-picker-field", "date-picker-input", "date-picker-parsed", "date-picker-presets", "date-picker-calendar", "date-picker-reverted", "date-picker-icon"],
   "time-field.tsx": ["time-field", "time-field-group", "time-field-input", "time-field-icon", "time-field-error", "time-field-positioner", "time-field-content", "time-field-list", "time-field-option", "time-field-mark"],

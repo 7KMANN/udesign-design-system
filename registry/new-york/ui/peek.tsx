@@ -57,6 +57,8 @@ import { cn } from "@/lib/utils"
 // - Motion: in on standard (16px and opacity), out on fast; a step swaps with none. Under reduced
 //   motion the durations are 0 (the tokens).
 // - D-40: a panel that is not modal always shows its Close. Its own accent budget: at most one.
+// - The header's edge (v5.2.0): docked, the --header-divider under it, so the line under the list's
+//   tabs runs on across the seam; in the drawer, the same line once the body scrolls under it.
 // Static twin: ud-list-detail (css/components.css).
 
 export interface PeekWords {
@@ -245,6 +247,27 @@ const Peek = React.forwardRef<HTMLElement, PeekProps>(
     useIsomorphicLayoutEffect(() => setLanguage(lang ?? peekLanguage(statusRef.current)), [lang])
     const words = { ...PEEK_WORDS[language], ...wordProps }
 
+    // v5.2.0 (Q-10): in the drawer the header sticks over the body. A 1px sentinel above it, in the
+    // drawer's scroll box, leaves that box once the body scrolls under the header: the header then
+    // draws its edge (data-scrolled), and none at the top. No IntersectionObserver: no edge.
+    const [sentinel, setSentinel] = React.useState<HTMLSpanElement | null>(null)
+    const [scrolled, setScrolled] = React.useState(false)
+    React.useEffect(() => {
+      if (!sentinel || typeof IntersectionObserver !== "function") return
+      const observer = new IntersectionObserver(
+        (entries) => {
+          const entry = entries[entries.length - 1]
+          if (entry) setScrolled(!entry.isIntersecting)
+        },
+        { root: sentinel.closest("[data-slot=drawer-body]") },
+      )
+      observer.observe(sentinel)
+      return () => {
+        observer.disconnect()
+        setScrolled(false)
+      }
+    }, [sentinel])
+
     // Present while open, and for the way out on fast once closed (docked and floating).
     const [present, setPresent] = React.useState(open)
     const [ending, setEnding] = React.useState(false)
@@ -424,12 +447,16 @@ const Peek = React.forwardRef<HTMLElement, PeekProps>(
     ) : null
 
     const shown = position && position.index > 0
+    // v5.2.0 (P-13): docked, the header band takes the header divider, so the line under the list's
+    // tabs, in the band beside it, runs on across the seam. Floating, it has no seam to meet.
     const header = (
       <div
         data-slot="peek-header"
+        data-scrolled={mode === "drawer" && scrolled ? "" : undefined}
         className={cn(
           "@container flex h-11 shrink-0 items-center gap-1 pl-[var(--surface-padding,1rem)] pr-2",
-          mode === "drawer" && "sticky top-0 z-[1] bg-[var(--surface-raised)]",
+          mode === "docked" && "border-b border-[var(--header-divider)]",
+          mode === "drawer" && "sticky top-0 z-[1] bg-[var(--surface-raised)] data-[scrolled]:border-b data-[scrolled]:border-[var(--header-divider)]",
         )}
       >
         {/* The count never gives way (the line's least width is the count's); the list's name takes what is
@@ -496,6 +523,7 @@ const Peek = React.forwardRef<HTMLElement, PeekProps>(
           <Drawer open={open} onOpenChange={(next) => (next ? undefined : onClose())}>
             <DrawerContent size="full" initialFocus={titleRef} finalFocus={() => resolve(returnRef.current) ?? true} bodyClassName="gap-0 px-0 pt-0">
               <div ref={ref as React.Ref<HTMLDivElement>} data-slot="peek" data-mode="drawer" className={cn("flex min-w-0 flex-col", className)} {...props}>
+                <span ref={setSentinel} aria-hidden="true" data-slot="peek-sentinel" className="-mb-px block h-px shrink-0" />
                 {header}
                 {children}
               </div>
