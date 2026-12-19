@@ -679,7 +679,7 @@ const SLOTS = {
   "card.tsx": ["card", "card-header", "card-title", "card-description", "card-action", "card-content", "card-footer"],
   "checkbox.tsx": ["checkbox", "checkbox-box", "checkbox-indicator"],
   "counter.tsx": ["counter"],
-  "data-table.tsx": ["data-table", "data-table-title", "data-table-check", "data-table-actions", "data-table-group-toggle", "data-table-footer", "data-table-phone"],
+  "data-table.tsx": ["data-table", "data-table-title", "data-table-check", "data-table-check-box", "data-table-actions", "data-table-group-toggle", "data-table-footer", "data-table-phone"],
   "combobox.tsx": ["combobox-input-group", "combobox-input", "combobox-trigger", "combobox-positioner", "combobox-content", "combobox-list", "combobox-item", "combobox-item-indicator", "combobox-empty", "combobox-group", "combobox-group-label"],
   "confirm-dialog.tsx": ["confirm-dialog", "confirm-dialog-body", "confirm-dialog-error", "confirm-dialog-cancel", "confirm-dialog-confirm"],
   // v5.1.0 slice F (Δ-283): the code block and inline code.

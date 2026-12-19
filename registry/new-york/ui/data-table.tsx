@@ -217,6 +217,18 @@ const checkCell =
 // the row is taller than its controls, and they stay centred in it.
 const rowLine = "pointer-coarse:mb-[calc(var(--row-divider-width,1px)*-1)] max-md:mb-[calc(var(--row-divider-width,1px)*-1)]"
 
+// The checks rest hidden, as a list's do (v5.2.0 P-03, extends Δ-215 from lists to tables): on a mouse
+// from 768px a row's check shows on the row pointed at or holding the focus, and every check shows
+// once a row is ticked (data-selecting on the table); the header's shows on the table pointed at or
+// while it holds the focus. On touch and under 768px they always show. The box only fades: the column
+// keeps its width and the check its place in the accessibility tree and the Tab order, so nothing
+// moves and a screen reader still ticks it. It fades in on fast, in a box of its own, so the check's
+// own press stays instant.
+const checkAtRest =
+  "inline-flex transition-opacity duration-[var(--motion-duration-fast)] ease-[var(--motion-easing-standard)] [@media(hover:hover)_and_(pointer:fine)_and_(min-width:768px)]:[[data-slot=data-table]:not([data-selecting])_tbody_tr:not(:hover):not(:focus-within)_&]:opacity-0"
+const headCheckAtRest =
+  "inline-flex transition-opacity duration-[var(--motion-duration-fast)] ease-[var(--motion-easing-standard)] [@media(hover:hover)_and_(pointer:fine)_and_(min-width:768px)]:[[data-slot=data-table]:not([data-selecting])_table:not(:hover)_thead_tr:not(:focus-within)_&]:opacity-0"
+
 // The title cell's open target: a link or a button in the text, never a stretched row (rule 2: the
 // row has no press). Its press and ring are its own. It is a --touch-target-min box (44 on touch and
 // under 768px, 32 on a mouse from 768px), so its cell drops its vertical padding.
@@ -631,32 +643,34 @@ function DataTableInner<TData extends RowData>(
         >
           {withCheck ? (
             <TableCell className={checkCell} sticky={anySticky ? "start" : undefined} stickyOffset={0} data-slot="data-table-check">
-              <Checkbox
-                className={cn(rowLine, "size-[var(--control-height)]")}
-                checked={selected}
-                aria-label={words.select(label)}
-                onMouseDown={(event) => {
-                  if (event.shiftKey) event.preventDefault()
-                }}
-                onClick={(event) => {
-                  event.preventDefault()
-                  if (skipClick.current) {
-                    skipClick.current = false
-                    return
-                  }
-                  tick(id, event)
-                }}
-                onKeyDown={(event) => {
-                  if (event.key === " " && event.shiftKey) {
+              <span data-slot="data-table-check-box" className={checkAtRest}>
+                <Checkbox
+                  className={cn(rowLine, "size-[var(--control-height)]")}
+                  checked={selected}
+                  aria-label={words.select(label)}
+                  onMouseDown={(event) => {
+                    if (event.shiftKey) event.preventDefault()
+                  }}
+                  onClick={(event) => {
                     event.preventDefault()
-                    skipClick.current = true
+                    if (skipClick.current) {
+                      skipClick.current = false
+                      return
+                    }
                     tick(id, event)
-                  }
-                }}
-                onKeyUp={(event) => {
-                  if (event.key === " " && event.shiftKey) event.preventDefault()
-                }}
-              />
+                  }}
+                  onKeyDown={(event) => {
+                    if (event.key === " " && event.shiftKey) {
+                      event.preventDefault()
+                      skipClick.current = true
+                      tick(id, event)
+                    }
+                  }}
+                  onKeyUp={(event) => {
+                    if (event.key === " " && event.shiftKey) event.preventDefault()
+                  }}
+                />
+              </span>
             </TableCell>
           ) : null}
           {row.getVisibleCells().map((cell) => {
@@ -751,16 +765,18 @@ function DataTableInner<TData extends RowData>(
       <TableRow aria-rowindex={virtual || coarsePaged ? 1 : undefined}>
         {withCheck ? (
           <TableHead className={checkCell} sticky={anySticky ? "start" : undefined} stickyOffset={0}>
-            <Checkbox
-              className="size-[var(--control-height)]"
-              checked={headerState === "all" ? true : headerState === "some" ? "indeterminate" : false}
-              disabled={order.length === 0}
-              aria-label={words.selectAll}
-              onCheckedChange={() => {
-                if (!selection) return
-                selection.set(headerState === "all" ? clearPage(selection.state, order) : selectPage(selection.state, order))
-              }}
-            />
+            <span data-slot="data-table-check-box" className={headCheckAtRest}>
+              <Checkbox
+                className="size-[var(--control-height)]"
+                checked={headerState === "all" ? true : headerState === "some" ? "indeterminate" : false}
+                disabled={order.length === 0}
+                aria-label={words.selectAll}
+                onCheckedChange={() => {
+                  if (!selection) return
+                  selection.set(headerState === "all" ? clearPage(selection.state, order) : selectPage(selection.state, order))
+                }}
+              />
+            </span>
           </TableHead>
         ) : null}
         {table.getHeaderGroups()[0]?.headers.map((header) => {
@@ -984,7 +1000,7 @@ function DataTableInner<TData extends RowData>(
     ) : null
 
   return (
-    <div ref={setRoot} data-slot="data-table" className={cn("flex min-h-0 flex-col", className)} {...props}>
+    <div ref={setRoot} data-slot="data-table" data-selecting={selection && selection.count > 0 ? "" : undefined} className={cn("flex min-h-0 flex-col", className)} {...props}>
       {bar}
       {loading ? (
         <p role="status" className="sr-only">

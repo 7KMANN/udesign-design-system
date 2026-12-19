@@ -163,6 +163,7 @@ export default examplePage({
     'Rule 5: never the accent in a repeated row',
     'Wave 1 issue 3: the sticky header and columns take the surface’s own fill',
     'Δ-268 (proposed): currentRow marks the row the peek shows, as ListRow’s current; Δ-218: its Highlight frame in forced colours',
+    'v5.2.0 P-03 (extends Δ-215 to tables): on a mouse from 768px the checks rest hidden; a row’s shows on hover or focus, every one once a row is ticked, the header’s on the table pointed at',
   ],
   states: ['rest'],
   examples: [
