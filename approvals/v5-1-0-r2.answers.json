@@ -1,0 +1,15 @@
+{
+  "id": "v5-1-0-r2",
+  "updated": "2026-12-18T20:11:48-05:00",
+  "answers": {
+    "v510-list-static": {
+      "verdict": "approved",
+      "at": "2026-12-18T20:11:36-05:00"
+    },
+    "v510-select-all": {
+      "verdict": "approved",
+      "option": "once-ticked",
+      "at": "2026-12-18T20:11:48-05:00"
+    }
+  }
+}
