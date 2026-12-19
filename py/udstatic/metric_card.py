@@ -1,6 +1,6 @@
 """ud-metric-card: one figure and its change, the twin of js/static/metric-card.ts (v5.1.0, Δ-284 proposed).
 
-metric_group (v5.2.0, Q-01, Δ-? proposed) holds several in one surface, ud-metric-group, parted by 1px
+metric_group (v5.2.0, Q-01, Δ-306 proposed) holds several in one surface, ud-metric-group, parted by 1px
 lines: two or more figures side by side are a group, a lone figure may be a card.
 
 On ud-card, with MetricCard's tones, directions and words (registry/new-york/ui/metric-core.ts): the

@@ -8,7 +8,7 @@
     "try": "Look at the open row in the queue, then the board's columns and the table's row lines.",
     "records": [
       "P-05",
-      "Δ-?"
+      "Δ-287"
     ],
     "page": "?page=ops-queue&design=operations",
     "views": [
@@ -87,7 +87,7 @@
     "records": [
       "P-13",
       "Q-10",
-      "Δ-?"
+      "Δ-288"
     ],
     "page": "?page=ops-queue&design=operations",
     "views": [
@@ -122,7 +122,7 @@
     "try": "Open a job in the queue: the panel opens with no ring on its title.",
     "records": [
       "P-23",
-      "Δ-?"
+      "Δ-289"
     ],
     "page": "?page=ops-queue&design=operations",
     "views": [
@@ -156,7 +156,7 @@
     "what": "On the tools whose pages come ready-made from the server, opening a link to a job the list does not hold left its side panel open on nothing after a full page load. It now closes, as it already did everywhere else. Nothing changes on screen otherwise.",
     "try": "This frame opens on a job that does not exist: the side panel closes at once.",
     "records": [
-      "Δ-?"
+      "Δ-298"
     ],
     "page": "?page=ops-queue&design=operations&item=J-0000",
     "views": [
@@ -172,7 +172,7 @@
     "try": "Open « Open, refused with its cause ».",
     "records": [
       "P-16",
-      "Δ-?"
+      "Δ-290"
     ],
     "page": "?component=confirm-dialog&quadrants=1",
     "views": [
@@ -211,7 +211,7 @@
     "try": "Point at « Annuler » to see Ctrl+Z.",
     "records": [
       "P-18",
-      "Δ-?"
+      "Δ-291"
     ],
     "page": "?component=toaster&quadrants=1",
     "views": [
@@ -246,7 +246,7 @@
     "try": "Look at « With a caption » on the phone frame.",
     "records": [
       "Q-12",
-      "Δ-?"
+      "Δ-292"
     ],
     "page": "?component=table&quadrants=1",
     "views": [
@@ -285,7 +285,7 @@
     "try": "Scroll inside « A height limit ».",
     "records": [
       "Q-15",
-      "Δ-?"
+      "Δ-293"
     ],
     "page": "?component=code-block&quadrants=1",
     "views": [
@@ -320,7 +320,7 @@
     "try": "On the phone frame, press « Filtres (2) » above the orders.",
     "records": [
       "Q-08",
-      "Δ-?"
+      "Δ-294"
     ],
     "page": "?component=page-canvas&quadrants=1",
     "views": [
@@ -356,7 +356,7 @@
     "records": [
       "Q-04",
       "D-118",
-      "Δ-?"
+      "Δ-295"
     ],
     "page": "?component=page-canvas&quadrants=1",
     "views": [
@@ -395,7 +395,7 @@
     "try": "Press Tab to the machine row in « Nothing to open », then Space.",
     "records": [
       "Q-13",
-      "Δ-?"
+      "Δ-296"
     ],
     "page": "?component=list-row&quadrants=1",
     "views": [
@@ -420,7 +420,7 @@
     "what": "Pages and Parquet wrote the code for these parts by hand, so they drifted from the kit at each release. The kit now writes them, for the tools in JavaScript and in Python, exactly as it draws them.",
     "records": [
       "Q-16",
-      "Δ-?"
+      "Δ-297"
     ],
     "lines": [
       "Breadcrumbs: the path to a page, its last step the page itself.",

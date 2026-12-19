@@ -2215,12 +2215,14 @@ Releasing v4.0.0 still waits for his separate go, after v3.10.0.
   had it, dark `--muted`, `--canvas-hover`, `--panel-hover` and `--surface-raised` were all #211e1a, its
   pressed #25211c sat 1.027:1 above that hover (under the 1.03 floor), a dialog's close button showed no
   hover, and the well #12100e was 1.00:1 against a card in the panel. Built instead: `--surface-raised`
-  #191714 (the panel; `--shadow-3`'s 1px #2b2722 rim separates a dialog), `--muted` #1e1b18 (1.04:1 on the
-  panel, 1.11 on the canvas), `--canvas-hover` and `--panel-hover` #221f1b (1.09 on the panel, 1.16 on
-  the canvas, 1.09 on a raised surface), `--canvas-pressed` and `--panel-pressed` #27231f (1.05 on hover),
-  `--surface-sunken` #0c0b0a (1.03 on a card in the panel). Body text holds 13.83:1 or more on them,
-  quiet text 8.06. The cost: a dark muted fill (Tabs list, Skeleton, table footer) sits 1.04:1 off the
-  panel, where it was 1.08. Light keeps A's values (muted and panel hover both #f4f1ea): a control on a
+  #191714 (the panel; `--shadow-3`'s 1px #2b2722 rim separates a dialog), `--muted` #211e1a (1.08:1 on the
+  panel, 1.15 on the canvas), `--canvas-hover` and `--panel-hover` #25221c (1.13 on the panel, 1.20 on
+  the canvas, 1.13 on a raised surface), `--canvas-pressed` and `--panel-pressed` #292423 (1.04 on hover),
+  `--surface-sunken` #0c0b0a (1.03 on a card in the panel). **Amended by Δ-287 (v5.2.0, `PROPOSED`):**
+  the muted fill, the hover and the pressed step above are v5.2.0's; built here they were #1e1b18 (1.04
+  on the panel, 1.11 on the canvas), #221f1b (1.09, 1.16) and #27231f (1.05 on hover). Body text holds 13.83:1 or more on them,
+  quiet text 8.06. The cost then: a dark muted fill (Tabs list, Skeleton, table footer) sat 1.04:1 off
+  the panel, where it was 1.08; Δ-287 brings it back to 1.08. Light keeps A's values (muted and panel hover both #f4f1ea): a control on a
   muted fill reads the canvas ladder, as a card in the panel does (A rule 4), which the components take
   in later slices. **Asked, 2026-12-12:** Kaleb chose "B. One colour per step (Recommended)", these
   values. Verified in the tree (`tokens/functional.tokens.json`); `tests/contrast.test.mjs` now also
@@ -2682,7 +2684,7 @@ component code in wave 1's later slices, never a global sheet of slot selectors.
 - One white work panel (`--shell-panel`) inset 8px from md, 10px corners, a 1px `--shell-edge` rim, on a
   stone canvas (#f4f1ea light, #11100e dark); the sidebar on the canvas, 15rem, no edge; the current nav
   item a tab of the panel (`--sidebar-accent`).
-- Lines light: `--border` #e4ded0 light, #474036 dark. One secondary fill, #e9e3d6 light, #2b2722 dark,
+- Lines light: `--border` #e4ded0 light, #3d362d dark (Δ-287; #474036 until v5.2.0). One secondary fill, #e9e3d6 light, #2b2722 dark,
   with its own hover and pressed. Two hover ladders: the canvas's (the default, `--interactive-hover`)
   and the panel's, which the work panel, a Dialog and a Sheet scope. `--muted-foreground` #685f52 light.
 - Corners 4/6/10 (Δ-60). No shadow on the page; an overlay's `--shadow-3` carries a 1px ring.
@@ -2765,7 +2767,7 @@ not per page appearance mode is now more than just like or dark mode we have mor
 
 **Row lines:** lists (the job queue, task rows, the record's activity and property rows, the floor's job
 rows) draw no line between rows; data tables (React `Table`, static `ud-table`) draw a light
-`--row-divider` (#e4ded0 light, #474036 dark) at `--row-divider-width` 1px under every body row but the
+`--row-divider` (#e4ded0 light, #3d362d dark, Δ-287; #474036 until v5.2.0) at `--row-divider-width` 1px under every body row but the
 last, and `--header-divider` under the column header. `--border-width` stays 1px everywhere. A divider
 carries no meaning on its own, so it has no contrast threshold.
 
@@ -3498,6 +3500,12 @@ disabled roles; `data-indeterminate="true"` starts it partly ticked (the script 
 `ud-checkbox-field` is the label line around it. Forced colours paint the marks in CanvasText, GrayText
 when disabled. The workbench Checkbox page has the static row, and MIRROR maps `checkbox` to both
 classes.
+
+**Amended by Δ-299 (Kaleb, 2026-12-19, in chat: "Ok for ticked checkboxes"):** a ticked or partly ticked
+`ud-checkbox`, and the React `Checkbox` with it, fills with ink, `--foreground`, its check or minus in
+`--background`, not the primary fill: a tick is a state repeated down a column or a list, and a repeated
+element never carries the accent (D-09). It hovers to ink at 88% and presses to ink at 80%, mixed into the
+page colour.
 
 ### D-85 · D-45 extended to Base UI's scroll lock · `APPROVED` Kaleb, 2026-12-13
 
@@ -5303,12 +5311,12 @@ Read (slice's reading): alone, Base UI's parts weigh about twice Radix's; in a p
 
 | Token | Presentation light | Presentation dark | Operations light | Operations dark |
 |---|---|---|---|---|
-| `--board-column` | `--muted` `#f4f1ea` | `--muted` `#2b2722` | `--muted` `#f4f1ea` | `--muted` `#1e1b18` |
+| `--board-column` | `--muted` `#f4f1ea` | `--muted` `#2b2722` | `--muted` `#f4f1ea` | `--muted` `#211e1a` (Δ-287; `#1e1b18` until v5.2.0) |
 | `--board-card` | `--card` `#ffffff` | `#322d26` | `--card` `#ffffff` | `#27231f` |
 | `--board-card-hover` | `#faf8f5` | `#38322a` | `#faf8f5` | `#2b2722` |
 | `--board-column-width` | 18rem | 18rem | 18rem | 18rem |
 
-- Light: the column is the muted fill and the card white on it (1.13:1); the hover is halfway between the two (#faf8f5, 1.06:1 from each). Dark: the card is one step above its column on the ladder (operations' pressed tone #27231f, presentation's hover tone #322d26), its hover one more (operations' rim tone #2b2722; presentation's #38322a, operations' secondary-pressed, since presentation's next step, #3e382f, is its pressed tone and a card will need one) (slice's reading).
+- Light: the column is the muted fill and the card white on it (1.13:1); the hover is halfway between the two (#faf8f5, 1.06:1 from each). Dark: the card is one step above its column on the ladder (operations' #27231f, its pressed tone until Δ-287 lifted the ladder, now 1.06:1 on the column, down from 1.10; presentation's hover tone #322d26), its hover one more (operations' rim tone #2b2722; presentation's #38322a, operations' secondary-pressed, since presentation's next step, #3e382f, is its pressed tone and a card will need one) (slice's reading).
 - `--board-column-width` is a screen hook (`SCREEN_HOOKS`, "the board, wave 5 slice 3"): the board's stub page reads it, clamped to 280 to 320, until the Board does.
 - `tests/contrast.test.mjs`, every profile and theme: ink and quiet text on the card and on its hover at 4.5:1; the focus ring on the card and on the column, and the selected outline on the column, at 3:1; the warning text ("Plein") on the column at 4.5:1; each step at least 1.03:1 from the one under it. `tests/token-contract.test.mjs` holds the table above.
 
@@ -5792,3 +5800,211 @@ Adopted by Kaleb on 2026-12-17 with the spec: "Adopt the rule (Recommended)".
 - **Tests:** `tests/components/editable-text.test.tsx`, "EditableText: editValue, the field's starting text (Δ-286)", 3 tests; `tests/components/edit-grid.test.tsx`, "money: the drawer's field starts with the exact figure while the drawer shows the rounded one (Δ-286)". All 4 failed before the change. "money: an untouched field in the drawer saves nothing (Δ-258)" still passes.
 
 The next derived ID is Δ-287.
+
+## Round 34 - 2026-12-19 (v5.2.0 polish)
+
+**Numbers:** round 33 ends at Δ-286 (its last line names Δ-287 next) and the last decision is D-119, so this round's derived entries are Δ-287 to Δ-321, in the slices' merge order (slice 4, slice 1, slice 2, slice 3), each slice's in the order of its approval items. It holds no new D- decision.
+
+**Evidence:** the v5.2.0 review's findings, `docs/research/2026-12-components/v5.2.0-review/live-findings.md` (P-01 to P-25, from live shots of the ops pages and the workbench) and `project-findings.md` (Q-01 to Q-16, from the projects gallery, Kaleb's notes and every tool's `DS-GAP` marks); the plan `docs/superpowers/plans/2026-12-19-v5.2.0-polish-build.md` (ECH-527), built overnight by four slices from `db761fc` on Kaleb's order of 2026-12-18 ("I review, build, you approve in the morning (Recommended)"); each slice's records, `docs/research/2026-12-components/v5.2.0/s1-records.md` to `s4-records.md`, which hold the full readings, the tests and the baselines each slice took again.
+
+**Status:** Δ-299 (the ink checkbox) is `APPROVED`: Kaleb approved it in chat on 2026-12-19 ("Ok for ticked checkboxes"). Every other entry stays `PROPOSED` until Kaleb answers the approval list (`approvals/v5-2-0.json`, `?approve=v5-2-0`), where each visible change is an item whose recommended option is what was built; undoing one is one revert. Nothing here is released.
+
+**The lead's readings:** the slices merged in the plan's order (`285b06a` slice 4, `e43f70a` slice 2 with `f82452c`, `3fa615a` slice 1, then slice 3), each text conflict two slices adding their own lines, both kept. Where a slice's finding fell in another slice's file, the slice wrote it in its records and the lead built it after the merges, test first, one commit each: P-10's cost page inset and the edit grid's phone "•••" (`d7bcc73`, under D-118's 70px stacked row and ban 29), P-22's wiring in the job queue (`44a0aac`, Δ-308), NavItem's loading count (`e6c48e4`, Δ-307), the presence page's record header (`a58832d`, Δ-312), and slice 1's P-14 room in the job queue kept beside slice 3's inset and count (`d3538c1`, tests only: the merge kept both). Out of v5.2.0, as the plan says: P-25 (the search field's weight would change the approved 3:1 field border; left for Kaleb), the Autocomplete footer slot and the refusal's busy words (GlobalVision's alone, contained, D-116), "More (n)", virtual ListRows and `static-admin.html`.
+
+**Fixes under existing records, no entry:** P-14 (the floating bulk bar leaves the last row in view, D-87), P-21 (a loading or empty table draws no select-all box, Δ-180), P-15 (the cost grid: the lock never moves the words, the total reads, the grid fills its pane, D-112 and ban 11), P-10 (one list inset; the edit grid's phone "•••" a 32px box with a 44px target, so a stacked row is 70px, D-118), P-04, P-19, P-24's floor and the queue's two purple statuses (showcase reference screens), and the property list's 1px (`editable-text` and the ghost `time-field` keep their 1px transparent border inside the 8px).
+
+**Δ-287 · Operations dark: the tones lift and the lines step back.** `PROPOSED` · `dark-tones` · P-05 · amends the operations dark values of Δ-61, D-69, D-70 and Δ-224.
+- **The gap.** In operations dark the open row, a card in the panel and a board column read 1.04 to 1.09:1 on the panel while the row line read 1.75:1: the lines outranked the tones, and a card in the panel (`--panel-card`, the page's `--background`) sank below the panel, against "tone, not line".
+- **The rule.** Operations dark only (`tokens/functional.tokens.json`, its `dark` block); light, presentation and every other dark token are unchanged. Contrast is on the work panel, `--card` #191714:
+
+| Token | Was | Now | On the panel, was | Now |
+|---|---|---|---|---|
+| `--canvas-hover`, `--panel-hover` | #221f1b | #25221c | 1.09:1 | 1.13:1 |
+| `--canvas-pressed`, `--panel-pressed` | #27231f | #292423 | 1.15:1 | 1.17:1 |
+| `--panel-card` | `{role.background}` (#11100e, darker than the panel) | #211e1a (lighter) | 1.06:1 | 1.08:1 |
+| `--muted`, and so `--board-column` | #1e1b18 | #211e1a | 1.04:1 | 1.08:1 |
+| `--border`, and so `--row-divider` and `--header-divider` | #474036 | #3d362d | 1.75:1 | 1.50:1 |
+
+- The floors the contrast test now holds: on the panel the hover at least 1.13:1, and the panel card, `--muted` and the column lighter than the panel and at least 1.06:1; every line under 1.55:1. `--interactive-hover` follows `--panel-hover` (1.13:1). `--border-strong` does not move, so every 3:1 pair on it holds. `--overlay-border` reads `--border` in operations dark (Δ-141), so a dialog's edge is #3d362d, and the test's 1.5:1 floor for that edge still holds. Each token's `$description` gives its new ratio.
+- **Not the review's hover.** The review asked for #28241f (1.16:1) and a pressed step of #2e2a24, which break two approved minimums in `tests/contrast.test.mjs` (a ticked row 1.10:1 off the pressed step; the pressed step 1.03:1 under `--secondary`). A press must also still show: `tests/e2e/press.spec.ts` counts a pixel pressed when its three channels move more than 12 in all, and a first pair 6 steps apart lost the press on tabs, nav items, the disclosure and the queue's rows. The highest hover that keeps every minimum and 13 steps is #25221c, with the pressed step #292423 (its blue one step up the ladder; it shows only while a pointer is down). Kaleb's question offers the review's values as an option that fails those floors.
+- **A side effect.** The board's card (`--board-card` #27231f, unchanged) sits 1.06:1 on its lighter column, down from 1.10:1; the board's own floor is 1.03:1, so it passes and stays one step above its column. Its picture is in the item. The floor's Artwork box still reads `--surface-sunken`, which this entry does not move.
+- **Visible:** `dark-tones` (question; built as option a).
+- **Tests:** `tests/contrast.test.mjs`, "operations dark: the tones outrank the lines, and a card in the panel lifts" (with the press's 13 channel steps); `tests/token-contract.test.mjs` (the values); `tests/e2e/workbench-card.spec.ts` and `wave2-finish.spec.ts` (the panel, card, hover and confirm edge as drawn); `tests/e2e/press.spec.ts` (a press shows in operations dark). 39 baselines taken again in `6b932c2`.
+
+**Δ-288 · The peek's header draws its edge.** `PROPOSED` · `peek-header-edge` · P-13, Q-10 · amends D-96's header.
+- **The rule.** Docked beside its list, the peek's 44px header draws `--header-divider` under it, in line with the list's tab row. In the phone drawer it draws the same line once the body has scrolled under it, and none at rest: a sentinel at the top of the body, watched by an `IntersectionObserver`, sets `data-scrolled` on the header.
+- **Visible:** `peek-header-edge`.
+- **Tests:** `tests/components/peek.test.tsx`; `tests/e2e/peek.spec.ts` (docked, and the drawer before and after a scroll). The `ops-queue-1440` baselines in four quadrants (`3f92862`).
+
+**Δ-289 · The peek's title takes the focus with no ring.** `PROPOSED` · `peek-title-focus` · P-23 · amends D-96.
+- **The rule.** The peek's title is a focus target for a screen reader (`tabIndex={-1}`), not a control, so WCAG 2.4.7 does not ask a ring of it; the ring sat 1px from its letters as soon as the peek opened from the address. It wears a transparent outline, so forced colours still draw one (the registry bans `outline-none`).
+- **Visible:** `peek-title-focus`.
+- **Tests:** `tests/components/peek.test.tsx`.
+
+**Δ-290 · A dialog's title outranks an error inside it.** `PROPOSED` · `dialog-title-size` · P-16 · amends D-41's title.
+- **The rule.** In operations `DialogTitle` and `.ud-dialog .ud-dialog-title` are `--text-h2` (16px); `AlertTitle` and `.ud-alert-title` are `--text-body` in both designs, so "L'action a échoué" no longer outranks "Passer la commande". Presentation's dialog title (already 20px over a 16px error), `SheetTitle` and the drawer's title stay `--text-h3`: the finding named the dialog.
+- **Visible:** `dialog-title-size`.
+- **Tests:** `tests/components/panels-polish.test.tsx`, `tests/component-css.test.mjs`, `tests/e2e/panels-polish.spec.ts` (16px over 14px in operations, 20px over 16px in presentation). The alert matrix baseline (`357fcaa`).
+
+**Δ-291 · The undo toast shows no keycaps.** `PROPOSED` · `undo-toast-line` · P-18 · amends D-77's hint.
+- **The rule.** "Annuler" carries `aria-keyshortcuts` and a `title` ("Ctrl+Z", "⌘Z" on a Mac) and no visible keys, on every pointer, React and static (`udStatic.toast.undo`): the keycaps wrapped the message to two or three lines. The coarse-pointer rule that hid them is gone.
+- **Visible:** `undo-toast-line`.
+- **Tests:** `tests/components/panels-polish.test.tsx`, `tests/static-build.test.mjs` (Windows and Mac titles), `tests/e2e/overlays-slice3.spec.ts`, `tests/e2e/ops-actions.spec.ts`.
+
+**Δ-292 · A table's caption starts at its start.** `PROPOSED` · `table-caption-start` · Q-12.
+- **The rule.** `TableCaption` and `.ud-table caption` are `text-align: start`. A caption kept the browser's centring, so a table that scrolls sideways on a phone centred it on its full width, out of view.
+- **Visible:** `table-caption-start`; the table page's example "With a caption".
+- **Tests:** `tests/components/panels-polish.test.tsx`, `tests/component-css.test.mjs`, `tests/e2e/panels-polish.spec.ts`.
+
+**Δ-293 · CodeBlock takes a height limit.** `PROPOSED` · `code-block-height` · Q-15 · extends Δ-283.
+- **The rule.** `maxHeight` (React and static JS) and `max_height` (Python) set `--code-block-max-block-size` on the block, a CSS length or a number in px; its `pre` stops there and scrolls inside, in the Tab order as before. None by default. A static value loses `;`, `{` and `}`. GlobalVision's developer data capped its own at 256px.
+- **Visible:** `code-block-height`; the code-block page's example "A height limit".
+- **Tests:** `tests/components/code-block.test.tsx`, `tests/component-css.test.mjs`, `tests/static-build.test.mjs`, a shared Python case, `tests/e2e/panels-polish.spec.ts`.
+
+**Δ-294 · A static filter row folds into « Filtres (n) » and a bottom sheet on a phone.** `PROPOSED` · `static-filter-drawer` · Q-08 · extends Δ-282, the twin of Δ-152.
+- **The rule.** `udStatic.markup.filterBar({ ..., drawer: true, sheetId })` and Python `filter_bar(..., drawer=True, sheet_id=...)` write the trigger (`ud-filter-bar-trigger`, ghost, a ListFilter mask, 44 high) and a bottom `ud-sheet` with no close button inside the row (`data-drawer`). Under 768px the row shows only the trigger; the sheet holds the chips and "+ Filtre" while it is open and gives them back before the trigger when it closes, so the page's listeners on the row keep working. "Effacer" is disabled at 0, sends a cancelable `ud-filter-clear` `{ fields }`, removes the chips and puts the focus on "+ Filtre" (or "Terminé" when there is no add). "Terminé" closes the sheet and gives the focus back to the trigger. The count and the live line follow the chips, in the trigger's language (the row carries no `lang`). From 768px an open sheet closes. The words are `FILTER_BAR_WORDS`, the React drawer's own.
+- **Visible:** `static-filter-drawer`; the static catalog's order filters on a phone.
+- **Tests:** `tests/static-build.test.mjs` (the markup, the sheet holding the chips, the events, Effacer and Terminé), `tests/component-css.test.mjs`, two shared Python cases, `tests/e2e/panels-polish.spec.ts` (375 and 1280), `tests/e2e/static-twins.spec.ts`.
+
+**Δ-295 · `ud-divided`, D-118's line for any phone list.** `PROPOSED` · `static-divided-list` · Q-04 · extends D-118.
+- **The rule.** Under 768px each child of `.ud-divided` after the first takes the `--row-divider` above it, its padding above `--space-2` less the line, as a ListRows phone list; the list's own gap gives the space above the line. `data-divided="always"` keeps the line at every width. For a phone list that is not ListRows (Boutique's people, shop entries, kits), from one shared class rather than a local copy.
+- **Visible:** `static-divided-list`; the catalog's "Personnes inscrites".
+- **Tests:** `tests/component-css.test.mjs`, `tests/e2e/panels-polish.spec.ts`.
+
+**Δ-296 · A static row's controls have a keyboard route.** `PROPOSED` · `static-row-space` · Q-13 · amends D-86's Tab order for a row with nothing to open.
+- **The rule.** A `ListRow` with no `href` or `onOpen` (`data-static`, Δ-261) keeps its controls in the Tab order after its title, since it has no peek to hold them, unless it sits in a context menu's trigger (the menu is their route). Space on its title presses its first enabled control, unless the list ticks rows (`spaceTicks`, D-86 keeps Space ticking there), the event was handled, or the row is disabled. The static twin does the same: `dist/ud-static.js` mounts it on `.ud-list-row[data-static]`.
+- **Visible:** `static-row-space`.
+- **Tests:** `tests/components/panels-polish.test.tsx` (4), `tests/static-build.test.mjs`, `tests/e2e/panels-polish.spec.ts`.
+
+**Δ-297 · Four more static helpers.** `PROPOSED` · `static-helpers` · Q-16 · extends D-83.
+- **The rule.** `udStatic.markup.breadcrumbs`, `descriptionList` (`dense`), `pagination` and `listRow`, and the Python `breadcrumbs`, `description_list(dense=)`, `pagination` and `list_row`, write the markup `css/components.css` documents, the same bytes on both sides (11 shared cases). Pagination writes links from an `href` template (`"?page={page}"`), or buttons with `data-page` for the page's own script. `PAGINATION_WORDS`, `paginationRange` and `BREADCRUMBS_WORDS` are copies of the registry's, since the script carries no React; a test holds them equal and holds the static breadcrumbs and pagination to the elements and attributes of their React twins. The tools that wrote this markup by hand (Pages' breadcrumbs and specifications, Parquet's pages and attention rows) can call them. `static-admin.html`, `link_tabs()` and `board()` are not built.
+- **Visible:** `static-helpers` (a batch).
+- **Tests:** `tests/static-build.test.mjs` (the exact markup), 11 shared cases in `py/tests/cases.json`, `py/tests/test_udstatic.py`, `tests/components/panels-polish.test.tsx` (the words, the range for every page up to 14, the same elements as `Pagination` and `Breadcrumbs`).
+
+**Δ-298 · usePeek's first check waits for the address's item on a page the server rendered.** `PROPOSED` · `peek-hydration` · amends the review line of 2026-12-18 under Δ-265 ("It now runs on the first render and when the rows change"). Found by GlobalVision on v5.1.0.
+- **The gap.** Hydration's render reads `useSyncExternalStore`'s server snapshot, which holds no item. The first check ran there and was spent, and the address's item came on the next render, so it was never checked: an address naming a row the list never held stayed open after a full page load (GlobalVision contains it with `useHydratedIds`).
+- **The rule.** The first check runs on the first render whose item came from the address. When the hook mounts with no item while the address holds one, it waits for that item's render. An address with no item at mount spends the first check at once, so an item a later Back, Forward or press brings is never closed against the list in hand. The check also runs when the item changes; with the same rows it closes nothing, as before.
+- **Known limits, not fixed:** (a) a row the list held, now gone, named again by Back or Forward while the list read has the same rows stays open; (b) a row named while the list leaves it out, with no list read on the way, stays open until the rows change; (c) an address naming an item over an empty list keeps the peek open, since the close is skipped while `ids` is empty so a loading list is never closed. A v5.3 candidate for (c): `usePeek({ ids, ready })`, with a test for each side and a line in D-96's empty-list rule.
+- **Visible:** `peek-hydration`.
+- **Tests:** `tests/components/peek.test.tsx`, "on a page the server rendered" (4, `renderToString` then `hydrateRoot` against the address); "closes an item from the address the list never held" failed before.
+
+**Δ-299 · A ticked checkbox is ink.** `APPROVED` Kaleb, 2026-12-19, in chat: "Ok for ticked checkboxes" (`s1-checkbox-ink`, as built) · P-01, Q-05 · amends D-84.
+- **The rule.** A ticked or "some" box, React `Checkbox` and static `ud-checkbox`, fills `--foreground` with its tick in `--background`, never the accent: a tick is a state repeated down a column or a list, and a repeated element never carries the accent (D-09). It hovers to `color-mix(in oklab, var(--foreground) 88%, var(--background))` and presses to the same at 80%, held as the part's own custom properties `--checkbox-ink-hover` and `--checkbox-ink-pressed` on the box, not new tokens. Q-05 had proposed `--interactive-selected-border`; the review chose ink (P-01).
+- **Visible:** `s1-checkbox-ink`.
+- **Tests:** `tests/components/v520-s1.test.tsx`, "P-01: a ticked checkbox fills with ink"; `tests/e2e/v520-s1.spec.ts`, "P-01: a ticked checkbox is ink" (light and dark); `tests/e2e/workbench-controls.spec.ts` (the hover and the press now ink). The checkbox matrix baseline.
+
+**Δ-300 · A data table's checks rest hidden on a mouse.** `PROPOSED` · `s1-table-check` · P-03 · extends Δ-215 to tables.
+- **The rule.** From 768px with a fine pointer and hover, a row's check shows on the row pointed at or holding the focus, every row's once a row is ticked (`data-selecting` on the table), the header's on the table pointed at. Only the box fades (its own wrapper, the slot `data-table-check-box`), on `--motion-duration-fast`, so the column keeps its width, nothing moves, the check's press stays instant and the sticky cell keeps its opacity. Touch and phones keep them shown. Classes in `data-table.tsx`, since DataTable has no static twin.
+- **Visible:** `s1-table-check`.
+- **Tests:** `tests/components/v520-s1.test.tsx`, "P-03: the table's checks hide at rest"; `tests/e2e/v520-s1.spec.ts`, "P-03: the table's checks rest hidden on a mouse" (and on touch).
+
+**Δ-301 · A header's affordance glyph rests hidden on a mouse.** `PROPOSED` · `s1-header-glyphs` · P-08 (tables and the grid).
+- **The rule.** An unsorted column's ⇅ (`TableHead`, `ud-table-sort`) and the edit grid header's menu chevron show on the header's hover or focus, the chevron also while its menu is open; only the sorted column's arrow shows at rest. The glyph fades and keeps its room. Touch keeps them.
+- **Visible:** `s1-header-glyphs` (question; built as option a, the alternative keeps them at 40%).
+- **Tests:** `tests/components/v520-s1.test.tsx`, "P-08: a header's glyph shows on hover or focus, the sorted arrow always"; `tests/e2e/v520-s1.spec.ts`, its three tests (the table, the grid, the static table). The edit grid's matrix baseline.
+
+**Δ-302 · A grouped table keeps its groups on a phone.** `PROPOSED` · `s1-phone-groups` · P-20.
+- **The rule.** DataTable's phone list draws each group under a `ListRowGroup` heading in the desk's order, with its count and the desk's fold (one folded state); it pages 25 rows, the headings apart, and a group a page cuts starts the next page under its heading again. `mobile(row, context)` hears `context.grouping`, so a row leaves out the column the heading names (`DataTableMobileContext`). `groupHeadingLevel` (2, 3 or 4; default 2) sets the headings' level, as `Board` does: axe's heading order failed with h3 under the page's h1.
+- **Visible:** `s1-phone-groups`.
+- **Tests:** `tests/components/v520-s1.test.tsx`, "P-20: the phone list keeps the table's groups"; `tests/components/data-table.test.tsx`; `tests/e2e/v520-s1.spec.ts`, "P-20: a grouped table keeps its groups on a phone"; `tests/e2e/data-table.spec.ts` and `filters-and-views.spec.ts` (the phone list is one list per group).
+
+**Δ-303 · A row's check rings its square, on the title's line.** `PROPOSED` · `s1-check-ring` · P-06.
+- **The rule.** ListRow's selection check and the static row's draw the focus ring round the 20px square, 28px across, inside the row and clear of the title, not round the 44px target. Where a row stacks (the list under 40rem, the container query the row's own layout uses) and has a second line, the check's box runs from the row's top as tall as the top padding, the line (`1lh`) and the same again, so it centres on the title's line (less the row divider's width under it on a phone). The task tool's own check keeps its scenario's ring.
+- **Visible:** `s1-check-ring`.
+- **Tests:** `tests/components/v520-s1.test.tsx`, "P-06: a row's check rings its square and sits on the title's line"; `tests/e2e/v520-s1.spec.ts`, "P-06" at 375; `tests/e2e/list-row.spec.ts` (the ring on the square). The list-row matrix baseline.
+
+**Δ-304 · CheckboxField, in core.** `PROPOSED` · `s1-checkbox-field` · Q-06.
+- **The rule.** `CheckboxField` (`checkbox-field`, in `core` beside `Checkbox`) is a checkbox and its words on one line, the whole line the press: the React twin of `ud-checkbox-field`. The box lines up with the text above it, the words sit `--space-2` after it, the line hovers and presses the box, and the ring goes round the 20px square. The checkbox's props and ref go to the box, `className` to the line. Its target is pulled out on the start side by `calc((var(--touch-target-min) - 1.25rem) / -2)`, into the container's padding, so it must not meet an `overflow: hidden` edge. The static `ud-checkbox-field` takes the same alignment and spacing.
+- **Visible:** `s1-checkbox-field` (question; built as option a, a part of its own; the alternative is a `label` prop on `Checkbox`).
+- **Tests:** `tests/components/checkbox-field.test.tsx`, "CheckboxField (v5.2.0 Q-06)"; `tests/e2e/v520-s1.spec.ts`, "Q-06: CheckboxField lines its box up with the text above"; `scripts/test-registry.mjs` (the item, its `core` files).
+
+**Δ-305 · A ticked row's tag sits on the card.** `PROPOSED` · `s1-ticked-tag` · the review's ticked-row line.
+- **The rule.** On a ticked list row and a selected table row a subtle tag's tint (a `Badge` or `StatusBadge`, React and static) gives way to `--card`, its words in its tone's text (AA on the card in every profile), so its tint never merges into the selected fill. The solid tag and the icon status keep their look.
+- **Visible:** `s1-ticked-tag` (question).
+- **Tests:** `tests/components/v520-s1.test.tsx`, "the ticked row's tag sits on the card"; `tests/contrast.test.mjs`; `tests/e2e/v520-s1.spec.ts`, "the ticked row's tag" (light and dark).
+
+**Δ-306 · Two or more figures side by side are a MetricGroup.** `PROPOSED` · `v520-metric-group` · Q-01, P-02 · under D-71.
+- **The rule.** `MetricGroup` (`metric-group`, in `core`, installs `card` and `metric-card`) holds several figures read together in one surface, parted by 1px `--row-divider` lines between columns and rows, never on the outer edge. It renders `Card` (the slot `card`, plus `data-metric-group`), wears `ud-metric-group` and is `role="group"` named by its `aria-label`. Cells by the room the group has (a container query): one to a row under 20rem, two from 20rem, four from 40rem; a group that fills one row shares it (three figures are thirds), several rows keep their columns. A lone figure may be a `MetricCard`. Inside a card a MetricCard or `ud-metric-card` is flat: no fill, edge, corners, shadow or padding of its own (D-71, no card inside a card). The figure is `min(--text-h1, 1.5rem)`: 20px in operations (a fixed 24px, above the page's own h1), still 24px in presentation, and wraps in its cell. The static twin `ud-metric-group`: `udStatic.markup.metricGroup({ metrics, label, lang })` and Python `metric_group(metrics, label=None, lang='fr')`. `examples/static-catalog.html`'s "La semaine en chiffres" is one group. Loose MetricCards side by side in a card draw no line between them: their grid is the page's, so MetricGroup owns the lines. `container-type: inline-size` takes the group's width from its column, never its content.
+- **Kaleb, on Boutique:** "The first card, each items don't have seperation is that our design system like that no outline or whatsoever".
+- **Visible:** `v520-metric-group` (question).
+- **Tests:** `tests/components/metric-group.test.tsx` (5), `tests/component-css.test.mjs` ("the metric group: one surface, ..."), `tests/static-build.test.mjs` ("Metric group: the static twin ..."), `py/tests/test_udstatic.py` (`MetricGroup`, 2) and two shared cases, `scripts/test-registry.mjs`, `tests/workbench/coverage.test.ts`.
+
+**Δ-307 · A count is a plain muted figure, never a box; the empty state's icon is bare.** `PROPOSED` · `v520-plain-counts` · P-07 · amends D-72's Counter wording, D-95's empty state and Δ-275's placeholder.
+- **The rule.** `Counter` and `ud-counter` are a plain figure in `--muted-foreground`, tabular, still `--counter-height` high, with no fill, no corners and no least width: the label beside it says what it counts. The neutral fill was 1.03:1 on the canvas and 1.16:1 on white, so the same count looked boxed on the current nav item and bare beside it, and boxed everywhere in dark. Nav items, list group headings and tabs that show a Counter change with it. `EmptyState`'s and `ud-empty-state-icon`'s cause icon is drawn bare, 24px, muted, with no disc (the disc was invisible on the queue's canvas). NavItem's `countLoading` placeholder, the last box where a count goes, is the Skeleton's own muted bar, `--counter-height` high and about one figure wide (`w-4`), so the room reads as a figure to come (the lead, `e6c48e4`).
+- **Visible:** `v520-plain-counts`.
+- **Tests:** `tests/components/nav-and-appearance.test.tsx` (the Counter block; "countLoading holds the counter's room ..."), `tests/component-css.test.mjs` ("the counter is a plain muted figure, no box, ..."), `tests/contrast.test.mjs`, `tests/e2e/workbench-shell.spec.ts` (the plain figure). The list-row, counter and nav-item matrix baselines.
+
+**Δ-308 · No results says what its action clears.** `PROPOSED` · `v520-clear-search` · P-22 · under D-95.
+- **The rule.** `EmptyState` takes `clears="search"` and the word `clearSearch` ("Effacer la recherche", "Clear search", in `EMPTY_STATE_WORDS`, overridable by `words.clearSearch`): a search that left nothing, with no filter set, offers to clear the search instead of filters nobody set. `clears="filters"` stays the default. The page knows which is set: the job queue passes `clears` and `onClear` and the part writes the word (the lead, `44a0aac`).
+- **Visible:** `v520-clear-search`.
+- **Tests:** `tests/components/figures-and-records.test.tsx`; `tests/components/v520-lead.test.tsx`, "P-22: the job queue's empty state says what it clears" (failed before the wiring).
+
+**Δ-309 · A record's header names the job once.** `PROPOSED` · `v520-record-once` · P-11 · under D-102.
+- **The rule.** A record's header names the job: its title, its one status, the client under it. The properties hold the rest; the due date comes up in the header only when it is late ("Overdue · date"). From 1024px the record's top inset is on its header and its sidebar (`--surface-padding`, `record-layout` and `ud-record`), so the sidebar's 1px rule starts at the line above the record, not 17px under it; a page puts the record flush under that line from 1024px (OpsRecord's pane inset drops its top there).
+- **Visible:** `v520-record-once`.
+- **Tests:** `tests/component-css.test.mjs` ("the record carries its own top inset on its columns, ..."); `tests/e2e/record.spec.ts` (the header shows the client alone and "Overdue" once late; the rule's start, the table's two edges, every property's start).
+
+**Δ-310 · A table in a card keeps the card's inset and its fill.** `PROPOSED` · `v520-record-once`, `v520-total-band` · P-11, the record's total band · under D-71.
+- **The rule.** In a card (`ud-card` or `Card`), a table's first and last cells (static `ud-table` or React `Table`, so every DataTable in a Card) take the card's inset, `--surface-padding`, so the words start under the card's title and the figures end at its inset (they sat 4px left of it). The total band (`tfoot`, `TableFooter`) takes the card's own fill, marked by its 1px rule and its weight, in light and dark alike: its `--muted` band vanished on the card in light and showed a step lighter in dark. The rule sits beside the record layout in `css/components.css`, not in the table's own block.
+- **Visible:** `v520-total-band`, and the table's edges in `v520-record-once`.
+- **Tests:** `tests/component-css.test.mjs` (the table in a card and the total band); `tests/e2e/record.spec.ts` (the table's two edges).
+
+**Δ-311 · A due date that is not near takes the colour around it.** `PROPOSED` · `v520-due-ink` · P-12 · clarifies D-99's scope, no rule change.
+- **The rule.** `DueDate` with status `none` takes the colour of where it sits instead of the muted text: still muted in a list row's or a board card's meta, which are muted themselves, and ink in a property's value (D-97), where the muted date read as "no due date set". Soon, today, overdue and done keep their looks. The record's Due property and the DatePicker's `due` ghost trigger show the date in ink.
+- **Visible:** `v520-due-ink`.
+- **Tests:** `tests/components/due-and-relative.test.tsx`.
+
+**Δ-312 · In a record's header the status is the one box, and the title row wraps.** `PROPOSED` · `v520-record-header` · P-17 · under D-102 and D-75.
+- **The rule.** `AppShellHeader`'s title row wraps (`flex-wrap`, 4px between lines): the status icon stays at the title's start and the badge drops under a long title instead of squeezing it (at 375 the title was squeezed to about 150px and three lines). The slot before the title (`status`) takes an icon only; the record's one box is the `badge`, after the title. A category is words in the description ("Brodé · Club de soccer ..."), as the workbench's app-shell-header and presence pages show (the presence page by the lead, `a58832d`).
+- **Visible:** `v520-record-header`.
+- **Tests:** `tests/components/figures-and-records.test.tsx`, "AppShellHeader's title row wraps instead of squeezing the title (P-17)"; `tests/components/v520-lead-frame.test.tsx`, "P-17 on the presence page ..." (failed before).
+
+**Δ-313 · The state most rows rest in takes no box.** `PROPOSED` · `v520-resting-state` · Q-11 · amends D-75.
+- **The rule.** An absence (no draft, no order) or the state most rows rest in is muted plain text, or nothing: a box marks a state worth seeing, and a column of the same box on every row is noise. No code: `StatusBadge` already has the tag and the icon looks, and plain muted text is the page's own. DESIGN.md "Labels on a row" says it.
+- **Evidence:** Boutique's staff list (« Pas de brouillon » on 10 of 13 rows) and the organizer's dashboard (« Aucune commande » 4 times, « Envoyée » 4 times); Kaleb's "too many labels".
+- **Visible:** `v520-resting-state` (question).
+- **Tests:** none; a rule sentence.
+
+**Δ-314 · CommittedInput shows the value the page kept.** `PROPOSED` · `v520-figures-batch` · Q-14 · under Δ-267.
+- **The rule.** `onCommit` may return, or resolve to, the value the page kept (a figure clamped to its range, rounded or made whole; a text set in capitals), and the field shows it, even when the page's value does not move. Only the field's own kind counts: a string for text, a finite number or `null` for a figure; anything else (`undefined`, a response object) leaves the committed value showing, as before. Additive. GlobalVision can drop `settleFigure`'s refusal and return `fitFigure`'s figure.
+- **Visible:** `v520-figures-batch`, its first line; `?component=committed-input`, "The page keeps another figure".
+- **Tests:** `tests/components/committed-input.test.tsx`, "CommittedInput shows the value the page kept (Q-14)".
+
+**Δ-315 · Tabs are underlined by default.** `PROPOSED` · `v520-tabs-default` · Q-03 · amends D-92's v4.2.0 note.
+- **The rule.** With no `variant`, `TabsList` is the underline look, the words over a 2px line (D-92's sections look). `variant="track"` is deprecated and goes in v6.0.0; a screen that wants it passes it. A `TabsList` restyled with a `grid-cols-*` class or a fill other than `bg-transparent` or `bg-none` is a choice of views, which is `ChoiceGroup variant="segmented"`: the checker warns (`tabs-as-choice`). The checker gains a warning level: a finding with `level: "warning"` prints `warning:` and never fails the exit code (`docs/checker-rules.md`).
+- **For GlobalVision:** 16 `TabsList` call sites take the default and change look at the bump; the checker warns on five of them, each a choice of two or three views that becomes a segmented ChoiceGroup or passes `variant="track"` until it moves. **For Boutique:** two call sites take the underline look.
+- **Visible:** `v520-tabs-default` (question; built as option a).
+- **Tests:** `tests/components/search-and-tabs.test.tsx` (a `TabsList` with no variant is the underline); `tests/checker.test.mjs` (`tabs-as-choice` and the warning level).
+
+**Δ-316 · A part that scrolls sideways fades the edge that hides content.** `PROPOSED` · `v520-view-tabs-fade`, `v520-board-fade` · P-09, the board's end note.
+- **The rule.** `ViewTabs`' nav, `Board` and the static `ud-board` fade their last `--space-8` (32px) while content is hidden past the end, and their first once scrolled: a CSS mask (`black` to `transparent`), so it reads any background and works in forced colours (the Δ-98 test exempts these gradients). One core, `overflow-edges.ts` (in `core`): `watchOverflowEdges(element)` marks `data-overflow-start` and `data-overflow-end` while content is hidden past an edge (1px of slack; right to left read as its distance), on scroll, resize and a child added. `ViewTabs` and `Board` install it; `dist/ud-static.js` runs it on `ud-board`.
+- **Visible:** `v520-view-tabs-fade`, `v520-board-fade`.
+- **Tests:** `tests/components/overflow-edges.test.ts`, "watchOverflowEdges"; `tests/components/saved-views.test.tsx`, `tests/components/board.test.tsx`; `tests/component-css.test.mjs`, "a board fades the end that hides columns, ..."; `tests/static-build.test.mjs`, "Board: a static ud-board marks the end that hides columns, ...". The board matrix and ops-board baselines.
+
+**Δ-317 · An open nav group's chevron shows on hover or focus.** `PROPOSED` · `v520-nav-chevrons` · P-08 (the nav group chevrons) · amends D-69's NavGroup.
+- **The rule.** `NavGroup`'s chevron, and the static `ud-nav-group`'s, hides while the group is open and its heading is neither hovered nor focused, on a device with hover (`@media (hover: hover)`); a folded group keeps it, and touch always shows it. It fades on `--motion-duration-fast`.
+- **Visible:** `v520-nav-chevrons`.
+- **Tests:** `tests/components/nav-and-appearance.test.tsx`; `tests/component-css.test.mjs`, "an open static nav group's chevron shows on hover or focus ...". Every operations page with a sidebar at a desk width changes picture.
+
+**Δ-318 · In operations a disclosure leads with its chevron.** `PROPOSED` · `v520-disclosure` · Q-09.
+- **The rule.** A chevron at a row's end, pointing right, reads as a link to another page. Under `data-design="operations"`, `ud-disclosure` (and `Disclosure`, which writes it) draws the chevron before the title, as the list group's toggle and `Fold` do; it still turns, fast. Presentation keeps it at the end, for a question and its answer.
+- **Visible:** `v520-disclosure`.
+- **Tests:** `tests/component-css.test.mjs`, "operations leads a disclosure with its chevron; presentation keeps it at the end (Q-09)". The `ops-record-375` operations baselines.
+
+**Δ-319 · In operations, choice rows are one group.** `PROPOSED` · `v520-choice-rows` · Q-02 · amends D-59.
+- **The rule.** Under `data-design="operations"`, `ChoiceGroup variant="rows"` (and `ud-choice-group[data-variant="rows"]`) is one box on `--border` and `--radius`, its rows parted by `--row-divider` lines, as a table's; no edge, corners or inset ring on a row; the chosen row keeps its mark and fill, and the focus ring sits inside the group's edge. The same rules draw React and static, through the `data-slot` and `data-variant` both write. Presentation keeps a box per row (D-59).
+- **Visible:** `v520-choice-rows`.
+- **Tests:** `tests/component-css.test.mjs`, "operations draws rows as one group with dividers, for the React and the static twin alike (Q-02)". The choice-group matrix baseline.
+
+**Δ-320 · The Appearance section is a registry part.** `PROPOSED` · `v520-appearance` · Q-07 · amends D-70 and Δ-274.
+- **The rule.** `AppearanceSettings` (`appearance-settings`, in `core` with `appearance-core.ts`) is the Appearance section every tool uses instead of copying `examples/appearance-settings.tsx`: Thème (Clair, Sombre, Système), then Densité (Standard, Compacte, and Automatique first where `compactScreens` names a screen that opens compact), both `ChoiceGroup variant="segmented"`, then the single keys' switch (D-88, on by default where `density` is). It reads the app's `AppearanceProvider` (`useAppearanceContext()`), so a page and its settings share one choice, each applied at once and kept under the provider's `storageKey`: no save button, no accent. `density={false}` for a tool with no rows, `heading={false}` inside D-119's toolbar Dialog, `account` for the account sentence, `lang` and `words`. The heights are in the note ("44 px en Standard et 36 px en Compacte"), so the segments stay short. The words and the order live in `appearance-core.ts` (no React), which the static twin reads: `ud-appearance`, written by `udStatic.markup.appearance(...)` and Python `appearance(...)`, run by `dist/ud-static.js`, reads the stored choice under the section's `data-storage-key` (the tool's own key, so a choice made before carries over), writes `data-theme` and `data-density` on `<html>`, stores each change as the hook does and follows the device while Système is chosen. The static twin has no switch and keeps a stored `singleKeys` as it found it. The example composes the part under its own provider.
+- **Open:** a static page should set the stored theme before first paint; the React side has `appearanceScript()`, and no static helper is built.
+- **Visible:** `v520-appearance` (question; built as option a).
+- **Tests:** `tests/components/appearance-settings.test.tsx` (the part, `appearance-core.ts`, the static twin); `tests/static-build.test.mjs`, the two "Appearance:" tests; `tests/component-css.test.mjs`, "the Appearance section lays its title, fields and switch on the spacing roles (Q-07)"; `py/tests/test_udstatic.py` (`Appearance`, 3) and three shared cases; `scripts/test-registry.mjs`.
+
+**Δ-321 · Steps go two by two under 40rem.** `PROPOSED` · `v520-floor` · P-24.
+- **The rule.** `ud-steps` (and `Steps`) is a two-column grid under 40rem, so no step is left alone on a line; each step's mark keeps its size at the start of its cell.
+- **Visible:** `v520-floor`, with the press screen's own changes (a larger settings title, only a waiting job tagged, taller rows).
+- **Tests:** `tests/components/ops-pages-v520.test.tsx`, "the floor (P-24)". The ops-floor baselines.
+
+The next derived ID is Δ-322.

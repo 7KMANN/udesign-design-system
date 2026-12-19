@@ -157,7 +157,7 @@ const MIRROR = {
   // Δ-283 (proposed): the code block and inline code, worn by CodeBlock and Code themselves.
   "code-block": ["ud-code-block", "ud-code"],
 
-  // v5.2.0 (Q-01, Δ-? proposed): several figures in one surface, worn by MetricGroup itself.
+  // v5.2.0 (Q-01, Δ-306 proposed): several figures in one surface, worn by MetricGroup itself.
   "metric-group": ["ud-metric-group"],
 
 }

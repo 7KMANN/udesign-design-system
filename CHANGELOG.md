@@ -1,5 +1,136 @@
 # Changelog
 
+## Unreleased: v5.2.0
+
+The look-and-feel fixes the v5.2.0 review found (ECH-527; the findings in `docs/research/2026-12-components/v5.2.0-review/`, P-01 to P-25 from live shots of the ops pages and the workbench, Q-01 to Q-16 from the projects gallery, Kaleb's notes and every tool's `DS-GAP` marks; the plan `docs/superpowers/plans/2026-12-19-v5.2.0-polish-build.md`), built on the branch `feat/v4-waves` on top of v5.1.0, unreleased: it is released on Kaleb's go, once he answers `?approve=v5-2-0`. A minor: every new prop and option is optional and its absence keeps v5.1.0's behaviour, except `TabsList`, whose default look becomes the underline (Changed). Four slices built it overnight (panels, tokens and static; selection and tables; figures and records; navigation and choices), then the lead built what fell between them. Each change is a record in `docs/v2/DECISIONS.md` round 34: Δ-299, the ink checkbox, is `APPROVED` (Kaleb, 2026-12-19: "Ok for ticked checkboxes"); Δ-287 to Δ-321 otherwise stay `PROPOSED` until Kaleb answers the approval list, every change you can see, with its pictures before and after.
+
+### Added
+
+- **`metric-group`, in `core`** (Δ-306): `MetricGroup`, several figures read together in one surface, parted by 1px `--row-divider` lines between columns and rows, never an outer edge. It renders `Card` (`data-metric-group`), wears `ud-metric-group` and is `role="group"` named by its `aria-label`. One figure to a row under 20rem, two from 20rem, four from 40rem (a container query); a group that fills one row shares it. Static twin `ud-metric-group`: `udStatic.markup.metricGroup({ metrics, label, lang })` and the Python `metric_group(metrics, label=None, lang='fr')`.
+- **`checkbox-field`, in `core`** (Δ-304): `CheckboxField`, a checkbox and its words on one line, the whole line the press (`<CheckboxField name="public">Public</CheckboxField>`), the React twin of `ud-checkbox-field`. The box lines up with the text above it, the words sit `--space-2` after it, the ring goes round the 20px square. The checkbox's props and ref go to the box, `className` to the line.
+- **`appearance-settings`, in `core`** (Δ-320): `AppearanceSettings`, the Appearance section every tool uses instead of copying `examples/appearance-settings.tsx`: Thème (Clair, Sombre, Système), then Densité (Standard, Compacte, and Automatique first where `compactScreens` names a screen that opens compact), both segmented, then the single keys' switch. It reads the app's `AppearanceProvider`, so each choice applies at once and is kept under the provider's `storageKey`. `density={false}`, `heading={false}`, `account`, `lang` and `words` (`AppearanceWords`); the words and the order live in `appearance-core.ts`, in `core`. Static twin `ud-appearance`: `udStatic.markup.appearance({ storageKey, defaultTheme, defaultDensity, density, compactScreens, heading, lang, id })` and the Python `appearance(...)`; `dist/ud-static.js` reads the choice kept under the section's `data-storage-key`, writes `data-theme` and `data-density` on `<html>` and keeps each change as the hook does. `js/static/choice-group.ts` exports `select(group, value)`, which marks a choice with no `change` event.
+- **`overflow-edges.ts`, in `core`** (Δ-316): `watchOverflowEdges(element)` marks `data-overflow-start` and `data-overflow-end` while content is hidden past an edge, on scroll, resize and a child added. `ViewTabs` and `Board` install it; `dist/ud-static.js` runs it on `ud-board`.
+- **The peek's header draws its edge** (`peek`, Δ-288): docked, `--header-divider` under the header, in line with the list's tab row; in the phone drawer the same line once the body has scrolled under it, none at rest (`data-scrolled`).
+- **CodeBlock `maxHeight`** (`code-block`, Δ-293): a height after which the block scrolls in its own box, a CSS length or a number in px (`--code-block-max-block-size`). The static twin takes `maxHeight`, the Python `max_height`.
+- **A static filter row folds on a phone** (`ud-filter-bar`, Δ-294): `udStatic.markup.filterBar({ ..., drawer: true, sheetId })` and the Python `filter_bar(..., drawer=True, sheet_id=...)` add « Filtres (n) » and a bottom `ud-sheet` inside the row. Under 768px the row is that button alone; the sheet holds the chips and "+ Filtre" while it is open. "Effacer" sends a cancelable `ud-filter-clear` `{ fields }`, then removes the chips; "Terminé" closes the sheet. From 768px the row is as before.
+- **`ud-divided`** (Δ-295): D-118's line for a phone list that is not ListRows. Under 768px each child after the first takes the `--row-divider` above it, on D-118's padding; `data-divided="always"` keeps it at every width.
+- **A static row's controls get a keyboard route** (`list-row`, Δ-296): a row with nothing to open (`data-static`) keeps its controls in the Tab order after its title, and Space on its title presses its first control that works, unless the list ticks rows. The static twin does the same (`.ud-list-row[data-static]`, mounted by `dist/ud-static.js`).
+- **Four more static helpers** (Δ-297): `udStatic.markup.breadcrumbs`, `descriptionList` (`dense`), `pagination` and `listRow`, and the Python `breadcrumbs`, `description_list(dense=)`, `pagination` and `list_row`, the same bytes on both sides. Pagination writes links from an `href` template (`"?page={page}"`), or buttons with `data-page` for the page's own script.
+- **`EmptyState` `clears`** (Δ-308): `clears="search"` and the word `clearSearch` ("Effacer la recherche", "Clear search") for a search that left nothing with no filter set; `clears="filters"` stays the default. The word is in `EMPTY_STATE_WORDS` and `words.clearSearch`.
+- **`CommittedInput` shows the value the page kept** (`committed-input`, Δ-314): `onCommit` may return, or resolve to, the value the page kept (a figure clamped, rounded or made whole; a text in capitals), and the field shows it. Only the field's own kind counts; anything else leaves the committed value showing, as before.
+- **`DataTable`** (Δ-302): `mobile(row, context)` hears `context.grouping` (`DataTableMobileContext`), the column the phone list's headings name, so a phone row leaves it out; `groupHeadingLevel` (2, 3 or 4; default 2) sets the level of those headings. Its words gain `checkColumn` ("Sélection", "Selection"), the check column's hidden header while there is nothing to tick.
+- **A checker warning, `tabs-as-choice`** (Δ-315): a `TabsList` with a `grid-cols-*` class or a fill other than `bg-transparent` or `bg-none` is a choice of views drawn as tabs, which is `ChoiceGroup variant="segmented"`. The checker has a warning level: a warning prints `warning:` and never fails the exit code (`docs/checker-rules.md`).
+
+### Changed
+
+- **`TabsList` is underlined by default** (`tabs`, Δ-315): with no `variant`, tabs are the words over a 2px line. `variant="track"` is deprecated and goes in v6.0.0; a screen that wants the track passes it.
+- **Operations dark: the tones lift and the lines step back** (Δ-287): the hover and open row `#25221c` (1.13:1 on the panel, from `#221f1b`) and the pressed step `#292423` (from `#27231f`); a card in the work panel (`--panel-card`) `#211e1a`, lighter than the panel instead of darker; `--muted` and the board's columns `#211e1a` (from `#1e1b18`); `--border`, the row divider and the header divider `#3d362d` (1.50:1, from `#474036` at 1.75:1). Light and presentation do not change.
+- **A ticked checkbox is ink** (`checkbox`, static `ud-checkbox`, Δ-299, amends D-84): a ticked or "some" box fills `--foreground` with its tick in `--background`, never the accent; it hovers to ink at 88% and presses to ink at 80%, mixed into the page colour.
+- **A data table's checks rest hidden on a mouse** (`data-table`, Δ-300, extends Δ-215): from 768px a row's check shows on the row pointed at or focused, every one once a row is ticked, the header's on the table pointed at. The box only fades, so the column keeps its width; touch and phones keep them shown.
+- **A header's sort and menu marks rest hidden on a mouse** (`table`, static `ud-table-sort`, `edit-grid`, Δ-301): an unsorted column's ⇅ and the grid header's chevron show on the header's hover or focus, the chevron also while its menu is open; the sorted arrow always shows. Touch keeps them.
+- **A grouped table keeps its groups on a phone** (`data-table`, Δ-302): each group under a `ListRowGroup` heading with its count and the desk's fold, 25 rows a page, the headings apart; a group a page cuts starts the next page under its heading again.
+- **A row's check rings its square, on the title's line** (`list-row`, static list row, Δ-303): the focus ring goes round the 20px square, not the 44px target; where a row stacks with a second line, the check sits on the title's line.
+- **A ticked row's tag sits on the card** (`list-row`, `table`, React and static, Δ-305): a subtle `Badge` or `StatusBadge` on a ticked list row or a selected table row takes `--card`, its words in its tone's text.
+- **The static `ud-checkbox-field`** (Δ-304): the box lines up with the text above it, the words sit `--space-2` after it, the ring goes round the square.
+- **A figure inside a card is flat** (`metric-card`, static `ud-metric-card`, Δ-306): inside a card or a group a MetricCard draws no fill, edge, corners, shadow or padding of its own (D-71); its root carries `data-metric`. The figure is `min(--text-h1, 1.5rem)`: 20px in operations (it was 24px, above the page's h1), still 24px in presentation, and it wraps in its cell.
+- **A count is a plain muted figure** (`counter`, `ud-counter`, Δ-307): no fill, no corners, no least width, still `--counter-height` high. Nav items, list group headings and tabs that show a Counter change with it. NavItem's `countLoading` placeholder is the Skeleton's own muted bar, a figure's size.
+- **The empty state's icon is bare** (`empty-state`, `ud-empty-state-icon`, Δ-307): 24px, in the muted text, with no disc.
+- **A due date that is not near takes the colour around it** (`due-date`, Δ-311): still muted in a row's or a card's meta, ink in a property's value; the DatePicker's `due` ghost trigger shows it in ink. Soon, today, overdue and done keep their looks.
+- **A dialog's title outranks an error inside it** (`dialog`, `alert`, static twins, Δ-290): in operations `DialogTitle` is `--text-h2`, and an `AlertTitle` is the body size in both designs. Presentation's dialog, `SheetTitle` and the drawer's title keep `--text-h3`.
+- **The undo toast keeps its line** (`toaster`, `udStatic.toast.undo`, Δ-291): "Annuler" no longer carries the Ctrl and Z keycaps; the shortcut is in `aria-keyshortcuts`, and the button's `title` says "Ctrl+Z", or "⌘Z" on a Mac.
+- **A table's caption starts at the table's start** (`table`, `ud-table`, Δ-292): `text-align: start`, so a wide table on a phone keeps its caption in view.
+- **Sideways scrolling fades the edge that hides content** (`saved-views` `ViewTabs`, `board`, static `ud-board`, Δ-316): the last 32px (`--space-8`) fade while content is hidden past the end, the first once scrolled. A mask, so it reads any background and forced colours.
+- **In operations, choice rows are one group** (`choice-group`, static `ud-choice-group`, Δ-319, amends D-59): `variant="rows"` is one box on `--border` and `--radius`, its rows parted by `--row-divider` lines; the chosen row keeps its mark and fill. Presentation keeps a box per row.
+- **In operations a disclosure leads with its chevron** (`disclosure`, `ud-disclosure`, Δ-318): before the title, as a list group and `Fold` do; presentation keeps it at the end.
+- **An open nav group's chevron shows on hover or focus** (`nav-item` `NavGroup`, static `ud-nav-group`, Δ-317): on a device with hover; a folded group keeps it, and touch always shows it.
+- **Steps go two by two under 40rem** (`steps`, `ud-steps`, Δ-321), so no step is left alone on a line.
+- **The edit grid's phone "•••"** (`edit-grid`): a 32px box with its 44px target from a `::before`, so a stacked row is 70px, not 82 (P-10, under D-118).
+
+### Fixed
+
+- **`BulkBar` on a desk no longer covers the last row** (`bulk-bar`): at the end of the pane the row scrolls clear of the floating bar with a 16px gap (D-87).
+- **`DataTable` loading and empty** (Δ-180): a loading number column draws its bar at the figures' side, and a loading or empty table draws no select-all box, only the column's hidden name.
+- **`EditGrid`** (D-112): a locked row's lock sits after its words (before a figure, so the figures keep their edge), so its words start where every row's do; a computed total is in the text colour at weight 500; on a phone the lock is trailing meta; the grid fills its pane, the widths as minimums and the last column taking the rest.
+- **`editable-text` and the ghost `time-field`** line their words up with a ghost Picker's and with the labels, not 1px to the right.
+- **usePeek on a page the server rendered** (`peek`, Δ-298): an address naming a row the list never held no longer stays open after a full page load; the first check waits for the address's item. Found by GlobalVision on v5.1.0.
+- **A record's title row wraps** (`app-shell` `AppShellHeader`, Δ-312): the badge drops under a long title instead of squeezing it; the status icon stays at the title's start. `status` is an icon only; the record's one box is the `badge`, after the title.
+- **A table in a card keeps the card's inset and fill** (`table`, static `ud-table`, Δ-310): its first and last cells take the card's inset, and its total row the card's own fill, marked by its 1px rule and its weight, in light and dark alike.
+- **The record's top inset is on its columns** (`record-layout`, `ud-record`, Δ-309): from 1024px on its header and its sidebar, so the sidebar's rule starts at the line above the record. A page puts the record flush under that line from 1024px.
+- **The peek's title takes the focus with no ring** (`peek`, Δ-289): a heading no one acts on, focused only so a screen reader starts there; a transparent outline keeps one in forced colours.
+
+### Rules
+
+- **The state most rows rest in takes no box** (Δ-313, amends D-75): an absence (no draft, no order) or the state most rows rest in is muted plain text, or nothing; a box marks a state worth seeing. DESIGN.md "Labels on a row".
+- **Two or more figures side by side are a MetricGroup** (Δ-306): one surface, never a row of tiles. DESIGN.md "Metric roles".
+
+### Showcase
+
+- **The job queue** (`OpsQueue`): no keycap legend and no sort sentence above the rows; the list names its keys in `aria-keyshortcuts`, and a filter or a search shows "3 of 14 jobs" (P-04). The rows, the view bar, the filter bar and the count start at `--surface-padding` (P-10). On a phone the owner is its 24px avatar alone (P-19). Blanks ordered takes `info`, so only In production is purple. Its empty state says "Clear search" for a search alone (Δ-308). The list takes the pane's free height, so the bulk bar rests at its foot (P-14).
+- **The press screen** (`OpsFloor`, P-24): "Press settings" is `ud-h2`, "Next in queue" tags only a job that waits, and its rows take 16 above and below.
+- **The record** (`OpsRecord`, Δ-309): the header keeps the title and its one status with the client under it; the due date stays in the properties and comes up in the header only once late.
+- **The cost page** (`OpsCosts`, P-10): on a phone the list takes no inset of its own, so the titles start at the rows' 16px.
+- **`examples/static-catalog.html`**: "La semaine en chiffres" is one `ud-metric-group`; the order filters fold on a phone; "Personnes inscrites" uses `ud-divided`.
+- **The production table** (`OpsTable`, Δ-302): its phone row names the job (quantity and garment) with the client after it, and leaves its status to the heading when grouped by status.
+- New workbench pages: `metric-group`, `checkbox-field` and `appearance-settings`; new examples on `committed-input` ("The page keeps another figure"), `empty-state` ("Filters left nothing", "French words"), `app-shell-header` ("Record, a long title, 375px"), `table` ("With a caption") and `code-block` ("A height limit"). The record header on `app-shell-header` and `presence` shows one status after the title and the category in the line under it.
+
+### For GlobalVision
+
+- Pull `core` again (`metric-group`, `checkbox-field`, `appearance-settings` and `overflow-edges.ts` are new), then `data-table`, `edit-grid` and `board`: every item in Added, Changed and Fixed.
+- **Tabs** (Δ-315): 16 `TabsList` call sites take the underline look at the bump: `app/[lang]/communications/leads/settings/page.tsx:279`, `app/[lang]/finance/accounting/production-costs/components/production-task-manager.tsx:450`, `app/[lang]/finance/accounting/production-costs/page.tsx:1446`, `app/[lang]/maintenance/radicale-sync/page.tsx:328`, `app/[lang]/page-client.tsx:271`, `components/echelon/activity-stream.tsx:65`, `components/echelon/dev/dev-view.tsx:104`, `components/leads/dashboard/daily-briefing.tsx:133`, `components/leads/discovery-map.tsx:658`, `components/leads/lead-form.tsx:562`, `components/leads/settings/leads-settings-dialog.tsx:313`, `components/parcels/parcel-dashboard.tsx:460`, `components/section-page.tsx:306`, `components/ss-activewear/ss-dashboard.tsx:398`, `components/ss-activewear/ss-detail-dialog.tsx:423`, `components/xkeyscore/analytics/competitor-intelligence/competitor-dashboard.tsx:199`. The checker warns on five (`production-task-manager.tsx:450`, `radicale-sync/page.tsx:328`, `discovery-map.tsx:658`, `lead-form.tsx:562`, `ss-dashboard.tsx:398`): each is a choice of two or three views and becomes `ChoiceGroup variant="segmented"`, or passes `variant="track"` until it moves.
+- **CommittedInput** (Δ-314): `lib/finance/calculator-ui/committed-figure.ts` can drop `settleFigure`'s refusal and its `DS-GAP` mark, and return `fitFigure`'s figure from `onCommit`.
+- **usePeek** (Δ-298): the hydration case `useHydratedIds` contains (`components/shop/shared/use-list-peek.ts`) is fixed here; an address naming an item over an empty list still keeps the peek open (the record's limit (c)).
+- **MetricGroup** (Δ-306): `components/dashboard/rollup-tab.tsx:93`, `app/[lang]/finance/accounting/personal-costs/components/cost-summary-cards.tsx` and `app/[lang]/finance/accounting/company-costs/page.tsx:527`, where figures sit side by side.
+- **CodeBlock** (Δ-293): the developer data gets its 256px cap back with `maxHeight="16rem"`.
+- **AppearanceSettings** (Δ-320): `components/appearance-settings.tsx`, a copy of the example, becomes the part.
+- **The ticked box, the checkbox with its words and the disclosure** (Δ-299, Δ-304, Δ-318): ListRow and DataTable checks turn ink with no code change; a checkbox beside its words is a `CheckboxField`; the disclosures in `components/echelon/panel/detail-panel.tsx`, `components/settings-view.tsx` and the SMS status panel lead with their chevron.
+
+### For Boutique
+
+- **Totals** (Δ-306): `organizer/Totals.tsx` holds its eight figures in one `MetricGroup` inside its Card, after the CardHeader, and drops its own grid and container steps (14.75rem and 30.25rem): the group's are 20rem and 40rem, the same two and four columns.
+- **The resting state** (Δ-313): the staff list's « Pas de brouillon » and the organizer's « Aucune commande » become muted text, or nothing; « Envoyée », the state most rows rest in, the same. The box stays for a state worth seeing (a draft waiting, a refusal).
+- **Phone lists** (Δ-295): `organizer/People.tsx`, `organizer/ShopList.tsx` and `organizer/KitGrid.tsx` take `ud-divided`.
+- **Tabs** (Δ-315): `src/app/operations/organizer/Dashboard.tsx:531` and `src/app/operations/staff/BoutiqueDetail.tsx:432` take the underline look at the bump.
+- **Appearance** (Δ-320): the appearance menu becomes `AppearanceSettings`, its words now in one order with every tool's; `organizer/PaymentSettings.tsx:102`'s choices are rows in one group (Δ-319); « Payé » turns ink (Δ-299).
+
+### For the status page
+
+- **MetricGroup** (Δ-306): `src/components/AdminDashboard.tsx:830-843`, its figures side by side, become one group.
+- **AppearanceSettings** (Δ-320): `src/components/AppearanceSettings.tsx` becomes the part.
+- **CodeBlock** (Δ-293): the peek's response headers and body take `maxHeight` when they move to `CodeBlock`.
+- **A static row's switch** (Δ-296): a row with nothing to open keeps its control in the Tab order, and Space on its title presses it.
+
+### For XKEYSCORE
+
+- **Appearance** (Δ-320): the theme's three outlined buttons become `AppearanceSettings`.
+- **Choices** (Δ-319): the upload strategy's rows read as one group in operations, with no code change.
+
+### For Gatts
+
+- Copy `dist/tokens.css` and `dist/ud-static.js` again.
+- **The filter row on a phone** (Δ-294): `drawer: true` on its `ud-filter-bar` folds it into « Filtres (n) ».
+- **Appearance** (Δ-320): the sidebar's Appearance fold becomes `ud-appearance`, under its own storage key so a kept choice carries over.
+- **The summary strip** (Δ-306): one `ud-metric-group`.
+
+### For Parquet
+
+- Copy `dist/py/udstatic` and `dist/tokens.css` again.
+- **Static helpers** (Δ-297): the pages and attention rows `parquet_tool/workbench_js.py:116,130` writes by hand come from `udStatic.markup.pagination` and `udStatic.markup.listRow`.
+- **The filter row on a phone** (Δ-294): `filter_bar(drawer=True)` on Full analysis.
+- **Figures** (Δ-306): Full analysis and the date tiles (`parquet_tool/workbench_css.py:110`) become one `metric_group`.
+- **Appearance** (Δ-320): its dialog becomes `appearance()`, under its own storage key.
+
+### For UDesign Pages
+
+- **Static helpers** (Δ-297): the breadcrumbs and specifications `scrapers/hpgbrands/generate_selection.py:425,459` writes by hand come from `breadcrumbs()` and `description_list()`.
+- **Appearance** (Δ-320): the console's settings become `ud-appearance`, density segmented with the heights in the note.
+
+### Not in this release
+
+- P-25, the search field's weight: it would change the approved 3:1 field border; left for Kaleb.
+- The Autocomplete footer slot and the refusal's busy words: only GlobalVision needs them, so they stay contained there (D-116).
+- "More (n)" for saved views, virtual ListRows and `static-admin.html`: no tool needs them.
+- A static page's stored theme before first paint (the React side has `appearanceScript()`), and `usePeek({ ids, ready })` for an empty list (Δ-298's limit (c)): v5.3 candidates.
+
 ## 5.1.0 (2026-12-19)
 
 The shared parts and rules from the eight projects' moves to v5, approved by Kaleb on 2026-12-18 (ECH-527): the new parts and props, the adoption rule (D-116) and three rule changes (D-117 to D-119), and the fixes moved from v5.0.1. Every new prop is optional, except that a Board with no onMove is now read-only (Changed); the sections below say what each product can adopt or drop.
@@ -717,7 +848,7 @@ Cut from wave 1, at the plan's cut lines: W1-12, the sidebar rail (`data-sidebar
 ### Breaking
 
 - **React 18 and Tailwind CSS 3 are no longer supported** (Δ-59; W0-29, W0-30, W0-31, W0-Q6): the registry is type-checked, tested, built by shadcn CLI 4 and clean-installed into a React 19 and Tailwind 4 application only. v3.x is the last line that promises React 18 and Tailwind 3. README "Compatibility target" lists the new target. The registry still writes `forwardRef`, which React 19 accepts; a later release drops it.
-- **The operations profile is A. Quiet Canvas** (D-69; Δ-60, Δ-61; W1-01, W1-02): a stone canvas (`--background` #f4f1ea light, #11100e dark) under a white work panel (`--shell-panel`, inset 8px from md, 10px corners, a `--shell-edge` rim); the sidebar on the canvas, 15rem, no edge (`--sidebar-border-width` 0), its current item `--card`. `--sidebar-accent` in operations is now the current item's fill (`--card`), not a hover tint: a hover that read it reads `--interactive-hover` (Δ-104). Corners 0 become 4/6/10 (`--radius-sm`, `--radius`, `--radius-lg`); `--shadow-3` carries a 1px ring. Lines lighter: `--border` #e4ded0 light, #474036 dark. One secondary fill, #e9e3d6 light, #2b2722 dark; `--muted` #f4f1ea light, #1e1b18 dark; `--muted-foreground` #685f52 light. Dark: the panel and raised surfaces #191714, the well #0c0b0a, hover #221f1b, pressed #27231f. Type: h2 16, h3 14, every title 600, the secondary size 13/18; figures in Geist with tabular digits (`--font-numeric` is the body face; mono only for codes). Sizes: 16px padding, 44px rows and toolbar, header rows 36 on a mouse, cell and control padding 12 (10 compact), the focus ring 1px off the control, content up to 64rem, the peek `min(50%, max(22rem, 100% - 44rem))`. Operations light `--input` stays #8a8172 (D-67 (c) wins over A's lighter field border). Presentation does not move but for the two dark lines below.
+- **The operations profile is A. Quiet Canvas** (D-69; Δ-60, Δ-61; W1-01, W1-02): a stone canvas (`--background` #f4f1ea light, #11100e dark) under a white work panel (`--shell-panel`, inset 8px from md, 10px corners, a `--shell-edge` rim); the sidebar on the canvas, 15rem, no edge (`--sidebar-border-width` 0), its current item `--card`. `--sidebar-accent` in operations is now the current item's fill (`--card`), not a hover tint: a hover that read it reads `--interactive-hover` (Δ-104). Corners 0 become 4/6/10 (`--radius-sm`, `--radius`, `--radius-lg`); `--shadow-3` carries a 1px ring. Lines lighter: `--border` #e4ded0 light, #3d362d dark (Δ-287; #474036 until v5.2.0). One secondary fill, #e9e3d6 light, #2b2722 dark; `--muted` #f4f1ea light, #211e1a dark (Δ-287; #1e1b18 until v5.2.0); `--muted-foreground` #685f52 light. Dark: the panel and raised surfaces #191714, the well #0c0b0a, hover #25221c, pressed #292423 (Δ-287; #221f1b and #27231f until v5.2.0). Type: h2 16, h3 14, every title 600, the secondary size 13/18; figures in Geist with tabular digits (`--font-numeric` is the body face; mono only for codes). Sizes: 16px padding, 44px rows and toolbar, header rows 36 on a mouse, cell and control padding 12 (10 compact), the focus ring 1px off the control, content up to 64rem, the peek `min(50%, max(22rem, 100% - 44rem))`. Operations light `--input` stays #8a8172 (D-67 (c) wins over A's lighter field border). Presentation does not move but for the two dark lines below.
 - **Controls are 32px on a mouse in operations** (D-69, Δ-64; W1-06): `--control-height` is 32 on a fine pointer from 768px, toolbars and the compact size included; 44 on touch and below 768px. Presentation keeps 44 everywhere.
 - **Presentation dark: pressed #3e382f, field and control borders #7c705e** (Δ-62, Δ-63; W1-03, W1-04): `--interactive-pressed` was #38322a, 1.04:1 from selected; dark `--input` and `--border-strong` were #786c5a, 2.89:1 on a muted fill. Operations dark takes the same #7c705e. Kaleb took both on 2026-12-12 ("Take all three (Recommended)"). One gap is listed, not fixed: on the dark selected fill #382f25 the border is 2.71:1; #847764 would reach 3.00, an open question.
 - **The task scenario's rows are 44px** (D-69, Δ-67; W1-01): `--task-row-height` is 44px (was 48), the operations base row. `--task-radius` stays a literal 6px, the operations control corner.

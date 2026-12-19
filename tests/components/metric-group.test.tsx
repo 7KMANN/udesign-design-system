@@ -7,7 +7,7 @@ import { Card, CardHeader, CardTitle } from "@/components/ui/card"
 import { MetricCard } from "@/components/ui/metric-card"
 import { MetricGroup } from "@/components/ui/metric-group"
 
-// v5.2.0 (Q-01, P-02, Δ-? proposed): MetricGroup, several figures in one surface parted by 1px lines,
+// v5.2.0 (Q-01, P-02, Δ-306 proposed): MetricGroup, several figures in one surface parted by 1px lines,
 // and a MetricCard inside a card is a flat figure. The look is the static twin's, ud-metric-group in
 // css/components.css (tests/component-css.test.mjs); the layout in a browser is
 // tests/e2e/metric-group.spec.ts. Kaleb on Boutique's eight figures in one card: "each items don't

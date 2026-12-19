@@ -6,7 +6,7 @@ import { MetricGroup } from '@/components/ui/metric-group';
 import { markup as staticMetricCard, groupMarkup as staticMetricGroup, type MetricCardOptions } from '../../../../js/static/metric-card';
 import { examplePage, Markup } from '../example-kit';
 
-// MetricGroup (v5.2.0, Q-01 and P-02, Δ-? proposed): several figures read together, in one surface
+// MetricGroup (v5.2.0, Q-01 and P-02, Δ-306 proposed): several figures read together, in one surface
 // parted by 1px lines. Kaleb on Boutique's eight figures in one card: "each items don't have
 // seperation is that our design system like that no outline or whatsoever". The cells follow the
 // room the group has (a container query), so each example sits in a box of a set width: the page's

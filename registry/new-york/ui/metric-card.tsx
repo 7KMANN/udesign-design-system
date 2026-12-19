@@ -55,7 +55,7 @@ const changeTones: Record<MetricTone, string> = {
   negative: "text-[var(--metric-negative-foreground)]",
   neutral: "text-[var(--metric-neutral-foreground)]",
 }
-// v5.2.0 (P-02, Q-01, Δ-? proposed): the root carries data-metric. Inside a card or a MetricGroup the
+// v5.2.0 (P-02, Q-01, Δ-306 proposed): the root carries data-metric. Inside a card or a MetricGroup the
 // card is a flat figure, with no fill, edge, corners or shadow (D-71: no card inside a card); the
 // rule is ud-metric-group's, in css/components.css, which the token stylesheet carries. The figure is
 // the page title's size at most 24px, min(--text-h1, 1.5rem): 20px in operations, where a fixed 24px was

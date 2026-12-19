@@ -3,7 +3,7 @@ import * as React from "react"
 import { Card } from "@/components/ui/card"
 import { cn } from "@/lib/utils"
 
-// MetricGroup (v5.2.0, Q-01 and P-02, Δ-? proposed): several figures read together, in one surface,
+// MetricGroup (v5.2.0, Q-01 and P-02, Δ-306 proposed): several figures read together, in one surface,
 // parted by 1px lines. Two or more figures side by side are a MetricGroup; a lone figure may be a
 // MetricCard. Kaleb on Boutique's eight figures in one card: "each items don't have seperation is
 // that our design system like that no outline or whatsoever". The tools each drew it their own way

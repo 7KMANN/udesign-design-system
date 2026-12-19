@@ -40,7 +40,7 @@
    ud-breadcrumbs, ud-description-list, ud-pagination
                          markup only (v5.2.0, Q-16): the markup tools wrote by hand. Pagination
                          without href writes buttons with data-page for the page's own script.
-   ud-metric-group       markup only (v5.2.0, Δ-?): several metric cards in one surface, 1px lines between.
+   ud-metric-group       markup only (v5.2.0, Δ-306): several metric cards in one surface, 1px lines between.
    ud-appearance         the Appearance section (v5.2.0): shows the choice kept under data-storage-key,
                          applies each choice on <html> (data-theme, data-density) and keeps it.
    ud-board              marks the end that hides columns (data-overflow-end, and data-overflow-start

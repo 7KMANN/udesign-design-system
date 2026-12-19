@@ -24,7 +24,7 @@ import { cn } from "@/lib/utils"
 // - onCommit may return a promise: aria-busy, the field read only, and a Spinner at its end, in room
 //   the field always keeps, so nothing moves. A rejection puts the value back and the line under the
 //   field says refusalReason(error) ?? words.refused, as an alert.
-// - onCommit may return, or resolve to, the value the page kept (v5.2.0, Q-14, Δ-? proposed): a figure
+// - onCommit may return, or resolve to, the value the page kept (v5.2.0, Q-14, Δ-314 proposed): a figure
 //   clamped to a range, rounded or made whole, a text trimmed or set in capitals. The field then shows
 //   that value, even when it equals the saved one and the page's value never moves. Only the field's
 //   own kind counts: a string for text, a finite number or null for a figure; anything else (undefined,

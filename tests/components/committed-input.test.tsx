@@ -269,7 +269,7 @@ describe("CommittedInput (committed-field, Δ-267)", () => {
   })
 })
 
-// v5.2.0 (Q-14, Δ-? proposed): onCommit may return, or resolve to, the value the page kept (clamped,
+// v5.2.0 (Q-14, Δ-314 proposed): onCommit may return, or resolve to, the value the page kept (clamped,
 // rounded, made whole), and the field shows it. Found by GlobalVision (its settleFigure, DS-GAP), held
 // for v5.2.0 in docs/research/2026-12-components/v5.1.0-fix-batch.md.
 describe("CommittedInput shows the value the page kept (Q-14)", () => {

@@ -44,7 +44,7 @@ export function markup(options: MetricCardOptions): string {
   return `<div class="ud-card ud-metric-card"${attr("data-tone", tone)}><p class="ud-metric-card-label">${esc(options.label)}</p><p class="ud-metric-card-value">${esc(options.value)}</p>${change}${detail}</div>`
 }
 
-// Metric group (v5.2.0, Q-01, Δ-? proposed): the twin of MetricGroup. Several figures read together,
+// Metric group (v5.2.0, Q-01, Δ-306 proposed): the twin of MetricGroup. Several figures read together,
 // in one surface parted by 1px lines (ud-metric-group in css/components.css): two or more figures
 // side by side are a group, a lone figure may be a card. Markup only. The group's language reaches
 // every card that does not set its own. py/udstatic/metric_card.py's metric_group writes the same bytes.

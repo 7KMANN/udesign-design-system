@@ -4072,7 +4072,7 @@ select.ud-filter-chip-op { text-align: center; text-align-last: center; }
   line-height: var(--text-sm-leading, 1.25rem);
 }
 
-/* Metric group (v5.2.0, Q-01 and P-02, Δ-? proposed): several figures read together, in one surface,
+/* Metric group (v5.2.0, Q-01 and P-02, Δ-306 proposed): several figures read together, in one surface,
    parted by 1px lines; the twin of MetricGroup, which renders these classes on a Card. Two or more
    figures side by side are a group; a lone figure may be a metric card.
    <div class="ud-card ud-metric-group" role="group" aria-label="Sommaire"><div class="ud-card

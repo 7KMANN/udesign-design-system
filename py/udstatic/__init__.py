@@ -29,7 +29,7 @@ the design system's dist/py/udstatic; never edit the copy. Python 3.8 or later, 
     description_list              ud-description-list, dense=True ud-description-list-dense (v5.2.0, Q-16)
     pagination                    ud-pagination: links with href, else buttons with data-page (v5.2.0, Q-16)
     list_row                      ud-list-row, one row; the page writes ud-list-rows around it (v5.2.0, Q-16)
-    metric_group                  ud-metric-group, several metric cards in one surface (v5.2.0, Δ-?)
+    metric_group                  ud-metric-group, several metric cards in one surface (v5.2.0, Δ-306)
     appearance                    ud-appearance, the Appearance section (v5.2.0)
 """
 from .appearance import appearance
