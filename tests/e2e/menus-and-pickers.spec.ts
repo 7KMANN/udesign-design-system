@@ -273,9 +273,11 @@ test.describe("job queue (W2-17)", () => {
     await expect(popup).toHaveCount(0)
     await expect(peekTitle).toHaveText(before)
     expect(await page.locator('#queue-list [data-slot="list-row"]').count()).toBeLessThan(14)
-    // The keys in the hint are Kbd, with the words for a screen reader beside them: J, K, X (W3-07),
-    // Enter and Escape.
-    await expect(page.locator('[data-slot="kbd"]')).toHaveCount(5)
+    // v5.2.0 (P-04): no keycap legend above the rows; the list names its keys (J, K, X, Enter and
+    // Escape, W3-07), and the band says what the filter left of the view.
+    await expect(page.locator('#queue-list [data-slot="kbd"], [data-testid="queue-count"] [data-slot="kbd"]')).toHaveCount(0)
+    await expect(page.locator("#queue-list")).toHaveAttribute("aria-keyshortcuts", "J K X Enter Escape")
+    await expect(page.getByTestId("queue-count")).toHaveText(/^\d+ of 14 jobs$/)
   })
 
   test("the peek's owner applies at once; Esc closes the Picker first, then the peek", async ({ page }) => {

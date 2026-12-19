@@ -63,3 +63,29 @@ describe("the queue's phone rows (P-19)", () => {
     expect(name).toMatch(/position:\s*absolute/)
   })
 })
+
+describe("the job queue's band (P-04)", () => {
+  it("shows no keycap legend and no sort sentence; the list names its keys", async () => {
+    open("?page=ops-queue")
+    const { container } = render(<App />)
+    await screen.findByRole("heading", { level: 1, name: "Job queue" })
+    expect(container.querySelectorAll('[data-slot="kbd"]')).toHaveLength(0)
+    expect(screen.queryByText(/soonest due first/)).toBeNull()
+    expect(container.querySelector('[data-testid="queue-count"]')).toBeNull()
+    expect(container.querySelector("#queue-list")).toHaveAttribute("aria-keyshortcuts", "J K X Enter Escape")
+  })
+
+  it("says how many of the view's jobs a search leaves, and nothing when it leaves none", async () => {
+    const user = userEvent.setup()
+    open("?page=ops-queue")
+    const { container } = render(<App />)
+    await screen.findByRole("heading", { level: 1, name: "Job queue" })
+    const search = screen.getAllByRole("searchbox", { name: /Search jobs/ })[0]
+    await user.type(search, "embroidered")
+    const band = container.querySelector('[data-testid="queue-count"]')
+    const shown = container.querySelectorAll('#queue-list [data-slot="list-row"]').length
+    expect(band).toHaveTextContent(new RegExp(`^${shown} of 14 jobs$`))
+    await user.type(search, " zzz")
+    expect(container.querySelector('[data-testid="queue-count"]')).toBeNull()
+  })
+})
