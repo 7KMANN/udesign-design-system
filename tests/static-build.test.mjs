@@ -588,6 +588,28 @@ test("Filter bar: the markup is the chip's four segments, native selects, and + 
   assert.deepEqual(heard, ["ud-filter-chip-op"])
 })
 
+// Kaleb, 2026-12-18 (v510-filter-single): "English everywhere: is, is not". On a French row each
+// operator word carries lang="en", so a screen reader says it in English; the select's name stays
+// French, so the select itself does not. An English row marks nothing.
+test("Filter bar: on a French row the operator words carry lang=en, on an English row nothing does (static-filter-bar, Δ-281)", () => {
+  const window = page("")
+  const { bar } = filterRow(window)
+  const op = bar.querySelector('.ud-filter-chip[data-field="status"] select.ud-filter-chip-op')
+  assert.equal(op.hasAttribute("lang"), false, "the select's name is French")
+  assert.deepEqual([...op.options].map((o) => [o.textContent, o.getAttribute("lang")]), [["is", "en"], ["is not", "en"]])
+  const fixed = bar.querySelector('.ud-filter-chip[data-field="paid"] .ud-filter-chip-op')
+  assert.equal(fixed.getAttribute("lang"), "en")
+  assert.equal(bar.querySelector(".ud-filter-add select").querySelector("[lang]"), null, "+ Filtre's fields are the page's words")
+  const english = window.udStatic.markup.filterBar({
+    lang: "en",
+    chips: [
+      { field: "status", label: "Status", options: STATUS_OPTIONS, value: "production", op: "is-not" },
+      { field: "paid", label: "Paid", single: true, options: PAID_OPTIONS, value: "paye" },
+    ],
+  })
+  assert.doesNotMatch(english, /\slang=/)
+})
+
 test("Filter bar: + Filtre adds by a choice or Enter, never by arrows on the closed select, and a chip's remove can be cancelled (static-filter-bar, Δ-282)", () => {
   const window = page("")
   const { doc, bar, add } = filterRow(window)

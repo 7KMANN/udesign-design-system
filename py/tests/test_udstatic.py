@@ -134,6 +134,24 @@ class SmallParts(unittest.TestCase):
         self.assertIn('>Maj</kbd>', udstatic.kbd('shift+a'))
 
 
+class FilterBar(unittest.TestCase):
+    # Kaleb, 2026-12-18 (v510-filter-single): "English everywhere: is, is not". On a French row each
+    # operator word carries lang="en"; the select's name stays French. An English row marks nothing.
+    PAID = [{'value': 'paye', 'label': 'Payé'}, {'value': 'non-paye', 'label': 'Non payé'}]
+
+    def test_french_operator_words_are_marked_english(self):
+        chip = udstatic.filter_chip('status', 'Statut', self.PAID, value='paye', op='is-not')
+        self.assertIn('<select class="ud-filter-chip-op" aria-label="Opérateur du filtre Statut">'
+                      '<option value="is" lang="en">is</option><option value="is-not" lang="en" selected>is not</option></select>', chip)
+        single = udstatic.filter_chip('paid', 'Paiement', self.PAID, value='paye', single=True)
+        self.assertIn('<span class="ud-filter-chip-op" data-fixed lang="en">is</span>', single)
+
+    def test_english_row_marks_nothing(self):
+        row = udstatic.filter_bar(chips=[{'field': 's', 'label': 'Status', 'options': self.PAID, 'value': 'paye', 'op': 'is-not'},
+                                         {'field': 'p', 'label': 'Paid', 'options': self.PAID, 'single': True}], lang='en')
+        self.assertNotIn(' lang=', row)
+
+
 class SharedCases(unittest.TestCase):
     def test_every_shared_case_renders(self):
         with open(os.path.join(HERE, 'cases.json'), encoding='utf-8') as handle:

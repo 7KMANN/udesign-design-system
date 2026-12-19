@@ -375,6 +375,67 @@ describe("a single field (filter-chip-single, Δ-281)", () => {
   })
 })
 
+// Kaleb, 2026-12-18 (v510-filter-single): "English everywhere: is, is not". On a French page every
+// element that shows an operator word carries lang="en", so a screen reader says it in English; the
+// names around it ("Opérateur du filtre Statut") stay in the page's language. An English page marks
+// nothing.
+describe("the operator words are marked English on a French page (Δ-281)", () => {
+  it("the chip's operator word and its menu's two choices carry lang=en", async () => {
+    const user = userEvent.setup()
+    document.documentElement.lang = "fr-CA"
+    render(<FilterChip field={{ ...FIELDS[0], label: "Statut" }} value={{ field: "status", op: "is-not", values: ["ready"] }} />)
+    const op = screen.getByRole("button", { name: "Opérateur du filtre Statut: is not" })
+    // The button's name is a French sentence: the button keeps the page's language, its word does not.
+    expect(op).not.toHaveAttribute("lang")
+    expect(within(op).getByText("is not")).toHaveAttribute("lang", "en")
+    await user.click(op)
+    expect(await screen.findByRole("menuitemradio", { name: "is" })).toHaveAttribute("lang", "en")
+    expect(screen.getByRole("menuitemradio", { name: "is not" })).toHaveAttribute("lang", "en")
+  })
+
+  it("a single field's word, and the drawer's operator choices and word, carry lang=en", async () => {
+    document.documentElement.lang = "fr-CA"
+    const { unmount } = render(<SingleScreen initial={[{ field: "paid", op: "is", values: ["paye"] }]} />)
+    expect(within(screen.getByRole("group", { name: /Statut/ })).getByText("is")).toHaveAttribute("lang", "en")
+    unmount()
+    setNarrow(true)
+    render(
+      <SingleScreen
+        initial={[
+          { field: "paid", op: "is", values: ["paye"] },
+          { field: "method", op: "is", values: ["DTF"] },
+        ]}
+      />,
+    )
+    fireEvent.keyDown(document.body, { key: "f" })
+    const drawer = await screen.findByRole("dialog", { name: "Filtres" })
+    expect(within(within(drawer).getByRole("group", { name: "Statut" })).getByText("is")).toHaveAttribute("lang", "en")
+    const select = within(within(drawer).getByRole("group", { name: "Method" })).getByRole("combobox", { name: "Opérateur du filtre Method" })
+    expect(select).not.toHaveAttribute("lang")
+    expect([...(select as HTMLSelectElement).options].map((option) => [option.textContent, option.getAttribute("lang")])).toEqual([
+      ["is", "en"],
+      ["is not", "en"],
+    ])
+  })
+
+  it("an English page marks nothing", async () => {
+    const user = userEvent.setup()
+    const { container } = render(<FilterChip lang="en" field={FIELDS[0]} value={{ field: "status", op: "is", values: ["ready"] }} />)
+    expect(container.querySelector("[lang]")).toBeNull()
+    await user.click(screen.getByRole("button", { name: "Status filter operator: is" }))
+    expect(await screen.findByRole("menuitemradio", { name: "is not" })).not.toHaveAttribute("lang")
+  })
+
+  it("a caller's own operator words in the page's language take no lang (operatorLang)", () => {
+    document.documentElement.lang = "fr-CA"
+    render(<FilterChip words={{ is: "est", isNot: "n'est pas", operatorLang: undefined }} field={{ ...FIELDS[0], label: "Statut" }} value={{ field: "status", op: "is", values: ["ready"] }} />)
+    const op = screen.getByRole("button", { name: "Opérateur du filtre Statut: est" })
+    expect(op.querySelector("[lang]")).toBeNull()
+    expect(filterBarWords(undefined, "fr").operatorLang).toBe("en")
+    expect(filterBarWords(undefined, "en").operatorLang).toBeUndefined()
+  })
+})
+
 describe("useViewAddress (W3-18)", () => {
   it("reads the store and writes through it", () => {
     const address = memoryAddress("status=ready")

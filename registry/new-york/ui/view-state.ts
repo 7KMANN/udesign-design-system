@@ -77,6 +77,13 @@ export interface FilterBarWords {
   live: string
   is: string
   isNot: string
+  /**
+   * The language of is and isNot when it is not the page's: "en" on a French page, where the operator
+   * words are English (Kaleb, 2026-12-18: "English everywhere: is, is not"). Each element that shows
+   * one of them carries it as lang, so a screen reader says it in English. A caller that passes its
+   * own operator words in the page's language passes undefined here.
+   */
+  operatorLang?: string
   /** The operator's name: "Status filter operator". */
   operator: (field: string) => string
   /** The remove's name: "Remove Status filter". */
@@ -105,6 +112,7 @@ export const FILTER_BAR_WORDS: Record<"fr" | "en", FilterBarWords> = {
     // is, is not"); the field, the values and the labels stay in the page's language.
     is: "is",
     isNot: "is not",
+    operatorLang: "en",
     operator: (field) => `Opérateur du filtre ${field}`,
     remove: (field) => `Retirer le filtre ${field}`,
     chip: (field) => `Filtre ${field}`,

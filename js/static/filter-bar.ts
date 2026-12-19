@@ -6,7 +6,7 @@
 //   <div class="ud-filter-bar" role="group" aria-label="Filtres">
 //     <span class="ud-filter-chip" role="group" aria-label="Filtre Statut" data-field="status">
 //       <span class="ud-filter-chip-field">Statut</span>
-//       <select class="ud-filter-chip-op" aria-label="Opérateur du filtre Statut"><option value="is" selected>is</option><option value="is-not">is not</option></select>
+//       <select class="ud-filter-chip-op" aria-label="Opérateur du filtre Statut"><option value="is" lang="en" selected>is</option><option value="is-not" lang="en">is not</option></select>
 //       <select class="ud-filter-chip-value" aria-label="Statut"><option value="production" selected>En production</option>...</select>
 //       <button class="ud-filter-chip-remove" type="button" aria-label="Retirer le filtre Statut"></button>
 //     </span>
@@ -14,7 +14,9 @@
 //   </div>
 //
 // One value per chip: a static chip's value is one native select. A single field (Δ-281) says "is"
-// as text, <span class="ud-filter-chip-op" data-fixed>. The page applies the filters itself:
+// as text, <span class="ud-filter-chip-op" data-fixed>. The operator words are English in every
+// language (Kaleb, 2026-12-18), so on a French row each option and the fixed word carry lang="en"
+// (FILTER_BAR_WORDS' operatorLang); the select's name stays French. The page applies the filters itself:
 // - a field chosen in "+ Filtre" sends a bubbling "ud-filter-add" event { field } from the row, and
 //   the select goes back to "+ Filtre". The arrow keys on the closed select (Chromium on Windows
 //   fires "change" on each) add nothing until Enter; leaving it puts "+ Filtre" back, and so does
@@ -61,14 +63,15 @@ export interface FilterBarOptions {
   lang?: StaticLanguage
 }
 
-const option = (value: string, label: string, selected: boolean) => `<option value="${esc(value)}"${attr("selected", selected)}>${esc(label)}</option>`
+const option = (value: string, label: string, selected: boolean, lang?: string) => `<option value="${esc(value)}"${attr("lang", lang)}${attr("selected", selected)}>${esc(label)}</option>`
 
 /** One set filter: the field, the operator, the value and the remove. */
 export function chipMarkup({ field, label, op = "is", single = false, options, value = null, lang = "fr" }: FilterChipOptions): string {
   const words = FILTER_BAR_WORDS[lang]
+  const opLang = words.operatorLang
   const operator = single
-    ? `<span class="ud-filter-chip-op" data-fixed>${esc(words.is)}</span>`
-    : `<select class="ud-filter-chip-op" aria-label="${esc(words.operator(label))}">${option("is", words.is, op !== "is-not")}${option("is-not", words.isNot, op === "is-not")}</select>`
+    ? `<span class="ud-filter-chip-op" data-fixed${attr("lang", opLang)}>${esc(words.is)}</span>`
+    : `<select class="ud-filter-chip-op" aria-label="${esc(words.operator(label))}">${option("is", words.is, op !== "is-not", opLang)}${option("is-not", words.isNot, op === "is-not", opLang)}</select>`
   const values = options.map((item) => option(item.value, item.label, item.value === value)).join("")
   return `<span class="ud-filter-chip" role="group" aria-label="${esc(words.chip(label))}" data-field="${esc(field)}"><span class="ud-filter-chip-field">${esc(label)}</span>${operator}<select class="ud-filter-chip-value" aria-label="${esc(label)}">${values}</select><button class="ud-filter-chip-remove" type="button" aria-label="${esc(words.remove(label))}"></button></span>`
 }

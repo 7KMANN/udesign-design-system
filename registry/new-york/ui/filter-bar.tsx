@@ -39,7 +39,9 @@ import { FILTER_BAR_WORDS as SHARED_FILTER_BAR_WORDS, fitField, type AddressStat
 // - A single field (v5.1.0, Δ-281), for a server read that takes one value and cannot negate: its
 //   chip says "is" as plain text (English in every language, Kaleb 2026-12-18) where the operator menu would be, so every chip reads the same, and
 //   its Picker takes one value and closes on the choice. "+ Filter" and the drawer do the same.
-// - Words follow <html lang> (French unless it starts with "en"); every word is a prop.
+// - Words follow <html lang> (French unless it starts with "en"); every word is a prop. The operator
+//   words are English in every language: on a French page each element that shows one carries
+//   lang="en" (words.operatorLang), and the names around them stay French.
 
 export type FilterBarField = FilterField<PickerOption, React.ReactNode> & {
   /** The count word for several values: "statuses" gives "2 statuses". */
@@ -109,7 +111,7 @@ function FilterChip({ field, value, onValueChange, onRemove, open, onOpenChange,
       </span>
       {field.single ? (
         // One value and no "is not" (Δ-281): the word stays, as text, so the chip reads as the others do.
-        <span data-slot="filter-chip-op" data-fixed="" className="ud-filter-chip-op">
+        <span data-slot="filter-chip-op" data-fixed="" lang={words.operatorLang} className="ud-filter-chip-op">
           {words.is}
         </span>
       ) : (
@@ -120,15 +122,16 @@ function FilterChip({ field, value, onValueChange, onRemove, open, onOpenChange,
             aria-label={`${words.operator(field.label)}: ${opWord}`}
             render={<button type="button" className="ud-filter-chip-op" />}
           >
-            {opWord}
+            {/* The button's name is a sentence in the page's language; its word alone takes operatorLang. */}
+            <span lang={words.operatorLang}>{opWord}</span>
           </MenuTrigger>
           <MenuContent aria-label={words.operator(field.label)}>
             <MenuRadioGroup value={value.op} onValueChange={(op: unknown) => onValueChange?.({ ...value, op: op as FilterOp })}>
               {/* Two words: the choice is the whole errand, so the menu closes on it (a radio item stays open by default). */}
-              <MenuRadioItem value="is" closeOnClick>
+              <MenuRadioItem value="is" closeOnClick lang={words.operatorLang}>
                 {words.is}
               </MenuRadioItem>
-              <MenuRadioItem value="is-not" closeOnClick>
+              <MenuRadioItem value="is-not" closeOnClick lang={words.operatorLang}>
                 {words.isNot}
               </MenuRadioItem>
             </MenuRadioGroup>
@@ -448,7 +451,7 @@ function FilterDrawer({ bar, children, className }: FilterDrawerProps) {
                 <div className="flex items-center gap-2">
                   {field.single ? (
                     // A single field (Δ-281): "is" as text, where the other rows have their operator.
-                    <span data-fixed="" className="shrink-0 px-2 text-[length:var(--text-sm,0.875rem)] leading-[var(--text-sm-leading,1.25rem)] text-[var(--muted-foreground)]">
+                    <span data-fixed="" lang={bar.words.operatorLang} className="shrink-0 px-2 text-[length:var(--text-sm,0.875rem)] leading-[var(--text-sm-leading,1.25rem)] text-[var(--muted-foreground)]">
                       {bar.words.is}
                     </span>
                   ) : (
@@ -458,8 +461,8 @@ function FilterDrawer({ bar, children, className }: FilterDrawerProps) {
                       onChange={(event) => bar.change({ ...filter, op: event.target.value as FilterOp })}
                       className="w-auto shrink-0"
                     >
-                      <option value="is">{bar.words.is}</option>
-                      <option value="is-not">{bar.words.isNot}</option>
+                      <option value="is" lang={bar.words.operatorLang}>{bar.words.is}</option>
+                      <option value="is-not" lang={bar.words.operatorLang}>{bar.words.isNot}</option>
                     </NativeSelect>
                   )}
                   {field.single ? (
