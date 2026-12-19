@@ -10,6 +10,12 @@
       "verdict": "approved",
       "option": "once-ticked",
       "at": "2026-12-18T20:11:48-05:00"
+    },
+    "v510-filter-single": {
+      "verdict": "approved",
+      "option": "est-text",
+      "note": "Confirmed in chat 2026-12-19: \"I confirm for the is and is not filter stuff.\"",
+      "at": "2026-12-19T07:40:00.000Z"
     }
   }
 }
