@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it } from "vitest"
 
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog"
+import { Table, TableBody, TableCaption, TableCell, TableRow } from "@/components/ui/table"
 import { Toaster, toast, undoStack } from "@/components/ui/toaster"
 
 // v5.2.0 slice 4 (panels, tokens and static, ECH-527): the registry half of its findings. The static
@@ -60,5 +61,22 @@ describe("the undo toast's action (P-18)", () => {
     expect(action.querySelector('[data-slot="kbd-group"], kbd')).toBeNull()
     expect(action).toHaveAttribute("aria-keyshortcuts", "Control+Z Meta+Z")
     expect(action).toHaveAttribute("title", "Ctrl+Z")
+  })
+})
+
+// Q-12: TableCaption starts at the table's start, so a table wider than its region keeps it in view.
+describe("a table's caption (Q-12)", () => {
+  it("TableCaption is aligned to the start, not centred", () => {
+    render(
+      <Table scrollLabel="Stock bas">
+        <TableCaption>Articles sous le seuil</TableCaption>
+        <TableBody>
+          <TableRow>
+            <TableCell>PC54</TableCell>
+          </TableRow>
+        </TableBody>
+      </Table>,
+    )
+    expect(screen.getByText("Articles sous le seuil").className).toContain("text-start")
   })
 })

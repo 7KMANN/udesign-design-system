@@ -33,3 +33,29 @@ test.describe("a dialog's title outranks its error (P-16)", () => {
     expect(await fontSize(page, '[role="alertdialog"] [data-slot="alert-title"]')).toBe("16px")
   })
 })
+
+// Q-12: a table wider than its region (the example is a phone's width) scrolls in it; its caption
+// starts at the region's start, in view, in the React Table and in the static ud-table.
+test("a wide table's caption starts in view, React and static (Q-12)", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 })
+  await page.goto("/?component=table&design=operations&theme=light")
+  await expect(page.getByTestId("workbench")).toBeVisible({ timeout: 30_000 })
+  await page.evaluate(() => document.fonts.ready)
+  const captions = page.locator('[data-example="With a caption"] caption')
+  await expect(captions.first()).toBeVisible()
+  for (const caption of await captions.all()) {
+    const found = await caption.evaluate((node) => {
+      const region = node.closest('[role="region"]') as HTMLElement
+      const text = document.createRange()
+      text.selectNodeContents(node)
+      const words = text.getBoundingClientRect()
+      const box = region.getBoundingClientRect()
+      return { wide: region.scrollWidth > region.clientWidth, left: words.left - box.left, right: box.right - words.left, align: getComputedStyle(node).textAlign }
+    })
+    expect(found.wide, "the table is wider than its region").toBe(true)
+    expect(found.align).toBe("start")
+    expect(found.left).toBeGreaterThanOrEqual(0)
+    expect(found.left).toBeLessThan(24)
+  }
+})
+

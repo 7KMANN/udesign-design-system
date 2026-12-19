@@ -1179,3 +1179,9 @@ test("a dialog's title outranks its alert: --text-h2 in operations, --text-h3 el
   assert.match(s4Body(':is([data-design="operations"], .design-operations) .ud-dialog .ud-dialog-title'), /font-size:\s*var\(--text-h2\)/)
   assert.match(s4Body(".ud-alert-title"), /font-size:\s*var\(--text-body, 1rem\)/)
 })
+
+// Q-12: a caption keeps the browser's centring, so when a table scrolls sideways it centres on the whole
+// table's width, off screen on a phone. It starts at the table's start, as TableCaption does.
+test("a table's caption starts at the table's start, so a table that scrolls sideways keeps it in view (Q-12)", () => {
+  assert.match(s4Body(".ud-table caption"), /text-align:\s*start/)
+})
