@@ -99,6 +99,15 @@
       "files": [{ "path": "registry/new-york/ui/checkbox.tsx", "type": "registry:ui", "target": "components/ui/checkbox.tsx" }]
     },
     {
+      "name": "checkbox-field",
+      "type": "registry:ui",
+      "title": "Checkbox field",
+      "description": "A checkbox and its words on one line, the whole line the press, the twin of the static ud-checkbox-field.",
+      "docs": "<CheckboxField name=\"public\">Public</CheckboxField>: a <label> around Checkbox and its words, which name it. The checkbox's props go to the box, with its ref; className goes on the line. The 20px box lines up with the text above it (the 44px target pulled out on the start side, into the container's padding: keep it clear of an overflow: hidden edge) and the words sit --space-2 after the box. The whole line hovers and presses the box, and the ring goes round the 20px square. Use it for any checkbox with words beside it; a box with no words keeps Checkbox and an aria-label. In core, beside Checkbox. The static twin is <label class=\"ud-checkbox-field\"> (udStatic.markup.checkbox with a label). See DESIGN.md \"Components\" (v5.2.0 Q-06).",
+      "registryDependencies": ["utils", "@udesign/checkbox"],
+      "files": [{ "path": "registry/new-york/ui/checkbox-field.tsx", "type": "registry:ui", "target": "components/ui/checkbox-field.tsx" }]
+    },
+    {
       "name": "switch",
       "type": "registry:ui",
       "title": "Switch",
@@ -931,6 +940,7 @@
         { "path": "registry/new-york/ui/choice-group.tsx", "type": "registry:ui", "target": "components/ui/choice-group.tsx" },
         { "path": "registry/new-york/ui/choice-group-core.ts", "type": "registry:component", "target": "components/ui/choice-group-core.ts" },
         { "path": "registry/new-york/ui/checkbox.tsx", "type": "registry:ui", "target": "components/ui/checkbox.tsx" },
+        { "path": "registry/new-york/ui/checkbox-field.tsx", "type": "registry:ui", "target": "components/ui/checkbox-field.tsx" },
         { "path": "registry/new-york/ui/switch.tsx", "type": "registry:ui", "target": "components/ui/switch.tsx" },
         { "path": "registry/new-york/ui/slider.tsx", "type": "registry:ui", "target": "components/ui/slider.tsx" },
         { "path": "registry/new-york/ui/field.tsx", "type": "registry:ui", "target": "components/ui/field.tsx" },

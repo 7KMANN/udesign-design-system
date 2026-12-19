@@ -56,7 +56,9 @@ const MIRROR = {
   // W4-13 (D-98): ud-description-list-dense is variant="dense"'s twin.
   "description-list": ["ud-description-list", "ud-description-list-dense"],
   // ud-checkbox-tile: the large check tile (wave 2 open issue 10), a label around ud-checkbox.
-  checkbox: ["ud-checkbox", "ud-checkbox-field", "ud-checkbox-tile", "ud-checkbox-tile-label", "ud-checkbox-tile-detail"],
+  checkbox: ["ud-checkbox", "ud-checkbox-tile", "ud-checkbox-tile-label", "ud-checkbox-tile-detail"],
+  // v5.2.0 Q-06: CheckboxField renders the static label line's own class.
+  "checkbox-field": ["ud-checkbox-field"],
   // Wave 5 slice 1 (W5-06, W5-07, Δ-222): TaskCheck, Switch and Slider moved to Base UI.
   "task-check": "Base UI behaviour, and a native checkbox is ban 9; scenario-only (D-65), no static use",
   switch: "Base UI behaviour; no generator wrote one",

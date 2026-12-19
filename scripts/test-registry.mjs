@@ -107,6 +107,8 @@ const requiredItems = [
   // v5.1.0 slice D (Δ-276): Fold, in core. (Δ-277): Presence, by name.
   "fold",
   "presence",
+  // v5.2.0 s1 (Q-06): CheckboxField, the React twin of ud-checkbox-field, in core beside Checkbox.
+  "checkbox-field",
   // Wave 4 slice 5 (W4-28 to W4-33): its items here.
   // Wave 5 slice 3 (W5-15, W5-16; D-111 proposed): the Board, not in core, with board-core.ts.
   "board",
@@ -201,7 +203,7 @@ assert.match(files["select.tsx"], /const scrollArrowClasses = "[^"]*min-h-\[var\
 assert.match(files["select.tsx"], /SelectPrimitive\.ScrollUpArrow[\s\S]*?scrollArrowClasses/)
 assert.match(files["select.tsx"], /SelectPrimitive\.ScrollDownArrow[\s\S]*?scrollArrowClasses/)
 
-for (const clientFile of ["select.tsx", "choice-group.tsx", "gallery.tsx", "checkbox.tsx", "switch.tsx", "slider.tsx", "dialog.tsx", "sheet.tsx", "tooltip.tsx", "tabs.tsx", "nav-item.tsx", "use-appearance.ts", "use-overlay.tsx", "popover.tsx", "kbd.tsx", "menu.tsx", "context-menu.tsx", "combobox.tsx", "picker.tsx", "toaster.tsx", "confirm-dialog.tsx", "drawer.tsx", "copy-button.tsx", "due-date.tsx", "relative-time.tsx"]) {
+for (const clientFile of ["select.tsx", "choice-group.tsx", "gallery.tsx", "checkbox.tsx", "checkbox-field.tsx", "switch.tsx", "slider.tsx", "dialog.tsx", "sheet.tsx", "tooltip.tsx", "tabs.tsx", "nav-item.tsx", "use-appearance.ts", "use-overlay.tsx", "popover.tsx", "kbd.tsx", "menu.tsx", "context-menu.tsx", "combobox.tsx", "picker.tsx", "toaster.tsx", "confirm-dialog.tsx", "drawer.tsx", "copy-button.tsx", "due-date.tsx", "relative-time.tsx"]) {
   assert.match(files[clientFile], /^"use client"\r?\n/, `${clientFile} must preserve its App Router client boundary`)
 }
 
@@ -678,6 +680,7 @@ const SLOTS = {
   "button.tsx": ["button", "button-spinner"],
   "card.tsx": ["card", "card-header", "card-title", "card-description", "card-action", "card-content", "card-footer"],
   "checkbox.tsx": ["checkbox", "checkbox-box", "checkbox-indicator"],
+  "checkbox-field.tsx": ["checkbox-field", "checkbox-field-label"],
   "counter.tsx": ["counter"],
   "data-table.tsx": ["data-table", "data-table-title", "data-table-check", "data-table-check-box", "data-table-actions", "data-table-group-toggle", "data-table-footer", "data-table-phone"],
   "combobox.tsx": ["combobox-input-group", "combobox-input", "combobox-trigger", "combobox-positioner", "combobox-content", "combobox-list", "combobox-item", "combobox-item-indicator", "combobox-empty", "combobox-group", "combobox-group-label"],
@@ -903,6 +906,9 @@ const CORE_FILES = [
   // v5.1.0: filters and static twins.
   "code-block.tsx",
   "metric-core.ts",
+
+  // v5.2.0 s1 (Q-06): CheckboxField, the React twin of ud-checkbox-field, beside Checkbox.
+  "checkbox-field.tsx",
 
 ]
 assert.deepEqual(core.files.map((file) => path.basename(file.path)).sort(), [...CORE_FILES].sort(), "core must install the complete supported source set, and only it")

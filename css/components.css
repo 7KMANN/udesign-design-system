@@ -1973,7 +1973,8 @@ html:has(.ud-dialog:modal, .ud-sheet:modal) { overflow: hidden; }
    never the accent (v5.2.0 P-01, amends D-84: a repeated element never carries it, D-09), the canvas
    ladder's hover, the press, the disabled roles. A checked box hovers to ink at 88% and presses to ink
    at 80%, mixed into the page colour. The browser gives it the keyboard, the form and
-   the change event. ud-checkbox-field is its label line, the whole line the press target:
+   the change event. ud-checkbox-field is its label line, the whole line the press target, and
+   CheckboxField its React twin (v5.2.0 Q-06):
    <label class="ud-checkbox-field"><input class="ud-checkbox" type="checkbox" name="..."><span>Inter</span></label>.
    On a static page a native control wearing its ud-* class is allowed, a bare one is not (ban 9,
    D-84). data-indeterminate="true" starts it in the "some" state (dist/ud-static.js). */
@@ -2045,15 +2046,36 @@ html:has(.ud-dialog:modal, .ud-sheet:modal) { overflow: hidden; }
 .ud-checkbox:disabled { cursor: not-allowed; transform: none; color: var(--interactive-disabled-foreground); }
 .ud-checkbox:disabled::before,
 .ud-checkbox-field > .ud-checkbox:disabled::before { border-color: var(--interactive-disabled-foreground); background: var(--interactive-disabled); }
+/* The label line (v5.2.0 Q-06): the 20px box lines up with the text above it, its 44px target pulled
+   out on the start side into the container's padding (keep it clear of an overflow: hidden edge), and
+   the words sit --space-2 after the box. The ring goes round the square, which never leaves the
+   column by more than the ring. CheckboxField renders the same class around Checkbox; its box is the
+   button's checkbox-box, which the line hovers and presses as the static field's line does. */
 .ud-checkbox-field {
   display: inline-flex;
   align-items: center;
-  gap: var(--space-1);
+  gap: 0;
   min-height: var(--touch-target-min);
+  margin-inline-start: calc((var(--touch-target-min) - 1.25rem) / -2);
   padding-inline-end: var(--space-2);
   cursor: pointer;
 }
-.ud-checkbox-field:has(> .ud-checkbox:disabled) { color: var(--interactive-disabled-foreground); cursor: not-allowed; }
+.ud-checkbox-field > .ud-checkbox,
+.ud-checkbox-field > [data-slot="checkbox"] { margin-inline-end: calc(var(--space-2) - (var(--touch-target-min) - 1.25rem) / 2); }
+.ud-checkbox-field > .ud-checkbox:focus-visible,
+.ud-checkbox-field > [data-slot="checkbox"]:focus-visible { outline-style: none; }
+.ud-checkbox-field > [data-slot="checkbox"]:focus-visible > [data-slot="checkbox-box"],
+.ud-checkbox-field > .ud-checkbox:focus-visible::before { outline: var(--focus-ring-width, 2px) solid var(--interactive-focus); outline-offset: var(--focus-ring-offset, 2px); }
+@media (hover: hover) {
+  .ud-checkbox-field:hover > [data-slot="checkbox"]:enabled:not(:active)[data-unchecked] > [data-slot="checkbox-box"] { background: var(--canvas-hover); }
+  .ud-checkbox-field:hover > [data-slot="checkbox"]:enabled:not(:active)[data-checked] > [data-slot="checkbox-box"],
+  .ud-checkbox-field:hover > [data-slot="checkbox"]:enabled:not(:active)[data-indeterminate] > [data-slot="checkbox-box"] { border-color: var(--checkbox-ink-hover); background: var(--checkbox-ink-hover); }
+}
+.ud-checkbox-field:active > [data-slot="checkbox"]:enabled > [data-slot="checkbox-box"] { background: var(--interactive-pressed); }
+.ud-checkbox-field:active > [data-slot="checkbox"]:enabled[data-checked] > [data-slot="checkbox-box"],
+.ud-checkbox-field:active > [data-slot="checkbox"]:enabled[data-indeterminate] > [data-slot="checkbox-box"] { border-color: var(--checkbox-ink-pressed); background: var(--checkbox-ink-pressed); }
+.ud-checkbox-field:has(> .ud-checkbox:disabled),
+.ud-checkbox-field:has(> [data-slot="checkbox"]:disabled) { color: var(--interactive-disabled-foreground); cursor: not-allowed; }
 
 /* Checkbox tile: a large check, the whole tile the press target, for a list someone confirms item
    by item on a touch screen (a checklist before a step, the Shop Floor's large check; wave 2 open

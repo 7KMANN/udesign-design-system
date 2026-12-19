@@ -905,6 +905,7 @@ One line for each registry item with no entry above, saying what it is for. The 
 - `appearance-provider`: `AppearanceProvider`, the Appearance setting held once for the whole app, and `useAppearanceContext()`, which its settings section and its pages read (see "Appearance: theme and density"). `PROPOSED Δ-274`
 - `fold`: `Fold`, a section that folds with its own buttons beside the fold, such as a garment line's Dupliquer and Retirer; its toggle is a button in the heading (see "Records"). `PROPOSED Δ-276`
 - `presence`: `Presence`, who else is viewing a record, a stack of small avatars in its header or a dot in a row's meta (see "Records"). `PROPOSED Δ-277`
+- `checkbox-field`: `CheckboxField`, a checkbox and its words on one line, the whole line the press, the box lined up with the text above it; the React twin of `ud-checkbox-field` (v5.2.0 Q-06). `PROPOSED`
 - `code-block`: `CodeBlock`, a block of code shown exactly as written that scrolls in its own box and copies itself, and `Code`, the inline code of a sentence (see "Typography"). Static twin: `ud-code-block` and `ud-code`. `PROPOSED Δ-283`
 
 ## Registry components

@@ -134,6 +134,9 @@ const PAGES_BY_BUILDER: Record<string, readonly string[]> = {
   // v5.1.0: filters and static twins.
   "v5.1.0 slice F (Δ-283)": ["code-block"],
 
+  // v5.2.0: selection and tables.
+  "v5.2.0 slice s1 (Q-06)": ["checkbox-field"],
+
 }
 
 const components = registry.items
