@@ -7,3 +7,9 @@
   min-inline-size: 0;
   padding: var(--surface-padding, 1rem);
 }
+
+/* On a phone the cost lines are a list whose rows keep their own 16px, as every list's do (v5.2.0,
+   P-10): the pane's inset around them would start the titles 32px in (ban 29). */
+@media (max-width: 767.98px) {
+  .oc-costs { padding-inline: 0; }
+}
