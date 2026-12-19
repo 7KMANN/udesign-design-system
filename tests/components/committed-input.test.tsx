@@ -268,3 +268,104 @@ describe("CommittedInput (committed-field, Δ-267)", () => {
     expect(result.violations.map((violation) => violation.id)).toEqual([])
   })
 })
+
+// v5.2.0 (Q-14, Δ-? proposed): onCommit may return, or resolve to, the value the page kept (clamped,
+// rounded, made whole), and the field shows it. Found by GlobalVision (its settleFigure, DS-GAP), held
+// for v5.2.0 in docs/research/2026-12-components/v5.1.0-fix-batch.md.
+describe("CommittedInput shows the value the page kept (Q-14)", () => {
+  /** The pending saves of <Margin wait>, settled by the test. */
+  const settles: Array<() => void> = []
+  /** A margin the page holds at 90 at most: the value never moves when 95 is typed over 90. */
+  function Margin({ wait = false }: { wait?: boolean }) {
+    const [value, setValue] = React.useState<number | null>(90)
+    const keep = (next: number | null) => {
+      const kept = next === null ? null : Math.min(Math.round(next), 90)
+      setValue(kept)
+      return kept
+    }
+    return (
+      <CommittedInput
+        aria-label="Marge"
+        kind="number"
+        value={value}
+        onCommit={(next) => (wait ? new Promise<number | null>((done) => settles.push(() => done(keep(next)))) : keep(next))}
+      />
+    )
+  }
+
+  it("a figure the page clamps back onto the saved value shows the saved value, not what was typed", async () => {
+    const user = userEvent.setup()
+    render(<Margin />)
+    const field = screen.getByRole("textbox", { name: "Marge" })
+    await user.click(field)
+    await user.keyboard("{Control>}a{/Control}95")
+    await user.tab()
+    expect(field).toHaveValue("90")
+  })
+
+  it("a promise that resolves to the kept figure shows it once it settles", async () => {
+    const user = userEvent.setup()
+    render(<Margin wait />)
+    const field = screen.getByRole("textbox", { name: "Marge" })
+    await user.click(field)
+    await user.keyboard("{Control>}a{/Control}95{Enter}")
+    // While it saves, the typed figure and the wait.
+    expect(field).toHaveValue("95")
+    expect(field).toHaveAttribute("aria-busy", "true")
+    await act(async () => settles.shift()!())
+    expect(field).not.toHaveAttribute("aria-busy")
+    expect(field).toHaveValue("90")
+    // Rounded too: 42,6 is kept as 43.
+    await user.keyboard("{Control>}a{/Control}42,6{Enter}")
+    await act(async () => settles.shift()!())
+    expect(field).toHaveValue("43")
+  })
+
+  it("a money figure kept at another amount shows it at its decimals; a kept null empties the field", () => {
+    const onCommit = vi.fn((next: number | null) => (next === null ? null : 12))
+    render(<CommittedInput aria-label="Coût" kind="money" value={10} onCommit={onCommit} />)
+    const field = screen.getByRole("textbox", { name: "Coût" })
+    act(() => {
+      field.focus()
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(field, "15")
+      field.dispatchEvent(new Event("input", { bubbles: true }))
+      field.blur()
+    })
+    expect(onCommit).toHaveBeenLastCalledWith(15)
+    expect(field).toHaveValue("12,00")
+    act(() => {
+      field.focus()
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(field, "")
+      field.dispatchEvent(new Event("input", { bubbles: true }))
+      field.blur()
+    })
+    expect(onCommit).toHaveBeenLastCalledWith(null)
+    expect(field).toHaveValue("")
+  })
+
+  it("a text field shows the text the page kept", async () => {
+    const user = userEvent.setup()
+    render(<CommittedInput aria-label="Code" value="UD-1" onCommit={(next) => next.toUpperCase()} />)
+    const field = screen.getByRole("textbox", { name: "Code" })
+    await user.click(field)
+    await user.keyboard("{Control>}a{/Control}ud-12")
+    await user.tab()
+    expect(field).toHaveValue("UD-12")
+  })
+
+  it("anything else returned is not a kept value: the field keeps what was typed (a response object, undefined)", async () => {
+    const user = userEvent.setup()
+    const { rerender } = render(<CommittedInput aria-label="Coût" kind="number" value={1} onCommit={() => Promise.resolve({ ok: true })} />)
+    const field = screen.getByRole("textbox", { name: "Coût" })
+    await user.click(field)
+    await user.keyboard("{Control>}a{/Control}7{Enter}")
+    await act(() => Promise.resolve())
+    expect(field).toHaveValue("7")
+    rerender(<CommittedInput aria-label="Coût" kind="number" value={1} onCommit={() => "8" as never} />)
+    await user.keyboard("{Control>}a{/Control}9{Enter}")
+    expect(field).toHaveValue("9")
+    rerender(<CommittedInput aria-label="Coût" kind="number" value={1} onCommit={() => Number.NaN as never} />)
+    await user.keyboard("{Control>}a{/Control}10{Enter}")
+    expect(field).toHaveValue("10")
+  })
+})
