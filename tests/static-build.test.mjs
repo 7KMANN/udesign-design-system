@@ -751,6 +751,11 @@ test("Code block: the code exactly as written in a scroll box a keyboard reaches
     "no label, no region; wrap; no copy",
   )
   assert.match(window.udStatic.markup.codeBlock({ code: "x", id: "x2", lang: "en" }), /<span class="ud-copy-label">Copy<\/span>/)
+  // v5.2.0 (Q-15): maxHeight caps the box, one declaration: a ";" or a brace cannot add another.
+  assert.equal(
+    window.udStatic.markup.codeBlock({ code: "x", id: "x3", copy: false, maxHeight: "16rem; color: red}" }),
+    `<div class="ud-code-block" style="--code-block-max-block-size: 16rem color: red"><pre tabindex="0"><code id="x3">x</code></pre></div>`,
+  )
 })
 
 test("the catalog's code block is the markup udStatic.markup.codeBlock writes (Δ-283)", () => {

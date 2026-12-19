@@ -1185,3 +1185,9 @@ test("a dialog's title outranks its alert: --text-h2 in operations, --text-h3 el
 test("a table's caption starts at the table's start, so a table that scrolls sideways keeps it in view (Q-12)", () => {
   assert.match(s4Body(".ud-table caption"), /text-align:\s*start/)
 })
+
+// Q-15: a code block can be capped (GlobalVision's developer data was 256px): the scroll box takes
+// --code-block-max-block-size, none by default, and already scrolls both ways (Δ-283).
+test("a code block's scroll box takes --code-block-max-block-size, none by default (Q-15)", () => {
+  assert.match(s4Body(".ud-code-block > pre"), /max-block-size:\s*var\(--code-block-max-block-size, none\)/)
+})

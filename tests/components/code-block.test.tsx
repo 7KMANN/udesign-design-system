@@ -89,6 +89,25 @@ describe("CodeBlock (code-block, Δ-283)", () => {
   })
 })
 
+// v5.2.0 (Q-15): maxHeight caps the block; its box scrolls in both directions past it.
+describe("CodeBlock's height limit (Q-15)", () => {
+  it("maxHeight sets --code-block-max-block-size on the block, as the static twin's maxHeight does", () => {
+    const { container } = render(<CodeBlock code={"a\nb"} maxHeight="16rem" copy={false} />)
+    const block = container.querySelector('[data-slot="code-block"]') as HTMLElement
+    expect(block.style.getPropertyValue("--code-block-max-block-size")).toBe("16rem")
+    expect(codeBlockMarkup({ code: "a", id: "a", copy: false, maxHeight: "16rem" })).toContain('style="--code-block-max-block-size: 16rem"')
+  })
+
+  it("a number is pixels; no maxHeight leaves the block unbounded, and keeps the caller's style", () => {
+    const { container } = render(<CodeBlock code="a" maxHeight={256} copy={false} style={{ marginTop: 4 }} />)
+    const block = container.querySelector('[data-slot="code-block"]') as HTMLElement
+    expect(block.style.getPropertyValue("--code-block-max-block-size")).toBe("256px")
+    expect(block.style.marginTop).toBe("4px")
+    const { container: free } = render(<CodeBlock code="a" copy={false} />)
+    expect((free.querySelector('[data-slot="code-block"]') as HTMLElement).getAttribute("style")).toBeNull()
+  })
+})
+
 describe("Code (code-block, Δ-283)", () => {
   it("is an inline <code class=\"ud-code\"> with its props and ref", () => {
     const ref = React.createRef<HTMLElement>()

@@ -3810,7 +3810,9 @@ select.ud-filter-chip-op { text-align: center; text-align-last: center; }
    keyboard scrolls it, its focus ring inside its edge; data-wrap wraps the lines instead. The copy
    sits in the top end corner, beside the code, never over it.
    Inline code: <code class="ud-code">npm run build</code>, the data face on --muted, a step smaller
-   than its sentence, wrapping with it. */
+   than its sentence, wrapping with it.
+   --code-block-max-block-size caps the box (v5.2.0, Q-15), none by default; past it the <pre> scrolls
+   both ways. CodeBlock's maxHeight and the helpers' maxHeight / max_height set it on the block. */
 .ud-code-block {
   box-sizing: border-box;
   display: grid;
@@ -3825,6 +3827,7 @@ select.ud-filter-chip-op { text-align: center; text-align-last: center; }
 .ud-code-block > pre {
   box-sizing: border-box;
   min-width: 0;
+  max-block-size: var(--code-block-max-block-size, none);
   margin: 0;
   padding: var(--space-3);
   overflow: auto;

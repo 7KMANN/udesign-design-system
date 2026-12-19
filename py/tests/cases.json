@@ -44,6 +44,7 @@
     { "js": "codeBlock", "py": "code_block", "options": { "code": "  npm i\n\tnpm run build <prod> & \"vite\"\n", "label": "Script d'installation", "id": "installation" } },
     { "js": "codeBlock", "py": "code_block", "options": { "code": "curl -X POST \"https://udesign.ca/hook?a=1&b=2\" -d '{\"ok\": true}'", "id": "hook", "wrap": true, "lang": "en" } },
     { "js": "codeBlock", "py": "code_block", "options": { "code": "", "id": "vide", "copy": false } },
+    { "js": "codeBlock", "py": "code_block", "options": { "code": "HTTP/1.1 200 OK\ncontent-type: application/json", "id": "headers", "label": "En-têtes", "maxHeight": "16rem; }" } },
     { "js": "metricCard", "py": "metric_card", "options": { "label": "Commandes", "value": "48", "change": "+8", "tone": "positive", "detail": "depuis lundi" } },
     { "js": "metricCard", "py": "metric_card", "options": { "label": "Reprints <this> week", "value": 3, "change": "−2", "tone": "positive", "trend": "down", "detail": "from \"last\" week", "lang": "en" } },
     { "js": "metricCard", "py": "metric_card", "options": { "label": "Travaux à l'heure", "value": "91 %", "change": "−4 points", "tone": "negative" } },

@@ -59,3 +59,17 @@ test("a wide table's caption starts in view, React and static (Q-12)", async ({ 
   }
 })
 
+// Q-15: a capped block stops at its height and scrolls inside, React and static alike.
+test("a code block with a height limit stops at it and scrolls inside (Q-15)", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 })
+  await page.goto("/?component=code-block&design=operations&theme=light")
+  await expect(page.getByTestId("workbench")).toBeVisible({ timeout: 30_000 })
+  const boxes = page.locator('[data-example="A height limit"] .ud-code-block > pre')
+  await expect(boxes.first()).toBeVisible()
+  expect(await boxes.count()).toBeGreaterThanOrEqual(2)
+  for (const box of await boxes.all()) {
+    const size = await box.evaluate((node) => ({ height: node.getBoundingClientRect().height, scroll: node.scrollHeight, root: parseFloat(getComputedStyle(document.documentElement).fontSize) }))
+    expect(size.height).toBeCloseTo(10 * size.root, 0)
+    expect(size.scroll).toBeGreaterThan(size.height)
+  }
+})

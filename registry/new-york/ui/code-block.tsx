@@ -16,6 +16,8 @@ import { cn } from "@/lib/utils"
 //   it; wrap wraps it instead. The page never scrolls sideways.
 // - label names the block as a region. A CopyButton (ghost) sits in the top end corner, beside the
 //   code, never over it; copy={false} leaves it out. The copy is the code exactly.
+// - maxHeight caps the block (v5.2.0, Q-15): --code-block-max-block-size, none by default; past it the
+//   box scrolls both ways, as it already scrolls sideways. A number is pixels: maxHeight={256}.
 // - Both wear the static twin's classes, ud-code-block and ud-code, so the two draw alike: one look in
 //   css/components.css, which both compiled token files carry. udStatic.markup.codeBlock and the
 //   Python code_block write the same block.
@@ -31,10 +33,13 @@ export interface CodeBlockProps extends Omit<React.HTMLAttributes<HTMLDivElement
   wrap?: boolean
   /** The copy's words, over the nearest lang. */
   lang?: "fr" | "en"
+  /** The block's largest height, a CSS length ("16rem") or pixels (256); past it the box scrolls. None. */
+  maxHeight?: string | number
 }
 
-const CodeBlock = React.forwardRef<HTMLDivElement, CodeBlockProps>(({ code, label, copy = true, wrap = false, lang, className, ...props }, ref) => {
+const CodeBlock = React.forwardRef<HTMLDivElement, CodeBlockProps>(({ code, label, copy = true, wrap = false, lang, maxHeight, className, style, ...props }, ref) => {
   const shown = React.useRef<HTMLElement>(null)
+  const cap = maxHeight === undefined ? undefined : typeof maxHeight === "number" ? `${maxHeight}px` : maxHeight
   return (
     <div
       ref={ref}
@@ -43,6 +48,7 @@ const CodeBlock = React.forwardRef<HTMLDivElement, CodeBlockProps>(({ code, labe
       aria-label={label}
       data-wrap={wrap ? "" : undefined}
       className={cn("ud-code-block", className)}
+      style={cap === undefined ? style : ({ ...style, "--code-block-max-block-size": cap } as React.CSSProperties)}
       {...props}
     >
       {/* A keyboard scrolls the box from the Tab order (axe: scrollable-region-focusable). */}
