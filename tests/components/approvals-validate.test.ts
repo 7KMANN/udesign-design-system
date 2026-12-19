@@ -177,3 +177,47 @@ describe("the approvals files in the repository", () => {
     })
   }
 })
+
+// A second round (ECH-527, 2026-12-18): v5-1-0-r2 puts back to Kaleb only the items of v5-1-0 he did
+// not approve as recommended: a "Needs a change", or a question approved with another option. Each
+// keeps its first round's kind, group, page, views and records, a question keeps its option values
+// with his choice now first and recommended, and its pictures are the first round's, byte for byte.
+describe("v5-1-0's second round", () => {
+  const dir = path.resolve(__dirname, "../../approvals")
+  const read = (name: string) => JSON.parse(fs.readFileSync(path.join(dir, name), "utf8"))
+
+  it("v5-1-0-r2 holds the three items Kaleb asked to change, as the first round showed them, with today's pictures", () => {
+    expect(fs.existsSync(path.join(dir, "v5-1-0-r2.json")), "approvals/v5-1-0-r2.json").toBe(true)
+    const first: ApprovalSet = read("v5-1-0.json")
+    const second: ApprovalSet = read("v5-1-0-r2.json")
+    const answers: Record<string, { verdict: string; option?: string }> = read("v5-1-0.answers.json").answers
+    const asked = first.items.filter((item) => {
+      const answer = answers[item.id]
+      if (!answer) return false
+      if (answer.verdict === "change") return true
+      return item.kind === "question" && answer.option !== undefined && answer.option !== item.options.find((option) => option.recommended)?.value
+    })
+    expect(asked.map((item) => item.id)).toEqual(["v510-list-static", "v510-select-all", "v510-filter-single"])
+    expect(second.items.map((item) => item.id)).toEqual(asked.map((item) => item.id))
+    expect(second.version).toBe(first.version)
+    for (const item of second.items) {
+      const before = asked.find((entry) => entry.id === item.id)!
+      for (const key of ["kind", "group", "page", "views", "records"] as const) expect(item[key], `${item.id}.${key}`).toEqual(before[key])
+      expect(second.groups.some((group) => group.id === item.group), `${item.id}: its group`).toBe(true)
+      expect(item.what, `${item.id}: says what changed`).not.toBe(before.what)
+      if (item.kind === "question" && before.kind === "question") {
+        expect(item.options.map((option) => option.value).sort(), item.id).toEqual(before.options.map((option) => option.value).sort())
+        const chosen = answers[item.id].option
+        expect(item.options[0].value, `${item.id}: his choice comes first`).toBe(chosen)
+        expect(item.options[0].recommended, `${item.id}: his choice is recommended`).toBe(true)
+        expect(item.options[0].asBuilt, `${item.id}: his choice is built`).toBe(true)
+      }
+      const pictures = (item.images ?? []).map((image) => path.basename(image.src))
+      expect(pictures, `${item.id}: the first round's pictures`).toEqual((before.images ?? []).map((image) => path.basename(image.src)))
+      for (const image of item.images ?? []) {
+        const original = (before.images ?? []).find((entry) => path.basename(entry.src) === path.basename(image.src))!
+        expect(fs.readFileSync(path.join(dir, image.src)).equals(fs.readFileSync(path.join(dir, original.src))), `${item.id}: ${image.src} is today's picture`).toBe(true)
+      }
+    }
+  })
+})

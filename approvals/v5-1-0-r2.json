@@ -1,0 +1,138 @@
+{
+  "id": "v5-1-0-r2",
+  "title": "v5.1.0, round 2: the three you asked to change",
+  "version": "v5.1.0",
+  "created": "2026-12-18",
+  "source": "docs/research/2026-12-components/v5.1.0-fix-batch.md",
+  "intro": "In v5.1.0's first round (v5-1-0) you approved 21 items and asked for changes to three. These are the three, changed as you asked; the 21 stay approved. Nothing is released until you answer.",
+  "groups": [
+    {
+      "id": "lists",
+      "title": "Lists and rows"
+    },
+    {
+      "id": "static",
+      "title": "Filters and pages without React"
+    }
+  ],
+  "items": [
+    {
+      "id": "v510-list-static",
+      "group": "lists",
+      "kind": "change",
+      "title": "A row with nothing to open reads as text",
+      "what": "Your note: \"the sélection box overlaps\". The focus ring of a row's control (Arrêter) and of a row's check is now drawn inside it, so it stays inside the row, and the row's own ring gives way while one of them has the focus.",
+      "try": "In 'Nothing to open' and 'Open in the peek', look at the Focus visible frames: each ring sits inside its row. Press Tab onto Arrêter to see it live.",
+      "records": [
+        "Δ-261"
+      ],
+      "page": "?component=list-row&quadrants=1",
+      "views": [
+        "light",
+        "phone"
+      ],
+      "images": [
+        {
+          "src": "v5-1-0-r2/A-list-static-light.png",
+          "label": "Light: the React row (top) and the static one"
+        },
+        {
+          "src": "v5-1-0-r2/A-list-static-dark.png",
+          "label": "Dark"
+        },
+        {
+          "src": "v5-1-0-r2/A-list-static-phone.png",
+          "label": "Phone, 375: the React row (top) and the static one"
+        },
+        {
+          "src": "v5-1-0-r2/A-list-static-check-light.png",
+          "label": "Light, twice its size: a row's check with its focus ring (Focus visible), inside the row: React (top) and static"
+        },
+        {
+          "src": "v5-1-0-r2/A-list-static-check-phone.png",
+          "label": "Phone, 375, twice its size: the static row's check with its focus ring, inside the row (React's row shows its check only after a long press)"
+        }
+      ]
+    },
+    {
+      "id": "v510-select-all",
+      "group": "lists",
+      "kind": "question",
+      "title": "A visible \"Tout sélectionner\" for a list",
+      "what": "You chose \"Shown only once a row is ticked, beside the count\". \"Tout sélectionner\" now shows only once a row is ticked, beside the count (\"1 sélectionnée\"), and goes when nothing is ticked: it ticks every row of the page, shows a dash when some are ticked, and clears them when all are.",
+      "try": "In 'Tout sélectionner when ticked', press Tout sélectionner, then press it again: the rows clear, and it goes once the focus leaves it.",
+      "records": [
+        "Δ-264"
+      ],
+      "page": "?component=list-row&quadrants=1",
+      "views": [
+        "light",
+        "phone"
+      ],
+      "options": [
+        {
+          "value": "once-ticked",
+          "label": "Shown only once a row is ticked, beside the count (Recommended, your choice)",
+          "recommended": true,
+          "asBuilt": true
+        },
+        {
+          "value": "always",
+          "label": "A \"Tout sélectionner\" check at the list's head, always shown"
+        }
+      ],
+      "images": [
+        {
+          "src": "v5-1-0-r2/A-select-all-light.png",
+          "label": "Light"
+        },
+        {
+          "src": "v5-1-0-r2/A-select-all-dark.png",
+          "label": "Dark"
+        },
+        {
+          "src": "v5-1-0-r2/A-select-all-phone.png",
+          "label": "Phone, 375"
+        }
+      ]
+    },
+    {
+      "id": "v510-filter-single",
+      "group": "static",
+      "kind": "question",
+      "title": "A filter that takes one value says \"is\" as plain text",
+      "what": "You answered \"English everywhere: is, is not\". The operators are now \"is\" and \"is not\" in every language, marked as English so a screen reader says them in English, and a filter that takes one value says \"is\" as plain text (\"Paiement is Payé\"); the field and the values stay French.",
+      "try": "In 'A single field', open Paiement's value and pick Payé: the list closes on the choice.",
+      "records": [
+        "Δ-281"
+      ],
+      "page": "?component=filter-bar&quadrants=1",
+      "views": [
+        "light",
+        "phone"
+      ],
+      "options": [
+        {
+          "value": "est-text",
+          "label": "\"is\" as plain text, so every chip reads the same (Recommended, your choice A)",
+          "recommended": true,
+          "asBuilt": true
+        },
+        {
+          "value": "no-operator",
+          "label": "No operator: \"Statut : Payé\""
+        }
+      ],
+      "images": [
+        {
+          "src": "v5-1-0-r2/F-filter-single-light.png",
+          "label": "Desk"
+        },
+        {
+          "src": "v5-1-0-r2/F-filter-single-phone.png",
+          "label": "Phone"
+        }
+      ]
+    }
+  ]
+}
