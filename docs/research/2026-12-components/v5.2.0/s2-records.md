@@ -46,19 +46,18 @@ numbers them), any DESIGN.md sentence, and what the lead must do that this slice
   it clears: the filters, or the search (`clears=\"search\"`) when only a search is set."
 - **For the lead (s3 owns `OpsQueue.tsx`):** the job queue still writes its own "Clear filters"
   button. At `showcase/src/pages/ops/OpsQueue.tsx` (the `EmptyState` near line 1006), choose the word
-  by what is set; `needle` is the trimmed search and `filters` the view's filter list there:
+  by what is set; `needle` is the trimmed search and `views.state.filters` the view's filters there:
   ```tsx
   <EmptyState
     cause="no-results"
     lang="en"
     title="No jobs match"
     description={needle ? `Nothing in ${VIEW_TITLE[view].toLowerCase()} matches "${query.trim()}".` : 'No job in this view matches these filters.'}
-    clears={needle && filters.length === 0 ? 'search' : 'filters'}
+    clears={needle && views.state.filters.length === 0 ? 'search' : 'filters'}
     onClear={() => views.update((state) => ({ ...state, q: '', filters: [] }))}
   />
   ```
-  (read the filter list's real name off the page; the point is `clears` from what is set, and
-  `onClear` in place of a hand-made `action`.) The workbench note on `?component=empty-state`
+  (`onClear` in place of the hand-made `action`, so the part writes the word.) The workbench note on `?component=empty-state`
   ("the job queue shows no-results with Clear filters") then reads "the job queue says Clear search
   for a search alone (?page=ops-queue&q=zzz)".
 - Workbench: `?component=empty-state`, "No results" (a search: "Clear search"), the new "Filters
