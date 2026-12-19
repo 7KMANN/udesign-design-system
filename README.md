@@ -145,7 +145,9 @@ copies its map with it, so the browser's tools show the sources.
 - `ud-code-block` and `ud-code`, code shown exactly as written (v5.1.0, `PROPOSED Δ-283`; see
   `code-block` below), and `ud-metric-card` on `ud-card`, `MetricCard`'s figure, change, arrow and
   hidden direction word (v5.1.0, `PROPOSED Δ-284`): markup only, written by
-  `udStatic.markup.codeBlock` and `udStatic.markup.metricCard`.
+  `udStatic.markup.codeBlock` and `udStatic.markup.metricCard`. `ud-metric-group` holds several
+  metric cards in one surface parted by 1px lines (v5.2.0, `PROPOSED Δ-?`), written by
+  `udStatic.markup.metricGroup`.
 - `udStatic.mount(root)` mounts markup added after the page loaded; `udStatic.markup` writes each
   part's markup.
 
@@ -154,7 +156,7 @@ The markup of each class is in its comment in `css/components.css`, and
 shows (`?component=alert`). A Python generator copies `dist/py/udstatic/` beside
 it and writes the same markup, byte for byte the script's (`swatch_picker`, `choice_group`,
 `product_tile`, `dialog`, `sheet`, `confirm`, `toast_region`, `copy_button`, `checkbox`, `kbd`,
-`filter_bar`, `filter_chip`, `filter_add`, `code_block`, `metric_card`),
+`filter_bar`, `filter_chip`, `filter_add`, `code_block`, `metric_card`, `metric_group`),
 every text through `html.escape`, with the standard library only. `dist/ud-gallery.js` stays a
 separate file.
 
@@ -200,7 +202,13 @@ Available base items:
 
 Available patterns:
 
-`icon-button`, `status-badge`, `metric-card`, `empty-state`, `responsive-collection`, and `gallery` (installed on its own: it adds swiper).
+`icon-button`, `status-badge`, `metric-card`, `metric-group`, `empty-state`, `responsive-collection`, and `gallery` (installed on its own: it adds swiper).
+
+`metric-group` (v5.2.0, `PROPOSED Δ-?`): `MetricGroup`, several figures read together in one surface,
+parted by 1px lines. Two or more figures side by side are a `MetricGroup` of `MetricCard`s; a lone
+figure may be a `MetricCard`. Inside a card a `MetricCard` or a group is a flat figure, with no edge
+of its own. Its look is `ud-metric-group` in the token stylesheet, so a page that uses it links
+`dist/tokens.css`.
 
 In v4.1.0 (unreleased) two of them grow:
 

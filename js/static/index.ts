@@ -32,12 +32,14 @@
                          { field }, then takes the chip away. The page applies the filters itself.
    ud-code-block         markup only (v5.1.0, Δ-283): the code exactly as written; its copy is a ud-copy.
    ud-metric-card        markup only (v5.1.0, Δ-284): MetricCard's figure, change, arrow and hidden word.
+   ud-metric-group       markup only (v5.2.0, Δ-?): several metric cards in one surface, 1px lines between.
 
    udStatic.open(id), udStatic.close(id)   open or close a ud-dialog or ud-sheet from a script.
    udStatic.markup.<part>(options)         the markup as a string, for parts built at runtime: dialog,
                                            sheet, confirm, toastRegion, choiceGroup, swatchPicker,
                                            productTile, copyButton, checkbox, kbd, filterBar,
-                                           filterChip, filterAdd, codeBlock, metricCard. The
+                                           filterChip, filterAdd, codeBlock, metricCard,
+                                           metricGroup. The
                                            generators' Python helpers (dist/py/udstatic) write the
                                            same bytes.
 
@@ -50,7 +52,7 @@ import { markup as copyMarkup, mount as mountCopy } from "./copy"
 import { close, confirmMarkup, markup as dialogMarkup, mount as mountDialogs, open, sheetMarkup } from "./dialog"
 import { addMarkup as filterAddMarkup, barMarkup as filterBarMarkup, chipMarkup as filterChipMarkup, mount as mountFilterBars } from "./filter-bar"
 import { markup as kbdMarkup, mount as mountKbd } from "./kbd"
-import { markup as metricCardMarkup } from "./metric-card"
+import { groupMarkup as metricGroupMarkup, markup as metricCardMarkup } from "./metric-card"
 import { markup as productTileMarkup } from "./product-tile"
 import { mount as mountToasts, redoLast, toast, markup as toastRegionMarkup, undoLast } from "./toast"
 import { undoStack } from "../../registry/new-york/ui/undo-core"
@@ -93,6 +95,7 @@ const udStatic = {
     filterAdd: filterAddMarkup,
     codeBlock: codeBlockMarkup,
     metricCard: metricCardMarkup,
+    metricGroup: metricGroupMarkup,
   },
 }
 

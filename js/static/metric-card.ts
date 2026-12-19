@@ -43,3 +43,24 @@ export function markup(options: MetricCardOptions): string {
   const detail = options.detail ? `<div class="ud-metric-card-detail">${esc(options.detail)}</div>` : ""
   return `<div class="ud-card ud-metric-card"${attr("data-tone", tone)}><p class="ud-metric-card-label">${esc(options.label)}</p><p class="ud-metric-card-value">${esc(options.value)}</p>${change}${detail}</div>`
 }
+
+// Metric group (v5.2.0, Q-01, Δ-? proposed): the twin of MetricGroup. Several figures read together,
+// in one surface parted by 1px lines (ud-metric-group in css/components.css): two or more figures
+// side by side are a group, a lone figure may be a card. Markup only. The group's language reaches
+// every card that does not set its own. py/udstatic/metric_card.py's metric_group writes the same bytes.
+//
+//   <div class="ud-card ud-metric-group" role="group" aria-label="Sommaire"><div class="ud-card ud-metric-card" data-tone="neutral">…</div>…</div>
+
+export interface MetricGroupOptions {
+  /** The figures, in order: each what markup() takes. */
+  metrics: MetricCardOptions[]
+  /** What the figures are, read as the group's name: "Sommaire". */
+  label?: string
+  lang?: StaticLanguage
+}
+
+/** The group as a string. */
+export function groupMarkup(options: MetricGroupOptions): string {
+  const cards = options.metrics.map((metric) => markup({ ...metric, lang: metric.lang ?? options.lang })).join("")
+  return `<div class="ud-card ud-metric-group" role="group"${attr("aria-label", options.label)}>${cards}</div>`
+}

@@ -3851,7 +3851,9 @@ select.ud-filter-chip-op { text-align: center; text-align-last: center; }
    data-trend="up"><svg ... aria-hidden="true"></svg><span class="ud-metric-card-trend">hausse </span>+8
    </div><div class="ud-metric-card-detail">depuis lundi</div></div>, as udStatic.markup.metricCard and
    the Python metric_card write it. MetricCard's sizes: the label 14/20 at weight 500 in the quiet text,
-   the figure 24/32 at weight 600 in the figures' face, then the change and the detail on one line that
+   the figure at the page title's size, at most 24/32 (v5.2.0, P-02: 20/28 in operations, where 24px
+   outranked the page's h1), weight 600 in the figures' face, wrapping inside its card rather than
+   running past it (ban 29), then the change and the detail on one line that
    wraps, the change in its metric tone (D-71: never the card) with its sign and an arrow, and the
    direction word only a screen reader hears (Δ-146). */
 .ud-metric-card { flex-direction: row; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); }
@@ -3868,9 +3870,10 @@ select.ud-filter-chip-op { text-align: center; text-align-last: center; }
   margin: 0;
   font-family: var(--font-numeric);
   font-variant-numeric: var(--font-numeric-variant);
-  font-size: 1.5rem;
+  font-size: min(var(--text-h1, 1.5rem), 1.5rem);
   font-weight: var(--fw-semibold);
-  line-height: 2rem;
+  line-height: min(calc(var(--text-h1, 1.5rem) * 1.4), 2rem);
+  overflow-wrap: anywhere;
 }
 .ud-metric-card-change {
   display: inline-flex;
@@ -3901,4 +3904,68 @@ select.ud-filter-chip-op { text-align: center; text-align-last: center; }
   color: var(--muted-foreground);
   font-size: var(--text-sm, 0.875rem);
   line-height: var(--text-sm-leading, 1.25rem);
+}
+
+/* Metric group (v5.2.0, Q-01 and P-02, Δ-? proposed): several figures read together, in one surface,
+   parted by 1px lines; the twin of MetricGroup, which renders these classes on a Card. Two or more
+   figures side by side are a group; a lone figure may be a metric card.
+   <div class="ud-card ud-metric-group" role="group" aria-label="Sommaire"><div class="ud-card
+   ud-metric-card" data-tone="neutral">…</div>…</div>, as udStatic.markup.metricGroup and the Python
+   metric_group write it.
+   - On the panel it is itself one card. Inside a card it takes that card's fill, with no edge,
+     corners or shadow of its own, and so does a metric card (D-71: no card inside a card): a flat
+     figure, with no padding of its own, its label and figure in line with the card's title. In a
+     padded card (ud-card, CardContent) the group reaches the card's edges, so its first figure lines
+     up with the card's title too.
+   - Each child is a cell, --surface-padding all round; the metric card in it keeps no padding of its
+     own. Cells by the room the group has (a container query): one to a row under 20rem, two from
+     20rem, four from 40rem; a group that fills one row shares it (three figures are thirds), one of
+     several rows keeps its columns. A 1px --row-divider between columns and between rows, never on
+     the outer edge, never under an empty cell (an empty cell is no element). Literal 1px, as the
+     record's rule: --border-width is 0 inside operations panes. */
+:where(.ud-card, [data-slot="card"]) :is(.ud-metric-card, [data-metric], .ud-metric-group) {
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+:where(.ud-card, [data-slot="card"]) .ud-metric-card { padding: 0; }
+/* MetricCard's own header and content padding, and the label's step to the figure (8px, as alone). */
+:where(.ud-card, [data-slot="card"]) [data-metric] > [data-slot="card-header"] { padding: 0 0 var(--space-2); }
+:where(.ud-card, [data-slot="card"]) [data-metric] > [data-slot="card-content"] { padding: 0; }
+.ud-metric-group {
+  container-type: inline-size;
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 0;
+  padding: 0;
+}
+:is(.ud-card, [data-slot="card-content"]) > .ud-metric-group { margin-inline: calc(-1 * var(--surface-padding, 1.5rem)); }
+:is(.ud-card, [data-slot="card-content"]) > .ud-metric-group:last-child { margin-block-end: calc(-1 * var(--surface-padding, 1.5rem)); }
+.ud-card > .ud-metric-group:first-child { margin-block-start: calc(-1 * var(--surface-padding, 1.5rem)); }
+.ud-metric-group > * {
+  box-sizing: border-box;
+  flex: 1 1 100%;
+  min-inline-size: 0;
+  margin: 0;
+  padding: var(--surface-padding, 1.5rem);
+}
+.ud-metric-group > * + * { border-block-start: 1px solid var(--row-divider); }
+@container (min-width: 20rem) {
+  .ud-metric-group > * { flex-basis: 50%; }
+  .ud-metric-group > * + * { border-block-start: 0; }
+  .ud-metric-group > :nth-child(2n) { border-inline-start: 1px solid var(--row-divider); }
+  .ud-metric-group > :nth-child(n + 3) { border-block-start: 1px solid var(--row-divider); }
+  .ud-metric-group:has(> :nth-child(3)) > * { flex-grow: 0; }
+}
+@container (min-width: 40rem) {
+  .ud-metric-group > * { flex-basis: 25%; }
+  .ud-metric-group > :nth-child(2n) { border-inline-start: 0; }
+  .ud-metric-group > :nth-child(n + 3) { border-block-start: 0; }
+  .ud-metric-group > :not(:nth-child(4n + 1)) { border-inline-start: 1px solid var(--row-divider); }
+  .ud-metric-group > :nth-child(n + 5) { border-block-start: 1px solid var(--row-divider); }
+  .ud-metric-group:has(> :nth-child(3)) > * { flex-grow: 1; }
+  .ud-metric-group:has(> :nth-child(5)) > * { flex-grow: 0; }
 }

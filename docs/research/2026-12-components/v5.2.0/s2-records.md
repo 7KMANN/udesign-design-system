@@ -110,3 +110,53 @@ numbers them), any DESIGN.md sentence, and what the lead must do that this slice
 - **Not done, not mine:** `showcase/src/workbench/specs/presence.tsx` (no slice owns it) still puts a
   "Brodé" tag after the title of its header example. The same fix (the category into the
   description) applies when someone owns it.
+
+## P-02 and Q-01: MetricGroup, and a figure in a card is flat
+
+- **CHANGELOG, Added:** `metric-group`, in `core`: `MetricGroup`, several figures read together in
+  one surface parted by 1px lines. It renders `Card` (keeps the slot `card`, adds
+  `data-metric-group`), wears `ud-metric-group`, and is `role="group"` named by its `aria-label`.
+  Cells by the room the group has (a container query): one to a row under 20rem, two from 20rem,
+  four from 40rem; a group that fills one row shares it (three figures are thirds), several rows
+  keep their columns. 1px `--row-divider` lines between columns and rows, never an outer edge. Static
+  twin `ud-metric-group`, written by `udStatic.markup.metricGroup({ metrics, label, lang })` and the
+  Python `metric_group(metrics, label=None, lang='fr')`; workbench page `?component=metric-group`.
+- **CHANGELOG, Changed:** `metric-card`: the root carries `data-metric`. Inside a card (or a group) a
+  MetricCard or `ud-metric-card` is a flat figure: no fill, edge, corners, shadow or padding of its
+  own (D-71). The figure is `min(--text-h1, 1.5rem)`: 20px in operations (it was a fixed 24px,
+  above the page's own h1), still 24px in presentation, and wraps in its cell rather than running
+  past it.
+- **CHANGELOG, Changed:** `examples/static-catalog.html` "La semaine en chiffres": its three figures
+  are one `ud-metric-group`, not three tiles in a grid.
+- **Decision, `Δ-?` (proposed, Q-01 and P-02, under D-71):** "Two or more figures side by side are
+  a MetricGroup: one surface, the figures parted by 1px `--row-divider` lines, one, two or four to a
+  row by the room it has. A lone figure may be a MetricCard. Inside a card a figure is flat: no card
+  inside a card." Kaleb on Boutique: "The first card, each items don't have seperation is that our
+  design system like that no outline or whatsoever".
+- **Decision I made (P-02 said `--text-h1`):** the figure is `min(--text-h1, 1.5rem)`, not
+  `--text-h1` alone. Presentation's `--text-h1` is 2.5rem, so the plain token would have made every
+  presentation figure 40px; the cap keeps presentation where it was and gives operations 20px.
+- **Decision I made (P-02's adjacent hairline):** no line between loose MetricCards side by side
+  in a card. Their grid is the page's, so a sibling rule draws lines at row starts once it wraps;
+  MetricGroup owns the layout and draws them right. Loose ones are flat, with no line.
+- **DESIGN.md** "Components", after the `metric-card` line: "- `metric-group`: `MetricGroup`,
+  several figures read together in one surface parted by 1px lines: two or more figures side by
+  side; inside a card a figure is flat (Q-01, P-02, `PROPOSED Δ-?`)." The registry contract
+  (`scripts/test-registry.mjs`, W0-34) fails on "DESIGN.md "Components" does not name
+  `metric-group`" until this line is in; with it in place the contract passes for 87 items (checked
+  with the line added locally, then reverted). Under "Metric roles": "Two or more figures side by
+  side are a MetricGroup, never a row of tiles." The `core` paragraph for v5.2.0: "`core` also
+  installs `metric-group`, which installs `card` and `metric-card`." The static section: add
+  `ud-metric-group` and `metric_group` beside `ud-metric-card` and `metric_card`.
+- **For the lead (other repositories, read-only to me):** Boutique's organizer `Totals.tsx` should
+  hold its eight figures in one `MetricGroup` inside its Card (after the CardHeader), dropping its
+  own grid and container steps (14.75rem to 2 columns, 30.25rem to 4): the group's steps are 20rem
+  and 40rem, the same two and four columns. GlobalVision (3 uses) and the down page (1) take the same
+  change where two or more figures sit side by side.
+- **Note:** `container-type: inline-size` means a MetricGroup takes its width from its column, never
+  from its content: in a flex row with no width it would shrink to nothing. Every use so far is a
+  block or a stretched column.
+- Tests: `tests/components/metric-group.test.tsx` (new, 5), `tests/component-css.test.mjs` (MIRROR
+  `metric-group`, one new test), `tests/static-build.test.mjs` (markup keys, one new test, the
+  catalog test), `py/tests/test_udstatic.py` (2 new) and two shared cases in `py/tests/cases.json`,
+  `scripts/test-registry.mjs` (item, `core` files, slots, five asserts), `tests/workbench/coverage.test.ts`.
