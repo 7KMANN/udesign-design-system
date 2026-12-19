@@ -6,14 +6,14 @@
 //   <div class="ud-filter-bar" role="group" aria-label="Filtres">
 //     <span class="ud-filter-chip" role="group" aria-label="Filtre Statut" data-field="status">
 //       <span class="ud-filter-chip-field">Statut</span>
-//       <select class="ud-filter-chip-op" aria-label="Opérateur du filtre Statut"><option value="is" selected>est</option><option value="is-not">n'est pas</option></select>
+//       <select class="ud-filter-chip-op" aria-label="Opérateur du filtre Statut"><option value="is" selected>is</option><option value="is-not">is not</option></select>
 //       <select class="ud-filter-chip-value" aria-label="Statut"><option value="production" selected>En production</option>...</select>
 //       <button class="ud-filter-chip-remove" type="button" aria-label="Retirer le filtre Statut"></button>
 //     </span>
 //     <span class="ud-filter-add"><select aria-label="Ajouter un filtre"><option value="" selected>+ Filtre</option><option value="owner">Responsable</option></select></span>
 //   </div>
 //
-// One value per chip: a static chip's value is one native select. A single field (Δ-281) says "est"
+// One value per chip: a static chip's value is one native select. A single field (Δ-281) says "is"
 // as text, <span class="ud-filter-chip-op" data-fixed>. The page applies the filters itself:
 // - a field chosen in "+ Filtre" sends a bubbling "ud-filter-add" event { field } from the row, and
 //   the select goes back to "+ Filtre". The arrow keys on the closed select (Chromium on Windows
@@ -39,7 +39,7 @@ export interface FilterChipOptions {
   label: string
   /** "is" by default; "is-not" for a negated filter. A single field is always "is". */
   op?: "is" | "is-not"
-  /** The server reads one value and no "is not" (Δ-281): "est" as text. */
+  /** The server reads one value and no "is not" (Δ-281): "is" as text. */
   single?: boolean
   options: readonly FilterOptionItem[]
   /** The one value the chip holds. */

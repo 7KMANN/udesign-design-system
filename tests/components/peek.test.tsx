@@ -350,3 +350,82 @@ describe("one peek for two lists (peek-two-lists, Δ-265)", () => {
     expect(title("48 t-shirts DTF")).toHaveFocus()
   })
 })
+
+// v5.1.0 review (ECH-527): a row that leaves the list moves the peek to a neighbour still in it; with
+// none left, or for an item that was never in the list, the peek closes instead of showing a missing
+// item. A list still empty (loading) keeps an item from the address until its rows arrive.
+describe("an item the list does not hold (usePeek, ECH-527)", () => {
+  function Changing({ ids, address }: { ids: string[]; address: ReturnType<typeof memoryAddress> }) {
+    const peek = usePeek({ ids, address, listId: "jobs" })
+    return <output data-testid="item">{peek.item ?? "none"}</output>
+  }
+  const shown = () => screen.getByTestId("item").textContent
+
+  it("a row that leaves still steps to its neighbour", () => {
+    const address = memoryAddress("?item=J-2")
+    const { rerender } = render(<Changing ids={["J-1", "J-2", "J-3"]} address={address} />)
+    rerender(<Changing ids={["J-1", "J-3"]} address={address} />)
+    expect(shown()).toBe("J-3")
+  })
+
+  it("closes when the open row leaves and none of its old neighbours is left", () => {
+    const address = memoryAddress("?item=J-2")
+    const { rerender } = render(<Changing ids={["J-1", "J-2", "J-3"]} address={address} />)
+    expect(shown()).toBe("J-2")
+    rerender(<Changing ids={["J-7", "J-8"]} address={address} />)
+    expect(shown()).toBe("none")
+    expect(address.read().get("item")).toBeNull()
+  })
+
+  it("closes an item that was never in the list", () => {
+    const address = memoryAddress("?item=J-9")
+    render(<Changing ids={["J-1", "J-2", "J-3"]} address={address} />)
+    expect(shown()).toBe("none")
+    expect(address.read().get("item")).toBeNull()
+  })
+
+  it("keeps an item from the address while the list is empty, and keeps it when its row arrives", () => {
+    const address = memoryAddress("?item=J-9")
+    const { rerender } = render(<Changing ids={[]} address={address} />)
+    expect(shown()).toBe("J-9")
+    rerender(<Changing ids={["J-9", "J-1"]} address={address} />)
+    expect(shown()).toBe("J-9")
+  })
+
+  it("closes an item from the address when the rows arrive without it", () => {
+    const address = memoryAddress("?item=J-9")
+    const { rerender } = render(<Changing ids={[]} address={address} />)
+    expect(shown()).toBe("J-9")
+    rerender(<Changing ids={["J-1"]} address={address} />)
+    expect(shown()).toBe("none")
+  })
+
+  // The v5.1.0 fix batch's review: a list the server reads for the address lands after Back or Forward
+  // has moved the address. The item that came back with the address waits for that list; it is not
+  // closed against the list still in hand, which would also take it out of the entry Back returned to.
+  // A caller that writes its ids inline passes a new array of the same rows each render: still waiting.
+  it("after Back, an item the list in hand does not hold waits for the list read for it", () => {
+    const address = memoryAddress("?item=W-1")
+    address.write(new URLSearchParams("status=done"), "push")
+    const { rerender } = render(<Changing ids={["W-7", "W-8"]} address={address} />)
+    expect(shown()).toBe("none")
+    act(() => address.back())
+    expect(shown()).toBe("W-1")
+    rerender(<Changing ids={["W-7", "W-8"]} address={address} />)
+    expect(shown()).toBe("W-1")
+    expect(address.read().get("item")).toBe("W-1")
+    rerender(<Changing ids={["W-1", "W-2"]} address={address} />)
+    expect(shown()).toBe("W-1")
+  })
+
+  it("after Back, closes the item once the list read for it lands without it", () => {
+    const address = memoryAddress("?item=W-1")
+    address.write(new URLSearchParams("status=done"), "push")
+    const { rerender } = render(<Changing ids={["W-7", "W-8"]} address={address} />)
+    act(() => address.back())
+    expect(shown()).toBe("W-1")
+    rerender(<Changing ids={["W-2", "W-3"]} address={address} />)
+    expect(shown()).toBe("none")
+    expect(address.read().get("item")).toBeNull()
+  })
+})

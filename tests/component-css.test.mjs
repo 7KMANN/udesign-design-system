@@ -1112,7 +1112,7 @@ test('a static shell with data-sidebar="none" has one column from 768px (D-119)'
 
 // v5.1.0: filters and static twins.
 
-// Δ-281: a single field's operator is "est" as plain text in the operator's segment. It reads as an
+// Δ-281: a single field's operator is "is" as plain text in the operator's segment. It reads as an
 // operator at rest and takes no hover and no press: the pointer passes through it to the chip.
 test("a single field's operator is text: no hover, no press, no hand (filter-chip-single, Δ-281)", () => {
   const fixed = rules.find((r) => r.selector === ".ud-filter-chip-op[data-fixed]")

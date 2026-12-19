@@ -625,6 +625,77 @@ test.describe("Workbench pages (W3-05, W3-06)", () => {
     await expect(row.getByRole("button", { name: "Démarrer" })).toBeVisible()
   })
 
+  // v5.1.0 review (Kaleb, v510-list-static: "Looks good but the sélection box overlaps"): with its
+  // control focused, a static row draws one ring, the control's, and that ring stays inside the row
+  // instead of crossing the row's own ring and its edge.
+  test("a static row: its control's ring stays inside the row, and the row's ring gives way to it (Δ-261)", async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 })
+    await openWorkbench(page, "component=list-row")
+    for (const kind of ["react", "static"]) {
+      const cell = page.locator(`td[data-wb-kind="${kind}"][data-state="focus-visible"][data-example="Nothing to open"]`).first()
+      const row = cell.locator(".ud-list-row")
+      await row.scrollIntoViewIfNeeded()
+      await settle(page)
+      const look = await row.evaluate((node) => {
+        const title = node.querySelector(".ud-list-row-title")!
+        const control = node.querySelector(".ud-list-row-controls button")!
+        const ring = getComputedStyle(control)
+        const width = parseFloat(ring.outlineWidth) || 0
+        const offset = parseFloat(ring.outlineOffset) || 0
+        const box = control.getBoundingClientRect()
+        const rowBox = node.getBoundingClientRect()
+        const reach = width + offset
+        return {
+          rowRing: getComputedStyle(title, "::after").outlineStyle,
+          controlRing: ring.outlineStyle,
+          inside:
+            box.top - reach >= rowBox.top - 0.5 &&
+            box.bottom + reach <= rowBox.bottom + 0.5 &&
+            box.right + reach <= rowBox.right + 0.5,
+        }
+      })
+      expect(look.controlRing, kind).toBe("solid")
+      expect(look.rowRing, kind).toBe("none")
+      expect(look.inside, kind).toBe(true)
+    }
+  })
+
+  // The same overlap on a row's check (v5.1.0 review, after Kaleb's note on v510-list-static): the
+  // check is a 44px box in the row's start padding, 2px from its edge, so its ring, drawn outside the
+  // box, crossed the row's edge and the row's own ring. The static ud-checkbox and ListRow's check alike.
+  test("a row's check: its ring stays inside the row, and the row's ring gives way to it (v510-list-static)", async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 })
+    await openWorkbench(page, "component=list-row")
+    for (const kind of ["static", "react"]) {
+      const cell = page.locator(`td[data-wb-kind="${kind}"][data-state="focus-visible"][data-example="Open in the peek"]`).first()
+      const row = cell.locator(".ud-list-row")
+      await row.scrollIntoViewIfNeeded()
+      await settle(page)
+      const look = await row.evaluate((node) => {
+        const title = node.querySelector(".ud-list-row-title")!
+        const check = node.querySelector(".ud-list-row-check :is(.ud-checkbox, [role=checkbox])")!
+        const ring = getComputedStyle(check)
+        const reach = (parseFloat(ring.outlineWidth) || 0) + (parseFloat(ring.outlineOffset) || 0)
+        const box = check.getBoundingClientRect()
+        const rowBox = node.getBoundingClientRect()
+        return {
+          checkShown: getComputedStyle(check.closest(".ud-list-row-check")!).opacity,
+          rowRing: getComputedStyle(title, "::after").outlineStyle,
+          checkRing: ring.outlineStyle,
+          inside:
+            box.left - reach >= rowBox.left - 0.5 &&
+            box.top - reach >= rowBox.top - 0.5 &&
+            box.bottom + reach <= rowBox.bottom + 0.5 &&
+            box.right + reach <= rowBox.right + 0.5,
+        }
+      })
+      expect(look.checkShown, kind).toBe("1")
+      expect(look.checkRing, kind).toBe("solid")
+      expect(look.rowRing, kind).toBe("none")
+      expect(look.inside, kind).toBe(true)
+    }
+  })
+
   test("a whole list on the workbench: J, X, Shift+J and Escape inside it", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 1000 })
     await openWorkbench(page, "component=list-row")

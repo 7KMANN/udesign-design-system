@@ -116,7 +116,9 @@ describe("FilterChip (W3-17)", () => {
     document.documentElement.lang = "fr-CA"
     render(<FilterChip field={{ ...FIELDS[0], label: "Statut", plural: "statuts" }} value={{ field: "status", op: "is", values: ["production", "ready"] }} />)
     expect(screen.getByRole("group", { name: "Filtre Statut" })).toBeInTheDocument()
-    expect(screen.getByRole("button", { name: "Opérateur du filtre Statut: est" })).toBeInTheDocument()
+    // Kaleb, 2026-12-18 (v510-filter-single): "English everywhere: is, is not". The operator is the
+    // same English word in every language; the field, the values and the labels stay French.
+    expect(screen.getByRole("button", { name: "Opérateur du filtre Statut: is" })).toHaveTextContent(/^is$/)
     expect(screen.getByRole("button", { name: "Retirer le filtre Statut" })).toBeInTheDocument()
     expect(screen.getByRole("combobox", { name: /^Statut/ })).toHaveTextContent("2 statuts")
     expect(filterBarWords(undefined, "fr").filters(3)).toBe("Filtres (3)")
@@ -269,7 +271,7 @@ describe("FilterBar and AddFilter (W3-18)", () => {
   })
 })
 
-// v5.1.0 (Δ-281): a field the server reads with one value and no "is not". Its chip keeps "est" as
+// v5.1.0 (Δ-281): a field the server reads with one value and no "is not". Its chip keeps "is" as
 // plain text in the operator's place, and its value Picker takes one value and closes on the choice.
 const PAID: FilterBarField = {
   id: "paid",
@@ -305,7 +307,7 @@ describe("a single field (filter-chip-single, Δ-281)", () => {
     const chip = screen.getByRole("group", { name: /Statut/ })
     expect(chip.querySelector('button[data-slot="filter-chip-op"]')).toBeNull()
     expect(within(chip).queryByRole("button", { name: /Opérateur/ })).toBeNull()
-    const fixed = within(chip).getByText("est")
+    const fixed = within(chip).getByText("is")
     expect(fixed).toHaveAttribute("data-fixed")
     expect(fixed).toHaveClass("ud-filter-chip-op")
     expect(fixed.tagName).toBe("SPAN")
@@ -341,14 +343,14 @@ describe("a single field (filter-chip-single, Δ-281)", () => {
     const drawer = await screen.findByRole("dialog", { name: "Filtres" })
     const row = within(drawer).getByRole("group", { name: "Statut" })
     expect(within(row).queryByRole("combobox", { name: /Opérateur/ })).toBeNull()
-    expect(within(row).getByText("est")).toHaveAttribute("data-fixed")
+    expect(within(row).getByText("is")).toHaveAttribute("data-fixed")
     expect(within(row).getByRole("combobox", { name: /^Statut/ })).toHaveTextContent(/^Payé$/)
   })
 
   // The final review: useViewState's readViewParams, or a page's own value, can hand a single field
   // "is not" and several values (an old link, ?paid=!paye,non-paye). The bar fits it before it builds
-  // the chips, so what the chip says is what the bar writes: the first value and "est".
-  it("a single field handed is-not and several values shows and writes its first value and est (Δ-281)", async () => {
+  // the chips, so what the chip says is what the bar writes: the first value and "is".
+  it("a single field handed is-not and several values shows and writes its first value and is (Δ-281)", async () => {
     const user = userEvent.setup()
     document.documentElement.lang = "fr-CA"
     render(
@@ -360,7 +362,7 @@ describe("a single field (filter-chip-single, Δ-281)", () => {
       />,
     )
     const chip = screen.getByRole("group", { name: /Statut/ })
-    expect(within(chip).getByText("est")).toHaveAttribute("data-fixed")
+    expect(within(chip).getByText("is")).toHaveAttribute("data-fixed")
     expect(within(chip).getByRole("combobox", { name: /^Statut/ })).toHaveTextContent(/^Payé$/)
     // The bar's next write, here removing the other chip, carries the value the chip shows.
     await user.click(screen.getByRole("button", { name: "Retirer le filtre Method" }))

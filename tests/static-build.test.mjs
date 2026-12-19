@@ -562,18 +562,19 @@ test("Filter bar: the markup is the chip's four segments, native selects, and + 
   assert.deepEqual([...status.children].map((child) => `${child.tagName.toLowerCase()}.${child.className}`), ["span.ud-filter-chip-field", "select.ud-filter-chip-op", "select.ud-filter-chip-value", "button.ud-filter-chip-remove"])
   const op = status.querySelector(".ud-filter-chip-op")
   assert.equal(op.getAttribute("aria-label"), "Opérateur du filtre Statut")
-  assert.deepEqual([...op.options].map((o) => [o.value, o.textContent, o.selected]), [["is", "est", true], ["is-not", "n'est pas", false]])
+  assert.deepEqual([...op.options].map((o) => [o.value, o.textContent, o.selected]), [["is", "is", true], ["is-not", "is not", false]])
   const value = status.querySelector(".ud-filter-chip-value")
   assert.equal(value.getAttribute("aria-label"), "Statut")
   assert.equal(value.value, "production", "one value per chip: a static chip's value is one native select")
   assert.equal(status.querySelector(".ud-filter-chip-remove").getAttribute("aria-label"), "Retirer le filtre Statut")
   assert.equal(status.querySelector(".ud-filter-chip-remove").getAttribute("type"), "button")
-  // A single field (Δ-281): "est" as plain text in the operator's segment.
+  // A single field (Δ-281): "is" as plain text in the operator's segment (English in every language,
+  // Kaleb 2026-12-18).
   const paid = bar.querySelector('.ud-filter-chip[data-field="paid"]')
   const fixed = paid.querySelector(".ud-filter-chip-op")
   assert.equal(fixed.tagName, "SPAN")
   assert.equal(fixed.hasAttribute("data-fixed"), true)
-  assert.equal(fixed.textContent, "est")
+  assert.equal(fixed.textContent, "is")
   // + Filtre: the first option, chosen, then the fields.
   assert.equal(add.closest(".ud-filter-add").parentElement, bar, "the add select sits in the row, after the chips")
   assert.equal(add.getAttribute("aria-label"), "Ajouter un filtre")
