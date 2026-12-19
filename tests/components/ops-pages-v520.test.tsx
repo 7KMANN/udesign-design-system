@@ -42,3 +42,11 @@ describe("the queue's statuses (trivia)", () => {
     expect(STATUS["blanks-ordered"].label).toBe("Blanks ordered")
   })
 })
+
+describe("the queue's list inset (P-10)", () => {
+  const css = read("showcase/src/pages/ops/ops-queue.css")
+
+  it("starts the rows on the page's inset, --surface-padding, as every list does", () => {
+    expect(rule(css, "#queue-list")).toMatch(/--list-row-padding-x:\s*var\(--surface-padding, 1rem\)/)
+  })
+})

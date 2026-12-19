@@ -28,9 +28,11 @@
  * shows four things (D-75: title, due or Overdue, status, owner); where the list is wide enough for
  * one line, the due date, the status and the owner each hold a column, so they line up down the list
  * (Overdue under Overdue). The doubled selectors win over the Pickers' own width utilities. */
-/* The rows start on the line above them ("14 jobs, soonest due first"), at --cell-padding-x. */
+/* The rows start on the page's inset, --surface-padding, as every list does (v5.2.0, P-10): the table's
+ * phone list and the cost lines too, never the cells' 12px. The view bar, the filter bar and the count
+ * above them take the same inset, so one edge runs down the page. */
 #queue-list {
-  --list-row-padding-x: var(--cell-padding-x, 1rem);
+  --list-row-padding-x: var(--surface-padding, 1rem);
 }
 /* Operations leaves the list 44rem beside the peek (--peek-width), and the row there still shows
  * every title of the sample data (the plan's 240px floor for a title, W3-07). So each column is as

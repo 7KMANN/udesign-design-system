@@ -896,11 +896,11 @@ export function OpsQueue() {
                 <>
                   {/* The view bar (W3-29, D-91): the saved views as link tabs, then Display (Shift+V). On a
                       phone Display is a section of the Filters drawer. The filter chips follow it (W3-20). */}
-                  <div className="oq-view-bar flex min-h-11 items-center gap-2 border-b border-[var(--border)] px-[var(--cell-padding-x,1rem)]">
+                  <div className="oq-view-bar flex min-h-11 items-center gap-2 border-b border-[var(--border)] px-[var(--surface-padding,1rem)]">
                     <ViewTabs views={views} lang="en" className="min-w-0 flex-1" data-testid="queue-views" />
                     <DisplayOptions views={views} groupBy={QUEUE_GROUPS} sortBy={QUEUE_SORTS} switches={QUEUE_SWITCHES} lang="en" className="max-md:hidden" />
                   </div>
-                  <FilterBar bar={bar} count={visible.length} className="border-b border-[var(--border)]" data-testid="queue-filter-bar" />
+                  <FilterBar bar={bar} count={visible.length} className="border-b border-[var(--border)] px-[var(--surface-padding,1rem)]" data-testid="queue-filter-bar" />
                   <div className={`flex min-h-[var(--touch-target-min)] items-center gap-4 border-b border-[var(--border)] px-[var(--cell-padding-x,1rem)] ${SMALL} ${MUTED}`}>
                     <p className="m-0 mr-auto"><span className={NUM}>{visible.length}</span> {visible.length === 1 ? 'job' : 'jobs'}, {sortWords}</p>
                     <span className="max-lg:hidden"><ShortcutHint /></span>
