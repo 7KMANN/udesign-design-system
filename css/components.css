@@ -748,18 +748,16 @@ textarea.ud-input:not([rows]) { min-height: 6rem; }
   color: var(--surface-sunken-foreground);
   text-align: center;
 }
+/* The cause's icon, bare: 24px in the muted text, no disc (v5.2.0, P-07: the neutral disc was
+   1.03:1 on the canvas, so it showed on white and vanished on the queue). */
 .ud-empty-state-icon {
   display: flex;
   align-items: center;
   justify-content: center;
-  inline-size: var(--touch-target-min);
-  block-size: var(--touch-target-min);
   margin-block-end: var(--space-1);
-  border-radius: var(--radius-pill);
-  background: var(--tone-neutral-surface);
-  color: var(--tone-neutral-foreground);
+  color: var(--muted-foreground);
 }
-.ud-empty-state-icon > svg { inline-size: 1.25rem; block-size: 1.25rem; flex-shrink: 0; }
+.ud-empty-state-icon > svg { inline-size: 1.5rem; block-size: 1.5rem; flex-shrink: 0; }
 .ud-empty-state-title {
   margin: 0;
   font-family: var(--font-display);
@@ -1000,21 +998,18 @@ main:has(> :last-child > .ud-page-section-band:last-child) + .ud-contact-footer 
 .ud-nav-group > summary:active { background: var(--interactive-pressed); }
 .ud-nav-group > summary:focus-visible { outline: var(--focus-ring-width, 2px) solid var(--interactive-focus); outline-offset: var(--focus-ring-offset, 2px); }
 
-/* Counter: a count beside a label, in the tag shape and the neutral tone (D-72), as Counter
-   does: --counter-height high (18px in operations, 20px in presentation) and at least as wide.
-   Leave it out at 0: an empty count takes no room. The label beside it says what is counted. */
+/* Counter: a count beside a label (D-72), as Counter does: a plain figure in the muted text with no
+   box (v5.2.0, P-07: the neutral fill vanished on the canvas and showed on white, so one count looked
+   like two parts), --counter-height high (18px in operations, 20px in presentation). Leave it out at
+   0: an empty count takes no room. The label beside it says what is counted. */
 .ud-counter {
   box-sizing: border-box;
   display: inline-flex;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-end;
   flex-shrink: 0;
   height: var(--counter-height, 1.25rem);
-  min-width: var(--counter-height, 1.25rem);
-  padding-inline: var(--space-1);
-  border-radius: var(--badge-radius, 4px);
-  background: var(--tone-neutral-surface);
-  color: var(--tone-neutral-foreground);
+  color: var(--muted-foreground);
   font-family: var(--font-numeric);
   font-size: var(--text-xs, 0.75rem);
   font-weight: var(--fw-medium);
@@ -3022,6 +3017,11 @@ html:has(.ud-dialog:modal, .ud-sheet:modal) { overflow: hidden; }
   }
   .ud-record-header,
   .ud-record-main { padding-inline-end: var(--space-6); }
+  /* v5.2.0 (P-11): the record's top inset is on its header and its sidebar, never above the record,
+     so the sidebar's rule starts at the line above the record (the header's rule or the tabs' line)
+     instead of 16px under it. A page puts the record flush under that line from 1024px. */
+  .ud-record-header,
+  .ud-record-side { padding-block-start: var(--surface-padding, 1rem); }
   .ud-record-side {
     align-self: stretch;
     padding-inline-start: var(--space-6);
@@ -3034,6 +3034,15 @@ html:has(.ud-dialog:modal, .ud-sheet:modal) { overflow: hidden; }
   .ud-record-side > .ud-disclosure > summary { display: none; }
   .ud-record-side > .ud-disclosure > :not(summary) { padding: 0; }
 }
+
+/* A table in a card (v5.2.0, P-11): its first and last cells take the card's inset, so the table's
+   words line up with the card's title and its figures end where the card's text does (they sat 4px
+   left of the title at --cell-padding-x). The static table and the React Table alike. Its total band
+   (tfoot) takes the card's own fill there, marked by its 1px rule and its weight: --muted is the
+   card's own tone in light and a step lighter in dark, so the band showed in one theme only. */
+:where(.ud-card, [data-slot="card"]) :is(.ud-table, [data-slot="table"]) :is(th, td):first-child { padding-inline-start: var(--surface-padding, 1rem); }
+:where(.ud-card, [data-slot="card"]) :is(.ud-table, [data-slot="table"]) :is(th, td):last-child { padding-inline-end: var(--surface-padding, 1rem); }
+:where(.ud-card, [data-slot="card"]) :is(.ud-table tfoot, [data-slot="table-footer"]) { background: none; }
 
 /* Timeline: what happened to a record, and the comments on it (W4-26; D-101, Δ-209 proposed). The
    React Timeline renders these classes. Each day a heading over an <ol class="ud-timeline-items">;
@@ -3898,7 +3907,9 @@ select.ud-filter-chip-op { text-align: center; text-align-last: center; }
    data-trend="up"><svg ... aria-hidden="true"></svg><span class="ud-metric-card-trend">hausse </span>+8
    </div><div class="ud-metric-card-detail">depuis lundi</div></div>, as udStatic.markup.metricCard and
    the Python metric_card write it. MetricCard's sizes: the label 14/20 at weight 500 in the quiet text,
-   the figure 24/32 at weight 600 in the figures' face, then the change and the detail on one line that
+   the figure at the page title's size, at most 24/32 (v5.2.0, P-02: 20/28 in operations, where 24px
+   outranked the page's h1), weight 600 in the figures' face, wrapping inside its card rather than
+   running past it (ban 29), then the change and the detail on one line that
    wraps, the change in its metric tone (D-71: never the card) with its sign and an arrow, and the
    direction word only a screen reader hears (Δ-146). */
 .ud-metric-card { flex-direction: row; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); }
@@ -3915,9 +3926,10 @@ select.ud-filter-chip-op { text-align: center; text-align-last: center; }
   margin: 0;
   font-family: var(--font-numeric);
   font-variant-numeric: var(--font-numeric-variant);
-  font-size: 1.5rem;
+  font-size: min(var(--text-h1, 1.5rem), 1.5rem);
   font-weight: var(--fw-semibold);
-  line-height: 2rem;
+  line-height: min(calc(var(--text-h1, 1.5rem) * 1.4), 2rem);
+  overflow-wrap: anywhere;
 }
 .ud-metric-card-change {
   display: inline-flex;
@@ -3948,4 +3960,68 @@ select.ud-filter-chip-op { text-align: center; text-align-last: center; }
   color: var(--muted-foreground);
   font-size: var(--text-sm, 0.875rem);
   line-height: var(--text-sm-leading, 1.25rem);
+}
+
+/* Metric group (v5.2.0, Q-01 and P-02, Δ-? proposed): several figures read together, in one surface,
+   parted by 1px lines; the twin of MetricGroup, which renders these classes on a Card. Two or more
+   figures side by side are a group; a lone figure may be a metric card.
+   <div class="ud-card ud-metric-group" role="group" aria-label="Sommaire"><div class="ud-card
+   ud-metric-card" data-tone="neutral">…</div>…</div>, as udStatic.markup.metricGroup and the Python
+   metric_group write it.
+   - On the panel it is itself one card. Inside a card it takes that card's fill, with no edge,
+     corners or shadow of its own, and so does a metric card (D-71: no card inside a card): a flat
+     figure, with no padding of its own, its label and figure in line with the card's title. In a
+     padded card (ud-card, CardContent) the group reaches the card's edges, so its first figure lines
+     up with the card's title too.
+   - Each child is a cell, --surface-padding all round; the metric card in it keeps no padding of its
+     own. Cells by the room the group has (a container query): one to a row under 20rem, two from
+     20rem, four from 40rem; a group that fills one row shares it (three figures are thirds), one of
+     several rows keeps its columns. A 1px --row-divider between columns and between rows, never on
+     the outer edge, never under an empty cell (an empty cell is no element). Literal 1px, as the
+     record's rule: --border-width is 0 inside operations panes. */
+:where(.ud-card, [data-slot="card"]) :is(.ud-metric-card, [data-metric], .ud-metric-group) {
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+:where(.ud-card, [data-slot="card"]) .ud-metric-card { padding: 0; }
+/* MetricCard's own header and content padding, and the label's step to the figure (8px, as alone). */
+:where(.ud-card, [data-slot="card"]) [data-metric] > [data-slot="card-header"] { padding: 0 0 var(--space-2); }
+:where(.ud-card, [data-slot="card"]) [data-metric] > [data-slot="card-content"] { padding: 0; }
+.ud-metric-group {
+  container-type: inline-size;
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 0;
+  padding: 0;
+}
+:is(.ud-card, [data-slot="card-content"]) > .ud-metric-group { margin-inline: calc(-1 * var(--surface-padding, 1.5rem)); }
+:is(.ud-card, [data-slot="card-content"]) > .ud-metric-group:last-child { margin-block-end: calc(-1 * var(--surface-padding, 1.5rem)); }
+.ud-card > .ud-metric-group:first-child { margin-block-start: calc(-1 * var(--surface-padding, 1.5rem)); }
+.ud-metric-group > * {
+  box-sizing: border-box;
+  flex: 1 1 100%;
+  min-inline-size: 0;
+  margin: 0;
+  padding: var(--surface-padding, 1.5rem);
+}
+.ud-metric-group > * + * { border-block-start: 1px solid var(--row-divider); }
+@container (min-width: 20rem) {
+  .ud-metric-group > * { flex-basis: 50%; }
+  .ud-metric-group > * + * { border-block-start: 0; }
+  .ud-metric-group > :nth-child(2n) { border-inline-start: 1px solid var(--row-divider); }
+  .ud-metric-group > :nth-child(n + 3) { border-block-start: 1px solid var(--row-divider); }
+  .ud-metric-group:has(> :nth-child(3)) > * { flex-grow: 0; }
+}
+@container (min-width: 40rem) {
+  .ud-metric-group > * { flex-basis: 25%; }
+  .ud-metric-group > :nth-child(2n) { border-inline-start: 0; }
+  .ud-metric-group > :nth-child(n + 3) { border-block-start: 0; }
+  .ud-metric-group > :not(:nth-child(4n + 1)) { border-inline-start: 1px solid var(--row-divider); }
+  .ud-metric-group > :nth-child(n + 5) { border-block-start: 1px solid var(--row-divider); }
+  .ud-metric-group:has(> :nth-child(3)) > * { flex-grow: 1; }
+  .ud-metric-group:has(> :nth-child(5)) > * { flex-grow: 0; }
 }

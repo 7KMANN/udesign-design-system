@@ -117,7 +117,7 @@ test("exposes udStatic with mount, open, close, toast, undo, redo and markup for
   const window = page("")
   const api = window.udStatic
   for (const name of ["mount", "open", "close", "toast", "undo", "redo"]) assert.equal(typeof api[name], "function", name)
-  assert.deepEqual(Object.keys(api.markup).sort(), ["breadcrumbs", "checkbox", "choiceGroup", "codeBlock", "confirm", "copyButton", "descriptionList", "dialog", "filterAdd", "filterBar", "filterChip", "kbd", "listRow", "metricCard", "pagination", "productTile", "sheet", "swatchPicker", "toastRegion"])
+  assert.deepEqual(Object.keys(api.markup).sort(), ["breadcrumbs", "checkbox", "choiceGroup", "codeBlock", "confirm", "copyButton", "descriptionList", "dialog", "filterAdd", "filterBar", "filterChip", "kbd", "listRow", "metricCard", "metricGroup", "pagination", "productTile", "sheet", "swatchPicker", "toastRegion"])
   for (const name of ["message", "success", "info", "warning", "error", "undo", "dismiss"]) assert.equal(typeof api.toast[name], "function", `toast.${name}`)
 })
 
@@ -969,15 +969,39 @@ test("Metric card: the static twin writes the label, the figure, the arrow, the 
   }
 })
 
-test("the catalog's metric cards are the markup udStatic.markup.metricCard writes (Δ-284)", () => {
+// v5.2.0 (Q-01): three figures side by side are a group, one surface parted by 1px lines, not three tiles.
+test("the catalog's figures are the group udStatic.markup.metricGroup writes (Δ-284, Q-01)", () => {
   const window = page("")
-  const markup = window.udStatic.markup.metricCard
   const week = "depuis la semaine dernière"
-  const html = [
-    markup({ label: "Commandes cette semaine", value: "42", change: "+8", tone: "positive", detail: week }),
-    markup({ label: "Reprises cette semaine", value: "3", change: "−2", tone: "positive", trend: "down", detail: week }),
-    markup({ label: "Travaux à l'heure", value: "91 %", change: "−4 points", tone: "negative", detail: week }),
-  ].join("")
+  const html = window.udStatic.markup.metricGroup({
+    label: "La semaine en chiffres",
+    metrics: [
+      { label: "Commandes cette semaine", value: "42", change: "+8", tone: "positive", detail: week },
+      { label: "Reprises cette semaine", value: "3", change: "−2", tone: "positive", trend: "down", detail: week },
+      { label: "Travaux à l'heure", value: "91 %", change: "−4 points", tone: "negative", detail: week },
+    ],
+  })
   const catalog = fs.readFileSync(path.join(root, "examples/static-catalog.html"), "utf8")
   assert.equal(catalog.match(/<div id="chiffres" style="[^"]*">([\s\S]*?)<\/div>\n/)[1], html)
+})
+
+test("Metric group: the static twin holds the metric cards in one named surface, in their order (v5.2.0, Q-01)", () => {
+  const window = page("")
+  const { metricCard, metricGroup } = window.udStatic.markup
+  const figures = [
+    { label: "Personnes", value: "24" },
+    { label: "Commandes envoyées", value: 18, change: "+3", tone: "positive" },
+    { label: "Sans commande", value: "6", detail: "à relancer" },
+  ]
+  // The group is a ud-card wearing ud-metric-group, a named group; each figure is metricCard's own markup.
+  assert.equal(
+    metricGroup({ metrics: figures, label: "Sommaire" }),
+    `<div class="ud-card ud-metric-group" role="group" aria-label="Sommaire">${figures.map((figure) => metricCard(figure)).join("")}</div>`,
+  )
+  // No label, no name; the group's language reaches every card unless a figure sets its own.
+  const english = metricGroup({ metrics: [{ label: "Orders", value: "4", change: "+1", tone: "positive" }, { label: "Late", value: "1", change: "+1", tone: "negative", lang: "fr" }], lang: "en" })
+  assert.match(english, /^<div class="ud-card ud-metric-group" role="group">/)
+  assert.match(english, /<span class="ud-metric-card-trend">up <\/span>/)
+  assert.match(english, /<span class="ud-metric-card-trend">baisse <\/span>/)
+  assert.match(metricGroup({ metrics: [], label: "<b>" }), /aria-label="&lt;b&gt;"><\/div>$/)
 })

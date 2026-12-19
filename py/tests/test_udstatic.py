@@ -163,6 +163,22 @@ class Q16Helpers(unittest.TestCase):
         self.assertEqual(pagination_range(5, 12), [1, 'gap', 4, 5, 6, 'gap', 12])
         self.assertEqual(pagination_range(3, 7), [1, 2, 3, 4, 5, 6, 7])
         self.assertEqual(pagination_range(0, 0), [])
+class MetricGroup(unittest.TestCase):
+    """v5.2.0 (Q-01): several metric cards in one named surface, parted by 1px lines in the CSS."""
+
+    def test_holds_the_cards_in_order_in_a_named_group(self):
+        figures = [{'label': 'Personnes', 'value': '24'}, {'label': 'Envoyées', 'value': 18, 'change': '+3', 'tone': 'positive'}]
+        self.assertEqual(
+            udstatic.metric_group(figures, label='Sommaire'),
+            '<div class="ud-card ud-metric-group" role="group" aria-label="Sommaire">%s</div>'
+            % ''.join(udstatic.metric_card(**figure) for figure in figures))
+
+    def test_the_group_language_reaches_each_card_unless_it_sets_its_own(self):
+        html = udstatic.metric_group([{'label': 'Orders', 'value': '4', 'change': '+1', 'tone': 'positive'},
+                                      {'label': 'Late', 'value': '1', 'change': '+1', 'tone': 'negative', 'lang': 'fr'}], lang='en')
+        self.assertTrue(html.startswith('<div class="ud-card ud-metric-group" role="group">'))
+        self.assertIn('<span class="ud-metric-card-trend">up </span>', html)
+        self.assertIn('<span class="ud-metric-card-trend">baisse </span>', html)
 
 
 class SharedCases(unittest.TestCase):

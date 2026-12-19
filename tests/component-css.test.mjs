@@ -153,6 +153,9 @@ const MIRROR = {
   // Δ-283 (proposed): the code block and inline code, worn by CodeBlock and Code themselves.
   "code-block": ["ud-code-block", "ud-code"],
 
+  // v5.2.0 (Q-01, Δ-? proposed): several figures in one surface, worn by MetricGroup itself.
+  "metric-group": ["ud-metric-group"],
+
 }
 
 // Static batch 1's new patterns (D-74, roadmap spec 22): classes a generated page needs before their
@@ -339,7 +342,6 @@ test("the static classes read the token hooks, with today's values as fallbacks"
     [".ud-nav-item", "min-height: var(--touch-target-min)"],
     [".ud-nav-item[aria-current=\"page\"]", "background: var(--sidebar-accent)"],
     [".ud-counter", "height: var(--counter-height, 1.25rem)"],
-    [".ud-counter", "min-width: var(--counter-height, 1.25rem)"],
     // W2-10: ud-kbd reads what Kbd reads: 20px high and wide, --radius-sm, --muted, a literal 1px --kbd-border.
     [".ud-kbd", "height: 1.25rem"],
     [".ud-kbd", "min-width: 1.25rem"],
@@ -347,7 +349,6 @@ test("the static classes read the token hooks, with today's values as fallbacks"
     [".ud-kbd", "border-radius: var(--radius-sm)"],
     [".ud-kbd", "background: var(--muted)"],
     [".ud-kbd", "font-variant-numeric: tabular-nums"],
-    [".ud-counter", "border-radius: var(--badge-radius, 4px)"],
     // W1-21, W1-22, W1-24: Button, the fields and Badge read the same hooks as their React twins.
     [".ud-btn", "height: var(--control-height)"],
     [".ud-btn", "min-height: var(--touch-target-min)"],
@@ -1216,4 +1217,51 @@ test("ud-divided: on a phone each item after the first takes the row divider, at
   const always = s4Body('.ud-divided[data-divided="always"] > * + *')
   assert.match(always, line)
   assert.match(always, pad)
+test("the counter is a plain muted figure, no box, and the empty state's icon has no disc (v5.2.0, P-07)", () => {
+  const body = (selector) => rules.filter((r) => r.selector.split(",").map((s) => s.trim()).includes(selector)).map((r) => r.body).join("\n")
+  assert.match(body(".ud-counter"), /color:\s*var\(--muted-foreground\)/)
+  assert.match(body(".ud-counter"), /font-variant-numeric:\s*tabular-nums/)
+  assert.doesNotMatch(body(".ud-counter"), /background|border-radius|min-width|tone-neutral/)
+  assert.doesNotMatch(body(".ud-empty-state-icon"), /background|border-radius|tone-neutral/)
+  assert.match(body(".ud-empty-state-icon"), /color:\s*var\(--muted-foreground\)/)
+  assert.match(body(".ud-empty-state-icon > svg"), /inline-size:\s*1\.5rem/)
+})
+
+test("the metric group: one surface, cells parted by 1px row dividers by the room it has, a figure in a card is flat (v5.2.0, Q-01, P-02)", () => {
+  const body = (selector) => rules.filter((r) => r.selector.split(",").map((s) => s.trim()).includes(selector)).map((r) => r.body).join("\n")
+  const flat = rules.find((r) => r.selector.includes(':where(.ud-card, [data-slot="card"]) :is(.ud-metric-card, [data-metric], .ud-metric-group)'))
+  assert.ok(flat, "a metric card or a group inside a card is flat")
+  for (const declaration of [/border:\s*0/, /border-radius:\s*0/, /background:\s*none/, /box-shadow:\s*none/]) assert.match(flat.body, declaration)
+  // A flat figure keeps no padding of its own, static or React; a group's cell gives it its own.
+  assert.match(css, /:where\(\.ud-card, \[data-slot="card"\]\) \.ud-metric-card \{ padding: 0; \}/)
+  assert.match(css, /:where\(\.ud-card, \[data-slot="card"\]\) \[data-metric\] > \[data-slot="card-content"\] \{ padding: 0; \}/)
+  assert.ok(css.indexOf(':where(.ud-card, [data-slot="card"]) .ud-metric-card { padding: 0; }') < css.indexOf(".ud-metric-group > * {"), "the cell's padding comes after, so it wins")
+  assert.match(body(".ud-metric-group"), /container-type:\s*inline-size/)
+  assert.match(body(".ud-metric-group"), /flex-wrap:\s*wrap/)
+  assert.match(body(".ud-metric-group > *"), /padding:\s*var\(--surface-padding, 1\.5rem\)/)
+  assert.match(body(".ud-metric-group > *"), /flex:\s*1 1 100%/)
+  // The lines: a literal 1px in --row-divider, between rows on a phone, by the column count beyond.
+  assert.match(body(".ud-metric-group > * + *"), /border-block-start:\s*1px solid var\(--row-divider\)/)
+  assert.match(css, /@container \(min-width: 20rem\) \{[^@]*flex-basis:\s*50%[^@]*:nth-child\(2n\) \{ border-inline-start: 1px solid var\(--row-divider\)/)
+  assert.match(css, /@container \(min-width: 40rem\) \{[^@]*flex-basis:\s*25%[^@]*:not\(:nth-child\(4n \+ 1\)\) \{ border-inline-start: 1px solid var\(--row-divider\)/)
+  // A single row shares the width; several rows keep their columns.
+  assert.match(css, /\.ud-metric-group:has\(> :nth-child\(5\)\) > \* \{ flex-grow: 0; \}/)
+  // The figure: the page title's size, at most 24px; it wraps in its cell (ban 29).
+  assert.match(body(".ud-metric-card-value"), /font-size:\s*min\(var\(--text-h1, 1\.5rem\), 1\.5rem\)/)
+  assert.match(body(".ud-metric-card-value"), /overflow-wrap:\s*anywhere/)
+})
+
+// v5.2.0 (P-11): the record's sidebar rule starts at the line above the record, and a table in a card
+// keeps the card's inset. Trivia: the total band in a card is the card's own fill in both themes.
+test("the record carries its own top inset on its columns, and a table in a card lines up with the card (v5.2.0, P-11)", () => {
+  const plain = css.replace(/\/\*[\s\S]*?\*\//g, "")
+  const wide = plain.match(/@media \(min-width: 1024px\) \{\s*\.ud-record \{[\s\S]*?\n\}/)?.[0] ?? ""
+  // From 1024px the top inset is on the header and the sidebar, so the sidebar's rule meets the line
+  // above the record (OpsRecord's own pane inset drops its top from 1024px).
+  assert.match(wide, /\.ud-record-header,\s*\.ud-record-side \{ padding-block-start: var\(--surface-padding, 1rem\); \}/)
+  // A table in a card: its first and last cells take the card's inset, the static table and the React one.
+  assert.match(plain, /:where\(\.ud-card, \[data-slot="card"\]\) :is\(\.ud-table, \[data-slot="table"\]\) :is\(th, td\):first-child \{ padding-inline-start: var\(--surface-padding, 1rem\); \}/)
+  assert.match(plain, /:where\(\.ud-card, \[data-slot="card"\]\) :is\(\.ud-table, \[data-slot="table"\]\) :is\(th, td\):last-child \{ padding-inline-end: var\(--surface-padding, 1rem\); \}/)
+  // The total band: in a card, the card's fill and the 1px rule above it, in light and dark alike.
+  assert.match(plain, /:where\(\.ud-card, \[data-slot="card"\]\) :is\(\.ud-table tfoot, \[data-slot="table-footer"\]\) \{ background: none; \}/)
 })

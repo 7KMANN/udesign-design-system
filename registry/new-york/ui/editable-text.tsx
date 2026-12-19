@@ -148,7 +148,9 @@ const isThenable = (value: unknown): value is Promise<unknown> =>
 // same inline padding, pulled back by a negative margin so the text lines up with what is around it.
 // The value may be 1rem wider than its container, the two margins: capped at 100%, a title sized by
 // its own text wrapped one word early (wave 4 slice 5, Δ-213).
-const box = "-mx-2 rounded-[var(--radius)] border border-transparent px-2"
+// The 1px border is inside the 8px: 7px of padding, so the words sit on the column's start as a ghost
+// Picker's do, not 1px right of them (v5.2.0, the property list's 1px).
+const box = "-mx-2 rounded-[var(--radius)] border border-transparent px-[calc(0.5rem-1px)]"
 
 const EditableText = React.forwardRef<HTMLButtonElement, EditableTextProps>(
   (

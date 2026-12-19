@@ -735,3 +735,14 @@ for (const [themeName, tree] of profiles) {
     assertOrPending(themeName, tree, 'interactive.focus', 'role.muted', 3, []);
   });
 }
+
+// v5.2.0 (P-07): the Counter and the empty state's icon have no box, so the muted text sits straight
+// on the sidebar, its current item and every surface a list sits on, and must read as text there
+// (4.5:1): a count is 12px.
+for (const [themeName, tree] of profiles) {
+  test(`${themeName} a boxless count and the empty state's bare icon read on their surfaces (P-07)`, () => {
+    for (const background of ['role.sidebar', 'role.sidebar-accent', 'role.background', 'role.card', 'role.muted']) {
+      assertPair(tree, 'role.muted-foreground', background);
+    }
+  });
+}

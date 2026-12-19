@@ -55,6 +55,12 @@ const changeTones: Record<MetricTone, string> = {
   negative: "text-[var(--metric-negative-foreground)]",
   neutral: "text-[var(--metric-neutral-foreground)]",
 }
+// v5.2.0 (P-02, Q-01, Δ-? proposed): the root carries data-metric. Inside a card or a MetricGroup the
+// card is a flat figure, with no fill, edge, corners or shadow (D-71: no card inside a card); the
+// rule is ud-metric-group's, in css/components.css, which the token stylesheet carries. The figure is
+// the page title's size at most 24px, min(--text-h1, 1.5rem): 20px in operations, where a fixed 24px was
+// larger than the page's own h1, and 24px in presentation as before. A figure longer than its cell
+// wraps inside it (ban 29).
 const trendOf = METRIC_DEFAULT_TREND
 const arrows = { up: ArrowUp, down: ArrowDown, flat: Minus } as const
 
@@ -75,10 +81,10 @@ const MetricCard = React.forwardRef<HTMLDivElement, MetricCardProps>(
     const word = { ...METRIC_TREND_WORDS[language], ...wordsProp }[direction]
     const hasChange = change != null && change !== ""
     return (
-      <Card ref={setRef} data-tone={tone} className={cn(className)} {...props}>
+      <Card ref={setRef} data-tone={tone} data-metric="" className={cn(className)} {...props}>
         <CardHeader className="pb-2"><p data-slot="metric-card-label" className="text-[length:var(--text-sm,0.875rem)] leading-[var(--text-sm-leading,1.25rem)] font-medium text-[var(--muted-foreground)]">{label}</p></CardHeader>
         <CardContent>
-          <p data-slot="metric-card-value" className="[font-family:var(--font-numeric)] [font-variant-numeric:var(--font-numeric-variant)] text-2xl font-semibold">{value}</p>
+          <p data-slot="metric-card-value" className="[font-family:var(--font-numeric)] [font-variant-numeric:var(--font-numeric-variant)] text-[length:min(var(--text-h1,1.5rem),1.5rem)] leading-[min(calc(var(--text-h1,1.5rem)*1.4),2rem)] font-semibold [overflow-wrap:anywhere]">{value}</p>
           {hasChange || detail ? (
             <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[length:var(--text-sm,0.875rem)] leading-[var(--text-sm-leading,1.25rem)]">
               {hasChange ? (

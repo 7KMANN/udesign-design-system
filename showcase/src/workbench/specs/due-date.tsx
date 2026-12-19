@@ -42,6 +42,7 @@ export default examplePage({
     'D-99 (proposed): due status in one component; date-core.ts holds the days, Monday weeks',
     'D-65: overdue takes the warning tone, now system-wide; D-72: Badge B, the tone\'s fixed icon beside the word',
     'D-75: a date that is not late, today\'s included, is plain text, so only overdue draws an icon',
+    'P-12 (v5.2.0, proposed): a date that is not near takes the colour around it, muted in a list\'s meta, ink in a property\'s value',
     'Ban 11: never colour alone, the word carries every state',
     'A <time dateTime>; the accessible text holds the whole date and the status',
   ],

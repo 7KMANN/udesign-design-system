@@ -75,6 +75,24 @@ function LiveFigure({
   );
 }
 
+/** A margin the page keeps whole and at 90 at most; onCommit hands back the figure it kept (Q-14). */
+function KeptMargin({ id }: { id: string }) {
+  const [value, setValue] = useState<Figure>(90);
+  return (
+    <CommittedInput
+      id={id}
+      kind="number"
+      value={value}
+      onCommit={async (next) => {
+        await wait(400);
+        const kept = next === null ? null : Math.min(Math.round(next), 90);
+        setValue(kept);
+        return kept;
+      }}
+    />
+  );
+}
+
 /** Types into the field once on mount and leaves it, as a person would; the page's focus stays put. */
 function Driven({ text, children }: { text: string; children: ReactNode }) {
   const box = useRef<HTMLDivElement>(null);
@@ -125,6 +143,7 @@ export default examplePage({
   rules: [
     'Δ-267 (proposed): saves on blur or Enter, never while typing, only when changed; in core',
     'Figures read in French and English ("12.50", "1 234,567", "$12.50"); money rounds to its decimals as a person does (1,005 to 1,01); "12,5" against 12.5 saves nothing',
+    'Q-14 (v5.2.0, proposed): onCommit may return, or resolve to, the value the page kept, and the field shows it',
     'Ban 15: a save shows its new value at once, with a Spinner at the field’s end and aria-busy; the Spinner’s room is always kept, so nothing moves',
     'A refusal puts the value back and says why under the field, as an alert; an unreadable figure keeps the text, aria-invalid, and says "Entrez un nombre."',
     'Ban 20: 44px on touch, the Input’s',
@@ -156,6 +175,18 @@ export default examplePage({
         <div style={column}>
           <LiveFigure label="Coût unitaire, fil par 1 000 points" kind="money" decimals={3} initial={0.035} />
           <Note>decimals: 3 starts the field at 0,035 and saves 0,035; at two it would save 0,04.</Note>
+        </div>
+      ),
+    },
+    {
+      // v5.2.0 (Q-14): onCommit hands back the figure the page kept, and the field shows it.
+      name: 'The page keeps another figure',
+      render: () => (
+        <div style={column}>
+          <DrivenField label="Marge (%)" text="95">
+            {(id) => <KeptMargin id={id} />}
+          </DrivenField>
+          <Note>The margin stops at 90 and is a whole figure: 95 was typed and the field shows the 90 the page kept. Type 42,6 and leave: it shows 43.</Note>
         </div>
       ),
     },

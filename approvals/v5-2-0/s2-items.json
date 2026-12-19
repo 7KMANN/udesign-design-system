@@ -1,0 +1,189 @@
+[
+  {
+    "id": "v520-metric-group",
+    "group": "figures",
+    "kind": "question",
+    "title": "Figures shown together sit in one block, split by thin lines",
+    "what": "When a page shows two or more figures side by side, like Boutique's eight totals, they now sit in one block, split by thin lines, one, two or four to a row depending on the room. A figure inside a card no longer draws a box of its own. The figures are also a step smaller on the work pages, so they no longer outsize the page title. You asked about Boutique: \"each items don't have seperation\". How should figures shown together look?",
+    "try": "Look at 'Eight figures in a card', 'Three figures share the row' and 'Four figures, 375px'. Switch to dark: the lines hold.",
+    "records": ["Q-01", "P-02", "Δ-?"],
+    "page": "?component=metric-group&design=operations",
+    "views": ["light", "dark", "phone"],
+    "options": [
+      {
+        "value": "one-block-lines",
+        "label": "One block, thin lines between the figures (Recommended)",
+        "description": "Every tool draws figures shown together the same way, and a figure in a card is never a box in a box.",
+        "recommended": true,
+        "asBuilt": true
+      },
+      {
+        "value": "tiles",
+        "label": "Separate tiles, one shade off the card",
+        "description": "Each figure keeps its own box, a shade off the card it sits in. Still a box in a box."
+      }
+    ],
+    "images": [
+      { "src": "v5-2-0/s2-metric-group-before-boutique-375.png", "label": "Before: Boutique's totals, phone. Eight figures with nothing between them" },
+      { "src": "v5-2-0/s2-metric-group-before-row-1280.png", "label": "Before: figures in a card, light. The tiles melt into the card" },
+      { "src": "v5-2-0/s2-metric-group-before-dark-1280.png", "label": "Before: the same, dark" },
+      { "src": "v5-2-0/s2-metric-group-before-375.png", "label": "Before: phone, 375" },
+      { "src": "v5-2-0/s2-metric-group-after-card-1280.png", "label": "After: eight figures in a card, light" },
+      { "src": "v5-2-0/s2-metric-group-after-card-dark-1280.png", "label": "After: the same, dark" },
+      { "src": "v5-2-0/s2-metric-group-after-row-1280.png", "label": "After: three figures share one row" },
+      { "src": "v5-2-0/s2-metric-group-after-375.png", "label": "After: phone, 375. One to a row in a narrow column" },
+      { "src": "v5-2-0/s2-metric-group-after-flat-1280.png", "label": "After: one figure inside a card, with no box of its own" }
+    ]
+  },
+  {
+    "id": "v520-plain-counts",
+    "group": "shell",
+    "kind": "change",
+    "title": "Counts and the empty page's icon lose their grey box",
+    "what": "The number beside a menu item, like Queue 14, is now plain grey text. The grey box around it showed on the white current item and vanished on the beige menu, so the same count looked like two different things. The icon on an empty page has lost its invisible disc the same way.",
+    "try": "Look at the counts in the menu, in light and dark. Search the queue for something that does not exist: the magnifier sits bare above the words.",
+    "records": ["P-07", "Δ-?"],
+    "page": "?page=ops-queue&design=operations",
+    "views": ["light", "dark"],
+    "images": [
+      { "src": "v5-2-0/s2-count-before-1280.png", "label": "Before: light. 14 boxed on the current item, the others bare" },
+      { "src": "v5-2-0/s2-count-before-dark-1280.png", "label": "Before: dark. Every count boxed" },
+      { "src": "v5-2-0/s2-count-after-1280.png", "label": "After: light" },
+      { "src": "v5-2-0/s2-count-after-dark-1280.png", "label": "After: dark" },
+      { "src": "v5-2-0/s2-count-before-empty-1280.png", "label": "Before: the empty queue" },
+      { "src": "v5-2-0/s2-count-after-empty-1280.png", "label": "After: the empty queue, the icon bare" },
+      { "src": "v5-2-0/s2-count-before-empty-375.png", "label": "Before: the empty queue, phone" },
+      { "src": "v5-2-0/s2-count-after-empty-375.png", "label": "After: the empty queue, phone" }
+    ]
+  },
+  {
+    "id": "v520-clear-search",
+    "group": "lists",
+    "kind": "change",
+    "title": "An empty search offers to clear the search",
+    "what": "When a search finds nothing, the button under the message now says \"Clear search\" (\"Effacer la recherche\"), and it clears the search. It said \"Clear filters\" even when no filter was set. When filters left nothing, it still says \"Clear filters\". The job queue takes the new words once its page is updated in this release.",
+    "try": "Compare 'No results' and 'Filters left nothing'.",
+    "records": ["P-22", "Δ-?"],
+    "page": "?component=empty-state&design=operations",
+    "views": ["light", "phone"],
+    "images": [
+      { "src": "v5-2-0/s2-empty-words-before-1280.png", "label": "Before: a search that found nothing offered \"Clear filters\"" },
+      { "src": "v5-2-0/s2-empty-words-after-1280.png", "label": "After: \"Clear search\"" },
+      { "src": "v5-2-0/s2-empty-words-after-filters-1280.png", "label": "After: when filters left nothing, \"Clear filters\"" },
+      { "src": "v5-2-0/s2-empty-words-before-375.png", "label": "Before: phone" },
+      { "src": "v5-2-0/s2-empty-words-after-375.png", "label": "After: phone" }
+    ]
+  },
+  {
+    "id": "v520-record-once",
+    "group": "shell",
+    "kind": "change",
+    "title": "The job page says each fact once, and its edges line up",
+    "what": "The top of a job page now shows the job's name, its status and the client. The due date stays in the details on the right and comes up at the top only when the job is late. The line down the left of the details now starts at the line under the header, and the table of items lines up with its card's title.",
+    "try": "Look at the top and the details on the right. Set the due date to yesterday: \"Overdue\" comes up under the title.",
+    "records": ["P-11", "Δ-?"],
+    "page": "?page=ops-record&design=operations",
+    "views": ["light", "dark", "phone"],
+    "images": [
+      { "src": "v5-2-0/s2-record-before-1280.png", "label": "Before: light. The due date twice, the right-hand line starting low, the table a little left of its title" },
+      { "src": "v5-2-0/s2-record-after-1280.png", "label": "After: light" },
+      { "src": "v5-2-0/s2-record-before-dark-1280.png", "label": "Before: dark" },
+      { "src": "v5-2-0/s2-record-after-dark-1280.png", "label": "After: dark" },
+      { "src": "v5-2-0/s2-record-before-375.png", "label": "Before: phone, 375" },
+      { "src": "v5-2-0/s2-record-after-375.png", "label": "After: phone, 375" }
+    ]
+  },
+  {
+    "id": "v520-due-ink",
+    "group": "shell",
+    "kind": "change",
+    "title": "A due date that is set reads as a value, not as an empty field",
+    "what": "A due date that is not late or close is now in the same dark text as the other details. In grey it looked like an empty \"pick a date\" field.",
+    "try": "Look at Due in the details on the right, beside Status and Owner.",
+    "records": ["P-12", "Δ-?"],
+    "page": "?page=ops-record&design=operations",
+    "views": ["light", "dark"],
+    "images": [
+      { "src": "v5-2-0/s2-due-before-1280.png", "label": "Before: light. Due in grey" },
+      { "src": "v5-2-0/s2-due-after-1280.png", "label": "After: light" },
+      { "src": "v5-2-0/s2-due-before-dark-1280.png", "label": "Before: dark" },
+      { "src": "v5-2-0/s2-due-after-dark-1280.png", "label": "After: dark" }
+    ]
+  },
+  {
+    "id": "v520-total-band",
+    "group": "figures",
+    "kind": "change",
+    "title": "A table's total row looks the same in light and dark",
+    "what": "In a card, the total row of a table now keeps the card's colour, marked by the line above it and its bold words. It had a lighter band in dark only.",
+    "try": "Compare the Subtotal row in light and dark.",
+    "records": ["Δ-?"],
+    "page": "?page=ops-record&design=operations",
+    "views": ["light", "dark"],
+    "images": [
+      { "src": "v5-2-0/s2-total-before-1280.png", "label": "Before: light" },
+      { "src": "v5-2-0/s2-total-before-dark-1280.png", "label": "Before: dark, a lighter band" },
+      { "src": "v5-2-0/s2-total-after-1280.png", "label": "After: light, the table also lines up with its title" },
+      { "src": "v5-2-0/s2-total-after-dark-1280.png", "label": "After: dark" }
+    ]
+  },
+  {
+    "id": "v520-record-header",
+    "group": "shell",
+    "kind": "change",
+    "title": "A record's title keeps its room, its status after it",
+    "what": "The example of a record's top now matches the job page: the title, then one status after it, and the category (Brodé) in words under the title. On a phone a long title takes the full width and the status drops under it, where it used to squeeze the title to a narrow strip.",
+    "try": "Look at 'Record, 375px' and 'Record, a long title, 375px'.",
+    "records": ["P-17", "Δ-?"],
+    "page": "?component=app-shell-header&design=operations",
+    "views": ["light", "phone"],
+    "images": [
+      { "src": "v5-2-0/s2-header-before-1280.png", "label": "Before: a status before the title and a Brodé tag after it" },
+      { "src": "v5-2-0/s2-header-after-1280.png", "label": "After: one status after the title, Brodé in the line under it" },
+      { "src": "v5-2-0/s2-header-before-375.png", "label": "Before: phone, the title squeezed" },
+      { "src": "v5-2-0/s2-header-after-375.png", "label": "After: phone" },
+      { "src": "v5-2-0/s2-header-after-long-375.png", "label": "After: phone, a long title, the status under it" }
+    ]
+  },
+  {
+    "id": "v520-resting-state",
+    "group": "lists",
+    "kind": "question",
+    "title": "The state most rows share is plain grey text, not a box on every row",
+    "what": "In Boutique's staff list, \"Pas de brouillon\" sits in a box on 10 of 13 rows. A rule would say: something absent, or the state most rows rest in, is plain grey text or nothing, and a box marks only a state worth seeing. This is a rule for every tool; Boutique follows it once approved.",
+    "records": ["Q-11", "Δ-?"],
+    "options": [
+      {
+        "value": "rule",
+        "label": "Add the rule: the usual state is plain grey text, a box marks a state worth seeing (Recommended)",
+        "recommended": true,
+        "asBuilt": true
+      },
+      {
+        "value": "boutique-only",
+        "label": "Leave the rule as it is and fix Boutique's lists alone"
+      }
+    ],
+    "images": [
+      { "src": "v5-2-0/s2-resting-before-1280.png", "label": "Today: Boutique's staff list, the same box on most rows" },
+      { "src": "v5-2-0/s2-resting-before-375.png", "label": "Today: Boutique's dashboard, phone" }
+    ]
+  },
+  {
+    "id": "v520-figures-batch",
+    "group": "figures",
+    "kind": "batch",
+    "title": "Two small fixes you can only see up close",
+    "what": "Two fixes that change no layout.",
+    "lines": [
+      "A figure field that saves on leaving it shows the figure the page kept, when the page rounds or caps it (GlobalVision's cost margin: type 120, the page keeps 95, the field shows 95). The example is 'The page keeps another figure'.",
+      "In a list of details, a text you can edit, and a pickup time, now start on the same line as the menus beside them, not one pixel to the right."
+    ],
+    "records": ["Q-14", "Δ-?"],
+    "images": [
+      { "src": "v5-2-0/s2-kept-after-1280.png", "label": "The field shows the figure the page kept" },
+      { "src": "v5-2-0/s2-property-before-1280.png", "label": "Before: the next step one pixel right of the menus above" },
+      { "src": "v5-2-0/s2-property-after-1280.png", "label": "After: every value on one line" }
+    ]
+  }
+]

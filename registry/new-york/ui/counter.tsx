@@ -10,10 +10,11 @@ export interface CounterProps extends Omit<React.HTMLAttributes<HTMLSpanElement>
 }
 
 /**
- * A count beside a label, such as the jobs waiting in a nav item or a tab (D-72). The tag shape
- * (--badge-radius), the neutral tone and tabular figures, --counter-height high (18 in operations,
- * 20 in presentation) and at least as wide. Never a pill: pills stay for Switch, Avatar and the
- * slider thumb (ban 12). It says how many, not what: the label beside it names what is counted.
+ * A count beside a label, such as the jobs waiting in a nav item or a tab (D-72). A plain figure in
+ * the muted text, tabular, --counter-height high (18 in operations, 20 in presentation), with no box
+ * (v5.2.0, P-07): the neutral fill was 1.03:1 on the canvas and 1.16:1 on white, so the same count
+ * looked boxed in one place and bare in another. Never a pill (ban 12). It says how many, not what:
+ * the label beside it names what is counted.
  */
 const Counter = React.forwardRef<HTMLSpanElement, CounterProps>(({ count, max, className, ...props }, ref) => {
   if (typeof count !== "number" || !Number.isFinite(count) || count <= 0) return null
@@ -23,7 +24,7 @@ const Counter = React.forwardRef<HTMLSpanElement, CounterProps>(({ count, max, c
       ref={ref}
       data-slot="counter"
       className={cn(
-        "inline-flex h-[var(--counter-height,1.25rem)] min-w-[var(--counter-height,1.25rem)] shrink-0 items-center justify-center rounded-[var(--badge-radius,4px)] bg-[var(--tone-neutral-surface)] px-1 text-[length:var(--text-xs,0.75rem)] leading-[var(--text-xs-leading,1rem)] font-medium text-[var(--tone-neutral-foreground)] [font-family:var(--font-numeric)] [font-variant-numeric:tabular-nums]",
+        "inline-flex h-[var(--counter-height,1.25rem)] shrink-0 items-center justify-end text-[length:var(--text-xs,0.75rem)] leading-[var(--text-xs-leading,1rem)] font-medium text-[var(--muted-foreground)] [font-family:var(--font-numeric)] [font-variant-numeric:tabular-nums]",
         className,
       )}
       {...props}

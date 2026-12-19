@@ -220,7 +220,8 @@ test("NavItem marks the current page and names its count; NavGroup says whether 
   await expect(details).not.toHaveAttribute("open", "")
 })
 
-test("Counter shows nothing at 0, caps at max, and is the tag shape, 18 high in operations and 20 in presentation", async ({ page }) => {
+// v5.2.0 (P-07, amends D-72): a count is a plain muted figure, no fill, no corners, no square.
+test("Counter shows nothing at 0, caps at max, and is a plain muted figure, 18 high in operations and 20 in presentation (P-07)", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 })
   let bench = await openWorkbench(page, "component=counter&design=operations")
   await expect(cellOf(bench, "react", { count: "zero" }, "rest").locator('[data-slot="counter"]')).toHaveCount(0)
@@ -230,11 +231,25 @@ test("Counter shows nothing at 0, caps at max, and is the tag shape, 18 high in 
       .locator('[data-slot="counter"], .ud-counter')
       .evaluate((element) => {
         const style = getComputedStyle(element)
-        return [(element as HTMLElement).offsetHeight, (element as HTMLElement).offsetWidth, style.borderTopLeftRadius, style.fontVariantNumeric]
+        // The muted text where the count sits (a cell may pin its own profile and theme).
+        const probe = document.createElement("span")
+        probe.style.color = "var(--muted-foreground)"
+        element.parentElement!.append(probe)
+        const mutedColor = getComputedStyle(probe).color
+        probe.remove()
+        return {
+          height: (element as HTMLElement).offsetHeight,
+          narrow: (element as HTMLElement).offsetWidth < (element as HTMLElement).offsetHeight,
+          radius: style.borderTopLeftRadius,
+          fill: style.backgroundColor,
+          numeric: style.fontVariantNumeric,
+          muted: style.color === mutedColor,
+        }
       })
-  expect(await look("react")).toEqual([18, 18, "4px", "tabular-nums"])
-  expect(await look("static")).toEqual([18, 18, "4px", "tabular-nums"])
+  const plain = { height: 18, narrow: true, radius: "0px", fill: "rgba(0, 0, 0, 0)", numeric: "tabular-nums", muted: true }
+  expect(await look("react")).toEqual(plain)
+  expect(await look("static")).toEqual(plain)
   bench = await openWorkbench(page, "component=counter&design=presentation")
-  expect((await look("react")).slice(0, 2)).toEqual([20, 20])
-  expect((await look("static")).slice(0, 2)).toEqual([20, 20])
+  expect((await look("react")).height).toBe(20)
+  expect((await look("static")).height).toBe(20)
 })

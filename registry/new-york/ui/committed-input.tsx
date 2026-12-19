@@ -24,6 +24,11 @@ import { cn } from "@/lib/utils"
 // - onCommit may return a promise: aria-busy, the field read only, and a Spinner at its end, in room
 //   the field always keeps, so nothing moves. A rejection puts the value back and the line under the
 //   field says refusalReason(error) ?? words.refused, as an alert.
+// - onCommit may return, or resolve to, the value the page kept (v5.2.0, Q-14, Δ-? proposed): a figure
+//   clamped to a range, rounded or made whole, a text trimmed or set in capitals. The field then shows
+//   that value, even when it equals the saved one and the page's value never moves. Only the field's
+//   own kind counts: a string for text, a finite number or null for a figure; anything else (undefined,
+//   a response object) leaves the committed value showing, as before.
 // - The page keeps the value (controlled). The saved value shows until `value` moves; while not
 //   focused, the field follows a new `value`; while focused, the person's typing stays, and a field
 //   left untouched never saves (not even when the value moved under it).
@@ -54,8 +59,11 @@ export interface CommittedTextProps extends CommittedBase {
   kind?: "text"
   /** The saved value: the page keeps it. */
   value: string
-  /** Saves a change (trimmed). Return a promise to show the wait; a rejection is a refusal, its message the reason. */
-  onCommit: (value: string) => void | Promise<unknown>
+  /**
+   * Saves a change (trimmed). Return a promise to show the wait; a rejection is a refusal, its message the
+   * reason. Return, or resolve to, the text the page kept and the field shows it (Q-14).
+   */
+  onCommit: (value: string) => void | string | Promise<unknown>
 }
 
 export interface CommittedFigureProps extends CommittedBase {
@@ -64,8 +72,11 @@ export interface CommittedFigureProps extends CommittedBase {
   value: number | null
   /** Money's decimals, 2 by default; 3 for a unit cost (0,035 $). */
   decimals?: 2 | 3
-  /** Saves a changed figure (money rounded to its decimals), null when emptied. */
-  onCommit: (value: number | null) => void | Promise<unknown>
+  /**
+   * Saves a changed figure (money rounded to its decimals), null when emptied. Return, or resolve to, the
+   * figure the page kept (clamped, rounded, made whole; null for empty) and the field shows it (Q-14).
+   */
+  onCommit: (value: number | null) => void | number | null | Promise<unknown>
 }
 
 export type CommittedInputProps = CommittedTextProps | CommittedFigureProps
@@ -194,18 +205,29 @@ const CommittedInput = React.forwardRef<HTMLInputElement, CommittedInputProps>((
       show(draftOf(previous))
       setError({ kind: "refused", reason: refusalReason(reason) ?? words.refused })
     }
+    // The value the page kept, when it hands one back of the field's own kind (Q-14).
+    const keep = (kept: unknown) => {
+      const ofKind = figure ? kept === null || (typeof kept === "number" && Number.isFinite(kept)) : typeof kept === "string"
+      if (!ofKind) return
+      setHeld({ value: kept as Value })
+      show(draftOf(kept as Value))
+    }
     let result: unknown
     try {
-      result = (onCommit as (value: Value) => void | Promise<unknown>)(next)
+      result = (onCommit as (value: Value) => unknown)(next)
     } catch (reason) {
       refuse(reason)
       return
     }
     if (isThenable(result)) {
       setPending(true)
-      result.then(() => {
-        if (alive.current) setPending(false)
+      result.then((kept) => {
+        if (!alive.current) return
+        setPending(false)
+        keep(kept)
       }, refuse)
+    } else {
+      keep(result)
     }
   }
 

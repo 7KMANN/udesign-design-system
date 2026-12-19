@@ -65,6 +65,8 @@ const requiredItems = [
   "copy-button",
   // v5.1.0 slice F (Δ-283): the code block, in core, with copy-button.
   "code-block",
+  // v5.2.0 slice s2 (Q-01): MetricGroup, in core, with card and metric-card.
+  "metric-group",
   "use-selection",
   "use-shortcut",
   "list-row",
@@ -423,8 +425,7 @@ for (const [file, literal] of [
   ["app-shell.tsx", "md:rounded-b-[var(--shell-radius,0px)]"],
   ["app-shell.tsx", "bg-[var(--shell-panel,transparent)]"],
   ["app-shell.tsx", "leading-[var(--text-body-leading,1.25rem)]"],
-  ["counter.tsx", "h-[var(--counter-height,1.25rem)] min-w-[var(--counter-height,1.25rem)]"],
-  ["counter.tsx", "rounded-[var(--badge-radius,4px)]"],
+  ["counter.tsx", "h-[var(--counter-height,1.25rem)]"],
   ["nav-item.tsx", "h-[var(--nav-item-height,var(--control-height))]"],
   ["table.tsx", "h-[var(--table-head-height,var(--row-height,var(--touch-target-min)))] px-[var(--cell-padding-x,1rem)] text-left"],
   ["table.tsx", "h-[var(--row-height,var(--touch-target-min))] px-[var(--cell-padding-x,1rem)] py-[var(--cell-padding-y,var(--surface-padding,1rem))]"],
@@ -701,6 +702,8 @@ const SLOTS = {
   "lockup.tsx": ["lockup"],
   "menu.tsx": ["menu-trigger", "menu-backdrop", "menu-positioner", "menu-content", "menu-handle", "menu-sub-positioner", "menu-sub-content", "menu-item", "menu-link-item", "menu-item-icon", "menu-item-indicator", "menu-checkbox-item", "menu-radio-group", "menu-radio-item", "menu-sub-trigger", "menu-group", "menu-label", "menu-separator", "menu-shortcut"],
   "metric-card.tsx": ["metric-card-label", "metric-card-value", "metric-card-change", "metric-card-trend", "metric-card-detail"],
+  // v5.2.0 (Q-01): MetricGroup is a Card and keeps its slot, "card", with data-metric-group.
+  "metric-group.tsx": [],
   "moment.tsx": ["moment"],
   "native-select.tsx": ["native-select", "native-select-control", "native-select-icon"],
   "nav-item.tsx": ["nav-item", "nav-item-label", "nav-group", "nav-group-heading", "sidebar-toggle", "nav-item-count-loading"],
@@ -770,7 +773,7 @@ const SLOTS = {
 }
 // An item that renders another item is that part and keeps its slot (wave-0-plan.md section 4).
 // MetricCard keeps "card", so a rule for cards still reaches it, and names its tone.
-const WEARS = { CopyButton: ["button", "<Button"], IconButton: ["button", "<Button"], StatusBadge: ["badge", "<Badge"], RollingConsistencyChip: ["badge", "<Badge"], MetricCard: ["card", "<Card"] }
+const WEARS = { CopyButton: ["button", "<Button"], IconButton: ["button", "<Button"], StatusBadge: ["badge", "<Badge"], RollingConsistencyChip: ["badge", "<Badge"], MetricCard: ["card", "<Card"], MetricGroup: ["card", "<Card"] }
 // Exports that render no element of their own (a provider, a root that only holds state, a
 // portal), and exports that are not components.
 const NO_ELEMENT = ["DialogPortal", "SheetPortal", "Popover", "Menu", "MenuSub", "Combobox"]
@@ -903,6 +906,9 @@ const CORE_FILES = [
   // v5.1.0: filters and static twins.
   "code-block.tsx",
   "metric-core.ts",
+
+  // v5.2.0 slice s2 (Q-01): MetricGroup, several figures in one surface.
+  "metric-group.tsx",
 
 ]
 assert.deepEqual(core.files.map((file) => path.basename(file.path)).sort(), [...CORE_FILES].sort(), "core must install the complete supported source set, and only it")
@@ -1443,6 +1449,16 @@ assert.match(files["code-block.tsx"], /cn\("ud-code"/, "Code wears the static tw
 assert.match(files["code-block.tsx"], /<pre data-slot="code-block-scroll" tabIndex=\{0\}>/, "a keyboard reaches the block's scroll box")
 assert.match(files["code-block.tsx"], /<CopyButton value=\{code\} selectTarget=\{\(\) => shown\.current\} variant="ghost"/, "the copy is the code exactly, ghost, and selects the code when it fails")
 assert.ok(registry.items.find((item) => item.name === "code-block").registryDependencies.includes("@udesign/copy-button"), "code-block installs copy-button")
+
+// v5.2.0 slice s2 (Q-01, P-02): MetricGroup is a Card that keeps its slot and wears its static twin's
+// class, a named group by default; MetricCard marks its root, so a card around it makes it flat, and
+// draws its figure at the page title's size, at most 24px.
+assert.match(files["metric-group.tsx"], /<Card ref=\{ref\} role=\{role\} data-metric-group="" className=\{cn\("ud-metric-group", className\)\}/, "MetricGroup is a Card wearing ud-metric-group")
+assert.match(files["metric-group.tsx"], /role = "group"/, "MetricGroup is a group by default, named by its aria-label")
+assert.deepEqual(registry.items.find((item) => item.name === "metric-group").registryDependencies, ["utils", "@udesign/card", "@udesign/metric-card"], "metric-group installs card and metric-card")
+assert.match(files["metric-card.tsx"], /<Card ref=\{setRef\} data-tone=\{tone\} data-metric=""/, "MetricCard marks its root with data-metric")
+assert.match(files["metric-card.tsx"], /text-\[length:min\(var\(--text-h1,1\.5rem\),1\.5rem\)\]/, "the figure is the page title's size, at most 24px (P-02)")
+assert.doesNotMatch(files["metric-card.tsx"], /\btext-2xl\b/, "no off-scale text-2xl figure (P-02)")
 
 // v5.1.0 slice G (Δ-285): the registry lint is kept in the repository, the rules eslint-config-next
 // runs on a product's copies (the React Compiler rules and typescript-eslint's recommended set), and

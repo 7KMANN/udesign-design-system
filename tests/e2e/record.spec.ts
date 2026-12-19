@@ -198,6 +198,57 @@ test.describe("the record's layout (W4-24, Δ-207)", () => {
     expect(mainBox.width).toBeLessThanOrEqual(1024 + 1)
   })
 
+  // v5.2.0 (P-11 and the property list's 1px): the edges line up. The sidebar's rule starts at the
+  // header's line, the line items' words start under the card's title and end at its inset, and every
+  // property's words start on one line, whatever holds them (a Picker, the DatePicker, a TimeField,
+  // plain text).
+  test("the sidebar's rule meets the header's line, the table keeps the card's inset, the values share one start (P-11)", async ({ page }) => {
+    await openRecord(page)
+    const headerBottom = await page.locator('[data-slot="app-shell-header"]').evaluate((element) => element.getBoundingClientRect().bottom)
+    const sideTop = await page.locator(".ud-record-side").evaluate((element) => element.getBoundingClientRect().top)
+    expect(Math.abs(sideTop - headerBottom)).toBeLessThanOrEqual(1)
+    const card = page.locator('[data-slot="card"]').filter({ has: page.getByRole("heading", { name: "Line items" }) })
+    const edges = await card.evaluate((element) => {
+      const textBox = (node: Element) => {
+        const range = document.createRange()
+        range.selectNodeContents(node)
+        return range.getBoundingClientRect()
+      }
+      const title = textBox(element.querySelector('[data-slot="card-title"]')!)
+      const heads = [...element.querySelectorAll("thead th")]
+      const box = element.getBoundingClientRect()
+      const inset = parseFloat(getComputedStyle(element.querySelector('[data-slot="card-header"]')!).paddingLeft)
+      // The card's own edge (a border the colour of its fill) is inside its box.
+      const edge = parseFloat(getComputedStyle(element).borderRightWidth)
+      return { title: title.left, first: textBox(heads[0]).left, last: textBox(heads[heads.length - 1]).right, end: box.right - edge - inset }
+    })
+    expect(Math.abs(edges.first - edges.title)).toBeLessThanOrEqual(0.5)
+    expect(Math.abs(edges.last - edges.end)).toBeLessThanOrEqual(0.5)
+    const starts = await page.locator(".ud-record-side").evaluate((side) => {
+      // Where the words start: the first text drawn, or a field's text (its placeholder) when it holds
+      // no text of its own. A picker's hidden form input is never drawn, so it is skipped.
+      const start = (value: Element) => {
+        const walker = document.createTreeWalker(value, NodeFilter.SHOW_TEXT, { acceptNode: (node) => (node.textContent!.trim() ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_SKIP) })
+        for (let text = walker.nextNode(); text; text = walker.nextNode()) {
+          const range = document.createRange()
+          range.selectNodeContents(text)
+          const box = range.getBoundingClientRect()
+          if (box.width > 0 && box.height > 0) return box.left
+        }
+        const input = [...value.querySelectorAll("input")].find((field) => field.getBoundingClientRect().width > 1 && getComputedStyle(field).visibility !== "hidden")!
+        const style = getComputedStyle(input)
+        return input.getBoundingClientRect().left + parseFloat(style.borderLeftWidth) + parseFloat(style.paddingLeft)
+      }
+      return [...side.querySelectorAll('[data-slot="property"]')].map((property) => ({
+        label: property.querySelector('[data-slot="property-label"]')!.textContent!.trim(),
+        at: Math.round(start(property.querySelector('[data-slot="property-value"]')!) * 10) / 10,
+        labelAt: Math.round(start(property.querySelector('[data-slot="property-label"]')!) * 10) / 10,
+      }))
+    })
+    expect(starts.map((property) => property.label)).toEqual(expect.arrayContaining(["Status", "Owner", "Due", "Pickup time", "Client"]))
+    for (const property of starts) expect(Math.abs(property.at - starts[0].labelAt), `${property.label} starts on the labels' line`).toBeLessThanOrEqual(0.5)
+  })
+
   test("at 800px the properties come after the header, open, behind Details", async ({ page }) => {
     await openRecord(page, { width: 800 })
     const details = page.locator(".ud-record-side details")
@@ -301,8 +352,21 @@ test.describe("the record's head, due date and pickup time (W4-29)", () => {
     await expect(due).toBeFocused()
     await expect(due).toHaveAccessibleName(/^Due: Saturday, December 12, 2026/)
     await expect(toastNamed(page, /^Due Sat, Dec 12 on J-2431$/)).toBeVisible()
-    // The head's facts follow.
-    await expect(page.locator('[data-slot="app-shell-header-description"]')).toContainText("Sat, Dec 12")
+    // v5.2.0 (P-11): the head names the job, its client under the title; a due date that is not late
+    // stays in the properties only.
+    const facts = page.locator('[data-slot="app-shell-header-description"]')
+    await expect(facts).toHaveText("Boréal Café")
+    // A late one comes up in the head, as Overdue.
+    await due.click()
+    await expect(popup.getByRole("textbox", { name: "Type a date" })).toBeFocused()
+    await page.keyboard.type("hier")
+    await page.keyboard.press("Enter")
+    await expect(popup).toHaveCount(0)
+    await expect(due).toHaveAccessibleName(/^Due: Thursday, December 10, 2026/)
+    await expect(facts).toContainText(/Overdue/)
+    await pressUndo(page)
+    await expect(due).toHaveAccessibleName(/^Due: Saturday, December 12, 2026/)
+    await expect(facts).toHaveText("Boréal Café")
     await due.click()
     await popup.getByRole("button", { name: "In 1 week" }).click()
     await expect(due).toHaveAccessibleName(/^Due: Friday, December 18, 2026/)

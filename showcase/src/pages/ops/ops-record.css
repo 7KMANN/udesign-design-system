@@ -3,9 +3,13 @@
    title, its status and the page's actions are in AppShellHeader, and the old .oq-record rules of
    ops-queue.css are gone. */
 
-/* The pane's one inset. */
+/* The pane's one inset. From 1024px the record carries its top inset on its own columns, so its
+   sidebar's rule starts at the header's line (v5.2.0, P-11): the pane gives it none there. */
 .or-record {
   padding: var(--surface-padding, 1rem);
+}
+@media (min-width: 1024px) {
+  .or-record { padding-block-start: 0; }
 }
 
 /* "Next step:" then its value. The value's hover box is pulled back over its own inset

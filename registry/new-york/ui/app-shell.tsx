@@ -146,6 +146,10 @@ AppShellPane.displayName = "AppShellPane"
 // one accent). A record page adds the title rows: an h1 at 20/600 (title takes a node, so an
 // editable title is the product's own), a status icon before it, a trailing badge, a description,
 // and tabs (underline Tabs or LinkTabs) whose own line replaces the bottom rule.
+// The title row wraps (v5.2.0, P-17): the status icon stays at the title's start, and the badge drops
+// under a long title instead of squeezing it, as it did to about 150px at 375. `status` is an icon
+// only (it sizes [&_svg]:size-4); the record's one status box is the badge, after the title (D-75),
+// and a category is words in the description, never a second box.
 // Under 768px the breadcrumbs show the parent alone, after a back chevron, and the accent moves under the
 // title at full width, the same element placed by the grid, never a copy. The product folds its other
 // actions into its "•••" there: its copy button wears max-md:hidden and its Menu lists the copy
@@ -155,9 +159,9 @@ AppShellPane.displayName = "AppShellPane"
 //     breadcrumbs={<Breadcrumbs items={crumbs} linkAs={Link} />}
 //     actions={<><CopyButton className="max-md:hidden" ... /><RecordMenu /></>}
 //     accent={<Button>Lancer la production</Button>}
-//     status={<StatusIcon status="production" />}
 //     title="J-2418, 48 casquettes brodées"
-//     badge={<Badge>Urgent</Badge>}
+//     badge={<StatusBadge tone="progress">En production</StatusBadge>}
+//     description="Club de soccer Les Faucons · Brodé"
 //     tabs={<LinkTabs aria-label="Sections">...</LinkTabs>}
 //   />
 export interface AppShellHeaderProps extends Omit<React.HTMLAttributes<HTMLElement>, "title"> {
@@ -169,9 +173,9 @@ export interface AppShellHeaderProps extends Omit<React.HTMLAttributes<HTMLEleme
   accent?: React.ReactNode
   /** The h1 of a record page, 20/600. A node, so the product can make it editable. */
   title?: React.ReactNode
-  /** An icon before the title, with its own accessible name. */
+  /** An icon only, before the title, with its own accessible name: never a chip or a tag (P-17). */
   status?: React.ReactNode
-  /** A tag after the title. */
+  /** The record's one box after the title, its status (D-75); it drops under a long title. */
   badge?: React.ReactNode
   /** A line under the title, muted. */
   description?: React.ReactNode
@@ -208,18 +212,20 @@ const AppShellHeader = React.forwardRef<HTMLElement, AppShellHeaderProps>(
       ) : null}
       {title ? (
         <div data-slot="app-shell-header-heading" className="flex min-w-0 flex-col gap-1 pb-3 pt-1 [grid-area:heading]">
-          <div className="flex min-w-0 items-center gap-2">
-            {status ? (
-              <span data-slot="app-shell-header-status" className="flex shrink-0 items-center [&_svg]:size-4">
-                {status}
-              </span>
-            ) : null}
-            <h1
-              data-slot="app-shell-header-title"
-              className="m-0 min-w-0 text-[length:var(--text-h1,1.25rem)] leading-[1.4] font-[number:var(--fw-heading,600)] text-[var(--foreground)] [overflow-wrap:anywhere]"
-            >
-              {title}
-            </h1>
+          <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
+            <div className="flex min-w-0 items-center gap-2">
+              {status ? (
+                <span data-slot="app-shell-header-status" className="flex shrink-0 items-center [&_svg]:size-4">
+                  {status}
+                </span>
+              ) : null}
+              <h1
+                data-slot="app-shell-header-title"
+                className="m-0 min-w-0 text-[length:var(--text-h1,1.25rem)] leading-[1.4] font-[number:var(--fw-heading,600)] text-[var(--foreground)] [overflow-wrap:anywhere]"
+              >
+                {title}
+              </h1>
+            </div>
             {badge ? (
               <span data-slot="app-shell-header-badge" className="flex shrink-0 items-center">
                 {badge}
