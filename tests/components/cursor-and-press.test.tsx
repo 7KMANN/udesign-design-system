@@ -64,7 +64,7 @@ describe("the pointer over every interactive part", () => {
         <Pressable disabled>Order UD-1042</Pressable>
         <NavItem disabled>Archive</NavItem>
         <Tabs defaultValue="one">
-          <TabsList>
+          <TabsList variant="track">
             <TabsTrigger value="one">One</TabsTrigger>
             <TabsTrigger value="two" disabled>Two</TabsTrigger>
           </TabsList>
@@ -86,7 +86,7 @@ describe("the pointer over every interactive part", () => {
     render(
       <>
         <Tabs defaultValue="one">
-          <TabsList>
+          <TabsList variant="track">
             <TabsTrigger value="one">One</TabsTrigger>
             <TabsTrigger value="two">Two</TabsTrigger>
             <TabsTrigger value="three" disabled>Three</TabsTrigger>

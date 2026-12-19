@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // udesign-check [path ...]: audits consumer source against the design system.
-// Prints one finding per line and exits 1 if there is any. Rules: docs/checker-rules.md.
+// Prints one finding per line and exits 1 if there is any; a warning prints with "warning:" before its
+// message and leaves the exit code alone. Rules: docs/checker-rules.md.
 import fs from 'node:fs';
 import path from 'node:path';
 import { check } from './rules.mjs';
@@ -34,7 +35,10 @@ const sources = files.flatMap((t) => [...walk(t)]).map((file) => ({
   text: fs.readFileSync(file, 'utf8'),
 }));
 
-const findings = check(sources);
-for (const f of findings) console.log(`${f.file}:${f.line}  ${f.cite}  ${f.rule}  ${f.message}`);
-console.log(`udesign-check: ${findings.length} finding(s) in ${sources.length} file(s)`);
+const all = check(sources);
+const findings = all.filter((f) => f.level !== 'warning');
+const warnings = all.filter((f) => f.level === 'warning');
+for (const f of all) console.log(`${f.file}:${f.line}  ${f.cite}  ${f.rule}  ${f.level === 'warning' ? 'warning: ' : ''}${f.message}`);
+const warned = warnings.length ? ` and ${warnings.length} warning(s)` : '';
+console.log(`udesign-check: ${findings.length} finding(s)${warned} in ${sources.length} file(s)`);
 process.exitCode = findings.length ? 1 : 0;

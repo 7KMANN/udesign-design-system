@@ -104,9 +104,21 @@ describe("TabsList variant=underline (W3-21)", () => {
     )
   }
 
-  it("keeps the track look by default", () => {
+  // v5.2.0 (Q-03): the underline is the default, the look D-92 names for a page's sections; a TabsList
+  // with no variant no longer draws the track, a third look close to segmented.
+  it("takes the underline look by default", () => {
     render(<Sections />)
+    const list = screen.getByRole("tablist")
+    expect(list).toHaveClass("ud-link-tabs")
+    expect(list).toHaveAttribute("data-variant", "underline")
+    expect(screen.getByRole("tab", { name: "Overview" })).toHaveClass("ud-link-tabs-item")
+    expect(screen.getByRole("tab", { name: "Overview" })).toHaveAttribute("data-text", "Overview")
+  })
+
+  it("keeps the track look while it is asked for, deprecated for one release", () => {
+    render(<Sections variant="track" />)
     expect(screen.getByRole("tablist")).not.toHaveClass("ud-link-tabs")
+    expect(screen.getByRole("tablist")).toHaveAttribute("data-variant", "track")
     expect(screen.getByRole("tab", { name: "Overview" })).not.toHaveClass("ud-link-tabs-item")
     expect(screen.getByRole("tab", { name: "Overview" })).toHaveClass("data-[active]:bg-[var(--interactive-selected)]")
   })
