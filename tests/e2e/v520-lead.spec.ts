@@ -45,3 +45,39 @@ test.describe("P-10: the cost lines on a phone", () => {
     expect(look.scrolls).toBe(false)
   })
 })
+
+// P-14 (slice 1, in slice 3's page) beside P-10 and P-04 (slice 3): with a search that narrows the view,
+// the count shows on the page's inset, the rows' titles start on it too, and a ticked row's bulk bar
+// rests at the pane's foot with its own 16px above, the list taking the pane's free height.
+test.describe("P-14 with P-10 and P-04: the job queue keeps both slices' changes", () => {
+  test("a narrowed queue: one inset for the count and the titles; the bulk bar at the pane's foot, 16px under the rows", async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 600 })
+    await goto(page, "/?embed=1&page=ops-queue&design=operations&theme=light&viewport=desktop&tokens=current&q=embroidered")
+    await expect(page.locator(".showcase-embed")).toBeVisible({ timeout: 30_000 })
+    await page.evaluate(() => document.fonts.ready)
+    await page.mouse.move(0, 0)
+    const count = page.getByTestId("queue-count")
+    await expect(count).toHaveText(/^\d+ of 14 jobs$/)
+    const rows = page.locator('#queue-list [data-slot="list-row"]')
+    const edges = {
+      count: await count.locator("span").first().evaluate((node) => node.getBoundingClientRect().left),
+      title: await rows.first().locator('[data-slot="list-row-title"]').evaluate((node) => node.getBoundingClientRect().left),
+    }
+    expect(Math.abs(edges.count - edges.title)).toBeLessThanOrEqual(1)
+    await rows.first().hover()
+    await rows.first().getByRole("checkbox").click()
+    await page.mouse.move(0, 0)
+    const bar = page.getByTestId("queue-bulk-bar")
+    await expect(bar).toBeVisible()
+    await page.evaluate(() => Promise.all(document.getAnimations().map((animation) => animation.finished.catch(() => undefined))))
+    const look = await bar.evaluate((node) => {
+      const pane = node.closest('[data-slot="app-shell-pane"]')!.getBoundingClientRect()
+      const last = [...document.querySelectorAll('#queue-list [data-slot="list-row"]')].at(-1)!.getBoundingClientRect()
+      const box = node.getBoundingClientRect()
+      return { footGap: pane.bottom - box.bottom, rowGap: box.top - last.bottom }
+    })
+    expect(look.footGap).toBeGreaterThanOrEqual(15.5)
+    expect(look.footGap).toBeLessThanOrEqual(17.5)
+    expect(look.rowGap).toBeGreaterThanOrEqual(15.5)
+  })
+})

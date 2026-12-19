@@ -87,3 +87,32 @@ describe("P-22: the job queue's empty state says what it clears", () => {
     expect(screen.queryByRole("button", { name: "Clear search" })).toBeNull()
   })
 })
+
+// P-14 (slice 1, in slice 3's page) beside P-10 and P-04 (slice 3): the queue's list takes the pane's
+// free height and the bulk bar keeps its own 16 above, so it rests at the pane's foot with the last row
+// clear of it; the rows, the view bar, the filter bar and the count start at the page's inset; the
+// count shows only once a search or a filter narrows the view, and no keycap legend sits above the rows.
+describe("P-14 with P-10 and P-04: the job queue keeps both slices' changes", () => {
+  it("the list grows, the bar keeps its own margin, one inset runs down the page, the count only when narrowed", async () => {
+    const user = userEvent.setup()
+    open("?page=ops-queue")
+    const { container } = render(<App />)
+    await screen.findByRole("heading", { level: 1, name: "Job queue" })
+    const list = container.querySelector("#queue-list") as HTMLElement
+    expect(list).toHaveClass("grow")
+    expect(list).toHaveAttribute("aria-keyshortcuts", "J K X Enter Escape")
+    expect(container.querySelector('[data-testid="queue-count"]')).toBeNull()
+    expect(container.querySelectorAll('[data-slot="kbd"]')).toHaveLength(0)
+    expect(container.querySelector(".oq-view-bar")).toHaveClass("px-[var(--surface-padding,1rem)]")
+    expect(read("showcase/src/pages/ops/ops-queue.css")).toMatch(/#queue-list \{\s*--list-row-padding-x: var\(--surface-padding, 1rem\);/)
+    const search = screen.getAllByRole("searchbox", { name: /Search jobs/ })[0]
+    await user.click(search)
+    await user.paste("embroidered")
+    expect(container.querySelector('[data-testid="queue-count"]')).toHaveClass("px-[var(--surface-padding,1rem)]")
+    const first = container.querySelector('#queue-list [data-slot="list-row"]') as HTMLElement
+    await user.click(within(first).getByRole("checkbox"))
+    const bar = await screen.findByTestId("queue-bulk-bar")
+    expect(bar.className).not.toMatch(/(?:^|\s)mt-auto(?:\s|$)/)
+    expect(bar).toHaveClass("mb-[var(--space-4)]")
+  })
+})
