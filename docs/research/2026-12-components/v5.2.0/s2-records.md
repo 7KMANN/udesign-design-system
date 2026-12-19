@@ -89,8 +89,10 @@ numbers them), any DESIGN.md sentence, and what the lead must do that this slice
 - Tests: `tests/components/nav-and-appearance.test.tsx` (the Counter block only),
   `tests/component-css.test.mjs` (two old `.ud-counter` hook lines out, one new test),
   `tests/contrast.test.mjs` (muted text on the sidebar, its current item, the page, a card, muted).
-- Baselines: every ops page at 1440 shows nav counts (`ops-*-1440-operations-*`), and the queue's
-  empty state; see the baseline section.
+- Baselines retaken in this commit: `tests/e2e/list-row.spec.ts-snapshots/list-row-matrix-win32.png`
+  (the group headings' counts), `tests/e2e/workbench-controls.spec.ts-snapshots/counter-matrix-win32.png`
+  and `nav-item-matrix-win32.png`. `tests/e2e/workbench-shell.spec.ts`'s Counter test now checks the
+  plain figure (18 and 20 high, no corners, no fill, the muted text, narrower than it is high).
 
 ## P-17: the record header's title row wraps
 
@@ -219,8 +221,7 @@ numbers them), any DESIGN.md sentence, and what the lead must do that this slice
 - Tests: `tests/component-css.test.mjs` (one new test), `tests/e2e/record.spec.ts` (the due-date
   test now checks the header shows the client alone and "Overdue" once late; one new geometry test:
   the rule's start, the table's two edges, every property's start).
-- Baselines: `ops-record-*` at 1440 and 1024 move (the header line, the sidebar, the table cells),
-  and the record-layout workbench page at 1280.
+- Baselines: none failed. No snapshot covers OpsRecord or the record-layout page.
 
 ## P-15: the cost grid (not done here: every line is in s1's `edit-grid.tsx`)
 
@@ -273,3 +274,21 @@ edit is the lead's or s1's; here is what it needs, line numbers at `db761fc`.
   way: `--canvas-hover` as the band in a card, a step off the card in both themes.
 - **CHANGELOG, Fixed:** a table's total row in a card looks the same in light and dark: the card's
   fill, its 1px rule and its weight.
+
+## Baselines, approval items and the browser run
+
+- **Baselines retaken** (in the P-07 commit): `list-row-matrix-win32.png`, `counter-matrix-win32.png`,
+  `nav-item-matrix-win32.png`. Each diff was only the counts losing their box. s1 or s3 may retake
+  `list-row-matrix-win32.png` too; at merge, retake it once after all slices are in.
+- **Browser run** (`E2E_PORT=4282 npm run test:e2e:affected -- db761fc --run -- --workers=2`, 37 of
+  47 Chromium specs): 634 passed, 8 skipped, 5 failed before the fixes: the three baselines above, the
+  old Counter look test, and my new record geometry test (its card edge measure, then a picker's
+  hidden input). After: the three baselines retaken, the two specs rerun green (record 6 of 6 for
+  P-11 and the due date, `workbench-shell.spec.ts` whole). The new geometry test fails on the old CSS
+  (the sidebar 16px under the header's line) and passes on the new.
+- **Approval items:** `approvals/v5-2-0/s2-items.json`, nine items in groups `figures`, `shell` and
+  `lists` (the v5-1-0 group ids). Records hold the finding ids and `Δ-?` for the lead to number.
+  Before pictures are the v5.2.0 review's shots (taken on `db761fc`'s pages) and two Boutique shots
+  from `approvals/projects-v5`; after pictures were shot on this branch at 1280 and 375, light, plus
+  dark where it shows. Checked with `showcase/src/approvals/validate.ts` `checkSet`: no problems.
+- **Not an item:** P-15 (s1's file), P-22's OpsQueue wiring (s3's file).
