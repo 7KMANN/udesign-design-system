@@ -904,6 +904,9 @@ const CORE_FILES = [
   "code-block.tsx",
   "metric-core.ts",
 
+  // v5.2.0 slice 3 (s3): the sideways fade's core (P-09), with ViewTabs; the Appearance settings (Q-07).
+  "overflow-edges.ts",
+
 ]
 assert.deepEqual(core.files.map((file) => path.basename(file.path)).sort(), [...CORE_FILES].sort(), "core must install the complete supported source set, and only it")
 // W2-28, W2-29: ChoiceGroup's core and CopyButton with its core are in core (D-83).

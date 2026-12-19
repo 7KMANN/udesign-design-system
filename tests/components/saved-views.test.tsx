@@ -215,6 +215,26 @@ function Tabs({ initial = "", store }: { initial?: string; store?: ViewStore }) 
 }
 
 describe("ViewTabs", () => {
+  // v5.2.0 (P-09): at 375 the views were cut mid-word with nothing saying more follow. The nav marks
+  // the end that hides views (overflow-edges.ts), and that end fades over 2rem.
+  it("fades the end of its nav while views are hidden past it", async () => {
+    document.documentElement.lang = "en"
+    const width = vi.spyOn(HTMLElement.prototype, "scrollWidth", "get").mockImplementation(function (this: HTMLElement) {
+      return this.dataset.slot === "view-tabs-nav" ? 480 : 0
+    })
+    const client = vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockImplementation(function (this: HTMLElement) {
+      return this.dataset.slot === "view-tabs-nav" ? 240 : 0
+    })
+    render(<Tabs />)
+    const nav = await screen.findByRole("navigation", { name: "Views" })
+    await waitFor(() => expect(nav).toHaveAttribute("data-overflow-end"))
+    expect(nav).not.toHaveAttribute("data-overflow-start")
+    expect(nav.className).toMatch(/data-\[overflow-end\]:\[mask-image:linear-gradient\(to_right,black_calc\(100%-var\(--space-8\)\),transparent\)\]/)
+    expect(nav.className).toMatch(/data-\[overflow-start\]:\[mask-image:/)
+    width.mockRestore()
+    client.mockRestore()
+  })
+
   it("is a nav of links, the active one aria-current, each with its own address", async () => {
     document.documentElement.lang = "en"
     render(<Tabs initial="page=ops-queue&view=rush" />)

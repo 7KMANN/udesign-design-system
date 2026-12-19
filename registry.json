@@ -654,10 +654,13 @@
       "type": "registry:ui",
       "title": "ViewTabs",
       "description": "A list's saved views as link tabs: a dot for unsaved changes, Save view, a menu for the active view and + for a new one.",
-      "docs": "<ViewTabs views={useViewState(…)} />. A nav named \"Views\" (\"Vues\") of links, each <a href=\"?view=id\"> with aria-current=\"page\" on the active one, so a middle click opens a view in a new tab and a plain click switches in place. The underline look: 32 items (44 on touch and under 768px) on a 44 bar, the current one a 2px selected bar and a 600 label whose width is reserved; never the accent. A view with unsaved changes shows a 6px dot with hidden words (\"unsaved changes\", \"modifications non enregistrées\") and one ghost \"Save view\". \"•••\" acts on the active view: Save for everyone (with canSaveShared), Save as new view, Discard changes, Rename, Duplicate, Set as default, Delete (ConfirmDialog). Built-in views are only saved as new. + (\"New view\") opens a Popover with a name field. Views past the width scroll sideways, the active one kept in view. Words follow the nearest lang. In core since v5.0.0 (D-109, Δ-240); in v4 it stayed out because it added @base-ui/react. See DESIGN.md \"Filters and views\".",
+      "docs": "<ViewTabs views={useViewState(…)} />. A nav named \"Views\" (\"Vues\") of links, each <a href=\"?view=id\"> with aria-current=\"page\" on the active one, so a middle click opens a view in a new tab and a plain click switches in place. The underline look: 32 items (44 on touch and under 768px) on a 44 bar, the current one a 2px selected bar and a 600 label whose width is reserved; never the accent. A view with unsaved changes shows a 6px dot with hidden words (\"unsaved changes\", \"modifications non enregistrées\") and one ghost \"Save view\". \"•••\" acts on the active view: Save for everyone (with canSaveShared), Save as new view, Discard changes, Rename, Duplicate, Set as default, Delete (ConfirmDialog). Built-in views are only saved as new. + (\"New view\") opens a Popover with a name field. Views past the width scroll sideways, the active one kept in view; the end that hides views fades over --space-8, and the start once scrolled (overflow-edges.ts, which installs beside it, marks them: v5.2.0). Words follow the nearest lang. In core since v5.0.0 (D-109, Δ-240); in v4 it stayed out because it added @base-ui/react. See DESIGN.md \"Filters and views\".",
       "dependencies": ["@base-ui/react@~1.9.0", "lucide-react@~1.91.0"],
       "registryDependencies": ["utils", "@udesign/button", "@udesign/confirm-dialog", "@udesign/icon-button", "@udesign/input", "@udesign/menu", "@udesign/popover", "@udesign/use-view-state"],
-      "files": [{ "path": "registry/new-york/ui/saved-views.tsx", "type": "registry:ui", "target": "components/ui/saved-views.tsx" }]
+      "files": [
+        { "path": "registry/new-york/ui/saved-views.tsx", "type": "registry:ui", "target": "components/ui/saved-views.tsx" },
+        { "path": "registry/new-york/ui/overflow-edges.ts", "type": "registry:lib", "target": "components/ui/overflow-edges.ts" }
+      ]
     },
     {
       "name": "display-options",
@@ -997,6 +1000,7 @@
         { "path": "registry/new-york/ui/use-view-state.ts", "type": "registry:hook", "target": "components/ui/use-view-state.ts" },
         { "path": "registry/new-york/ui/saved-views-core.ts", "type": "registry:lib", "target": "components/ui/saved-views-core.ts" },
         { "path": "registry/new-york/ui/saved-views.tsx", "type": "registry:ui", "target": "components/ui/saved-views.tsx" },
+        { "path": "registry/new-york/ui/overflow-edges.ts", "type": "registry:lib", "target": "components/ui/overflow-edges.ts" },
         { "path": "registry/new-york/ui/display-options.tsx", "type": "registry:ui", "target": "components/ui/display-options.tsx" },
         { "path": "registry/new-york/ui/command-menu.tsx", "type": "registry:ui", "target": "components/ui/command-menu.tsx" },
         { "path": "registry/new-york/ui/command-core.ts", "type": "registry:lib", "target": "components/ui/command-core.ts" },
