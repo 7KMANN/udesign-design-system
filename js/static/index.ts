@@ -37,26 +37,33 @@
                          that works (v5.2.0, Q-13); its controls stay in the Tab order.
    ud-code-block         markup only (v5.1.0, Δ-283): the code exactly as written; its copy is a ud-copy.
    ud-metric-card        markup only (v5.1.0, Δ-284): MetricCard's figure, change, arrow and hidden word.
+   ud-breadcrumbs, ud-description-list, ud-pagination
+                         markup only (v5.2.0, Q-16): the markup tools wrote by hand. Pagination
+                         without href writes buttons with data-page for the page's own script.
 
    udStatic.open(id), udStatic.close(id)   open or close a ud-dialog or ud-sheet from a script.
    udStatic.markup.<part>(options)         the markup as a string, for parts built at runtime: dialog,
                                            sheet, confirm, toastRegion, choiceGroup, swatchPicker,
                                            productTile, copyButton, checkbox, kbd, filterBar,
-                                           filterChip, filterAdd, codeBlock, metricCard. The
+                                           filterChip, filterAdd, codeBlock, metricCard,
+                                           breadcrumbs, descriptionList, pagination, listRow. The
                                            generators' Python helpers (dist/py/udstatic) write the
                                            same bytes.
 
    Words follow <html lang>: French, or English for en. */
 import { mount as mountAlerts } from "./alert"
+import { markup as breadcrumbsMarkup } from "./breadcrumbs"
 import { markup as checkboxMarkup, mount as mountCheckboxes } from "./checkbox"
 import { markup as choiceGroupMarkup, mount as mountChoiceGroups, swatchMarkup } from "./choice-group"
 import { markup as codeBlockMarkup } from "./code-block"
 import { markup as copyMarkup, mount as mountCopy } from "./copy"
+import { markup as descriptionListMarkup } from "./description-list"
 import { close, confirmMarkup, markup as dialogMarkup, mount as mountDialogs, open, sheetMarkup } from "./dialog"
 import { addMarkup as filterAddMarkup, barMarkup as filterBarMarkup, chipMarkup as filterChipMarkup, mount as mountFilterBars } from "./filter-bar"
 import { markup as kbdMarkup, mount as mountKbd } from "./kbd"
-import { mount as mountListRows } from "./list-row"
+import { markup as listRowMarkup, mount as mountListRows } from "./list-row"
 import { markup as metricCardMarkup } from "./metric-card"
+import { markup as paginationMarkup } from "./pagination"
 import { markup as productTileMarkup } from "./product-tile"
 import { mount as mountToasts, redoLast, toast, markup as toastRegionMarkup, undoLast } from "./toast"
 import { undoStack } from "../../registry/new-york/ui/undo-core"
@@ -100,6 +107,10 @@ const udStatic = {
     filterAdd: filterAddMarkup,
     codeBlock: codeBlockMarkup,
     metricCard: metricCardMarkup,
+    breadcrumbs: breadcrumbsMarkup,
+    descriptionList: descriptionListMarkup,
+    pagination: paginationMarkup,
+    listRow: listRowMarkup,
   },
 }
 

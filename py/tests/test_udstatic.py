@@ -152,6 +152,19 @@ class FilterBar(unittest.TestCase):
         self.assertNotIn(' lang=', row)
 
 
+class Q16Helpers(unittest.TestCase):
+    # v5.2.0 (Q-16): Pages writes its specifications as (term, details) pairs; the list takes them too.
+    def test_description_list_takes_pairs(self):
+        self.assertEqual(udstatic.description_list([('Tissu', 'Coton'), {'term': 'Poids', 'details': '6 oz'}]),
+                         '<dl class="ud-description-list"><dt>Tissu</dt><dd>Coton</dd><dt>Poids</dt><dd>6 oz</dd></dl>')
+
+    def test_pagination_range_is_the_registrys(self):
+        from udstatic.pagination import pagination_range
+        self.assertEqual(pagination_range(5, 12), [1, 'gap', 4, 5, 6, 'gap', 12])
+        self.assertEqual(pagination_range(3, 7), [1, 2, 3, 4, 5, 6, 7])
+        self.assertEqual(pagination_range(0, 0), [])
+
+
 class SharedCases(unittest.TestCase):
     def test_every_shared_case_renders(self):
         with open(os.path.join(HERE, 'cases.json'), encoding='utf-8') as handle:

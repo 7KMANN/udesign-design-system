@@ -117,7 +117,7 @@ test("exposes udStatic with mount, open, close, toast, undo, redo and markup for
   const window = page("")
   const api = window.udStatic
   for (const name of ["mount", "open", "close", "toast", "undo", "redo"]) assert.equal(typeof api[name], "function", name)
-  assert.deepEqual(Object.keys(api.markup).sort(), ["checkbox", "choiceGroup", "codeBlock", "confirm", "copyButton", "dialog", "filterAdd", "filterBar", "filterChip", "kbd", "metricCard", "productTile", "sheet", "swatchPicker", "toastRegion"])
+  assert.deepEqual(Object.keys(api.markup).sort(), ["breadcrumbs", "checkbox", "choiceGroup", "codeBlock", "confirm", "copyButton", "descriptionList", "dialog", "filterAdd", "filterBar", "filterChip", "kbd", "listRow", "metricCard", "pagination", "productTile", "sheet", "swatchPicker", "toastRegion"])
   for (const name of ["message", "success", "info", "warning", "error", "undo", "dismiss"]) assert.equal(typeof api.toast[name], "function", `toast.${name}`)
 })
 
@@ -809,6 +809,44 @@ test("List row: Space on a static row's title presses its first control that wor
   space(job)
   assert.deepEqual(pressed, ["stop"], "a disabled row and a row that opens press nothing")
   assert.equal(doc.getElementById("stop").hasAttribute("tabindex"), false, "its control keeps its Tab stop")
+})
+
+// v5.2.0 (Q-16): the markup tools still wrote by hand (Pages' breadcrumbs and specifications, Parquet's
+// pages and attention rows), now written by the helpers, in the markup css/components.css documents.
+test("markup.breadcrumbs, descriptionList, pagination and listRow write the documented markup (Q-16)", () => {
+  const { udStatic } = page("")
+  const m = udStatic.markup
+  assert.equal(
+    m.breadcrumbs({ items: [{ label: "Catalogue", href: "./" }, { label: "Casquettes & tuques", href: "./#casquettes" }, { label: "Sans lien" }, { label: "Casquette <brodée>" }] }),
+    `<nav class="ud-breadcrumbs" aria-label="Fil d&#x27;Ariane"><ol><li><a href="./">Catalogue</a></li><li><a href="./#casquettes">Casquettes &amp; tuques</a></li><li><span>Sans lien</span></li><li><span aria-current="page">Casquette &lt;brodée&gt;</span></li></ol></nav>`,
+  )
+  assert.match(m.breadcrumbs({ items: [{ label: "Home" }], lang: "en" }), /aria-label="Breadcrumb"/)
+  assert.equal(
+    m.descriptionList({ items: [{ term: "Tissu", details: "Coton épais" }, { term: "Poids", details: "6,1 oz" }] }),
+    `<dl class="ud-description-list"><dt>Tissu</dt><dd>Coton épais</dd><dt>Poids</dt><dd>6,1 oz</dd></dl>`,
+  )
+  assert.equal(m.descriptionList({ items: [{ term: "Code", details: "J-2418" }], dense: true }), `<dl class="ud-description-list ud-description-list-dense"><dt>Code</dt><dd>J-2418</dd></dl>`)
+  assert.equal(
+    m.pagination({ page: 1, pageCount: 2, href: "?page={page}", label: "Pages du catalogue" }),
+    `<nav class="ud-pagination" aria-label="Pages du catalogue"><a class="ud-pagination-prev" aria-disabled="true">Précédent</a><a href="?page=1" aria-current="page">1</a><a href="?page=2">2</a><span class="ud-pagination-page">Page 1 sur 2</span><a class="ud-pagination-next" href="?page=2">Suivant</a></nav>`,
+  )
+  assert.equal(
+    m.pagination({ page: 5, pageCount: 12, lang: "en" }),
+    `<nav class="ud-pagination" aria-label="Pagination"><button type="button" class="ud-pagination-prev" data-page="4">Previous</button><button type="button" data-page="1">1</button><span aria-hidden="true">…</span><button type="button" data-page="4">4</button><button type="button" data-page="5" aria-current="page">5</button><button type="button" data-page="6">6</button><span aria-hidden="true">…</span><button type="button" data-page="12">12</button><span class="ud-pagination-page">Page 5 of 12</span><button type="button" class="ud-pagination-next" data-page="6">Next</button></nav>`,
+  )
+  assert.match(m.pagination({ page: 3, pageCount: 3 }), /<button type="button" class="ud-pagination-next" aria-disabled="true">Suivant<\/button><\/nav>$/)
+  assert.equal(
+    m.listRow({ title: "Commande 1042", href: "/commandes/1042", id: "c1042", meta: ["Livrée le 3 déc.", { text: "Maya", drop: 1 }], controls: '<button type="button" class="ud-btn ud-btn-ghost">Archiver</button>' }),
+    `<li class="ud-list-row"><a class="ud-list-row-title" href="/commandes/1042" aria-describedby="c1042-meta c1042-controls">Commande 1042</a><span class="ud-list-row-meta" id="c1042-meta"><span>Livrée le 3 déc.</span><span data-drop="1">Maya</span></span><span class="ud-list-row-controls" id="c1042-controls"><button type="button" class="ud-btn ud-btn-ghost">Archiver</button></span></li>`,
+  )
+  assert.equal(
+    m.listRow({ title: "Stock bas", button: true, attrs: { "data-variant-id": "v<1>", "aria-haspopup": "dialog", "bad name": "x" } }),
+    `<li class="ud-list-row"><button type="button" class="ud-list-row-title" data-variant-id="v&lt;1&gt;" aria-haspopup="dialog">Stock bas</button></li>`,
+  )
+  assert.equal(
+    m.listRow({ title: "Brother PR1050X", id: "m1", meta: ["En marche"] }),
+    `<li class="ud-list-row" data-static><span class="ud-list-row-title" tabindex="0" aria-describedby="m1-meta">Brother PR1050X</span><span class="ud-list-row-meta" id="m1-meta"><span>En marche</span></span></li>`,
+  )
 })
 
 test("the catalog's filter row is the markup udStatic.markup.filterBar writes (Δ-282)", () => {

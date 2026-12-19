@@ -3,10 +3,14 @@ import { act, fireEvent, render, screen, within } from "@testing-library/react"
 import { afterEach, describe, expect, it, vi } from "vitest"
 
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
+import { BREADCRUMBS_WORDS, Breadcrumbs } from "@/components/ui/breadcrumbs"
 import { ContextMenu, ContextMenuContent, ContextMenuTrigger } from "@/components/ui/context-menu"
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog"
 import { ListRow, ListRows } from "@/components/ui/list-row"
 import { MenuItem } from "@/components/ui/menu"
+import { PAGINATION_WORDS, Pagination, paginationRange } from "@/components/ui/pagination"
+import { BREADCRUMBS_WORDS as STATIC_BREADCRUMBS_WORDS, markup as staticBreadcrumbs } from "../../js/static/breadcrumbs"
+import { PAGINATION_WORDS as STATIC_PAGINATION_WORDS, markup as staticPagination, paginationRange as staticRange } from "../../js/static/pagination"
 import { Table, TableBody, TableCaption, TableCell, TableRow } from "@/components/ui/table"
 import { Toaster, toast, undoStack } from "@/components/ui/toaster"
 
@@ -152,5 +156,47 @@ describe("a static row's keyboard route (Q-13)", () => {
     )
     const row = screen.getByText("Brother PR1050X").closest("li")!
     expect(within(row).getByRole("button", { name: "Arrêter" })).toHaveAttribute("tabindex", "-1")
+  })
+})
+
+// Q-16: the static helpers are twins of the React parts: the same words, the same page range, and the
+// same elements and attributes (React's data-slot aside).
+describe("the static breadcrumbs and pagination are their React twins (Q-16)", () => {
+  /** Each element as its tag, its sorted attributes (no data-slot) and its own text, in document order. */
+  const outline = (root: Element) =>
+    [root, ...root.querySelectorAll("*")].map((node) => {
+      const attrs = [...node.attributes].filter((a) => a.name !== "data-slot").map((a) => `${a.name}=${a.value}`).sort().join(" ")
+      const text = [...node.childNodes].filter((child) => child.nodeType === 3).map((child) => child.textContent).join("")
+      return `${node.tagName.toLowerCase()}[${attrs}]${text}`
+    })
+  const parse = (html: string) => {
+    const host = document.createElement("div")
+    host.innerHTML = html
+    return host.firstElementChild!
+  }
+
+  it("the words and the range are the registry's", () => {
+    for (const lang of ["fr", "en"] as const) {
+      expect(STATIC_PAGINATION_WORDS[lang].previous).toBe(PAGINATION_WORDS[lang].previous)
+      expect(STATIC_PAGINATION_WORDS[lang].next).toBe(PAGINATION_WORDS[lang].next)
+      expect(STATIC_PAGINATION_WORDS[lang].label).toBe(PAGINATION_WORDS[lang].label)
+      expect(STATIC_PAGINATION_WORDS[lang].page(5, 12)).toBe(PAGINATION_WORDS[lang].page(5, 12))
+      expect(STATIC_BREADCRUMBS_WORDS[lang].label).toBe(BREADCRUMBS_WORDS[lang].label)
+    }
+    for (let count = 0; count <= 14; count += 1)
+      for (let page = 0; page <= count + 1; page += 1) for (const siblings of [0, 1, 2]) expect(staticRange(page, count, siblings)).toEqual(paginationRange(page, count, siblings))
+  })
+
+  it("Pagination with addresses and the static pagination draw the same elements", () => {
+    for (const [page, count] of [[1, 2], [5, 12], [12, 12]]) {
+      const { container } = render(<Pagination page={page} pageCount={count} href={(n) => `?page=${n}`} label="Pages du catalogue" lang="fr" />)
+      expect(outline(parse(staticPagination({ page, pageCount: count, href: "?page={page}", label: "Pages du catalogue" })))).toEqual(outline(container.firstElementChild!))
+    }
+  })
+
+  it("Breadcrumbs and the static breadcrumbs draw the same elements", () => {
+    const items = [{ label: "Catalogue", href: "./" }, { label: "Sans lien" }, { label: "Casquette brodée" }]
+    const { container } = render(<Breadcrumbs items={items} lang="fr" />)
+    expect(outline(parse(staticBreadcrumbs({ items })))).toEqual(outline(container.firstElementChild!))
   })
 })
