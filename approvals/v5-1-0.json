@@ -59,6 +59,14 @@
         {
           "src": "v5-1-0/A-list-static-phone.png",
           "label": "Phone, 375: the React row (top) and the static one"
+        },
+        {
+          "src": "v5-1-0/A-list-static-check-light.png",
+          "label": "Light, twice its size: a row's check with its focus ring (Focus visible), inside the row: React (top) and static"
+        },
+        {
+          "src": "v5-1-0/A-list-static-check-phone.png",
+          "label": "Phone, 375, twice its size: the static row's check with its focus ring, inside the row (React's row shows its check only after a long press)"
         }
       ]
     },
