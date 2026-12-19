@@ -79,7 +79,7 @@ const MIRROR = {
   // Wave 3 slice 1 (W3-03 to W3-06, D-86, D-87, D-88): ListRow renders these classes itself, so the
   // React row and the static one read one stylesheet (plan 3.10). v5.1.0 (Δ-263): the reason a row
   // cannot be ticked, ud-list-row-unselectable.
-  "list-row": ["ud-list-rows", "ud-list-row", "ud-list-row-check", "ud-list-row-title", "ud-list-row-meta", "ud-list-row-controls", "ud-list-row-actions", "ud-list-group", "ud-list-group-toggle", "ud-list-row-lead", "ud-list-row-unselectable"],
+  "list-row": ["ud-list-rows", "ud-list-row", "ud-list-row-check", "ud-list-row-title", "ud-list-row-meta", "ud-list-row-controls", "ud-list-row-actions", "ud-list-group", "ud-list-group-toggle", "ud-list-row-lead", "ud-list-row-unselectable", "ud-divided"],
   // Wave 3 slice 2 (W3-09, W3-12): DataTable draws with Table, so its static form is ud-table; Pagination
   // writes ud-pagination's own markup, one stylesheet for both (D-95 proposed).
   "data-table": "a static table is ud-table (the row lines, the sticky header, ud-table-sticky-start); sorting, grouping, the selection and virtual rows need script (plan 3.10)",
@@ -91,7 +91,7 @@ const MIRROR = {
   search: ["ud-search", "ud-search-clear"],
   "link-tabs": ["ud-link-tabs", "ud-link-tabs-item"],
   // v5.1.0 (Δ-282): the static filter row and its "+ Filtre" select.
-  "filter-bar": ["ud-filter-chip", "ud-filter-chip-field", "ud-filter-chip-op", "ud-filter-chip-value", "ud-filter-chip-remove", "ud-filter-bar", "ud-filter-add"],
+  "filter-bar": ["ud-filter-chip", "ud-filter-chip-field", "ud-filter-chip-op", "ud-filter-chip-value", "ud-filter-chip-remove", "ud-filter-bar", "ud-filter-add", "ud-filter-bar-trigger", "ud-filter-sheet-body"],
   // Wave 3 slice 4 (W3-24 to W3-28, D-91, D-93): ToggleGroup renders these classes itself, so the React
   // group and a static page's checkboxes read one stylesheet (plan 3.10). The segmented ChoiceGroup
   // reads choice-group's classes, under data-variant="segmented".
@@ -1165,4 +1165,55 @@ test("the static metric card: MetricCard's sizes on ud-card, the change in its m
   assert.match(body(".ud-metric-card-trend"), /clip-path:\s*inset\(50%\)/, "the direction word is heard, not drawn")
   assert.match(body(".ud-metric-card-label"), /color:\s*var\(--muted-foreground\)/)
   assert.match(body(".ud-metric-card-detail"), /color:\s*var\(--muted-foreground\)/)
+})
+
+// v5.2.0 slice 4 (panels, tokens and static): its rules here.
+// A selector list's parts, or the whole selector where a comma sits inside :is().
+const s4Body = (selector) => rules.filter((r) => r.selector.trim() === selector || r.selector.split(",").map((s) => s.trim()).includes(selector)).map((r) => r.body).join("\n")
+
+// P-16: in operations a dialog's title was the body size (--text-h3, 14px), and the error's title in
+// it inherited a larger one, so a refusal outranked the dialog's own name. In operations the dialog's
+// title takes --text-h2 (16px); elsewhere it keeps --text-h3. An alert's title is the body size.
+test("a dialog's title outranks its alert: --text-h2 in operations, --text-h3 elsewhere; an alert's title is the body size (P-16)", () => {
+  assert.match(s4Body(".ud-dialog-title"), /font-size:\s*var\(--text-h3\)/)
+  assert.match(s4Body(':is([data-design="operations"], .design-operations) .ud-dialog .ud-dialog-title'), /font-size:\s*var\(--text-h2\)/)
+  assert.match(s4Body(".ud-alert-title"), /font-size:\s*var\(--text-body, 1rem\)/)
+})
+
+// Q-12: a caption keeps the browser's centring, so when a table scrolls sideways it centres on the whole
+// table's width, off screen on a phone. It starts at the table's start, as TableCaption does.
+test("a table's caption starts at the table's start, so a table that scrolls sideways keeps it in view (Q-12)", () => {
+  assert.match(s4Body(".ud-table caption"), /text-align:\s*start/)
+})
+
+// Q-15: a code block can be capped (GlobalVision's developer data was 256px): the scroll box takes
+// --code-block-max-block-size, none by default, and already scrolls both ways (Δ-283).
+test("a code block's scroll box takes --code-block-max-block-size, none by default (Q-15)", () => {
+  assert.match(s4Body(".ud-code-block > pre"), /max-block-size:\s*var\(--code-block-max-block-size, none\)/)
+})
+
+// Q-08: the static filter row's phone form. The button shows only under 768px, where the row's chips
+// and "+ Filtre" hide (the script moves them into the sheet while it is open); in the sheet a chip
+// takes a line and its value the rest of it.
+test("the static filter row folds into « Filtres (n) » under 768px, and a chip in its sheet takes a line (Q-08)", () => {
+  assert.match(s4Body(".ud-filter-bar-trigger"), /display:\s*none/)
+  const phone = css.match(/@media \(max-width: 767\.98px\) \{\s*\.ud-filter-bar\[data-drawer\] > \.ud-filter-bar-trigger \{ display: inline-flex; \}\s*\.ud-filter-bar\[data-drawer\] > :is\(\.ud-filter-chip, \.ud-filter-add\) \{ display: none; \}\s*\}/)
+  assert.ok(phone, "under 768px the button shows and the row's chips hide")
+  assert.match(s4Body(".ud-filter-sheet-body > .ud-filter-chip"), /inline-size:\s*100%/)
+  assert.match(s4Body(".ud-filter-sheet-body .ud-filter-chip-value"), /max-inline-size:\s*none/)
+})
+
+// Q-04: a phone list whose items are not ListRows (Boutique's people, shop entries, kits) takes D-118's
+// divider from one shared class, not a local copy: under 768px each item after the first takes the row
+// divider above it and D-118's top padding; data-divided="always" keeps it at every width.
+test("ud-divided: on a phone each item after the first takes the row divider, at every width with data-divided=always (Q-04)", () => {
+  const line = /border-block-start:\s*var\(--row-divider-width, 1px\) solid var\(--row-divider\)/
+  const pad = /padding-block-start:\s*calc\(var\(--space-2\) - var\(--row-divider-width, 1px\)\)/
+  const phone = css.match(/@media \(max-width: 767\.98px\) \{\s*\.ud-divided > \* \+ \* \{([^}]*)\}\s*\}/)
+  assert.ok(phone, "the phone's rule")
+  assert.match(phone[1], line)
+  assert.match(phone[1], pad)
+  const always = s4Body('.ud-divided[data-divided="always"] > * + *')
+  assert.match(always, line)
+  assert.match(always, pad)
 })

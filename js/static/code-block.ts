@@ -4,6 +4,7 @@
 // code: data-ud-copy holds the code exactly (ud-copy's data-ud-copy-from alone would read the text
 // trimmed), and data-ud-copy-from names the <code>, which is selected when the clipboard refuses.
 // It needs no mount of its own: the copy is ud-copy's. py/udstatic/code_block.py writes the same bytes.
+// maxHeight caps the box (v5.2.0, Q-15): style="--code-block-max-block-size: 16rem"; past it, it scrolls.
 //
 //   <div class="ud-code-block" role="region" aria-label="Script d'installation"><pre tabindex="0"><code id="installation">npm i</code></pre><button class="ud-btn ud-btn-ghost ud-copy" type="button" data-ud-copy="npm i" data-ud-copy-from="installation"><span class="ud-copy-label">Copier</span></button></div>
 //
@@ -24,11 +25,15 @@ export interface CodeBlockOptions {
   /** Long lines wrap instead of scrolling; false. */
   wrap?: boolean
   lang?: StaticLanguage
+  /** The block's largest height, a CSS length ("16rem"); past it the box scrolls. None. */
+  maxHeight?: string
 }
 
 /** The block as a string. */
 export function markup(options: CodeBlockOptions): string {
   const region = options.label ? `${attr("role", "region")}${attr("aria-label", options.label)}` : ""
   const copy = options.copy === false ? "" : copyMarkup({ value: options.code, fromId: options.id, variant: "ghost", lang: options.lang })
-  return `<div class="ud-code-block"${region}${attr("data-wrap", options.wrap === true)}><pre tabindex="0"><code${attr("id", options.id)}>${esc(options.code)}</code></pre>${copy}</div>`
+  // One declaration: a ";" or a brace in the data cannot add another (as the product tile's ratio).
+  const cap = options.maxHeight ? attr("style", `--code-block-max-block-size: ${options.maxHeight.replace(/[;{}]/g, "")}`) : ""
+  return `<div class="ud-code-block"${region}${attr("data-wrap", options.wrap === true)}${cap}><pre tabindex="0"><code${attr("id", options.id)}>${esc(options.code)}</code></pre>${copy}</div>`
 }

@@ -2,7 +2,7 @@ import { useState, type ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardAction, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { StatusBadge } from '@/components/ui/status-badge';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow, type TableSort } from '@/components/ui/table';
+import { Table, TableBody, TableCaption, TableCell, TableHead, TableHeader, TableRow, type TableSort } from '@/components/ui/table';
 import { examplePage, Note } from '../example-kit';
 import type { ComponentSpec } from '../types';
 
@@ -26,7 +26,85 @@ const DENSITY: Record<string, string | undefined> = {
   'Sorted, sticky header': undefined,
   Grouped: undefined,
   'In a card': undefined,
+  'With a caption': undefined,
 };
+
+// v5.2.0 (Q-12): a table wider than a phone, with its caption. The caption starts at the table's start,
+// so it stays in view while the table scrolls sideways (it was centred on the whole width).
+const STOCK = [
+  { id: 'PC54', colour: 'Marine', sizes: [0, 2, 4, 0, 1] },
+  { id: 'ATC1000', colour: 'Noir', sizes: [3, 0, 0, 5, 2] },
+];
+const SIZES = ['S', 'M', 'L', 'XL', '2XL'];
+const CAPTION = 'Articles en rupture ou sous le seuil, par taille';
+// A phone's width, so the table scrolls sideways in its region at every window size.
+const PHONE = { inlineSize: '18rem', maxInlineSize: '100%' };
+
+function CaptionedTable({ label }: { label: string }) {
+  return (
+    <Table scrollLabel={label}>
+      <TableCaption>{CAPTION}</TableCaption>
+      <TableHeader>
+        <TableRow>
+          <TableHead>Article</TableHead>
+          <TableHead>Couleur</TableHead>
+          {SIZES.map((size) => (
+            <TableHead key={size} numeric>
+              {size}
+            </TableHead>
+          ))}
+        </TableRow>
+      </TableHeader>
+      <TableBody>
+        {STOCK.map((row) => (
+          <TableRow key={row.id}>
+            <TableCell className={`whitespace-nowrap ${num}`}>{row.id}</TableCell>
+            <TableCell className="whitespace-nowrap">{row.colour}</TableCell>
+            {row.sizes.map((count, i) => (
+              <TableCell key={SIZES[i]} numeric>
+                {count}
+              </TableCell>
+            ))}
+          </TableRow>
+        ))}
+      </TableBody>
+    </Table>
+  );
+}
+
+function StaticCaptionedTable({ label }: { label: string }) {
+  return (
+    <div className="ud-table-scroll" role="region" aria-label={label} tabIndex={0}>
+      <table className="ud-table">
+        <caption>{CAPTION}</caption>
+        <thead>
+          <tr>
+            <th>Article</th>
+            <th>Couleur</th>
+            {SIZES.map((size) => (
+              <th key={size} className="ud-table-numeric">
+                {size}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {STOCK.map((row) => (
+            <tr key={row.id}>
+              <td className={`whitespace-nowrap ${num}`}>{row.id}</td>
+              <td className="whitespace-nowrap">{row.colour}</td>
+              {row.sizes.map((count, i) => (
+                <td key={SIZES[i]} className="ud-table-numeric">
+                  {count}
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
 
 // More placeholder orders, so the sticky header has rows to scroll under it.
 const MORE = [
@@ -270,6 +348,13 @@ export default examplePage({
       const label = `Orders, ${example.toLowerCase()}, ${state}`;
       if (example === 'Sorted, sticky header') return <SortedTable label={label} />;
       if (example === 'Grouped') return <GroupedTable label={label} />;
+      if (example === 'With a caption') {
+        return (
+          <div style={PHONE}>
+            <CaptionedTable label={label} />
+          </div>
+        );
+      }
       if (example === 'In a card') {
         return (
           <Card>
@@ -298,6 +383,13 @@ export default examplePage({
       const label = `Orders, static, ${example.toLowerCase()}, ${state}`;
       if (example === 'Sorted, sticky header') return <StaticSortedTable label={label} />;
       if (example === 'Grouped') return <StaticGroupedTable label={label} />;
+      if (example === 'With a caption') {
+        return (
+          <div style={PHONE}>
+            <StaticCaptionedTable label={label} />
+          </div>
+        );
+      }
       if (example === 'In a card') {
         return (
           <div className="ud-card">

@@ -117,7 +117,7 @@ test("exposes udStatic with mount, open, close, toast, undo, redo and markup for
   const window = page("")
   const api = window.udStatic
   for (const name of ["mount", "open", "close", "toast", "undo", "redo"]) assert.equal(typeof api[name], "function", name)
-  assert.deepEqual(Object.keys(api.markup).sort(), ["checkbox", "choiceGroup", "codeBlock", "confirm", "copyButton", "dialog", "filterAdd", "filterBar", "filterChip", "kbd", "metricCard", "productTile", "sheet", "swatchPicker", "toastRegion"])
+  assert.deepEqual(Object.keys(api.markup).sort(), ["breadcrumbs", "checkbox", "choiceGroup", "codeBlock", "confirm", "copyButton", "descriptionList", "dialog", "filterAdd", "filterBar", "filterChip", "kbd", "listRow", "metricCard", "pagination", "productTile", "sheet", "swatchPicker", "toastRegion"])
   for (const name of ["message", "success", "info", "warning", "error", "undo", "dismiss"]) assert.equal(typeof api.toast[name], "function", `toast.${name}`)
 })
 
@@ -364,6 +364,14 @@ test("Toast redo: Ctrl+Shift+Z and Ctrl+Y redo what was undone, never in a field
   assert.equal(log.at(-1), "undo move")
 })
 
+test("Toast undo on a Mac: the action's title says ⌘Z (P-18)", () => {
+  const window = page(window_region(), { platform: "MacIntel" })
+  window.udStatic.toast.undo("Commande archivée", () => undefined)
+  const action = window.document.querySelector(".ud-toast .ud-toast-action")
+  assert.equal(action.getAttribute("title"), "⌘Z")
+  assert.equal(action.querySelector(".ud-kbd"), null)
+})
+
 test("Toast undo: Annuler undoes, Ctrl+Z undoes after the toast closed, never in a field, and a hold sends its change when it ends", async () => {
   const window = page(window_region())
   const doc = window.document
@@ -373,7 +381,10 @@ test("Toast undo: Annuler undoes, Ctrl+Z undoes after the toast closed, never in
   const action = toast.querySelector(".ud-toast-action")
   assert.equal(action.firstChild.textContent, "Annuler")
   assert.equal(action.getAttribute("aria-keyshortcuts"), "Control+Z Meta+Z")
-  assert.ok(action.querySelector(".ud-kbd-group"), "the Ctrl Z keys on the action")
+  // v5.2.0 (P-18): no keycaps on the action, which cost the toast's text its line; the shortcut is
+  // heard (aria-keyshortcuts) and shown on hover (title), in the platform's words.
+  assert.equal(action.querySelector(".ud-kbd-group, .ud-kbd"), null, "no keycaps on the action")
+  assert.equal(action.getAttribute("title"), "Ctrl+Z")
   action.click()
   await tick(window, 5)
   assert.deepEqual(undone, ["archive"])
@@ -677,6 +688,167 @@ test("Filter bar: + Filtre adds by a choice or Enter, never by arrows on the clo
   assert.equal(doc.activeElement, add, "the focus goes to + Filtre")
 })
 
+// v5.2.0 (Q-08): the phone's form, the twin of FilterDrawer. Under 768px "Filtres (n)" opens the chips
+// in a bottom sheet with "Effacer" and "Terminé"; the sheet sits inside the row, so the chips' events
+// still bubble from it.
+function drawerRow(window, extra = {}) {
+  const doc = window.document
+  doc.body.insertAdjacentHTML("beforeend", window.udStatic.markup.filterBar({
+    drawer: true,
+    sheetId: "f",
+    chips: [
+      { field: "status", label: "Statut", options: STATUS_OPTIONS, value: "production" },
+      { field: "paid", label: "Paiement", single: true, options: PAID_OPTIONS, value: "paye" },
+    ],
+    add: { fields: [{ id: "method", label: "Méthode" }] },
+    ...extra,
+  }))
+  window.udStatic.mount(doc.body)
+  const bar = doc.querySelector(".ud-filter-bar")
+  return { doc, bar, trigger: bar.querySelector(".ud-filter-bar-trigger"), sheet: bar.querySelector("dialog"), body: bar.querySelector(".ud-filter-sheet-body") }
+}
+
+test("Filter bar, the phone's form: « Filtres (n) » and a bottom sheet with Effacer and Terminé, inside the row (Q-08)", () => {
+  const window = page("")
+  const { bar, trigger, sheet, body } = drawerRow(window)
+  assert.equal(bar.hasAttribute("data-drawer"), true)
+  // The row: the chips, "+ Filtre", the button, the sheet.
+  assert.deepEqual([...bar.children].map((child) => child.className), ["ud-filter-chip", "ud-filter-chip", "ud-filter-add", "ud-btn ud-btn-ghost ud-filter-bar-trigger", "ud-sheet"])
+  assert.equal(trigger.tagName, "BUTTON")
+  assert.equal(trigger.getAttribute("type"), "button")
+  assert.equal(trigger.textContent, "Filtres (2)")
+  assert.equal(trigger.getAttribute("data-ud-open"), "f")
+  assert.equal(trigger.getAttribute("aria-haspopup"), "dialog")
+  // The sheet: the bottom one, its title and live line, no close button (Terminé closes it).
+  assert.equal(sheet.id, "f")
+  assert.equal(sheet.getAttribute("data-side"), "bottom")
+  assert.equal(sheet.getAttribute("aria-labelledby"), "f-title")
+  assert.equal(sheet.querySelector("#f-title").textContent, "Filtres")
+  assert.equal(sheet.querySelector("#f-description").textContent, "Les changements s'appliquent tout de suite.")
+  assert.equal(sheet.querySelector(".ud-dialog-close"), null)
+  assert.equal(body.children.length, 0)
+  const footer = [...sheet.querySelector(".ud-dialog-footer").children]
+  assert.deepEqual(footer.map((button) => [button.className, button.textContent]), [["ud-btn ud-btn-ghost", "Effacer"], ["ud-btn ud-btn-secondary", "Terminé"]])
+  assert.equal(footer[0].hasAttribute("data-ud-filter-clear"), true)
+  assert.equal(footer[1].hasAttribute("data-ud-close"), true)
+  // English, nothing set: "Filters", and Clear is off.
+  const english = window.document.createElement("div")
+  english.innerHTML = window.udStatic.markup.filterBar({ drawer: true, lang: "en" })
+  assert.equal(english.querySelector(".ud-filter-bar-trigger").textContent, "Filters")
+  assert.equal(english.querySelector("[data-ud-filter-clear]").disabled, true)
+  assert.equal(english.querySelector("dialog").id, "ud-filter-sheet", "one sheet a page by default")
+})
+
+test("Filter bar, the phone's form: the sheet holds the chips while open, its events reach the row, Effacer clears, Terminé gives the focus back (Q-08)", () => {
+  const window = page("")
+  const { doc, bar, trigger, sheet, body } = drawerRow(window)
+  trigger.focus()
+  trigger.click()
+  assert.equal(sheet.open, true)
+  assert.deepEqual([...body.children].map((child) => child.className), ["ud-filter-chip", "ud-filter-chip", "ud-filter-add"], "the chips and + Filtre move into the sheet")
+  assert.deepEqual([...bar.children].map((child) => child.className), ["ud-btn ud-btn-ghost ud-filter-bar-trigger", "ud-sheet"])
+
+  // Their events still come from the row.
+  const heard = []
+  bar.addEventListener("ud-filter-add", (event) => heard.push(["add", event.target === bar, event.detail.field]))
+  bar.addEventListener("ud-filter-remove", (event) => heard.push(["remove", event.detail.field]))
+  bar.addEventListener("ud-filter-clear", (event) => heard.push(["clear", event.detail.fields.join(",")]))
+  const add = body.querySelector(".ud-filter-add select")
+  add.dispatchEvent(new window.MouseEvent("mousedown", { bubbles: true }))
+  add.value = "method"
+  add.dispatchEvent(new window.Event("change", { bubbles: true }))
+  body.querySelector('[data-field="paid"] .ud-filter-chip-remove').click()
+  assert.deepEqual(heard, [["add", true, "method"], ["remove", "paid"]])
+  assert.equal(doc.activeElement, add, "a remove gives the focus to + Filtre, in the sheet")
+  return Promise.resolve().then(() => {
+    assert.equal(trigger.textContent, "Filtres (1)", "the count follows the chips")
+
+    // Effacer: one cancelable event with every field; then no chip, Effacer off, the focus on + Filtre.
+    const clear = sheet.querySelector("[data-ud-filter-clear]")
+    let cancel = true
+    const stop = (event) => cancel && event.preventDefault()
+    bar.addEventListener("ud-filter-clear", stop)
+    clear.click()
+    assert.equal(body.querySelectorAll(".ud-filter-chip").length, 1, "a cancelled clear keeps the chips")
+    cancel = false
+    clear.click()
+    assert.deepEqual(heard.slice(2), [["clear", "status"], ["clear", "status"]])
+    assert.equal(body.querySelectorAll(".ud-filter-chip").length, 0)
+    return Promise.resolve()
+  }).then(() => {
+    const clear = sheet.querySelector("[data-ud-filter-clear]")
+    assert.equal(clear.disabled, true)
+    assert.equal(trigger.textContent, "Filtres")
+    assert.equal(doc.activeElement, add)
+
+    // Terminé: the sheet closes, + Filtre goes back in the row before the button, the focus to the button.
+    sheet.querySelector("[data-ud-close]").click()
+    assert.equal(sheet.open, false)
+    assert.deepEqual([...bar.children].map((child) => child.className), ["ud-filter-add", "ud-btn ud-btn-ghost ud-filter-bar-trigger", "ud-sheet"])
+    assert.equal(body.children.length, 0)
+    assert.equal(doc.activeElement, trigger)
+  })
+})
+
+// v5.2.0 (Q-13): a static row (Δ-261, nothing to open) has no peek: Space on its title presses its first
+// control that works, as ListRow's does; its controls are in the Tab order already (no menu here).
+test("List row: Space on a static row's title presses its first control that works (Q-13)", () => {
+  const window = page(`<div class="ud-list-rows"><ul aria-label="Machines">
+    <li class="ud-list-row" data-static=""><span class="ud-list-row-title" tabindex="0">Brother PR1050X</span><span class="ud-list-row-controls"><button type="button" class="ud-btn ud-btn-ghost" disabled>Éteinte</button><button type="button" class="ud-btn ud-btn-ghost" id="stop">Arrêter</button></span></li>
+    <li class="ud-list-row" data-static="" data-disabled=""><span class="ud-list-row-title" tabindex="0" aria-disabled="true">Epson F2100</span><span class="ud-list-row-controls"><button type="button" class="ud-btn ud-btn-ghost" id="off">Démarrer</button></span></li>
+    <li class="ud-list-row"><a class="ud-list-row-title" href="#j">UD-1042</a><span class="ud-list-row-controls"><button type="button" class="ud-btn ud-btn-ghost" id="owner">Maya</button></span></li>
+  </ul></div>`)
+  const doc = window.document
+  const pressed = []
+  for (const id of ["stop", "off", "owner"]) doc.getElementById(id).addEventListener("click", () => pressed.push(id))
+  const [machine, off, job] = doc.querySelectorAll(".ud-list-row-title")
+  const space = (target) => target.dispatchEvent(new window.KeyboardEvent("keydown", { key: " ", bubbles: true, cancelable: true }))
+  assert.equal(space(machine), false, "Space's scroll is held")
+  assert.deepEqual(pressed, ["stop"], "the first control that works")
+  space(off)
+  space(job)
+  assert.deepEqual(pressed, ["stop"], "a disabled row and a row that opens press nothing")
+  assert.equal(doc.getElementById("stop").hasAttribute("tabindex"), false, "its control keeps its Tab stop")
+})
+
+// v5.2.0 (Q-16): the markup tools still wrote by hand (Pages' breadcrumbs and specifications, Parquet's
+// pages and attention rows), now written by the helpers, in the markup css/components.css documents.
+test("markup.breadcrumbs, descriptionList, pagination and listRow write the documented markup (Q-16)", () => {
+  const { udStatic } = page("")
+  const m = udStatic.markup
+  assert.equal(
+    m.breadcrumbs({ items: [{ label: "Catalogue", href: "./" }, { label: "Casquettes & tuques", href: "./#casquettes" }, { label: "Sans lien" }, { label: "Casquette <brodée>" }] }),
+    `<nav class="ud-breadcrumbs" aria-label="Fil d&#x27;Ariane"><ol><li><a href="./">Catalogue</a></li><li><a href="./#casquettes">Casquettes &amp; tuques</a></li><li><span>Sans lien</span></li><li><span aria-current="page">Casquette &lt;brodée&gt;</span></li></ol></nav>`,
+  )
+  assert.match(m.breadcrumbs({ items: [{ label: "Home" }], lang: "en" }), /aria-label="Breadcrumb"/)
+  assert.equal(
+    m.descriptionList({ items: [{ term: "Tissu", details: "Coton épais" }, { term: "Poids", details: "6,1 oz" }] }),
+    `<dl class="ud-description-list"><dt>Tissu</dt><dd>Coton épais</dd><dt>Poids</dt><dd>6,1 oz</dd></dl>`,
+  )
+  assert.equal(m.descriptionList({ items: [{ term: "Code", details: "J-2418" }], dense: true }), `<dl class="ud-description-list ud-description-list-dense"><dt>Code</dt><dd>J-2418</dd></dl>`)
+  assert.equal(
+    m.pagination({ page: 1, pageCount: 2, href: "?page={page}", label: "Pages du catalogue" }),
+    `<nav class="ud-pagination" aria-label="Pages du catalogue"><a class="ud-pagination-prev" aria-disabled="true">Précédent</a><a href="?page=1" aria-current="page">1</a><a href="?page=2">2</a><span class="ud-pagination-page">Page 1 sur 2</span><a class="ud-pagination-next" href="?page=2">Suivant</a></nav>`,
+  )
+  assert.equal(
+    m.pagination({ page: 5, pageCount: 12, lang: "en" }),
+    `<nav class="ud-pagination" aria-label="Pagination"><button type="button" class="ud-pagination-prev" data-page="4">Previous</button><button type="button" data-page="1">1</button><span aria-hidden="true">…</span><button type="button" data-page="4">4</button><button type="button" data-page="5" aria-current="page">5</button><button type="button" data-page="6">6</button><span aria-hidden="true">…</span><button type="button" data-page="12">12</button><span class="ud-pagination-page">Page 5 of 12</span><button type="button" class="ud-pagination-next" data-page="6">Next</button></nav>`,
+  )
+  assert.match(m.pagination({ page: 3, pageCount: 3 }), /<button type="button" class="ud-pagination-next" aria-disabled="true">Suivant<\/button><\/nav>$/)
+  assert.equal(
+    m.listRow({ title: "Commande 1042", href: "/commandes/1042", id: "c1042", meta: ["Livrée le 3 déc.", { text: "Maya", drop: 1 }], controls: '<button type="button" class="ud-btn ud-btn-ghost">Archiver</button>' }),
+    `<li class="ud-list-row"><a class="ud-list-row-title" href="/commandes/1042" aria-describedby="c1042-meta c1042-controls">Commande 1042</a><span class="ud-list-row-meta" id="c1042-meta"><span>Livrée le 3 déc.</span><span data-drop="1">Maya</span></span><span class="ud-list-row-controls" id="c1042-controls"><button type="button" class="ud-btn ud-btn-ghost">Archiver</button></span></li>`,
+  )
+  assert.equal(
+    m.listRow({ title: "Stock bas", button: true, attrs: { "data-variant-id": "v<1>", "aria-haspopup": "dialog", "bad name": "x" } }),
+    `<li class="ud-list-row"><button type="button" class="ud-list-row-title" data-variant-id="v&lt;1&gt;" aria-haspopup="dialog">Stock bas</button></li>`,
+  )
+  assert.equal(
+    m.listRow({ title: "Brother PR1050X", id: "m1", meta: ["En marche"] }),
+    `<li class="ud-list-row" data-static><span class="ud-list-row-title" tabindex="0" aria-describedby="m1-meta">Brother PR1050X</span><span class="ud-list-row-meta" id="m1-meta"><span>En marche</span></span></li>`,
+  )
+})
+
 test("the catalog's filter row is the markup udStatic.markup.filterBar writes (Δ-282)", () => {
   const window = page("")
   const html = window.udStatic.markup.filterBar({
@@ -685,9 +857,12 @@ test("the catalog's filter row is the markup udStatic.markup.filterBar writes (�
       { field: "paiement", label: "Paiement", single: true, options: [{ value: "paye", label: "Payée" }, { value: "non-paye", label: "Non payée" }], value: "paye" },
     ],
     add: { fields: [{ id: "methode", label: "Méthode" }, { id: "responsable", label: "Responsable" }] },
+    // v5.2.0 (Q-08): the phone's form.
+    drawer: true,
+    sheetId: "filtres-commandes-tiroir",
   })
   const catalog = fs.readFileSync(path.join(root, "examples/static-catalog.html"), "utf8")
-  const row = catalog.match(/<div class="ud-filter-bar"[^>]*>[\s\S]*?<\/div>/)[0]
+  const row = catalog.match(/<div class="ud-filter-bar"[^>]*>[\s\S]*?<\/dialog><\/div>/)[0]
   assert.equal(row.replace(/ id="filtres-commandes" style="[^"]*"/, ""), html)
 })
 
@@ -740,6 +915,11 @@ test("Code block: the code exactly as written in a scroll box a keyboard reaches
     "no label, no region; wrap; no copy",
   )
   assert.match(window.udStatic.markup.codeBlock({ code: "x", id: "x2", lang: "en" }), /<span class="ud-copy-label">Copy<\/span>/)
+  // v5.2.0 (Q-15): maxHeight caps the box, one declaration: a ";" or a brace cannot add another.
+  assert.equal(
+    window.udStatic.markup.codeBlock({ code: "x", id: "x3", copy: false, maxHeight: "16rem; color: red}" }),
+    `<div class="ud-code-block" style="--code-block-max-block-size: 16rem color: red"><pre tabindex="0"><code id="x3">x</code></pre></div>`,
+  )
 })
 
 test("the catalog's code block is the markup udStatic.markup.codeBlock writes (Δ-283)", () => {

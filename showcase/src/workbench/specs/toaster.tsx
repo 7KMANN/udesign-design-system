@@ -202,7 +202,7 @@ export default examplePage({
         <FramedExample component="toaster" example="Phone, 375px" title="Toaster at 375px" width={375} height="20rem">
           <div className="wbx-stage-page">
             <h1 className="ud-h2">Production</h1>
-            <p className="text-[var(--muted-foreground)]">The screen minus 32 wide, above the safe area. No keycaps on touch.</p>
+            <p className="text-[var(--muted-foreground)]">The screen minus 32 wide, above the safe area.</p>
           </div>
           <FireOnMount fire={fireStack} />
         </FramedExample>

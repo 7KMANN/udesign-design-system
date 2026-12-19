@@ -58,10 +58,15 @@ async function besideGhost(page: Page, selector: string) {
 const ADD = "#filtres-commandes .ud-filter-add select"
 
 test.describe("the static filter row (static-filter-bar, Δ-282)", () => {
-  test("the static filter row wraps at 375 and its add select looks like the ghost button (Δ-282)", async ({ page }) => {
+  test("the static filter row wraps, in its phone sheet at 375, and its add select looks like the ghost button (Δ-282, Q-08)", async ({ page }) => {
     for (const [design, theme] of [["presentation", "light"], ["operations", "dark"]] as const) {
       for (const width of [1280, 375]) {
         await openCatalog(page, design, theme, width)
+        // v5.2.0 (Q-08): on a phone the row is "Filtres (2)"; the chips and + Filtre are in its sheet.
+        if (width < 768) {
+          await page.locator("#filtres-commandes .ud-filter-bar-trigger").click()
+          await expect(page.locator("#filtres-commandes-tiroir")).toBeVisible()
+        }
         const look = await besideGhost(page, ADD)
         const where = `${design} ${theme} at ${width}`
         // The ghost button's look: its height, corners, ink, weight and pointer, and no fill at rest.
@@ -90,15 +95,15 @@ test.describe("the static filter row (static-filter-bar, Δ-282)", () => {
         await expect.poll(() => page.locator(ADD).evaluate((select) => getComputedStyle(select).backgroundColor), where).toBe(ghostHover)
         expect(hovered).not.toBe("")
 
-        // The row wraps inside the page: nothing past its edge, and at 375 its parts take several lines.
-        const row = await page.locator("#filtres-commandes").evaluate((bar) => {
+        // The row wraps inside the page: nothing past its edge, and at 375, in the sheet, a part a line.
+        const row = await page.locator(width < 768 ? "#filtres-commandes .ud-filter-sheet-body" : "#filtres-commandes").evaluate((bar) => {
           const box = bar.getBoundingClientRect()
           const parts = [...bar.children].map((child) => child.getBoundingClientRect())
           return { overflow: bar.scrollWidth - bar.clientWidth, past: parts.filter((part) => part.right > box.right + 0.5).length, lines: new Set(parts.map((part) => Math.round(part.top))).size }
         })
         expect(row.overflow, where).toBeLessThanOrEqual(0)
         expect(row.past, where).toBe(0)
-        if (width === 375) expect(row.lines, `${where}: it wraps`).toBeGreaterThan(1)
+        if (width === 375) expect(row.lines, `${where}: two chips and + Filtre, a line each`).toBe(3)
       }
     }
   })

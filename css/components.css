@@ -435,7 +435,8 @@ span.ud-skeleton { display: inline-block; vertical-align: middle; }
   -webkit-mask: var(--alert-tone-icon) center / contain no-repeat;
   mask: var(--alert-tone-icon) center / contain no-repeat;
 }
-.ud-alert-title { margin: 0 0 var(--space-1); font-weight: var(--fw-semibold); line-height: 1; }
+/* The body size, set: inside a dialog it inherited a larger one and outranked the dialog's own title (v5.2.0, P-16). */
+.ud-alert-title { margin: 0 0 var(--space-1); font-size: var(--text-body, 1rem); font-weight: var(--fw-semibold); line-height: 1; }
 .ud-alert-description { margin: 0; font-size: var(--text-sm, 0.875rem); line-height: 1.625; }
 .ud-alert-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin-top: var(--space-3); }
 .ud-alert-actions > .ud-btn { padding-inline: var(--control-padding-x-compact, 0.75rem); }
@@ -544,7 +545,8 @@ span.ud-skeleton { display: inline-block; vertical-align: middle; }
 /* Δ-251: the padding sits inside the row's height, as TableCell's does under Tailwind's reset, also on a page with no reset of its own. */
 .ud-table th, .ud-table td { box-sizing: border-box; }
 .ud-table tfoot { border-top: var(--border-width, 1px) solid var(--border); background: var(--muted); font-weight: var(--fw-medium); }
-.ud-table caption { margin-top: var(--space-4); font-size: var(--text-sm, 0.875rem); color: var(--muted-foreground); }
+/* At the table's start (v5.2.0, Q-12): centred, it centred on the whole table, off screen when a phone scrolls it sideways. */
+.ud-table caption { margin-top: var(--space-4); font-size: var(--text-sm, 0.875rem); color: var(--muted-foreground); text-align: start; }
 .ud-table .ud-table-numeric { text-align: right; font-family: var(--font-numeric); font-variant-numeric: var(--font-numeric-variant); }
 .ud-table-sticky thead th { position: sticky; top: 0; z-index: var(--z-sticky, 10); background: var(--table-surface, var(--card-fill, var(--card))); }
 .ud-table.ud-table-sticky-columns { border-collapse: separate; border-spacing: 0; }
@@ -1470,6 +1472,9 @@ html:has(.ud-dialog:modal, .ud-sheet:modal) { overflow: hidden; }
   font-weight: var(--fw-semibold);
   line-height: 1;
 }
+/* In operations --text-h3 is the body size (14px): a dialog's title takes --text-h2 (16px), one step
+   over its body and over an alert in it, as DialogTitle does (v5.2.0, P-16). A sheet keeps --text-h3. */
+:is([data-design="operations"], .design-operations) .ud-dialog .ud-dialog-title { font-size: var(--text-h2); }
 .ud-sheet .ud-dialog-title { line-height: inherit; }
 /* The title row keeps clear of the close button, as DialogTitle's does (D-41, D-69). */
 .ud-dialog:has(> .ud-dialog-close) .ud-dialog-title,
@@ -1528,8 +1533,8 @@ html:has(.ud-dialog:modal, .ud-sheet:modal) { overflow: hidden; }
 .ud-dialog-close:focus-visible { outline: var(--focus-ring-width, 2px) solid var(--interactive-focus); outline-offset: var(--focus-ring-offset, 2px); }
 
 /* Toast: what just happened, at the bottom end of the screen, gone after --toast-duration, an
-   error when closed; an undo toast offers Annuler for --undo-window, with the Ctrl Z keys on a
-   mouse. One region in the page from the start, <div class="ud-toast-region" role="status"
+   error when closed; an undo toast offers Annuler for --undo-window, its keys (Ctrl+Z) in its title
+   and aria-keyshortcuts, with no keycaps (v5.2.0, P-18). One region in the page from the start, <div class="ud-toast-region" role="status"
    aria-label="Notifications"></div> (D-51); udStatic.toast() and udStatic.toast.undo() write the
    toasts into it, each a popover="manual" in the top layer, stacked by the script, and into
    ud-toast-slot, the open dialog's own region, while a dialog is open. Without popover the region is
@@ -1601,9 +1606,6 @@ html:has(.ud-dialog:modal, .ud-sheet:modal) { overflow: hidden; }
 }
 .ud-toast-actions { display: flex; flex-shrink: 0; align-items: center; gap: var(--space-2); margin-inline-start: auto; }
 .ud-toast-action { padding: 0 var(--control-padding-x-compact, 0.75rem); }
-@media (pointer: coarse) {
-  .ud-toast-action > .ud-kbd-group { display: none; }
-}
 .ud-toast-close { color: var(--muted-foreground); }
 /* The hold's bar shows only where motion is welcome: hidden under reduced motion, as Toaster's
    motion-reduce:hidden. Written as a no-preference block, so the tokens' task rule stays the
@@ -2420,6 +2422,18 @@ html:has(.ud-dialog:modal, .ud-sheet:modal) { overflow: hidden; }
     [data-scenario="task"] .ud-list-row + .ud-list-row { border-block-start: 0; }
   }
 }
+/* A list of items that are not ListRows (v5.2.0, Q-04): <ul class="ud-divided">, for cards, entries
+   or people a page lists on a phone. Under 768px each item after the first takes the row divider above
+   it, as D-118 gives a ListRow of two lines, so one item's last line never reads as the next one's
+   first. The line sits in the item's top padding, with --space-2 under it as a row has; the space
+   above it is the list's own (its gap). data-divided="always" keeps the line at every width. */
+@media (max-width: 767.98px) {
+  .ud-divided > * + * { border-block-start: var(--row-divider-width, 1px) solid var(--row-divider); padding-block-start: calc(var(--space-2) - var(--row-divider-width, 1px)); }
+}
+.ud-divided[data-divided="always"] > * + * {
+  border-block-start: var(--row-divider-width, 1px) solid var(--row-divider);
+  padding-block-start: calc(var(--space-2) - var(--row-divider-width, 1px));
+}
 /* A group: its heading folds it (Enter, Space, a press; T on a highlighted row in ListRow) and sticks
    to the top of the pane. The heading sits on the list's surface, --list-group-fill (the page by
    default; the work panel's --card where the list sits in it). */
@@ -2691,7 +2705,8 @@ html:has(.ud-dialog:modal, .ud-sheet:modal) { overflow: hidden; }
   .ud-checkbox:indeterminate::after,
   .ud-list-group-toggle::before,
   .ud-search-clear::before,
-  .ud-filter-chip-remove::before {
+  .ud-filter-chip-remove::before,
+  .ud-filter-bar-trigger::before {
     forced-color-adjust: none;
     background: CanvasText;
   }
@@ -3798,6 +3813,30 @@ select.ud-filter-chip-op { text-align: center; text-align-last: center; }
   select.ud-filter-chip-op,
   select.ud-filter-chip-value { font-size: 1rem; }
 }
+/* The phone's form (v5.2.0, Q-08), the twin of FilterDrawer: filterBar({ drawer: true }) and
+   filter_bar(drawer=True) add, inside the row, a ghost "Filtres (n)" button with ListFilter's lines and
+   a bottom ud-sheet holding <div class="ud-filter-sheet-body"></div>, "Effacer" and "Terminé". Under
+   768px the row shows the button alone; dist/ud-static.js moves the chips and "+ Filtre" into the
+   sheet while it is open and back when it closes. From 768px the button hides and the row is as
+   before. In the sheet a chip takes a line and its value the rest of it; the selects keep their 16px
+   text (above). */
+.ud-filter-bar-trigger { display: none; padding: 0 var(--control-padding-x-compact, 0.75rem); }
+.ud-filter-bar-trigger::before {
+  content: "";
+  flex-shrink: 0;
+  inline-size: 1rem;
+  block-size: 1rem;
+  background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 6h18'/%3E%3Cpath d='M7 12h10'/%3E%3Cpath d='M10 18h4'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 6h18'/%3E%3Cpath d='M7 12h10'/%3E%3Cpath d='M10 18h4'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+@media (max-width: 767.98px) {
+  .ud-filter-bar[data-drawer] > .ud-filter-bar-trigger { display: inline-flex; }
+  .ud-filter-bar[data-drawer] > :is(.ud-filter-chip, .ud-filter-add) { display: none; }
+}
+.ud-filter-sheet-body { display: grid; justify-items: start; gap: var(--space-3); min-width: 0; }
+.ud-filter-sheet-body > .ud-filter-chip { inline-size: 100%; }
+.ud-filter-sheet-body .ud-filter-chip-value { flex: 1 1 auto; max-inline-size: none; }
 
 /* Code block (v5.1.0, Δ-283 proposed): a block of code someone reads or copies, the twin of CodeBlock,
    which wears these classes itself. <div class="ud-code-block" role="region" aria-label="Script
@@ -3808,7 +3847,9 @@ select.ud-filter-chip-op { text-align: center; text-align-last: center; }
    keyboard scrolls it, its focus ring inside its edge; data-wrap wraps the lines instead. The copy
    sits in the top end corner, beside the code, never over it.
    Inline code: <code class="ud-code">npm run build</code>, the data face on --muted, a step smaller
-   than its sentence, wrapping with it. */
+   than its sentence, wrapping with it.
+   --code-block-max-block-size caps the box (v5.2.0, Q-15), none by default; past it the <pre> scrolls
+   both ways. CodeBlock's maxHeight and the helpers' maxHeight / max_height set it on the block. */
 .ud-code-block {
   box-sizing: border-box;
   display: grid;
@@ -3823,6 +3864,7 @@ select.ud-filter-chip-op { text-align: center; text-align-last: center; }
 .ud-code-block > pre {
   box-sizing: border-box;
   min-width: 0;
+  max-block-size: var(--code-block-max-block-size, none);
   margin: 0;
   padding: var(--space-3);
   overflow: auto;

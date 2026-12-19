@@ -213,10 +213,11 @@ test("in a card the ladder still shows against the card", async ({ page }) => {
 // panes, so A's second ladder can be judged. A's rules 1 and 4 (D-69, D-71; wave 1 plan 2.11):
 // the panel is white (#191714 dark), a card in it takes the canvas tone with no border, the fields
 // in that card turn white, the hover on the panel is #f4f1ea and the canvas ladder comes back in
-// the card. Dark has one hover step for both (#221f1b, W1-02).
+// the card. Dark has one hover step for both (#25221c, W1-02), and a card in the panel lifts one
+// step above it, #211e1a (v5.2.0, the dark tone ladder; it was the canvas tone, #11100e).
 const PANEL = {
   light: { panel: "rgb(255, 255, 255)", card: "rgb(244, 241, 234)", panelHover: "rgb(244, 241, 234)", cardHover: "rgb(239, 233, 221)" },
-  dark: { panel: "rgb(25, 23, 20)", card: "rgb(17, 16, 14)", panelHover: "rgb(34, 31, 27)", cardHover: "rgb(34, 31, 27)" },
+  dark: { panel: "rgb(25, 23, 20)", card: "rgb(33, 30, 26)", panelHover: "rgb(37, 34, 28)", cardHover: "rgb(37, 34, 28)" },
 } as const
 
 /** Console errors and uncaught page errors, from now on. */

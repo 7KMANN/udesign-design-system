@@ -234,7 +234,7 @@ const DialogTitle = React.forwardRef<HTMLHeadingElement, DialogTitleProps>((inpu
     <DialogPrimitive.Title
       ref={ref}
       data-slot="dialog-title"
-      className={withBaseClassName(cn("[font-family:var(--font-display)] text-[length:var(--text-h3)] font-semibold leading-none", room && closeRoom), className as StateClassName<DialogPrimitive.Title.State>)}
+      className={withBaseClassName(cn("[font-family:var(--font-display)] text-[length:var(--text-h3)] [:is([data-design=operations],.design-operations)_&]:text-[length:var(--text-h2)] font-semibold leading-none", room && closeRoom), className as StateClassName<DialogPrimitive.Title.State>)}
       {...props}
     />
   )

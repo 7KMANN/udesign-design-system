@@ -166,7 +166,7 @@ export default examplePage({
     },
   ],
   notInMatrix: {
-    'Under 768px': 'The bar and "+ Filter" hide; "Filters (n)" opens a bottom drawer with one row per filter, "+ Add filter", the display options and Clear and Done. Open this page with viewport=mobile and frame=1, or the job queue on a phone.',
+    'Under 768px': 'The bar and "+ Filter" hide; "Filters (n)" opens a bottom drawer with one row per filter, "+ Add filter", the display options and Clear and Done. Open this page with viewport=mobile and frame=1, or the job queue on a phone. The static row folds the same way with filterBar({ drawer: true }) (v5.2.0, Q-08): examples/static-catalog.html at 375.',
     'States of a chip': 'The FilterChip page holds each part in each state, with its static twin ud-filter-chip.',
     'Static keys': 'The static row is the markup udStatic.markup.filterBar writes, unmounted here: dist/ud-static.js sends ud-filter-add on a choice or Enter in "+ Filtre", never on the arrows of the closed select, and ud-filter-remove from a chip (examples/static-catalog.html, tests/static-build.test.mjs).',
     'The address': 'status=production,ready, method=!DTF, q, sort, group, cols, view and the page number: tests/components/view-state.test.ts and tests/e2e/filters-and-views.spec.ts.',

@@ -177,7 +177,9 @@ test.describe("Toaster (W2-19)", () => {
     await expect(page.getByTestId("ran")).toHaveText("1")
     const undo = toastNamed(page, "Commande archivée")
     await expect(undo.getByRole("button", { name: /Annuler/ })).toHaveAttribute("aria-keyshortcuts", "Control+Z Meta+Z")
-    await expect(undo.locator('[data-slot="kbd-group"]')).toBeVisible()
+    // v5.2.0 (P-18): no keycaps; the keys are the action's title, in the platform's words.
+    await expect(undo.locator('[data-slot="kbd-group"]')).toHaveCount(0)
+    await expect(undo.getByRole("button", { name: /Annuler/ })).toHaveAttribute("title", "Ctrl+Z")
     await undo.getByRole("button", { name: "Fermer" }).click()
     await expect(undo).toHaveCount(0)
     await page.keyboard.press("Control+z")
@@ -260,7 +262,7 @@ test.describe("Toaster (W2-19)", () => {
     expect(results.violations).toEqual([])
   })
 
-  test("at 375 the toast is the screen minus 32 wide and shows no keycaps on touch", async ({ browser }) => {
+  test("at 375 the toast is the screen minus 32 wide and shows no keycaps", async ({ browser }) => {
     const context = await browser.newContext({ viewport: { width: 375, height: 812 }, hasTouch: true, isMobile: true })
     const page = await context.newPage()
     await openFixture(page, "toasts")
@@ -269,7 +271,7 @@ test.describe("Toaster (W2-19)", () => {
     await expect(undo).toBeVisible()
     const box = await page.locator("[data-sonner-toast]").first().boundingBox()
     expect(box!.width).toBeCloseTo(375 - 32, 0)
-    await expect(undo.locator('[data-slot="kbd-group"]')).toBeHidden()
+    await expect(undo.locator('[data-slot="kbd-group"]')).toHaveCount(0)
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375)
     await context.close()
   })

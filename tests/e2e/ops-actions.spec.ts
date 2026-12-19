@@ -348,8 +348,8 @@ test.describe("Shop Floor's press screen at 375 (W2-24, Δ-143)", () => {
     const done = toastNamed(page, / done on /)
     await expect(done).toBeVisible()
     await expect.poll(() => stepNow.innerText()).not.toBe(before)
-    // On touch the keycaps hide; the Undo button stays.
-    await expect(done.locator('[data-slot="kbd-group"]')).toBeHidden()
+    // No keycaps (v5.2.0, P-18); the Undo button stays.
+    await expect(done.locator('[data-slot="kbd-group"]')).toHaveCount(0)
     await done.getByRole("button", { name: /Undo/ }).tap()
     await expect.poll(() => stepNow.innerText()).toBe(before)
   })

@@ -197,8 +197,10 @@ const TableCell = React.forwardRef<HTMLTableCellElement, TableCellProps>(
 )
 TableCell.displayName = "TableCell"
 
+// The caption starts at the table's start (v5.2.0, Q-12): centred, it centred on the whole table, off
+// screen when a phone scrolls the table sideways.
 const TableCaption = React.forwardRef<HTMLTableCaptionElement, React.HTMLAttributes<HTMLTableCaptionElement>>(
-  ({ className, ...props }, ref) => <caption ref={ref} data-slot="table-caption" className={cn("mt-4 text-[length:var(--text-sm,0.875rem)] leading-[var(--text-sm-leading,1.25rem)] text-[var(--muted-foreground)]", className)} {...props} />,
+  ({ className, ...props }, ref) => <caption ref={ref} data-slot="table-caption" className={cn("mt-4 text-start text-[length:var(--text-sm,0.875rem)] leading-[var(--text-sm-leading,1.25rem)] text-[var(--muted-foreground)]", className)} {...props} />,
 )
 TableCaption.displayName = "TableCaption"
 

@@ -83,6 +83,29 @@ test.describe("The peek on the job queue, docked at 1440 (W4-15)", () => {
     expect((await rowOf(page, "J-2418").locator('[data-slot="avatar"]').boundingBox())!.width).toBe(24)
   })
 
+  // v5.2.0 (P-13): the header band beside the list's tabs carries the header divider, at the height of
+  // the tabs' own line, so the line runs on across the seam.
+  test("the header's divider meets the line under the list's tabs (P-13)", async ({ page }) => {
+    const header = peek(page).locator('[data-slot="peek-header"]')
+    const edge = await header.evaluate((node) => {
+      const style = getComputedStyle(node)
+      return { width: style.borderBottomWidth, colour: style.borderBottomColor, bottom: node.getBoundingClientRect().bottom }
+    })
+    expect(edge.width).toBe("1px")
+    const divider = await page.evaluate(() => {
+      const probe = document.createElement("span")
+      probe.style.color = "var(--header-divider)"
+      document.querySelector('[data-slot="peek"]')!.appendChild(probe)
+      const colour = getComputedStyle(probe).color
+      probe.remove()
+      return colour
+    })
+    expect(edge.colour).toBe(divider)
+    // The list's view bar: its tabs over the --border line (the queue's .oq-view-bar).
+    const tabs = (await page.locator('section[aria-label="Jobs"] .oq-view-bar').boundingBox())!
+    expect(Math.abs(edge.bottom - (tabs.y + tabs.height))).toBeLessThanOrEqual(1)
+  })
+
   test("a press on a row opens it and focuses its title; J and K carry it, with no new entry", async ({ page }) => {
     const order = await codes(page)
     const length = await page.evaluate(() => history.length)
@@ -372,6 +395,24 @@ test.describe("The peek at 375: a drawer, and the long press (W4-15, W4-34)", ()
     await expect(page.getByRole("dialog")).toHaveCount(0)
     await hold(page, titleOf(page, order[3]), 80)
     await expect(peek(page)).toHaveAttribute("data-mode", "drawer")
+  })
+
+  // v5.2.0 (Q-10): the drawer's sticky header has no edge at rest and draws the header divider once
+  // the body scrolls under it; back at the top it goes again.
+  test("the drawer's header draws its edge once the body scrolls under it (Q-10)", async ({ page }) => {
+    await openQueue(page, 375, { query: "&item=J-2418" })
+    await expect(page.getByRole("dialog")).toBeVisible()
+    await settle(page)
+    const header = peek(page).locator('[data-slot="peek-header"]')
+    const width = () => header.evaluate((node) => getComputedStyle(node).borderBottomWidth)
+    await expect(header).not.toHaveAttribute("data-scrolled")
+    expect(await width()).toBe("0px")
+    const body = page.locator('[data-slot="drawer-body"]')
+    await body.evaluate((node) => node.scrollTo(0, 40))
+    await expect(header).toHaveAttribute("data-scrolled", "")
+    expect(await width()).toBe("1px")
+    await body.evaluate((node) => node.scrollTo(0, 0))
+    await expect(header).not.toHaveAttribute("data-scrolled")
   })
 
   for (const theme of ["light", "dark"] as const) {

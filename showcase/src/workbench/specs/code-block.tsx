@@ -11,6 +11,20 @@ import type { ComponentSpec } from '../types';
 const SCRIPT = 'npm ci\nnpm run build\n\n# Les fichiers prêts sont dans dist/\nls dist';
 const LONG = 'curl -X POST "https://udesign.ca/api/hooks/commandes?source=boutique&retour=1" -H "Content-Type: application/json" -d \'{"commande": "UD-2041"}\'';
 const NARROW: CSSProperties = { inlineSize: '22rem', maxInlineSize: '100%' };
+// v5.2.0 (Q-15): a response a status page shows in its peek, longer than the box it gets.
+const RESPONSE = [
+  'HTTP/1.1 503 Service Unavailable',
+  'content-type: application/json',
+  'retry-after: 120',
+  'cache-control: no-store',
+  '',
+  '{',
+  '  "statut": "maintenance",',
+  '  "message": "Le site revient dans quelques minutes.",',
+  '  "reprise": "2026-12-19T14:30:00-05:00",',
+  '  "services": ["boutique", "suivi", "paiement"]',
+  '}',
+].join('\n');
 
 /** The static block, with an id of its own in each cell, so its copy names its own <code>. Its region
  *  says it is the static one: each landmark of a quadrant has a name of its own (axe landmark-unique). */
@@ -32,6 +46,7 @@ export default examplePage({
     'Every space and tab is kept; the copy is the code exactly',
     'The scroll box is in the Tab order (axe: scrollable-region-focusable), its focus ring inside its edge; the page never scrolls sideways',
     'Rule 5: the copy is ghost, never the accent; it sits beside the code, never over it',
+    'v5.2.0 (Q-15): maxHeight caps the block (--code-block-max-block-size, none by default); past it the box scrolls both ways',
   ],
   examples: [
     {
@@ -53,6 +68,16 @@ export default examplePage({
       name: 'Wrapped',
       render: () => <CodeBlock code={LONG} label="Appel du webhook, lignes repliées" lang="fr" wrap style={NARROW} />,
       static: () => <StaticBlock code={LONG} label="Appel du webhook, lignes repliées" wrap style={NARROW} />,
+    },
+    {
+      name: 'A height limit',
+      render: () => (
+        <>
+          <CodeBlock code={RESPONSE} label="Réponse du serveur" lang="fr" maxHeight="10rem" style={NARROW} />
+          <Note>maxHeight=&quot;10rem&quot; (--code-block-max-block-size): past it the box scrolls, both ways, by Tab and the arrow keys.</Note>
+        </>
+      ),
+      static: () => <StaticBlock code={RESPONSE} label="Réponse du serveur" maxHeight="10rem" style={NARROW} />,
     },
     {
       name: 'No copy',

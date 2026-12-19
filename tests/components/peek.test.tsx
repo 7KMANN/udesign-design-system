@@ -1,5 +1,7 @@
 import * as React from "react"
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react"
+import { hydrateRoot, type Root } from "react-dom/client"
+import { renderToString } from "react-dom/server"
 import { afterEach, describe, expect, it, vi } from "vitest"
 
 import { ListRow, ListRows } from "@/components/ui/list-row"
@@ -427,5 +429,160 @@ describe("an item the list does not hold (usePeek, ECH-527)", () => {
     rerender(<Changing ids={["W-2", "W-3"]} address={address} />)
     expect(shown()).toBe("none")
     expect(address.read().get("item")).toBeNull()
+  })
+
+  // v5.2.0 (GlobalVision, on v5.1.0): a page the server rendered. Hydration reads the server's snapshot,
+  // which holds no item, so the hook's first render has none, and the address's item comes on the
+  // render after. The first check waits for that item, instead of being spent on the render with none.
+  describe("on a page the server rendered", () => {
+    let host: HTMLDivElement | null = null
+    let root: Root | null = null
+    afterEach(() => {
+      act(() => root?.unmount())
+      host?.remove()
+      host = root = null
+    })
+    /** Renders on the server (no item), then hydrates against the address the browser has. */
+    function hydrate(ids: string[], address: ReturnType<typeof memoryAddress>) {
+      host = document.createElement("div")
+      host.innerHTML = renderToString(<Changing ids={ids} address={memoryAddress()} />)
+      document.body.appendChild(host)
+      expect(host.textContent).toBe("none")
+      act(() => {
+        root = hydrateRoot(host!, <Changing ids={ids} address={address} />)
+      })
+      return (next: string[]) => act(() => root!.render(<Changing ids={next} address={address} />))
+    }
+
+    it("closes an item from the address the list never held", () => {
+      const address = memoryAddress("?item=J-9")
+      hydrate(["J-1", "J-2"], address)
+      expect(shown()).toBe("none")
+      expect(address.read().get("item")).toBeNull()
+    })
+
+    it("keeps an item from the address the list holds", () => {
+      const address = memoryAddress("?item=J-2")
+      const rerender = hydrate(["J-1", "J-2"], address)
+      expect(shown()).toBe("J-2")
+      rerender(["J-1", "J-2"])
+      expect(shown()).toBe("J-2")
+    })
+
+    it("keeps an item while the list is empty, and closes it when the rows arrive without it", () => {
+      const address = memoryAddress("?item=J-9")
+      const rerender = hydrate([], address)
+      expect(shown()).toBe("J-9")
+      rerender(["J-1"])
+      expect(shown()).toBe("none")
+    })
+
+    it("an address with no item spends the first check: after Back, an item waits for the list read for it", () => {
+      const address = memoryAddress("?item=W-1")
+      address.write(new URLSearchParams("status=done"), "push")
+      const rerender = hydrate(["W-7", "W-8"], address)
+      expect(shown()).toBe("none")
+      act(() => address.back())
+      expect(shown()).toBe("W-1")
+      rerender(["W-7", "W-8"])
+      expect(shown()).toBe("W-1")
+      rerender(["W-1", "W-2"])
+      expect(shown()).toBe("W-1")
+    })
+  })
+})
+
+// v5.2.0 (P-13, Q-10): the header's bottom edge. Docked beside a list, the header band carries the
+// header divider, so the line under the list's tabs runs on across the seam. In the drawer the header
+// sticks over the body: it draws an edge only once the body has scrolled under it (a sentinel above
+// the header, watched in the drawer's scroll box), never at rest, so text is not sliced by an invisible
+// line. Floating, it sits over the list with no seam to meet: no edge.
+describe("the header's edge (v5.2.0, P-13, Q-10)", () => {
+  const header = () => document.querySelector<HTMLElement>('[data-slot="peek-header"]')!
+
+  it("docked, the header draws the header divider under it; floating, none", () => {
+    const { unmount } = render(<Harness initial="?item=J-1" mode="docked" />)
+    expect(header().className).toMatch(/border-b(\s|$)/)
+    expect(header().className).toContain("border-[var(--header-divider)]")
+    unmount()
+    render(<Harness initial="?item=J-1" mode="floating" />)
+    expect(header().className).not.toMatch(/border-b(\s|$)/)
+  })
+
+  it("in the drawer, the edge shows once the body scrolls under the header, and goes at the top", async () => {
+    const observers: { callback: IntersectionObserverCallback; options?: IntersectionObserverInit; targets: Element[]; disconnected: boolean }[] = []
+    class FakeObserver {
+      record: (typeof observers)[number]
+      constructor(callback: IntersectionObserverCallback, options?: IntersectionObserverInit) {
+        this.record = { callback, options, targets: [], disconnected: false }
+        observers.push(this.record)
+      }
+      observe(target: Element) {
+        this.record.targets.push(target)
+      }
+      unobserve() {}
+      disconnect() {
+        this.record.disconnected = true
+      }
+      takeRecords() {
+        return []
+      }
+    }
+    vi.stubGlobal("IntersectionObserver", FakeObserver)
+    try {
+      render(<Harness initial="?item=J-3" mode="drawer" />)
+      await screen.findByRole("dialog", { name: "60 tuques" })
+      await frames()
+      const watching = observers.find((observer) => observer.targets.some((target) => target.getAttribute("data-slot") === "peek-sentinel"))
+      expect(watching, "a sentinel is watched").toBeTruthy()
+      const sentinel = watching!.targets[0]
+      // The sentinel sits above the header, in the drawer's scroll box, which is the observer's root.
+      expect(sentinel.nextElementSibling).toBe(header())
+      expect(watching!.options?.root).toBe(sentinel.closest('[data-slot="drawer-body"]'))
+      expect(header()).not.toHaveAttribute("data-scrolled")
+      const tell = (isIntersecting: boolean) =>
+        act(() => watching!.callback([{ isIntersecting, target: sentinel } as unknown as IntersectionObserverEntry], watching as unknown as IntersectionObserver))
+      tell(false)
+      expect(header()).toHaveAttribute("data-scrolled", "")
+      expect(header().className).toContain("data-[scrolled]:border-b")
+      tell(true)
+      expect(header()).not.toHaveAttribute("data-scrolled")
+    } finally {
+      vi.unstubAllGlobals()
+    }
+  })
+
+  it("without IntersectionObserver the drawer's header stays without an edge", async () => {
+    const saved = (globalThis as { IntersectionObserver?: unknown }).IntersectionObserver
+    vi.stubGlobal("IntersectionObserver", undefined)
+    try {
+      render(<Harness initial="?item=J-3" mode="drawer" />)
+      await screen.findByRole("dialog", { name: "60 tuques" })
+      await frames()
+      expect(header()).not.toHaveAttribute("data-scrolled")
+    } finally {
+      vi.unstubAllGlobals()
+      if (saved) (globalThis as { IntersectionObserver?: unknown }).IntersectionObserver = saved
+    }
+  })
+})
+
+// v5.2.0 (P-23): the title takes the focus a press or the address gives it (tabindex -1), so a screen
+// reader starts there, but a person cannot act on a heading: it draws no ring, which at 1px from the
+// letters looked like an error. WCAG 2.4.7 covers the parts a keyboard operates; the title is not one.
+describe("the title's focus (v5.2.0, P-23)", () => {
+  it("takes the focus with no ring, docked and in the drawer", async () => {
+    const { unmount } = render(<Harness initial="?item=J-1" mode="docked" />)
+    const docked = document.querySelector<HTMLElement>('[data-slot="peek-title"]')!
+    expect(docked).toHaveAttribute("tabindex", "-1")
+    // A transparent outline, which wins over the browser's own ring, and none drawn on focus.
+    expect(docked.className).toContain("[outline:2px_solid_transparent]")
+    expect(docked.className).not.toContain("focus-visible:[outline")
+    unmount()
+    render(<Harness initial="?item=J-3" mode="drawer" />)
+    await screen.findByRole("dialog", { name: "60 tuques" })
+    const drawer = document.querySelector<HTMLElement>('[data-slot="peek-title"]')!
+    expect(drawer.className).toContain("[outline:2px_solid_transparent]")
+    expect(drawer.className).not.toContain("focus-visible:[outline")
   })
 })

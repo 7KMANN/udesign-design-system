@@ -7,7 +7,7 @@ import { Toaster as Sonner, toast as sonner, useSonner } from "sonner"
 
 import { toneClasses, toneIcons, type UDesignTone } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import { KbdGroup } from "@/components/ui/kbd"
+import { kbdLabel, kbdPlatform } from "@/components/ui/kbd"
 import {
   HOLD_FALLBACK_MS,
   TOAST_WORDS,
@@ -110,12 +110,15 @@ export interface ToastProps extends Omit<React.HTMLAttributes<HTMLDivElement>, "
   description?: React.ReactNode
   /** The one action, a ghost button: "Annuler". */
   action?: { label: React.ReactNode; onClick?: () => void; disabled?: boolean }
-  /** Shows the Ctrl Z (or ⌘ Z) hint in the action on a fine pointer, so it cannot read as close. */
+  /**
+   * The action is Ctrl or Cmd+Z: aria-keyshortcuts, and its title in the platform's words ("Ctrl+Z",
+   * "⌘Z"). No keycaps in the toast (v5.2.0, P-18): they cost its text the line.
+   */
   shortcut?: boolean
   /** Shows the close button, with this name ("Fermer"). */
   closeLabel?: string
   onClose?: () => void
-  /** The language of the tone's word and the keycaps. Defaults to <html lang>. */
+  /** The language of the tone's word and the shortcut's words. Defaults to <html lang>. */
   lang?: ToastLanguage
   /** A tick's hold (D-65): the task scenario's countdown bar over --task-undo-window. */
   hold?: boolean
@@ -130,9 +133,14 @@ export interface ToastProps extends Omit<React.HTMLAttributes<HTMLDivElement>, "
  * and what a docs page draws to show the parts. Its box (surface, corners, shadow) is the <li>'s, so
  * a Toast on its own takes the box from className.
  */
+const noSubscription = () => () => undefined
+
 const Toast = React.forwardRef<HTMLDivElement, ToastProps>(
   ({ action, assertive, className, closeLabel, description, "data-scenario": scenario, hold, lang, onClose, paused, shortcut, title, tone = "plain", ...props }, ref) => {
     const language = lang ?? toastLanguage()
+    // The platform after hydration, as Kbd reads it: the server says Ctrl, a Mac swaps in ⌘ on the client.
+    const platform = React.useSyncExternalStore(noSubscription, () => kbdPlatform(), () => "other" as const)
+    const undoKeys = platform === "mac" ? `${kbdLabel("mod", platform, language)}Z` : `${kbdLabel("mod", platform, language)}+Z`
     const Icon = tone === "plain" ? null : toneIcons[tone]
     const region = hold ? "task" : scenario
     const own = React.useRef<HTMLDivElement | null>(null)
@@ -196,12 +204,12 @@ const Toast = React.forwardRef<HTMLDivElement, ToastProps>(
                 data-slot="toast-action"
                 disabled={action.disabled}
                 aria-keyshortcuts={shortcut ? "Control+Z Meta+Z" : undefined}
+                title={shortcut ? undoKeys : undefined}
                 onClick={action.onClick}
                 // sonner starts a swipe on a press inside the toast; a press on a button is not one.
                 onPointerDown={(event) => event.stopPropagation()}
               >
                 {action.label}
-                {shortcut ? <KbdGroup keys="mod+z" lang={language} className="[@media(pointer:coarse)]:hidden" /> : null}
               </Button>
             ) : null}
             {onClose ? (
