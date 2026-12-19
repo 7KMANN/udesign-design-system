@@ -1,5 +1,9 @@
 # Changelog
 
+## 5.1.0 (2026-12-19)
+
+The shared parts and rules from the eight projects' moves to v5, approved by Kaleb on 2026-12-18 (ECH-527): the new parts and props, the adoption rule (D-116) and three rule changes (D-117 to D-119), and the fixes moved from v5.0.1. Every new prop is optional, except that a Board with no onMove is now read-only (Changed); the sections below say what each product can adopt or drop.
+
 ## Unreleased: v5.1.0
 
 The shared parts and rules of the spec's v5.1.0 (ECH-527; the spec `docs/superpowers/specs/2026-12-17-v5.1-refining-design.md` section 5.1 and section 2, approved by Kaleb 2026-12-17; the plan `docs/superpowers/plans/2026-12-17-v5.1.0-parts-and-rules.md`; the gaps in `docs/research/2026-12-components/v5.1-gap-inventory.md`), built on the branch `feat/v4-waves` on top of v5.0.1, unreleased: it is released on Kaleb's go, once he answers `?approve=v5-1-0`. A minor: every new prop and option is optional and its absence keeps v5.0.1's behaviour, except the Board with no `onMove`, which becomes read-only (Changed). Six slices built it side by side (lists; figures, table and board; pickers and menus; shell and record; confirm and undo; filters and static twins), then the registry lint. Each change is a record in `docs/v2/DECISIONS.md` round 33: the adoption rule D-116 is `APPROVED`; D-117 to D-119 and Δ-261 to Δ-286 stay `PROPOSED` until Kaleb answers the approval set (23 items, every change you can see, with its pictures). It also takes the seven items v5.0.1 moved here, and the phone drawer's exact money figure that v5.0.1's review asked for (Δ-286).
