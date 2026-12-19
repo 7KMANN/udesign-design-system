@@ -221,3 +221,40 @@ numbers them), any DESIGN.md sentence, and what the lead must do that this slice
   the rule's start, the table's two edges, every property's start).
 - Baselines: `ops-record-*` at 1440 and 1024 move (the header line, the sidebar, the table cells),
   and the record-layout workbench page at 1280.
+
+## P-15: the cost grid (not done here: every line is in s1's `edit-grid.tsx`)
+
+All four parts of P-15 are in `registry/new-york/ui/edit-grid.tsx`, which s1 owns, and none is in
+OpsCosts: its column widths are the page's, but the grid's width and the cells are EditGrid's. So the
+edit is the lead's or s1's; here is what it needs, line numbers at `db761fc`.
+
+1. **The lock never moves the words** (lines ~1322-1333, the desk cell). The lock IconButton comes
+   after the value, at the cell's end, instead of before it with `-ml-2`:
+   ```tsx
+   <span className={cn("flex min-w-0 items-center gap-1.5", isFigure(meta) && meta.align !== "start" && "justify-end")}>
+     <span data-grid-value="" className="min-w-0 truncate">{shown}</span>
+     {reason ? (
+       <IconButton … className="ml-auto -mr-2 text-[var(--muted-foreground)] md:pointer-fine:size-6 …" … />
+     ) : null}
+   </span>
+   ```
+   On a figure cell (`justify-end`) the lock then sits after the figure: give a figure cell's lock the
+   start instead (`order-first mr-auto -ml-2`), so the figures keep their right edge. Either way the
+   words of a locked row start where every row's do (they started 22px later).
+2. **The total is a figure to read** (line ~1294): drop `meta.kind === "computed" &&
+   "text-[var(--muted-foreground)]"` and give a computed cell `font-medium` in the foreground. No hover
+   box and no caret already say it is not edited.
+3. **On a phone the lock is trailing meta** (lines ~1625-1630): drop `leading={reason ? <Lock …/> :
+   undefined}`, and put the lock in the meta, after the figure:
+   `{reason ? <ListRowMeta><Lock className="size-4 text-[var(--muted-foreground)]" aria-hidden="true" /></ListRowMeta> : null}`
+   beside the existing sr-only reason, so locked rows no longer indent from 32 to 64px.
+4. **The grid reaches the panel's edge**: the table takes `width: 100%` and its last column `auto`
+   (the column widths stay minimums), so the grid ends at the pane's inset, not at x≈1168.
+
+- **CHANGELOG, Fixed (when made):** `edit-grid`: a locked row's words start where every row's do, the
+  lock at the cell's end; a computed total is in the text colour at weight 500; on a phone the lock
+  is trailing meta; the grid fills its pane.
+- **Decision:** none new; it applies D-112 and ban 11.
+- **Pictures for its approval item:** `ops-costs` at 1280 and 375, light; before shots are
+  `ops-costs-light-1280` and `ops-costs-light-375-t01` in the v5.2.0 review folder. I wrote no
+  approval item for P-15, since its pictures can only be shot once the fix is in.
