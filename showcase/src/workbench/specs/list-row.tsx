@@ -354,6 +354,7 @@ export default examplePage({
   rules: [
     'D-86 (proposed): Kaleb, Q2: "Title opens, controls work (Recommended)"',
     'D-87 (proposed): the selection, the range and the bulk bar',
+    'v5.2.0 P-06: a row’s check rings its 20px square, not its 44px target; where a row stacks, the check sits on the title’s line',
     'D-88 (proposed): the keyboard map; single keys stand down with data-single-keys="off"',
     'D-75 (proposed): "E. Show less (Recommended)": title, due or Overdue, the status, the owner',
     'D-70 (proposed): "Lists none, tables light (Recommended)"',

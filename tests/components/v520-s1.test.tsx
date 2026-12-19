@@ -19,10 +19,25 @@ import { useSelection } from "@/components/ui/use-selection"
 const root = path.resolve(__dirname, "../..")
 const css = fs.readFileSync(path.join(root, "css/components.css"), "utf8").replace(/\/\*[\s\S]*?\*\//g, "")
 const rules = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map((m) => ({ selector: m[1].trim(), body: m[2] }))
+/** A selector list's selectors: split at its own commas, not those inside :is() or :has(). */
+const selectors = (list: string) => {
+  const out: string[] = []
+  let depth = 0
+  let current = ""
+  for (const char of list) {
+    if (char === "(") depth += 1
+    if (char === ")") depth -= 1
+    if (char === "," && depth === 0) {
+      out.push(current.trim())
+      current = ""
+    } else current += char
+  }
+  return [...out, current.trim()]
+}
 /** Every declaration of the rules whose selector list holds this selector exactly. */
 const body = (selector: string) =>
   rules
-    .filter((r) => r.selector.split(",").map((s) => s.trim()).includes(selector))
+    .filter((r) => selectors(r.selector).includes(selector))
     .map((r) => r.body)
     .join(";")
 
@@ -313,5 +328,33 @@ describe("P-14: the floating bulk bar leaves the last row in view", () => {
     unmount()
     const { container: header } = render(<Ticked placement="bar" />)
     expect(header.querySelector('[data-slot="bulk-bar"]')!.className).not.toContain("md:mb-")
+  })
+})
+
+// P-06: a row's check draws its ring round the 20px square, not the 44px target, so on a phone it no
+// longer touches the title or falls off the screen's edge; and where the row stacks (the list under
+// 40rem), the check sits on the title's line, not between the title and the meta.
+describe("P-06: a row's check rings its square and sits on the title's line", () => {
+  const check = '.ud-list-row > .ud-list-row-check:not([data-check="custom"])'
+
+  it("takes the ring off the target and draws it round the square, React's and the static box's", () => {
+    expect(body(`${check} :focus-visible`)).toMatch(/outline-style:\s*none/)
+    for (const square of [`${check} :focus-visible > [data-slot="checkbox-box"]`, `${check} .ud-checkbox:focus-visible::before`]) {
+      expect(body(square), square).toMatch(/outline:\s*var\(--focus-ring-width, 2px\) solid var\(--interactive-focus\)/)
+      expect(body(square), square).toMatch(/outline-offset:\s*var\(--focus-ring-offset, 2px\)/)
+    }
+  })
+
+  it("puts the check on the title's line where a row stacks, under the phone's row divider too", () => {
+    const stacked = css.match(/@container ud-list-rows \(max-width: 39\.99rem\) \{([^{}]*\{[^{}]*\})*[^{}]*\}/g)?.join("\n") ?? ""
+    const twoLines = '.ud-list-row:has(> :is(.ud-list-row-meta, .ud-list-row-controls, .ud-list-row-unselectable)) > .ud-list-row-check:not([data-check="custom"])'
+    expect(stacked).toContain(twoLines)
+    const rule = body(twoLines)
+    expect(rule).toMatch(/inset-block:\s*0 auto/)
+    // The box as tall as the row's top padding, the title's line and as much again: centred on the line.
+    expect(rule).toMatch(/block-size:\s*calc\(var\(--space-2\) \* 2 \+ 1lh\)/)
+    const divided = '.ud-list-row + .ud-list-row:has(> :is(.ud-list-row-meta, .ud-list-row-controls)) > .ud-list-row-check:not([data-check="custom"])'
+    expect(stacked).toContain(divided)
+    expect(body(divided)).toMatch(/block-size:\s*calc\(\(var\(--space-2\) - var\(--row-divider-width, 1px\)\) \* 2 \+ 1lh\)/)
   })
 })

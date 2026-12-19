@@ -663,6 +663,8 @@ test.describe("Workbench pages (W3-05, W3-06)", () => {
   // The same overlap on a row's check (v5.1.0 review, after Kaleb's note on v510-list-static): the
   // check is a 44px box in the row's start padding, 2px from its edge, so its ring, drawn outside the
   // box, crossed the row's edge and the row's own ring. The static ud-checkbox and ListRow's check alike.
+  // Since v5.2.0 (P-06) the ring goes round the 20px square, not the 44px target: React's checkbox-box,
+  // the static box's ::before.
   test("a row's check: its ring stays inside the row, and the row's ring gives way to it (v510-list-static)", async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 900 })
     await openWorkbench(page, "component=list-row")
@@ -674,14 +676,19 @@ test.describe("Workbench pages (W3-05, W3-06)", () => {
       const look = await row.evaluate((node) => {
         const title = node.querySelector(".ud-list-row-title")!
         const check = node.querySelector(".ud-list-row-check :is(.ud-checkbox, [role=checkbox])")!
-        const ring = getComputedStyle(check)
+        const square = check.querySelector('[data-slot="checkbox-box"]')
+        const ring = square ? getComputedStyle(square) : getComputedStyle(check, "::before")
         const reach = (parseFloat(ring.outlineWidth) || 0) + (parseFloat(ring.outlineOffset) || 0)
-        const box = check.getBoundingClientRect()
+        const target = check.getBoundingClientRect()
+        // The static square is its ::before, 20px centred in the target.
+        const side = parseFloat(ring.width) || 20
+        const box = square ? square.getBoundingClientRect() : new DOMRect(target.left + (target.width - side) / 2, target.top + (target.height - side) / 2, side, side)
         const rowBox = node.getBoundingClientRect()
         return {
           checkShown: getComputedStyle(check.closest(".ud-list-row-check")!).opacity,
           rowRing: getComputedStyle(title, "::after").outlineStyle,
           checkRing: ring.outlineStyle,
+          targetRing: getComputedStyle(check).outlineStyle,
           inside:
             box.left - reach >= rowBox.left - 0.5 &&
             box.top - reach >= rowBox.top - 0.5 &&
@@ -691,6 +698,7 @@ test.describe("Workbench pages (W3-05, W3-06)", () => {
       })
       expect(look.checkShown, kind).toBe("1")
       expect(look.checkRing, kind).toBe("solid")
+      expect(look.targetRing, kind).toBe("none")
       expect(look.rowRing, kind).toBe("none")
       expect(look.inside, kind).toBe(true)
     }

@@ -2248,12 +2248,21 @@ html:has(.ud-dialog:modal, .ud-sheet:modal) { overflow: hidden; }
 /* The room a row with no lead opens: the 20px box centred 8px in, and 12px to the title. */
 .ud-list-rows { --list-row-check-room: calc(1.125rem + var(--space-3)); }
 .ud-list-row-check:not([data-check="custom"]) { opacity: 0; pointer-events: none; transition: opacity var(--motion-duration-fast) var(--motion-easing-standard); }
-/* Its ring (v5.1.0 review, the static row's overlap again): the 44px box sits in the row's start
-   padding, 2px from its edge, so a ring drawn outside it crossed the row's edge and the row's own
-   ring. It is drawn inside the box, and while the check holds the focus the row's ring gives way to
-   it, as a static row's controls do. The task tool's own check keeps its scenario's ring. */
-.ud-list-row > .ud-list-row-check:not([data-check="custom"]) :focus-visible { outline-offset: calc(var(--focus-ring-width, 2px) * -1); }
+/* Its ring (v5.1.0 review, the static row's overlap again; v5.2.0 P-06): the 44px target sits in the
+   row's start padding, 2px from its edge, so a ring drawn on it crossed the row's edge, touched the
+   title and fell off a phone's screen. It is drawn round the 20px square instead, 28px across, inside
+   the row and clear of the title; while the check holds the focus the row's ring gives way to it, as
+   a static row's controls do. The task tool's own check keeps its scenario's ring. */
+.ud-list-row > .ud-list-row-check:not([data-check="custom"]) :focus-visible { outline-style: none; }
+.ud-list-row > .ud-list-row-check:not([data-check="custom"]) :focus-visible > [data-slot="checkbox-box"],
+.ud-list-row > .ud-list-row-check:not([data-check="custom"]) .ud-checkbox:focus-visible::before { outline: var(--focus-ring-width, 2px) solid var(--interactive-focus); outline-offset: var(--focus-ring-offset, 2px); }
 .ud-list-row:has(> .ud-list-row-check:not([data-check="custom"]) :focus-visible) > .ud-list-row-title::after { outline-style: none; }
+/* Where a row stacks (the list under 40rem) and has a second line, the check sits on the title's line,
+   not centred between the title and the meta (v5.2.0 P-06): its box runs from the row's top as tall as
+   the top padding, the line and as much again. */
+@container ud-list-rows (max-width: 39.99rem) {
+  .ud-list-row:has(> :is(.ud-list-row-meta, .ud-list-row-controls, .ud-list-row-unselectable)) > .ud-list-row-check:not([data-check="custom"]) { inset-block: 0 auto; block-size: calc(var(--space-2) * 2 + 1lh); }
+}
 .ud-list-row-lead { display: inline-flex; vertical-align: -0.1875rem; margin-inline-end: var(--space-2); }
 .ud-list-row-lead > [data-slot="avatar"] { vertical-align: middle; }
 /* A 24px avatar in the lead: the check centres on it, 4px further in than on a 16px icon. */
@@ -2427,6 +2436,8 @@ html:has(.ud-dialog:modal, .ud-sheet:modal) { overflow: hidden; }
       border-block-start: var(--row-divider-width, 1px) solid var(--row-divider);
       padding-block-start: calc(var(--space-2) - var(--row-divider-width, 1px));
     }
+    /* The check on the title's line under the divider: the padding it starts from is the line's less. */
+    .ud-list-row + .ud-list-row:has(> :is(.ud-list-row-meta, .ud-list-row-controls)) > .ud-list-row-check:not([data-check="custom"]) { block-size: calc((var(--space-2) - var(--row-divider-width, 1px)) * 2 + 1lh); }
     [data-scenario="task"] .ud-list-row + .ud-list-row { border-block-start: 0; }
   }
 }
