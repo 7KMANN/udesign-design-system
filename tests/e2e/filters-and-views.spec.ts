@@ -237,7 +237,7 @@ test.describe("the production table's phone page in the address (W3-20)", () => 
     await page.reload()
     await expect(line).toHaveText("Page 2 of 2", { timeout: 30_000 })
     // A record's own address carries no list page; Back comes to page 2.
-    await page.getByRole("list", { name: "Production jobs" }).locator('[data-slot="list-row-title"]').first().tap()
+    await page.locator('[data-slot="data-table-phone"] [data-slot="list-row-title"]').first().tap()
     await expect.poll(() => search(page)).toContain("page=ops-record")
     expect(search(page)).not.toContain("pg=")
     await page.goBack()

@@ -270,21 +270,23 @@ test("with 10,000 rows the grouped table fits the pane at 1440", async ({ page }
 test.describe("the production table at 375 (W3-13)", () => {
   test.use({ hasTouch: true, isMobile: true })
 
-  // Δ-180 (finding 6): the phone list keeps the desk's group order, Waiting first, not Done.
-  test("the first row's status is the first group's, as on the desk", async ({ page }) => {
+  // Δ-180 (finding 6): the phone list keeps the desk's group order, Waiting first, not Done. Since
+  // v5.2.0 (P-20) the groups keep their headings on a phone, and a row leaves its status to its heading.
+  test("the first heading is the first group's, as on the desk, and its rows leave the status out", async ({ page }) => {
     await openTable(page)
     const firstGroup = (await page.locator('tr[data-row="group"]').first().getByRole("button").innerText()).replace(/\d.*$/s, "").trim()
     await openTable(page, { width: "mobile" })
-    const first = page.getByRole("list", { name: "Production jobs" }).locator('[data-slot="list-row"]').first()
-    await expect(first).toContainText(firstGroup)
+    const heading = page.locator('[data-slot="data-table-phone"] [data-slot="list-row-group-toggle"]').first()
+    await expect(heading).toContainText(firstGroup)
     expect(firstGroup).toBe("Waiting")
+    await expect(page.locator('[data-slot="data-table-phone"] [data-slot="list-row-group"]').first().locator('[data-slot="list-row"]').first()).not.toContainText(firstGroup)
   })
 
   // Δ-180 (findings 3 and 5): one action shows in the bar, Assign is in "•••", nothing pans; the
   // Display sheet holds no visible properties, which a phone row does not show.
   test("one row ticked: Move, \"•••\" with Assign first, and Clear fit 375; the Display sheet has no properties", async ({ page }) => {
     await openTable(page, { width: "mobile" })
-    const list = page.getByRole("list", { name: "Production jobs" })
+    const list = page.locator('[data-slot="data-table-phone"]')
     // Since wave 4 no check shows at rest on a phone; a long press ticks the row (W4-34, Δ-215).
     const title = (await list.locator('[data-slot="list-row"]').first().locator('[data-slot="list-row-title"]').boundingBox())!
     const point = { x: title.x + Math.min(title.width / 2, 40), y: title.y + title.height / 2 }
@@ -326,7 +328,8 @@ test.describe("the production table at 375 (W3-13)", () => {
     test(`${theme}: stacked ListRows, 25 a page, the one-line Pagination`, async ({ page }) => {
       await openTable(page, { width: "mobile", theme })
       await expect(page.locator('[data-slot="table"]')).toHaveCount(0)
-      const list = page.getByRole("list", { name: "Production jobs" })
+      // Grouped by status: one list per group since v5.2.0 (P-20); the page counts rows, not headings.
+      const list = page.locator('[data-slot="data-table-phone"]')
       await expect(list.locator('[data-slot="list-row"]')).toHaveCount(25)
       const nav = page.getByRole("navigation", { name: "Pagination" })
       await expect(nav.locator(".ud-pagination-page")).toHaveText("Page 1 of 2")

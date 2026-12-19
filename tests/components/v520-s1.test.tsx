@@ -1,12 +1,13 @@
 import fs from "node:fs"
 import path from "node:path"
 import * as React from "react"
-import { render, screen } from "@testing-library/react"
+import { render, screen, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
-import { describe, expect, it } from "vitest"
+import { afterEach, describe, expect, it, vi } from "vitest"
 
 import { Checkbox } from "@/components/ui/checkbox"
-import { DataTable, dataTableColumns, type DataTableProps } from "@/components/ui/data-table"
+import { DataTable, dataTableColumns, type DataTableMobileContext, type DataTableProps } from "@/components/ui/data-table"
+import { ListRow, ListRowMeta } from "@/components/ui/list-row"
 import { useSelection } from "@/components/ui/use-selection"
 
 // v5.2.0 slice s1, selection and tables (ECH-527; docs/research/2026-12-components/v5.2.0-review).
@@ -152,5 +153,82 @@ describe("P-21: loading and empty tables", () => {
     expect(screen.queryByRole("checkbox", { name: "Sélectionner les lignes affichées" })).toBeNull()
     rerender(<Jobs />)
     expect(screen.getByRole("checkbox", { name: "Sélectionner les lignes affichées" })).toBeEnabled()
+  })
+})
+
+// P-20: on a phone a grouped table keeps its groups. The rows sit under ListRowGroup headings, in the
+// desk's group order, 25 rows a page (a heading takes no place in the count, and a group cut by a page
+// starts the next page under its heading again); the heading folds the group as the desk's does; the
+// phone row hears which column is the heading (mobile's second argument), so it leaves it out.
+describe("P-20: the phone list keeps the table's groups", () => {
+  const narrow = () => vi.stubGlobal("matchMedia", (query: string) => ({ matches: false, media: query, addEventListener() {}, removeEventListener() {} }))
+  const many = (n: number): Job[] =>
+    Array.from({ length: n }, (_, index) => ({ code: `UD-${3001 + index}`, client: "Club", qty: 10 + index, status: STATUS_ORDER[(index * 2) % 3] }))
+  const phoneRow = (row: Job, context: DataTableMobileContext) => (
+    <ListRow value={row.code} title={row.code} onOpen={() => undefined} meta={context.grouping === "status" ? undefined : <ListRowMeta>{LABELS[row.status]}</ListRowMeta>} />
+  )
+  const headings = (container: HTMLElement) => [...container.querySelectorAll('[data-slot="data-table-phone"] [data-slot="list-row-group-toggle"]')].map((toggle) => toggle.textContent)
+  const groupRows = (container: HTMLElement) =>
+    [...container.querySelectorAll('[data-slot="data-table-phone"] [data-slot="list-row-group"]')].map((group) => [...group.querySelectorAll('[data-slot="list-row"]')].map((row) => row.getAttribute("data-value")))
+
+  afterEach(() => vi.unstubAllGlobals())
+
+  it("draws a heading per group, in the groups' order, each over its rows, its count after it", () => {
+    narrow()
+    const rows = many(12)
+    const { container } = render(<Jobs rows={rows} grouping="status" mobile={phoneRow} />)
+    expect(headings(container)).toEqual(STATUS_ORDER.map((status) => `${LABELS[status]}${rows.filter((row) => row.status === status).length}`))
+    expect(groupRows(container)).toEqual(STATUS_ORDER.map((status) => rows.filter((row) => row.status === status).map((row) => row.code)))
+    for (const status of STATUS_ORDER) expect(screen.getByRole("list", { name: new RegExp(`^${LABELS[status]}`) })).toBeInTheDocument()
+  })
+
+  it("tells the phone row which column the headings name, so the row leaves it out", () => {
+    narrow()
+    const seen: (string | null)[] = []
+    render(<Jobs rows={many(3)} grouping="status" mobile={(row, context) => (seen.push(context.grouping), phoneRow(row, context))} />)
+    expect(new Set(seen)).toEqual(new Set(["status"]))
+    expect(screen.queryByText(LABELS.waiting, { selector: '[data-slot="list-row-meta"]' })).toBeNull()
+    seen.length = 0
+    const { container } = render(<Jobs rows={many(3)} mobile={(row, context) => (seen.push(context.grouping), phoneRow(row, context))} />)
+    expect(new Set(seen)).toEqual(new Set([null]))
+    expect(container.querySelector('[data-slot="data-table-phone"] [data-slot="list-row-group"]')).toBeNull()
+  })
+
+  it("pages 25 rows, the headings apart; a group cut by the page starts the next page under its heading", async () => {
+    narrow()
+    Element.prototype.scrollIntoView ??= () => undefined
+    const user = userEvent.setup()
+    const rows = many(40)
+    const { container } = render(<Jobs rows={rows} grouping="status" mobile={phoneRow} />)
+    const order = STATUS_ORDER.flatMap((status) => rows.filter((row) => row.status === status).map((row) => row.code))
+    expect(groupRows(container).flat()).toEqual(order.slice(0, 25))
+    await user.click(within(screen.getByRole("navigation", { name: "Pagination" })).getByRole("button", { name: "Suivant" }))
+    expect(groupRows(container).flat()).toEqual(order.slice(25))
+    // The page starts inside the second group: its heading leads the page again, with the group's whole count.
+    const second = rows.filter((row) => row.status === STATUS_ORDER[1]).length
+    expect(headings(container)[0]).toBe(`${LABELS[STATUS_ORDER[1]]}${second}`)
+  })
+
+  it("heads each group at h2, under the page's h1, or at the level groupHeadingLevel gives", () => {
+    narrow()
+    const { container, unmount } = render(<Jobs rows={many(6)} grouping="status" mobile={phoneRow} />)
+    const levels = () => [...container.querySelectorAll('[data-slot="data-table-phone"] [data-slot="list-row-group"] :is(h2, h3, h4)')].map((heading) => heading.tagName)
+    expect(levels()).toEqual(["H2", "H2", "H2"])
+    unmount()
+    const again = render(<Jobs rows={many(6)} grouping="status" mobile={phoneRow} groupHeadingLevel={3} />)
+    expect([...again.container.querySelectorAll('[data-slot="data-table-phone"] [data-slot="list-row-group"] :is(h2, h3, h4)')].map((heading) => heading.tagName)).toEqual(["H3", "H3", "H3"])
+  })
+
+  it("folds a group from its heading, as the desk's fold does", async () => {
+    narrow()
+    const user = userEvent.setup()
+    const onFoldedChange = vi.fn()
+    const { container } = render(<Jobs rows={many(9)} grouping="status" mobile={phoneRow} onFoldedChange={onFoldedChange} />)
+    const toggle = container.querySelector<HTMLButtonElement>('[data-slot="list-row-group-toggle"]')!
+    expect(toggle).toHaveAttribute("aria-expanded", "true")
+    await user.click(toggle)
+    expect(onFoldedChange).toHaveBeenCalledWith(["waiting"])
+    expect(container.querySelector<HTMLButtonElement>('[data-slot="list-row-group-toggle"]')).toHaveAttribute("aria-expanded", "false")
+    expect(groupRows(container)[0]).toEqual([])
   })
 })

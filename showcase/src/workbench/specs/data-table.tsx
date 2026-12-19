@@ -118,16 +118,22 @@ function Example({ rows = 8, grouped = false, ticked = 0, loading = false, empty
         onPageChange={setPage}
         mobile={
           phone
-            ? (row) => (
+            ? (row, { grouping }) => (
                 <ListRow
                   value={row.code}
                   title={row.item}
                   titleText={row.code}
                   onOpen={current ? () => setOpen(row.code) : () => undefined}
                   meta={
-                    <ListRowMeta>
-                      <StatusBadge tone={stepOf(row.step).tone}>{stepOf(row.step).label}</StatusBadge>
-                    </ListRowMeta>
+                    <>
+                      <ListRowMeta>{row.code}</ListRowMeta>
+                      {/* Grouped by step, the heading names it (P-20): the row does not repeat it. */}
+                      {grouping === 'step' ? null : (
+                        <ListRowMeta>
+                          <StatusBadge tone={stepOf(row.step).tone}>{stepOf(row.step).label}</StatusBadge>
+                        </ListRowMeta>
+                      )}
+                    </>
                   }
                 />
               )
@@ -200,6 +206,15 @@ export default examplePage({
         <>
           <Example label={`Travaux, liste, ${cell.label}`} rows={30} phone />
           <Note>Under 768px (open with &amp;viewport=mobile) the rows are ListRows, 25 a page, with the phone Pagination; from 768px the table.</Note>
+        </>
+      ),
+    },
+    {
+      name: 'Phone list, grouped',
+      render: (cell) => (
+        <>
+          <Example label={`Travaux groupés, liste, ${cell.label}`} rows={30} grouped phone />
+          <Note>Under 768px (open with &amp;viewport=mobile) a grouped table keeps its groups (v5.2.0 P-20): each heading folds its group and gives its count, the rows leave the step to it, 25 rows a page.</Note>
         </>
       ),
     },

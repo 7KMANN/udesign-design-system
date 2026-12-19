@@ -26,7 +26,7 @@ import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
 import { ContextMenu, ContextMenuContent, ContextMenuTrigger, type ContextMenuContentProps } from "@/components/ui/context-menu"
 import { EmptyState } from "@/components/ui/empty-state"
-import { ListRow, ListRows, type ListRowProps } from "@/components/ui/list-row"
+import { ListRow, ListRowGroup, ListRows, type ListRowProps } from "@/components/ui/list-row"
 import { Menu, MenuContent, MenuTrigger } from "@/components/ui/menu"
 import { Pagination } from "@/components/ui/pagination"
 import { ResponsiveCollection } from "@/components/ui/responsive-collection"
@@ -64,6 +64,8 @@ import type { UseSelectionResult } from "@/components/ui/use-selection"
 // - mobile renders each row as a ListRow under 768px, 25 a page with the phone Pagination, in the
 //   desk's order (the groups' order, then the sort); mobilePage and onMobilePageChange keep its page
 //   in the page's address. Only the layout that fits mounts (ResponsiveCollection mount="one").
+//   Grouped, the rows sit under ListRowGroup headings that fold as the desk's do, and mobile hears the
+//   grouping column, so a row does not repeat its group's name (v5.2.0 P-20).
 
 export interface DataTableColumnMeta {
   /** The column's name where its header is not text: display options, the aggregate's hidden word. */
@@ -118,6 +120,12 @@ export function dataTableColumns<TData extends RowData>() {
 }
 
 export type DataTableEmptyCause = "no-results" | "nothing-yet" | "error"
+
+/** What a phone row hears besides its data (DataTable's mobile). */
+export interface DataTableMobileContext {
+  /** The column the rows are grouped by, which each group's heading names: the row leaves it out. null when not grouped. */
+  grouping: string | null
+}
 
 export interface DataTableEmpty {
   /** Why there are no rows: a filter found nothing, nothing exists yet, or loading failed. */
@@ -321,10 +329,19 @@ export interface DataTableProps<TData extends RowData> extends Omit<React.HTMLAt
   /** Rows past which the table renders only those in view. */
   virtualizeAt?: number
   stickyHeader?: boolean
-  /** A row under 768px: a ListRow. Without it the table shows at every width. */
-  mobile?: (row: TData) => React.ReactNode
+  /**
+   * A row under 768px: a ListRow. Without it the table shows at every width. Grouped, the rows sit under
+   * the groups' headings, and context.grouping names the column the headings give, which the row leaves
+   * out of its meta (v5.2.0 P-20).
+   */
+  mobile?: (row: TData, context: DataTableMobileContext) => React.ReactNode
   /** Rows a page in the phone list. */
   mobilePageSize?: number
+  /**
+   * The level of a group's heading in the phone list. Defaults to 2: a table sits under its page's h1.
+   * Give 3 when it sits under a section's h2.
+   */
+  groupHeadingLevel?: 2 | 3 | 4
   /** The phone list's page, controlled: keep it in the address (a page param) so a reload and Back keep it. */
   mobilePage?: number
   onMobilePageChange?: (page: number) => void
@@ -415,6 +432,7 @@ function DataTableInner<TData extends RowData>(
     stickyHeader = true,
     mobile,
     mobilePageSize = 25,
+    groupHeadingLevel = 2,
     mobilePage,
     onMobilePageChange,
     bar,
@@ -1033,14 +1051,27 @@ function DataTableInner<TData extends RowData>(
           mobile={
             <PhoneList
               // The view's order: grouped, the groups in meta.groupOrder, each in the sort, as the desk
-              // shows them (a sort never moves a group); the phone list draws no headings.
+              // shows them (a sort never moves a group), each under its heading (v5.2.0 P-20).
               items={groups.flatMap((group) => group.rows.map((row) => row.original))}
+              groups={
+                grouped
+                  ? groups.map((group) => ({
+                      key: group.key,
+                      label: groupMeta?.groupLabel ? groupMeta.groupLabel(group.value) : String(group.value ?? ""),
+                      rows: group.rows.map((row) => row.original),
+                    }))
+                  : null
+              }
+              grouping={grouped ? (grouping ?? null) : null}
+              folded={folded}
+              onFold={fold}
               getRowId={getRowId}
               render={mobile}
               currentRow={currentRow}
               selection={selection}
               label={scrollLabel}
               pageSize={mobilePageSize}
+              headingLevel={groupHeadingLevel}
               page={mobilePage}
               onPageChange={onMobilePageChange}
               lang={language}
@@ -1067,27 +1098,77 @@ function withCurrent(node: React.ReactNode): React.ReactNode {
   return React.isValidElement<ListRowProps>(node) && node.type === ListRow ? React.cloneElement(node, { current: true }) : node
 }
 
-// The phone list: the rows as ListRows, 25 a page, with the phone Pagination under them.
+interface PhoneGroup<TData> {
+  key: string
+  label: React.ReactNode
+  rows: TData[]
+}
+interface PhoneSection<TData> extends PhoneGroup<TData> {
+  /** The group's whole count, on every page it shows on. */
+  count: number
+}
+
+/**
+ * The grouped phone list's pages: pageSize rows each, the headings apart. A group cut by a page starts
+ * the next page under its heading again; a folded group is its heading alone, on the page it falls on.
+ */
+function phonePages<TData>(groups: readonly PhoneGroup<TData>[], folded: readonly string[], pageSize: number): PhoneSection<TData>[][] {
+  const pages: PhoneSection<TData>[][] = []
+  let page: PhoneSection<TData>[] = []
+  let count = 0
+  for (const group of groups) {
+    if (folded.includes(group.key)) {
+      page.push({ ...group, count: group.rows.length, rows: [] })
+      continue
+    }
+    for (const row of group.rows) {
+      if (count === pageSize) {
+        pages.push(page)
+        page = []
+        count = 0
+      }
+      const last = page[page.length - 1]
+      if (last && last.key === group.key) last.rows.push(row)
+      else page.push({ key: group.key, label: group.label, count: group.rows.length, rows: [row] })
+      count += 1
+    }
+  }
+  pages.push(page)
+  return pages
+}
+
+// The phone list: the rows as ListRows, 25 a page, with the phone Pagination under them; grouped, under
+// the groups' headings.
 function PhoneList<TData extends RowData>({
   items,
+  groups,
+  grouping,
+  folded,
+  onFold,
   getRowId,
   render,
   currentRow,
   selection,
   label,
   pageSize,
+  headingLevel,
   page: pageProp,
   onPageChange,
   lang,
   empty,
 }: {
   items: TData[]
+  groups: PhoneGroup<TData>[] | null
+  grouping: string | null
+  folded: readonly string[]
+  onFold: (key: string) => void
   getRowId: (row: TData) => string
-  render: (row: TData) => React.ReactNode
+  render: (row: TData, context: DataTableMobileContext) => React.ReactNode
   currentRow: string | null
   selection?: UseSelectionResult
   label: string
   pageSize: number
+  headingLevel: 2 | 3 | 4
   page?: number
   onPageChange?: (page: number) => void
   lang: "fr" | "en"
@@ -1099,19 +1180,31 @@ function PhoneList<TData extends RowData>({
     if (pageProp === undefined) setInner(next)
     onPageChange?.(next)
   }
-  const pageCount = Math.max(1, Math.ceil(items.length / pageSize))
+  const pages = React.useMemo(() => (groups ? phonePages(groups, folded, pageSize) : null), [groups, folded, pageSize])
+  const pageCount = pages ? Math.max(1, pages.length) : Math.max(1, Math.ceil(items.length / pageSize))
   const current = Math.min(page, pageCount)
-  const shown = items.slice((current - 1) * pageSize, current * pageSize)
   const listRef = React.useRef<HTMLDivElement>(null)
   if (empty && items.length === 0) return <>{empty}</>
+  const context: DataTableMobileContext = { grouping }
+  const rowOf = (row: TData) => {
+    const id = getRowId(row)
+    return <React.Fragment key={id}>{id === currentRow ? withCurrent(render(row, context)) : render(row, context)}</React.Fragment>
+  }
   return (
     <div data-slot="data-table-phone" className="grid">
-      <ListRows ref={listRef} aria-label={label} selection={selection} keys="list" lang={lang}>
-        {shown.map((row) => {
-          const id = getRowId(row)
-          return <React.Fragment key={id}>{id === currentRow ? withCurrent(render(row)) : render(row)}</React.Fragment>
-        })}
-      </ListRows>
+      {pages ? (
+        <ListRows ref={listRef} aria-label={label} selection={selection} keys="list" lang={lang} grouped>
+          {(pages[current - 1] ?? []).map((section) => (
+            <ListRowGroup key={section.key} value={`group:${section.key}`} label={section.label} count={section.count} headingLevel={headingLevel} open={!folded.includes(section.key)} onOpenChange={() => onFold(section.key)}>
+              {section.rows.map(rowOf)}
+            </ListRowGroup>
+          ))}
+        </ListRows>
+      ) : (
+        <ListRows ref={listRef} aria-label={label} selection={selection} keys="list" lang={lang}>
+          {items.slice((current - 1) * pageSize, current * pageSize).map(rowOf)}
+        </ListRows>
+      )}
       {pageCount > 1 ? (
         <div className="flex justify-center px-[var(--space-4)] py-[var(--space-3)]">
           <Pagination
