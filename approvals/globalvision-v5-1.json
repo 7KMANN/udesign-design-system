@@ -1,0 +1,172 @@
+{
+  "id": "globalvision-v5-1",
+  "title": "GlobalVision on v5.1.0: six small choices",
+  "version": "v5.1.0",
+  "created": "2026-12-19",
+  "source": "_coord/gv-v5.1-done.md",
+  "intro": "GlobalVision now runs on design system v5.1.0, merged and pushed, nothing deployed. Moving it raised six small choices. Each is safe as built; the recommended option keeps it as built.",
+  "groups": [
+    {
+      "id": "gv",
+      "title": "GlobalVision"
+    }
+  ],
+  "items": [
+    {
+      "id": "gv-board-lock",
+      "group": "gv",
+      "kind": "question",
+      "title": "The lock icon on project board cards",
+      "what": "Board cards no longer show a lock: the design system board marks read-only cards its own way.",
+      "options": [
+        {
+          "value": "a",
+          "label": "Keep it without the lock",
+          "description": "As built: one board look in every tool.",
+          "recommended": true,
+          "asBuilt": true
+        },
+        {
+          "value": "b",
+          "label": "Bring the lock back",
+          "description": "Kept as a marked GlobalVision exception; say in a note why it matters."
+        }
+      ],
+      "images": [
+        {
+          "src": "globalvision-v5-1/echelon-1440.png",
+          "label": "ECHELON in GlobalVision, as built"
+        }
+      ]
+    },
+    {
+      "id": "gv-dev-tabs",
+      "group": "gv",
+      "kind": "question",
+      "title": "The colour under ECHELON’s Dev tabs",
+      "what": "The Dev tabs now use the plain underline every tab uses; the Dev colour under them is gone, under your rule that tools adapt to the design system.",
+      "options": [
+        {
+          "value": "a",
+          "label": "Plain underline, like every tab",
+          "description": "As built.",
+          "recommended": true,
+          "asBuilt": true
+        },
+        {
+          "value": "b",
+          "label": "Bring the Dev colour back",
+          "description": "Kept as a marked GlobalVision exception."
+        }
+      ],
+      "images": [
+        {
+          "src": "globalvision-v5-1/echelon-1440.png",
+          "label": "ECHELON in GlobalVision, as built"
+        }
+      ]
+    },
+    {
+      "id": "gv-maven-env",
+      "group": "gv",
+      "kind": "question",
+      "title": "The hidden Maven block in Settings",
+      "what": "A block in Settings meant to show Maven’s server settings can never appear since an earlier change. It does nothing today.",
+      "options": [
+        {
+          "value": "a",
+          "label": "Remove it",
+          "description": "Deletes the dead block; nothing on screen changes.",
+          "recommended": true,
+          "asBuilt": true
+        },
+        {
+          "value": "b",
+          "label": "Restore it",
+          "description": "Brings the block back in Settings."
+        }
+      ],
+      "images": [
+        {
+          "src": "globalvision-v5-1/settings-1440.png",
+          "label": "Settings, as built"
+        }
+      ]
+    },
+    {
+      "id": "gv-wide-dialogs",
+      "group": "gv",
+      "kind": "question",
+      "title": "Two dialogs still wider than the standard",
+      "what": "The notes dialog and the lead settings dialog are still wider than the design system’s large dialog. You chose earlier to turn the wide lead dialogs into pages; these two were left.",
+      "options": [
+        {
+          "value": "a",
+          "label": "Turn them into pages or side panels later",
+          "description": "As built for now; done in a later GlobalVision pass, like the other lead dialogs.",
+          "recommended": true,
+          "asBuilt": true
+        },
+        {
+          "value": "b",
+          "label": "Keep them wide",
+          "description": "Listed as a marked GlobalVision exception."
+        }
+      ]
+    },
+    {
+      "id": "gv-to-buy-words",
+      "group": "gv",
+      "kind": "question",
+      "title": "The words for a line that can no longer be bought",
+      "what": "On the to-buy list, a line that can no longer be bought says « N’est plus à acheter » (English: No longer to buy). The shop’s wording rule refused « Ne se commande plus ».",
+      "options": [
+        {
+          "value": "a",
+          "label": "Keep « N’est plus à acheter »",
+          "description": "As built.",
+          "recommended": true,
+          "asBuilt": true
+        },
+        {
+          "value": "b",
+          "label": "Other words",
+          "description": "Write them in a note."
+        }
+      ],
+      "images": [
+        {
+          "src": "globalvision-v5-1/to-buy-375.png",
+          "label": "The to-buy list on a phone, as built"
+        }
+      ]
+    },
+    {
+      "id": "gv-client-header",
+      "group": "gv",
+      "kind": "question",
+      "title": "The Client header is 4 px taller",
+      "what": "The Client record header keeps room for the avatars of others on the record, so it never moves when someone joins.",
+      "options": [
+        {
+          "value": "a",
+          "label": "Keep the 4 px",
+          "description": "As built: the header never jumps.",
+          "recommended": true,
+          "asBuilt": true
+        },
+        {
+          "value": "b",
+          "label": "Let it grow only when someone joins",
+          "description": "The header is 4 px shorter but moves when a person arrives."
+        }
+      ],
+      "images": [
+        {
+          "src": "globalvision-v5-1/client-1440.png",
+          "label": "A client record, as built"
+        }
+      ]
+    }
+  ]
+}
