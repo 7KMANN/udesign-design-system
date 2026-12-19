@@ -168,7 +168,8 @@ function CurrentJob({ job, step }: { job: FloorJob; step: number }) {
           </p>
         </div>
         <section aria-labelledby={`${job.code}-settings`} className="grid content-start gap-3 max-md:col-span-2 xl:col-start-3 xl:row-span-2 xl:row-start-1">
-          <h3 id={`${job.code}-settings`} className="ud-h3">
+          {/* At the size of its own values, never smaller (v5.2.0, P-24): read from across the room. */}
+          <h3 id={`${job.code}-settings`} className="ud-h3 [font-size:var(--text-h2)]">
             Press settings
           </h3>
           {/* Read from across the press: the values in the text colour, not muted. */}
@@ -215,7 +216,7 @@ function NextUp({ jobs, later }: { jobs: FloorJob[]; later: number }) {
         {jobs.map((job) => (
           <li
             key={job.code}
-            className="grid min-h-[var(--row-height,var(--touch-target-min))] grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-2 px-[var(--surface-padding,1rem)] py-3"
+            className="grid min-h-[var(--row-height,var(--touch-target-min))] grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-2 px-[var(--surface-padding,1rem)] py-4"
           >
             {/* Phone: the state goes under the job, so the job keeps the width. From sm it sits under the count. */}
             <div className="grid min-w-0 gap-1 sm:row-span-2">
@@ -232,10 +233,13 @@ function NextUp({ jobs, later }: { jobs: FloorJob[]; later: number }) {
             <p className="self-start whitespace-nowrap text-right">
               <span className={`[font-size:var(--text-h2)] font-semibold ${num}`}>{job.qty}</span> pcs
             </p>
-            {/* The word carries the state; the tone reinforces it (ban 11). The tag, no dot (D-72). */}
-            <StatusBadge tone={job.ready ? 'info' : 'neutral'} className="justify-self-start sm:col-start-2 sm:justify-self-end">
-              {job.ready ? 'Ready' : 'Waiting on patches'}
-            </StatusBadge>
+            {/* Only the exception is news (v5.2.0, P-24): a job that is ready shows nothing, one that waits
+                says on what. The word carries the state (ban 11); the tag, no dot (D-72). */}
+            {job.ready ? null : (
+              <StatusBadge tone="neutral" className="justify-self-start sm:col-start-2 sm:justify-self-end">
+                Waiting on patches
+              </StatusBadge>
+            )}
           </li>
         ))}
       </ol>

@@ -1182,6 +1182,14 @@ main:has(> :last-child > .ud-page-section-band:last-child) + .ud-contact-footer 
   list-style: none;
   counter-reset: ud-step;
 }
+/* Under 640px the steps go two by two (v5.2.0, P-24): a wrapping row left the last step alone on a
+   line ("4 Pack"). Two columns keep four steps in two even rows, and three in a row and a half. */
+@media (max-width: 39.98rem) {
+  .ud-steps {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
 .ud-steps > li {
   display: inline-grid;
   grid-template-columns: auto auto;

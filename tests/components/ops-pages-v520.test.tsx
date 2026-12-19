@@ -89,3 +89,26 @@ describe("the job queue's band (P-04)", () => {
     expect(container.querySelector('[data-testid="queue-count"]')).toBeNull()
   })
 })
+
+describe("the floor (P-24)", () => {
+  it("draws Press settings at --text-h2, a Ready tag only where a job is not ready, and taller rows", async () => {
+    open("?page=ops-floor")
+    const { container } = render(<App />)
+    const settings = await screen.findAllByRole("heading", { name: "Press settings" })
+    for (const heading of settings) expect(heading.className).toMatch(/\[font-size:var\(--text-h2\)\]/)
+    const next = screen.getByRole("heading", { name: "Next in queue" }).closest('[data-slot="card"]') as HTMLElement
+    expect(within(next).queryByText("Ready")).toBeNull()
+    expect(within(next).getAllByText("Waiting on patches").length).toBeGreaterThan(0)
+    for (const row of next.querySelectorAll("ol > li")) expect(row).toHaveClass("py-4")
+    expect(container).toBeTruthy()
+  })
+
+  it("lays steps two by two under 640px, so no step is left alone on a line", () => {
+    const css = read("css/components.css")
+    const at = css.indexOf("@media (max-width: 39.98rem) {\n  .ud-steps {")
+    expect(at).toBeGreaterThan(0)
+    const block = css.slice(at, css.indexOf("}\n}", at))
+    expect(block).toMatch(/display:\s*grid/)
+    expect(block).toMatch(/grid-template-columns:\s*repeat\(2, minmax\(0, 1fr\)\)/)
+  })
+})
