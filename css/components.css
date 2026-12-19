@@ -1315,8 +1315,9 @@ main:has(> :last-child > .ud-page-section-band:last-child) + .ud-contact-footer 
 /* Disclosure: a heading that shows or hides the text under it, for detail most people skip, such as
    a question and its answer. <details class="ud-disclosure"><summary>Comment choisir sa taille
    </summary><p>…</p></details>: the browser gives it the keyboard and the open state, and the
-   chevron turns on --motion-duration-fast. Several in a row separate by space, never by lines
-   (D-70). A group of navigation links is ud-nav-group. */
+   chevron turns on --motion-duration-fast, before the words in operations and after them in
+   presentation. Several in a row separate by space, never by lines (D-70). A group of navigation links
+   is ud-nav-group. */
 .ud-disclosure { margin: 0; }
 .ud-disclosure > summary {
   box-sizing: border-box;
@@ -1346,6 +1347,10 @@ main:has(> :last-child > .ud-page-section-band:last-child) + .ud-contact-footer 
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") center / contain no-repeat;
 }
 .ud-disclosure[open] > summary::after { transform: none; }
+/* v5.2.0 (Q-09): a right chevron at a row's end reads as a link to another page. In operations the
+   chevron leads, as the list group's toggle and Fold lead with theirs; it still turns. Presentation
+   keeps it at the end, for a question and its answer. */
+:is([data-design="operations"], .design-operations) .ud-disclosure > summary::after { order: -1; margin-inline-start: 0; }
 @media (hover: hover) {
   .ud-disclosure > summary:hover { background: var(--interactive-hover); }
 }

@@ -781,7 +781,7 @@
       "type": "registry:ui",
       "title": "Disclosure",
       "description": "A heading that shows or hides the text under it, for detail most people skip; a native details and summary, the React twin of ud-disclosure.",
-      "docs": "<Disclosure summary=\"Comment choisir sa taille\"><p>…</p></Disclosure>, or open and onOpenChange for a page that keeps the state (read from the toggle event; a state the page keeps stays). A <details class=\"ud-disclosure\"> and its <summary>, the same markup as the static twin: the browser gives it Enter, Space and the open state, the chevron turns on --motion-duration-fast, the summary hovers, presses and shows its ring. Several in a row separate by space, never by lines (D-70). In core. See DESIGN.md \"Every other item\" (Δ-208 proposed, under D-95).",
+      "docs": "<Disclosure summary=\"Comment choisir sa taille\"><p>…</p></Disclosure>, or open and onOpenChange for a page that keeps the state (read from the toggle event; a state the page keeps stays). A <details class=\"ud-disclosure\"> and its <summary>, the same markup as the static twin: the browser gives it Enter, Space and the open state, the chevron turns on --motion-duration-fast, before the words in operations and after them in presentation (v5.2.0), the summary hovers, presses and shows its ring. Several in a row separate by space, never by lines (D-70). In core. See DESIGN.md \"Every other item\" (Δ-208 proposed, under D-95).",
       "registryDependencies": ["utils"],
       "files": [{ "path": "registry/new-york/ui/disclosure.tsx", "type": "registry:ui", "target": "components/ui/disclosure.tsx" }]
     },

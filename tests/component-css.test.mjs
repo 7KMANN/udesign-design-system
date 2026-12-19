@@ -1203,3 +1203,16 @@ test("operations draws rows as one group with dividers, for the React and the st
   assert.match(rule(`${ROW}:focus-visible`), /outline-offset:\s*calc\(var\(--focus-ring-width, 2px\) \* -1\)/, "the ring inside the group's edge")
   assert.doesNotMatch(bare, /data-design="presentation"[^{}]*choice-group-items/, "presentation keeps its boxed rows")
 })
+
+// v5.2.0 (Q-09): a chevron at a row's end, pointing right, reads as a link to another page. In
+// operations the disclosure leads with it, as the list group's toggle and Fold do; it still turns on
+// fast. Presentation keeps it at the end for a question and its answer.
+test("operations leads a disclosure with its chevron; presentation keeps it at the end (Q-09)", () => {
+  const bare = css.replace(/\/\*[\s\S]*?\*\//g, "")
+  const rule = (selector) => [...bare.matchAll(/([^{}]*)\{([^{}]*)\}/g)].filter((m) => m[1].split(/,(?![^(]*\))/).some((part) => part.trim() === selector)).map((m) => m[2]).join(";")
+  const lead = rule(':is([data-design="operations"], .design-operations) .ud-disclosure > summary::after')
+  assert.match(lead, /order:\s*-1/, "before the words")
+  assert.match(lead, /margin-inline-start:\s*0/, "no longer pushed to the end")
+  assert.match(rule(".ud-disclosure > summary::after"), /margin-inline-start:\s*auto/, "presentation keeps the end chevron")
+  assert.match(rule(".ud-disclosure[open] > summary::after"), /transform:\s*none/, "the turn stays")
+})
