@@ -44,7 +44,7 @@ The look-and-feel fixes the v5.2.0 review found (ECH-527; the findings in `docs/
 - **In operations a disclosure leads with its chevron** (`disclosure`, `ud-disclosure`, Δ-318): before the title, as a list group and `Fold` do; presentation keeps it at the end.
 - **An open nav group's chevron shows on hover or focus** (`nav-item` `NavGroup`, static `ud-nav-group`, Δ-317): on a device with hover; a folded group keeps it, and touch always shows it.
 - **Steps go two by two under 40rem** (`steps`, `ud-steps`, Δ-321), so no step is left alone on a line.
-- **The edit grid's phone "•••"** (`edit-grid`): a 32px box with its 44px target from a `::before`, so a stacked row is 70px, not 82 (P-10, under D-118).
+- **The edit grid's phone "•••"** (`edit-grid`): it keeps its 44px box and reaches 6px into the row's space above and below, as the row's controls do, so a stacked row is 70px, not 82 (P-10, under D-118).
 
 ### Fixed
 
