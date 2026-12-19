@@ -1,0 +1,432 @@
+[
+  {
+    "id": "dark-tones",
+    "group": "dark",
+    "kind": "question",
+    "title": "Dark mode: fills a step lighter, lines a step quieter",
+    "what": "In the dark work screens the open row, cards in the side panel and the board's columns were almost invisible, while the lines between rows were the loudest thing on screen. The fills are now a little lighter and the lines a little darker, and a card in the side panel sits lighter than the panel instead of sinking into it.",
+    "try": "Look at the open row in the queue, then the board's columns and the table's row lines.",
+    "records": [
+      "P-05",
+      "Δ-?"
+    ],
+    "page": "?page=ops-queue&design=operations",
+    "views": [
+      "dark",
+      "phone"
+    ],
+    "options": [
+      {
+        "value": "as-built",
+        "label": "All five changes, the open row as light as the other states allow (Recommended)",
+        "description": "The open row is a little softer than the review asked: any lighter and a ticked row would look like a pressed one.",
+        "recommended": true,
+        "asBuilt": true
+      },
+      {
+        "value": "review",
+        "label": "All five changes, with the review's lighter open row",
+        "description": "The open row stands out a touch more, but a ticked row and a pressed row then look almost the same."
+      },
+      {
+        "value": "rows-and-lines",
+        "label": "Only the open row and the lines",
+        "description": "Cards in the side panel stay darker than the panel and the board's columns stay faint."
+      }
+    ],
+    "images": [
+      {
+        "src": "v5-2-0/s4-dark-tones-dark-before.png",
+        "label": "Before: the queue in dark (v5.1.0)"
+      },
+      {
+        "src": "v5-2-0/s4-dark-tones-dark.png",
+        "label": "After: the queue in dark"
+      },
+      {
+        "src": "v5-2-0/s4-dark-tones-dark-board-before.png",
+        "label": "Before: the board in dark"
+      },
+      {
+        "src": "v5-2-0/s4-dark-tones-dark-board.png",
+        "label": "After: the board in dark"
+      },
+      {
+        "src": "v5-2-0/s4-dark-tones-dark-table-before.png",
+        "label": "Before: the table in dark"
+      },
+      {
+        "src": "v5-2-0/s4-dark-tones-dark-table.png",
+        "label": "After: the table in dark"
+      },
+      {
+        "src": "v5-2-0/s4-dark-tones-dark-floor-before.png",
+        "label": "Before: the floor in dark, cards in the side panel"
+      },
+      {
+        "src": "v5-2-0/s4-dark-tones-dark-floor.png",
+        "label": "After: the floor in dark"
+      },
+      {
+        "src": "v5-2-0/s4-dark-tones-phone-before.png",
+        "label": "Before: the queue on a phone, dark"
+      },
+      {
+        "src": "v5-2-0/s4-dark-tones-phone.png",
+        "label": "After: the queue on a phone, dark"
+      }
+    ]
+  },
+  {
+    "id": "peek-header-edge",
+    "group": "panels",
+    "kind": "change",
+    "title": "The side panel's header gets its line",
+    "what": "Beside a list, the side panel's header now has the same thin line under it as the list's tabs, so the two halves line up. On a phone the line appears once you scroll the panel, so text no longer slides under the header with no edge.",
+    "try": "On the phone frame, open a job and scroll its panel a little.",
+    "records": [
+      "P-13",
+      "Q-10",
+      "Δ-?"
+    ],
+    "page": "?page=ops-queue&design=operations",
+    "views": [
+      "light",
+      "phone"
+    ],
+    "images": [
+      {
+        "src": "v5-2-0/s4-peek-header-edge-light-before.png",
+        "label": "Before: the line stops where the panel starts"
+      },
+      {
+        "src": "v5-2-0/s4-peek-header-edge-light.png",
+        "label": "After: one line across both"
+      },
+      {
+        "src": "v5-2-0/s4-peek-header-edge-phone-before.png",
+        "label": "Before: scrolled, the text slides under a header with no edge"
+      },
+      {
+        "src": "v5-2-0/s4-peek-header-edge-phone.png",
+        "label": "After: scrolled, the header has its line"
+      }
+    ]
+  },
+  {
+    "id": "peek-title-focus",
+    "group": "panels",
+    "kind": "change",
+    "title": "No ring around the side panel's title",
+    "what": "When the side panel opens, its title no longer shows a ring hugging its letters. The title still takes the focus, so a screen reader starts reading there.",
+    "try": "Open a job in the queue: the panel opens with no ring on its title.",
+    "records": [
+      "P-23",
+      "Δ-?"
+    ],
+    "page": "?page=ops-queue&design=operations",
+    "views": [
+      "light",
+      "phone"
+    ],
+    "images": [
+      {
+        "src": "v5-2-0/s4-peek-title-focus-light-before.png",
+        "label": "Before: a ring 1px from the letters"
+      },
+      {
+        "src": "v5-2-0/s4-peek-title-focus-light.png",
+        "label": "After"
+      },
+      {
+        "src": "v5-2-0/s4-peek-title-focus-phone-before.png",
+        "label": "Before: on a phone"
+      },
+      {
+        "src": "v5-2-0/s4-peek-title-focus-phone.png",
+        "label": "After: on a phone"
+      }
+    ]
+  },
+  {
+    "id": "peek-hydration",
+    "group": "panels",
+    "kind": "change",
+    "title": "A link to a job that is not in the list no longer leaves an empty side panel open",
+    "what": "On the tools whose pages come ready-made from the server, opening a link to a job the list does not hold left its side panel open on nothing after a full page load. It now closes, as it already did everywhere else. Nothing changes on screen otherwise.",
+    "try": "This frame opens on a job that does not exist: the side panel closes at once.",
+    "records": [
+      "Δ-?"
+    ],
+    "page": "?page=ops-queue&design=operations&item=J-0000",
+    "views": [
+      "light"
+    ]
+  },
+  {
+    "id": "dialog-title-size",
+    "group": "panels",
+    "kind": "change",
+    "title": "A dialog's name is bigger than an error inside it",
+    "what": "In the work screens a dialog's title is now one size larger, and the title of an error inside a dialog is the normal text size. « Passer la commande » reads first, and « L'action a échoué » no longer shouts over it.",
+    "try": "Open « Open, refused with its cause ».",
+    "records": [
+      "P-16",
+      "Δ-?"
+    ],
+    "page": "?component=confirm-dialog&quadrants=1",
+    "views": [
+      "light",
+      "phone"
+    ],
+    "images": [
+      {
+        "src": "v5-2-0/s4-dialog-title-size-light-before.png",
+        "label": "Before: the error's title outranks the dialog's"
+      },
+      {
+        "src": "v5-2-0/s4-dialog-title-size-light.png",
+        "label": "After"
+      },
+      {
+        "src": "v5-2-0/s4-dialog-title-size-light-dialog-before.png",
+        "label": "Before: a plain dialog, its title at text size"
+      },
+      {
+        "src": "v5-2-0/s4-dialog-title-size-light-dialog.png",
+        "label": "After: a plain dialog"
+      },
+      {
+        "src": "v5-2-0/s4-dialog-title-size-phone.png",
+        "label": "After: on a phone"
+      }
+    ]
+  },
+  {
+    "id": "undo-toast-line",
+    "group": "panels",
+    "kind": "change",
+    "title": "The undo message keeps to one line",
+    "what": "The undo message no longer shows the Ctrl and Z key pictures beside « Annuler », which pushed the message onto two or three lines. Ctrl+Z still works, and pointing at « Annuler » says so.",
+    "try": "Point at « Annuler » to see Ctrl+Z.",
+    "records": [
+      "P-18",
+      "Δ-?"
+    ],
+    "page": "?component=toaster&quadrants=1",
+    "views": [
+      "light",
+      "phone"
+    ],
+    "images": [
+      {
+        "src": "v5-2-0/s4-undo-toast-line-light-before.png",
+        "label": "Before: the keys push the message to two lines"
+      },
+      {
+        "src": "v5-2-0/s4-undo-toast-line-light.png",
+        "label": "After"
+      },
+      {
+        "src": "v5-2-0/s4-undo-toast-line-phone-before-tool.png",
+        "label": "Before: the status page on a phone, the toast with its keys"
+      },
+      {
+        "src": "v5-2-0/s4-undo-toast-line-phone.png",
+        "label": "After: on a phone"
+      }
+    ]
+  },
+  {
+    "id": "table-caption-start",
+    "group": "panels",
+    "kind": "change",
+    "title": "A table's caption starts at the left",
+    "what": "A table's caption now starts at the left edge instead of the centre. On a phone a wide table scrolls sideways, and a centred caption ended up out of view.",
+    "try": "Look at « With a caption » on the phone frame.",
+    "records": [
+      "Q-12",
+      "Δ-?"
+    ],
+    "page": "?component=table&quadrants=1",
+    "views": [
+      "light",
+      "phone"
+    ],
+    "images": [
+      {
+        "src": "v5-2-0/s4-table-caption-start-light-before.png",
+        "label": "Before: centred on the whole table"
+      },
+      {
+        "src": "v5-2-0/s4-table-caption-start-light.png",
+        "label": "After"
+      },
+      {
+        "src": "v5-2-0/s4-table-caption-start-phone-before.png",
+        "label": "Before: on a phone, the caption off screen"
+      },
+      {
+        "src": "v5-2-0/s4-table-caption-start-phone.png",
+        "label": "After: on a phone"
+      },
+      {
+        "src": "v5-2-0/s4-table-caption-start-phone-before-tool.png",
+        "label": "Before: Parquet on a phone, the caption cut off"
+      }
+    ]
+  },
+  {
+    "id": "code-block-height",
+    "group": "panels",
+    "kind": "change",
+    "title": "A code block can stop at a height",
+    "what": "A block of code can now be given a height; past it the block scrolls inside itself instead of making the page longer. Blocks with no height set do not change.",
+    "try": "Scroll inside « A height limit ».",
+    "records": [
+      "Q-15",
+      "Δ-?"
+    ],
+    "page": "?component=code-block&quadrants=1",
+    "views": [
+      "light",
+      "phone"
+    ],
+    "images": [
+      {
+        "src": "v5-2-0/s4-code-block-height-light-before.png",
+        "label": "Before: the whole response, as long as it is"
+      },
+      {
+        "src": "v5-2-0/s4-code-block-height-light.png",
+        "label": "After: stops at its height and scrolls"
+      },
+      {
+        "src": "v5-2-0/s4-code-block-height-phone-before.png",
+        "label": "Before: on a phone, the whole response"
+      },
+      {
+        "src": "v5-2-0/s4-code-block-height-phone.png",
+        "label": "After: on a phone"
+      }
+    ]
+  },
+  {
+    "id": "static-filter-drawer",
+    "group": "static",
+    "kind": "change",
+    "title": "On a phone, filters fold into one button on pages without React",
+    "what": "On a phone, the filter row of a page without React (the generated pages and the small tools) now folds into one « Filtres (2) » button. It opens a sheet from the bottom with the filters, « Effacer » and « Terminé », as the React lists already do. From tablet width up the row is as before.",
+    "try": "On the phone frame, press « Filtres (2) » above the orders.",
+    "records": [
+      "Q-08",
+      "Δ-?"
+    ],
+    "page": "?component=page-canvas&quadrants=1",
+    "views": [
+      "light",
+      "phone"
+    ],
+    "images": [
+      {
+        "src": "v5-2-0/s4-static-filter-drawer-phone-before-tool.png",
+        "label": "Before: a tool's filters stacked on a phone"
+      },
+      {
+        "src": "v5-2-0/s4-static-filter-drawer-phone.png",
+        "label": "After: one button"
+      },
+      {
+        "src": "v5-2-0/s4-static-filter-drawer-phone-open.png",
+        "label": "After: the sheet, open"
+      },
+      {
+        "src": "v5-2-0/s4-static-filter-drawer-light.png",
+        "label": "From tablet width up: the row as before"
+      }
+    ]
+  },
+  {
+    "id": "static-divided-list",
+    "group": "static",
+    "kind": "change",
+    "title": "Phone lists of cards or people get thin lines between them",
+    "what": "A list of people or cards on a phone, not one of the job lists, can now take the same thin line between items that the job lists got in v5.1.0, so one item's second line never reads as the next item. From tablet width up there is no line.",
+    "try": "On the phone frame, look at « Personnes inscrites ».",
+    "records": [
+      "Q-04",
+      "D-118",
+      "Δ-?"
+    ],
+    "page": "?component=page-canvas&quadrants=1",
+    "views": [
+      "light",
+      "phone"
+    ],
+    "images": [
+      {
+        "src": "v5-2-0/s4-static-divided-list-phone-before-tool.png",
+        "label": "Before: Boutique's people on a phone"
+      },
+      {
+        "src": "v5-2-0/s4-static-divided-list-phone-before.png",
+        "label": "Before: the same list without lines"
+      },
+      {
+        "src": "v5-2-0/s4-static-divided-list-phone.png",
+        "label": "After: on a phone"
+      },
+      {
+        "src": "v5-2-0/s4-static-divided-list-dark.png",
+        "label": "After: on a phone, dark"
+      },
+      {
+        "src": "v5-2-0/s4-static-divided-list-light.png",
+        "label": "From tablet width up: no line"
+      }
+    ]
+  },
+  {
+    "id": "static-row-space",
+    "group": "static",
+    "kind": "change",
+    "title": "In a row that opens nothing, the keyboard reaches its button",
+    "what": "In a list row that opens nothing, such as a machine with its « Arrêter » button, Tab now reaches the button after the row's name, and Space on the name presses it. Before, the keyboard could not reach the button at all.",
+    "try": "Press Tab to the machine row in « Nothing to open », then Space.",
+    "records": [
+      "Q-13",
+      "Δ-?"
+    ],
+    "page": "?component=list-row&quadrants=1",
+    "views": [
+      "light"
+    ],
+    "images": [
+      {
+        "src": "v5-2-0/s4-static-row-space-light-before.png",
+        "label": "The row's name focused: before, Space did nothing"
+      },
+      {
+        "src": "v5-2-0/s4-static-row-space-light.png",
+        "label": "After: Space pressed « Arrêter »"
+      }
+    ]
+  },
+  {
+    "id": "static-helpers",
+    "group": "static",
+    "kind": "batch",
+    "title": "The kit writes four more parts for pages without React",
+    "what": "Pages and Parquet wrote the code for these parts by hand, so they drifted from the kit at each release. The kit now writes them, for the tools in JavaScript and in Python, exactly as it draws them.",
+    "records": [
+      "Q-16",
+      "Δ-?"
+    ],
+    "lines": [
+      "Breadcrumbs: the path to a page, its last step the page itself.",
+      "Specification lists, with a compact form for a record's facts.",
+      "Page numbers: links to each page, or buttons for the page's own script, with « Page 5 sur 12 » on a phone.",
+      "List rows: a link, a button or a plain row, with its second line and its buttons."
+    ]
+  }
+]
