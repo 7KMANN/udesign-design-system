@@ -19,3 +19,17 @@ numbers them), any DESIGN.md sentence, and what the lead must do that this slice
   resolve to, the value the page kept, and the field shows it."
 - Tests: `tests/components/committed-input.test.tsx` "CommittedInput shows the value the page kept
   (Q-14)". Workbench: `?component=committed-input`, example "The page keeps another figure".
+
+## P-12: a set due date no longer looks like an empty field
+
+- **CHANGELOG, Changed:** `due-date`: a date that is not near (status `none`) takes the colour around
+  it instead of the muted text: still muted in a list row's or a board card's meta, which are muted
+  themselves, and ink in a property's value, where the muted date read as "no due date set". Soon,
+  today, overdue and done keep their looks. The record's Due property and the DatePicker's `due`
+  ghost trigger show the date in ink.
+- **Decision, `Δ-?` (proposed, clarifies D-99's scope, no rule change):** "A due date that is not
+  near takes the colour of where it sits: D-99's muted date is the list meta's, not the mark's; in a
+  property value (D-97) it is ink."
+- **DESIGN.md**, the D-99 sentence on the due mark: "the short date, muted" becomes "the short date,
+  in the colour around it (muted in a meta line, ink in a property value)".
+- Baselines: the record page's Due value turns ink (`ops-record-1440-*`; see the baseline section).

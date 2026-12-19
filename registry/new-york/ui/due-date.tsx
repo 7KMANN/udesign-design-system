@@ -20,9 +20,12 @@ import { cn } from "@/lib/utils"
 // DueDate (wave 4, roadmap spec 18, D-99 proposed): when something is due and where that stands,
 // one mark for every list, peek and record.
 // - The value is a plain day ("2026-12-19"), read against today in the page's zone (or `today`).
-// - Row form: the short date, muted ("ven. 18 déc."), or the status word alone: "Bientôt" in 1 or 2
+// - Row form: the short date ("ven. 18 déc."), or the status word alone: "Bientôt" in 1 or 2
 //   days, "Aujourd'hui", "En retard". Full form adds the date after the word ("En retard · mer. 9
 //   déc."). Done drops the status and keeps the date, muted.
+// - A date that is not near takes the colour around it (v5.2.0, P-12): muted in a list's meta, which
+//   is muted itself, and ink in a property's value (D-97), where a muted date read as an empty "pick
+//   a date" field. D-99's muted date is the meta line's, not the mark's.
 // - Overdue is the one exception that needs action now (D-75): the warning tone as D-65 fixed it,
 //   in Badge B's look, the tone's fixed icon beside the word (D-72). Soon and today stay in ink. A
 //   date that is not late is words alone (D-75), so nothing rests on colour (ban 11).
@@ -78,7 +81,8 @@ const useIsomorphicLayoutEffect = typeof window === "undefined" ? React.useEffec
 const stay = () => () => {}
 
 const statusTone: Record<DueStatus, string> = {
-  none: "text-[var(--muted-foreground)]",
+  // The colour around it: a list's meta is muted, a property's value is ink (P-12).
+  none: "",
   done: "text-[var(--muted-foreground)]",
   soon: "text-[var(--foreground)]",
   today: "text-[var(--foreground)]",

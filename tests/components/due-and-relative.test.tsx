@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it, vi } from "vitest"
 
 import { DUE_DATE_WORDS, DueDate } from "@/components/ui/due-date"
 import { RelativeTime } from "@/components/ui/relative-time"
+import { applyTailwind } from "./tailwind"
 
 // W4-06 (D-99 proposed): the due mark and the relative time. Today is Friday 11 December 2026, the
 // showcase queue's day; the browser renders the same marks on ?component=due-date and
@@ -24,7 +25,7 @@ async function noViolations(container: HTMLElement) {
 afterEach(() => vi.useRealTimers())
 
 describe("DueDate", () => {
-  it("is a <time> with the day, its short form muted when nothing is near", async () => {
+  it("is a <time> with the day, its short form in the colour around it when nothing is near (P-12)", async () => {
     const { container } = render(<DueDate value="2026-12-18" today={TODAY} lang="fr" />)
     const mark = due(container)
     expect(mark.tagName).toBe("TIME")
@@ -33,9 +34,30 @@ describe("DueDate", () => {
     expect(mark).toHaveAttribute("title", "vendredi 18 décembre 2026")
     expect(shown(mark)).toBe("ven. 18 déc.")
     expect(spoken(mark)).toBe("Échéance : vendredi 18 décembre 2026")
-    expect(mark.className).toContain("text-[var(--muted-foreground)]")
+    // v5.2.0 (P-12): muted in a list's meta, which is muted itself; ink in a property's value (D-97),
+    // where a muted date read as an empty "pick a date" field. Done stays muted (below).
+    expect(mark.className).not.toContain("muted-foreground")
+    expect(mark.className).not.toMatch(/(?:^|\s)text-\[(?:var|color)/)
     expect(mark.querySelector("svg")).toBeNull()
     await noViolations(container)
+  })
+
+  it("takes the muted colour of a list's meta and the ink of a property value (P-12)", async () => {
+    const { container } = render(
+      <div style={{ ["--muted-foreground" as string]: "rgb(1, 2, 3)" }}>
+        <span data-testid="meta" style={{ color: "rgb(120, 110, 100)" }}>
+          <DueDate value="2026-12-18" today={TODAY} lang="fr" />
+        </span>
+        <span data-testid="value" style={{ color: "rgb(20, 20, 20)" }}>
+          <DueDate value="2026-12-18" today={TODAY} lang="fr" />
+        </span>
+      </div>,
+    )
+    const restore = await applyTailwind(container)
+    const [meta, value] = Array.from(container.querySelectorAll<HTMLElement>('[data-slot="due-date"]'))
+    expect(getComputedStyle(meta).color).toBe("rgb(120, 110, 100)")
+    expect(getComputedStyle(value).color).toBe("rgb(20, 20, 20)")
+    restore()
   })
 
   it("says Bientôt within 2 days and Aujourd'hui today, in ink, words alone (D-75)", () => {
