@@ -106,10 +106,12 @@ function nearestStep(steps: readonly PlainTime[], time: PlainTime | null): Plain
   return best
 }
 
+// The ghost look's 1px border is inside its 8px: 7px of padding, so its words sit on the column's
+// start as a ghost Picker's do (v5.2.0, the property list's 1px).
 const inputLooks = {
   field: "border border-[var(--input)] bg-[var(--background)] px-[var(--field-padding-x,0.75rem)] pr-8",
   ghost:
-    "-mx-2 w-[calc(100%+1rem)] border border-transparent bg-transparent px-2 hover:bg-[var(--interactive-hover)] active:bg-[var(--interactive-pressed)] focus-visible:bg-[var(--background)]",
+    "-mx-2 w-[calc(100%+1rem)] border border-transparent bg-transparent px-[calc(0.5rem-1px)] hover:bg-[var(--interactive-hover)] active:bg-[var(--interactive-pressed)] focus-visible:bg-[var(--background)]",
 } as const
 
 function TimeField(props: TimeFieldProps) {

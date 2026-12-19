@@ -3,7 +3,10 @@ import { fireEvent, render, screen } from "@testing-library/react"
 import { afterEach, describe, expect, it, vi } from "vitest"
 
 import { AppShellHeader } from "@/components/ui/app-shell"
+import { EditableText } from "@/components/ui/editable-text"
 import { EMPTY_STATE_WORDS, EmptyState } from "@/components/ui/empty-state"
+import { pickerTriggerLooks } from "@/components/ui/picker"
+import { TimeField } from "@/components/ui/time-field"
 
 // v5.2.0 slice s2, "Figures and records" (ECH-527): the findings of
 // docs/research/2026-12-components/v5.2.0-review/ that change an existing part. MetricGroup, the new
@@ -61,5 +64,30 @@ describe("AppShellHeader's title row wraps instead of squeezing the title (P-17)
     expect(lead).toHaveClass("flex", "min-w-0", "items-center")
     expect(lead.className).not.toMatch(/flex-wrap/)
     expect([...row.children]).toEqual([lead, badge])
+  })
+})
+
+describe("a property's words line up whatever holds them (trivia: the property list's 1px)", () => {
+  // The ghost Picker reaches 8px out (-mx-2) with 8px of padding and no border: its words sit on the
+  // column's start. EditableText and the ghost TimeField keep a 1px transparent border, so the same
+  // px-2 put their words 1px right of it. Their padding is 8px less that border.
+  it("the ghost Picker: 8px out, 8px in, no border", () => {
+    expect(pickerTriggerLooks.ghost).toMatch(/(?:^|\s)-mx-2(?:\s|$)/)
+    expect(pickerTriggerLooks.ghost).toMatch(/(?:^|\s)px-2(?:\s|$)/)
+    expect(pickerTriggerLooks.ghost).not.toMatch(/(?:^|\s)border(?:\s|$)/)
+  })
+
+  it("EditableText's value and field: 8px out, the 1px border and 7px in", async () => {
+    render(<EditableText label="Next step" value="Send the proof" onCommit={() => {}} />)
+    const value = screen.getByRole("button", { name: /Next step/ })
+    expect(value).toHaveClass("-mx-2", "border", "border-transparent", "px-[calc(0.5rem-1px)]")
+    expect(value).not.toHaveClass("px-2")
+  })
+
+  it("the ghost TimeField: 8px out, the 1px border and 7px in", () => {
+    render(<TimeField trigger="ghost" aria-label="Pickup time" value={null} onValueChange={() => {}} />)
+    const field = screen.getByRole("combobox", { name: "Pickup time" })
+    expect(field).toHaveClass("-mx-2", "border", "border-transparent", "px-[calc(0.5rem-1px)]")
+    expect(field).not.toHaveClass("px-2")
   })
 })

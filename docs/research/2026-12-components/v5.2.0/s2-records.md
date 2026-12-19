@@ -177,3 +177,18 @@ numbers them), any DESIGN.md sentence, and what the lead must do that this slice
   organizer's « Aucune commande » become muted text (or nothing); « Envoyée », the state most rows
   rest in, the same; the box stays for a state worth seeing (a draft waiting, a refusal).
 - P-07 (above) is the same rule applied to a count: a count is a figure, not a box.
+
+## Trivia: the property list's 1px
+
+- **Cause, confirmed:** not the ghost Picker. EditableText's value and field (`editable-text.tsx`,
+  the shared `box`) and the ghost TimeField (`time-field.tsx`, `inputLooks.ghost`) keep a 1px
+  transparent border inside `-mx-2 px-2`, so their words sat 1px right of the column's start, where
+  the ghost Picker's, the DatePicker's and plain text sit. On OpsRecord: "Add a pickup time" at 985px
+  beside "Wed, Jan 13" at 984px.
+- **Fix:** their padding is `px-[calc(0.5rem-1px)]`, the border inside the 8px.
+- **Owner:** neither file is in any slice's list; I made the one-line edit in each (the cause sits in
+  my property list). The lead may want to know in case another slice touched them.
+- **CHANGELOG, Fixed:** `editable-text` and `time-field` (ghost): their words line up with a ghost
+  Picker's and with the labels, not 1px to the right.
+- Tests: `tests/components/figures-and-records.test.tsx` (3), and the browser test in
+  `tests/e2e/record.spec.ts` (P-11 below) measures every property's start on OpsRecord.
