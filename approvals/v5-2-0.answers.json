@@ -1,12 +1,190 @@
 {
   "id": "v5-2-0",
-  "updated": "2026-12-19T07:45:00.000Z",
+  "updated": "2026-12-19T10:57:35-05:00",
   "answers": {
     "s1-checkbox-ink": {
       "verdict": "approved",
       "option": "ink",
       "note": "Approved in chat 2026-12-19: \"Ok for ticked checkboxes\"",
       "at": "2026-12-19T07:45:00.000Z"
+    },
+    "s1-table-check": {
+      "verdict": "approved",
+      "at": "2026-12-19T10:39:43-05:00"
+    },
+    "s1-check-ring": {
+      "verdict": "approved",
+      "at": "2026-12-19T10:40:41-05:00"
+    },
+    "s1-header-glyphs": {
+      "verdict": "approved",
+      "option": "on-hover",
+      "at": "2026-12-19T10:41:15-05:00"
+    },
+    "s1-bulk-bar-room": {
+      "verdict": "approved",
+      "at": "2026-12-19T10:41:45-05:00"
+    },
+    "s1-phone-groups": {
+      "verdict": "approved",
+      "at": "2026-12-19T10:42:10-05:00"
+    },
+    "s1-table-loading": {
+      "verdict": "approved",
+      "at": "2026-12-19T10:42:31-05:00"
+    },
+    "s1-checkbox-field": {
+      "verdict": "approved",
+      "option": "part",
+      "at": "2026-12-19T10:43:11-05:00"
+    },
+    "s1-ticked-tag": {
+      "verdict": "approved",
+      "option": "card",
+      "at": "2026-12-19T10:43:20-05:00"
+    },
+    "s1-cost-grid": {
+      "verdict": "approved",
+      "at": "2026-12-19T10:43:36-05:00"
+    },
+    "v520-clear-search": {
+      "verdict": "approved",
+      "at": "2026-12-19T10:43:53-05:00"
+    },
+    "v520-resting-state": {
+      "verdict": "approved",
+      "option": "rule",
+      "at": "2026-12-19T10:44:01-05:00"
+    },
+    "v520-metric-group": {
+      "verdict": "approved",
+      "option": "one-block-lines",
+      "at": "2026-12-19T10:45:05-05:00"
+    },
+    "v520-total-band": {
+      "verdict": "approved",
+      "at": "2026-12-19T10:45:14-05:00"
+    },
+    "v520-figures-batch": {
+      "verdict": "approved",
+      "at": "2026-12-19T10:45:22-05:00"
+    },
+    "v520-plain-counts": {
+      "verdict": "approved",
+      "at": "2026-12-19T10:45:35-05:00"
+    },
+    "v520-record-once": {
+      "verdict": "approved",
+      "at": "2026-12-19T10:46:01-05:00"
+    },
+    "v520-due-ink": {
+      "verdict": "approved",
+      "at": "2026-12-19T10:46:06-05:00"
+    },
+    "v520-record-header": {
+      "verdict": "approved",
+      "at": "2026-12-19T10:46:28-05:00"
+    },
+    "peek-header-edge": {
+      "verdict": "approved",
+      "at": "2026-12-19T10:46:49-05:00"
+    },
+    "peek-title-focus": {
+      "verdict": "approved",
+      "at": "2026-12-19T10:47:09-05:00"
+    },
+    "peek-hydration": {
+      "verdict": "approved",
+      "at": "2026-12-19T10:47:17-05:00"
+    },
+    "dialog-title-size": {
+      "verdict": "approved",
+      "at": "2026-12-19T10:47:34-05:00"
+    },
+    "undo-toast-line": {
+      "verdict": "change",
+      "note": "Perfect but i réalised the tick a 3s hold look sdifferent than the others like less rounded",
+      "at": "2026-12-19T10:49:19-05:00"
+    },
+    "table-caption-start": {
+      "verdict": "approved",
+      "at": "2026-12-19T10:49:53-05:00"
+    },
+    "code-block-height": {
+      "verdict": "approved",
+      "at": "2026-12-19T10:49:59-05:00"
+    },
+    "v520-tabs-default": {
+      "verdict": "approved",
+      "option": "underline",
+      "at": "2026-12-19T10:50:16-05:00"
+    },
+    "v520-view-tabs-fade": {
+      "verdict": "approved",
+      "at": "2026-12-19T10:50:31-05:00"
+    },
+    "v520-board-fade": {
+      "verdict": "change",
+      "note": "Awesome idea just tone it down  tiny bit I already approuve",
+      "at": "2026-12-19T10:51:02-05:00"
+    },
+    "v520-nav-chevrons": {
+      "verdict": "approved",
+      "at": "2026-12-19T10:51:37-05:00"
+    },
+    "v520-disclosure": {
+      "verdict": "approved",
+      "at": "2026-12-19T10:52:27-05:00"
+    },
+    "v520-appearance": {
+      "verdict": "approved",
+      "option": "light-first",
+      "at": "2026-12-19T10:53:13-05:00"
+    },
+    "v520-choice-rows": {
+      "verdict": "approved",
+      "at": "2026-12-19T10:53:32-05:00"
+    },
+    "dark-tones": {
+      "verdict": "approved",
+      "option": "as-built",
+      "at": "2026-12-19T10:55:02-05:00"
+    },
+    "v520-queue-band": {
+      "verdict": "approved",
+      "at": "2026-12-19T10:55:24-05:00"
+    },
+    "v520-list-inset": {
+      "verdict": "approved",
+      "at": "2026-12-19T10:55:40-05:00"
+    },
+    "v520-queue-owner-phone": {
+      "verdict": "approved",
+      "at": "2026-12-19T10:56:39-05:00"
+    },
+    "v520-queue-tones": {
+      "verdict": "approved",
+      "at": "2026-12-19T10:56:43-05:00"
+    },
+    "v520-floor": {
+      "verdict": "approved",
+      "at": "2026-12-19T10:56:47-05:00"
+    },
+    "static-filter-drawer": {
+      "verdict": "approved",
+      "at": "2026-12-19T10:57:00-05:00"
+    },
+    "static-divided-list": {
+      "verdict": "approved",
+      "at": "2026-12-19T10:57:16-05:00"
+    },
+    "static-row-space": {
+      "verdict": "approved",
+      "at": "2026-12-19T10:57:28-05:00"
+    },
+    "static-helpers": {
+      "verdict": "approved",
+      "at": "2026-12-19T10:57:35-05:00"
     }
   }
 }

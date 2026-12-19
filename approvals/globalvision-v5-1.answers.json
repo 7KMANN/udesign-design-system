@@ -1,0 +1,36 @@
+{
+  "id": "globalvision-v5-1",
+  "updated": "2026-12-19T10:59:13-05:00",
+  "answers": {
+    "gv-board-lock": {
+      "verdict": "approved",
+      "option": "a",
+      "at": "2026-12-19T10:58:05-05:00"
+    },
+    "gv-dev-tabs": {
+      "verdict": "approved",
+      "option": "a",
+      "at": "2026-12-19T10:58:11-05:00"
+    },
+    "gv-maven-env": {
+      "verdict": "approved",
+      "option": "a",
+      "at": "2026-12-19T10:58:25-05:00"
+    },
+    "gv-wide-dialogs": {
+      "verdict": "approved",
+      "option": "a",
+      "at": "2026-12-19T10:58:32-05:00"
+    },
+    "gv-to-buy-words": {
+      "verdict": "approved",
+      "option": "a",
+      "at": "2026-12-19T10:59:07-05:00"
+    },
+    "gv-client-header": {
+      "verdict": "approved",
+      "option": "a",
+      "at": "2026-12-19T10:59:13-05:00"
+    }
+  }
+}
