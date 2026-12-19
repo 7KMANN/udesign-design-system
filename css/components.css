@@ -1189,6 +1189,8 @@ main:has(> :last-child > .ud-page-section-band:last-child) + .ud-contact-footer 
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+  /* Each step fills its cell; its mark and label pack at the start, the mark its own size. */
+  .ud-steps > li { justify-content: start; }
 }
 .ud-steps > li {
   display: inline-grid;

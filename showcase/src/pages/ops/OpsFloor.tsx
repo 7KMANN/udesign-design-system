@@ -168,8 +168,9 @@ function CurrentJob({ job, step }: { job: FloorJob; step: number }) {
           </p>
         </div>
         <section aria-labelledby={`${job.code}-settings`} className="grid content-start gap-3 max-md:col-span-2 xl:col-start-3 xl:row-span-2 xl:row-start-1">
-          {/* At the size of its own values, never smaller (v5.2.0, P-24): read from across the room. */}
-          <h3 id={`${job.code}-settings`} className="ud-h3 [font-size:var(--text-h2)]">
+          {/* At the size of its own values (--text-h2, which ud-h2 sets), never smaller (v5.2.0, P-24):
+              read from across the room. Still the card's third level. */}
+          <h3 id={`${job.code}-settings`} className="ud-h2">
             Press settings
           </h3>
           {/* Read from across the press: the values in the text colour, not muted. */}

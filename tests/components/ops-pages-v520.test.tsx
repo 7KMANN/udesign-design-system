@@ -99,7 +99,11 @@ describe("the floor (P-24)", () => {
     open("?page=ops-floor")
     const { container } = render(<App />)
     const settings = await screen.findAllByRole("heading", { name: "Press settings" })
-    for (const heading of settings) expect(heading.className).toMatch(/\[font-size:var\(--text-h2\)\]/)
+    // ud-h2 is --text-h2's size in each profile; a utility would lose to the unlayered ud-h3.
+    for (const heading of settings) {
+      expect(heading).toHaveClass("ud-h2")
+      expect(heading).not.toHaveClass("ud-h3")
+    }
     const next = screen.getByRole("heading", { name: "Next in queue" }).closest('[data-slot="card"]') as HTMLElement
     expect(within(next).queryByText("Ready")).toBeNull()
     expect(within(next).getAllByText("Waiting on patches").length).toBeGreaterThan(0)
@@ -114,5 +118,7 @@ describe("the floor (P-24)", () => {
     const block = css.slice(at, css.indexOf("}\n}", at))
     expect(block).toMatch(/display:\s*grid/)
     expect(block).toMatch(/grid-template-columns:\s*repeat\(2, minmax\(0, 1fr\)\)/)
+    // A step keeps its mark the mark's size: its own two tracks pack at the start of its cell.
+    expect(block).toMatch(/\.ud-steps > li\s*\{[^}]*justify-content:\s*start/)
   })
 })
