@@ -1,0 +1,325 @@
+{
+  "id": "products-v5-1",
+  "title": "The other products on v5.1.0: what needs you",
+  "version": "v5.1.0",
+  "created": "2026-12-19",
+  "source": "_coord/products-v5.1-done.md",
+  "intro": "Boutique, UDesign Pages, the status page, XKEYSCORE, Gatts, Parquet and the portal now run on design system v5.1.0. What passed is merged and pushed. Nothing is deployed: each product moves to v5.2.0 next, and the deploys come after that. These are the choices left for you.",
+  "groups": [
+    {
+      "id": "status",
+      "title": "Status page"
+    },
+    {
+      "id": "pages",
+      "title": "UDesign Pages"
+    },
+    {
+      "id": "boutique",
+      "title": "Boutique"
+    },
+    {
+      "id": "gatts",
+      "title": "Gatts viewer"
+    },
+    {
+      "id": "parquet",
+      "title": "Parquet workbench"
+    },
+    {
+      "id": "quiet",
+      "title": "Nothing to see"
+    }
+  ],
+  "items": [
+    {
+      "id": "sp-public-undo",
+      "group": "status",
+      "kind": "question",
+      "title": "Public changes on the status page: undo or confirm first",
+      "what": "Your rule D-117 (approved 2026-12-18) asks for a confirm before a change others see at once. On 2026-12-17 you approved the opposite for the status page: save, then undo, with no confirm, for the banner, the public switch, a forced status and public messages. The page keeps save then undo until you choose.",
+      "options": [
+        {
+          "value": "a",
+          "label": "Keep save, then undo",
+          "description": "As built: one press saves and an undo shows for 8 seconds. The status page stays an exception to D-117, marked and listed.",
+          "recommended": true,
+          "asBuilt": true
+        },
+        {
+          "value": "b",
+          "label": "Confirm first",
+          "description": "A plain confirm before each public change, and the undo goes. A few new words to approve."
+        }
+      ],
+      "images": [
+        {
+          "src": "products-v5-1/status-undo-1280.png",
+          "label": "The banner saved, with its undo, as built"
+        }
+      ]
+    },
+    {
+      "id": "sp-select-room",
+      "group": "status",
+      "kind": "question",
+      "title": "Room kept under Monitored routes",
+      "what": "Under the Monitored routes heading a band stays empty until you tick a route. Then the count and Select all show there, so the rows never move.",
+      "options": [
+        {
+          "value": "a",
+          "label": "Keep the room",
+          "description": "As built: the rows never jump on the first tick.",
+          "recommended": true,
+          "asBuilt": true
+        },
+        {
+          "value": "b",
+          "label": "Show the band only once a route is ticked",
+          "description": "No empty band, but the rows move down on the first tick."
+        }
+      ],
+      "images": [
+        {
+          "src": "products-v5-1/status-admin-1280.png",
+          "label": "The admin with nothing ticked, as built (the detected hosts have since gone back to their earlier list)"
+        },
+        {
+          "src": "products-v5-1/status-ticked-1280.png",
+          "label": "A route ticked: the count and Select all"
+        }
+      ]
+    },
+    {
+      "id": "sp-enter-saves",
+      "group": "status",
+      "kind": "question",
+      "title": "Enter in a message field saves that field only",
+      "what": "In a public message field, Enter now saves the message. In the banner and in the bulk dialog, Enter no longer publishes: their Save button does.",
+      "options": [
+        {
+          "value": "a",
+          "label": "Keep it",
+          "description": "As built: Enter never publishes by surprise.",
+          "recommended": true,
+          "asBuilt": true
+        },
+        {
+          "value": "b",
+          "label": "Enter also publishes the banner",
+          "description": "As before: Enter in the banner message saves and publishes it."
+        }
+      ]
+    },
+    {
+      "id": "up-swatches",
+      "group": "pages",
+      "kind": "question",
+      "title": "Blank colour swatches on 12 Graymont product pages",
+      "what": "On 12 Graymont product pages the colour swatches that use a photo show as empty circles. This is live since the v5.0.0 move: the photo address points to a folder that does not exist.",
+      "options": [
+        {
+          "value": "a",
+          "label": "Fix it now",
+          "description": "A small change in the page generator; the 12 pages show their photos again with the next Pages deploy, after v5.2.0.",
+          "recommended": true
+        },
+        {
+          "value": "b",
+          "label": "Later",
+          "description": "The swatches stay empty circles until then.",
+          "asBuilt": true
+        }
+      ],
+      "images": [
+        {
+          "src": "products-v5-1/graymont-swatches.png",
+          "label": "The swatches today: empty circles"
+        },
+        {
+          "src": "products-v5-1/graymont-product-375.png",
+          "label": "A Graymont product page on a phone"
+        }
+      ]
+    },
+    {
+      "id": "up-favourites",
+      "group": "pages",
+      "kind": "question",
+      "title": "The favourites option of the selection pages is gone",
+      "what": "The page generator no longer has favourites: the heart on each tile, « Ajouter aux coups de cœur » and the « Envoyer ma sélection » bar. No selection had it turned on, so no live page loses anything.",
+      "options": [
+        {
+          "value": "a",
+          "label": "Leave it out",
+          "description": "As built: the selection pages use only design system parts.",
+          "recommended": true,
+          "asBuilt": true
+        },
+        {
+          "value": "b",
+          "label": "Bring it back later",
+          "description": "Rebuilt on design system parts in a later pass, when a client needs it."
+        }
+      ]
+    },
+    {
+      "id": "bq-reopen-confirm",
+      "group": "boutique",
+      "kind": "question",
+      "title": "Reopening a Boutique asks first",
+      "what": "Under D-117, reopening a closed Boutique now asks first, because participants can send again at once. Two new lines: « Rouvrir la boutique ? » and « Les personnes pourront de nouveau modifier et envoyer leur commande. » (English: Reopen the shop? People will be able to change and send their order again.)",
+      "options": [
+        {
+          "value": "a",
+          "label": "Approve the confirm and its words",
+          "description": "Its branch is merged, then deployed with Boutique.",
+          "recommended": true
+        },
+        {
+          "value": "b",
+          "label": "Other words",
+          "description": "Write them in a note."
+        },
+        {
+          "value": "c",
+          "label": "No confirm",
+          "description": "Reopen stays one press; the branch is dropped.",
+          "asBuilt": true
+        }
+      ]
+    },
+    {
+      "id": "bq-kit-grid",
+      "group": "boutique",
+      "kind": "question",
+      "title": "The Kit grid stays Boutique's own table",
+      "what": "The Kit grid (a size per person and item) is still Boutique's own table, marked as a contained exception. The design system now has an editable grid that could hold it.",
+      "options": [
+        {
+          "value": "a",
+          "label": "Keep Boutique's table",
+          "description": "As built: it works and is tested.",
+          "recommended": true,
+          "asBuilt": true
+        },
+        {
+          "value": "b",
+          "label": "Try the design system's grid later",
+          "description": "A later Boutique pass moves the Kit grid to it."
+        }
+      ]
+    },
+    {
+      "id": "bq-android-sizes",
+      "group": "boutique",
+      "kind": "question",
+      "title": "The Kit grid's size pickers on your Android phone",
+      "what": "Boutique's size pickers are now the phone's own list. They were tested with touch emulation, never on your Android phone. Check it before Boutique's next deploy.",
+      "try": "On your Android phone, open a Boutique's Kit grid and pick a size in one row: the press must never land on « Envoyer ».",
+      "options": [
+        {
+          "value": "a",
+          "label": "I will check it before the deploy",
+          "description": "The deploy waits for your check.",
+          "recommended": true
+        },
+        {
+          "value": "b",
+          "label": "Skip the check",
+          "description": "Deploy on the emulation tests alone."
+        }
+      ]
+    },
+    {
+      "id": "gt-screen",
+      "group": "gatts",
+      "kind": "question",
+      "title": "Four small Gatts viewer choices",
+      "what": "The Gatts viewer runs on v5.1.0 with no sidebar and its filters as chips. Four smaller choices were made while building: the sync script scrolls in a box 14 lines tall; on a phone Appearance shows its icon only; « + Filter » hides once both chips show; the sync dialog no longer shows the file name.",
+      "options": [
+        {
+          "value": "a",
+          "label": "Keep all four",
+          "description": "As built.",
+          "recommended": true,
+          "asBuilt": true
+        },
+        {
+          "value": "b",
+          "label": "Change some",
+          "description": "Write which in a note."
+        }
+      ],
+      "images": [
+        {
+          "src": "products-v5-1/gatts-grid-1280.png",
+          "label": "The viewer, as built"
+        },
+        {
+          "src": "products-v5-1/gatts-filters-375.png",
+          "label": "Filter chips on a phone"
+        },
+        {
+          "src": "products-v5-1/gatts-sync-1280.png",
+          "label": "The sync dialog and its script"
+        }
+      ]
+    },
+    {
+      "id": "pq-copy",
+      "group": "parquet",
+      "kind": "question",
+      "title": "Copy the Parquet workbench into ParquetManagement",
+      "what": "The workbench report now uses v5.1.0: the row title is a button, the filters sit in the design system's filter row, the counters are cards. It is merged in the workbench repo; the copy you run in ParquetManagement is unchanged.",
+      "options": [
+        {
+          "value": "a",
+          "label": "Copy it now",
+          "description": "Copy the code and the tests into ParquetManagement; the next report you run shows the new look.",
+          "recommended": true
+        },
+        {
+          "value": "b",
+          "label": "Wait",
+          "description": "Your copy keeps the v5.0.0 look.",
+          "asBuilt": true
+        }
+      ]
+    },
+    {
+      "id": "pq-language",
+      "group": "parquet",
+      "kind": "question",
+      "title": "The Parquet report stays in English",
+      "what": "The report is English from end to end, so the new parts use the design system's English words.",
+      "options": [
+        {
+          "value": "a",
+          "label": "Keep English",
+          "description": "As built.",
+          "recommended": true,
+          "asBuilt": true
+        },
+        {
+          "value": "b",
+          "label": "Move it to French",
+          "description": "A separate task: every word of the report in fr-CA."
+        }
+      ]
+    },
+    {
+      "id": "merged-quiet",
+      "group": "quiet",
+      "kind": "batch",
+      "title": "Merged, with nothing new for you to see",
+      "what": "These moved to v5.1.0 tonight and need no answer.",
+      "lines": [
+        "XKEYSCORE: light and dark now come from the design system's own parts; merged and pushed.",
+        "Invoice Ninja portal look A: no token value changed, only its version notes; merged and pushed, still not live.",
+        "Parquet and Gatts: merged in their own repositories (they have no remote).",
+        "Status page: ready on its branch, not merged, because pushing its main is its deploy; it moves to v5.2.0 first."
+      ]
+    }
+  ]
+}
