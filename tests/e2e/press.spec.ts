@@ -72,6 +72,12 @@ async function openWorkbench(page: Page, query: string) {
   await expect(bench).toBeVisible({ timeout: 30_000 })
   await expect.poll(async () => Number(await bench.getAttribute("data-forced-rules")), { timeout: 30_000 }).toBeGreaterThan(0)
   await page.evaluate(() => document.fonts.ready)
+  // A block under the matrix can animate for ever: nav-item's "The count while it loads" pulses its
+  // placeholder (Δ-275, 56ebe18). While it runs, Chrome may draw a matrix label's text with grey
+  // antialiasing in one shot of a press and LCD in the other (436 pixels on a disabled "Commandes"),
+  // which reads as a press. Pausing it is not enough; stopping it is. No block holds a cell this file
+  // presses, so what is pressed and measured is unchanged.
+  await page.addStyleTag({ content: ".wb-block *, .wb-block *::before, .wb-block *::after { animation: none !important; }" })
 }
 
 // One test per page and quadrant for the enabled parts, and one per page for the disabled and pending
