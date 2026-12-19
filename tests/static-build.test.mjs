@@ -364,6 +364,14 @@ test("Toast redo: Ctrl+Shift+Z and Ctrl+Y redo what was undone, never in a field
   assert.equal(log.at(-1), "undo move")
 })
 
+test("Toast undo on a Mac: the action's title says ⌘Z (P-18)", () => {
+  const window = page(window_region(), { platform: "MacIntel" })
+  window.udStatic.toast.undo("Commande archivée", () => undefined)
+  const action = window.document.querySelector(".ud-toast .ud-toast-action")
+  assert.equal(action.getAttribute("title"), "⌘Z")
+  assert.equal(action.querySelector(".ud-kbd"), null)
+})
+
 test("Toast undo: Annuler undoes, Ctrl+Z undoes after the toast closed, never in a field, and a hold sends its change when it ends", async () => {
   const window = page(window_region())
   const doc = window.document
@@ -373,7 +381,10 @@ test("Toast undo: Annuler undoes, Ctrl+Z undoes after the toast closed, never in
   const action = toast.querySelector(".ud-toast-action")
   assert.equal(action.firstChild.textContent, "Annuler")
   assert.equal(action.getAttribute("aria-keyshortcuts"), "Control+Z Meta+Z")
-  assert.ok(action.querySelector(".ud-kbd-group"), "the Ctrl Z keys on the action")
+  // v5.2.0 (P-18): no keycaps on the action, which cost the toast's text its line; the shortcut is
+  // heard (aria-keyshortcuts) and shown on hover (title), in the platform's words.
+  assert.equal(action.querySelector(".ud-kbd-group, .ud-kbd"), null, "no keycaps on the action")
+  assert.equal(action.getAttribute("title"), "Ctrl+Z")
   action.click()
   await tick(window, 5)
   assert.deepEqual(undone, ["archive"])

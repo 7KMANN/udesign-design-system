@@ -1532,8 +1532,8 @@ html:has(.ud-dialog:modal, .ud-sheet:modal) { overflow: hidden; }
 .ud-dialog-close:focus-visible { outline: var(--focus-ring-width, 2px) solid var(--interactive-focus); outline-offset: var(--focus-ring-offset, 2px); }
 
 /* Toast: what just happened, at the bottom end of the screen, gone after --toast-duration, an
-   error when closed; an undo toast offers Annuler for --undo-window, with the Ctrl Z keys on a
-   mouse. One region in the page from the start, <div class="ud-toast-region" role="status"
+   error when closed; an undo toast offers Annuler for --undo-window, its keys (Ctrl+Z) in its title
+   and aria-keyshortcuts, with no keycaps (v5.2.0, P-18). One region in the page from the start, <div class="ud-toast-region" role="status"
    aria-label="Notifications"></div> (D-51); udStatic.toast() and udStatic.toast.undo() write the
    toasts into it, each a popover="manual" in the top layer, stacked by the script, and into
    ud-toast-slot, the open dialog's own region, while a dialog is open. Without popover the region is
@@ -1605,9 +1605,6 @@ html:has(.ud-dialog:modal, .ud-sheet:modal) { overflow: hidden; }
 }
 .ud-toast-actions { display: flex; flex-shrink: 0; align-items: center; gap: var(--space-2); margin-inline-start: auto; }
 .ud-toast-action { padding: 0 var(--control-padding-x-compact, 0.75rem); }
-@media (pointer: coarse) {
-  .ud-toast-action > .ud-kbd-group { display: none; }
-}
 .ud-toast-close { color: var(--muted-foreground); }
 /* The hold's bar shows only where motion is welcome: hidden under reduced motion, as Toaster's
    motion-reduce:hidden. Written as a no-preference block, so the tokens' task rule stays the

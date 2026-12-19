@@ -51,7 +51,15 @@ import {
 } from "../../registry/new-york/ui/undo-core"
 import { topDialog } from "./dialog"
 import { attr, esc, within } from "./html"
-import { markup as kbdMarkup } from "./kbd"
+import { kbdLabel, kbdPlatform } from "./kbd"
+
+// The undo's keys as the action's title (v5.2.0, P-18): "Ctrl+Z", or "⌘Z" on a Mac. No keycaps in the
+// toast: they cost its text the line. aria-keyshortcuts says them to a screen reader.
+function undoKeys(lang: ToastLanguage): string {
+  const platform = kbdPlatform()
+  const mod = kbdLabel("mod", platform, lang)
+  return platform === "mac" ? `${mod}Z` : `${mod}+Z`
+}
 
 export type ToastTone = "neutral" | "info" | "success" | "warning" | "danger" | "plain"
 
@@ -255,7 +263,7 @@ function toastElement(tone: ToastTone, title: string, options: { description?: s
       : `<span class="ud-badge ud-badge-icon ud-badge-${tone} ud-toast-icon" role="img"${attr("aria-label", TONE_WORDS[options.lang][tone])}></span>`
   const description = options.description ? `<p class="ud-toast-description">${esc(options.description)}</p>` : ""
   const action = options.action
-    ? `<button class="ud-btn ud-btn-ghost ud-toast-action" type="button" data-ud-toast-action${attr("aria-keyshortcuts", options.action.shortcut ? "Control+Z Meta+Z" : null)}>${esc(options.action.label)}${options.action.shortcut ? kbdMarkup({ keys: "mod+z", lang: options.lang }) : ""}</button>`
+    ? `<button class="ud-btn ud-btn-ghost ud-toast-action" type="button" data-ud-toast-action${attr("aria-keyshortcuts", options.action.shortcut ? "Control+Z Meta+Z" : null)}${attr("title", options.action.shortcut ? undoKeys(options.lang) : null)}>${esc(options.action.label)}</button>`
     : ""
   element.innerHTML =
     `${icon}<div class="ud-toast-text"><p class="ud-toast-title">${esc(title)}</p>${description}</div>` +

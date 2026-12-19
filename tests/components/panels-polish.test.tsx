@@ -1,9 +1,10 @@
 import * as React from "react"
-import { render, screen } from "@testing-library/react"
-import { describe, expect, it } from "vitest"
+import { act, render, screen, within } from "@testing-library/react"
+import { afterEach, describe, expect, it } from "vitest"
 
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog"
+import { Toaster, toast, undoStack } from "@/components/ui/toaster"
 
 // v5.2.0 slice 4 (panels, tokens and static, ECH-527): the registry half of its findings. The static
 // half is tests/component-css.test.mjs and tests/static-build.test.mjs; the browser half,
@@ -34,5 +35,30 @@ describe("a dialog's title and its alert's (P-16)", () => {
       </Alert>,
     )
     expect(screen.getByText("L'action a échoué").className).toContain("text-[length:var(--text-body)]")
+  })
+})
+
+// P-18: the undo toast is read in a glance, and the Ctrl and Z keycaps beside "Annuler" cost its text
+// the line. The keys stay where they are heard and hovered: aria-keyshortcuts, and a tooltip title in
+// the platform's words (Ctrl+Z, or ⌘Z on a Mac).
+describe("the undo toast's action (P-18)", () => {
+  afterEach(() => {
+    act(() => {
+      toast.dismiss()
+    })
+    undoStack.clear()
+  })
+
+  it("shows no keycaps; the shortcut is in aria-keyshortcuts and in its title", async () => {
+    render(<Toaster />)
+    act(() => {
+      toast.undo("Commande archivée", () => undefined, { description: "UD-1042, casquettes marine" })
+    })
+    const shown = await screen.findByText("Commande archivée")
+    const box = shown.closest('[data-slot="toast"]') as HTMLElement
+    const action = within(box).getByRole("button", { name: "Annuler" })
+    expect(action.querySelector('[data-slot="kbd-group"], kbd')).toBeNull()
+    expect(action).toHaveAttribute("aria-keyshortcuts", "Control+Z Meta+Z")
+    expect(action).toHaveAttribute("title", "Ctrl+Z")
   })
 })
