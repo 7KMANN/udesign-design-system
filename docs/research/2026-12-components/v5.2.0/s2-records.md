@@ -91,3 +91,22 @@ numbers them), any DESIGN.md sentence, and what the lead must do that this slice
   `tests/contrast.test.mjs` (muted text on the sidebar, its current item, the page, a card, muted).
 - Baselines: every ops page at 1440 shows nav counts (`ops-*-1440-operations-*`), and the queue's
   empty state; see the baseline section.
+
+## P-17: the record header's title row wraps
+
+- **CHANGELOG, Fixed:** `app-shell` `AppShellHeader`: the title row wraps (`flex-wrap`, 4px between
+  lines). The status icon stays at the title's start and the badge drops under a long title instead
+  of squeezing it (at 375 the title was squeezed to about 150px and wrapped to three lines). `status`
+  is documented as an icon only; the record's one box is the `badge`, after the title.
+- **CHANGELOG, Changed (workbench):** `?component=app-shell-header`: the record examples show one
+  status after the title and the category ("Brodé") in the line under it, as the record page does;
+  a new example "Record, a long title, 375px".
+- **Decision, `Δ-?` (proposed, under D-102 and D-75):** "In a record's header the status is the one
+  box, after the title; the title row wraps so it drops under a long title. The slot before the
+  title takes an icon only. A category is words in the description."
+- **DESIGN.md**, the D-102 record header sentence ("a status icon before it, a trailing badge"):
+  add "the row wraps, so the badge drops under a long title; the slot before the title is an icon,
+  never a chip".
+- **Not done, not mine:** `showcase/src/workbench/specs/presence.tsx` (no slice owns it) still puts a
+  "Brodé" tag after the title of its header example. The same fix (the category into the
+  description) applies when someone owns it.

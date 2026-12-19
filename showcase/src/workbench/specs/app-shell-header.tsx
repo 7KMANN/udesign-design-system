@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { Copy, Ellipsis } from 'lucide-react';
 import { AppShell, AppShellHeader, AppShellPane, AppShellPanes } from '@/components/ui/app-shell';
-import { Badge } from '@/components/ui/badge';
 import { Breadcrumbs, type BreadcrumbItem } from '@/components/ui/breadcrumbs';
 import { Button } from '@/components/ui/button';
 import { IconButton } from '@/components/ui/icon-button';
@@ -59,16 +58,17 @@ const Tabs = () => (
 );
 
 /** A record page's top, as a product composes it. */
-function RecordHeader({ phone = false, tabs = true }: { phone?: boolean; tabs?: boolean }) {
+function RecordHeader({ phone = false, tabs = true, title = '48 casquettes brodées' }: { phone?: boolean; tabs?: boolean; title?: string }) {
   return (
     <AppShellHeader
       breadcrumbs={<Breadcrumbs items={TRAIL} lang="fr" />}
       actions={<Actions fold={phone} />}
       accent={<Button>Facturer</Button>}
-      title="48 casquettes brodées"
-      status={<Status />}
-      badge={<Badge tone="neutral">Brodé</Badge>}
-      description="Club de soccer Les Faucons, livrée le 18 décembre"
+      title={title}
+      // v5.2.0 (P-17): the status is the one box, after the title; the category is words in the line
+      // under it (D-75), and the status slot before the title is for an icon only.
+      badge={<Status />}
+      description="Brodé · Club de soccer Les Faucons, livrée le 18 décembre"
       tabs={tabs ? <Tabs /> : undefined}
     />
   );
@@ -99,7 +99,8 @@ export default examplePage({
   rules: [
     'D-102 (proposed): a new decision beside D-52, the top of a record page; AppShellHeader ships in app-shell',
     'Breadcrumbs first, the actions on the right, the accent last in the first row from 768px; under 768px the accent goes full width under the title and the actions fold into "•••"',
-    'The title is the page\'s h1 at --text-h1 (20/600 in operations), with its status chip before it and its tag after it (D-107: one box, the status)',
+    'The title is the page\'s h1 at --text-h1 (20/600 in operations), its status the one box after it (D-107, D-75); a category is words in the line under it',
+    'P-17 (v5.2.0, proposed): the title row wraps, so the status drops under a long title instead of squeezing it; the status slot before the title takes an icon only',
     'Rule 14: one accent button at most on the page',
     'The tabs\' line replaces the header\'s bottom rule; without tabs the header keeps the toolbar\'s divider',
     'D-69 (proposed): it sits on the work panel\'s top, as the toolbar: the card fill, the rim from md, the panel\'s hover ladder',
@@ -121,6 +122,16 @@ export default examplePage({
         <FramedExample component="app-shell-header" example="Record, 375px" title="AppShellHeader, a record at 375px" pin="operations" width={375} height="26rem">
           <Shell>
             <RecordHeader phone />
+          </Shell>
+        </FramedExample>
+      ),
+    },
+    {
+      name: 'Record, a long title, 375px',
+      render: () => (
+        <FramedExample component="app-shell-header" example="Record, a long title, 375px" title="AppShellHeader, a record with a long title at 375px" pin="operations" width={375} height="28rem">
+          <Shell>
+            <RecordHeader phone title="Trousse du personnel : t-shirts, casquettes et tabliers brodés" />
           </Shell>
         </FramedExample>
       ),

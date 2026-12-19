@@ -2,6 +2,7 @@ import * as React from "react"
 import { fireEvent, render, screen } from "@testing-library/react"
 import { afterEach, describe, expect, it, vi } from "vitest"
 
+import { AppShellHeader } from "@/components/ui/app-shell"
 import { EMPTY_STATE_WORDS, EmptyState } from "@/components/ui/empty-state"
 
 // v5.2.0 slice s2, "Figures and records" (ECH-527): the findings of
@@ -33,5 +34,32 @@ describe("EmptyState says what clears the list (P-22)", () => {
     expect(screen.getByRole("button", { name: "Clear filters" })).toBeInTheDocument()
     rerender(<EmptyState cause="no-results" lang="en" clears="search" words={{ clearSearch: "Show every job" }} onClear={() => undefined} />)
     expect(screen.getByRole("button", { name: "Show every job" })).toBeInTheDocument()
+  })
+})
+
+describe("AppShellHeader's title row wraps instead of squeezing the title (P-17)", () => {
+  it("keeps the status icon with the title and lets the badge drop under a long title", () => {
+    const { container } = render(
+      <AppShellHeader
+        title="Kit du personnel : t-shirts, casquettes et tabliers brodés pour les trois succursales"
+        status={<svg aria-label="En production" role="img" />}
+        badge={<span>En production</span>}
+        description="Café Boréal"
+      />,
+    )
+    const title = container.querySelector('[data-slot="app-shell-header-title"]') as HTMLElement
+    const badge = container.querySelector('[data-slot="app-shell-header-badge"]') as HTMLElement
+    const status = container.querySelector('[data-slot="app-shell-header-status"]') as HTMLElement
+    const row = badge.parentElement as HTMLElement
+    // The row wraps, with a small gap between its lines.
+    expect(row).toHaveClass("flex", "flex-wrap", "gap-y-1")
+    // The status and the title are one item of the row, which never wraps inside: the icon stays at the
+    // title's start, the title shrinks and wraps its words, and only the badge drops to the next line.
+    const lead = title.parentElement as HTMLElement
+    expect(lead).toBe(status.parentElement)
+    expect(lead.parentElement).toBe(row)
+    expect(lead).toHaveClass("flex", "min-w-0", "items-center")
+    expect(lead.className).not.toMatch(/flex-wrap/)
+    expect([...row.children]).toEqual([lead, badge])
   })
 })
