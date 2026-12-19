@@ -5,6 +5,7 @@ import { render, screen, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { afterEach, describe, expect, it, vi } from "vitest"
 
+import { BulkBar } from "@/components/ui/bulk-bar"
 import { Checkbox } from "@/components/ui/checkbox"
 import { DataTable, dataTableColumns, type DataTableMobileContext, type DataTableProps } from "@/components/ui/data-table"
 import { EditGrid, editGridColumns } from "@/components/ui/edit-grid"
@@ -292,5 +293,25 @@ describe("P-08: a header's glyph shows on hover or focus, the sorted arrow alway
     expect(hidden).toMatch(/opacity:\s*0/)
     expect(css).toMatch(/@media \(hover: hover\) \{\s*th:not\(\[aria-sort="ascending"\]\):not\(\[aria-sort="descending"\]\) > \.ud-table-sort:not\(:hover\):not\(:focus-visible\)::after/)
     expect(body(".ud-table-sort::after")).toMatch(/transition:\s*opacity/)
+  })
+})
+
+// P-14: on a desk the floating bar's resting place keeps room for its own sticky offset, so the end of
+// the list scrolls clear of it with a --space-4 gap; the bar in a header (placement "bar") is unchanged.
+describe("P-14: the floating bulk bar leaves the last row in view", () => {
+  function Ticked({ placement }: { placement?: "float" | "bar" }) {
+    const selection = useSelection({ ids: ["J-1", "J-2"] })
+    React.useEffect(() => selection.toggle("J-1"), []) // eslint-disable-line react-hooks/exhaustive-deps
+    return <BulkBar selection={selection} actions={[{ id: "archive", label: "Archiver", onSelect: () => undefined }]} placement={placement} />
+  }
+
+  it("adds its sticky offset below itself from 768px", () => {
+    const { container, unmount } = render(<Ticked />)
+    const bar = container.querySelector('[data-slot="bulk-bar"]')!
+    expect(bar.className).toContain("sticky bottom-[calc(var(--space-4)+var(--safe-area-bottom,0px))]")
+    expect(bar.className).toContain("md:mb-[calc(var(--space-4)+var(--safe-area-bottom,0px))]")
+    unmount()
+    const { container: header } = render(<Ticked placement="bar" />)
+    expect(header.querySelector('[data-slot="bulk-bar"]')!.className).not.toContain("md:mb-")
   })
 })

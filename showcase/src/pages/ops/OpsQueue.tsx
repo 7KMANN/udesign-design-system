@@ -936,6 +936,9 @@ export function OpsQueue() {
                         owner. A press on the row opens the peek; the two Pickers work in place. */}
                     <ListRows
                       id={LIST_ID}
+                      // The list takes the pane's free height, so the bulk bar rests at the pane's foot and
+                      // keeps its own 16 above: the last row scrolls clear of it (v5.2.0 P-14).
+                      className="grow"
                       aria-label={VIEW_TITLE[view]}
                       selection={selection}
                       // The peek keeps a job a filter hides, and the list then has no highlight; a job that
@@ -1023,7 +1026,7 @@ export function OpsQueue() {
                     // Move and Assign in the bar; Archive goes with Delete in "•••", the two that take
                     // rows away (Δ-150).
                     visible={{ desk: 2, phone: 1 }}
-                    className="mt-auto mb-[var(--space-4)]"
+                    className="mb-[var(--space-4)]"
                     data-testid="queue-bulk-bar"
                     actions={[
                       {
