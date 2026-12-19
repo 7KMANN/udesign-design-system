@@ -144,3 +144,21 @@ test("ud-divided separates a phone list that is not ListRows; from 768px only wi
   await page.locator("#personnes-inscrites").evaluate((list) => list.setAttribute("data-divided", "always"))
   expect(await lines()).toEqual([false, true, true])
 })
+
+// Q-13: the list-row page's static row (a machine with its switch, keys="none"): Tab from its title
+// reaches its control, and Space on its title presses it.
+test("a static row's control has a keyboard route: Tab from the title, and Space on it (Q-13)", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 })
+  await page.goto("/?component=list-row&design=operations&theme=light")
+  await expect(page.getByTestId("workbench")).toBeVisible({ timeout: 30_000 })
+  const row = page.locator('td[data-wb-kind="react"][data-state="rest"][data-example="Nothing to open"] [data-slot="list-row"]').first()
+  await row.scrollIntoViewIfNeeded()
+  const title = row.locator('[data-slot="list-row-title"]')
+  await title.focus()
+  await page.keyboard.press("Tab")
+  await expect(row.getByRole("button", { name: "Arrêter" })).toBeFocused()
+  await title.focus()
+  await page.keyboard.press("Space")
+  await expect(row.getByTestId("machine-state")).toHaveText("Arrêtée")
+  await expect(title).toBeFocused()
+})

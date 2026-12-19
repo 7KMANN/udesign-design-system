@@ -1,9 +1,12 @@
 import * as React from "react"
-import { act, render, screen, within } from "@testing-library/react"
-import { afterEach, describe, expect, it } from "vitest"
+import { act, fireEvent, render, screen, within } from "@testing-library/react"
+import { afterEach, describe, expect, it, vi } from "vitest"
 
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
+import { ContextMenu, ContextMenuContent, ContextMenuTrigger } from "@/components/ui/context-menu"
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog"
+import { ListRow, ListRows } from "@/components/ui/list-row"
+import { MenuItem } from "@/components/ui/menu"
 import { Table, TableBody, TableCaption, TableCell, TableRow } from "@/components/ui/table"
 import { Toaster, toast, undoStack } from "@/components/ui/toaster"
 
@@ -78,5 +81,76 @@ describe("a table's caption (Q-12)", () => {
       </Table>,
     )
     expect(screen.getByText("Articles sous le seuil").className).toContain("text-start")
+  })
+})
+
+// Q-13: a static row (Δ-261, nothing to open) has no peek and often no context menu, so its only control
+// had no keyboard route once ListRows took it out of the Tab order (WCAG 2.1.1). Space on its title
+// presses its first control; with no context menu around the list, its controls stay in the Tab order.
+describe("a static row's keyboard route (Q-13)", () => {
+  function Machine({ onSwitch, onOpen, keys = "none" }: { onSwitch: () => void; onOpen?: () => void; keys?: "none" | "list" }) {
+    return (
+      <ListRows aria-label="Machines" keys={keys}>
+        <ListRow
+          value="m1"
+          title="Brother PR1050X"
+          onOpen={onOpen}
+          controls={
+            <>
+              <button type="button" disabled>
+                Éteinte
+              </button>
+              <button type="button" onClick={onSwitch}>
+                Arrêter
+              </button>
+              <button type="button">Réglages</button>
+            </>
+          }
+        />
+      </ListRows>
+    )
+  }
+
+  it("Space on the title presses the row's first control that works, and the page does not scroll", () => {
+    const onSwitch = vi.fn()
+    render(<Machine onSwitch={onSwitch} />)
+    const title = screen.getByText("Brother PR1050X")
+    act(() => title.focus())
+    const space = fireEvent.keyDown(title, { key: " ", code: "Space" })
+    expect(onSwitch).toHaveBeenCalledTimes(1)
+    expect(space, "Space's scroll is held").toBe(false)
+    fireEvent.keyDown(title, { key: "Enter" })
+    expect(onSwitch).toHaveBeenCalledTimes(1)
+  })
+
+  it("with no context menu its controls stay in the Tab order", () => {
+    render(<Machine onSwitch={() => undefined} keys="list" />)
+    const row = screen.getByText("Brother PR1050X").closest("li")!
+    expect(within(row).getByRole("button", { name: "Arrêter" })).not.toHaveAttribute("tabindex", "-1")
+    expect(within(row).getByRole("button", { name: "Réglages" })).not.toHaveAttribute("tabindex", "-1")
+  })
+
+  it("a row that opens keeps the one Tab stop, and Space on its title presses nothing", () => {
+    const onSwitch = vi.fn()
+    render(<Machine onSwitch={onSwitch} onOpen={() => undefined} />)
+    const row = screen.getByRole("button", { name: "Brother PR1050X" }).closest("li")!
+    expect(within(row).getByRole("button", { name: "Arrêter" })).toHaveAttribute("tabindex", "-1")
+    fireEvent.keyDown(screen.getByRole("button", { name: "Brother PR1050X" }), { key: " " })
+    expect(onSwitch).not.toHaveBeenCalled()
+  })
+
+  it("a static row in a list with a context menu leaves its controls to the menu, out of the Tab order", () => {
+    render(
+      <ContextMenu>
+        <ContextMenuTrigger className="contents">
+          <Machine onSwitch={() => undefined} keys="list" />
+        </ContextMenuTrigger>
+        <ContextMenuContent>
+          <MenuItem>Arrêter</MenuItem>
+        </ContextMenuContent>
+      </ContextMenu>,
+    )
+    const row = screen.getByText("Brother PR1050X").closest("li")!
+    expect(within(row).getByRole("button", { name: "Arrêter" })).toHaveAttribute("tabindex", "-1")
   })
 })

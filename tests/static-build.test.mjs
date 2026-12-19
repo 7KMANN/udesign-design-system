@@ -790,6 +790,27 @@ test("Filter bar, the phone's form: the sheet holds the chips while open, its ev
   })
 })
 
+// v5.2.0 (Q-13): a static row (Δ-261, nothing to open) has no peek: Space on its title presses its first
+// control that works, as ListRow's does; its controls are in the Tab order already (no menu here).
+test("List row: Space on a static row's title presses its first control that works (Q-13)", () => {
+  const window = page(`<div class="ud-list-rows"><ul aria-label="Machines">
+    <li class="ud-list-row" data-static=""><span class="ud-list-row-title" tabindex="0">Brother PR1050X</span><span class="ud-list-row-controls"><button type="button" class="ud-btn ud-btn-ghost" disabled>Éteinte</button><button type="button" class="ud-btn ud-btn-ghost" id="stop">Arrêter</button></span></li>
+    <li class="ud-list-row" data-static="" data-disabled=""><span class="ud-list-row-title" tabindex="0" aria-disabled="true">Epson F2100</span><span class="ud-list-row-controls"><button type="button" class="ud-btn ud-btn-ghost" id="off">Démarrer</button></span></li>
+    <li class="ud-list-row"><a class="ud-list-row-title" href="#j">UD-1042</a><span class="ud-list-row-controls"><button type="button" class="ud-btn ud-btn-ghost" id="owner">Maya</button></span></li>
+  </ul></div>`)
+  const doc = window.document
+  const pressed = []
+  for (const id of ["stop", "off", "owner"]) doc.getElementById(id).addEventListener("click", () => pressed.push(id))
+  const [machine, off, job] = doc.querySelectorAll(".ud-list-row-title")
+  const space = (target) => target.dispatchEvent(new window.KeyboardEvent("keydown", { key: " ", bubbles: true, cancelable: true }))
+  assert.equal(space(machine), false, "Space's scroll is held")
+  assert.deepEqual(pressed, ["stop"], "the first control that works")
+  space(off)
+  space(job)
+  assert.deepEqual(pressed, ["stop"], "a disabled row and a row that opens press nothing")
+  assert.equal(doc.getElementById("stop").hasAttribute("tabindex"), false, "its control keeps its Tab stop")
+})
+
 test("the catalog's filter row is the markup udStatic.markup.filterBar writes (Δ-282)", () => {
   const window = page("")
   const html = window.udStatic.markup.filterBar({

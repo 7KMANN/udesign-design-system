@@ -18,12 +18,15 @@ import { useShortcut } from "@/components/ui/use-shortcut"
 // - A row with nothing to open (no href, no onOpen: a machine with its switch) is static (v5.1.0,
 //   Δ-261 proposed): its title is text, a <span> with the same Tab stop, description and keys, and
 //   the row takes no pointer hand, no hover and no press. Enter and O open nothing; J, K, the long
-//   press and the ticks work as on any row.
+//   press and the ticks work as on any row. It has no peek, so its controls need a keyboard route of
+//   their own (v5.2.0, Q-13): Space on its title presses its first control that works, where Space
+//   ticks nothing, and with no ContextMenu around the list its controls stay in the Tab order.
 // - A list, not a grid or a listbox: a listbox may not hold the check and the pickers, and a grid's
 //   cell navigation is the edit grid's (wave 5). Every control keeps its own role.
 // - One Tab stop: the highlighted row's title (roving tabindex). The check, the controls and the
 //   actions are tabindex -1, reached by the keys (X or Space, S, A), the row's context menu (Shift+F10)
-//   and the peek. tabStop="check" makes the check the Tab stop instead (the task tool, D-65 rule 9).
+//   and the peek; a static row with no context menu keeps its controls (Q-13). tabStop="check" makes
+//   the check the Tab stop instead (the task tool, D-65 rule 9).
 // - J and K (or the arrows) move the highlight, which is apart from the ticks: J and K never tick, a
 //   tick never moves the highlight. A click on the title sets it; a press on the check, hover and a
 //   Shift or Ctrl tick never do. When the highlighted row leaves, the highlight moves to the next row,
@@ -74,6 +77,8 @@ function longPressPointer(pointerType: string): boolean {
   return typeof window !== "undefined" && typeof window.matchMedia === "function" && window.matchMedia("(max-width: 767.98px)").matches
 }
 
+// The area a ContextMenu opens on (context-menu.tsx): around a list, its rows' controls are reached by the menu.
+const CONTEXT_MENU_AREA = "[data-slot=context-menu-trigger]"
 const FOCUSABLE ='button, a[href], input, select, textarea, [tabindex]:not([tabindex="-1"]), [role="button"], [role="checkbox"], [role="combobox"]'
 const ITEM = '[data-slot="list-row"], [data-slot="list-row-group-toggle"]'
 const CONTROLS = '[data-slot="list-row-controls"], [data-slot="list-row-actions"]'
@@ -257,21 +262,35 @@ const ListRows = React.forwardRef<HTMLDivElement, ListRowsProps>(
     })
 
     // The controls and the actions are reached by keys, the context menu and the peek: never by Tab.
-    // A control that renders later, or sets its own tabindex again, is caught by the observer.
+    // A control that renders later, or sets its own tabindex again, is caught by the observer. A static
+    // row has no peek: with no ContextMenu around the list, its controls keep their Tab stop (v5.2.0,
+    // Q-13), and one taken before the row turned static gets its own tabindex back.
     React.useEffect(() => {
       const root = rootRef.current
       if (!root) return
+      const taken = new WeakMap<HTMLElement, string | null>()
       const untab = () => {
+        const menu = Boolean(root.closest(CONTEXT_MENU_AREA))
         root.querySelectorAll<HTMLElement>('[data-slot="list-row-controls"], [data-slot="list-row-actions"]').forEach((slot) => {
+          const keep = !menu && Boolean(slot.closest('[data-slot="list-row"]')?.hasAttribute("data-static"))
           slot.querySelectorAll<HTMLElement>(FOCUSABLE).forEach((node) => {
-            if (node.getAttribute("tabindex") !== "-1") node.setAttribute("tabindex", "-1")
+            if (keep) {
+              if (!taken.has(node)) return
+              const own = taken.get(node) ?? null
+              taken.delete(node)
+              if (own === null) node.removeAttribute("tabindex")
+              else node.setAttribute("tabindex", own)
+            } else if (node.getAttribute("tabindex") !== "-1") {
+              taken.set(node, node.getAttribute("tabindex"))
+              node.setAttribute("tabindex", "-1")
+            }
           })
         })
       }
       untab()
       if (typeof MutationObserver === "undefined") return
       const observer = new MutationObserver(untab)
-      observer.observe(root, { subtree: true, childList: true, attributes: true, attributeFilter: ["tabindex"] })
+      observer.observe(root, { subtree: true, childList: true, attributes: true, attributeFilter: ["tabindex", "data-static"] })
       return () => observer.disconnect()
     }, [])
 
@@ -858,6 +877,16 @@ const ListRow = React.forwardRef<HTMLLIElement, ListRowProps>(
       },
       onKeyDown: (event: React.KeyboardEvent<HTMLElement>) => {
         spaceTook.current = event.key === " " && context.spaceTicks
+        // A static row's Space, where it ticks nothing, presses its first control that works (Q-13).
+        if (isStatic && event.key === " " && !context.spaceTicks && !event.defaultPrevented && !disabled) {
+          const control = event.currentTarget
+            .closest('[data-slot="list-row"]')
+            ?.querySelector<HTMLElement>('[data-slot="list-row-controls"] :is(button, a[href], input, select, [role="button"], [role="switch"], [role="checkbox"], [role="combobox"]):not(:disabled):not([aria-disabled="true"])')
+          if (control) {
+            event.preventDefault()
+            control.click()
+          }
+        }
       },
       // Space ticked on the way down (ListRows' keys): its key up must not click the title open.
       onKeyUp: (event: React.KeyboardEvent<HTMLElement>) => {

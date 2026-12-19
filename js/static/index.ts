@@ -33,6 +33,8 @@
                          Its phone form (v5.2.0, Q-08, filterBar({ drawer: true })): "Filtres (n)" opens
                          the chips in a bottom sheet; "Effacer" sends a cancelable "ud-filter-clear"
                          { fields }.
+   ud-list-row           a static row (data-static, Δ-261): Space on its title presses its first control
+                         that works (v5.2.0, Q-13); its controls stay in the Tab order.
    ud-code-block         markup only (v5.1.0, Δ-283): the code exactly as written; its copy is a ud-copy.
    ud-metric-card        markup only (v5.1.0, Δ-284): MetricCard's figure, change, arrow and hidden word.
 
@@ -53,6 +55,7 @@ import { markup as copyMarkup, mount as mountCopy } from "./copy"
 import { close, confirmMarkup, markup as dialogMarkup, mount as mountDialogs, open, sheetMarkup } from "./dialog"
 import { addMarkup as filterAddMarkup, barMarkup as filterBarMarkup, chipMarkup as filterChipMarkup, mount as mountFilterBars } from "./filter-bar"
 import { markup as kbdMarkup, mount as mountKbd } from "./kbd"
+import { mount as mountListRows } from "./list-row"
 import { markup as metricCardMarkup } from "./metric-card"
 import { markup as productTileMarkup } from "./product-tile"
 import { mount as mountToasts, redoLast, toast, markup as toastRegionMarkup, undoLast } from "./toast"
@@ -68,6 +71,7 @@ function mount(root: ParentNode = document): void {
   mountKbd(root)
   mountAlerts(root)
   mountFilterBars(root)
+  mountListRows(root)
 }
 
 const udStatic = {
