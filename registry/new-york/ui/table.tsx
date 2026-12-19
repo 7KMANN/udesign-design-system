@@ -165,7 +165,10 @@ const sortIcons = { ascending: ArrowUp, descending: ArrowDown, none: ChevronsUpD
 // A sortable header is a ghost button set flush with its column's text: the arrow after the label,
 // before it in a numeric column so the labels line up with the figures. aria-sort tells a screen
 // reader the order; the eye gets the arrow and the label in the text colour. Only the sorted
-// column carries aria-sort (ARIA 1.2).
+// column carries aria-sort (ARIA 1.2). On a mouse an unsorted column's ⇅ rests hidden and shows on
+// the header's hover or focus (v5.2.0 P-08): only the sorted arrow is worth showing at rest. It only
+// fades, so the label never moves; touch, which has no hover, keeps it shown.
+const unsortedGlyph = "[@media(hover:hover)]:opacity-0 group-hover/head:opacity-100 group-focus-visible/head:opacity-100 transition-opacity duration-[var(--motion-duration-fast)] ease-[var(--motion-easing-standard)]"
 const TableHead = React.forwardRef<HTMLTableCellElement, TableHeadProps>(
   ({ children, className, numeric: isNumeric, onSort, sort, sticky, stickyOffset, stickyEdge, style, ...props }, ref) => {
     const sorted = sort === "ascending" || sort === "descending"
@@ -173,9 +176,9 @@ const TableHead = React.forwardRef<HTMLTableCellElement, TableHeadProps>(
     return (
       <th ref={ref} data-slot="table-head" aria-sort={sorted ? sort : undefined} {...stickyProps({ sticky, stickyOffset, stickyEdge }, style)} className={cn("h-[var(--table-head-height,var(--row-height,var(--touch-target-min)))] px-[var(--cell-padding-x,1rem)] text-left align-middle font-medium text-[var(--muted-foreground)]", isNumeric && "text-right", sticky === "start" && cn(stickyCell, "[thead_&[data-sticky]]:z-[calc(var(--z-sticky,10)+1)] [thead_&[data-sticky]]:bg-[var(--table-surface,var(--card-fill,var(--card)))]"), className)} {...props}>
         {onSort ? (
-          <Button type="button" variant="ghost" size="compact" data-sorted={sorted || undefined} onClick={onSort} className={cn("-mx-2 gap-1 px-2 text-[length:inherit] leading-[inherit] text-[var(--muted-foreground)] data-[sorted]:text-[var(--foreground)]", isNumeric && "flex-row-reverse")}>
+          <Button type="button" variant="ghost" size="compact" data-sorted={sorted || undefined} onClick={onSort} className={cn("group/head -mx-2 gap-1 px-2 text-[length:inherit] leading-[inherit] text-[var(--muted-foreground)] data-[sorted]:text-[var(--foreground)]", isNumeric && "flex-row-reverse")}>
             {children}
-            <Icon className="size-4 shrink-0" aria-hidden="true" />
+            <Icon className={cn("size-4 shrink-0", !sorted && unsortedGlyph)} aria-hidden="true" />
           </Button>
         ) : (
           children

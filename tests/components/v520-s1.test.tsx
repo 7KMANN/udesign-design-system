@@ -7,7 +7,9 @@ import { afterEach, describe, expect, it, vi } from "vitest"
 
 import { Checkbox } from "@/components/ui/checkbox"
 import { DataTable, dataTableColumns, type DataTableMobileContext, type DataTableProps } from "@/components/ui/data-table"
+import { EditGrid, editGridColumns } from "@/components/ui/edit-grid"
 import { ListRow, ListRowMeta } from "@/components/ui/list-row"
+import { Table, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { useSelection } from "@/components/ui/use-selection"
 
 // v5.2.0 slice s1, selection and tables (ECH-527; docs/research/2026-12-components/v5.2.0-review).
@@ -230,5 +232,65 @@ describe("P-20: the phone list keeps the table's groups", () => {
     expect(onFoldedChange).toHaveBeenCalledWith(["waiting"])
     expect(container.querySelector<HTMLButtonElement>('[data-slot="list-row-group-toggle"]')).toHaveAttribute("aria-expanded", "false")
     expect(groupRows(container)[0]).toEqual([])
+  })
+})
+
+type GridLine = { id: string; line: string; qty: number | null }
+const gridCol = editGridColumns<GridLine>()
+const GRID_COLUMNS = gridCol.columns([
+  gridCol.accessor("line", { meta: { label: "Ligne", kind: "text", width: 200 } }),
+  gridCol.accessor("qty", { meta: { label: "Qté", kind: "number", width: 96 } }),
+])
+
+// P-08 (tables and the grid; the nav chevrons are slice s3's): only the sorted column's arrow shows at
+// rest. On a mouse an unsorted header's glyph appears on hover or focus, the grid's chevron also while
+// its menu is open; the glyph only fades, so the label never moves. Touch keeps them shown.
+describe("P-08: a header's glyph shows on hover or focus, the sorted arrow always", () => {
+  const atRest = "[@media(hover:hover)]:opacity-0"
+
+  it("hides the unsorted header's ⇅ at rest and keeps the sorted arrow", () => {
+    render(
+      <Table>
+        <TableHeader>
+          <TableRow>
+            <TableHead sort="none" onSort={() => undefined}>
+              Client
+            </TableHead>
+            <TableHead sort="ascending" onSort={() => undefined}>
+              Qté
+            </TableHead>
+          </TableRow>
+        </TableHeader>
+      </Table>,
+    )
+    const client = screen.getByRole("button", { name: "Client" })
+    expect(client.className).toContain("group/head")
+    const glyph = client.querySelector("svg")!
+    for (const name of [atRest, "group-hover/head:opacity-100", "group-focus-visible/head:opacity-100", "transition-opacity"]) expect(glyph.getAttribute("class")).toContain(name)
+    expect(screen.getByRole("button", { name: "Qté" }).querySelector("svg")!.getAttribute("class")).not.toContain("opacity-0")
+  })
+
+  it("hides the grid header's chevron at rest, and keeps it while the menu is open", () => {
+    render(
+      <EditGrid<GridLine>
+        aria-label="Coûts"
+        data={[{ id: "a", line: "Broderie poitrine", qty: 24 }]}
+        columns={GRID_COLUMNS}
+        getRowId={(line) => line.id}
+        onCommit={() => undefined}
+      />,
+    )
+    const trigger = screen.getByRole("button", { name: /Ligne/ })
+    expect(trigger.className).toContain("group/head")
+    const chevron = [...trigger.querySelectorAll("svg")].at(-1)!
+    for (const name of [atRest, "group-hover/head:opacity-60", "group-focus-visible/head:opacity-60", "group-data-[popup-open]/head:opacity-60", "transition-opacity"])
+      expect(chevron.getAttribute("class")).toContain(name)
+  })
+
+  it("hides the static ud-table-sort's ⇅ at rest on a mouse, never the sorted arrow", () => {
+    const hidden = body('th:not([aria-sort="ascending"]):not([aria-sort="descending"]) > .ud-table-sort:not(:hover):not(:focus-visible)::after')
+    expect(hidden).toMatch(/opacity:\s*0/)
+    expect(css).toMatch(/@media \(hover: hover\) \{\s*th:not\(\[aria-sort="ascending"\]\):not\(\[aria-sort="descending"\]\) > \.ud-table-sort:not\(:hover\):not\(:focus-visible\)::after/)
+    expect(body(".ud-table-sort::after")).toMatch(/transition:\s*opacity/)
   })
 })

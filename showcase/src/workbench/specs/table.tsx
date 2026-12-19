@@ -255,6 +255,7 @@ export default examplePage({
   source: 'registry/new-york/ui/table.tsx',
   rules: [
     'Rule 2: "A TableRow has no press state."',
+    'v5.2.0 P-08: on a mouse an unsorted header’s ⇅ rests hidden and shows on hover or focus; the sorted arrow always shows; touch keeps them all',
     'D-19, DESIGN.md "Typography": "mark a column of figures with TableHead numeric and TableCell numeric"',
     'DESIGN.md "Interaction states": "Selected state needs more than a subtle color shift. Use a clear boundary, marker, or text state."',
     'DESIGN.md "Contrast and accessibility": "Tables require useful headers and should include a caption when surrounding context does not name the dataset."',

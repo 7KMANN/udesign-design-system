@@ -1106,7 +1106,7 @@ function EditGridInner<TData extends RowData>(
                 tabIndex={tab(HEADER, column.id)}
                 aria-label={words.columnMenu(meta.label)}
                 className={cn(
-                  "w-full max-w-full justify-start gap-1 px-2 text-[length:inherit] leading-[inherit] font-medium text-[var(--muted-foreground)] data-[sorted]:text-[var(--foreground)] focus-visible:outline-offset-[calc(var(--focus-ring-width,2px)*-1)]",
+                  "group/head w-full max-w-full justify-start gap-1 px-2 text-[length:inherit] leading-[inherit] font-medium text-[var(--muted-foreground)] data-[sorted]:text-[var(--foreground)] focus-visible:outline-offset-[calc(var(--focus-ring-width,2px)*-1)]",
                   isFigure(meta) && meta.align !== "start" && "flex-row-reverse",
                 )}
                 data-sorted={sort ? "" : undefined}
@@ -1115,7 +1115,12 @@ function EditGridInner<TData extends RowData>(
           >
             <span className="min-w-0 truncate">{meta.label}</span>
             {sort ? <SortIcon className="size-4 shrink-0" aria-hidden="true" /> : null}
-            <ChevronDown className="size-3.5 shrink-0 opacity-60" aria-hidden="true" />
+            {/* The menu's chevron rests hidden on a mouse (v5.2.0 P-08): it shows on the header's hover or
+                focus and while its menu is open, and only fades, so the label never moves. */}
+            <ChevronDown
+              className="size-3.5 shrink-0 opacity-60 [@media(hover:hover)]:opacity-0 group-hover/head:opacity-60 group-focus-visible/head:opacity-60 group-data-[popup-open]/head:opacity-60 transition-opacity duration-[var(--motion-duration-fast)] ease-[var(--motion-easing-standard)]"
+              aria-hidden="true"
+            />
           </MenuTrigger>
           <MenuContent aria-label={words.columnMenu(meta.label)}>
             <MenuItem icon={<ArrowUp />} onClick={() => setSorting([{ id: column.id, desc: false }])}>
