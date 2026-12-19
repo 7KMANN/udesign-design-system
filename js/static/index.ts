@@ -32,6 +32,8 @@
                          { field }, then takes the chip away. The page applies the filters itself.
    ud-code-block         markup only (v5.1.0, Δ-283): the code exactly as written; its copy is a ud-copy.
    ud-metric-card        markup only (v5.1.0, Δ-284): MetricCard's figure, change, arrow and hidden word.
+   ud-board              marks the end that hides columns (data-overflow-end, and data-overflow-start
+                         once scrolled), which fades (v5.2.0); no moves.
 
    udStatic.open(id), udStatic.close(id)   open or close a ud-dialog or ud-sheet from a script.
    udStatic.markup.<part>(options)         the markup as a string, for parts built at runtime: dialog,
@@ -43,6 +45,7 @@
 
    Words follow <html lang>: French, or English for en. */
 import { mount as mountAlerts } from "./alert"
+import { mount as mountBoards } from "./board"
 import { markup as checkboxMarkup, mount as mountCheckboxes } from "./checkbox"
 import { markup as choiceGroupMarkup, mount as mountChoiceGroups, swatchMarkup } from "./choice-group"
 import { markup as codeBlockMarkup } from "./code-block"
@@ -65,6 +68,7 @@ function mount(root: ParentNode = document): void {
   mountKbd(root)
   mountAlerts(root)
   mountFilterBars(root)
+  mountBoards(root)
 }
 
 const udStatic = {

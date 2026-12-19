@@ -801,3 +801,20 @@ test("the catalog's metric cards are the markup udStatic.markup.metricCard write
   const catalog = fs.readFileSync(path.join(root, "examples/static-catalog.html"), "utf8")
   assert.equal(catalog.match(/<div id="chiffres" style="[^"]*">([\s\S]*?)<\/div>\n/)[1], html)
 })
+
+// v5.2.0 (the board's trivia line, P-09): a static board marks the end that hides columns, as the
+// React Board does, with the same core (overflow-edges.ts); the stylesheet fades that end.
+test("Board: a static ud-board marks the end that hides columns, and the start once scrolled", () => {
+  const window = page('<div class="ud-board" tabindex="0" role="region" aria-label="Production"><section class="ud-board-column"></section></div>')
+  const board = window.document.querySelector(".ud-board")
+  // jsdom lays nothing out: the sizes a browser would give, then the check the core runs on a scroll.
+  const box = { scrollWidth: 1200, clientWidth: 900, scrollLeft: 0 }
+  for (const name of Object.keys(box)) Object.defineProperty(board, name, { get: () => box[name], configurable: true })
+  board.dispatchEvent(new window.Event("scroll"))
+  assert.ok(board.hasAttribute("data-overflow-end"), "the end hides a column")
+  assert.ok(!board.hasAttribute("data-overflow-start"))
+  box.scrollLeft = 300
+  board.dispatchEvent(new window.Event("scroll"))
+  assert.ok(board.hasAttribute("data-overflow-start"), "scrolled to its end, the start hides a column")
+  assert.ok(!board.hasAttribute("data-overflow-end"))
+})

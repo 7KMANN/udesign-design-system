@@ -3412,6 +3412,13 @@ html:has(.ud-dialog:modal, .ud-sheet:modal) { overflow: hidden; }
 /* A static board scrolls sideways and holds links only in its cards: it takes a Tab stop of its own
    (tabindex="0"), so the keys can scroll it, with the ring inside its edge. */
 .ud-board:focus-visible { outline: var(--focus-ring-width, 2px) solid var(--interactive-focus); outline-offset: calc(var(--focus-ring-width, 2px) * -1); }
+/* v5.2.0 (P-09, the board's trivia line): the end that hides columns fades over --space-8, and the
+   start once scrolled, so a cut column reads as more to come. overflow-edges.ts sets the marks, on the
+   React Board and, through dist/ud-static.js, on a static one. A mask fades the columns, never the page
+   behind them. A mask reads only alpha: black is opaque, not a colour shown. */
+.ud-board[data-overflow-end] { mask-image: linear-gradient(to right, black calc(100% - var(--space-8)), transparent); }
+.ud-board[data-overflow-start] { mask-image: linear-gradient(to right, transparent, black var(--space-8)); }
+.ud-board[data-overflow-start][data-overflow-end] { mask-image: linear-gradient(to right, transparent, black var(--space-8), black calc(100% - var(--space-8)), transparent); }
 .ud-board-column {
   position: relative;
   display: flex;

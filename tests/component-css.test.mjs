@@ -908,7 +908,9 @@ test("every static mask icon paints in the system's text colour under forced col
   const block = css.slice(css.indexOf("{", start) + 1, end).replace(/\/\*[\s\S]*?\*\//g, "")
   const inner = [...block.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map((m) => ({ selectors: m[1].split(",").map((s) => s.trim()), body: m[2] }))
   const painted = inner.filter((r) => /forced-color-adjust:\s*none/.test(r.body) && /background:\s*CanvasText/.test(r.body)).flatMap((r) => r.selectors)
-  const masked = rules.filter((r) => /(?:^|[;\s])(?:-webkit-)?mask(?:-image)?\s*:/.test(r.body)).flatMap((r) => r.selector.split(",").map((s) => s.trim()))
+  // A fade at a scroller's end (v5.2.0, overflow-edges.ts) is a gradient mask over content, no icon:
+  // forced colours leave the content's own paint, so it needs none here.
+  const masked = rules.filter((r) => /(?:^|[;\s])(?:-webkit-)?mask(?:-image)?\s*:/.test(r.body) && !/mask-image:\s*linear-gradient\(/.test(r.body)).flatMap((r) => r.selector.split(",").map((s) => s.trim()))
   assert.ok(masked.length >= 8, "the masks are found")
   assert.deepEqual(masked.filter((selector) => !painted.some((p) => selector.endsWith(p))), [], "a mask with no forced-colours paint")
   const gray = inner.filter((r) => /background:\s*GrayText/.test(r.body)).flatMap((r) => r.selectors)
@@ -1165,4 +1167,14 @@ test("the static metric card: MetricCard's sizes on ud-card, the change in its m
   assert.match(body(".ud-metric-card-trend"), /clip-path:\s*inset\(50%\)/, "the direction word is heard, not drawn")
   assert.match(body(".ud-metric-card-label"), /color:\s*var\(--muted-foreground\)/)
   assert.match(body(".ud-metric-card-detail"), /color:\s*var\(--muted-foreground\)/)
+})
+
+// v5.2.0 (P-09, the board's trivia line): a row that scrolls sideways fades, over --space-8, the end
+// that hides more, so a cut column reads as more to come; overflow-edges.ts sets the marks.
+test("a board fades the end that hides columns, and the start once scrolled (v5.2.0)", () => {
+  const bare = css.replace(/\/\*[\s\S]*?\*\//g, "")
+  const rule = (selector) => [...bare.matchAll(/([^{}]*)\{([^{}]*)\}/g)].filter((m) => m[1].split(",").some((part) => part.trim() === selector)).map((m) => m[2]).join(";")
+  assert.match(rule(".ud-board[data-overflow-end]"), /mask-image:\s*linear-gradient\(to right, black calc\(100% - var\(--space-8\)\), transparent\)/)
+  assert.match(rule(".ud-board[data-overflow-start]"), /mask-image:\s*linear-gradient\(to right, transparent, black var\(--space-8\)\)/)
+  assert.match(rule(".ud-board[data-overflow-start][data-overflow-end]"), /mask-image:\s*linear-gradient\(to right, transparent, black var\(--space-8\), black calc\(100% - var\(--space-8\)\), transparent\)/)
 })
