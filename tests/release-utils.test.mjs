@@ -132,15 +132,20 @@ test("the package ships AGENTS.md", () => {
 // slice, so the parallel slices write different lines.
 // v5.0.0 is released (2026-12-16): its entry sits above the per-wave sections, which all stay, and
 // the next release still goes on top. v5.0.1's unreleased section (ECH-527) sits above it, and
-// v5.1.0's above that.
+// v5.1.0's above that. v5.0.1 and v5.1.0 are released (2026-12-19): each release line sits right
+// above its own unreleased section, and the next release still goes on top.
 test("CHANGELOG.md holds v5.0.0 above the per-wave sections, which all stay", () => {
   const changelog = readFileSync("CHANGELOG.md", "utf8")
   const unreleased = [...changelog.matchAll(/^## Unreleased: (v[\d.]+)$/gm)].map((match) => match[1])
   assert.deepEqual(unreleased.slice(0, 8), ["v5.1.0", "v5.0.1", "v5.0.0", "v4.3.0", "v4.2.0", "v4.1.0", "v4.0.0", "v3.10.0"])
   assert.ok(changelog.indexOf("## Unreleased: v5.0.1") < changelog.indexOf("## 5.0.0 (2026-12-16)"))
   assert.ok(changelog.indexOf("## 5.0.0 (2026-12-16)") < changelog.indexOf("## Unreleased: v5.0.0"))
-  const next = prependChangelog(changelog, { version: "5.1.0", date: "2026-12-31", description: "Test." })
-  assert.ok(next.startsWith("# Changelog\n\n## 5.1.0 (2026-12-31)\n\nTest.\n\n"))
+  assert.ok(changelog.startsWith("# Changelog\n\n## 5.1.0 ("))
+  assert.ok(changelog.indexOf("## 5.1.0 (") < changelog.indexOf("## Unreleased: v5.1.0"))
+  assert.ok(changelog.indexOf("## Unreleased: v5.1.0") < changelog.indexOf("## 5.0.1 ("))
+  assert.ok(changelog.indexOf("## 5.0.1 (") < changelog.indexOf("## Unreleased: v5.0.1"))
+  const next = prependChangelog(changelog, { version: "5.2.0", date: "2026-12-31", description: "Test." })
+  assert.ok(next.startsWith("# Changelog\n\n## 5.2.0 (2026-12-31)\n\nTest.\n\n## 5.1.0 ("))
   const section = changelog.slice(changelog.indexOf("## Unreleased: v5.0.0"), changelog.indexOf("## Unreleased: v4.3.0"))
   const headings = [...section.matchAll(/^### (.+)$/gm)].map((match) => match[1])
   assert.deepEqual(headings, ["Breaking", "Additive", "Fixed", "For GlobalVision", "For Boutique", "For UDesign Pages", "For Shop Floor"])
