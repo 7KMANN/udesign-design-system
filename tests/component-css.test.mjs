@@ -1217,6 +1217,8 @@ test("ud-divided: on a phone each item after the first takes the row divider, at
   const always = s4Body('.ud-divided[data-divided="always"] > * + *')
   assert.match(always, line)
   assert.match(always, pad)
+})
+
 test("the counter is a plain muted figure, no box, and the empty state's icon has no disc (v5.2.0, P-07)", () => {
   const body = (selector) => rules.filter((r) => r.selector.split(",").map((s) => s.trim()).includes(selector)).map((r) => r.body).join("\n")
   assert.match(body(".ud-counter"), /color:\s*var\(--muted-foreground\)/)
