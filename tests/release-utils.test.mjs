@@ -133,19 +133,20 @@ test("the package ships AGENTS.md", () => {
 // v5.0.0 is released (2026-12-16): its entry sits above the per-wave sections, which all stay, and
 // the next release still goes on top. v5.0.1's unreleased section (ECH-527) sits above it, and
 // v5.1.0's above that. v5.0.1 and v5.1.0 are released (2026-12-19): each release line sits right
-// above its own unreleased section, and the next release still goes on top.
+// above its own unreleased section, and the next release still goes on top. v5.2.0's unreleased
+// section sits above 5.1.0's release line.
 test("CHANGELOG.md holds v5.0.0 above the per-wave sections, which all stay", () => {
   const changelog = readFileSync("CHANGELOG.md", "utf8")
   const unreleased = [...changelog.matchAll(/^## Unreleased: (v[\d.]+)$/gm)].map((match) => match[1])
-  assert.deepEqual(unreleased.slice(0, 8), ["v5.1.0", "v5.0.1", "v5.0.0", "v4.3.0", "v4.2.0", "v4.1.0", "v4.0.0", "v3.10.0"])
+  assert.deepEqual(unreleased.slice(0, 9), ["v5.2.0", "v5.1.0", "v5.0.1", "v5.0.0", "v4.3.0", "v4.2.0", "v4.1.0", "v4.0.0", "v3.10.0"])
   assert.ok(changelog.indexOf("## Unreleased: v5.0.1") < changelog.indexOf("## 5.0.0 (2026-12-16)"))
   assert.ok(changelog.indexOf("## 5.0.0 (2026-12-16)") < changelog.indexOf("## Unreleased: v5.0.0"))
-  assert.ok(changelog.startsWith("# Changelog\n\n## 5.1.0 ("))
+  assert.ok(changelog.indexOf("## Unreleased: v5.2.0") < changelog.indexOf("## 5.1.0 ("))
   assert.ok(changelog.indexOf("## 5.1.0 (") < changelog.indexOf("## Unreleased: v5.1.0"))
   assert.ok(changelog.indexOf("## Unreleased: v5.1.0") < changelog.indexOf("## 5.0.1 ("))
   assert.ok(changelog.indexOf("## 5.0.1 (") < changelog.indexOf("## Unreleased: v5.0.1"))
   const next = prependChangelog(changelog, { version: "5.2.0", date: "2026-12-31", description: "Test." })
-  assert.ok(next.startsWith("# Changelog\n\n## 5.2.0 (2026-12-31)\n\nTest.\n\n## 5.1.0 ("))
+  assert.ok(next.startsWith("# Changelog\n\n## 5.2.0 (2026-12-31)\n\nTest.\n\n## Unreleased: v5.2.0\n"))
   const section = changelog.slice(changelog.indexOf("## Unreleased: v5.0.0"), changelog.indexOf("## Unreleased: v4.3.0"))
   const headings = [...section.matchAll(/^### (.+)$/gm)].map((match) => match[1])
   assert.deepEqual(headings, ["Breaking", "Additive", "Fixed", "For GlobalVision", "For Boutique", "For UDesign Pages", "For Shop Floor"])
@@ -177,11 +178,12 @@ test("CHANGELOG.md holds v5.0.1 under v5.1.0: one line per fix, then what each p
 })
 
 // v5.1.0 (ECH-527, docs/superpowers/plans/2026-12-17-v5.1.0-parts-and-rules.md, Task 30): its unreleased
-// section goes on top, under the release lines the release script adds (5.0.1's, then 5.1.0's), with
-// the plan's headings, and names every record of round 33.
-test("CHANGELOG.md holds v5.1.0 on top: the parts, the rules, then what each product drops", () => {
+// section goes under the "## 5.1.0 (date)" line the release script added, with the plan's headings,
+// and names every record of round 33. v5.2.0's section sits above it.
+test("CHANGELOG.md holds v5.1.0 under v5.2.0: the parts, the rules, then what each product drops", () => {
   const changelog = readFileSync("CHANGELOG.md", "utf8")
-  assert.match(changelog, /^# Changelog\n\n(?:## 5\.(?:0\.1|1\.0) \(\d{4}-\d{2}-\d{2}\)\n\n[^\n]+\n\n){0,2}## Unreleased: v5\.1\.0\n/)
+  assert.ok(changelog.indexOf("## Unreleased: v5.2.0") < changelog.indexOf("## 5.1.0 ("))
+  assert.match(changelog, /\n## 5\.1\.0 \(\d{4}-\d{2}-\d{2}\)\n\n[^\n]+\n\n## Unreleased: v5\.1\.0\n/)
   const section = changelog.slice(changelog.indexOf("## Unreleased: v5.1.0"), changelog.indexOf("## Unreleased: v5.0.1"))
   const headings = [...section.matchAll(/^### (.+)$/gm)].map((match) => match[1])
   assert.deepEqual(headings, [
@@ -193,6 +195,28 @@ test("CHANGELOG.md holds v5.1.0 on top: the parts, the rules, then what each pro
   }
   assert.match(section, /`\?approve=v5-1-0`/)
   assert.doesNotMatch(section, /<!--/, "no slice marker is left")
+  assert.doesNotMatch(section, /\u2014/, "no em dash")
+})
+
+// v5.2.0 (ECH-527, docs/superpowers/plans/2026-12-19-v5.2.0-polish-build.md): its unreleased section
+// goes on top, under the release line the release script adds, with the slices' headings, and names
+// every record of round 34, the ink checkbox as Kaleb approved it.
+test("CHANGELOG.md holds v5.2.0 on top: the parts, the fixes, then what each product drops", () => {
+  const changelog = readFileSync("CHANGELOG.md", "utf8")
+  assert.match(changelog, /^# Changelog\n\n(?:## 5\.2\.0 \(\d{4}-\d{2}-\d{2}\)\n\n[^\n]+\n\n)?## Unreleased: v5\.2\.0\n/)
+  const section = changelog.slice(changelog.indexOf("## Unreleased: v5.2.0"), changelog.indexOf("## 5.1.0 ("))
+  const headings = [...section.matchAll(/^### (.+)$/gm)].map((match) => match[1])
+  assert.deepEqual(headings, [
+    "Added", "Changed", "Fixed", "Rules", "Showcase", "For GlobalVision", "For Boutique", "For the status page",
+    "For XKEYSCORE", "For Gatts", "For Parquet", "For UDesign Pages", "Not in this release",
+  ])
+  for (const id of Array.from({ length: 321 - 287 + 1 }, (_, i) => `Δ-${287 + i}`)) {
+    assert.ok(section.includes(id), `${id} is named`)
+  }
+  assert.match(section, /Δ-299[^\n]*`APPROVED`[^\n]*"Ok for ticked checkboxes"/)
+  assert.match(section, /`\?approve=v5-2-0`/)
+  assert.doesNotMatch(section, /<!--/, "no slice marker is left")
+  assert.doesNotMatch(section, /Δ-\?/, "every record has its number")
   assert.doesNotMatch(section, /\u2014/, "no em dash")
 })
 
