@@ -21,12 +21,14 @@ export default examplePage({
     'D-95 (proposed): cause no-results, nothing-yet or error, each with its icon, its words and its one action',
     'D-95: no dashed outline and no sunken fill in operations; the title in the body\'s strong style there (Kaleb: "No border ever, tone in content (Recommended)")',
     'Ban 18: a fallback that renders nothing communicates nothing',
+    'P-22 (v5.2.0, proposed): no-results says what it clears, the filters by default or the search (clears="search") when only a search is set',
     'Rule 5: Clear filters and Retry are secondary; only nothing-yet\'s create action may be the screen\'s one accent',
   ],
   examples: [
     {
+      // v5.2.0 (P-22): a search that left nothing, with no filter set, offers to clear the search.
       name: 'No results',
-      render: () => <EmptyState cause="no-results" lang="en" description='No job matches "caps" in this view.' onClear={noop} />,
+      render: () => <EmptyState cause="no-results" lang="en" description='No job matches "caps" in this view.' clears="search" onClear={noop} />,
       static: () => (
         <div className="ud-empty-state" data-cause="no-results">
           <StaticIcon>
@@ -34,6 +36,24 @@ export default examplePage({
           </StaticIcon>
           <h3 className="ud-empty-state-title">No results</h3>
           <p className="ud-empty-state-description">No job matches "caps" in this view.</p>
+          <div className="ud-empty-state-action">
+            <a className="ud-btn ud-btn-secondary" href="?">
+              Clear search
+            </a>
+          </div>
+        </div>
+      ),
+    },
+    {
+      name: 'Filters left nothing',
+      render: () => <EmptyState cause="no-results" lang="en" description="No job in this view matches these filters." onClear={noop} />,
+      static: () => (
+        <div className="ud-empty-state" data-cause="no-results">
+          <StaticIcon>
+            <SearchX aria-hidden="true" />
+          </StaticIcon>
+          <h3 className="ud-empty-state-title">No results</h3>
+          <p className="ud-empty-state-description">No job in this view matches these filters.</p>
           <div className="ud-empty-state-action">
             <a className="ud-btn ud-btn-secondary" href="?">
               Clear filters
@@ -67,14 +87,14 @@ export default examplePage({
     },
     {
       name: 'French words',
-      render: () => <EmptyState cause="no-results" lang="fr" description="Aucune commande ne correspond à « casquette »." onClear={noop} />,
+      render: () => <EmptyState cause="no-results" lang="fr" description="Aucune commande ne correspond à « casquette »." clears="search" onClear={noop} />,
       static: () => (
         <div className="ud-empty-state" data-cause="no-results" lang="fr">
           <h3 className="ud-empty-state-title">Aucun résultat</h3>
           <p className="ud-empty-state-description">Aucune commande ne correspond à « casquette ».</p>
           <div className="ud-empty-state-action">
             <a className="ud-btn ud-btn-secondary" href="?">
-              Effacer les filtres
+              Effacer la recherche
             </a>
           </div>
         </div>

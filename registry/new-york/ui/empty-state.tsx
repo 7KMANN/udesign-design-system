@@ -11,7 +11,9 @@ import { Button } from "@/components/ui/button"
 //   <EmptyState cause="nothing-yet" title="Aucune commande" action={<Button>Nouvelle commande</Button>} />
 //   <EmptyState cause="error" onRetry={load} />                  // "Chargement impossible", "Réessayer"
 //
-// - no-results: a filter or a search left nothing; its action clears them (secondary).
+// - no-results: a filter or a search left nothing; its action clears them (secondary). Its words say
+//   what it clears (v5.2.0, P-22): "Effacer les filtres" by default, "Effacer la recherche" with
+//   clears="search", for a search that left nothing with no filter set. The page knows which is set.
 // - nothing-yet: the list has never held anything; its action creates the first one, and may be the
 //   screen's one accent (rule 5) when nothing else on the screen spends it.
 // - error: the list could not load; its action tries again (secondary).
@@ -26,13 +28,16 @@ export type EmptyStateCause = "no-results" | "nothing-yet" | "error"
 
 export interface EmptyStateWords {
   title: Record<EmptyStateCause, string>
+  /** no-results, clearing the filters (and any search with them). */
   clear: string
+  /** no-results, when only a search is set (clears="search"). */
+  clearSearch: string
   retry: string
 }
 
 const EMPTY_STATE_WORDS: Record<"fr" | "en", EmptyStateWords> = {
-  fr: { title: { "no-results": "Aucun résultat", "nothing-yet": "Rien pour l’instant", error: "Chargement impossible" }, clear: "Effacer les filtres", retry: "Réessayer" },
-  en: { title: { "no-results": "No results", "nothing-yet": "Nothing yet", error: "Could not load" }, clear: "Clear filters", retry: "Retry" },
+  fr: { title: { "no-results": "Aucun résultat", "nothing-yet": "Rien pour l’instant", error: "Chargement impossible" }, clear: "Effacer les filtres", clearSearch: "Effacer la recherche", retry: "Réessayer" },
+  en: { title: { "no-results": "No results", "nothing-yet": "Nothing yet", error: "Could not load" }, clear: "Clear filters", clearSearch: "Clear search", retry: "Retry" },
 }
 
 const CAUSE_ICONS: Record<EmptyStateCause, React.ReactNode> = {
@@ -46,8 +51,10 @@ export interface EmptyStateProps extends Omit<React.HTMLAttributes<HTMLDivElemen
   cause?: EmptyStateCause
   /** The one way forward. Wins over onClear and onRetry; only the first of several shows. */
   action?: React.ReactNode
-  /** no-results: renders the secondary "Effacer les filtres". */
+  /** no-results: renders the secondary "Effacer les filtres", or "Effacer la recherche" with clears="search". */
   onClear?: () => void
+  /** What onClear clears, for its words: the filters (the default) or, when only a search is set, the search. */
+  clears?: "filters" | "search"
   /** error: renders the secondary "Réessayer". */
   onRetry?: () => void
   description?: React.ReactNode
@@ -72,7 +79,7 @@ function oneAction(action: React.ReactNode): React.ReactNode {
 }
 
 const EmptyState = React.forwardRef<HTMLDivElement, EmptyStateProps>(
-  ({ action, cause, className, description, headingLevel = 3, icon, lang, onClear, onRetry, title, words: wordProps, ...props }, ref) => {
+  ({ action, cause, className, clears = "filters", description, headingLevel = 3, icon, lang, onClear, onRetry, title, words: wordProps, ...props }, ref) => {
     const words = emptyStateWords(lang, wordProps)
     const shownIcon = icon === undefined ? (cause ? CAUSE_ICONS[cause] : null) : icon
     const shownTitle = title ?? (cause ? words.title[cause] : null)
@@ -81,7 +88,7 @@ const EmptyState = React.forwardRef<HTMLDivElement, EmptyStateProps>(
         oneAction(action)
       ) : cause === "no-results" && onClear ? (
         <Button variant="secondary" onClick={onClear}>
-          {words.clear}
+          {clears === "search" ? words.clearSearch : words.clear}
         </Button>
       ) : cause === "error" && onRetry ? (
         <Button variant="secondary" onClick={onRetry}>

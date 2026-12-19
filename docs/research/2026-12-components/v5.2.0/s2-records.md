@@ -33,3 +33,33 @@ numbers them), any DESIGN.md sentence, and what the lead must do that this slice
 - **DESIGN.md**, the D-99 sentence on the due mark: "the short date, muted" becomes "the short date,
   in the colour around it (muted in a meta line, ink in a property value)".
 - Baselines: the record page's Due value turns ink (`ops-record-1440-*`; see the baseline section).
+
+## P-22: the empty state's words match its cause
+
+- **CHANGELOG, Added:** `empty-state`: `clears="search"` and the word `clearSearch` ("Effacer la
+  recherche", "Clear search"): a search that left nothing, with no filter set, offers to clear the
+  search instead of filters the person never set. `clears="filters"` stays the default. The word is in
+  `EMPTY_STATE_WORDS` and overridable by `words.clearSearch`.
+- **Decision, `Δ-?` (proposed, under D-95):** "No results says what its action clears: the filters,
+  or the search when only a search is set."
+- **DESIGN.md**, "Feedback primitives", the empty state's no-results line, add: "its action says what
+  it clears: the filters, or the search (`clears=\"search\"`) when only a search is set."
+- **For the lead (s3 owns `OpsQueue.tsx`):** the job queue still writes its own "Clear filters"
+  button. At `showcase/src/pages/ops/OpsQueue.tsx` (the `EmptyState` near line 1006), choose the word
+  by what is set; `needle` is the trimmed search and `filters` the view's filter list there:
+  ```tsx
+  <EmptyState
+    cause="no-results"
+    lang="en"
+    title="No jobs match"
+    description={needle ? `Nothing in ${VIEW_TITLE[view].toLowerCase()} matches "${query.trim()}".` : 'No job in this view matches these filters.'}
+    clears={needle && filters.length === 0 ? 'search' : 'filters'}
+    onClear={() => views.update((state) => ({ ...state, q: '', filters: [] }))}
+  />
+  ```
+  (read the filter list's real name off the page; the point is `clears` from what is set, and
+  `onClear` in place of a hand-made `action`.) The workbench note on `?component=empty-state`
+  ("the job queue shows no-results with Clear filters") then reads "the job queue says Clear search
+  for a search alone (?page=ops-queue&q=zzz)".
+- Workbench: `?component=empty-state`, "No results" (a search: "Clear search"), the new "Filters
+  left nothing" ("Clear filters"), "French words" ("Effacer la recherche").
