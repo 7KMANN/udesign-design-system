@@ -42,6 +42,7 @@ import {
   type Activity,
   getJobs,
   getRecordCode,
+  isOverdue,
   type Job,
   lineQuantity,
   ME,
@@ -416,14 +417,20 @@ export function OpsRecord() {
               data-testid="record-title"
             />
           }
-          /* The status is the record's one box (D-75); the client and the due date under the title. */
+          /* The status is the record's one box (D-75); the client under the title. v5.2.0 (P-11): the
+             header names the job and does not repeat the properties, so the due date is in the
+             properties only, and comes up here only when it is late. */
           badge={<JobStatus status={job.status} />}
           description={
-            <span className="flex flex-wrap items-center gap-2">
-              <span>{job.client}</span>
-              <span aria-hidden="true">·</span>
-              <DueDate job={job} form="full" />
-            </span>
+            isOverdue(job) ? (
+              <span className="flex flex-wrap items-center gap-2">
+                <span>{job.client}</span>
+                <span aria-hidden="true">·</span>
+                <DueDate job={job} form="full" />
+              </span>
+            ) : (
+              job.client
+            )
           }
         />
 

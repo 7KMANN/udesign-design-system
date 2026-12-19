@@ -192,3 +192,32 @@ numbers them), any DESIGN.md sentence, and what the lead must do that this slice
   Picker's and with the labels, not 1px to the right.
 - Tests: `tests/components/figures-and-records.test.tsx` (3), and the browser test in
   `tests/e2e/record.spec.ts` (P-11 below) measures every property's start on OpsRecord.
+
+## P-11: the record page names the job once, and its edges line up
+
+- **CHANGELOG, Changed (showcase):** OpsRecord's header keeps the title and its one status; the
+  client is the line under it, and the due date stays in the properties, coming up in the header
+  only when it is late (as "Overdue · date").
+- **CHANGELOG, Fixed:** `record-layout` and `ud-record`: from 1024px the record's top inset is on its
+  header and its sidebar (`--surface-padding`), so the sidebar's 1px rule starts at the line above
+  the record, not 17px under it. A page puts the record flush under that line from 1024px; OpsRecord's
+  pane inset drops its top there (`ops-record.css`).
+- **CHANGELOG, Fixed:** a table in a card (`ud-card` or `Card`, static `ud-table` or React `Table`):
+  its first and last cells take the card's inset, so the words start under the card's title and the
+  figures end at its inset (they sat 4px left of it).
+- **Decision, `Δ-?` (proposed, under D-102 and D-71):** "A record's header names the job: its title,
+  its one status, the client under it. The properties hold the rest; the due date comes up in the
+  header only when it is late." And: "a table in a card keeps the card's inset on its outer cells."
+- **DESIGN.md**, the record page sentence ("The record page. `RecordLayout` ..."): add "From 1024px
+  the record's top inset is on its header and its sidebar, so the sidebar's rule meets the line
+  above it; the page gives the record no top padding there." Under the Card or Table section: "In a
+  card, a table's first and last cells take the card's inset (`--surface-padding`)."
+- **For the lead (s1 owns data-table, s4 the table caption):** the table-in-card rule is in
+  `css/components.css` beside the record layout, not in the table's own block, so it meets no other
+  slice's lines; it reaches every Table and DataTable in a Card. A DataTable's selection column in a
+  card starts at the card's inset too.
+- Tests: `tests/component-css.test.mjs` (one new test), `tests/e2e/record.spec.ts` (the due-date
+  test now checks the header shows the client alone and "Overdue" once late; one new geometry test:
+  the rule's start, the table's two edges, every property's start).
+- Baselines: `ops-record-*` at 1440 and 1024 move (the header line, the sidebar, the table cells),
+  and the record-layout workbench page at 1280.

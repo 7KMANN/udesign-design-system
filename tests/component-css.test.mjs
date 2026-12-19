@@ -1201,3 +1201,16 @@ test("the metric group: one surface, cells parted by 1px row dividers by the roo
   assert.match(body(".ud-metric-card-value"), /font-size:\s*min\(var\(--text-h1, 1\.5rem\), 1\.5rem\)/)
   assert.match(body(".ud-metric-card-value"), /overflow-wrap:\s*anywhere/)
 })
+
+// v5.2.0 (P-11): the record's sidebar rule starts at the line above the record, and a table in a card
+// keeps the card's inset.
+test("the record carries its own top inset on its columns, and a table in a card lines up with the card (v5.2.0, P-11)", () => {
+  const plain = css.replace(/\/\*[\s\S]*?\*\//g, "")
+  const wide = plain.match(/@media \(min-width: 1024px\) \{\s*\.ud-record \{[\s\S]*?\n\}/)?.[0] ?? ""
+  // From 1024px the top inset is on the header and the sidebar, so the sidebar's rule meets the line
+  // above the record (OpsRecord's own pane inset drops its top from 1024px).
+  assert.match(wide, /\.ud-record-header,\s*\.ud-record-side \{ padding-block-start: var\(--surface-padding, 1rem\); \}/)
+  // A table in a card: its first and last cells take the card's inset, the static table and the React one.
+  assert.match(plain, /:where\(\.ud-card, \[data-slot="card"\]\) :is\(\.ud-table, \[data-slot="table"\]\) :is\(th, td\):first-child \{ padding-inline-start: var\(--surface-padding, 1rem\); \}/)
+  assert.match(plain, /:where\(\.ud-card, \[data-slot="card"\]\) :is\(\.ud-table, \[data-slot="table"\]\) :is\(th, td\):last-child \{ padding-inline-end: var\(--surface-padding, 1rem\); \}/)
+})

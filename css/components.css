@@ -3002,6 +3002,11 @@ html:has(.ud-dialog:modal, .ud-sheet:modal) { overflow: hidden; }
   }
   .ud-record-header,
   .ud-record-main { padding-inline-end: var(--space-6); }
+  /* v5.2.0 (P-11): the record's top inset is on its header and its sidebar, never above the record,
+     so the sidebar's rule starts at the line above the record (the header's rule or the tabs' line)
+     instead of 16px under it. A page puts the record flush under that line from 1024px. */
+  .ud-record-header,
+  .ud-record-side { padding-block-start: var(--surface-padding, 1rem); }
   .ud-record-side {
     align-self: stretch;
     padding-inline-start: var(--space-6);
@@ -3014,6 +3019,12 @@ html:has(.ud-dialog:modal, .ud-sheet:modal) { overflow: hidden; }
   .ud-record-side > .ud-disclosure > summary { display: none; }
   .ud-record-side > .ud-disclosure > :not(summary) { padding: 0; }
 }
+
+/* A table in a card (v5.2.0, P-11): its first and last cells take the card's inset, so the table's
+   words line up with the card's title and its figures end where the card's text does (they sat 4px
+   left of the title at --cell-padding-x). The static table and the React Table alike. */
+:where(.ud-card, [data-slot="card"]) :is(.ud-table, [data-slot="table"]) :is(th, td):first-child { padding-inline-start: var(--surface-padding, 1rem); }
+:where(.ud-card, [data-slot="card"]) :is(.ud-table, [data-slot="table"]) :is(th, td):last-child { padding-inline-end: var(--surface-padding, 1rem); }
 
 /* Timeline: what happened to a record, and the comments on it (W4-26; D-101, Δ-209 proposed). The
    React Timeline renders these classes. Each day a heading over an <ol class="ud-timeline-items">;
