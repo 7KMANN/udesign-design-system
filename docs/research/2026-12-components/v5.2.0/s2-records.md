@@ -160,3 +160,20 @@ numbers them), any DESIGN.md sentence, and what the lead must do that this slice
   `metric-group`, one new test), `tests/static-build.test.mjs` (markup keys, one new test, the
   catalog test), `py/tests/test_udstatic.py` (2 new) and two shared cases in `py/tests/cases.json`,
   `scripts/test-registry.mjs` (item, `core` files, slots, five asserts), `tests/workbench/coverage.test.ts`.
+
+## Q-11: the state most rows rest in takes no box (a rule sentence only)
+
+- **No code.** `StatusBadge` already has the tag and the icon looks, and plain muted text is the
+  page's own.
+- **DESIGN.md**, "Labels on a row", a fifth bullet after "Plain text, muted, is a stable fact: ...":
+  "- An absence (no draft, no order) or the state most rows rest in is muted plain text, or nothing: a
+  box marks a state worth seeing. A column of the same box on every row is noise. `PROPOSED Δ-?`"
+- **Decision, `Δ-?` (proposed, amends D-75):** the same sentence. Evidence: Boutique's staff list
+  (« Pas de brouillon » on 10 of 13 rows) and the organizer dashboard (« Aucune commande » ×4,
+  « Envoyée » ×4); Kaleb's "too many labels".
+- **CHANGELOG, Changed (rules):** "Labels on a row" says what the resting state looks like: muted
+  plain text, or nothing.
+- **For the lead (Boutique, read-only to me):** the staff list's « Pas de brouillon » and the
+  organizer's « Aucune commande » become muted text (or nothing); « Envoyée », the state most rows
+  rest in, the same; the box stays for a state worth seeing (a draft waiting, a refusal).
+- P-07 (above) is the same rule applied to a count: a count is a figure, not a box.
