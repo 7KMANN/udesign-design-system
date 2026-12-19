@@ -1654,13 +1654,14 @@ function EditGridInner<TData extends RowData>(
                   </>
                 ) : undefined
               }
-              // The "•••" is a 32px box on the title's line, its 44px target a ::before 6px out all round,
-              // so the line is 32 high, not 44, and a stacked row is 70, not 82 (v5.2.0 P-10).
+              // The "•••" keeps its 44px box on the title's line and reaches 6px into the row's space above
+              // and below, as the row's controls do (W4-34), so the line is 32 high, not 44, and a stacked
+              // row is 70, not 82 (v5.2.0 P-10).
               actions={
                 withActions ? (
                   <Menu>
                     <MenuTrigger
-                      render={<Button variant="ghost" size="icon" aria-label={words.rowMenu(label)} className="size-8 min-h-0 min-w-0 before:absolute before:-inset-1.5 before:content-['']" />}
+                      render={<Button variant="ghost" size="icon" aria-label={words.rowMenu(label)} className="-my-1.5" />}
                     >
                       <Ellipsis className="size-4" aria-hidden="true" />
                     </MenuTrigger>

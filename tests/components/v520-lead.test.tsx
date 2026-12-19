@@ -43,7 +43,7 @@ describe("P-10: the cost lines on a phone", () => {
     expect(css).toMatch(/@media \(max-width: 767\.98px\) \{\s*\.oc-costs \{ padding-inline: 0; \}\s*\}/)
   })
 
-  it("the row's ••• is a 32px box whose 44px target is its ::before, so the title's line is 32 high, not 44", () => {
+  it("the row's ••• keeps its 44px box and reaches 6px into the row's space above and below, so the title's line is 32 high, not 44", () => {
     vi.stubGlobal("matchMedia", (query: string) => ({ matches: false, media: query, addEventListener() {}, removeEventListener() {} }))
     type Line = { id: string; line: string; total: number }
     const col = editGridColumns<Line>()
@@ -54,9 +54,11 @@ describe("P-10: the cost lines on a phone", () => {
     render(<EditGrid<Line> aria-label="Coûts" data={[{ id: "a", line: "Broderie", total: 108 }]} columns={columns} getRowId={(row) => row.id} onCommit={() => undefined} onDeleteRow={() => undefined} />)
     const list = screen.getByRole("list", { name: "Coûts" })
     const more = within(list).getByRole("button", { name: "Actions pour Broderie", hidden: true })
-    // The box: 32px, no touch floor of its own; the target: a ::before 6px out all round, 44px.
-    expect(more).toHaveClass("size-8", "min-h-0", "min-w-0", "before:absolute", "before:-inset-1.5", "before:content-['']")
-    expect(more.className).not.toMatch(/size-\[var\(--control-height\)\]|min-h-\[var\(--touch-target-min\)\]/)
+    // The box is the icon button's own, the control's height (44 on a phone, ban 20, as the pages
+    // spec measures every control); a 6px negative margin above and below leaves 32 on the title's
+    // line, as the row's controls reach into its space (W4-34). No smaller box with a ::before target.
+    expect(more).toHaveClass("-my-1.5")
+    expect(more.className).not.toMatch(/\bsize-8\b|min-h-0|min-w-0|before:/)
   })
 })
 

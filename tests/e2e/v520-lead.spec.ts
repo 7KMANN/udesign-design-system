@@ -15,7 +15,8 @@ async function openPage(page: Page, name: string, width: 375 | 1280, theme: "lig
 
 // P-10: the cost page's list on a phone starts at the rows' own 16px (the page added its 16 around it,
 // for 32), and the row's "•••" no longer makes the title's line 44 high: 82px rows come back to the
-// stacked row's 70, the "•••" still a 44px target.
+// stacked row's 70, the "•••" still a 44px box (ban 20), reaching 6px into the row's space above and
+// below.
 test.describe("P-10: the cost lines on a phone", () => {
   test.use({ hasTouch: true })
 
@@ -40,7 +41,7 @@ test.describe("P-10: the cost lines on a phone", () => {
     })
     expect(look.titleLeft).toBeCloseTo(16, 0)
     expect(look.height).toBeLessThanOrEqual(70.5)
-    expect(look.box).toEqual([32, 32])
+    expect(look.box).toEqual([44, 44])
     expect(look.hits).toEqual([true, true, true, true])
     expect(look.scrolls).toBe(false)
   })
