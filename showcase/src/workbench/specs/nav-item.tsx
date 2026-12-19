@@ -20,7 +20,7 @@ const RAIL = { inlineSize: '4rem' };
 const icon = <ClipboardList aria-hidden="true" />;
 // The static icon: lucide's ClipboardList as plain SVG, the way a static page writes one.
 // v5.1.0 (Δ-275 proposed): the count while it loads. Its own block under the matrix, so the matrix
-// and its screenshot keep their rows: countLoading draws a placeholder the counter's size (D-58), and
+// and its screenshot keep their rows: countLoading draws a placeholder a figure's size (D-58), and
 // the count takes its place when it comes, nothing beside it moving. "Recharger" loads it again (1.5s).
 function CountLoading() {
   const [loading, setLoading] = useState(true);
@@ -186,7 +186,7 @@ export default {
     {
       id: 'count-loading',
       title: 'The count while it loads',
-      note: 'countLoading (Δ-275, proposed) holds the counter\'s room with a placeholder its size, hidden from assistive technology, until the count comes (D-58); countProps reach the Counter and the placeholder. Press Recharger to load the counts again.',
+      note: 'countLoading (Δ-275, proposed) holds the count\'s room with a muted bar a figure\'s size (v5.2.0), hidden from assistive technology, until the count comes (D-58); countProps reach the Counter and the placeholder. Press Recharger to load the counts again.',
       render: () => (
         <RenderExamples
           examples={[

@@ -259,8 +259,9 @@ export interface NavItemProps extends React.ButtonHTMLAttributes<HTMLButtonEleme
   /** A count at the end, as a Counter: nothing shows at 0 or when it is empty. */
   count?: number | null
   /**
-   * The count is on its way (v5.1.0, Δ-275): a placeholder the counter's size (--counter-height square,
-   * aria-hidden) holds its room until it comes, so nothing jumps (D-58). It wins over count while true.
+   * The count is on its way (v5.1.0, Δ-275): a placeholder a figure's size (the Skeleton's muted bar,
+   * --counter-height high, aria-hidden) holds its room until it comes, so nothing jumps (D-58). It wins
+   * over count while true.
    */
   countLoading?: boolean
   /** Props for the Counter and for its placeholder alike: a data-testid, a class (Δ-275). */
@@ -321,13 +322,14 @@ const NavItem = React.forwardRef<HTMLButtonElement, NavItemProps>(
         </span>
         {countLoading ? (
           // A span, since a button holds phrasing content only; the slot goes before countProps, as the
-          // Counter's does, so a caller can set its own. The Counter's own fill, not the Skeleton's muted
-          // one: on the sidebar's surface the room reads as the counter's, its figure still to come.
+          // Counter's does, so a caller can set its own. The Skeleton's own muted bar, the count's height
+          // and about one figure wide: the Counter is a plain figure with no box (v5.2.0, P-07), so the
+          // room reads as a figure to come.
           <Skeleton
             data-slot="nav-item-count-loading"
             {...countProps}
             render={<span />}
-            className={cn("block h-[var(--counter-height,1.25rem)] w-[var(--counter-height,1.25rem)] shrink-0 rounded-[var(--badge-radius,4px)] bg-[var(--tone-neutral-surface)]", countProps?.className)}
+            className={cn("block h-[var(--counter-height,1.25rem)] w-4 shrink-0", countProps?.className)}
           />
         ) : (
           <Counter count={count} {...countProps} />

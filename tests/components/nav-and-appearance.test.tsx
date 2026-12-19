@@ -698,19 +698,22 @@ describe("appearance-script and AppearanceProvider (appearance-script-client, ap
 })
 
 // v5.1.0 slice D (Task 18, Δ-275; gap nav-count-loading): a sidebar count comes from a server, so
-// while it loads a placeholder the counter's size holds its room (D-58) and nothing jumps when it
-// comes; countProps reach the Counter and the placeholder alike (a test hook, a class).
+// while it loads a placeholder holds its room (D-58) and nothing jumps when it comes; countProps reach
+// the Counter and the placeholder alike (a test hook, a class). Since v5.2.0 (P-07) the placeholder is
+// a figure's size, as the Counter is a plain figure.
 describe("NavItem count while it loads (nav-count-loading, Δ-275)", () => {
   it("countLoading holds the counter's room with a hidden placeholder, then the count replaces it (nav-count-loading, Δ-275)", () => {
     const { rerender } = render(<NavItem countLoading>Commandes</NavItem>)
     const item = screen.getByRole("button", { name: "Commandes" })
     const placeholder = item.querySelector('[data-slot="nav-item-count-loading"]') as HTMLElement
     expect(placeholder).not.toBeNull()
-    // Phrasing content inside the button, hidden from assistive technology, the counter's square.
+    // Phrasing content inside the button, hidden from assistive technology: the Skeleton's own muted bar,
+    // the count's height and about one figure wide (v5.2.0, P-07): the Counter has no box, so neither
+    // has its room.
     expect(placeholder.tagName).toBe("SPAN")
     expect(placeholder).toHaveAttribute("aria-hidden", "true")
-    expect(placeholder).toHaveClass("h-[var(--counter-height,1.25rem)]", "w-[var(--counter-height,1.25rem)]", "shrink-0", "rounded-[var(--badge-radius,4px)]", "bg-[var(--tone-neutral-surface)]")
-    expect(placeholder).not.toHaveClass("bg-[var(--muted)]")
+    expect(placeholder).toHaveClass("h-[var(--counter-height,1.25rem)]", "w-4", "shrink-0", "bg-[var(--muted)]")
+    expect(placeholder.className).not.toMatch(/tone-neutral-surface|badge-radius|w-\[var\(--counter-height/)
     expect(item.querySelector('[data-slot="counter"]')).toBeNull()
     // Last in the item, where the Counter goes.
     expect(item.lastElementChild).toBe(placeholder)
