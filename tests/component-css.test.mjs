@@ -1166,3 +1166,16 @@ test("the static metric card: MetricCard's sizes on ud-card, the change in its m
   assert.match(body(".ud-metric-card-label"), /color:\s*var\(--muted-foreground\)/)
   assert.match(body(".ud-metric-card-detail"), /color:\s*var\(--muted-foreground\)/)
 })
+
+// v5.2.0 slice 4 (panels, tokens and static): its rules here.
+// A selector list's parts, or the whole selector where a comma sits inside :is().
+const s4Body = (selector) => rules.filter((r) => r.selector.trim() === selector || r.selector.split(",").map((s) => s.trim()).includes(selector)).map((r) => r.body).join("\n")
+
+// P-16: in operations a dialog's title was the body size (--text-h3, 14px), and the error's title in
+// it inherited a larger one, so a refusal outranked the dialog's own name. In operations the dialog's
+// title takes --text-h2 (16px); elsewhere it keeps --text-h3. An alert's title is the body size.
+test("a dialog's title outranks its alert: --text-h2 in operations, --text-h3 elsewhere; an alert's title is the body size (P-16)", () => {
+  assert.match(s4Body(".ud-dialog-title"), /font-size:\s*var\(--text-h3\)/)
+  assert.match(s4Body(':is([data-design="operations"], .design-operations) .ud-dialog .ud-dialog-title'), /font-size:\s*var\(--text-h2\)/)
+  assert.match(s4Body(".ud-alert-title"), /font-size:\s*var\(--text-body, 1rem\)/)
+})

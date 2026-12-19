@@ -435,7 +435,8 @@ span.ud-skeleton { display: inline-block; vertical-align: middle; }
   -webkit-mask: var(--alert-tone-icon) center / contain no-repeat;
   mask: var(--alert-tone-icon) center / contain no-repeat;
 }
-.ud-alert-title { margin: 0 0 var(--space-1); font-weight: var(--fw-semibold); line-height: 1; }
+/* The body size, set: inside a dialog it inherited a larger one and outranked the dialog's own title (v5.2.0, P-16). */
+.ud-alert-title { margin: 0 0 var(--space-1); font-size: var(--text-body, 1rem); font-weight: var(--fw-semibold); line-height: 1; }
 .ud-alert-description { margin: 0; font-size: var(--text-sm, 0.875rem); line-height: 1.625; }
 .ud-alert-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin-top: var(--space-3); }
 .ud-alert-actions > .ud-btn { padding-inline: var(--control-padding-x-compact, 0.75rem); }
@@ -1470,6 +1471,9 @@ html:has(.ud-dialog:modal, .ud-sheet:modal) { overflow: hidden; }
   font-weight: var(--fw-semibold);
   line-height: 1;
 }
+/* In operations --text-h3 is the body size (14px): a dialog's title takes --text-h2 (16px), one step
+   over its body and over an alert in it, as DialogTitle does (v5.2.0, P-16). A sheet keeps --text-h3. */
+:is([data-design="operations"], .design-operations) .ud-dialog .ud-dialog-title { font-size: var(--text-h2); }
 .ud-sheet .ud-dialog-title { line-height: inherit; }
 /* The title row keeps clear of the close button, as DialogTitle's does (D-41, D-69). */
 .ud-dialog:has(> .ud-dialog-close) .ud-dialog-title,
