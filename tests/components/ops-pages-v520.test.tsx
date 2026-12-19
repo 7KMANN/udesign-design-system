@@ -1,0 +1,44 @@
+import fs from "node:fs"
+import path from "node:path"
+import { render, screen, within } from "@testing-library/react"
+import userEvent from "@testing-library/user-event"
+import { afterEach, beforeAll, describe, expect, it } from "vitest"
+
+import App from "../../showcase/src/App"
+import { STATUS } from "../../showcase/src/pages/ops/queue-data"
+
+// v5.2.0 slice 3: the ops reference pages (the job queue, the floor) and the list inset. The look in a
+// browser is tests/e2e/v520-navigation.spec.ts; here, what the pages render and the rules they ship.
+
+const root = process.cwd()
+const open = (search: string) => window.history.replaceState(null, "", `/${search}`)
+const read = (file: string) => fs.readFileSync(path.join(root, file), "utf8").replace(/\/\*[\s\S]*?\*\//g, "")
+/** The declarations of every rule whose selector list holds selector (commas inside parentheses kept). */
+const rule = (css: string, selector: string) =>
+  [...css.matchAll(/([^{}]*)\{([^{}]*)\}/g)]
+    .filter((m) => m[1].split(/,(?![^(]*\))/).some((part) => part.trim() === selector))
+    .map((m) => m[2])
+    .join(";")
+
+beforeAll(() => {
+  window.matchMedia ??= ((query: string) => ({
+    matches: query.includes("min-width") || query.includes("fine") || query.includes("hover: hover"),
+    media: query,
+    onchange: null,
+    addEventListener() {},
+    removeEventListener() {},
+    addListener() {},
+    removeListener() {},
+    dispatchEvent: () => false,
+  })) as unknown as typeof window.matchMedia
+})
+
+afterEach(() => open(""))
+
+describe("the queue's statuses (trivia)", () => {
+  it("draws Blanks ordered and In production in two tones, the word still carrying each", () => {
+    expect(STATUS["blanks-ordered"].tone).toBe("info")
+    expect(STATUS["in-production"].tone).toBe("progress")
+    expect(STATUS["blanks-ordered"].label).toBe("Blanks ordered")
+  })
+})
