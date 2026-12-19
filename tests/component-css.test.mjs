@@ -79,7 +79,7 @@ const MIRROR = {
   // Wave 3 slice 1 (W3-03 to W3-06, D-86, D-87, D-88): ListRow renders these classes itself, so the
   // React row and the static one read one stylesheet (plan 3.10). v5.1.0 (Δ-263): the reason a row
   // cannot be ticked, ud-list-row-unselectable.
-  "list-row": ["ud-list-rows", "ud-list-row", "ud-list-row-check", "ud-list-row-title", "ud-list-row-meta", "ud-list-row-controls", "ud-list-row-actions", "ud-list-group", "ud-list-group-toggle", "ud-list-row-lead", "ud-list-row-unselectable"],
+  "list-row": ["ud-list-rows", "ud-list-row", "ud-list-row-check", "ud-list-row-title", "ud-list-row-meta", "ud-list-row-controls", "ud-list-row-actions", "ud-list-group", "ud-list-group-toggle", "ud-list-row-lead", "ud-list-row-unselectable", "ud-divided"],
   // Wave 3 slice 2 (W3-09, W3-12): DataTable draws with Table, so its static form is ud-table; Pagination
   // writes ud-pagination's own markup, one stylesheet for both (D-95 proposed).
   "data-table": "a static table is ud-table (the row lines, the sticky header, ud-table-sticky-start); sorting, grouping, the selection and virtual rows need script (plan 3.10)",
@@ -1201,4 +1201,19 @@ test("the static filter row folds into « Filtres (n) » under 768px, and a chip
   assert.ok(phone, "under 768px the button shows and the row's chips hide")
   assert.match(s4Body(".ud-filter-sheet-body > .ud-filter-chip"), /inline-size:\s*100%/)
   assert.match(s4Body(".ud-filter-sheet-body .ud-filter-chip-value"), /max-inline-size:\s*none/)
+})
+
+// Q-04: a phone list whose items are not ListRows (Boutique's people, shop entries, kits) takes D-118's
+// divider from one shared class, not a local copy: under 768px each item after the first takes the row
+// divider above it and D-118's top padding; data-divided="always" keeps it at every width.
+test("ud-divided: on a phone each item after the first takes the row divider, at every width with data-divided=always (Q-04)", () => {
+  const line = /border-block-start:\s*var\(--row-divider-width, 1px\) solid var\(--row-divider\)/
+  const pad = /padding-block-start:\s*calc\(var\(--space-2\) - var\(--row-divider-width, 1px\)\)/
+  const phone = css.match(/@media \(max-width: 767\.98px\) \{\s*\.ud-divided > \* \+ \* \{([^}]*)\}\s*\}/)
+  assert.ok(phone, "the phone's rule")
+  assert.match(phone[1], line)
+  assert.match(phone[1], pad)
+  const always = s4Body('.ud-divided[data-divided="always"] > * + *')
+  assert.match(always, line)
+  assert.match(always, pad)
 })

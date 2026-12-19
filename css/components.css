@@ -2422,6 +2422,18 @@ html:has(.ud-dialog:modal, .ud-sheet:modal) { overflow: hidden; }
     [data-scenario="task"] .ud-list-row + .ud-list-row { border-block-start: 0; }
   }
 }
+/* A list of items that are not ListRows (v5.2.0, Q-04): <ul class="ud-divided">, for cards, entries
+   or people a page lists on a phone. Under 768px each item after the first takes the row divider above
+   it, as D-118 gives a ListRow of two lines, so one item's last line never reads as the next one's
+   first. The line sits in the item's top padding, with --space-2 under it as a row has; the space
+   above it is the list's own (its gap). data-divided="always" keeps the line at every width. */
+@media (max-width: 767.98px) {
+  .ud-divided > * + * { border-block-start: var(--row-divider-width, 1px) solid var(--row-divider); padding-block-start: calc(var(--space-2) - var(--row-divider-width, 1px)); }
+}
+.ud-divided[data-divided="always"] > * + * {
+  border-block-start: var(--row-divider-width, 1px) solid var(--row-divider);
+  padding-block-start: calc(var(--space-2) - var(--row-divider-width, 1px));
+}
 /* A group: its heading folds it (Enter, Space, a press; T on a highlighted row in ListRow) and sticks
    to the top of the pane. The heading sits on the list's surface, --list-group-fill (the page by
    default; the work panel's --card where the list sits in it). */

@@ -120,3 +120,27 @@ test("from 768px the static filter row with a phone form is the row as before (Q
   await expect(row.locator(".ud-filter-chip").first()).toBeVisible()
   await expect(row.locator(".ud-filter-add select")).toBeVisible()
 })
+
+// Q-04: ud-divided in examples/static-catalog.html: a line above each person after the first on a
+// phone, none from 768px unless data-divided="always".
+test("ud-divided separates a phone list that is not ListRows; from 768px only with data-divided=always (Q-04)", async ({ page }) => {
+  const lines = () =>
+    page.locator("#personnes-inscrites").evaluate((list) => {
+      const probe = document.createElement("span")
+      probe.style.color = "var(--row-divider)"
+      document.body.appendChild(probe)
+      const divider = getComputedStyle(probe).color
+      probe.remove()
+      return [...list.children].map((item) => {
+        const style = getComputedStyle(item)
+        return style.borderTopStyle === "solid" && style.borderTopWidth === "1px" && style.borderTopColor === divider
+      })
+    })
+  await openCatalog(page, "presentation", "light", 375)
+  expect(await lines()).toEqual([false, true, true])
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375)
+  await openCatalog(page, "operations", "dark", 1280)
+  expect(await lines()).toEqual([false, false, false])
+  await page.locator("#personnes-inscrites").evaluate((list) => list.setAttribute("data-divided", "always"))
+  expect(await lines()).toEqual([false, true, true])
+})
