@@ -50,3 +50,16 @@ describe("the queue's list inset (P-10)", () => {
     expect(rule(css, "#queue-list")).toMatch(/--list-row-padding-x:\s*var\(--surface-padding, 1rem\)/)
   })
 })
+
+describe("the queue's phone rows (P-19)", () => {
+  const css = read("showcase/src/pages/ops/ops-queue.css")
+
+  it("stacked, the owner is its 24px avatar alone: the name leaves the sight, so the status lines up", () => {
+    const stacked = css.slice(css.indexOf("@container ud-list-rows (max-width: 39.98rem)"))
+    expect(stacked).not.toMatch(/\.oq-owner \[data-slot="avatar"\]\s*\{\s*display:\s*none/)
+    expect(rule(stacked, '.oq-owner [data-slot="avatar"]')).toMatch(/display:\s*inline-flex/)
+    const name = rule(stacked, '.oq-owner .oq-person-name')
+    expect(name).toMatch(/clip-path:\s*inset\(50%\)/)
+    expect(name).toMatch(/position:\s*absolute/)
+  })
+})

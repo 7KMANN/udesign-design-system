@@ -295,7 +295,7 @@ export function Person({ name, size = 'md' }: { name: string; size?: 'sm' | 'md'
   return (
     <span className="inline-flex min-w-0 max-w-full items-center gap-2">
       <Avatar name={name} size={size} />
-      <span className="truncate">{name}</span>
+      <span className="oq-person-name truncate">{name}</span>
     </span>
   );
 }

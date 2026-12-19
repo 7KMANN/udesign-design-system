@@ -51,10 +51,19 @@
     margin-inline-end: calc(var(--space-2) * -1);
   }
 }
-/* Stacked, on a phone: the owner is its name alone (the avatar is decorative), so the due date, the
-   status and the owner share the row's second line more often (W3-07). */
+/* Stacked, on a phone: the owner is its 24px avatar alone (v5.2.0, P-19), so the trailing group has one
+   width and the status, the column people scan, no longer zigzags with the name's length. The name
+   leaves the sight only: the Picker is still named "Owner: Théo", and the peek shows it in full. */
 @container ud-list-rows (max-width: 39.98rem) {
-  .oq-owner [data-slot="avatar"] { display: none; }
+  .oq-owner [data-slot="avatar"] { display: inline-flex; }
+  .oq-owner .oq-person-name {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
 }
 
 /* A page's content column inside its pane: centred, as wide as --content-max allows. */
