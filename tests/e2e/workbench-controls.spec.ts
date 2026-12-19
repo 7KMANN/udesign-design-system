@@ -317,7 +317,8 @@ const roleIn = (quadrant: Locator, property: string, role: string) =>
   quadrant.locator("td[data-wb-cell]").first().evaluate(
     (td, { property, role }) => {
       const probe = document.createElement("span")
-      probe.style.setProperty(property, `var(${role})`)
+      // A role is a custom property; anything else is a value read as written (v5.2.0's ink steps).
+      probe.style.setProperty(property, role.startsWith("--") ? `var(${role})` : role)
       td.appendChild(probe)
       const value = getComputedStyle(probe).getPropertyValue(property)
       probe.remove()
@@ -331,7 +332,8 @@ const roleAt = (where: Locator, property: string, role: string) =>
   where.evaluate(
     (el, { property, role }) => {
       const probe = document.createElement("span")
-      probe.style.setProperty(property, `var(${role})`)
+      // A role is a custom property; anything else is a value read as written (v5.2.0's ink steps).
+      probe.style.setProperty(property, role.startsWith("--") ? `var(${role})` : role)
       el.appendChild(probe)
       const value = getComputedStyle(probe).getPropertyValue(property)
       probe.remove()
@@ -485,14 +487,17 @@ for (const [width, viewport] of [
 }
 
 // W1-23: Checkbox, Switch and Tabs answer hover. An empty box, an off track and an inactive tab step to
-// the canvas ladder's hover (a tab reads it in its muted list); a checked box and an on track to the
-// accent's hover; a checked press goes to the accent's pressed step. Each differs from rest.
+// the canvas ladder's hover (a tab reads it in its muted list); an on track to the accent's hover. A
+// checked box is ink since v5.2.0 (P-01, amends D-84): it hovers to ink at 88% and presses to ink at
+// 80%, mixed into the page colour. Each differs from rest.
+const INK_HOVER = "color-mix(in oklab, var(--foreground) 88%, var(--background))"
+const INK_PRESSED = "color-mix(in oklab, var(--foreground) 80%, var(--background))"
 test("Checkbox, Switch and Tabs show hover in the forced-state matrix, in every quadrant", async ({ page }) => {
   const parts: [string, Record<string, string>, string, string | undefined, string, string][] = [
     ["checkbox", { checked: "unchecked" }, '[data-slot="checkbox-box"]', undefined, "--canvas-hover", "hover"],
-    ["checkbox", { checked: "checked" }, '[data-slot="checkbox-box"]', undefined, "--primary-hover", "hover"],
-    ["checkbox", { checked: "checked" }, '[data-slot="checkbox-box"]', undefined, "--primary-pressed", "pressed"],
-    ["checkbox", { checked: "indeterminate" }, '[data-slot="checkbox-box"]', undefined, "--primary-hover", "hover"],
+    ["checkbox", { checked: "checked" }, '[data-slot="checkbox-box"]', undefined, INK_HOVER, "hover"],
+    ["checkbox", { checked: "checked" }, '[data-slot="checkbox-box"]', undefined, INK_PRESSED, "pressed"],
+    ["checkbox", { checked: "indeterminate" }, '[data-slot="checkbox-box"]', undefined, INK_HOVER, "hover"],
     ["switch", { checked: "off" }, '[role="switch"]', "::after", "--canvas-hover", "hover"],
     ["switch", { checked: "on" }, '[role="switch"]', "::after", "--primary-hover", "hover"],
     ["switch", { checked: "on" }, '[role="switch"]', "::after", "--primary-pressed", "pressed"],

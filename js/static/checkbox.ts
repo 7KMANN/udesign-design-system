@@ -1,6 +1,6 @@
 // Checkbox for static pages (wave 2, W2-30, D-84): a native <input type="checkbox"> wearing
 // ud-checkbox, drawn as the registry's Checkbox is: a 20px box in a 44px target, the strong border
-// (#8a8172 light, #7c705e dark, --border-strong), checked on --primary with the check, "some"
+// (#8a8172 light, #7c705e dark, --border-strong), checked in ink (--foreground) with the check, never the accent (v5.2.0 P-01), "some"
 // (indeterminate) with a dash. On a static page a native control that wears its ud-* twin is allowed;
 // a bare one is not (ban 9, D-84). py/udstatic/checkbox.py writes the same bytes.
 //

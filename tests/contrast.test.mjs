@@ -239,6 +239,15 @@ for (const [themeName, tree] of profiles) {
     for (const boundary of ['role.input', 'role.border-strong']) assertOrPending(themeName, tree, boundary, 'interactive.selected', 3);
   });
 
+  // v5.2.0 P-01 (amends D-84): a ticked box is ink. Its fill reads 3:1 on every surface a box sits on,
+  // a ticked row's fill included, and its tick, drawn in the page colour, reads 3:1 on the ink.
+  test(`${themeName} a ticked checkbox's ink and its tick meet 3:1`, () => {
+    for (const surface of ['role.background', 'role.card', 'role.muted', 'role.popover', 'interactive.selected']) {
+      assertOrPending(themeName, tree, 'role.foreground', surface, 3);
+    }
+    assertOrPending(themeName, tree, 'role.background', 'role.foreground', 3);
+  });
+
   // Kaleb, 2026-12-12, dark steps "B. One colour per step (Recommended)" (Δ-61): every hover, press
   // and the well show against what they sit on, so no step is 1.00:1. A tab's hover sits in the Tabs
   // list (--muted); the dialog's close button's hover sits on the dialog (--surface-raised); the well

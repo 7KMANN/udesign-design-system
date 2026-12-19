@@ -1963,8 +1963,10 @@ html:has(.ud-dialog:modal, .ud-sheet:modal) { overflow: hidden; }
 
 /* Checkbox: a native <input type="checkbox" class="ud-checkbox"> drawn as Checkbox is, a 20px box
    in a 44px target: the strong border (--border-strong) on the canvas tone, checked and "some"
-   (indeterminate) on --primary with the check or a dash in --primary-foreground, the canvas
-   ladder's hover, the press, the disabled roles. The browser gives it the keyboard, the form and
+   (indeterminate) in ink (--foreground) with the check or a dash in the page colour (--background),
+   never the accent (v5.2.0 P-01, amends D-84: a repeated element never carries it, D-09), the canvas
+   ladder's hover, the press, the disabled roles. A checked box hovers to ink at 88% and presses to ink
+   at 80%, mixed into the page colour. The browser gives it the keyboard, the form and
    the change event. ud-checkbox-field is its label line, the whole line the press target:
    <label class="ud-checkbox-field"><input class="ud-checkbox" type="checkbox" name="..."><span>Inter</span></label>.
    On a static page a native control wearing its ud-* class is allowed, a bare one is not (ban 9,
@@ -1976,6 +1978,8 @@ html:has(.ud-dialog:modal, .ud-sheet:modal) { overflow: hidden; }
   --checkbox-hover-edge: var(--border-strong);
   --checkbox-press: var(--interactive-pressed);
   --checkbox-press-edge: var(--border-strong);
+  --checkbox-ink-hover: color-mix(in oklab, var(--foreground) 88%, var(--background));
+  --checkbox-ink-pressed: color-mix(in oklab, var(--foreground) 80%, var(--background));
   appearance: none;
   -webkit-appearance: none;
   box-sizing: border-box;
@@ -1989,7 +1993,7 @@ html:has(.ud-dialog:modal, .ud-sheet:modal) { overflow: hidden; }
   border: 0;
   border-radius: var(--radius);
   background: none;
-  color: var(--primary-foreground);
+  color: var(--background);
   vertical-align: middle;
   cursor: pointer;
   transition: var(--motion-duration-instant) var(--motion-easing-standard);
@@ -1997,12 +2001,12 @@ html:has(.ud-dialog:modal, .ud-sheet:modal) { overflow: hidden; }
 }
 .ud-checkbox:checked,
 .ud-checkbox:indeterminate {
-  --checkbox-fill: var(--primary);
-  --checkbox-edge: var(--primary);
-  --checkbox-hover: var(--primary-hover);
-  --checkbox-hover-edge: var(--primary-hover);
-  --checkbox-press: var(--primary-pressed);
-  --checkbox-press-edge: var(--primary-pressed);
+  --checkbox-fill: var(--foreground);
+  --checkbox-edge: var(--foreground);
+  --checkbox-hover: var(--checkbox-ink-hover);
+  --checkbox-hover-edge: var(--checkbox-ink-hover);
+  --checkbox-press: var(--checkbox-ink-pressed);
+  --checkbox-press-edge: var(--checkbox-ink-pressed);
 }
 .ud-checkbox::before,
 .ud-checkbox::after { content: ""; grid-area: 1 / 1; }
