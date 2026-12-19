@@ -81,11 +81,13 @@ describe("the job queue's band (P-04)", () => {
     const { container } = render(<App />)
     await screen.findByRole("heading", { level: 1, name: "Job queue" })
     const search = screen.getAllByRole("searchbox", { name: /Search jobs/ })[0]
-    await user.type(search, "embroidered")
+    // One paste, not a key at a time: each key renders the whole showcase.
+    await user.click(search)
+    await user.paste("embroidered")
     const band = container.querySelector('[data-testid="queue-count"]')
     const shown = container.querySelectorAll('#queue-list [data-slot="list-row"]').length
     expect(band).toHaveTextContent(new RegExp(`^${shown} of 14 jobs$`))
-    await user.type(search, " zzz")
+    await user.paste(" zzz")
     expect(container.querySelector('[data-testid="queue-count"]')).toBeNull()
   })
 })
