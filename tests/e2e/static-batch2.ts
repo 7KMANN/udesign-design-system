@@ -398,7 +398,9 @@ export function defineStaticBatch2(engine: BrowserName) {
       await expect(button, "the focus leaving it").toHaveText("Copier le lien")
     })
 
-    test("Checkbox: the box is 20px in a 44px target, the strong border at rest, the primary fill when ticked", async ({ page }) => {
+    // v5.2.0 (Δ-299, approved by Kaleb 2026-12-19, amends D-84): a ticked box is ink, the text colour,
+    // never the accent: a tick repeats down a list.
+    test("Checkbox: the box is 20px in a 44px target, the strong border at rest, the ink fill when ticked", async ({ page }) => {
       for (const theme of ["light", "dark"] as const) {
         await openCatalog(page, "presentation", theme, 1280)
         await page.getByRole("button", { name: "Filtrer" }).click()
@@ -411,7 +413,7 @@ export function defineStaticBatch2(engine: BrowserName) {
         expect(rest.width).toBe("20px")
         expect(rest.target).toBe(44)
         expect(rest.edge).toBe(await roleColour(page, "--border-strong"))
-        expect(ticked.fill).toBe(await roleColour(page, "--primary"))
+        expect(ticked.fill).toBe(await roleColour(page, "--foreground"))
       }
     })
 
