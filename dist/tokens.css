@@ -575,11 +575,11 @@
   --secondary-foreground: var(--ud-panel);
   --secondary-hover: #322d26;
   --secondary-pressed: #38322a;
-  --muted: #1e1b18;
+  --muted: #211e1a;
   --muted-foreground: #c4b9a8;
   --accent: #25211c;
   --accent-foreground: var(--ud-panel);
-  --border-color: #474036;
+  --border-color: #3d362d;
   --border: var(--border-color);
   --border-strong: #7c705e;
   --input: #7c705e;
@@ -599,11 +599,11 @@
   --highlight: #5e4b2c;
   --primary-text: var(--ud-accent-300);
   --client: var(--ud-accent);
-  --canvas-hover: #221f1b;
-  --canvas-pressed: #27231f;
-  --panel-hover: #221f1b;
-  --panel-pressed: #27231f;
-  --panel-card: var(--background);
+  --canvas-hover: #25221c;
+  --canvas-pressed: #292423;
+  --panel-hover: #25221c;
+  --panel-pressed: #292423;
+  --panel-card: #211e1a;
   --panel-card-field: var(--card);
   --shell-edge: #2b2722;
   --row-divider: var(--border-color);
@@ -706,7 +706,7 @@
   --shadow-3: 0px 0px 0px 1px rgba(43,39,34,1), 0px 16px 40px -12px rgba(0,0,0,0.65);
 
   /* Token hooks: this theme's own values */
-  --overlay-border: var(--border); /* The one edge of a popup or a modal surface in operations dark: --border (#474036), 1.75:1 on the dimmed page and on --popover, where --shadow-3's ring (#2b2722) is 1.21:1 (Δ-108, wave 2 fix). Light keeps it transparent. */
+  --overlay-border: var(--border); /* The one edge of a popup or a modal surface in operations dark: --border (#3d362d since v5.2.0), 1.51:1 on the dimmed page and 1.50:1 on --popover, where --shadow-3's ring (#2b2722) is 1.21:1 (Δ-108, wave 2 fix). Light keeps it transparent. */
 }
 
 /* Operations conditions (D-69, D-70): tokens/conditions.tokens.json. Presentation reads none. */
@@ -1258,7 +1258,8 @@ span.ud-skeleton { display: inline-block; vertical-align: middle; }
   -webkit-mask: var(--alert-tone-icon) center / contain no-repeat;
   mask: var(--alert-tone-icon) center / contain no-repeat;
 }
-.ud-alert-title { margin: 0 0 var(--space-1); font-weight: var(--fw-semibold); line-height: 1; }
+/* The body size, set: inside a dialog it inherited a larger one and outranked the dialog's own title (v5.2.0, P-16). */
+.ud-alert-title { margin: 0 0 var(--space-1); font-size: var(--text-body, 1rem); font-weight: var(--fw-semibold); line-height: 1; }
 .ud-alert-description { margin: 0; font-size: var(--text-sm, 0.875rem); line-height: 1.625; }
 .ud-alert-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin-top: var(--space-3); }
 .ud-alert-actions > .ud-btn { padding-inline: var(--control-padding-x-compact, 0.75rem); }
@@ -1355,6 +1356,9 @@ span.ud-skeleton { display: inline-block; vertical-align: middle; }
 /* A selected row (data-state="selected"): its fill, kept under the pointer, and a 2px bar at its start. */
 .ud-table tbody tr[data-state="selected"] { background: var(--interactive-selected); }
 .ud-table tbody tr[data-state="selected"] > :first-child { box-shadow: inset 2px 0 0 var(--interactive-selected-border); }
+/* Its tag sits on the card (v5.2.0): a tint merged into the selected fill. The words keep their tone. */
+.ud-table tbody tr[data-state="selected"] [data-slot="badge"][data-variant="subtle"],
+.ud-table tbody tr[data-state="selected"] .ud-badge:not(.ud-badge-solid):not(.ud-badge-icon) { background: var(--card); }
 .ud-table th {
   height: var(--table-head-height, var(--row-height, var(--touch-target-min)));
   padding: 0 var(--cell-padding-x, 1rem);
@@ -1367,7 +1371,8 @@ span.ud-skeleton { display: inline-block; vertical-align: middle; }
 /* Δ-251: the padding sits inside the row's height, as TableCell's does under Tailwind's reset, also on a page with no reset of its own. */
 .ud-table th, .ud-table td { box-sizing: border-box; }
 .ud-table tfoot { border-top: var(--border-width, 1px) solid var(--border); background: var(--muted); font-weight: var(--fw-medium); }
-.ud-table caption { margin-top: var(--space-4); font-size: var(--text-sm, 0.875rem); color: var(--muted-foreground); }
+/* At the table's start (v5.2.0, Q-12): centred, it centred on the whole table, off screen when a phone scrolls it sideways. */
+.ud-table caption { margin-top: var(--space-4); font-size: var(--text-sm, 0.875rem); color: var(--muted-foreground); text-align: start; }
 .ud-table .ud-table-numeric { text-align: right; font-family: var(--font-numeric); font-variant-numeric: var(--font-numeric-variant); }
 .ud-table-sticky thead th { position: sticky; top: 0; z-index: var(--z-sticky, 10); background: var(--table-surface, var(--card-fill, var(--card))); }
 .ud-table.ud-table-sticky-columns { border-collapse: separate; border-spacing: 0; }
@@ -1413,6 +1418,12 @@ span.ud-skeleton { display: inline-block; vertical-align: middle; }
   background: currentColor;
   -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m7 15 5 5 5-5'/%3E%3Cpath d='m7 9 5-5 5 5'/%3E%3C/svg%3E") center / contain no-repeat;
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m7 15 5 5 5-5'/%3E%3Cpath d='m7 9 5-5 5 5'/%3E%3C/svg%3E") center / contain no-repeat;
+  transition: opacity var(--motion-duration-fast) var(--motion-easing-standard);
+}
+/* On a mouse an unsorted column's ⇅ rests hidden and shows on hover or focus (v5.2.0 P-08), as
+   TableHead's: only the sorted arrow shows at rest. It only fades, so the label never moves. */
+@media (hover: hover) {
+  th:not([aria-sort="ascending"]):not([aria-sort="descending"]) > .ud-table-sort:not(:hover):not(:focus-visible)::after { opacity: 0; }
 }
 .ud-table-numeric > .ud-table-sort { flex-direction: row-reverse; }
 th[aria-sort="ascending"] > .ud-table-sort, th[aria-sort="descending"] > .ud-table-sort { color: var(--foreground); }
@@ -1569,18 +1580,16 @@ textarea.ud-input:not([rows]) { min-height: 6rem; }
   color: var(--surface-sunken-foreground);
   text-align: center;
 }
+/* The cause's icon, bare: 24px in the muted text, no disc (v5.2.0, P-07: the neutral disc was
+   1.03:1 on the canvas, so it showed on white and vanished on the queue). */
 .ud-empty-state-icon {
   display: flex;
   align-items: center;
   justify-content: center;
-  inline-size: var(--touch-target-min);
-  block-size: var(--touch-target-min);
   margin-block-end: var(--space-1);
-  border-radius: var(--radius-pill);
-  background: var(--tone-neutral-surface);
-  color: var(--tone-neutral-foreground);
+  color: var(--muted-foreground);
 }
-.ud-empty-state-icon > svg { inline-size: 1.25rem; block-size: 1.25rem; flex-shrink: 0; }
+.ud-empty-state-icon > svg { inline-size: 1.5rem; block-size: 1.5rem; flex-shrink: 0; }
 .ud-empty-state-title {
   margin: 0;
   font-family: var(--font-display);
@@ -1813,29 +1822,31 @@ main:has(> :last-child > .ud-page-section-band:last-child) + .ud-contact-footer 
 }
 .ud-nav-group > summary::-webkit-details-marker { display: none; }
 /* The chevron: down when open, pointing at the heading when closed. */
-.ud-nav-group > summary::after { content: ""; flex-shrink: 0; margin-inline: auto 0.25rem; inline-size: 0.3125rem; block-size: 0.3125rem; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: rotate(-45deg); }
+.ud-nav-group > summary::after { content: ""; flex-shrink: 0; margin-inline: auto 0.25rem; inline-size: 0.3125rem; block-size: 0.3125rem; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: rotate(-45deg); transition: opacity var(--motion-duration-fast) var(--motion-easing-standard); }
 .ud-nav-group[open] > summary::after { transform: translateY(-0.125rem) rotate(45deg); }
+/* v5.2.0 (P-08): as NavGroup's, an open group's chevron waits for its heading's hover or focus where a
+   pointer hovers; a folded group's always shows, so it says that it is folded; touch keeps both. */
+@media (hover: hover) {
+  .ud-nav-group[open] > summary:not(:hover, :focus-visible)::after { opacity: 0; }
+}
 @media (hover: hover) {
   .ud-nav-group > summary:hover { background: var(--interactive-hover); }
 }
 .ud-nav-group > summary:active { background: var(--interactive-pressed); }
 .ud-nav-group > summary:focus-visible { outline: var(--focus-ring-width, 2px) solid var(--interactive-focus); outline-offset: var(--focus-ring-offset, 2px); }
 
-/* Counter: a count beside a label, in the tag shape and the neutral tone (D-72), as Counter
-   does: --counter-height high (18px in operations, 20px in presentation) and at least as wide.
-   Leave it out at 0: an empty count takes no room. The label beside it says what is counted. */
+/* Counter: a count beside a label (D-72), as Counter does: a plain figure in the muted text with no
+   box (v5.2.0, P-07: the neutral fill vanished on the canvas and showed on white, so one count looked
+   like two parts), --counter-height high (18px in operations, 20px in presentation). Leave it out at
+   0: an empty count takes no room. The label beside it says what is counted. */
 .ud-counter {
   box-sizing: border-box;
   display: inline-flex;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-end;
   flex-shrink: 0;
   height: var(--counter-height, 1.25rem);
-  min-width: var(--counter-height, 1.25rem);
-  padding-inline: var(--space-1);
-  border-radius: var(--badge-radius, 4px);
-  background: var(--tone-neutral-surface);
-  color: var(--tone-neutral-foreground);
+  color: var(--muted-foreground);
   font-family: var(--font-numeric);
   font-size: var(--text-xs, 0.75rem);
   font-weight: var(--fw-medium);
@@ -2000,6 +2011,16 @@ main:has(> :last-child > .ud-page-section-band:last-child) + .ud-contact-footer 
   list-style: none;
   counter-reset: ud-step;
 }
+/* Under 640px the steps go two by two (v5.2.0, P-24): a wrapping row left the last step alone on a
+   line ("4 Pack"). Two columns keep four steps in two even rows, and three in a row and a half. */
+@media (max-width: 39.98rem) {
+  .ud-steps {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  /* Each step fills its cell; its mark and label pack at the start, the mark its own size. */
+  .ud-steps > li { justify-content: start; }
+}
 .ud-steps > li {
   display: inline-grid;
   grid-template-columns: auto auto;
@@ -2138,8 +2159,9 @@ main:has(> :last-child > .ud-page-section-band:last-child) + .ud-contact-footer 
 /* Disclosure: a heading that shows or hides the text under it, for detail most people skip, such as
    a question and its answer. <details class="ud-disclosure"><summary>Comment choisir sa taille
    </summary><p>…</p></details>: the browser gives it the keyboard and the open state, and the
-   chevron turns on --motion-duration-fast. Several in a row separate by space, never by lines
-   (D-70). A group of navigation links is ud-nav-group. */
+   chevron turns on --motion-duration-fast, before the words in operations and after them in
+   presentation. Several in a row separate by space, never by lines (D-70). A group of navigation links
+   is ud-nav-group. */
 .ud-disclosure { margin: 0; }
 .ud-disclosure > summary {
   box-sizing: border-box;
@@ -2169,6 +2191,10 @@ main:has(> :last-child > .ud-page-section-band:last-child) + .ud-contact-footer 
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") center / contain no-repeat;
 }
 .ud-disclosure[open] > summary::after { transform: none; }
+/* v5.2.0 (Q-09): a right chevron at a row's end reads as a link to another page. In operations the
+   chevron leads, as the list group's toggle and Fold lead with theirs; it still turns. Presentation
+   keeps it at the end, for a question and its answer. */
+:is([data-design="operations"], .design-operations) .ud-disclosure > summary::after { order: -1; margin-inline-start: 0; }
 @media (hover: hover) {
   .ud-disclosure > summary:hover { background: var(--interactive-hover); }
 }
@@ -2293,6 +2319,9 @@ html:has(.ud-dialog:modal, .ud-sheet:modal) { overflow: hidden; }
   font-weight: var(--fw-semibold);
   line-height: 1;
 }
+/* In operations --text-h3 is the body size (14px): a dialog's title takes --text-h2 (16px), one step
+   over its body and over an alert in it, as DialogTitle does (v5.2.0, P-16). A sheet keeps --text-h3. */
+:is([data-design="operations"], .design-operations) .ud-dialog .ud-dialog-title { font-size: var(--text-h2); }
 .ud-sheet .ud-dialog-title { line-height: inherit; }
 /* The title row keeps clear of the close button, as DialogTitle's does (D-41, D-69). */
 .ud-dialog:has(> .ud-dialog-close) .ud-dialog-title,
@@ -2351,8 +2380,8 @@ html:has(.ud-dialog:modal, .ud-sheet:modal) { overflow: hidden; }
 .ud-dialog-close:focus-visible { outline: var(--focus-ring-width, 2px) solid var(--interactive-focus); outline-offset: var(--focus-ring-offset, 2px); }
 
 /* Toast: what just happened, at the bottom end of the screen, gone after --toast-duration, an
-   error when closed; an undo toast offers Annuler for --undo-window, with the Ctrl Z keys on a
-   mouse. One region in the page from the start, <div class="ud-toast-region" role="status"
+   error when closed; an undo toast offers Annuler for --undo-window, its keys (Ctrl+Z) in its title
+   and aria-keyshortcuts, with no keycaps (v5.2.0, P-18). One region in the page from the start, <div class="ud-toast-region" role="status"
    aria-label="Notifications"></div> (D-51); udStatic.toast() and udStatic.toast.undo() write the
    toasts into it, each a popover="manual" in the top layer, stacked by the script, and into
    ud-toast-slot, the open dialog's own region, while a dialog is open. Without popover the region is
@@ -2424,9 +2453,6 @@ html:has(.ud-dialog:modal, .ud-sheet:modal) { overflow: hidden; }
 }
 .ud-toast-actions { display: flex; flex-shrink: 0; align-items: center; gap: var(--space-2); margin-inline-start: auto; }
 .ud-toast-action { padding: 0 var(--control-padding-x-compact, 0.75rem); }
-@media (pointer: coarse) {
-  .ud-toast-action > .ud-kbd-group { display: none; }
-}
 .ud-toast-close { color: var(--muted-foreground); }
 /* The hold's bar shows only where motion is welcome: hidden under reduced motion, as Toaster's
    motion-reduce:hidden. Written as a no-preference block, so the tokens' task rule stays the
@@ -2567,6 +2593,36 @@ html:has(.ud-dialog:modal, .ud-sheet:modal) { overflow: hidden; }
 }
 .ud-choice[aria-checked="true"] .ud-choice-mark { border: 5px solid var(--interactive-selected-border); }
 .ud-choice-group[data-variant="rows"] .ud-choice-label { flex: 1; min-width: min(8ch, 100%); }
+/* v5.2.0 (Q-02): in operations, rows are one group, not a stack of outlined boxes. The group takes one
+   1px --border edge and --radius corners; a row takes no edge of its own (an unavailable row loses its
+   dash, its struck label and its words stay) and --row-divider sits between rows. The chosen row keeps
+   its fill and its 5px mark, which carry the choice beyond colour; the focus ring sits inside the
+   group's edge. Through data-slot and data-variant, which both write, the same rules draw the React rows
+   and the static ones. Presentation keeps its boxed rows (D-59). */
+:is([data-design="operations"], .design-operations) [data-slot="choice-group-items"][data-variant="rows"] {
+  gap: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+:is([data-design="operations"], .design-operations) [data-slot="choice-group-items"][data-variant="rows"] > [data-slot="choice-group-item"] {
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+:is([data-design="operations"], .design-operations) [data-slot="choice-group-items"][data-variant="rows"] > [data-slot="choice-group-item"] + [data-slot="choice-group-item"] {
+  border-block-start: var(--row-divider-width, 1px) solid var(--row-divider);
+}
+:is([data-design="operations"], .design-operations) [data-slot="choice-group-items"][data-variant="rows"] > [data-slot="choice-group-item"]:first-child {
+  border-start-start-radius: calc(var(--radius) - 1px);
+  border-start-end-radius: calc(var(--radius) - 1px);
+}
+:is([data-design="operations"], .design-operations) [data-slot="choice-group-items"][data-variant="rows"] > [data-slot="choice-group-item"]:last-child {
+  border-end-start-radius: calc(var(--radius) - 1px);
+  border-end-end-radius: calc(var(--radius) - 1px);
+}
+:is([data-design="operations"], .design-operations) [data-slot="choice-group-items"][data-variant="rows"] > [data-slot="choice-group-item"]:focus-visible {
+  outline-offset: calc(var(--focus-ring-width, 2px) * -1);
+}
 .ud-choice-detail {
   min-width: 0;
   margin-inline-start: auto;
@@ -2786,9 +2842,12 @@ html:has(.ud-dialog:modal, .ud-sheet:modal) { overflow: hidden; }
 
 /* Checkbox: a native <input type="checkbox" class="ud-checkbox"> drawn as Checkbox is, a 20px box
    in a 44px target: the strong border (--border-strong) on the canvas tone, checked and "some"
-   (indeterminate) on --primary with the check or a dash in --primary-foreground, the canvas
-   ladder's hover, the press, the disabled roles. The browser gives it the keyboard, the form and
-   the change event. ud-checkbox-field is its label line, the whole line the press target:
+   (indeterminate) in ink (--foreground) with the check or a dash in the page colour (--background),
+   never the accent (v5.2.0 P-01, amends D-84: a repeated element never carries it, D-09), the canvas
+   ladder's hover, the press, the disabled roles. A checked box hovers to ink at 88% and presses to ink
+   at 80%, mixed into the page colour. The browser gives it the keyboard, the form and
+   the change event. ud-checkbox-field is its label line, the whole line the press target, and
+   CheckboxField its React twin (v5.2.0 Q-06):
    <label class="ud-checkbox-field"><input class="ud-checkbox" type="checkbox" name="..."><span>Inter</span></label>.
    On a static page a native control wearing its ud-* class is allowed, a bare one is not (ban 9,
    D-84). data-indeterminate="true" starts it in the "some" state (dist/ud-static.js). */
@@ -2799,6 +2858,8 @@ html:has(.ud-dialog:modal, .ud-sheet:modal) { overflow: hidden; }
   --checkbox-hover-edge: var(--border-strong);
   --checkbox-press: var(--interactive-pressed);
   --checkbox-press-edge: var(--border-strong);
+  --checkbox-ink-hover: color-mix(in oklab, var(--foreground) 88%, var(--background));
+  --checkbox-ink-pressed: color-mix(in oklab, var(--foreground) 80%, var(--background));
   appearance: none;
   -webkit-appearance: none;
   box-sizing: border-box;
@@ -2812,7 +2873,7 @@ html:has(.ud-dialog:modal, .ud-sheet:modal) { overflow: hidden; }
   border: 0;
   border-radius: var(--radius);
   background: none;
-  color: var(--primary-foreground);
+  color: var(--background);
   vertical-align: middle;
   cursor: pointer;
   transition: var(--motion-duration-instant) var(--motion-easing-standard);
@@ -2820,12 +2881,12 @@ html:has(.ud-dialog:modal, .ud-sheet:modal) { overflow: hidden; }
 }
 .ud-checkbox:checked,
 .ud-checkbox:indeterminate {
-  --checkbox-fill: var(--primary);
-  --checkbox-edge: var(--primary);
-  --checkbox-hover: var(--primary-hover);
-  --checkbox-hover-edge: var(--primary-hover);
-  --checkbox-press: var(--primary-pressed);
-  --checkbox-press-edge: var(--primary-pressed);
+  --checkbox-fill: var(--foreground);
+  --checkbox-edge: var(--foreground);
+  --checkbox-hover: var(--checkbox-ink-hover);
+  --checkbox-hover-edge: var(--checkbox-ink-hover);
+  --checkbox-press: var(--checkbox-ink-pressed);
+  --checkbox-press-edge: var(--checkbox-ink-pressed);
 }
 .ud-checkbox::before,
 .ud-checkbox::after { content: ""; grid-area: 1 / 1; }
@@ -2858,15 +2919,36 @@ html:has(.ud-dialog:modal, .ud-sheet:modal) { overflow: hidden; }
 .ud-checkbox:disabled { cursor: not-allowed; transform: none; color: var(--interactive-disabled-foreground); }
 .ud-checkbox:disabled::before,
 .ud-checkbox-field > .ud-checkbox:disabled::before { border-color: var(--interactive-disabled-foreground); background: var(--interactive-disabled); }
+/* The label line (v5.2.0 Q-06): the 20px box lines up with the text above it, its 44px target pulled
+   out on the start side into the container's padding (keep it clear of an overflow: hidden edge), and
+   the words sit --space-2 after the box. The ring goes round the square, which never leaves the
+   column by more than the ring. CheckboxField renders the same class around Checkbox; its box is the
+   button's checkbox-box, which the line hovers and presses as the static field's line does. */
 .ud-checkbox-field {
   display: inline-flex;
   align-items: center;
-  gap: var(--space-1);
+  gap: 0;
   min-height: var(--touch-target-min);
+  margin-inline-start: calc((var(--touch-target-min) - 1.25rem) / -2);
   padding-inline-end: var(--space-2);
   cursor: pointer;
 }
-.ud-checkbox-field:has(> .ud-checkbox:disabled) { color: var(--interactive-disabled-foreground); cursor: not-allowed; }
+.ud-checkbox-field > .ud-checkbox,
+.ud-checkbox-field > [data-slot="checkbox"] { margin-inline-end: calc(var(--space-2) - (var(--touch-target-min) - 1.25rem) / 2); }
+.ud-checkbox-field > .ud-checkbox:focus-visible,
+.ud-checkbox-field > [data-slot="checkbox"]:focus-visible { outline-style: none; }
+.ud-checkbox-field > [data-slot="checkbox"]:focus-visible > [data-slot="checkbox-box"],
+.ud-checkbox-field > .ud-checkbox:focus-visible::before { outline: var(--focus-ring-width, 2px) solid var(--interactive-focus); outline-offset: var(--focus-ring-offset, 2px); }
+@media (hover: hover) {
+  .ud-checkbox-field:hover > [data-slot="checkbox"]:enabled:not(:active)[data-unchecked] > [data-slot="checkbox-box"] { background: var(--canvas-hover); }
+  .ud-checkbox-field:hover > [data-slot="checkbox"]:enabled:not(:active)[data-checked] > [data-slot="checkbox-box"],
+  .ud-checkbox-field:hover > [data-slot="checkbox"]:enabled:not(:active)[data-indeterminate] > [data-slot="checkbox-box"] { border-color: var(--checkbox-ink-hover); background: var(--checkbox-ink-hover); }
+}
+.ud-checkbox-field:active > [data-slot="checkbox"]:enabled > [data-slot="checkbox-box"] { background: var(--interactive-pressed); }
+.ud-checkbox-field:active > [data-slot="checkbox"]:enabled[data-checked] > [data-slot="checkbox-box"],
+.ud-checkbox-field:active > [data-slot="checkbox"]:enabled[data-indeterminate] > [data-slot="checkbox-box"] { border-color: var(--checkbox-ink-pressed); background: var(--checkbox-ink-pressed); }
+.ud-checkbox-field:has(> .ud-checkbox:disabled),
+.ud-checkbox-field:has(> [data-slot="checkbox"]:disabled) { color: var(--interactive-disabled-foreground); cursor: not-allowed; }
 
 /* Checkbox tile: a large check, the whole tile the press target, for a list someone confirms item
    by item on a touch screen (a checklist before a step, the Shop Floor's large check; wave 2 open
@@ -3061,12 +3143,21 @@ html:has(.ud-dialog:modal, .ud-sheet:modal) { overflow: hidden; }
 /* The room a row with no lead opens: the 20px box centred 8px in, and 12px to the title. */
 .ud-list-rows { --list-row-check-room: calc(1.125rem + var(--space-3)); }
 .ud-list-row-check:not([data-check="custom"]) { opacity: 0; pointer-events: none; transition: opacity var(--motion-duration-fast) var(--motion-easing-standard); }
-/* Its ring (v5.1.0 review, the static row's overlap again): the 44px box sits in the row's start
-   padding, 2px from its edge, so a ring drawn outside it crossed the row's edge and the row's own
-   ring. It is drawn inside the box, and while the check holds the focus the row's ring gives way to
-   it, as a static row's controls do. The task tool's own check keeps its scenario's ring. */
-.ud-list-row > .ud-list-row-check:not([data-check="custom"]) :focus-visible { outline-offset: calc(var(--focus-ring-width, 2px) * -1); }
+/* Its ring (v5.1.0 review, the static row's overlap again; v5.2.0 P-06): the 44px target sits in the
+   row's start padding, 2px from its edge, so a ring drawn on it crossed the row's edge, touched the
+   title and fell off a phone's screen. It is drawn round the 20px square instead, 28px across, inside
+   the row and clear of the title; while the check holds the focus the row's ring gives way to it, as
+   a static row's controls do. The task tool's own check keeps its scenario's ring. */
+.ud-list-row > .ud-list-row-check:not([data-check="custom"]) :focus-visible { outline-style: none; }
+.ud-list-row > .ud-list-row-check:not([data-check="custom"]) :focus-visible > [data-slot="checkbox-box"],
+.ud-list-row > .ud-list-row-check:not([data-check="custom"]) .ud-checkbox:focus-visible::before { outline: var(--focus-ring-width, 2px) solid var(--interactive-focus); outline-offset: var(--focus-ring-offset, 2px); }
 .ud-list-row:has(> .ud-list-row-check:not([data-check="custom"]) :focus-visible) > .ud-list-row-title::after { outline-style: none; }
+/* Where a row stacks (the list under 40rem) and has a second line, the check sits on the title's line,
+   not centred between the title and the meta (v5.2.0 P-06): its box runs from the row's top as tall as
+   the top padding, the line and as much again. */
+@container ud-list-rows (max-width: 39.99rem) {
+  .ud-list-row:has(> :is(.ud-list-row-meta, .ud-list-row-controls, .ud-list-row-unselectable)) > .ud-list-row-check:not([data-check="custom"]) { inset-block: 0 auto; block-size: calc(var(--space-2) * 2 + 1lh); }
+}
 .ud-list-row-lead { display: inline-flex; vertical-align: -0.1875rem; margin-inline-end: var(--space-2); }
 .ud-list-row-lead > [data-slot="avatar"] { vertical-align: middle; }
 /* A 24px avatar in the lead: the check centres on it, 4px further in than on a 16px icon. */
@@ -3182,6 +3273,13 @@ html:has(.ud-dialog:modal, .ud-sheet:modal) { overflow: hidden; }
 .ud-list-row:has(> .ud-list-row-actions [aria-expanded="true"]) { background: var(--interactive-hover); }
 .ud-list-row[data-ticked],
 .ud-list-row:has(> .ud-list-row-check :checked) { background: var(--interactive-selected); color: var(--interactive-selected-foreground); }
+/* A ticked row's tag sits on the card (v5.2.0, the review's trivial line after P-01): a tag's tint, the
+   warning's or the brand's, nearly merged into the selected fill. Its words keep their tone's text,
+   which holds AA on the card; a solid tag and an icon status keep their look. */
+.ud-list-row[data-ticked] [data-slot="badge"][data-variant="subtle"],
+.ud-list-row[data-ticked] .ud-badge:not(.ud-badge-solid):not(.ud-badge-icon),
+.ud-list-row:has(> .ud-list-row-check :checked) [data-slot="badge"][data-variant="subtle"],
+.ud-list-row:has(> .ud-list-row-check :checked) .ud-badge:not(.ud-badge-solid):not(.ud-badge-icon) { background: var(--card); }
 /* A ticked row keeps its fill when it is also highlighted, open or focused (Δ-148: the fill means
    ticked). The open and focused rules above weigh 0,3,0 and 0,4,0; this one 0,5,0. */
 .ud-list-row[data-ticked]:is([data-highlighted], :has(> .ud-list-row-title[aria-current]:not([aria-current="false"])), :has(> .ud-list-row-title:focus-visible)),
@@ -3240,8 +3338,22 @@ html:has(.ud-dialog:modal, .ud-sheet:modal) { overflow: hidden; }
       border-block-start: var(--row-divider-width, 1px) solid var(--row-divider);
       padding-block-start: calc(var(--space-2) - var(--row-divider-width, 1px));
     }
+    /* The check on the title's line under the divider: the padding it starts from is the line's less. */
+    .ud-list-row + .ud-list-row:has(> :is(.ud-list-row-meta, .ud-list-row-controls)) > .ud-list-row-check:not([data-check="custom"]) { block-size: calc((var(--space-2) - var(--row-divider-width, 1px)) * 2 + 1lh); }
     [data-scenario="task"] .ud-list-row + .ud-list-row { border-block-start: 0; }
   }
+}
+/* A list of items that are not ListRows (v5.2.0, Q-04): <ul class="ud-divided">, for cards, entries
+   or people a page lists on a phone. Under 768px each item after the first takes the row divider above
+   it, as D-118 gives a ListRow of two lines, so one item's last line never reads as the next one's
+   first. The line sits in the item's top padding, with --space-2 under it as a row has; the space
+   above it is the list's own (its gap). data-divided="always" keeps the line at every width. */
+@media (max-width: 767.98px) {
+  .ud-divided > * + * { border-block-start: var(--row-divider-width, 1px) solid var(--row-divider); padding-block-start: calc(var(--space-2) - var(--row-divider-width, 1px)); }
+}
+.ud-divided[data-divided="always"] > * + * {
+  border-block-start: var(--row-divider-width, 1px) solid var(--row-divider);
+  padding-block-start: calc(var(--space-2) - var(--row-divider-width, 1px));
 }
 /* A group: its heading folds it (Enter, Space, a press; T on a highlighted row in ListRow) and sticks
    to the top of the pane. The heading sits on the list's surface, --list-group-fill (the page by
@@ -3514,7 +3626,8 @@ html:has(.ud-dialog:modal, .ud-sheet:modal) { overflow: hidden; }
   .ud-checkbox:indeterminate::after,
   .ud-list-group-toggle::before,
   .ud-search-clear::before,
-  .ud-filter-chip-remove::before {
+  .ud-filter-chip-remove::before,
+  .ud-filter-bar-trigger::before {
     forced-color-adjust: none;
     background: CanvasText;
   }
@@ -3830,6 +3943,11 @@ html:has(.ud-dialog:modal, .ud-sheet:modal) { overflow: hidden; }
   }
   .ud-record-header,
   .ud-record-main { padding-inline-end: var(--space-6); }
+  /* v5.2.0 (P-11): the record's top inset is on its header and its sidebar, never above the record,
+     so the sidebar's rule starts at the line above the record (the header's rule or the tabs' line)
+     instead of 16px under it. A page puts the record flush under that line from 1024px. */
+  .ud-record-header,
+  .ud-record-side { padding-block-start: var(--surface-padding, 1rem); }
   .ud-record-side {
     align-self: stretch;
     padding-inline-start: var(--space-6);
@@ -3842,6 +3960,15 @@ html:has(.ud-dialog:modal, .ud-sheet:modal) { overflow: hidden; }
   .ud-record-side > .ud-disclosure > summary { display: none; }
   .ud-record-side > .ud-disclosure > :not(summary) { padding: 0; }
 }
+
+/* A table in a card (v5.2.0, P-11): its first and last cells take the card's inset, so the table's
+   words line up with the card's title and its figures end where the card's text does (they sat 4px
+   left of the title at --cell-padding-x). The static table and the React Table alike. Its total band
+   (tfoot) takes the card's own fill there, marked by its 1px rule and its weight: --muted is the
+   card's own tone in light and a step lighter in dark, so the band showed in one theme only. */
+:where(.ud-card, [data-slot="card"]) :is(.ud-table, [data-slot="table"]) :is(th, td):first-child { padding-inline-start: var(--surface-padding, 1rem); }
+:where(.ud-card, [data-slot="card"]) :is(.ud-table, [data-slot="table"]) :is(th, td):last-child { padding-inline-end: var(--surface-padding, 1rem); }
+:where(.ud-card, [data-slot="card"]) :is(.ud-table tfoot, [data-slot="table-footer"]) { background: none; }
 
 /* Timeline: what happened to a record, and the comments on it (W4-26; D-101, Δ-209 proposed). The
    React Timeline renders these classes. Each day a heading over an <ol class="ud-timeline-items">;
@@ -4235,6 +4362,13 @@ html:has(.ud-dialog:modal, .ud-sheet:modal) { overflow: hidden; }
 /* A static board scrolls sideways and holds links only in its cards: it takes a Tab stop of its own
    (tabindex="0"), so the keys can scroll it, with the ring inside its edge. */
 .ud-board:focus-visible { outline: var(--focus-ring-width, 2px) solid var(--interactive-focus); outline-offset: calc(var(--focus-ring-width, 2px) * -1); }
+/* v5.2.0 (P-09, the board's trivia line): the end that hides columns fades over --space-8, and the
+   start once scrolled, so a cut column reads as more to come. overflow-edges.ts sets the marks, on the
+   React Board and, through dist/ud-static.js, on a static one. A mask fades the columns, never the page
+   behind them. A mask reads only alpha: black is opaque, not a colour shown. */
+.ud-board[data-overflow-end] { mask-image: linear-gradient(to right, black calc(100% - var(--space-8)), transparent); }
+.ud-board[data-overflow-start] { mask-image: linear-gradient(to right, transparent, black var(--space-8)); }
+.ud-board[data-overflow-start][data-overflow-end] { mask-image: linear-gradient(to right, transparent, black var(--space-8), black calc(100% - var(--space-8)), transparent); }
 .ud-board-column {
   position: relative;
   display: flex;
@@ -4621,6 +4755,30 @@ select.ud-filter-chip-op { text-align: center; text-align-last: center; }
   select.ud-filter-chip-op,
   select.ud-filter-chip-value { font-size: 1rem; }
 }
+/* The phone's form (v5.2.0, Q-08), the twin of FilterDrawer: filterBar({ drawer: true }) and
+   filter_bar(drawer=True) add, inside the row, a ghost "Filtres (n)" button with ListFilter's lines and
+   a bottom ud-sheet holding <div class="ud-filter-sheet-body"></div>, "Effacer" and "Terminé". Under
+   768px the row shows the button alone; dist/ud-static.js moves the chips and "+ Filtre" into the
+   sheet while it is open and back when it closes. From 768px the button hides and the row is as
+   before. In the sheet a chip takes a line and its value the rest of it; the selects keep their 16px
+   text (above). */
+.ud-filter-bar-trigger { display: none; padding: 0 var(--control-padding-x-compact, 0.75rem); }
+.ud-filter-bar-trigger::before {
+  content: "";
+  flex-shrink: 0;
+  inline-size: 1rem;
+  block-size: 1rem;
+  background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 6h18'/%3E%3Cpath d='M7 12h10'/%3E%3Cpath d='M10 18h4'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 6h18'/%3E%3Cpath d='M7 12h10'/%3E%3Cpath d='M10 18h4'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+@media (max-width: 767.98px) {
+  .ud-filter-bar[data-drawer] > .ud-filter-bar-trigger { display: inline-flex; }
+  .ud-filter-bar[data-drawer] > :is(.ud-filter-chip, .ud-filter-add) { display: none; }
+}
+.ud-filter-sheet-body { display: grid; justify-items: start; gap: var(--space-3); min-width: 0; }
+.ud-filter-sheet-body > .ud-filter-chip { inline-size: 100%; }
+.ud-filter-sheet-body .ud-filter-chip-value { flex: 1 1 auto; max-inline-size: none; }
 
 /* Code block (v5.1.0, Δ-283 proposed): a block of code someone reads or copies, the twin of CodeBlock,
    which wears these classes itself. <div class="ud-code-block" role="region" aria-label="Script
@@ -4631,7 +4789,9 @@ select.ud-filter-chip-op { text-align: center; text-align-last: center; }
    keyboard scrolls it, its focus ring inside its edge; data-wrap wraps the lines instead. The copy
    sits in the top end corner, beside the code, never over it.
    Inline code: <code class="ud-code">npm run build</code>, the data face on --muted, a step smaller
-   than its sentence, wrapping with it. */
+   than its sentence, wrapping with it.
+   --code-block-max-block-size caps the box (v5.2.0, Q-15), none by default; past it the <pre> scrolls
+   both ways. CodeBlock's maxHeight and the helpers' maxHeight / max_height set it on the block. */
 .ud-code-block {
   box-sizing: border-box;
   display: grid;
@@ -4646,6 +4806,7 @@ select.ud-filter-chip-op { text-align: center; text-align-last: center; }
 .ud-code-block > pre {
   box-sizing: border-box;
   min-width: 0;
+  max-block-size: var(--code-block-max-block-size, none);
   margin: 0;
   padding: var(--space-3);
   overflow: auto;
@@ -4679,7 +4840,9 @@ select.ud-filter-chip-op { text-align: center; text-align-last: center; }
    data-trend="up"><svg ... aria-hidden="true"></svg><span class="ud-metric-card-trend">hausse </span>+8
    </div><div class="ud-metric-card-detail">depuis lundi</div></div>, as udStatic.markup.metricCard and
    the Python metric_card write it. MetricCard's sizes: the label 14/20 at weight 500 in the quiet text,
-   the figure 24/32 at weight 600 in the figures' face, then the change and the detail on one line that
+   the figure at the page title's size, at most 24/32 (v5.2.0, P-02: 20/28 in operations, where 24px
+   outranked the page's h1), weight 600 in the figures' face, wrapping inside its card rather than
+   running past it (ban 29), then the change and the detail on one line that
    wraps, the change in its metric tone (D-71: never the card) with its sign and an arrow, and the
    direction word only a screen reader hears (Δ-146). */
 .ud-metric-card { flex-direction: row; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); }
@@ -4696,9 +4859,10 @@ select.ud-filter-chip-op { text-align: center; text-align-last: center; }
   margin: 0;
   font-family: var(--font-numeric);
   font-variant-numeric: var(--font-numeric-variant);
-  font-size: 1.5rem;
+  font-size: min(var(--text-h1, 1.5rem), 1.5rem);
   font-weight: var(--fw-semibold);
-  line-height: 2rem;
+  line-height: min(calc(var(--text-h1, 1.5rem) * 1.4), 2rem);
+  overflow-wrap: anywhere;
 }
 .ud-metric-card-change {
   display: inline-flex;
@@ -4729,6 +4893,90 @@ select.ud-filter-chip-op { text-align: center; text-align-last: center; }
   color: var(--muted-foreground);
   font-size: var(--text-sm, 0.875rem);
   line-height: var(--text-sm-leading, 1.25rem);
+}
+
+/* Metric group (v5.2.0, Q-01 and P-02, Δ-306 proposed): several figures read together, in one surface,
+   parted by 1px lines; the twin of MetricGroup, which renders these classes on a Card. Two or more
+   figures side by side are a group; a lone figure may be a metric card.
+   <div class="ud-card ud-metric-group" role="group" aria-label="Sommaire"><div class="ud-card
+   ud-metric-card" data-tone="neutral">…</div>…</div>, as udStatic.markup.metricGroup and the Python
+   metric_group write it.
+   - On the panel it is itself one card. Inside a card it takes that card's fill, with no edge,
+     corners or shadow of its own, and so does a metric card (D-71: no card inside a card): a flat
+     figure, with no padding of its own, its label and figure in line with the card's title. In a
+     padded card (ud-card, CardContent) the group reaches the card's edges, so its first figure lines
+     up with the card's title too.
+   - Each child is a cell, --surface-padding all round; the metric card in it keeps no padding of its
+     own. Cells by the room the group has (a container query): one to a row under 20rem, two from
+     20rem, four from 40rem; a group that fills one row shares it (three figures are thirds), one of
+     several rows keeps its columns. A 1px --row-divider between columns and between rows, never on
+     the outer edge, never under an empty cell (an empty cell is no element). Literal 1px, as the
+     record's rule: --border-width is 0 inside operations panes. */
+:where(.ud-card, [data-slot="card"]) :is(.ud-metric-card, [data-metric], .ud-metric-group) {
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+:where(.ud-card, [data-slot="card"]) .ud-metric-card { padding: 0; }
+/* MetricCard's own header and content padding, and the label's step to the figure (8px, as alone). */
+:where(.ud-card, [data-slot="card"]) [data-metric] > [data-slot="card-header"] { padding: 0 0 var(--space-2); }
+:where(.ud-card, [data-slot="card"]) [data-metric] > [data-slot="card-content"] { padding: 0; }
+.ud-metric-group {
+  container-type: inline-size;
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 0;
+  padding: 0;
+}
+:is(.ud-card, [data-slot="card-content"]) > .ud-metric-group { margin-inline: calc(-1 * var(--surface-padding, 1.5rem)); }
+:is(.ud-card, [data-slot="card-content"]) > .ud-metric-group:last-child { margin-block-end: calc(-1 * var(--surface-padding, 1.5rem)); }
+.ud-card > .ud-metric-group:first-child { margin-block-start: calc(-1 * var(--surface-padding, 1.5rem)); }
+.ud-metric-group > * {
+  box-sizing: border-box;
+  flex: 1 1 100%;
+  min-inline-size: 0;
+  margin: 0;
+  padding: var(--surface-padding, 1.5rem);
+}
+.ud-metric-group > * + * { border-block-start: 1px solid var(--row-divider); }
+@container (min-width: 20rem) {
+  .ud-metric-group > * { flex-basis: 50%; }
+  .ud-metric-group > * + * { border-block-start: 0; }
+  .ud-metric-group > :nth-child(2n) { border-inline-start: 1px solid var(--row-divider); }
+  .ud-metric-group > :nth-child(n + 3) { border-block-start: 1px solid var(--row-divider); }
+  .ud-metric-group:has(> :nth-child(3)) > * { flex-grow: 0; }
+}
+@container (min-width: 40rem) {
+  .ud-metric-group > * { flex-basis: 25%; }
+  .ud-metric-group > :nth-child(2n) { border-inline-start: 0; }
+  .ud-metric-group > :nth-child(n + 3) { border-block-start: 0; }
+  .ud-metric-group > :not(:nth-child(4n + 1)) { border-inline-start: 1px solid var(--row-divider); }
+  .ud-metric-group > :nth-child(n + 5) { border-block-start: 1px solid var(--row-divider); }
+  .ud-metric-group:has(> :nth-child(3)) > * { flex-grow: 1; }
+  .ud-metric-group:has(> :nth-child(5)) > * { flex-grow: 0; }
+}
+
+/* Appearance (v5.2.0, Q-07): the Appearance setting's section (D-70), the twin of AppearanceSettings,
+   written by udStatic.markup.appearance and run by dist/ud-static.js. Thème, then Densité, each a
+   label over a segmented ud-choice-group; the React part adds the single keys' switch. A title and its
+   description sit --space-2 apart (D-50), the fields --space-6; the section is no wider than 36rem.
+   <section class="ud-appearance" data-storage-key="…">: the tool's own key, so a kept choice carries
+   over. Each choice applies at once: no save button, no accent. */
+.ud-appearance { display: grid; gap: var(--space-6); max-inline-size: 36rem; }
+.ud-appearance-header { display: grid; gap: var(--space-2); }
+.ud-appearance-title { margin: 0; }
+.ud-appearance-description { margin: 0; color: var(--muted-foreground); }
+.ud-appearance-field { display: grid; gap: var(--space-2); justify-items: start; min-inline-size: 0; }
+.ud-appearance-field > .ud-choice-group { inline-size: auto; max-inline-size: 100%; }
+.ud-appearance-label { font-weight: var(--fw-medium); }
+.ud-appearance-switch { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-4); }
+/* The switch's help is a note, the size of the notes under Thème and Densité. */
+.ud-appearance-switch .ud-appearance-description {
+  font-size: var(--text-sm, 0.875rem);
+  line-height: 1.625;
 }
 
 

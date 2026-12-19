@@ -1,0 +1,20 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "checkbox-field",
+  "title": "Checkbox field",
+  "description": "A checkbox and its words on one line, the whole line the press, the twin of the static ud-checkbox-field.",
+  "registryDependencies": [
+    "utils",
+    "@udesign/checkbox"
+  ],
+  "files": [
+    {
+      "path": "registry/new-york/ui/checkbox-field.tsx",
+      "content": "\"use client\"\n\nimport * as React from \"react\"\n\nimport { Checkbox, type CheckboxProps } from \"@/components/ui/checkbox\"\nimport { cn } from \"@/lib/utils\"\n\nexport interface CheckboxFieldProps extends CheckboxProps {\n  /** The words, which name the box: the whole line is the press. */\n  children: React.ReactNode\n}\n\n/**\n * A checkbox and its words on one line (v5.2.0 Q-06), the React twin of the static\n * ud-checkbox-field: a <label> around Checkbox and its words, which name it. The 20px box lines up\n * with the text above it, its 44px target pulled out on the start side, and the words sit --space-2\n * after the box. The whole line is the press: it hovers and presses the box, as the static field's\n * line does, and the ring goes round the 20px square. The pulled-out target sits in its container's\n * padding: keep it clear of an overflow: hidden edge.\n *\n * The checkbox's props go to the box, with its ref; className goes on the line.\n */\nconst CheckboxField = React.forwardRef<HTMLButtonElement, CheckboxFieldProps>(({ children, className, id: idProp, disabled, ...props }, ref) => {\n  const ownId = React.useId()\n  const id = idProp ?? ownId\n  return (\n    <label htmlFor={id} data-slot=\"checkbox-field\" data-disabled={disabled ? \"\" : undefined} className={cn(\"ud-checkbox-field\", className)}>\n      <Checkbox ref={ref} id={id} disabled={disabled} {...props} />\n      <span data-slot=\"checkbox-field-label\">{children}</span>\n    </label>\n  )\n})\nCheckboxField.displayName = \"CheckboxField\"\n\nexport { CheckboxField }\n",
+      "type": "registry:ui",
+      "target": "components/ui/checkbox-field.tsx"
+    }
+  ],
+  "docs": "<CheckboxField name=\"public\">Public</CheckboxField>: a <label> around Checkbox and its words, which name it. The checkbox's props go to the box, with its ref; className goes on the line. The 20px box lines up with the text above it (the 44px target pulled out on the start side, into the container's padding: keep it clear of an overflow: hidden edge) and the words sit --space-2 after the box. The whole line hovers and presses the box, and the ring goes round the 20px square. Use it for any checkbox with words beside it; a box with no words keeps Checkbox and an aria-label. In core, beside Checkbox. The static twin is <label class=\"ud-checkbox-field\"> (udStatic.markup.checkbox with a label). See DESIGN.md \"Components\" (v5.2.0 Q-06).",
+  "type": "registry:ui"
+}

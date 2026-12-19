@@ -30,16 +30,30 @@ ud-filter-bar         the filter row (v5.1.0, Δ-282): "+ Filtre" (.ud-filter-ad
 bubbling "ud-filter-add" { field } on a choice or Enter, never on the arrows of
 the closed select; a chip's remove sends a cancelable "ud-filter-remove"
 { field }, then takes the chip away. The page applies the filters itself.
+Its phone form (v5.2.0, Q-08, filterBar({ drawer: true })): "Filtres (n)" opens
+the chips in a bottom sheet; "Effacer" sends a cancelable "ud-filter-clear"
+{ fields }.
+ud-list-row           a static row (data-static, Δ-261): Space on its title presses its first control
+that works (v5.2.0, Q-13); its controls stay in the Tab order.
 ud-code-block         markup only (v5.1.0, Δ-283): the code exactly as written; its copy is a ud-copy.
 ud-metric-card        markup only (v5.1.0, Δ-284): MetricCard's figure, change, arrow and hidden word.
+ud-breadcrumbs, ud-description-list, ud-pagination
+markup only (v5.2.0, Q-16): the markup tools wrote by hand. Pagination
+without href writes buttons with data-page for the page's own script.
+ud-metric-group       markup only (v5.2.0, Δ-306): several metric cards in one surface, 1px lines between.
+ud-appearance         the Appearance section (v5.2.0): shows the choice kept under data-storage-key,
+applies each choice on <html> (data-theme, data-density) and keeps it.
+ud-board              marks the end that hides columns (data-overflow-end, and data-overflow-start
+once scrolled), which fades (v5.2.0); no moves.
 
 udStatic.open(id), udStatic.close(id)   open or close a ud-dialog or ud-sheet from a script.
 udStatic.markup.<part>(options)         the markup as a string, for parts built at runtime: dialog,
 sheet, confirm, toastRegion, choiceGroup, swatchPicker,
 productTile, copyButton, checkbox, kbd, filterBar,
-filterChip, filterAdd, codeBlock, metricCard. The
-generators' Python helpers (dist/py/udstatic) write the
-same bytes.
+filterChip, filterAdd, codeBlock, metricCard,
+breadcrumbs, descriptionList, pagination, listRow,
+metricGroup, appearance. The generators' Python helpers
+(dist/py/udstatic) write the same bytes.
 
 Words follow <html lang>: French, or English for en. */
 /* Built from js/static/*.ts and registry/new-york/ui/choice-group-core.ts, undo-core.ts and copy-core.ts by npm run build. Do not edit. */
@@ -99,7 +113,7 @@ Words follow <html lang>: French, or English for en. */
 		return (_before = before[before.length - 1]) !== null && _before !== void 0 ? _before : null;
 	}
 	/** Names each dismiss and hides its alert when pressed. */
-	function mount$8(root) {
+	function mount$11(root) {
 		for (const button of within(root, ".ud-alert > .ud-alert-dismiss")) {
 			var _button$textContent;
 			if (!claim(button, "AlertDismiss")) continue;
@@ -118,19 +132,127 @@ Words follow <html lang>: French, or English for en. */
 		}
 	}
 	//#endregion
-	//#region js/static/checkbox.ts
-	/** The box, in its label when it has one, as a string. */
-	function markup$8(options) {
-		const input = `<input class="ud-checkbox" type="checkbox"${attr("id", options.id)}${attr("name", options.name)}${attr("value", options.value)}${attr("checked", Boolean(options.checked))}${attr("disabled", Boolean(options.disabled))}${attr("data-indeterminate", options.indeterminate ? "true" : null)}${attr("aria-label", options.ariaLabel)}>`;
-		if (options.label === void 0) return input;
-		return `<label class="ud-checkbox-field">${input}<span>${esc(options.label)}</span></label>`;
-	}
-	/** Starts each box marked data-indeterminate in the "some" state. */
-	function mount$7(root) {
-		for (const input of within(root, "input.ud-checkbox[data-indeterminate=\"true\"]")) {
-			if (!claim(input, "Checkbox")) continue;
-			input.indeterminate = true;
+	//#region registry/new-york/ui/appearance-core.ts
+	var APPEARANCE_WORDS = {
+		fr: {
+			title: "Apparence",
+			description: "S’applique à tout l’outil, sur cet appareil.",
+			descriptionAccount: "S’applique à tout l’outil, sur cet appareil et dans votre compte.",
+			theme: "Thème",
+			light: "Clair",
+			dark: "Sombre",
+			system: "Système",
+			themeNote: "Système suit le réglage clair ou sombre de l’appareil.",
+			density: "Densité",
+			automatic: "Automatique",
+			standard: "Standard",
+			compact: "Compacte",
+			densityNote: "La hauteur des rangées des tableaux sur un ordinateur, 44 px en Standard et 36 px en Compacte.",
+			automaticNote: "Automatique met {screens} en 36 px et le reste en {rest} px.",
+			touchNote: "Un écran tactile garde 44 px.",
+			shortcuts: "Raccourcis d’une touche",
+			shortcutsHelp: "J, K, X et les autres lettres agissent sans Ctrl. Désactivez-les si elles vous gênent."
+		},
+		en: {
+			title: "Appearance",
+			description: "Applies to the whole tool, on this device.",
+			descriptionAccount: "Applies to the whole tool, on this device and in your account.",
+			theme: "Theme",
+			light: "Light",
+			dark: "Dark",
+			system: "System",
+			themeNote: "System follows the device’s light or dark setting.",
+			density: "Density",
+			automatic: "Automatic",
+			standard: "Standard",
+			compact: "Compact",
+			densityNote: "The height of table rows on a computer, 44 px in Standard and 36 px in Compact.",
+			automaticNote: "Automatic sets {screens} at 36 px and the rest at {rest} px.",
+			touchNote: "A touch screen keeps 44 px.",
+			shortcuts: "Single-key shortcuts",
+			shortcutsHelp: "J, K, X and the other letters act without Ctrl. Turn them off if they get in your way."
 		}
+	};
+	/** The storage key both twins use by default, the hook's own (appearance-script.tsx). */
+	var APPEARANCE_DEFAULT_KEY = "ud-appearance";
+	var DARK = "(prefers-color-scheme: dark)";
+	/** The one order: light, dark, system. */
+	var APPEARANCE_THEMES = [
+		"light",
+		"dark",
+		"system"
+	];
+	/** The theme's choices, in the one order. */
+	function themeChoices(words) {
+		return APPEARANCE_THEMES.map((value) => ({
+			value,
+			label: words[value]
+		}));
+	}
+	/** The density's choices: Automatique first only for a product with a screen that opens compact (D-11 amended). */
+	function densityChoices(words, automatic) {
+		const fixed = [{
+			value: "default",
+			label: words.standard
+		}, {
+			value: "compact",
+			label: words.compact
+		}];
+		return automatic ? [{
+			value: "auto",
+			label: words.automatic
+		}, ...fixed] : fixed;
+	}
+	/** The density's note: the heights, what Automatique keeps compact when it is offered, and touch. */
+	function densityNote(words, compactScreens, defaultDensity) {
+		const rest = defaultDensity === "compact" ? "36" : "44";
+		const automatic = compactScreens ? ` ${words.automaticNote.replace("{screens}", () => compactScreens).replace("{rest}", () => rest)}` : "";
+		return `${words.densityNote}${automatic} ${words.touchNote}`;
+	}
+	/**
+	* The density the choice shows: the stored one where Automatique is offered; otherwise, while the
+	* person has not chosen, the one in effect, the product's.
+	*/
+	function shownDensity(density, automatic, defaultDensity) {
+		if (automatic || density !== "auto") return density;
+		return defaultDensity;
+	}
+	/** What the storage holds under key, each value checked; nothing when it holds nothing readable. */
+	function readAppearance(storage, key) {
+		if (!storage) return {};
+		try {
+			var _storage$getItem;
+			const value = JSON.parse((_storage$getItem = storage.getItem(key)) !== null && _storage$getItem !== void 0 ? _storage$getItem : "null");
+			if (!value || typeof value !== "object") return {};
+			const out = {};
+			if (value.theme === "light" || value.theme === "dark" || value.theme === "system") out.theme = value.theme;
+			if (value.density === "auto" || value.density === "default" || value.density === "compact") out.density = value.density;
+			if (value.singleKeys === "on" || value.singleKeys === "off") out.singleKeys = value.singleKeys;
+			return out;
+		} catch {
+			return {};
+		}
+	}
+	/** The light or dark a theme asks for, System by the device. */
+	function resolveTheme(theme, view = typeof window === "undefined" ? void 0 : window) {
+		if (theme !== "system") return theme;
+		return typeof (view === null || view === void 0 ? void 0 : view.matchMedia) === "function" && view.matchMedia(DARK).matches ? "dark" : "light";
+	}
+	/** The query System follows. */
+	var APPEARANCE_DARK_QUERY = DARK;
+	/**
+	* Writes the setting on root, as use-appearance.ts's applyAppearance does (a test holds the two
+	* equal): data-theme, data-density for a chosen density (none for "auto"), data-density-default when
+	* the product's own density is compact, data-single-keys="off" when the single keys are off.
+	*/
+	function writeAppearance(root, theme, density, defaultDensity = "default", singleKeys = "on") {
+		root.setAttribute("data-theme", theme);
+		if (defaultDensity === "compact") root.setAttribute("data-density-default", "compact");
+		else root.removeAttribute("data-density-default");
+		if (density === "auto") root.removeAttribute("data-density");
+		else root.setAttribute("data-density", density);
+		if (singleKeys === "off") root.setAttribute("data-single-keys", "off");
+		else root.removeAttribute("data-single-keys");
 	}
 	//#endregion
 	//#region registry/new-york/ui/choice-group-core.ts
@@ -253,7 +375,7 @@ Words follow <html lang>: French, or English for en. */
 		return `${open}${inner}</button>`;
 	}
 	/** The group as a string. */
-	function markup$7(options) {
+	function markup$13(options) {
 		var _options$variant, _options$lang, _options$unavailableL, _options$value, _available$;
 		const variant = (_options$variant = options.variant) !== null && _options$variant !== void 0 ? _options$variant : "button";
 		const lang = (_options$lang = options.lang) !== null && _options$lang !== void 0 ? _options$lang : "fr";
@@ -273,23 +395,26 @@ Words follow <html lang>: French, or English for en. */
 	}
 	/** A product's colours as round swatches: the swatch variant, its name in words for a screen reader. */
 	function swatchMarkup(options) {
-		return markup$7({
+		return markup$13({
 			...options,
 			variant: "swatch"
 		});
 	}
-	function choose(group, button, focus) {
+	/** Marks a choice chosen, and its hidden input, with no change event: for a script that shows a kept value. */
+	function select(group, value) {
+		const button = Array.from(group.querySelectorAll("[role=\"radio\"]")).find((choice) => choice.value === value);
+		if (button) mark$1(group, button);
+	}
+	function mark$1(group, button) {
 		var _group$getAttribute, _group$querySelector;
 		const items = group.querySelector("[role=\"radiogroup\"]");
 		if (!items || button.disabled) return;
 		const value = button.value;
-		const changed = button.getAttribute("aria-checked") !== "true";
 		for (const choice of Array.from(items.querySelectorAll("[role=\"radio\"]"))) {
 			const on = choice === button;
 			choice.setAttribute("aria-checked", on ? "true" : "false");
 			choice.tabIndex = on ? 0 : -1;
 		}
-		if (focus) button.focus();
 		const name = (_group$getAttribute = group.getAttribute("data-name")) !== null && _group$getAttribute !== void 0 ? _group$getAttribute : (_group$querySelector = group.querySelector("input[type=\"hidden\"]")) === null || _group$querySelector === void 0 ? void 0 : _group$querySelector.name;
 		if (name) {
 			let input = group.querySelector("input[type=\"hidden\"]");
@@ -301,13 +426,19 @@ Words follow <html lang>: French, or English for en. */
 			}
 			input.value = value;
 		}
+	}
+	function choose(group, button, focus) {
+		if (!group.querySelector("[role=\"radiogroup\"]") || button.disabled) return;
+		const changed = button.getAttribute("aria-checked") !== "true";
+		mark$1(group, button);
+		if (focus) button.focus();
 		if (changed) group.dispatchEvent(new CustomEvent("change", {
 			bubbles: true,
-			detail: { value }
+			detail: { value: button.value }
 		}));
 	}
 	/** Mounts every ud-choice-group in root: the keys, the clicks, the columns where the markup has none. */
-	function mount$6(root) {
+	function mount$10(root) {
 		for (const group of within(root, ".ud-choice-group")) {
 			var _group$getAttribute2;
 			if (!claim(group, "ChoiceGroup")) continue;
@@ -340,6 +471,195 @@ Words follow <html lang>: French, or English for en. */
 				event.stopPropagation();
 				choose(group, open[target], true);
 			});
+		}
+	}
+	//#endregion
+	//#region js/static/appearance.ts
+	/** The section as a string. */
+	function markup$12(options = {}) {
+		var _options$lang, _options$id, _options$defaultTheme, _options$heading, _options$storageKey;
+		const lang = (_options$lang = options.lang) !== null && _options$lang !== void 0 ? _options$lang : "fr";
+		const words = APPEARANCE_WORDS[lang];
+		const base = (_options$id = options.id) !== null && _options$id !== void 0 ? _options$id : "ud-appearance";
+		const defaultTheme = (_options$defaultTheme = options.defaultTheme) !== null && _options$defaultTheme !== void 0 ? _options$defaultTheme : "system";
+		const defaultDensity = options.defaultDensity === "compact" ? "compact" : "default";
+		const heading = (_options$heading = options.heading) !== null && _options$heading !== void 0 ? _options$heading : true;
+		const automatic = Boolean(options.compactScreens);
+		const tag = heading ? "section" : "div";
+		const field = (name, label, group) => `<div class="ud-appearance-field"${attr("data-field", name)}><span class="ud-appearance-label"${attr("id", `${base}-${name}-label`)}>${esc(label)}</span>${group}</div>`;
+		return `<${tag} class="ud-appearance" data-slot="appearance-settings"${attr("data-storage-key", (_options$storageKey = options.storageKey) !== null && _options$storageKey !== void 0 ? _options$storageKey : APPEARANCE_DEFAULT_KEY)}${attr("data-default-theme", defaultTheme === "system" ? null : defaultTheme)}${attr("data-default-density", defaultDensity === "compact" ? "compact" : null)}${attr("aria-labelledby", heading ? `${base}-title` : null)}>` + (heading ? `<div class="ud-appearance-header"><h2 class="ud-h2 ud-appearance-title"${attr("id", `${base}-title`)}>${esc(words.title)}</h2><p class="ud-appearance-description">${esc(options.account ? words.descriptionAccount : words.description)}</p></div>` : "") + field("theme", words.theme, markup$13({
+			id: `${base}-theme`,
+			variant: "segmented",
+			labelledBy: `${base}-theme-label`,
+			choices: themeChoices(words),
+			value: defaultTheme,
+			note: words.themeNote,
+			lang
+		})) + (options.density === false ? "" : field("density", words.density, markup$13({
+			id: `${base}-density`,
+			variant: "segmented",
+			labelledBy: `${base}-density-label`,
+			choices: densityChoices(words, automatic),
+			value: automatic ? "auto" : defaultDensity,
+			note: densityNote(words, options.compactScreens, defaultDensity),
+			lang
+		}))) + `</${tag}>`;
+	}
+	var storageOf = (view) => {
+		try {
+			return view.localStorage;
+		} catch {
+			return null;
+		}
+	};
+	/** Mounts every ud-appearance in root: shows the kept choice, applies each choice on <html>, keeps it. */
+	function mount$9(root) {
+		for (const section of within(root, ".ud-appearance")) {
+			var _group, _media$addEventListen;
+			if (!claim(section, "Appearance")) continue;
+			const doc = section.ownerDocument;
+			const view = doc.defaultView;
+			if (!view) continue;
+			const key = section.getAttribute("data-storage-key") || "ud-appearance";
+			const preset = section.getAttribute("data-default-theme");
+			const defaultTheme = preset === "light" || preset === "dark" ? preset : "system";
+			const defaultDensity = section.getAttribute("data-default-density") === "compact" ? "compact" : "default";
+			const group = (name) => section.querySelector(`[data-field="${name}"] .ud-choice-group`);
+			const automatic = Boolean((_group = group("density")) === null || _group === void 0 ? void 0 : _group.querySelector("[role=\"radio\"][value=\"auto\"]"));
+			let state = {
+				theme: defaultTheme,
+				density: "auto",
+				singleKeys: "on"
+			};
+			const read = () => {
+				var _stored$theme, _stored$density, _stored$singleKeys;
+				const stored = readAppearance(storageOf(view), key);
+				state = {
+					theme: (_stored$theme = stored.theme) !== null && _stored$theme !== void 0 ? _stored$theme : defaultTheme,
+					density: (_stored$density = stored.density) !== null && _stored$density !== void 0 ? _stored$density : "auto",
+					singleKeys: (_stored$singleKeys = stored.singleKeys) !== null && _stored$singleKeys !== void 0 ? _stored$singleKeys : "on"
+				};
+			};
+			const show = () => {
+				const theme = group("theme");
+				const density = group("density");
+				if (theme) select(theme, state.theme);
+				if (density) select(density, shownDensity(state.density, automatic, defaultDensity));
+			};
+			const apply = () => writeAppearance(doc.documentElement, resolveTheme(state.theme, view), state.density, defaultDensity, state.singleKeys);
+			read();
+			show();
+			apply();
+			section.addEventListener("change", (event) => {
+				var _event$target$closest, _event$detail;
+				const field = (_event$target$closest = event.target.closest("[data-field]")) === null || _event$target$closest === void 0 ? void 0 : _event$target$closest.getAttribute("data-field");
+				const value = (_event$detail = event.detail) === null || _event$detail === void 0 ? void 0 : _event$detail.value;
+				if (!value || field !== "theme" && field !== "density") return;
+				state = field === "theme" ? {
+					...state,
+					theme: value
+				} : {
+					...state,
+					density: value
+				};
+				try {
+					var _storageOf;
+					(_storageOf = storageOf(view)) === null || _storageOf === void 0 || _storageOf.setItem(key, JSON.stringify(state));
+				} catch {}
+				apply();
+			});
+			view.addEventListener("storage", (event) => {
+				if (event.key !== key) return;
+				read();
+				show();
+				apply();
+			});
+			const media = typeof view.matchMedia === "function" ? view.matchMedia(APPEARANCE_DARK_QUERY) : null;
+			media === null || media === void 0 || (_media$addEventListen = media.addEventListener) === null || _media$addEventListen === void 0 || _media$addEventListen.call(media, "change", () => {
+				if (state.theme === "system") apply();
+			});
+		}
+	}
+	//#endregion
+	//#region registry/new-york/ui/overflow-edges.ts
+	/** A pixel of rounding is no overflow. */
+	var SLACK = 1;
+	function mark(element, name, on) {
+		if (on === element.hasAttribute(name)) return;
+		if (on) element.setAttribute(name, "");
+		else element.removeAttribute(name);
+	}
+	/** Marks the ends of element that hide content, now and as it scrolls or changes size. */
+	function watchOverflowEdges(element) {
+		const update = () => {
+			const scrolled = Math.abs(element.scrollLeft);
+			const hidden = element.scrollWidth - element.clientWidth;
+			mark(element, "data-overflow-start", scrolled > SLACK);
+			mark(element, "data-overflow-end", hidden - scrolled > SLACK);
+		};
+		update();
+		element.addEventListener("scroll", update, { passive: true });
+		let resize = null;
+		let children = null;
+		if (typeof ResizeObserver !== "undefined") {
+			const observer = new ResizeObserver(update);
+			resize = observer;
+			observer.observe(element);
+			for (const child of Array.from(element.children)) observer.observe(child);
+			if (typeof MutationObserver !== "undefined") {
+				children = new MutationObserver((records) => {
+					for (const record of records) record.addedNodes.forEach((node) => node instanceof Element && observer.observe(node));
+					update();
+				});
+				children.observe(element, { childList: true });
+			}
+		}
+		return {
+			update,
+			stop: () => {
+				element.removeEventListener("scroll", update);
+				resize === null || resize === void 0 || resize.disconnect();
+				children === null || children === void 0 || children.disconnect();
+				mark(element, "data-overflow-start", false);
+				mark(element, "data-overflow-end", false);
+			}
+		};
+	}
+	//#endregion
+	//#region js/static/board.ts
+	/** Marks the ends of every ud-board in root that hide columns, as it scrolls or changes size. */
+	function mount$8(root) {
+		for (const board of within(root, ".ud-board")) if (claim(board, "Board")) watchOverflowEdges(board);
+	}
+	//#endregion
+	//#region js/static/breadcrumbs.ts
+	/** The registry's BREADCRUMBS_WORDS, the nav's name (tests/components/panels-polish.test.tsx holds them equal). */
+	var BREADCRUMBS_WORDS = {
+		fr: { label: "Fil d'Ariane" },
+		en: { label: "Breadcrumb" }
+	};
+	/** The trail as a string. */
+	function markup$11({ items, label, lang = "fr" }) {
+		const crumbs = items.map((item, index) => {
+			const own = esc(item.label);
+			if (index === items.length - 1) return `<li><span aria-current="page">${own}</span></li>`;
+			return item.href ? `<li><a${attr("href", item.href)}>${own}</a></li>` : `<li><span>${own}</span></li>`;
+		}).join("");
+		return `<nav class="ud-breadcrumbs"${attr("aria-label", label !== null && label !== void 0 ? label : BREADCRUMBS_WORDS[lang].label)}><ol>${crumbs}</ol></nav>`;
+	}
+	//#endregion
+	//#region js/static/checkbox.ts
+	/** The box, in its label when it has one, as a string. */
+	function markup$10(options) {
+		const input = `<input class="ud-checkbox" type="checkbox"${attr("id", options.id)}${attr("name", options.name)}${attr("value", options.value)}${attr("checked", Boolean(options.checked))}${attr("disabled", Boolean(options.disabled))}${attr("data-indeterminate", options.indeterminate ? "true" : null)}${attr("aria-label", options.ariaLabel)}>`;
+		if (options.label === void 0) return input;
+		return `<label class="ud-checkbox-field">${input}<span>${esc(options.label)}</span></label>`;
+	}
+	/** Starts each box marked data-indeterminate in the "some" state. */
+	function mount$7(root) {
+		for (const input of within(root, "input.ud-checkbox[data-indeterminate=\"true\"]")) {
+			if (!claim(input, "Checkbox")) continue;
+			input.indeterminate = true;
 		}
 	}
 	//#endregion
@@ -403,7 +723,7 @@ Words follow <html lang>: French, or English for en. */
 	//#endregion
 	//#region js/static/copy.ts
 	/** The button as a string. */
-	function markup$6(options) {
+	function markup$9(options) {
 		var _options$lang, _options$variant, _options$value, _options$label;
 		const words = COPY_WORDS[(_options$lang = options.lang) !== null && _options$lang !== void 0 ? _options$lang : "fr"];
 		return `<button class="ud-btn ud-btn-${(_options$variant = options.variant) !== null && _options$variant !== void 0 ? _options$variant : "outline"} ud-copy" type="button"${attr("data-ud-copy", (_options$value = options.value) !== null && _options$value !== void 0 ? _options$value : options.fromId ? null : "")}${attr("data-ud-copy-from", options.fromId)}><span class="ud-copy-label">${esc((_options$label = options.label) !== null && _options$label !== void 0 ? _options$label : words.copy)}</span></button>`;
@@ -449,7 +769,7 @@ Words follow <html lang>: French, or English for en. */
 		if (label && saved !== null) label.textContent = saved;
 	}
 	/** Mounts every ud-copy button in root, and the page's polite region. */
-	function mount$5(root) {
+	function mount$6(root) {
 		const buttons = within(root, "button.ud-copy");
 		for (const button of buttons) {
 			if (!claim(button, "Copy")) continue;
@@ -465,15 +785,23 @@ Words follow <html lang>: French, or English for en. */
 	//#endregion
 	//#region js/static/code-block.ts
 	/** The block as a string. */
-	function markup$5(options) {
+	function markup$8(options) {
 		const region = options.label ? `${attr("role", "region")}${attr("aria-label", options.label)}` : "";
-		const copy = options.copy === false ? "" : markup$6({
+		const copy = options.copy === false ? "" : markup$9({
 			value: options.code,
 			fromId: options.id,
 			variant: "ghost",
 			lang: options.lang
 		});
-		return `<div class="ud-code-block"${region}${attr("data-wrap", options.wrap === true)}><pre tabindex="0"><code${attr("id", options.id)}>${esc(options.code)}</code></pre>${copy}</div>`;
+		const cap = options.maxHeight ? attr("style", `--code-block-max-block-size: ${options.maxHeight.replace(/[;{}]/g, "")}`) : "";
+		return `<div class="ud-code-block"${region}${attr("data-wrap", options.wrap === true)}${cap}><pre tabindex="0"><code${attr("id", options.id)}>${esc(options.code)}</code></pre>${copy}</div>`;
+	}
+	//#endregion
+	//#region js/static/description-list.ts
+	/** The list as a string. */
+	function markup$7({ items, dense = false }) {
+		const pairs = items.map((item) => `<dt>${esc(item.term)}</dt><dd>${esc(item.details)}</dd>`).join("");
+		return `<dl class="ud-description-list${dense ? " ud-description-list-dense" : ""}">${pairs}</dl>`;
 	}
 	//#endregion
 	//#region js/static/dialog.ts
@@ -501,7 +829,7 @@ Words follow <html lang>: French, or English for en. */
 		return `<dialog class="${cls}"${attr("id", options.id)}${sizeAttr}${attr("aria-labelledby", `${options.id}-title`)}${attr("aria-describedby", options.description ? `${options.id}-description` : null)}>` + header(options.id, options.title, options.description) + ((_options$body = options.body) !== null && _options$body !== void 0 ? _options$body : "") + (options.footer ? `<div class="ud-dialog-footer">${options.footer}</div>` : "") + (options.hideClose ? "" : `<button class="ud-dialog-close" type="button" data-ud-close${attr("aria-label", (_options$closeLabel = options.closeLabel) !== null && _options$closeLabel !== void 0 ? _options$closeLabel : DIALOG_WORDS[lang].close)}></button>`) + `</dialog>`;
 	}
 	/** A dialog as a string. */
-	function markup$4(options) {
+	function markup$6(options) {
 		var _options$size;
 		return frame("ud-dialog", (_options$size = options.size) !== null && _options$size !== void 0 ? _options$size : "md", options);
 	}
@@ -671,7 +999,7 @@ Words follow <html lang>: French, or English for en. */
 	}
 	var openersBound = /* @__PURE__ */ new WeakSet();
 	/** Mounts every ud-dialog and ud-sheet in root, and the openers of the document. */
-	function mount$4(root) {
+	function mount$5(root) {
 		for (const dialog of within(root, "dialog.ud-dialog, dialog.ud-sheet")) mountDialog(dialog);
 		const doc = root instanceof Document ? root : root.ownerDocument;
 		if (!doc || openersBound.has(doc)) return;
@@ -815,13 +1143,13 @@ Words follow <html lang>: French, or English for en. */
 		return `<kbd class="ud-kbd"${hidden ? attr("aria-hidden", "true") : ""}${attr("data-ud-key", named)}>${esc(kbdLabel(key, "other", lang))}</kbd>`;
 	}
 	/** The keycap, or the group of keycaps, as a string. */
-	function markup$3({ keys, lang = "fr" }) {
+	function markup$5({ keys, lang = "fr" }) {
 		const parts = keys.split("+").filter(Boolean);
 		if (parts.length === 1) return cap(parts[0], lang, true);
 		return `<span class="ud-kbd-group" aria-hidden="true">${parts.map((key) => cap(key, lang, false)).join("")}</span>`;
 	}
 	/** On a Mac, each named keycap shows the Mac's symbol. */
-	function mount$3(root, platform = kbdPlatform()) {
+	function mount$4(root, platform = kbdPlatform()) {
 		for (const cap of within(root, ".ud-kbd[data-ud-key]")) {
 			var _cap$getAttribute;
 			if (!claim(cap, "Kbd") || platform === "other") continue;
@@ -844,8 +1172,23 @@ Words follow <html lang>: French, or English for en. */
 		const words = FILTER_BAR_WORDS[lang];
 		return `<span class="ud-filter-add"><select aria-label="${esc(words.addRow)}">${option("", `+ ${words.add}`, true)}${fields.map((item) => option(item.id, item.label, false)).join("")}</select></span>`;
 	}
-	/** The row: the chips, then "+ Filtre". It wraps. */
-	function barMarkup({ chips = [], add, lang = "fr" } = {}) {
+	/** The phone's button and its bottom sheet, with no close button: "Terminé" closes it, as Escape does. */
+	function drawerMarkup(id, count, lang) {
+		const words = FILTER_BAR_WORDS[lang];
+		const footer = `<button class="ud-btn ud-btn-ghost" type="button" data-ud-filter-clear${attr("disabled", count === 0)}>${esc(words.clear)}</button><button class="ud-btn ud-btn-secondary" type="button" data-ud-close>${esc(words.done)}</button>`;
+		return `<button class="ud-btn ud-btn-ghost ud-filter-bar-trigger" type="button"${attr("data-ud-open", id)} aria-haspopup="dialog">${esc(words.filters(count))}</button>` + sheetMarkup({
+			id,
+			title: words.title,
+			description: words.live,
+			body: `<div class="ud-filter-sheet-body"></div>`,
+			footer,
+			side: "bottom",
+			hideClose: true,
+			lang
+		});
+	}
+	/** The row: the chips, then "+ Filtre". It wraps; with drawer it folds on a phone. */
+	function barMarkup({ chips = [], add, lang = "fr", drawer = false, sheetId = "ud-filter-sheet" } = {}) {
 		var _add$lang;
 		const words = FILTER_BAR_WORDS[lang];
 		const parts = chips.map((chip) => {
@@ -855,10 +1198,11 @@ Words follow <html lang>: French, or English for en. */
 				lang: (_chip$lang = chip.lang) !== null && _chip$lang !== void 0 ? _chip$lang : lang
 			});
 		}).join("");
-		return `<div class="ud-filter-bar" role="group" aria-label="${esc(words.bar)}">${parts}${add ? addMarkup({
+		const fold = drawer ? drawerMarkup(sheetId, chips.length, lang) : "";
+		return `<div class="ud-filter-bar" role="group" aria-label="${esc(words.bar)}"${attr("data-drawer", drawer)}>${parts}${add ? addMarkup({
 			...add,
 			lang: (_add$lang = add.lang) !== null && _add$lang !== void 0 ? _add$lang : lang
-		}) : ""}</div>`;
+		}) : ""}${fold}</div>`;
 	}
 	var MOVES = [
 		"ArrowUp",
@@ -922,10 +1266,140 @@ Words follow <html lang>: French, or English for en. */
 			add === null || add === void 0 || add.focus();
 		});
 	}
-	/** Mounts every "+ Filtre" select and every chip's remove button in root. */
-	function mount$2(root, platform = kbdPlatform()) {
+	var PARTS = ".ud-filter-chip, .ud-filter-add";
+	var parts = (from) => Array.from(from.children).filter((child) => child.matches(PARTS));
+	function mountDrawer(bar) {
+		var _find, _bar$ownerDocument$de, _bar$ownerDocument$de2, _wide$addEventListene;
+		const trigger = bar.querySelector(":scope > .ud-filter-bar-trigger");
+		const sheet = bar.querySelector(":scope > dialog.ud-sheet");
+		const body = sheet === null || sheet === void 0 ? void 0 : sheet.querySelector(".ud-filter-sheet-body");
+		if (!trigger || !sheet || !body) return;
+		const clear = sheet.querySelector("[data-ud-filter-clear]");
+		const count = () => bar.querySelectorAll(".ud-filter-chip").length;
+		const lang = (_find = ["fr", "en"].find((language) => FILTER_BAR_WORDS[language].filters(count()) === trigger.textContent)) !== null && _find !== void 0 ? _find : pageLanguage(bar);
+		const sync = () => {
+			const n = count();
+			const text = FILTER_BAR_WORDS[lang].filters(n);
+			if (trigger.textContent !== text) trigger.textContent = text;
+			if (clear && clear.disabled !== (n === 0)) clear.disabled = n === 0;
+		};
+		trigger.addEventListener("click", () => {
+			for (const part of parts(bar)) body.append(part);
+		});
+		sheet.addEventListener("close", () => {
+			for (const part of parts(body)) bar.insertBefore(part, trigger);
+		});
+		clear === null || clear === void 0 || clear.addEventListener("click", () => {
+			var _body$querySelector;
+			const chips = Array.from(bar.querySelectorAll(".ud-filter-chip"));
+			const fields = chips.map((chip) => {
+				var _chip$getAttribute2;
+				return (_chip$getAttribute2 = chip.getAttribute("data-field")) !== null && _chip$getAttribute2 !== void 0 ? _chip$getAttribute2 : "";
+			});
+			if (!bar.dispatchEvent(new CustomEvent("ud-filter-clear", {
+				bubbles: true,
+				cancelable: true,
+				detail: { fields }
+			}))) return;
+			for (const chip of chips) chip.remove();
+			sync();
+			const next = (_body$querySelector = body.querySelector(".ud-filter-add:not([hidden]) select")) !== null && _body$querySelector !== void 0 ? _body$querySelector : sheet.querySelector("[data-ud-close]");
+			next === null || next === void 0 || next.focus();
+		});
+		if (typeof MutationObserver === "function") new MutationObserver(sync).observe(bar, {
+			childList: true,
+			subtree: true
+		});
+		const wide = (_bar$ownerDocument$de = bar.ownerDocument.defaultView) === null || _bar$ownerDocument$de === void 0 || (_bar$ownerDocument$de2 = _bar$ownerDocument$de.matchMedia) === null || _bar$ownerDocument$de2 === void 0 ? void 0 : _bar$ownerDocument$de2.call(_bar$ownerDocument$de, "(min-width: 768px)");
+		wide === null || wide === void 0 || (_wide$addEventListene = wide.addEventListener) === null || _wide$addEventListene === void 0 || _wide$addEventListene.call(wide, "change", (event) => {
+			if (event.matches && sheet.open) sheet.close();
+		});
+	}
+	/** Mounts every "+ Filtre" select, every chip's remove button and every phone form in root. */
+	function mount$3(root, platform = kbdPlatform()) {
 		for (const select of within(root, ".ud-filter-add select")) if (claim(select, "FilterAdd")) mountAdd(select, platform === "mac");
 		for (const button of within(root, ".ud-filter-chip button.ud-filter-chip-remove")) if (claim(button, "FilterRemove")) mountRemove(button);
+		for (const bar of within(root, ".ud-filter-bar[data-drawer]")) if (claim(bar, "FilterDrawer")) mountDrawer(bar);
+	}
+	//#endregion
+	//#region js/static/list-row.ts
+	var NAME = /^[a-z][a-z0-9-]*$/i;
+	/** One row, the <li>, as a string. */
+	function markup$4({ title, href, button = false, attrs = {}, id, meta = [], controls }) {
+		const metaId = id && meta.length ? `${id}-meta` : null;
+		const controlsId = id && controls ? `${id}-controls` : null;
+		const own = Object.entries(attrs).filter(([name]) => NAME.test(name)).map(([name, value]) => attr(name, value)).join("") + attr("aria-describedby", [metaId, controlsId].filter(Boolean).join(" ") || null);
+		const isStatic = href === void 0 && !button;
+		const head = href !== void 0 ? `<a class="ud-list-row-title"${attr("href", href)}${own}>${esc(title)}</a>` : button ? `<button type="button" class="ud-list-row-title"${own}>${esc(title)}</button>` : `<span class="ud-list-row-title" tabindex="0"${own}>${esc(title)}</span>`;
+		const items = meta.map((item) => {
+			var _item$drop;
+			return typeof item === "string" ? `<span>${esc(item)}</span>` : `<span${attr("data-drop", (_item$drop = item.drop) !== null && _item$drop !== void 0 ? _item$drop : null)}>${esc(item.text)}</span>`;
+		}).join("");
+		const second = meta.length ? `<span class="ud-list-row-meta"${attr("id", metaId)}>${items}</span>` : "";
+		const tools = controls ? `<span class="ud-list-row-controls"${attr("id", controlsId)}>${controls}</span>` : "";
+		return `<li class="ud-list-row"${attr("data-static", isStatic)}>${head}${second}${tools}</li>`;
+	}
+	var CONTROL = ".ud-list-row-controls :is(button, a[href], input, select, [role=\"button\"], [role=\"switch\"], [role=\"checkbox\"], [role=\"combobox\"]):not(:disabled):not([aria-disabled=\"true\"])";
+	function mountTitle(title) {
+		title.addEventListener("keydown", (event) => {
+			if (event.key !== " " || event.defaultPrevented) return;
+			const row = title.closest(".ud-list-row");
+			if (!row || !row.hasAttribute("data-static") || row.hasAttribute("data-disabled")) return;
+			const control = row.querySelector(CONTROL);
+			if (!control) return;
+			event.preventDefault();
+			control.click();
+		});
+	}
+	/** Mounts the title of every static ud-list-row in root. */
+	function mount$2(root) {
+		for (const title of within(root, ".ud-list-row[data-static] > .ud-list-row-title")) if (claim(title, "ListRow")) mountTitle(title);
+	}
+	//#endregion
+	//#region js/static/pagination.ts
+	var PAGINATION_WORDS = {
+		fr: {
+			previous: "Précédent",
+			next: "Suivant",
+			page: (page, pageCount) => `Page ${page} sur ${pageCount}`,
+			label: "Pagination"
+		},
+		en: {
+			previous: "Previous",
+			next: "Next",
+			page: (page, pageCount) => `Page ${page} of ${pageCount}`,
+			label: "Pagination"
+		}
+	};
+	/** The numbers to show, with "gap" where two or more pages are skipped: Pagination's own range. */
+	function paginationRange(page, pageCount, siblings = 1) {
+		const count = Math.max(0, Math.floor(pageCount));
+		if (count === 0) return [];
+		const current = Math.min(Math.max(1, Math.floor(page)), count);
+		if (count <= 5 + siblings * 2) return Array.from({ length: count }, (_, index) => index + 1);
+		const from = Math.max(2, current - siblings);
+		const to = Math.min(count - 1, current + siblings);
+		const out = [1];
+		if (from === 3) out.push(2);
+		else if (from > 3) out.push("gap");
+		for (let n = from; n <= to; n += 1) out.push(n);
+		if (to === count - 2) out.push(count - 1);
+		else if (to < count - 2) out.push("gap");
+		out.push(count);
+		return out;
+	}
+	/** The pages as a string. */
+	function markup$3({ page, pageCount, href, label, siblings = 1, lang = "fr" }) {
+		const words = PAGINATION_WORDS[lang];
+		const count = Math.max(1, Math.floor(pageCount));
+		const current = Math.min(Math.max(1, Math.floor(page)), count);
+		const control = (target, content, cls, { here = false, off = false } = {}) => {
+			const state = `${attr("aria-current", here ? "page" : null)}${attr("aria-disabled", off ? "true" : null)}`;
+			if (href !== void 0) return `<a${attr("class", cls)}${attr("href", off ? null : href.split("{page}").join(String(target)))}${state}>${esc(content)}</a>`;
+			return `<button type="button"${attr("class", cls)}${attr("data-page", off ? null : target)}${state}>${esc(content)}</button>`;
+		};
+		const numbers = paginationRange(current, count, siblings).map((item) => item === "gap" ? `<span aria-hidden="true">…</span>` : control(item, String(item), null, { here: item === current })).join("");
+		return `<nav class="ud-pagination"${attr("aria-label", label !== null && label !== void 0 ? label : words.label)}>` + control(current - 1, words.previous, "ud-pagination-prev", { off: current <= 1 }) + numbers + `<span class="ud-pagination-page">${esc(words.page(current, count))}</span>` + control(current + 1, words.next, "ud-pagination-next", { off: current >= count }) + `</nav>`;
 	}
 	//#endregion
 	//#region registry/new-york/ui/metric-core.ts
@@ -964,6 +1438,17 @@ Words follow <html lang>: French, or English for en. */
 		const change = options.change === void 0 || options.change === null || options.change === "" ? "" : `<div class="ud-metric-card-change"${attr("data-tone", tone)}${attr("data-trend", trend)}><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${PATHS[trend]}</svg><span class="ud-metric-card-trend">${esc(words[trend])} </span>${esc(options.change)}</div>`;
 		const detail = options.detail ? `<div class="ud-metric-card-detail">${esc(options.detail)}</div>` : "";
 		return `<div class="ud-card ud-metric-card"${attr("data-tone", tone)}><p class="ud-metric-card-label">${esc(options.label)}</p><p class="ud-metric-card-value">${esc(options.value)}</p>${change}${detail}</div>`;
+	}
+	/** The group as a string. */
+	function groupMarkup(options) {
+		const cards = options.metrics.map((metric) => {
+			var _metric$lang;
+			return markup$2({
+				...metric,
+				lang: (_metric$lang = metric.lang) !== null && _metric$lang !== void 0 ? _metric$lang : options.lang
+			});
+		}).join("");
+		return `<div class="ud-card ud-metric-group" role="group"${attr("aria-label", options.label)}>${cards}</div>`;
 	}
 	//#endregion
 	//#region js/static/product-tile.ts
@@ -1183,6 +1668,11 @@ Words follow <html lang>: French, or English for en. */
 	}
 	//#endregion
 	//#region js/static/toast.ts
+	function undoKeys(lang) {
+		const platform = kbdPlatform();
+		const mod = kbdLabel("mod", platform, lang);
+		return platform === "mac" ? `${mod}Z` : `${mod}+Z`;
+	}
 	/** The words a screen reader hears for each tone's icon: the React Toaster's. */
 	var TONE_WORDS = {
 		fr: {
@@ -1322,10 +1812,7 @@ Words follow <html lang>: French, or English for en. */
 		if (options.assertive) element.setAttribute("role", "alert");
 		const icon = tone === "plain" ? "" : `<span class="ud-badge ud-badge-icon ud-badge-${tone} ud-toast-icon" role="img"${attr("aria-label", TONE_WORDS[options.lang][tone])}></span>`;
 		const description = options.description ? `<p class="ud-toast-description">${esc(options.description)}</p>` : "";
-		const action = options.action ? `<button class="ud-btn ud-btn-ghost ud-toast-action" type="button" data-ud-toast-action${attr("aria-keyshortcuts", options.action.shortcut ? "Control+Z Meta+Z" : null)}>${esc(options.action.label)}${options.action.shortcut ? markup$3({
-			keys: "mod+z",
-			lang: options.lang
-		}) : ""}</button>` : "";
+		const action = options.action ? `<button class="ud-btn ud-btn-ghost ud-toast-action" type="button" data-ud-toast-action${attr("aria-keyshortcuts", options.action.shortcut ? "Control+Z Meta+Z" : null)}${attr("title", options.action.shortcut ? undoKeys(options.lang) : null)}>${esc(options.action.label)}</button>` : "";
 		element.innerHTML = `${icon}<div class="ud-toast-text"><p class="ud-toast-title">${esc(title)}</p>${description}</div><div class="ud-toast-actions">${action}<button class="ud-btn ud-btn-ghost ud-btn-icon ud-toast-close" type="button" data-ud-toast-close${attr("aria-label", options.words.close)}></button></div>` + (options.hold ? `<span class="ud-toast-countdown" aria-hidden="true"></span>` : "");
 		element.addEventListener("pointerenter", () => {
 			hovered += 1;
@@ -1594,14 +2081,17 @@ Words follow <html lang>: French, or English for en. */
 	//#region js/static/index.ts
 	/** Mounts every static part inside root (the document by default). Safe to call again: a part mounts once. */
 	function mount(root = document) {
-		mount$4(root);
-		mount$1(root);
-		mount$6(root);
 		mount$5(root);
+		mount$1(root);
+		mount$10(root);
+		mount$9(root);
+		mount$6(root);
 		mount$7(root);
+		mount$4(root);
+		mount$11(root);
 		mount$3(root);
-		mount$8(root);
 		mount$2(root);
+		mount$8(root);
 	}
 	window.udStatic = {
 		mount,
@@ -1614,21 +2104,27 @@ Words follow <html lang>: French, or English for en. */
 		redo: redoLast,
 		undoStack,
 		markup: {
-			dialog: markup$4,
+			dialog: markup$6,
 			sheet: sheetMarkup,
 			confirm: confirmMarkup,
 			toastRegion: markup,
-			choiceGroup: markup$7,
+			choiceGroup: markup$13,
 			swatchPicker: swatchMarkup,
 			productTile: markup$1,
-			copyButton: markup$6,
-			checkbox: markup$8,
-			kbd: markup$3,
+			copyButton: markup$9,
+			checkbox: markup$10,
+			kbd: markup$5,
 			filterBar: barMarkup,
 			filterChip: chipMarkup,
 			filterAdd: addMarkup,
-			codeBlock: markup$5,
-			metricCard: markup$2
+			codeBlock: markup$8,
+			metricCard: markup$2,
+			breadcrumbs: markup$11,
+			descriptionList: markup$7,
+			pagination: markup$3,
+			listRow: markup$4,
+			metricGroup: groupMarkup,
+			appearance: markup$12
 		}
 	};
 	if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", () => mount(document), { once: true });

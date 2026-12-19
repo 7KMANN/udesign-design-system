@@ -25,30 +25,47 @@ the design system's dist/py/udstatic; never edit the copy. Python 3.8 or later, 
     filter_add
     code_block                    ud-code-block; inline code is <code class="ud-code"> (v5.1.0, Δ-283)
     metric_card                   ud-metric-card, on ud-card (v5.1.0, Δ-284)
+    breadcrumbs                   ud-breadcrumbs (v5.2.0, Q-16)
+    description_list              ud-description-list, dense=True ud-description-list-dense (v5.2.0, Q-16)
+    pagination                    ud-pagination: links with href, else buttons with data-page (v5.2.0, Q-16)
+    list_row                      ud-list-row, one row; the page writes ud-list-rows around it (v5.2.0, Q-16)
+    metric_group                  ud-metric-group, several metric cards in one surface (v5.2.0, Δ-306)
+    appearance                    ud-appearance, the Appearance section (v5.2.0)
 """
+from .appearance import appearance
+from .breadcrumbs import breadcrumbs
 from .checkbox import checkbox
 from .choice_group import choice_group, swatch_picker
 from .code_block import code_block
 from .copy import copy_button
+from .description_list import description_list
 from .dialog import confirm, dialog, sheet
 from .filter_bar import filter_add, filter_bar, filter_chip
 from .kbd import kbd
-from .metric_card import metric_card
+from .list_row import list_row
+from .pagination import pagination
+from .metric_card import metric_card, metric_group
 from .product_tile import product_tile
 from .toast import toast_region
 
 __all__ = [
+    'appearance',
+    'breadcrumbs',
     'checkbox',
     'choice_group',
     'code_block',
     'confirm',
     'copy_button',
+    'description_list',
     'dialog',
     'filter_add',
     'filter_bar',
     'filter_chip',
     'kbd',
+    'list_row',
     'metric_card',
+    'metric_group',
+    'pagination',
     'product_tile',
     'sheet',
     'swatch_picker',

@@ -1,5 +1,8 @@
 """ud-metric-card: one figure and its change, the twin of js/static/metric-card.ts (v5.1.0, Δ-284 proposed).
 
+metric_group (v5.2.0, Q-01, Δ-306 proposed) holds several in one surface, ud-metric-group, parted by 1px
+lines: two or more figures side by side are a group, a lone figure may be a card.
+
 On ud-card, with MetricCard's tones, directions and words (registry/new-york/ui/metric-core.ts): the
 change in its metric tone with its sign, an arrow a screen reader skips (lucide's arrow-up, arrow-down
 or minus, ISC licence, Lucide Icons and Contributors) and the direction word it hears instead. The card
@@ -7,7 +10,7 @@ carries no tone fill or border.
 """
 from __future__ import annotations
 
-from typing import Optional, Union
+from typing import Any, Dict, List, Optional, Union
 
 from ._html import attr, esc, num
 
@@ -45,3 +48,9 @@ def metric_card(label: str, value: Text, change: Optional[Text] = None, tone: st
     note = '<div class="ud-metric-card-detail">%s</div>' % esc(detail) if detail else ''
     return '<div class="ud-card ud-metric-card"%s><p class="ud-metric-card-label">%s</p><p class="ud-metric-card-value">%s</p>%s%s</div>' % (
         attr('data-tone', tone), esc(label), _text(value), moved, note)
+
+
+def metric_group(metrics: List[Dict[str, Any]], label: Optional[str] = None, lang: str = 'fr') -> str:
+    """The group: each figure is what metric_card takes; the group's language reaches the cards that set none."""
+    cards = ''.join(metric_card(**dict(metric, lang=metric.get('lang') or lang)) for metric in metrics)
+    return '<div class="ud-card ud-metric-group" role="group"%s>%s</div>' % (attr('aria-label', label), cards)
