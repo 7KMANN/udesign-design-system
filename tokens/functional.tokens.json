@@ -145,23 +145,23 @@
       "secondary": { "$value": { "colorSpace": "srgb", "components": [0.169, 0.153, 0.133], "hex": "#2b2722" } },
       "secondary-hover": { "$value": { "colorSpace": "srgb", "components": [0.196, 0.176, 0.149], "hex": "#322d26" } },
       "secondary-pressed": { "$value": { "colorSpace": "srgb", "components": [0.22, 0.196, 0.165], "hex": "#38322a" } },
-      "muted": { "$description": "1.04:1 on the panel, 1.11:1 on the canvas.", "$value": { "colorSpace": "srgb", "components": [0.118, 0.106, 0.094], "hex": "#1e1b18" } },
+      "muted": { "$description": "Lighter than the panel, 1.08:1 on it, 1.15:1 on the canvas (v5.2.0, the dark tone ladder).", "$value": { "colorSpace": "srgb", "components": [0.129, 0.118, 0.102], "hex": "#211e1a" } },
       "accent": { "$value": { "colorSpace": "srgb", "components": [0.145, 0.129, 0.11], "hex": "#25211c" } },
-      "border": { "$value": { "colorSpace": "srgb", "components": [0.278, 0.251, 0.212], "hex": "#474036" } },
+      "border": { "$description": "The line, quieter than the tones: 1.50:1 on the panel, 1.60:1 on the canvas (v5.2.0, the dark tone ladder). Still the overlay edge's 1.5:1 floor.", "$value": { "colorSpace": "srgb", "components": [0.239, 0.212, 0.176], "hex": "#3d362d" } },
       "border-strong": { "$description": "W1-04, asked: 3.06:1 on secondary, 3.39:1 or more on every other dark surface.", "$value": { "colorSpace": "srgb", "components": [0.486, 0.439, 0.369], "hex": "#7c705e" } },
       "input": { "$value": { "colorSpace": "srgb", "components": [0.486, 0.439, 0.369], "hex": "#7c705e" } },
       "sidebar": { "$value": "{role.background}" },
       "sidebar-accent": { "$value": "{role.card}" },
       "sidebar-border": { "$value": "transparent" },
-      "canvas-hover": { "$description": "1.04:1 on muted, 1.09:1 on the panel, 1.16:1 on the canvas.", "$value": { "colorSpace": "srgb", "components": [0.133, 0.122, 0.106], "hex": "#221f1b" } },
-      "canvas-pressed": { "$description": "1.05:1 on hover, 1.10:1 on muted.", "$value": { "colorSpace": "srgb", "components": [0.153, 0.137, 0.122], "hex": "#27231f" } },
-      "panel-hover": { "$value": { "colorSpace": "srgb", "components": [0.133, 0.122, 0.106], "hex": "#221f1b" } },
-      "panel-pressed": { "$value": { "colorSpace": "srgb", "components": [0.153, 0.137, 0.122], "hex": "#27231f" } },
-      "panel-card": { "$value": "{role.background}" },
+      "canvas-hover": { "$description": "1.05:1 on muted, 1.13:1 on the panel, 1.20:1 on the canvas (v5.2.0, the dark tone ladder): as high as the ladder goes while a pressed step still fits under --secondary and a press still shows (13 channel steps).", "$value": { "colorSpace": "srgb", "components": [0.145, 0.133, 0.110], "hex": "#25221c" } },
+      "canvas-pressed": { "$description": "1.03:1 on hover, 13 channel steps off it so a press shows, and 1.03:1 under --secondary; 1.08:1 on muted; the selected fill 1.17:1 on it (v5.2.0, the dark tone ladder).", "$value": { "colorSpace": "srgb", "components": [0.161, 0.141, 0.137], "hex": "#292423" } },
+      "panel-hover": { "$value": { "colorSpace": "srgb", "components": [0.145, 0.133, 0.110], "hex": "#25221c" } },
+      "panel-pressed": { "$value": { "colorSpace": "srgb", "components": [0.161, 0.141, 0.137], "hex": "#292423" } },
+      "panel-card": { "$description": "A card in the panel lifts one step above it, 1.08:1, the muted tone; it was the canvas tone, which sank (v5.2.0, the dark tone ladder).", "$value": { "colorSpace": "srgb", "components": [0.129, 0.118, 0.102], "hex": "#211e1a" } },
       "panel-card-field": { "$value": "{role.card}" },
       "shell-edge": { "$value": { "colorSpace": "srgb", "components": [0.169, 0.153, 0.133], "hex": "#2b2722" } },
       "card-border": { "$value": "transparent" },
-      "board-card": { "$description": "One step above the column (--muted, #1e1b18) past the hover step: the pressed step's tone (D-111, Δ-224).", "$value": { "colorSpace": "srgb", "components": [0.153, 0.137, 0.122], "hex": "#27231f" } },
+      "board-card": { "$description": "One step above the column (--muted, #211e1a since v5.2.0), 1.06:1 on it (D-111, Δ-224).", "$value": { "colorSpace": "srgb", "components": [0.153, 0.137, 0.122], "hex": "#27231f" } },
       "board-card-hover": { "$description": "One more step: the panel's rim tone (D-111, Δ-224).", "$value": { "colorSpace": "srgb", "components": [0.169, 0.153, 0.133], "hex": "#2b2722" } }
     },
     "interactive": {
@@ -171,12 +171,12 @@
     },
     "surface": {
       "$type": "color",
-      "raised": { "$description": "Dialog and Sheet sit on the panel's tone; --shadow-3's 1px rim separates them, and hover on them shows (1.09:1).", "$value": "{role.card}" },
-      "sunken": { "$description": "The well: 1.03:1 on a card in the panel, 1.10:1 on the panel.", "$value": { "colorSpace": "srgb", "components": [0.047, 0.043, 0.039], "hex": "#0c0b0a" } }
+      "raised": { "$description": "Dialog and Sheet sit on the panel's tone; --shadow-3's 1px rim separates them, and hover on them shows (1.13:1).", "$value": "{role.card}" },
+      "sunken": { "$description": "The well: 1.19:1 on a card in the panel, 1.10:1 on the panel.", "$value": { "colorSpace": "srgb", "components": [0.047, 0.043, 0.039], "hex": "#0c0b0a" } }
     },
     "hook": {
       "$description": "Operations dark values of the token hooks: only those dark moves away from the operations value.",
-      "overlay-border": { "$type": "string", "$description": "The one edge of a popup or a modal surface in operations dark: --border (#474036), 1.75:1 on the dimmed page and on --popover, where --shadow-3's ring (#2b2722) is 1.21:1 (Δ-108, wave 2 fix). Light keeps it transparent.", "$value": "var(--border)" }
+      "overlay-border": { "$type": "string", "$description": "The one edge of a popup or a modal surface in operations dark: --border (#3d362d since v5.2.0), 1.51:1 on the dimmed page and 1.50:1 on --popover, where --shadow-3's ring (#2b2722) is 1.21:1 (Δ-108, wave 2 fix). Light keeps it transparent.", "$value": "var(--border)" }
     },
     "shadow": {
       "$type": "shadow",

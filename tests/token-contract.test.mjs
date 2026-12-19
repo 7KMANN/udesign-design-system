@@ -393,21 +393,23 @@ const QUADRANT = {
   'operations dark': resolver(presentationBlock, block(dualCss, OPS_ROOT), block(dualCss, DARK), block(dualCss, OPS_DARK)),
 };
 
+// v5.2.0 (P-05): operations dark's hover and pressed steps, the muted fill, a card in the panel and
+// the line moved (the dark tone ladder).
 test('operations light and dark hold the values of wave 1 plan 3.1', () => {
   const table = {
     '--background': ['#f4f1ea', '#11100e'], '--sidebar': ['#f4f1ea', '#11100e'],
     '--card': ['#ffffff', '#191714'], '--popover': ['#ffffff', '#191714'], '--surface-raised': ['#ffffff', '#191714'],
     '--shell-panel': ['#ffffff', '#191714'], '--shell-edge': ['#e4ded0', '#2b2722'], '--sidebar-border': ['transparent', 'transparent'],
-    '--sidebar-accent': ['#ffffff', '#191714'], '--border': ['#e4ded0', '#474036'],
+    '--sidebar-accent': ['#ffffff', '#191714'], '--border': ['#e4ded0', '#3d362d'],
     '--border-strong': ['#8a8172', '#7c705e'], '--input': ['#8a8172', '#7c705e'],
     '--secondary': ['#e9e3d6', '#2b2722'], '--secondary-hover': ['#e4ded0', '#322d26'], '--secondary-pressed': ['#d6cdb9', '#38322a'],
-    '--muted': ['#f4f1ea', '#1e1b18'], '--muted-foreground': ['#685f52', '#c4b9a8'],
-    '--canvas-hover': ['#efe9dd', '#221f1b'], '--canvas-pressed': ['#e4ded0', '#27231f'],
-    '--panel-hover': ['#f4f1ea', '#221f1b'], '--panel-pressed': ['#e4ded0', '#27231f'],
-    '--interactive-hover': ['#efe9dd', '#221f1b'], '--interactive-pressed': ['#e4ded0', '#27231f'],
-    '--panel-card': ['#f4f1ea', '#11100e'], '--panel-card-field': ['#ffffff', '#191714'], '--interactive-selected': ['#f3ead9', '#382f25'],
+    '--muted': ['#f4f1ea', '#211e1a'], '--muted-foreground': ['#685f52', '#c4b9a8'],
+    '--canvas-hover': ['#efe9dd', '#25221c'], '--canvas-pressed': ['#e4ded0', '#292423'],
+    '--panel-hover': ['#f4f1ea', '#25221c'], '--panel-pressed': ['#e4ded0', '#292423'],
+    '--interactive-hover': ['#efe9dd', '#25221c'], '--interactive-pressed': ['#e4ded0', '#292423'],
+    '--panel-card': ['#f4f1ea', '#211e1a'], '--panel-card-field': ['#ffffff', '#191714'], '--interactive-selected': ['#f3ead9', '#382f25'],
     '--interactive-selected-border': ['#9e7545', '#dec5a6'], '--surface-sunken': ['#efe9dd', '#0c0b0a'],
-    '--row-divider': ['#e4ded0', '#474036'], '--header-divider': ['#e4ded0', '#474036'], '--card-border': ['transparent', 'transparent'],
+    '--row-divider': ['#e4ded0', '#3d362d'], '--header-divider': ['#e4ded0', '#3d362d'], '--card-border': ['transparent', 'transparent'],
   };
   for (const [name, [light, dark]] of Object.entries(table)) {
     assert.equal(QUADRANT['operations light'](name)?.toLowerCase(), light, `${name} in operations light`);
@@ -427,7 +429,7 @@ test('the board tokens hold their values in every quadrant', () => {
     'presentation light': ['#f4f1ea', '#ffffff', '#faf8f5'],
     'presentation dark': ['#2b2722', '#322d26', '#38322a'],
     'operations light': ['#f4f1ea', '#ffffff', '#faf8f5'],
-    'operations dark': ['#1e1b18', '#27231f', '#2b2722'],
+    'operations dark': ['#211e1a', '#27231f', '#2b2722'],
   };
   for (const [quadrant, [column, card, hover]] of Object.entries(table)) {
     const resolve = QUADRANT[quadrant];

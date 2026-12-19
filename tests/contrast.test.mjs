@@ -599,6 +599,44 @@ test('operations dark: an overlay keeps a visible edge on the dimmed page, the p
   }
 });
 
+// v5.2.0 (P-05, the dark tone ladder): the calm model is "tone, not line". In operations dark the
+// open row, a card in the panel and a board column were 1.04 to 1.09:1 on the panel while the row
+// line was 1.75:1, so the lines outranked the tones and a card sank below the panel. The fills move
+// up a step and the line down one: the hover and the open row read 1.12:1 or more on the panel, a
+// card in the panel and the board column sit lighter than the panel, and the line stays under 1.55:1
+// (the overlay edge above keeps its 1.5:1 floor). --border-strong does not move, so 3:1 holds.
+// The hover (#25221c, 1.13:1) is as high as it goes: the pressed step must still sit 1.03:1 above it
+// and 1.03:1 under --secondary, a ticked row 1.10:1 off it (the ladder tests above), and a press must
+// still show: tests/e2e/press.spec.ts counts a pixel pressed when its three channels move more than 12
+// in all, so pressed and hover are 13 channel steps apart or more. The review asked for 1.16:1
+// (#28241f), which put the pressed step (#2e2a24) 1.09:1 under the ticked fill.
+test('operations dark: the tones outrank the lines, and a card in the panel lifts', () => {
+  const tree = profiles[3][1];
+  const panel = resolveHex(tree, 'role.card');
+  for (const step of ['role.panel-hover', 'role.canvas-hover', 'interactive.hover']) {
+    const ratio = contrast(resolveHex(tree, step), panel);
+    assert(ratio >= 1.12, `${step} on the panel is ${ratio.toFixed(2)}:1, under 1.12:1`);
+  }
+  const channels = (hex) => [1, 3, 5].map((at) => Number.parseInt(hex.slice(at, at + 2), 16));
+  for (const [hover, pressed] of [['role.canvas-hover', 'role.canvas-pressed'], ['role.panel-hover', 'role.panel-pressed']]) {
+    const [a, b] = [channels(resolveHex(tree, hover)), channels(resolveHex(tree, pressed))];
+    const steps = a.reduce((sum, value, at) => sum + Math.abs(value - b[at]), 0);
+    assert(steps > 12, `${pressed} is ${steps} channel steps off ${hover}: a press would not show (press.spec.ts counts more than 12)`);
+  }
+  for (const fill of ['role.panel-card', 'role.muted', 'role.board-column']) {
+    const hex = resolveHex(tree, fill);
+    assert(luminance(hex) > luminance(panel), `${fill} (${hex}) sits darker than the panel (${panel}): it sinks instead of lifting`);
+    assert(contrast(hex, panel) >= 1.06, `${fill} on the panel is ${contrast(hex, panel).toFixed(2)}:1, under 1.06:1`);
+  }
+  for (const line of ['role.border', 'role.row-divider', 'role.header-divider']) {
+    const ratio = contrast(resolveHex(tree, line), panel);
+    assert(ratio <= 1.55, `${line} on the panel is ${ratio.toFixed(2)}:1, louder than the tones (1.55:1 at most)`);
+  }
+  for (const surface of ['role.card', 'role.background', 'role.muted', 'role.popover']) {
+    assertOrPending('functional dark', tree, 'role.border-strong', surface, 3);
+  }
+});
+
 // Wave 4 slice 2 (W4-13, D-98; W4-11, D-96): the peek's 12px muted labels (the dense DescriptionList,
 // the section headings, the position) and its 14px values, on every surface a peek or a record sits
 // on: the card, the work panel's card, and the floating peek's raised surface, in both themes and both

@@ -44,8 +44,8 @@ test.describe("wave 2 review fixes in the browser (Δ-141)", () => {
       await page.keyboard.press("Escape")
       await expect(confirm).toHaveCount(0)
     }
-    // #474036, operations dark's --border-color.
-    expect(edges.dark.colour).toBe("rgb(71, 64, 54)")
+    // #3d362d, operations dark's --border-color (v5.2.0, the dark tone ladder; #474036 before).
+    expect(edges.dark.colour).toBe("rgb(61, 54, 45)")
     expect(parseFloat(edges.dark.width)).toBeGreaterThanOrEqual(1)
     expect(edges.dark.colour).not.toBe(edges.dark.background)
     expect(edges.light.colour).toBe("rgba(0, 0, 0, 0)")
