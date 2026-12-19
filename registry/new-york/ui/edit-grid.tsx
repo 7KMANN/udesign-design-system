@@ -1106,7 +1106,7 @@ function EditGridInner<TData extends RowData>(
                 tabIndex={tab(HEADER, column.id)}
                 aria-label={words.columnMenu(meta.label)}
                 className={cn(
-                  "w-full max-w-full justify-start gap-1 px-2 text-[length:inherit] leading-[inherit] font-medium text-[var(--muted-foreground)] data-[sorted]:text-[var(--foreground)] focus-visible:outline-offset-[calc(var(--focus-ring-width,2px)*-1)]",
+                  "group/head w-full max-w-full justify-start gap-1 px-2 text-[length:inherit] leading-[inherit] font-medium text-[var(--muted-foreground)] data-[sorted]:text-[var(--foreground)] focus-visible:outline-offset-[calc(var(--focus-ring-width,2px)*-1)]",
                   isFigure(meta) && meta.align !== "start" && "flex-row-reverse",
                 )}
                 data-sorted={sort ? "" : undefined}
@@ -1115,7 +1115,12 @@ function EditGridInner<TData extends RowData>(
           >
             <span className="min-w-0 truncate">{meta.label}</span>
             {sort ? <SortIcon className="size-4 shrink-0" aria-hidden="true" /> : null}
-            <ChevronDown className="size-3.5 shrink-0 opacity-60" aria-hidden="true" />
+            {/* The menu's chevron rests hidden on a mouse (v5.2.0 P-08): it shows on the header's hover or
+                focus and while its menu is open, and only fades, so the label never moves. */}
+            <ChevronDown
+              className="size-3.5 shrink-0 opacity-60 [@media(hover:hover)]:opacity-0 group-hover/head:opacity-60 group-focus-visible/head:opacity-60 group-data-[popup-open]/head:opacity-60 transition-opacity duration-[var(--motion-duration-fast)] ease-[var(--motion-easing-standard)]"
+              aria-hidden="true"
+            />
           </MenuTrigger>
           <MenuContent aria-label={words.columnMenu(meta.label)}>
             <MenuItem icon={<ArrowUp />} onClick={() => setSorting([{ id: column.id, desc: false }])}>
@@ -1291,7 +1296,9 @@ function EditGridInner<TData extends RowData>(
           offset !== undefined && stickyCell,
           offset !== undefined && column.id !== lastSticky && "after:hidden",
           isFigure(meta) && meta.align !== "start" && figureCell,
-          meta.kind === "computed" && "text-[var(--muted-foreground)]",
+          // A computed total is a figure to read, the one a person opens the grid for (v5.2.0 P-15): in
+          // the text colour at 500. No hover box and no caret already say it is not edited.
+          meta.kind === "computed" && "font-medium",
           toggle && "py-0",
           // The cell that holds a message rises over its neighbours, so the message under it shows over
           // the next row's cells, the sticky first column's included.
@@ -1320,21 +1327,26 @@ function EditGridInner<TData extends RowData>(
           </span>
         ) : (
           <span className={cn("flex min-w-0 items-center gap-1.5", isFigure(meta) && meta.align !== "start" && "justify-end")}>
+            <span data-grid-value="" className="min-w-0 truncate">
+              {shown}
+            </span>
+            {isPending ? <Spinner size="sm" className="shrink-0 text-[var(--muted-foreground)]" label={words.saving} /> : null}
+            {/* The lock never moves the words (v5.2.0 P-15): at the cell's end after text, at its start
+                before a figure, so a locked row's words and figures keep every row's edges. */}
             {reason ? (
               <IconButton
                 variant="ghost"
                 tabIndex={-1}
                 icon={<Lock className="size-3.5" aria-hidden="true" />}
                 label={reason}
-                className="-ml-2 text-[var(--muted-foreground)] md:pointer-fine:size-6 md:pointer-fine:min-h-6 md:pointer-fine:min-w-6"
+                className={cn(
+                  "shrink-0 text-[var(--muted-foreground)] md:pointer-fine:size-6 md:pointer-fine:min-h-6 md:pointer-fine:min-w-6",
+                  isFigure(meta) && meta.align !== "start" ? "order-first mr-auto -ml-2" : "ml-auto -mr-2",
+                )}
                 // A Tooltip never opens on touch: a press shows the reason under the cell too.
                 onClick={() => readOnlySay(row, column)}
               />
             ) : null}
-            <span data-grid-value="" className="min-w-0 truncate">
-              {shown}
-            </span>
-            {isPending ? <Spinner size="sm" className="shrink-0 text-[var(--muted-foreground)]" label={words.saving} /> : null}
           </span>
         )}
         {reason ? (
@@ -1442,7 +1454,9 @@ function EditGridInner<TData extends RowData>(
         stickyHeader
         stickyColumns
         className="table-fixed"
-        style={{ width: `${totalWidth}px`, minWidth: `${totalWidth}px` }}
+        // The grid fills its pane (v5.2.0 P-15): the widths are minimums, and the last column takes the
+        // rest, so the grid ends at the pane's inset; narrower, it scrolls at the widths' sum.
+        style={{ width: "100%", minWidth: `${totalWidth}px` }}
         regionProps={{
           ref: regionRef,
           // The grid is the one Tab stop: its cells move the scroll. -1 keeps Firefox, which puts any
@@ -1464,8 +1478,8 @@ function EditGridInner<TData extends RowData>(
         onFocusCapture={onFocusCapture}
       >
         <colgroup>
-          {columnsShown.map((column) => (
-            <col key={column.id} style={{ width: `${widthOf(column)}px` }} />
+          {columnsShown.map((column, index) => (
+            <col key={column.id} style={index === columnsShown.length - 1 ? undefined : { width: `${widthOf(column)}px` }} />
           ))}
           {withActions ? <col style={{ width: `${ACTIONS_WIDTH}px` }} /> : null}
         </colgroup>
@@ -1625,12 +1639,17 @@ function EditGridInner<TData extends RowData>(
               title={label}
               titleText={label}
               onOpen={() => setOpened(row.id)}
-              // The lock shows; its reason is in the title's description, with the summed figure.
-              leading={reason ? <Lock className="size-4 text-[var(--muted-foreground)]" /> : undefined}
+              // The lock is trailing meta, after the summed figure (v5.2.0 P-15), so a locked row's title
+              // starts where every row's does; its reason is in the title's description.
               meta={
                 metaColumn || reason ? (
                   <>
                     {metaColumn ? <ListRowMeta className={figureCell}>{showValue(metaOf(metaColumn), valueOf(row, metaColumn), language, words)}</ListRowMeta> : null}
+                    {reason ? (
+                      <ListRowMeta>
+                        <Lock className="size-4 text-[var(--muted-foreground)]" aria-hidden="true" />
+                      </ListRowMeta>
+                    ) : null}
                     {reason ? <ListRowMeta className="sr-only">{reason}</ListRowMeta> : null}
                   </>
                 ) : undefined

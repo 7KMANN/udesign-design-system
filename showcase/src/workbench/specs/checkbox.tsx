@@ -36,6 +36,7 @@ export default {
     'Ban 16: no control without a pressed state',
     'Ban 20: 44px targets on touch',
     'DESIGN.md Contrast: a boundary needs 3:1',
+    'v5.2.0 P-01 (amends D-84): a ticked or "some" box is ink with the tick in the page colour, never the accent (D-09: a repeated element never carries it)',
     'DESIGN.md Interaction states: selected is more than a colour shift',
   ],
   axes: [{ name: 'checked', label: 'Checked', values: CHECKED }],

@@ -20,7 +20,9 @@ import type { UseSelectionResult } from "@/components/ui/use-selection"
 //   (Δ-249): --toaster-inset-bottom is the page's, for its own bottom bar, and the bar never writes
 //   it; the Toaster sits above the higher of the two. While it shows it sets --bulk-bar-room on the
 //   list (listId): the rows' scroll margin, and under 768px the list's padding, so no row the keys
-//   reach stays under it. Render it last in the scrolling pane, after the list.
+//   reach stays under it. Render it last in the scrolling pane, after the list. From 768px it keeps its
+//   own 16 below itself (v5.2.0 P-14): at the end of the pane it rests where it sticks, so the last
+//   row scrolls clear of it with a 16 gap.
 // - placement="bar" (tables): inline, inside the table's view bar, which keeps one height (Δ-101).
 // - The count, "Select all 312" when every loaded row is ticked and the query finds more, up to 3
 //   ghost actions from 768px (1 below), "•••" with the rest, destructive ones last after a separator,
@@ -280,7 +282,7 @@ const BulkBar = React.forwardRef<HTMLDivElement, BulkBarProps>(
         className={cn(
           "flex min-w-0 items-center gap-1 text-[var(--popover-foreground,var(--foreground))]",
           placement === "float"
-            ? "sticky bottom-[calc(var(--space-4)+var(--safe-area-bottom,0px))] z-[var(--z-sticky,10)] mx-auto mt-[var(--space-4)] h-11 w-fit max-w-[calc(100%-2rem)] rounded-[var(--radius-lg)] border border-[var(--overlay-border,transparent)] bg-[var(--popover)] px-2 [box-shadow:var(--shadow-3)] [--interactive-hover:var(--panel-hover)] [--interactive-pressed:var(--panel-pressed)] transition-[opacity,translate] duration-[var(--motion-duration-fast)] ease-[var(--motion-easing-standard)] starting:translate-y-2 starting:opacity-0 motion-reduce:transition-none max-md:fixed max-md:inset-x-[var(--space-4)] max-md:mx-0 max-md:w-auto max-md:max-w-none pointer-coarse:h-12"
+            ? "sticky bottom-[calc(var(--space-4)+var(--safe-area-bottom,0px))] z-[var(--z-sticky,10)] mx-auto mt-[var(--space-4)] md:mb-[calc(var(--space-4)+var(--safe-area-bottom,0px))] h-11 w-fit max-w-[calc(100%-2rem)] rounded-[var(--radius-lg)] border border-[var(--overlay-border,transparent)] bg-[var(--popover)] px-2 [box-shadow:var(--shadow-3)] [--interactive-hover:var(--panel-hover)] [--interactive-pressed:var(--panel-pressed)] transition-[opacity,translate] duration-[var(--motion-duration-fast)] ease-[var(--motion-easing-standard)] starting:translate-y-2 starting:opacity-0 motion-reduce:transition-none max-md:fixed max-md:inset-x-[var(--space-4)] max-md:mx-0 max-md:w-auto max-md:max-w-none pointer-coarse:h-12"
             : "h-full",
           className,
         )}

@@ -15,7 +15,7 @@ import { AppShell, AppShellPane, AppShellPanes, AppShellSidebar, AppShellToolbar
 import { Button } from '@/components/ui/button';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import type { ContextMenuContentProps } from '@/components/ui/context-menu';
-import { DataTable, dataTableColumns, type SortingState } from '@/components/ui/data-table';
+import { DataTable, dataTableColumns, type DataTableMobileContext, type SortingState } from '@/components/ui/data-table';
 import { DisplayOptions } from '@/components/ui/display-options';
 import { IconButton } from '@/components/ui/icon-button';
 import { AddFilter, FilterBar, type FilterBarField, FilterDrawer, useFilterBar } from '@/components/ui/filter-bar';
@@ -512,18 +512,23 @@ export function OpsTable() {
 
   // Below 768px: each job as a ListRow (W3-13), the title then the status as the one box and the due
   // date; the code, the client's figures and the station go to the record (Kaleb: "E. Show less").
-  const phoneRow = (job: Job) => (
+  // The phone row (v5.2.0 P-20): the job is its title, the client a plain fact after it. Grouped by
+  // status, the group's heading names the status, so the row does not repeat it.
+  const phoneRow = (job: Job, { grouping }: DataTableMobileContext) => (
     <ListRow
       value={job.code}
       data-job={job.code}
-      title={job.client}
+      title={`${formatCount(job.qty)} × ${job.garment}`}
       titleText={job.code}
       href={recordHref(job.code)}
       meta={
         <>
-          <ListRowMeta>
-            <StatusChip status={job.status} />
-          </ListRowMeta>
+          <ListRowMeta>{job.client}</ListRowMeta>
+          {grouping === 'status' ? null : (
+            <ListRowMeta>
+              <StatusChip status={job.status} />
+            </ListRowMeta>
+          )}
           <ListRowMeta>
             <Due job={job} />
           </ListRowMeta>

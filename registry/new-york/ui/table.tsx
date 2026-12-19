@@ -106,7 +106,8 @@ TableFooter.displayName = "TableFooter"
 // Hover lights a body row only, as ud-table does: a header or footer row is not something to
 // act on, and neither is a group heading. A selected row keeps its selected fill under the
 // pointer, and its first cell draws a 2px bar at the row's start, so the selection is more than a
-// colour shift. A box-shadow moves no layout.
+// colour shift. A box-shadow moves no layout. Its tag (a subtle Badge or StatusBadge) sits on --card
+// (v5.2.0), as on a ticked ListRow: a tint nearly merged into the selected fill.
 // Row lines (D-70): a data table draws --row-divider under every body row but the table's last,
 // on the cells, so the line shows with collapsed borders and under a sticky header. A list draws
 // none: it is not a Table.
@@ -116,7 +117,7 @@ TableFooter.displayName = "TableFooter"
 // row, the header row included) and aria-rowindex on each TableRow (from 1, the header row's), as
 // DataTable writes them; both pass through as attributes.
 const TableRow = React.forwardRef<HTMLTableRowElement, React.HTMLAttributes<HTMLTableRowElement>>(
-  ({ className, ...props }, ref) => <tr ref={ref} data-slot="table-row" className={cn("min-h-[var(--touch-target-min)] transition-[background-color] duration-[var(--motion-duration-instant)] ease-[var(--motion-easing-standard)] [tbody>&>*]:border-b-[length:var(--row-divider-width,1px)] [tbody>&>*]:border-b-[var(--row-divider)] [tbody:last-of-type>&:last-child>*]:border-b-0 [tbody>&:not([data-state=selected]):not([data-row=group])]:hover:bg-[var(--interactive-hover)] data-[state=selected]:bg-[var(--interactive-selected)] [&[data-state=selected]>:first-child]:shadow-[inset_2px_0_0_var(--interactive-selected-border)] [&[data-row=group]>th]:h-[var(--row-height,var(--touch-target-min))] [&[data-row=group]>th]:text-[length:var(--text-xs,0.75rem)] [&[data-row=group]>th]:leading-[var(--text-xs-leading,1rem)] [&[data-row=group]>th]:font-semibold [&[data-row=group]>th]:text-[var(--muted-foreground)]", className)} {...props} />,
+  ({ className, ...props }, ref) => <tr ref={ref} data-slot="table-row" className={cn("min-h-[var(--touch-target-min)] transition-[background-color] duration-[var(--motion-duration-instant)] ease-[var(--motion-easing-standard)] [tbody>&>*]:border-b-[length:var(--row-divider-width,1px)] [tbody>&>*]:border-b-[var(--row-divider)] [tbody:last-of-type>&:last-child>*]:border-b-0 [tbody>&:not([data-state=selected]):not([data-row=group])]:hover:bg-[var(--interactive-hover)] data-[state=selected]:bg-[var(--interactive-selected)] [&[data-state=selected]>:first-child]:shadow-[inset_2px_0_0_var(--interactive-selected-border)] [&[data-state=selected]_[data-slot=badge][data-variant=subtle]]:bg-[var(--card)] [&[data-row=group]>th]:h-[var(--row-height,var(--touch-target-min))] [&[data-row=group]>th]:text-[length:var(--text-xs,0.75rem)] [&[data-row=group]>th]:leading-[var(--text-xs-leading,1rem)] [&[data-row=group]>th]:font-semibold [&[data-row=group]>th]:text-[var(--muted-foreground)]", className)} {...props} />,
 )
 TableRow.displayName = "TableRow"
 
@@ -165,7 +166,10 @@ const sortIcons = { ascending: ArrowUp, descending: ArrowDown, none: ChevronsUpD
 // A sortable header is a ghost button set flush with its column's text: the arrow after the label,
 // before it in a numeric column so the labels line up with the figures. aria-sort tells a screen
 // reader the order; the eye gets the arrow and the label in the text colour. Only the sorted
-// column carries aria-sort (ARIA 1.2).
+// column carries aria-sort (ARIA 1.2). On a mouse an unsorted column's ⇅ rests hidden and shows on
+// the header's hover or focus (v5.2.0 P-08): only the sorted arrow is worth showing at rest. It only
+// fades, so the label never moves; touch, which has no hover, keeps it shown.
+const unsortedGlyph = "[@media(hover:hover)]:opacity-0 group-hover/head:opacity-100 group-focus-visible/head:opacity-100 transition-opacity duration-[var(--motion-duration-fast)] ease-[var(--motion-easing-standard)]"
 const TableHead = React.forwardRef<HTMLTableCellElement, TableHeadProps>(
   ({ children, className, numeric: isNumeric, onSort, sort, sticky, stickyOffset, stickyEdge, style, ...props }, ref) => {
     const sorted = sort === "ascending" || sort === "descending"
@@ -173,9 +177,9 @@ const TableHead = React.forwardRef<HTMLTableCellElement, TableHeadProps>(
     return (
       <th ref={ref} data-slot="table-head" aria-sort={sorted ? sort : undefined} {...stickyProps({ sticky, stickyOffset, stickyEdge }, style)} className={cn("h-[var(--table-head-height,var(--row-height,var(--touch-target-min)))] px-[var(--cell-padding-x,1rem)] text-left align-middle font-medium text-[var(--muted-foreground)]", isNumeric && "text-right", sticky === "start" && cn(stickyCell, "[thead_&[data-sticky]]:z-[calc(var(--z-sticky,10)+1)] [thead_&[data-sticky]]:bg-[var(--table-surface,var(--card-fill,var(--card)))]"), className)} {...props}>
         {onSort ? (
-          <Button type="button" variant="ghost" size="compact" data-sorted={sorted || undefined} onClick={onSort} className={cn("-mx-2 gap-1 px-2 text-[length:inherit] leading-[inherit] text-[var(--muted-foreground)] data-[sorted]:text-[var(--foreground)]", isNumeric && "flex-row-reverse")}>
+          <Button type="button" variant="ghost" size="compact" data-sorted={sorted || undefined} onClick={onSort} className={cn("group/head -mx-2 gap-1 px-2 text-[length:inherit] leading-[inherit] text-[var(--muted-foreground)] data-[sorted]:text-[var(--foreground)]", isNumeric && "flex-row-reverse")}>
             {children}
-            <Icon className="size-4 shrink-0" aria-hidden="true" />
+            <Icon className={cn("size-4 shrink-0", !sorted && unsortedGlyph)} aria-hidden="true" />
           </Button>
         ) : (
           children

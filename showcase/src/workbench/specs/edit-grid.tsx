@@ -125,6 +125,8 @@ export default examplePage({
     'Lines a person enters and corrects from the keyboard: a job’s cost lines, a price grid. One Tab stop; the arrows move a cell at a time; Enter or F2 edits, a typed key replaces; Enter commits and moves down, Tab to the next editable cell; Escape puts it back. Each change applies at once with Annuler; Ctrl+Z undoes and Ctrl+Shift+Z redoes. A table people read and act on is DataTable; one value on a record is EditableText.',
   source: 'registry/new-york/ui/edit-grid.tsx',
   rules: [
+    'v5.2.0 P-15: a locked row’s words keep every row’s edge, the lock at the cell’s end (on a phone, trailing meta); a computed total is ink at 500; the grid fills its pane, its last column taking the rest',
+    'v5.2.0 P-08: on a mouse a header’s menu chevron rests hidden and shows on hover, focus and while its menu is open; the sort arrow always shows',
     'D-112 (proposed): the edit grid on TanStack Table 9, not in core; grid-core.ts holds the keys, the figures and the sums with no React',
     'Kaleb, undo: "Apply now, 8s Annuler toast (Recommended)": a change applies at once; a delete confirms first',
     'D-70, Kaleb: "Lists none, tables light (Recommended)": a grid is a table and keeps the light row line',

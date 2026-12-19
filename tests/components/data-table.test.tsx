@@ -324,7 +324,8 @@ describe("DataTable", () => {
   })
 
   // Δ-180 (the wave 3 skeptic's findings 6 and 7): the phone list keeps the desk's group order, then
-  // the sort, and a page can hold its page number (the production table keeps it as pg).
+  // the sort, and a page can hold its page number (the production table keeps it as pg). Since v5.2.0
+  // (P-20) the rows sit under their groups' headings, one list per group: read across them.
   it("under 768px, grouped: the phone list follows the groups' order, then the sort; mobilePage controls its page", async () => {
     vi.stubGlobal("matchMedia", (query: string) => ({ matches: false, media: query, addEventListener() {}, removeEventListener() {} }))
     Element.prototype.scrollIntoView ??= () => undefined
@@ -334,7 +335,7 @@ describe("DataTable", () => {
     const { rerender } = render(
       <Jobs rows={rows} grouping="status" mobilePage={1} onMobilePageChange={onMobilePageChange} mobile={(row) => <ListRow value={row.code} title={`${row.code} ${row.status}`} onOpen={() => undefined} />} />,
     )
-    const titles = () => within(screen.getByRole("list", { name: "Travaux" })).getAllByRole("listitem").map((item) => item.textContent ?? "")
+    const titles = () => [...document.querySelectorAll('[data-slot="data-table-phone"] [data-slot="list-row"]')].map((item) => item.textContent ?? "")
     const order = STATUS_ORDER.flatMap((status) => rows.filter((row) => row.status === status).map((row) => `${row.code} ${row.status}`))
     expect(titles()).toEqual(order.slice(0, 25))
     await user.click(within(screen.getByRole("navigation", { name: "Pagination" })).getByRole("button", { name: "Suivant" }))

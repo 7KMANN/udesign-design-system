@@ -118,16 +118,22 @@ function Example({ rows = 8, grouped = false, ticked = 0, loading = false, empty
         onPageChange={setPage}
         mobile={
           phone
-            ? (row) => (
+            ? (row, { grouping }) => (
                 <ListRow
                   value={row.code}
                   title={row.item}
                   titleText={row.code}
                   onOpen={current ? () => setOpen(row.code) : () => undefined}
                   meta={
-                    <ListRowMeta>
-                      <StatusBadge tone={stepOf(row.step).tone}>{stepOf(row.step).label}</StatusBadge>
-                    </ListRowMeta>
+                    <>
+                      <ListRowMeta>{row.code}</ListRowMeta>
+                      {/* Grouped by step, the heading names it (P-20): the row does not repeat it. */}
+                      {grouping === 'step' ? null : (
+                        <ListRowMeta>
+                          <StatusBadge tone={stepOf(row.step).tone}>{stepOf(row.step).label}</StatusBadge>
+                        </ListRowMeta>
+                      )}
+                    </>
                   }
                 />
               )
@@ -163,6 +169,7 @@ export default examplePage({
     'Rule 5: never the accent in a repeated row',
     'Wave 1 issue 3: the sticky header and columns take the surface’s own fill',
     'Δ-268 (proposed): currentRow marks the row the peek shows, as ListRow’s current; Δ-218: its Highlight frame in forced colours',
+    'v5.2.0 P-03 (extends Δ-215 to tables): on a mouse from 768px the checks rest hidden; a row’s shows on hover or focus, every one once a row is ticked, the header’s on the table pointed at',
   ],
   states: ['rest'],
   examples: [
@@ -199,6 +206,15 @@ export default examplePage({
         <>
           <Example label={`Travaux, liste, ${cell.label}`} rows={30} phone />
           <Note>Under 768px (open with &amp;viewport=mobile) the rows are ListRows, 25 a page, with the phone Pagination; from 768px the table.</Note>
+        </>
+      ),
+    },
+    {
+      name: 'Phone list, grouped',
+      render: (cell) => (
+        <>
+          <Example label={`Travaux groupés, liste, ${cell.label}`} rows={30} grouped phone />
+          <Note>Under 768px (open with &amp;viewport=mobile) a grouped table keeps its groups (v5.2.0 P-20): each heading folds its group and gives its count, the rows leave the step to it, 25 rows a page.</Note>
         </>
       ),
     },
