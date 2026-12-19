@@ -339,7 +339,6 @@ test("the static classes read the token hooks, with today's values as fallbacks"
     [".ud-nav-item", "min-height: var(--touch-target-min)"],
     [".ud-nav-item[aria-current=\"page\"]", "background: var(--sidebar-accent)"],
     [".ud-counter", "height: var(--counter-height, 1.25rem)"],
-    [".ud-counter", "min-width: var(--counter-height, 1.25rem)"],
     // W2-10: ud-kbd reads what Kbd reads: 20px high and wide, --radius-sm, --muted, a literal 1px --kbd-border.
     [".ud-kbd", "height: 1.25rem"],
     [".ud-kbd", "min-width: 1.25rem"],
@@ -347,7 +346,6 @@ test("the static classes read the token hooks, with today's values as fallbacks"
     [".ud-kbd", "border-radius: var(--radius-sm)"],
     [".ud-kbd", "background: var(--muted)"],
     [".ud-kbd", "font-variant-numeric: tabular-nums"],
-    [".ud-counter", "border-radius: var(--badge-radius, 4px)"],
     // W1-21, W1-22, W1-24: Button, the fields and Badge read the same hooks as their React twins.
     [".ud-btn", "height: var(--control-height)"],
     [".ud-btn", "min-height: var(--touch-target-min)"],
@@ -1165,4 +1163,14 @@ test("the static metric card: MetricCard's sizes on ud-card, the change in its m
   assert.match(body(".ud-metric-card-trend"), /clip-path:\s*inset\(50%\)/, "the direction word is heard, not drawn")
   assert.match(body(".ud-metric-card-label"), /color:\s*var\(--muted-foreground\)/)
   assert.match(body(".ud-metric-card-detail"), /color:\s*var\(--muted-foreground\)/)
+})
+
+test("the counter is a plain muted figure, no box, and the empty state's icon has no disc (v5.2.0, P-07)", () => {
+  const body = (selector) => rules.filter((r) => r.selector.split(",").map((s) => s.trim()).includes(selector)).map((r) => r.body).join("\n")
+  assert.match(body(".ud-counter"), /color:\s*var\(--muted-foreground\)/)
+  assert.match(body(".ud-counter"), /font-variant-numeric:\s*tabular-nums/)
+  assert.doesNotMatch(body(".ud-counter"), /background|border-radius|min-width|tone-neutral/)
+  assert.doesNotMatch(body(".ud-empty-state-icon"), /background|border-radius|tone-neutral/)
+  assert.match(body(".ud-empty-state-icon"), /color:\s*var\(--muted-foreground\)/)
+  assert.match(body(".ud-empty-state-icon > svg"), /inline-size:\s*1\.5rem/)
 })

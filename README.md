@@ -216,7 +216,7 @@ Page shells, one per profile:
 Operations navigation and the Appearance setting, in `core`:
 
 - `nav-item`: `NavItem`, one page in the sidebar or its phone sheet (`current` marks it with `aria-current="page"`, `count` adds a Counter, `render` takes your router's link: `render={<Link href="/jobs" />}`; `countLoading` holds the count's room with a hidden placeholder the counter's size while it loads, and `countProps`, a `data-testid` or a class, reach the Counter and the placeholder, v5.1.0, `PROPOSED Δ-275`), and `NavGroup`, a titled group whose heading folds it away.
-- `counter`: a count beside a label, in the tag shape; nothing shows at 0.
+- `counter`: a count beside a label, a plain muted figure with no box; nothing shows at 0.
 - `use-appearance`: the `useAppearance` hook, `appearanceScript` and `<AppearanceScript />`, theme and density for the whole app (see "Appearance" below). It installs at `components/ui/use-appearance.ts` and `components/ui/appearance-script.tsx`; the second has no "use client", so a server layout imports it (v5.1.0, `PROPOSED Δ-274`).
 - `use-overlay`: the overlay foundation (v4.1.0, unreleased): `Dialog`, `Sheet`, `Select`, `Tooltip` and every Base UI overlay read it. A Base UI popup opened in an open dialog or sheet portals into it, positions `fixed` and takes the first Escape; every overlay copies the `data-scenario` and `data-density` of the region it was opened from. No Base UI import. It installs at `components/ui/use-overlay.tsx` (DESIGN.md "Overlays").
 

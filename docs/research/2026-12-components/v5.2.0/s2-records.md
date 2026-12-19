@@ -62,3 +62,32 @@ numbers them), any DESIGN.md sentence, and what the lead must do that this slice
   for a search alone (?page=ops-queue&q=zzz)".
 - Workbench: `?component=empty-state`, "No results" (a search: "Clear search"), the new "Filters
   left nothing" ("Clear filters"), "French words" ("Effacer la recherche").
+
+## P-07: counts and the empty state's icon lose their box
+
+- **CHANGELOG, Changed:** `counter` and `ud-counter`: a plain figure in the muted text, tabular, still
+  `--counter-height` high, with no fill, no corners and no minimum width. The neutral fill
+  (`--tone-neutral-surface`) was 1.03:1 on the canvas and 1.16:1 on white, so the same count looked
+  boxed on the current nav item and bare beside it, and boxed everywhere in dark. Nav items, list
+  group headings and tabs that show a Counter change with it.
+- **CHANGELOG, Changed:** `empty-state` and `ud-empty-state-icon`: the cause's icon is drawn bare,
+  24px, in the muted text, with no disc (the disc was invisible on the queue's canvas).
+- **Decision, `Δ-?` (proposed, amends D-72's Counter wording):** "A count is a plain muted figure,
+  never a box: the label beside it says what it counts." And under D-95: "the empty state's icon is
+  bare, 24px, muted."
+- **DESIGN.md**, line "`counter`: a count beside a label, in the tag shape and the neutral tone;
+  nothing shows at 0 (D-72, proposed)" becomes "`counter`: a count beside a label, a plain figure in
+  the muted text with no box; nothing shows at 0 (D-72, amended by Δ-?)". And wherever D-72 lists
+  the Counter among the tag-shaped parts, take it out.
+- **For the lead (s3 owns `nav-item.tsx`):** NavItem's `countLoading` placeholder still draws a
+  `--counter-height` square in `--tone-neutral-surface` with the badge corners
+  (`registry/new-york/ui/nav-item.tsx` near line 330, and its comment "The Counter's own fill"). With
+  the Counter boxless that square is the only box left where a count goes. Recommended: the Skeleton's
+  own muted bar, `w-4` (about one figure), so the loading room reads as a figure to come. DESIGN.md's
+  `nav-item` line says "a placeholder of the counter's size and fill": make it "of a figure's size".
+  `tests/components/nav-and-appearance.test.tsx` line ~693 asserts the old fill.
+- Tests: `tests/components/nav-and-appearance.test.tsx` (the Counter block only),
+  `tests/component-css.test.mjs` (two old `.ud-counter` hook lines out, one new test),
+  `tests/contrast.test.mjs` (muted text on the sidebar, its current item, the page, a card, muted).
+- Baselines: every ops page at 1440 shows nav counts (`ops-*-1440-operations-*`), and the queue's
+  empty state; see the baseline section.

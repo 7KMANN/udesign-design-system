@@ -174,19 +174,14 @@ describe("Counter (W1-11, D-72)", () => {
     }
   })
 
-  it("draws the tag shape in the neutral tone with tabular figures, --counter-height high", () => {
+  it("is a plain muted figure with tabular figures, --counter-height high, with no box (v5.2.0, P-07)", () => {
     render(<Counter count={14} />)
     const counter = screen.getByText("14")
     expect(counter).toHaveAttribute("data-slot", "counter")
-    expect(counter).toHaveClass(
-      "h-[var(--counter-height,1.25rem)]",
-      "min-w-[var(--counter-height,1.25rem)]",
-      "rounded-[var(--badge-radius,4px)]",
-      "bg-[var(--tone-neutral-surface)]",
-      "text-[var(--tone-neutral-foreground)]",
-      "[font-variant-numeric:tabular-nums]",
-    )
-    expect(counter.className).not.toMatch(/rounded-full/)
+    expect(counter).toHaveClass("h-[var(--counter-height,1.25rem)]", "text-[var(--muted-foreground)]", "[font-variant-numeric:tabular-nums]")
+    // The neutral fill was 1.03:1 on the canvas and 1.16:1 on white: the same count looked boxed in one
+    // place and bare in another. A figure beside its label needs no box (Linear's sidebar).
+    expect(counter.className).not.toMatch(/(?:^|\s)bg-|rounded|min-w-|tone-neutral/)
   })
 
   it("caps the figure at max and keeps the full count as its text", () => {

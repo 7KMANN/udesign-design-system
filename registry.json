@@ -357,8 +357,8 @@
       "name": "counter",
       "type": "registry:ui",
       "title": "Counter",
-      "description": "A count beside a label, in the tag shape: the jobs waiting in a nav item or a tab.",
-      "docs": "Counter renders nothing at 0 or when the count is empty, so an empty count takes no room. The tag shape (--badge-radius), the neutral tone and tabular figures, --counter-height high: 18px in operations, 20px in presentation, and at least as wide. max shows 99+ while the full count stays the accessible text. It says how many, never what: the label beside it names what is counted. NavItem's count prop renders one. See DESIGN.md \"Components\".",
+      "description": "A count beside a label, a plain muted figure: the jobs waiting in a nav item or a tab.",
+      "docs": "Counter renders nothing at 0 or when the count is empty, so an empty count takes no room. A plain figure in the muted text with tabular figures and no box (v5.2.0, P-07, amends D-72), --counter-height high: 18px in operations, 20px in presentation. max shows 99+ while the full count stays the accessible text. It says how many, never what: the label beside it names what is counted. NavItem's count prop renders one. See DESIGN.md \"Components\".",
       "registryDependencies": ["utils"],
       "files": [{ "path": "registry/new-york/ui/counter.tsx", "type": "registry:ui", "target": "components/ui/counter.tsx" }]
     },

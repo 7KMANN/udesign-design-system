@@ -11,10 +11,10 @@ export default {
   title: 'Counter',
   group: 'Status',
   useWhen:
-    'A count beside a label: jobs waiting in a nav item, items in a tab. The tag shape in the neutral tone, with tabular figures; nothing at 0 or when the count is empty. NavItem draws one from its count prop. For a status, use StatusBadge.',
+    'A count beside a label: jobs waiting in a nav item, items in a tab. A plain figure in the muted text, with tabular figures and no box; nothing at 0 or when the count is empty. NavItem draws one from its count prop. For a status, use StatusBadge.',
   source: 'registry/new-york/ui/counter.tsx',
   rules: [
-    'D-72 (proposed): the tag shape, --badge-radius corners, the neutral tone',
+    'P-07 (v5.2.0, proposed, amends D-72): no box, a plain muted figure; the neutral fill vanished on the canvas and showed on white',
     'D-72 (proposed): 18px high in operations, 20px in presentation (--counter-height)',
     'Ban 11: never colour alone: the label beside the count says what it counts',
     'DESIGN.md "Numbers": figures in the numeric family, tabular',

@@ -746,18 +746,16 @@ textarea.ud-input:not([rows]) { min-height: 6rem; }
   color: var(--surface-sunken-foreground);
   text-align: center;
 }
+/* The cause's icon, bare: 24px in the muted text, no disc (v5.2.0, P-07: the neutral disc was
+   1.03:1 on the canvas, so it showed on white and vanished on the queue). */
 .ud-empty-state-icon {
   display: flex;
   align-items: center;
   justify-content: center;
-  inline-size: var(--touch-target-min);
-  block-size: var(--touch-target-min);
   margin-block-end: var(--space-1);
-  border-radius: var(--radius-pill);
-  background: var(--tone-neutral-surface);
-  color: var(--tone-neutral-foreground);
+  color: var(--muted-foreground);
 }
-.ud-empty-state-icon > svg { inline-size: 1.25rem; block-size: 1.25rem; flex-shrink: 0; }
+.ud-empty-state-icon > svg { inline-size: 1.5rem; block-size: 1.5rem; flex-shrink: 0; }
 .ud-empty-state-title {
   margin: 0;
   font-family: var(--font-display);
@@ -998,21 +996,18 @@ main:has(> :last-child > .ud-page-section-band:last-child) + .ud-contact-footer 
 .ud-nav-group > summary:active { background: var(--interactive-pressed); }
 .ud-nav-group > summary:focus-visible { outline: var(--focus-ring-width, 2px) solid var(--interactive-focus); outline-offset: var(--focus-ring-offset, 2px); }
 
-/* Counter: a count beside a label, in the tag shape and the neutral tone (D-72), as Counter
-   does: --counter-height high (18px in operations, 20px in presentation) and at least as wide.
-   Leave it out at 0: an empty count takes no room. The label beside it says what is counted. */
+/* Counter: a count beside a label (D-72), as Counter does: a plain figure in the muted text with no
+   box (v5.2.0, P-07: the neutral fill vanished on the canvas and showed on white, so one count looked
+   like two parts), --counter-height high (18px in operations, 20px in presentation). Leave it out at
+   0: an empty count takes no room. The label beside it says what is counted. */
 .ud-counter {
   box-sizing: border-box;
   display: inline-flex;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-end;
   flex-shrink: 0;
   height: var(--counter-height, 1.25rem);
-  min-width: var(--counter-height, 1.25rem);
-  padding-inline: var(--space-1);
-  border-radius: var(--badge-radius, 4px);
-  background: var(--tone-neutral-surface);
-  color: var(--tone-neutral-foreground);
+  color: var(--muted-foreground);
   font-family: var(--font-numeric);
   font-size: var(--text-xs, 0.75rem);
   font-weight: var(--fw-medium);
