@@ -117,7 +117,7 @@ test("exposes udStatic with mount, open, close, toast, undo, redo and markup for
   const window = page("")
   const api = window.udStatic
   for (const name of ["mount", "open", "close", "toast", "undo", "redo"]) assert.equal(typeof api[name], "function", name)
-  assert.deepEqual(Object.keys(api.markup).sort(), ["breadcrumbs", "checkbox", "choiceGroup", "codeBlock", "confirm", "copyButton", "descriptionList", "dialog", "filterAdd", "filterBar", "filterChip", "kbd", "listRow", "metricCard", "metricGroup", "pagination", "productTile", "sheet", "swatchPicker", "toastRegion"])
+  assert.deepEqual(Object.keys(api.markup).sort(), ["appearance", "breadcrumbs", "checkbox", "choiceGroup", "codeBlock", "confirm", "copyButton", "descriptionList", "dialog", "filterAdd", "filterBar", "filterChip", "kbd", "listRow", "metricCard", "metricGroup", "pagination", "productTile", "sheet", "swatchPicker", "toastRegion"])
   for (const name of ["message", "success", "info", "warning", "error", "undo", "dismiss"]) assert.equal(typeof api.toast[name], "function", `toast.${name}`)
 })
 
@@ -1004,4 +1004,62 @@ test("Metric group: the static twin holds the metric cards in one named surface,
   assert.match(english, /<span class="ud-metric-card-trend">up <\/span>/)
   assert.match(english, /<span class="ud-metric-card-trend">baisse <\/span>/)
   assert.match(metricGroup({ metrics: [], label: "<b>" }), /aria-label="&lt;b&gt;"><\/div>$/)
+})
+
+// v5.2.0 (the board's trivia line, P-09): a static board marks the end that hides columns, as the
+// React Board does, with the same core (overflow-edges.ts); the stylesheet fades that end.
+test("Board: a static ud-board marks the end that hides columns, and the start once scrolled", () => {
+  const window = page('<div class="ud-board" tabindex="0" role="region" aria-label="Production"><section class="ud-board-column"></section></div>')
+  const board = window.document.querySelector(".ud-board")
+  // jsdom lays nothing out: the sizes a browser would give, then the check the core runs on a scroll.
+  const box = { scrollWidth: 1200, clientWidth: 900, scrollLeft: 0 }
+  for (const name of Object.keys(box)) Object.defineProperty(board, name, { get: () => box[name], configurable: true })
+  board.dispatchEvent(new window.Event("scroll"))
+  assert.ok(board.hasAttribute("data-overflow-end"), "the end hides a column")
+  assert.ok(!board.hasAttribute("data-overflow-start"))
+  box.scrollLeft = 300
+  board.dispatchEvent(new window.Event("scroll"))
+  assert.ok(board.hasAttribute("data-overflow-start"), "scrolled to its end, the start hides a column")
+  assert.ok(!board.hasAttribute("data-overflow-end"))
+})
+
+// v5.2.0 (Q-07): the static Appearance section. Mounted, it shows the stored choice, applies each
+// choice at once on <html> as the hook does, keeps it under the section's own key (a tool's existing
+// key carries over), and follows another tab and the device's scheme.
+test("Appearance: a static ud-appearance shows the stored choice, applies a choice on <html> and keeps it under its own key", async () => {
+  const window = page("", { lang: "fr-CA" })
+  window.localStorage.setItem("xk-appearance", JSON.stringify({ theme: "dark", singleKeys: "off", extra: 1 }))
+  const section = window.document.createElement("div")
+  section.innerHTML = window.udStatic.markup.appearance({ storageKey: "xk-appearance", compactScreens: "le tableau de production" })
+  window.document.body.append(section)
+  window.udStatic.mount(section)
+  const html = window.document.documentElement
+  const radio = (label) => [...section.querySelectorAll('[role="radio"]')].find((button) => button.textContent === label)
+  assert.equal(radio("Sombre").getAttribute("aria-checked"), "true", "the stored theme shows as chosen")
+  assert.equal(radio("Automatique").getAttribute("aria-checked"), "true", "nothing chosen: Automatique")
+  assert.equal(html.getAttribute("data-theme"), "dark")
+  assert.equal(html.getAttribute("data-single-keys"), "off", "the single keys stored by the React twin stay as they were")
+  radio("Clair").click()
+  assert.equal(html.getAttribute("data-theme"), "light")
+  radio("Compacte").click()
+  assert.equal(html.getAttribute("data-density"), "compact")
+  assert.deepEqual(JSON.parse(window.localStorage.getItem("xk-appearance")), { theme: "light", density: "compact", singleKeys: "off" })
+  radio("Automatique").click()
+  assert.equal(html.hasAttribute("data-density"), false)
+  // Another tab chose Système on a device that asks for dark.
+  window.matchMedia = () => ({ matches: true, addEventListener() {}, removeEventListener() {} })
+  window.localStorage.setItem("xk-appearance", JSON.stringify({ theme: "system", density: "default" }))
+  window.dispatchEvent(new window.StorageEvent("storage", { key: "xk-appearance" }))
+  assert.equal(radio("Système").getAttribute("aria-checked"), "true")
+  assert.equal(radio("Standard").getAttribute("aria-checked"), "true")
+  assert.equal(html.getAttribute("data-theme"), "dark")
+  assert.equal(html.getAttribute("data-density"), "default")
+})
+
+test("Appearance: the static section's words follow <html lang>, and its markup is the Python helper's", () => {
+  const window = page("", { lang: "en" })
+  const out = window.udStatic.markup.appearance({ lang: "en", density: false })
+  assert.match(out, /<h2 class="ud-h2 ud-appearance-title" id="ud-appearance-title">Appearance<\/h2>/)
+  assert.match(out, /aria-labelledby="ud-appearance-theme-label"/)
+  assert.doesNotMatch(out, /data-field="density"/)
 })

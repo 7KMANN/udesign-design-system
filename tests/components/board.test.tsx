@@ -532,6 +532,24 @@ describe("Board: S, A and the menu", () => {
 })
 
 describe("Board: the columns", () => {
+  // v5.2.0 (the board's trivia line): at 1280 the fourth column was cut with no sign that the board
+  // scrolls. The board marks the end that hides columns (overflow-edges.ts), and that end fades.
+  it("marks the end that hides columns, so it fades", async () => {
+    const width = vi.spyOn(HTMLElement.prototype, "scrollWidth", "get").mockImplementation(function (this: HTMLElement) {
+      return this.classList.contains("ud-board") ? 1200 : 0
+    })
+    const client = vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockImplementation(function (this: HTMLElement) {
+      return this.classList.contains("ud-board") ? 900 : 0
+    })
+    render(<Production />)
+    const board = screen.getByRole("region", { name: /Production/ })
+    expect(board).toHaveClass("ud-board")
+    await waitFor(() => expect(board).toHaveAttribute("data-overflow-end"))
+    expect(board).not.toHaveAttribute("data-overflow-start")
+    width.mockRestore()
+    client.mockRestore()
+  })
+
   it("folds a column to a strip that says its count and opens again", async () => {
     const user = userEvent.setup()
     const onCollapsedChange = vi.fn()

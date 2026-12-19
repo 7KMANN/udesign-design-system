@@ -163,6 +163,8 @@ class Q16Helpers(unittest.TestCase):
         self.assertEqual(pagination_range(5, 12), [1, 'gap', 4, 5, 6, 'gap', 12])
         self.assertEqual(pagination_range(3, 7), [1, 2, 3, 4, 5, 6, 7])
         self.assertEqual(pagination_range(0, 0), [])
+
+
 class MetricGroup(unittest.TestCase):
     """v5.2.0 (Q-01): several metric cards in one named surface, parted by 1px lines in the CSS."""
 
@@ -179,6 +181,28 @@ class MetricGroup(unittest.TestCase):
         self.assertTrue(html.startswith('<div class="ud-card ud-metric-group" role="group">'))
         self.assertIn('<span class="ud-metric-card-trend">up </span>', html)
         self.assertIn('<span class="ud-metric-card-trend">baisse </span>', html)
+
+
+class Appearance(unittest.TestCase):
+    """v5.2.0 (Q-07): the Appearance section, the twin of AppearanceSettings."""
+
+    def test_one_order_and_both_choices_segmented(self):
+        html = udstatic.appearance(compact_screens='le tableau de production')
+        self.assertIn('<section class="ud-appearance" data-slot="appearance-settings" data-storage-key="ud-appearance" aria-labelledby="ud-appearance-title">', html)
+        self.assertEqual(html.count('data-variant="segmented"'), 4)
+        order = [html.index('>%s<' % word) for word in ('Clair', 'Sombre', 'Système', 'Automatique', 'Standard', 'Compacte')]
+        self.assertEqual(order, sorted(order))
+        self.assertIn('Automatique met le tableau de production en 36 px et le reste en 44 px.', html)
+
+    def test_its_own_key_no_density_and_no_heading(self):
+        html = udstatic.appearance(storage_key='xk-appearance', density=False, heading=False, lang='en')
+        self.assertTrue(html.startswith('<div class="ud-appearance" data-slot="appearance-settings" data-storage-key="xk-appearance">'))
+        self.assertNotIn('data-field="density"', html)
+        self.assertNotIn('<h2', html)
+        self.assertIn('>Light<', html)
+
+    def test_escapes_the_screens(self):
+        self.assertIn('l&#x27;écran &lt;b&gt;', udstatic.appearance(compact_screens="l'écran <b>"))
 
 
 class SharedCases(unittest.TestCase):

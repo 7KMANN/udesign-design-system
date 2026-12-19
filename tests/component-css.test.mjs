@@ -148,6 +148,8 @@ const MIRROR = {
 
   // v5.1.0: shell and record.
   "appearance-provider": "a context for React; a static page writes data-theme and data-density on <html> itself",
+  // v5.2.0 (Q-07): the Appearance section, its static twin written by udStatic.markup.appearance and run by dist/ud-static.js.
+  "appearance-settings": ["ud-appearance", "ud-appearance-header", "ud-appearance-title", "ud-appearance-description", "ud-appearance-field", "ud-appearance-label", "ud-appearance-switch"],
   fold: "its buttons sit beside the toggle, which a static ud-disclosure summary cannot hold; D-83 adds no module for it",
   presence: "who is viewing comes from a live feed and needs script; no static tool shows it",
 
@@ -911,7 +913,9 @@ test("every static mask icon paints in the system's text colour under forced col
   const block = css.slice(css.indexOf("{", start) + 1, end).replace(/\/\*[\s\S]*?\*\//g, "")
   const inner = [...block.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map((m) => ({ selectors: m[1].split(",").map((s) => s.trim()), body: m[2] }))
   const painted = inner.filter((r) => /forced-color-adjust:\s*none/.test(r.body) && /background:\s*CanvasText/.test(r.body)).flatMap((r) => r.selectors)
-  const masked = rules.filter((r) => /(?:^|[;\s])(?:-webkit-)?mask(?:-image)?\s*:/.test(r.body)).flatMap((r) => r.selector.split(",").map((s) => s.trim()))
+  // A fade at a scroller's end (v5.2.0, overflow-edges.ts) is a gradient mask over content, no icon:
+  // forced colours leave the content's own paint, so it needs none here.
+  const masked = rules.filter((r) => /(?:^|[;\s])(?:-webkit-)?mask(?:-image)?\s*:/.test(r.body) && !/mask-image:\s*linear-gradient\(/.test(r.body)).flatMap((r) => r.selector.split(",").map((s) => s.trim()))
   assert.ok(masked.length >= 8, "the masks are found")
   assert.deepEqual(masked.filter((selector) => !painted.some((p) => selector.endsWith(p))), [], "a mask with no forced-colours paint")
   const gray = inner.filter((r) => /background:\s*GrayText/.test(r.body)).flatMap((r) => r.selectors)
@@ -1268,4 +1272,80 @@ test("the record carries its own top inset on its columns, and a table in a card
   assert.match(plain, /:where\(\.ud-card, \[data-slot="card"\]\) :is\(\.ud-table, \[data-slot="table"\]\) :is\(th, td\):last-child \{ padding-inline-end: var\(--surface-padding, 1rem\); \}/)
   // The total band: in a card, the card's fill and the 1px rule above it, in light and dark alike.
   assert.match(plain, /:where\(\.ud-card, \[data-slot="card"\]\) :is\(\.ud-table tfoot, \[data-slot="table-footer"\]\) \{ background: none; \}/)
+})
+
+// v5.2.0 (P-09, the board's trivia line): a row that scrolls sideways fades, over --space-8, the end
+// that hides more, so a cut column reads as more to come; overflow-edges.ts sets the marks.
+test("a board fades the end that hides columns, and the start once scrolled (v5.2.0)", () => {
+  const bare = css.replace(/\/\*[\s\S]*?\*\//g, "")
+  const rule = (selector) => [...bare.matchAll(/([^{}]*)\{([^{}]*)\}/g)].filter((m) => m[1].split(",").some((part) => part.trim() === selector)).map((m) => m[2]).join(";")
+  assert.match(rule(".ud-board[data-overflow-end]"), /mask-image:\s*linear-gradient\(to right, black calc\(100% - var\(--space-8\)\), transparent\)/)
+  assert.match(rule(".ud-board[data-overflow-start]"), /mask-image:\s*linear-gradient\(to right, transparent, black var\(--space-8\)\)/)
+  assert.match(rule(".ud-board[data-overflow-start][data-overflow-end]"), /mask-image:\s*linear-gradient\(to right, transparent, black var\(--space-8\), black calc\(100% - var\(--space-8\)\), transparent\)/)
+})
+
+// v5.2.0 (Q-02): in operations, rows are one group, not a stack of outlined boxes: one 1px --border
+// edge with --radius corners on the group, no edge on a row, --row-divider between rows; the chosen
+// row keeps its fill and its 5px mark. The same rules draw the React rows and the static ones, through
+// the data-slot and data-variant both write. Presentation keeps its boxed rows (D-59).
+test("operations draws rows as one group with dividers, for the React and the static twin alike (Q-02)", () => {
+  const bare = css.replace(/\/\*[\s\S]*?\*\//g, "")
+  const rule = (selector) => [...bare.matchAll(/([^{}]*)\{([^{}]*)\}/g)].filter((m) => m[1].split(/,(?![^(]*\))/).some((part) => part.trim() === selector)).map((m) => m[2]).join(";")
+  const OPS = ':is([data-design="operations"], .design-operations)'
+  const ITEMS = '[data-slot="choice-group-items"][data-variant="rows"]'
+  const ROW = `${OPS} ${ITEMS} > [data-slot="choice-group-item"]`
+  const group = rule(`${OPS} ${ITEMS}`)
+  assert.match(group, /gap:\s*0/)
+  assert.match(group, /border:\s*1px solid var\(--border\)/)
+  assert.match(group, /border-radius:\s*var\(--radius\)/)
+  const row = rule(ROW)
+  assert.match(row, /border:\s*0/, "no edge on a row, the unavailable one's dash included")
+  assert.match(row, /border-radius:\s*0/)
+  assert.match(row, /box-shadow:\s*none/, "no inset ring on the chosen row inside the group")
+  assert.match(rule(`${ROW} + [data-slot="choice-group-item"]`), /border-block-start:\s*var\(--row-divider-width, 1px\) solid var\(--row-divider\)/)
+  assert.match(rule(`${ROW}:first-child`), /border-start-start-radius:\s*calc\(var\(--radius\) - 1px\)/)
+  assert.match(rule(`${ROW}:last-child`), /border-end-end-radius:\s*calc\(var\(--radius\) - 1px\)/)
+  assert.match(rule(`${ROW}:focus-visible`), /outline-offset:\s*calc\(var\(--focus-ring-width, 2px\) \* -1\)/, "the ring inside the group's edge")
+  assert.doesNotMatch(bare, /data-design="presentation"[^{}]*choice-group-items/, "presentation keeps its boxed rows")
+})
+
+// v5.2.0 (Q-09): a chevron at a row's end, pointing right, reads as a link to another page. In
+// operations the disclosure leads with it, as the list group's toggle and Fold do; it still turns on
+// fast. Presentation keeps it at the end for a question and its answer.
+test("operations leads a disclosure with its chevron; presentation keeps it at the end (Q-09)", () => {
+  const bare = css.replace(/\/\*[\s\S]*?\*\//g, "")
+  const rule = (selector) => [...bare.matchAll(/([^{}]*)\{([^{}]*)\}/g)].filter((m) => m[1].split(/,(?![^(]*\))/).some((part) => part.trim() === selector)).map((m) => m[2]).join(";")
+  const lead = rule(':is([data-design="operations"], .design-operations) .ud-disclosure > summary::after')
+  assert.match(lead, /order:\s*-1/, "before the words")
+  assert.match(lead, /margin-inline-start:\s*0/, "no longer pushed to the end")
+  assert.match(rule(".ud-disclosure > summary::after"), /margin-inline-start:\s*auto/, "presentation keeps the end chevron")
+  assert.match(rule(".ud-disclosure[open] > summary::after"), /transform:\s*none/, "the turn stays")
+})
+
+// v5.2.0 (P-08): the static nav group's chevron, as NavGroup's: an open group's shows on hover or focus
+// on a device that hovers, a folded group's always, and touch keeps every one.
+test("an open static nav group's chevron shows on hover or focus where a pointer hovers; a folded one's always (P-08)", () => {
+  const bare = css.replace(/\/\*[\s\S]*?\*\//g, "")
+  const at = bare.indexOf(".ud-nav-group[open] > summary:not(:hover, :focus-visible)::after")
+  assert.ok(at > 0, "an open group's chevron at rest has a rule")
+  const media = bare.lastIndexOf("@media", at)
+  assert.match(bare.slice(media, at), /^@media \(hover: hover\) \{[^}]*$/, "inside @media (hover: hover), so touch keeps it")
+  assert.match(bare.slice(at, bare.indexOf("}", at)), /opacity:\s*0/)
+  assert.match(bare, /\.ud-nav-group > summary::after \{[^}]*transition:\s*opacity var\(--motion-duration-fast\) var\(--motion-easing-standard\)/)
+  assert.doesNotMatch(bare, /\.ud-nav-group:not\(\[open\]\)[^{]*::after\s*\{[^}]*opacity:\s*0/, "a folded group's chevron never hides")
+})
+
+// v5.2.0 (Q-07): the Appearance section. A title and its description --space-2 apart (D-50), a field's
+// label and its choice --space-2 apart, the fields --space-6 apart; the section no wider than 36rem.
+test("the Appearance section lays its title, fields and switch on the spacing roles (Q-07)", () => {
+  const bare = css.replace(/\/\*[\s\S]*?\*\//g, "")
+  const rule = (selector) => [...bare.matchAll(/([^{}]*)\{([^{}]*)\}/g)].filter((m) => m[1].split(/,(?![^(]*\))/).some((part) => part.trim() === selector)).map((m) => m[2]).join(";")
+  assert.match(rule(".ud-appearance"), /gap:\s*var\(--space-6\)/)
+  assert.match(rule(".ud-appearance"), /max-inline-size:\s*36rem/)
+  assert.match(rule(".ud-appearance-header"), /gap:\s*var\(--space-2\)/)
+  assert.match(rule(".ud-appearance-field"), /gap:\s*var\(--space-2\)/)
+  assert.match(rule(".ud-appearance-description"), /color:\s*var\(--muted-foreground\)/)
+  assert.match(rule(".ud-appearance-switch"), /justify-content:\s*space-between/)
+  // The switch's help is a note, the size of the notes under Thème and Densité, not the section's lead.
+  assert.match(rule(".ud-appearance-switch .ud-appearance-description"), /font-size:\s*var\(--text-sm, 0\.875rem\)/)
 })

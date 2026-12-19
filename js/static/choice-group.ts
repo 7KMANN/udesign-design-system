@@ -122,17 +122,21 @@ export function swatchMarkup(options: SwatchPickerOptions): string {
   return markup({ ...options, variant: "swatch" })
 }
 
-function choose(group: HTMLElement, button: HTMLButtonElement, focus: boolean): void {
+/** Marks a choice chosen, and its hidden input, with no change event: for a script that shows a kept value. */
+export function select(group: HTMLElement, value: string): void {
+  const button = Array.from(group.querySelectorAll<HTMLButtonElement>('[role="radio"]')).find((choice) => choice.value === value)
+  if (button) mark(group, button)
+}
+
+function mark(group: HTMLElement, button: HTMLButtonElement): void {
   const items = group.querySelector<HTMLElement>('[role="radiogroup"]')
   if (!items || button.disabled) return
   const value = button.value
-  const changed = button.getAttribute("aria-checked") !== "true"
   for (const choice of Array.from(items.querySelectorAll<HTMLButtonElement>('[role="radio"]'))) {
     const on = choice === button
     choice.setAttribute("aria-checked", on ? "true" : "false")
     choice.tabIndex = on ? 0 : -1
   }
-  if (focus) button.focus()
   const name = group.getAttribute("data-name") ?? group.querySelector<HTMLInputElement>('input[type="hidden"]')?.name
   if (name) {
     let input = group.querySelector<HTMLInputElement>('input[type="hidden"]')
@@ -144,7 +148,14 @@ function choose(group: HTMLElement, button: HTMLButtonElement, focus: boolean): 
     }
     input.value = value
   }
-  if (changed) group.dispatchEvent(new CustomEvent("change", { bubbles: true, detail: { value } }))
+}
+
+function choose(group: HTMLElement, button: HTMLButtonElement, focus: boolean): void {
+  if (!group.querySelector('[role="radiogroup"]') || button.disabled) return
+  const changed = button.getAttribute("aria-checked") !== "true"
+  mark(group, button)
+  if (focus) button.focus()
+  if (changed) group.dispatchEvent(new CustomEvent("change", { bubbles: true, detail: { value: button.value } }))
 }
 
 /** Mounts every ud-choice-group in root: the keys, the clicks, the columns where the markup has none. */

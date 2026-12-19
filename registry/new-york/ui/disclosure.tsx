@@ -12,7 +12,8 @@ import { cn } from "@/lib/utils"
 //
 // - A native <details> and <summary>: the browser gives it the keyboard (Enter and Space on the
 //   summary), the open state and its announcement, with no script; the chevron turns on
-//   --motion-duration-fast. The summary hovers, presses and shows its focus ring (rule 2).
+//   --motion-duration-fast. In operations it leads the words, in presentation it ends them (v5.2.0).
+//   The summary hovers, presses and shows its focus ring (rule 2).
 // - Uncontrolled with defaultOpen, or controlled with open and onOpenChange, read from the element's
 //   toggle event: a controlled one the page keeps shut stays shut.
 // - Several in a row separate by space, never by lines (D-70). A group of navigation links is

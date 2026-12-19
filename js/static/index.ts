@@ -41,18 +41,24 @@
                          markup only (v5.2.0, Q-16): the markup tools wrote by hand. Pagination
                          without href writes buttons with data-page for the page's own script.
    ud-metric-group       markup only (v5.2.0, Δ-?): several metric cards in one surface, 1px lines between.
+   ud-appearance         the Appearance section (v5.2.0): shows the choice kept under data-storage-key,
+                         applies each choice on <html> (data-theme, data-density) and keeps it.
+   ud-board              marks the end that hides columns (data-overflow-end, and data-overflow-start
+                         once scrolled), which fades (v5.2.0); no moves.
 
    udStatic.open(id), udStatic.close(id)   open or close a ud-dialog or ud-sheet from a script.
    udStatic.markup.<part>(options)         the markup as a string, for parts built at runtime: dialog,
                                            sheet, confirm, toastRegion, choiceGroup, swatchPicker,
                                            productTile, copyButton, checkbox, kbd, filterBar,
                                            filterChip, filterAdd, codeBlock, metricCard,
-                                           breadcrumbs, descriptionList, pagination, listRow, metricGroup. The
-                                           generators' Python helpers (dist/py/udstatic) write the
-                                           same bytes.
+                                           breadcrumbs, descriptionList, pagination, listRow,
+                                           metricGroup, appearance. The generators' Python helpers
+                                           (dist/py/udstatic) write the same bytes.
 
    Words follow <html lang>: French, or English for en. */
 import { mount as mountAlerts } from "./alert"
+import { markup as appearanceMarkup, mount as mountAppearance } from "./appearance"
+import { mount as mountBoards } from "./board"
 import { markup as breadcrumbsMarkup } from "./breadcrumbs"
 import { markup as checkboxMarkup, mount as mountCheckboxes } from "./checkbox"
 import { markup as choiceGroupMarkup, mount as mountChoiceGroups, swatchMarkup } from "./choice-group"
@@ -74,12 +80,14 @@ function mount(root: ParentNode = document): void {
   mountDialogs(root)
   mountToasts(root)
   mountChoiceGroups(root)
+  mountAppearance(root)
   mountCopy(root)
   mountCheckboxes(root)
   mountKbd(root)
   mountAlerts(root)
   mountFilterBars(root)
   mountListRows(root)
+  mountBoards(root)
 }
 
 const udStatic = {
@@ -113,6 +121,7 @@ const udStatic = {
     pagination: paginationMarkup,
     listRow: listRowMarkup,
     metricGroup: metricGroupMarkup,
+    appearance: appearanceMarkup,
   },
 }
 

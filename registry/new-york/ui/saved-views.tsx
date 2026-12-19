@@ -9,6 +9,7 @@ import { IconButton } from "@/components/ui/icon-button"
 import { Input } from "@/components/ui/input"
 import { Menu, MenuContent, MenuItem, MenuSeparator, MenuTrigger } from "@/components/ui/menu"
 import { Popover, PopoverContent, PopoverTitle, PopoverTrigger } from "@/components/ui/popover"
+import { watchOverflowEdges } from "@/components/ui/overflow-edges"
 import type { ViewStateApi } from "@/components/ui/use-view-state"
 import { cn } from "@/lib/utils"
 
@@ -20,7 +21,9 @@ import { cn } from "@/lib/utils"
 // never the accent. A view with unsaved changes shows a 6px dot after its name, with hidden words
 // for a screen reader, and one ghost "Save view" shows. "•••" acts on the active view; "+" makes a
 // new one from the working state. Views past the width scroll sideways, the active one kept in view
-// (the "More (n)" menu is the plan's cut line). Storage is the product's (ViewStore).
+// (the "More (n)" menu is the plan's cut line); the end that hides views fades over --space-8
+// (v5.2.0, P-09: overflow-edges.ts marks it), so a cut name reads as more to come. Storage is the
+// product's (ViewStore).
 
 export interface ViewTabsWords {
   nav: string
@@ -129,6 +132,14 @@ const ViewTabs = React.forwardRef<HTMLDivElement, ViewTabsProps>(({ className, l
   const nameRef = React.useRef<HTMLInputElement | null>(null)
   const moreRef = React.useRef<HTMLButtonElement | null>(null)
   const current = React.useRef<HTMLAnchorElement | null>(null)
+  const nav = React.useRef<HTMLElement | null>(null)
+
+  // The ends that hide views fade (P-09).
+  React.useEffect(() => {
+    if (!nav.current) return
+    const watch = watchOverflowEdges(nav.current)
+    return watch.stop
+  }, [])
 
   // The active tab stays in view when the views scroll sideways.
   React.useEffect(() => {
@@ -148,7 +159,17 @@ const ViewTabs = React.forwardRef<HTMLDivElement, ViewTabsProps>(({ className, l
 
   return (
     <div ref={setRefs} data-slot="view-tabs" className={cn("flex min-h-11 min-w-0 items-center gap-1", className)} {...props}>
-      <nav aria-label={words.nav} data-slot="view-tabs-nav" className="flex min-w-0 self-stretch overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+      <nav
+        ref={nav}
+        aria-label={words.nav}
+        data-slot="view-tabs-nav"
+        className={cn(
+          "flex min-w-0 self-stretch overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
+          "data-[overflow-end]:[mask-image:linear-gradient(to_right,black_calc(100%-var(--space-8)),transparent)]",
+          "data-[overflow-start]:[mask-image:linear-gradient(to_right,transparent,black_var(--space-8))]",
+          "data-[overflow-start]:data-[overflow-end]:[mask-image:linear-gradient(to_right,transparent,black_var(--space-8),black_calc(100%-var(--space-8)),transparent)]",
+        )}
+      >
         <ul className="m-0 flex list-none items-stretch gap-1 p-0">
           {views.views.map((item) => {
             const active = item.id === view.id

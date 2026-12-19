@@ -64,6 +64,9 @@
     { "js": "metricCard", "py": "metric_card", "options": { "label": "Soumissions", "value": 18.0, "change": 0, "lang": "en" } },
     { "js": "metricCard", "py": "metric_card", "options": { "label": "Kangourous en stock", "value": "1 240", "change": "" } },
     { "js": "metricGroup", "py": "metric_group", "options": { "metrics": [{ "label": "Personnes", "value": "24" }, { "label": "Commandes envoyées", "value": 18, "change": "+3", "tone": "positive", "detail": "depuis lundi" }, { "label": "Sans commande", "value": "6", "change": "−2", "tone": "negative", "trend": "down" }], "label": "Sommaire" } },
-    { "js": "metricGroup", "py": "metric_group", "options": { "metrics": [{ "label": "Orders <late>", "value": 4.0, "change": 1, "tone": "negative" }, { "label": "Rejets", "value": "0", "lang": "fr" }], "lang": "en" } }
+    { "js": "metricGroup", "py": "metric_group", "options": { "metrics": [{ "label": "Orders <late>", "value": 4.0, "change": 1, "tone": "negative" }, { "label": "Rejets", "value": "0", "lang": "fr" }], "lang": "en" } },
+    { "js": "appearance", "py": "appearance", "options": { "compactScreens": "le tableau de production" } },
+    { "js": "appearance", "py": "appearance", "options": { "lang": "en", "density": false, "storageKey": "xk-appearance", "account": true, "defaultTheme": "dark", "id": "reglages-apparence" } },
+    { "js": "appearance", "py": "appearance", "options": { "heading": false, "defaultDensity": "compact", "compactScreens": "l'écran « Presse » & <co>" } }
   ]
 }

@@ -12,12 +12,14 @@ export type PaymentId = 'not-invoiced' | 'payment-due' | 'deposit-due' | 'deposi
 
 export const STATUS_ORDER: StatusId[] = ['draft', 'quote-sent', 'waiting-payment', 'blanks-ordered', 'in-production', 'ready', 'picked-up'];
 
-// The word carries the status; the tone only reinforces it (ban 11).
+// The word carries the status; the tone only reinforces it (ban 11). One tone per stage that moves:
+// Blanks ordered waits on a supplier, as Quote sent waits on a client, so both are info; only In
+// production is progress, so the queue no longer draws two purple statuses side by side (v5.2.0).
 export const STATUS: Record<StatusId, { label: string; tone: UDesignTone }> = {
   draft: { label: 'Draft quote', tone: 'neutral' },
   'quote-sent': { label: 'Quote sent', tone: 'info' },
   'waiting-payment': { label: 'Waiting on payment', tone: 'warning' },
-  'blanks-ordered': { label: 'Blanks ordered', tone: 'progress' },
+  'blanks-ordered': { label: 'Blanks ordered', tone: 'info' },
   'in-production': { label: 'In production', tone: 'progress' },
   ready: { label: 'Ready for pickup', tone: 'success' },
   'picked-up': { label: 'Picked up', tone: 'neutral' },

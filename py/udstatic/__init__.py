@@ -30,7 +30,9 @@ the design system's dist/py/udstatic; never edit the copy. Python 3.8 or later, 
     pagination                    ud-pagination: links with href, else buttons with data-page (v5.2.0, Q-16)
     list_row                      ud-list-row, one row; the page writes ud-list-rows around it (v5.2.0, Q-16)
     metric_group                  ud-metric-group, several metric cards in one surface (v5.2.0, Δ-?)
+    appearance                    ud-appearance, the Appearance section (v5.2.0)
 """
+from .appearance import appearance
 from .breadcrumbs import breadcrumbs
 from .checkbox import checkbox
 from .choice_group import choice_group, swatch_picker
@@ -47,6 +49,7 @@ from .product_tile import product_tile
 from .toast import toast_region
 
 __all__ = [
+    'appearance',
     'breadcrumbs',
     'checkbox',
     'choice_group',

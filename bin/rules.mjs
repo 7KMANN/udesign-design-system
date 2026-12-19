@@ -17,7 +17,15 @@ const CITE = {
   'toolbar-wrap': 'ban 30',
   'press-missing': 'ban 16',
   'spacing-role': 'ban 33',
+  'tabs-as-choice': 'D-92',
 };
+// Rules that warn: a sign worth a look that the exit code leaves alone (v5.2.0). The bin prints them
+// after the rule as "warning:"; a finding of any other rule fails the run.
+const WARNINGS = new Set(['tabs-as-choice']);
+// D-92 (v5.2.0, Q-03): a TabsList given equal columns or a fill of its own is a choice of a few views,
+// which is ChoiceGroup variant="segmented"; the sections of a page are TabsList variant="underline".
+// A class token, any variants before it: grid-cols-*, or bg-* other than transparent or none.
+const TABS_AS_CHOICE = /(?<![\w-])(?:[\w-]+:)*!?(?:grid-cols-[^\s"'`]+|bg-(?!(?:transparent|none)(?![\w-]))[^\s"'`]+)/;
 
 // Fill roles (DESIGN.md "Core roles"): each pairs with its own -foreground, never used as text.
 const FILL = 'primary|secondary|muted|destructive|accent';
@@ -338,6 +346,12 @@ function checkJs(text, add, tree, spacing) {
 
   for (const m of code.matchAll(FILL_TW)) add('fill-as-text', m.index, fillMessage(m));
 
+  for (const m of code.matchAll(/<TabsList(?![\w.])/g)) {
+    if (TABS_AS_CHOICE.test(tagAt(code, m.index))) {
+      add('tabs-as-choice', m.index, 'a TabsList with equal columns or a fill of its own is a choice of views: use ChoiceGroup variant="segmented", or TabsList variant="underline" for the sections of a page');
+    }
+  }
+
   if (spacing) {
     for (const [classes, at] of classStrings(code)) {
       for (const [index, message] of spacingOffRole(classes)) add('spacing-role', at + index, message);
@@ -377,7 +391,7 @@ export function check(files) {
       const line = text.slice(0, index).split('\n').length;
       if (/design-ok:/.test(lines[line - 1]) || /design-ok:/.test(lines[line - 2] ?? '')) return;
       if (findings.some((f) => f.file === file && f.line === line && f.rule === rule)) return;
-      findings.push({ file, line, rule, cite: CITE[rule], message });
+      findings.push({ file, line, rule, cite: CITE[rule], level: WARNINGS.has(rule) ? 'warning' : 'error', message });
     };
 
     const ext = file.slice(file.lastIndexOf('.') + 1).toLowerCase();

@@ -398,7 +398,8 @@ export interface NavGroupProps extends Omit<React.HTMLAttributes<HTMLDivElement>
 
 /**
  * A titled group of NavItems. Its heading (12/16, 600, muted) is a disclosure button with
- * aria-expanded, so a long sidebar can fold a group away; the items sit below it. In the rail
+ * aria-expanded, so a long sidebar can fold a group away; the items sit below it. Its chevron shows on
+ * the heading's hover or focus while the group is open, and always while it is folded (v5.2.0). In the rail
  * (D-103) the heading leaves the sight and the group shows its items, folded or not, since no
  * heading is there to open it; it keeps its name for a screen reader.
  */
@@ -423,14 +424,18 @@ const NavGroup = React.forwardRef<HTMLDivElement, NavGroupProps>(
           aria-controls={`${id}-items`}
           onClick={toggle}
           data-slot="nav-group-heading"
-          className="flex min-h-[var(--touch-target-min)] w-full cursor-pointer items-center gap-1 rounded-[var(--radius)] bg-transparent px-2 text-left text-[length:var(--text-xs,0.75rem)] leading-[var(--text-xs-leading,1rem)] font-semibold text-[var(--muted-foreground)] transition-[background-color] duration-[var(--motion-duration-instant)] ease-[var(--motion-easing-standard)] hover:bg-[var(--interactive-hover)] active:bg-[var(--interactive-pressed)] focus-visible:outline focus-visible:outline-[length:var(--focus-ring-width,2px)] focus-visible:outline-offset-[length:var(--focus-ring-offset,2px)] focus-visible:outline-[color:var(--interactive-focus)]"
+          className="group/nav-heading flex min-h-[var(--touch-target-min)] w-full cursor-pointer items-center gap-1 rounded-[var(--radius)] bg-transparent px-2 text-left text-[length:var(--text-xs,0.75rem)] leading-[var(--text-xs-leading,1rem)] font-semibold text-[var(--muted-foreground)] transition-[background-color] duration-[var(--motion-duration-instant)] ease-[var(--motion-easing-standard)] hover:bg-[var(--interactive-hover)] active:bg-[var(--interactive-pressed)] focus-visible:outline focus-visible:outline-[length:var(--focus-ring-width,2px)] focus-visible:outline-offset-[length:var(--focus-ring-offset,2px)] focus-visible:outline-[color:var(--interactive-focus)]"
         >
           <span className="min-w-0 flex-1 truncate">{label}</span>
+          {/* v5.2.0 (P-08): an open group's chevron waits for the heading's hover or focus, where a pointer
+              hovers; a folded group's always shows, so it says that it is folded; touch keeps both. */}
           <ChevronDown
             aria-hidden="true"
             className={cn(
-              "size-3 shrink-0 transition-transform duration-[var(--motion-duration-fast)] ease-[var(--motion-easing-standard)]",
-              !open && "-rotate-90",
+              "size-3 shrink-0 transition-[transform,opacity] duration-[var(--motion-duration-fast)] ease-[var(--motion-easing-standard)]",
+              open
+                ? "[@media(hover:hover)]:opacity-0 group-hover/nav-heading:opacity-100 group-focus-visible/nav-heading:opacity-100"
+                : "-rotate-90",
             )}
           />
         </button>

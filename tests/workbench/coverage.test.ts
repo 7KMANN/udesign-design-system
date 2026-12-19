@@ -138,6 +138,8 @@ const PAGES_BY_BUILDER: Record<string, readonly string[]> = {
   "v5.2.0 slice s2 (Q-01)": ["metric-group"],
   // v5.2.0: selection and tables.
   "v5.2.0 slice s1 (Q-06)": ["checkbox-field"],
+  // v5.2.0: navigation and choices.
+  "v5.2.0 slice 3 (Q-07)": ["appearance-settings"],
 
 }
 

@@ -999,8 +999,13 @@ main:has(> :last-child > .ud-page-section-band:last-child) + .ud-contact-footer 
 }
 .ud-nav-group > summary::-webkit-details-marker { display: none; }
 /* The chevron: down when open, pointing at the heading when closed. */
-.ud-nav-group > summary::after { content: ""; flex-shrink: 0; margin-inline: auto 0.25rem; inline-size: 0.3125rem; block-size: 0.3125rem; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: rotate(-45deg); }
+.ud-nav-group > summary::after { content: ""; flex-shrink: 0; margin-inline: auto 0.25rem; inline-size: 0.3125rem; block-size: 0.3125rem; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: rotate(-45deg); transition: opacity var(--motion-duration-fast) var(--motion-easing-standard); }
 .ud-nav-group[open] > summary::after { transform: translateY(-0.125rem) rotate(45deg); }
+/* v5.2.0 (P-08): as NavGroup's, an open group's chevron waits for its heading's hover or focus where a
+   pointer hovers; a folded group's always shows, so it says that it is folded; touch keeps both. */
+@media (hover: hover) {
+  .ud-nav-group[open] > summary:not(:hover, :focus-visible)::after { opacity: 0; }
+}
 @media (hover: hover) {
   .ud-nav-group > summary:hover { background: var(--interactive-hover); }
 }
@@ -1183,6 +1188,16 @@ main:has(> :last-child > .ud-page-section-band:last-child) + .ud-contact-footer 
   list-style: none;
   counter-reset: ud-step;
 }
+/* Under 640px the steps go two by two (v5.2.0, P-24): a wrapping row left the last step alone on a
+   line ("4 Pack"). Two columns keep four steps in two even rows, and three in a row and a half. */
+@media (max-width: 39.98rem) {
+  .ud-steps {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  /* Each step fills its cell; its mark and label pack at the start, the mark its own size. */
+  .ud-steps > li { justify-content: start; }
+}
 .ud-steps > li {
   display: inline-grid;
   grid-template-columns: auto auto;
@@ -1321,8 +1336,9 @@ main:has(> :last-child > .ud-page-section-band:last-child) + .ud-contact-footer 
 /* Disclosure: a heading that shows or hides the text under it, for detail most people skip, such as
    a question and its answer. <details class="ud-disclosure"><summary>Comment choisir sa taille
    </summary><p>…</p></details>: the browser gives it the keyboard and the open state, and the
-   chevron turns on --motion-duration-fast. Several in a row separate by space, never by lines
-   (D-70). A group of navigation links is ud-nav-group. */
+   chevron turns on --motion-duration-fast, before the words in operations and after them in
+   presentation. Several in a row separate by space, never by lines (D-70). A group of navigation links
+   is ud-nav-group. */
 .ud-disclosure { margin: 0; }
 .ud-disclosure > summary {
   box-sizing: border-box;
@@ -1352,6 +1368,10 @@ main:has(> :last-child > .ud-page-section-band:last-child) + .ud-contact-footer 
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") center / contain no-repeat;
 }
 .ud-disclosure[open] > summary::after { transform: none; }
+/* v5.2.0 (Q-09): a right chevron at a row's end reads as a link to another page. In operations the
+   chevron leads, as the list group's toggle and Fold lead with theirs; it still turns. Presentation
+   keeps it at the end, for a question and its answer. */
+:is([data-design="operations"], .design-operations) .ud-disclosure > summary::after { order: -1; margin-inline-start: 0; }
 @media (hover: hover) {
   .ud-disclosure > summary:hover { background: var(--interactive-hover); }
 }
@@ -1750,6 +1770,36 @@ html:has(.ud-dialog:modal, .ud-sheet:modal) { overflow: hidden; }
 }
 .ud-choice[aria-checked="true"] .ud-choice-mark { border: 5px solid var(--interactive-selected-border); }
 .ud-choice-group[data-variant="rows"] .ud-choice-label { flex: 1; min-width: min(8ch, 100%); }
+/* v5.2.0 (Q-02): in operations, rows are one group, not a stack of outlined boxes. The group takes one
+   1px --border edge and --radius corners; a row takes no edge of its own (an unavailable row loses its
+   dash, its struck label and its words stay) and --row-divider sits between rows. The chosen row keeps
+   its fill and its 5px mark, which carry the choice beyond colour; the focus ring sits inside the
+   group's edge. Through data-slot and data-variant, which both write, the same rules draw the React rows
+   and the static ones. Presentation keeps its boxed rows (D-59). */
+:is([data-design="operations"], .design-operations) [data-slot="choice-group-items"][data-variant="rows"] {
+  gap: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+:is([data-design="operations"], .design-operations) [data-slot="choice-group-items"][data-variant="rows"] > [data-slot="choice-group-item"] {
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+:is([data-design="operations"], .design-operations) [data-slot="choice-group-items"][data-variant="rows"] > [data-slot="choice-group-item"] + [data-slot="choice-group-item"] {
+  border-block-start: var(--row-divider-width, 1px) solid var(--row-divider);
+}
+:is([data-design="operations"], .design-operations) [data-slot="choice-group-items"][data-variant="rows"] > [data-slot="choice-group-item"]:first-child {
+  border-start-start-radius: calc(var(--radius) - 1px);
+  border-start-end-radius: calc(var(--radius) - 1px);
+}
+:is([data-design="operations"], .design-operations) [data-slot="choice-group-items"][data-variant="rows"] > [data-slot="choice-group-item"]:last-child {
+  border-end-start-radius: calc(var(--radius) - 1px);
+  border-end-end-radius: calc(var(--radius) - 1px);
+}
+:is([data-design="operations"], .design-operations) [data-slot="choice-group-items"][data-variant="rows"] > [data-slot="choice-group-item"]:focus-visible {
+  outline-offset: calc(var(--focus-ring-width, 2px) * -1);
+}
 .ud-choice-detail {
   min-width: 0;
   margin-inline-start: auto;
@@ -3489,6 +3539,13 @@ html:has(.ud-dialog:modal, .ud-sheet:modal) { overflow: hidden; }
 /* A static board scrolls sideways and holds links only in its cards: it takes a Tab stop of its own
    (tabindex="0"), so the keys can scroll it, with the ring inside its edge. */
 .ud-board:focus-visible { outline: var(--focus-ring-width, 2px) solid var(--interactive-focus); outline-offset: calc(var(--focus-ring-width, 2px) * -1); }
+/* v5.2.0 (P-09, the board's trivia line): the end that hides columns fades over --space-8, and the
+   start once scrolled, so a cut column reads as more to come. overflow-edges.ts sets the marks, on the
+   React Board and, through dist/ud-static.js, on a static one. A mask fades the columns, never the page
+   behind them. A mask reads only alpha: black is opaque, not a colour shown. */
+.ud-board[data-overflow-end] { mask-image: linear-gradient(to right, black calc(100% - var(--space-8)), transparent); }
+.ud-board[data-overflow-start] { mask-image: linear-gradient(to right, transparent, black var(--space-8)); }
+.ud-board[data-overflow-start][data-overflow-end] { mask-image: linear-gradient(to right, transparent, black var(--space-8), black calc(100% - var(--space-8)), transparent); }
 .ud-board-column {
   position: relative;
   display: flex;
@@ -4077,4 +4134,24 @@ select.ud-filter-chip-op { text-align: center; text-align-last: center; }
   .ud-metric-group > :nth-child(n + 5) { border-block-start: 1px solid var(--row-divider); }
   .ud-metric-group:has(> :nth-child(3)) > * { flex-grow: 1; }
   .ud-metric-group:has(> :nth-child(5)) > * { flex-grow: 0; }
+}
+
+/* Appearance (v5.2.0, Q-07): the Appearance setting's section (D-70), the twin of AppearanceSettings,
+   written by udStatic.markup.appearance and run by dist/ud-static.js. Thème, then Densité, each a
+   label over a segmented ud-choice-group; the React part adds the single keys' switch. A title and its
+   description sit --space-2 apart (D-50), the fields --space-6; the section is no wider than 36rem.
+   <section class="ud-appearance" data-storage-key="…">: the tool's own key, so a kept choice carries
+   over. Each choice applies at once: no save button, no accent. */
+.ud-appearance { display: grid; gap: var(--space-6); max-inline-size: 36rem; }
+.ud-appearance-header { display: grid; gap: var(--space-2); }
+.ud-appearance-title { margin: 0; }
+.ud-appearance-description { margin: 0; color: var(--muted-foreground); }
+.ud-appearance-field { display: grid; gap: var(--space-2); justify-items: start; min-inline-size: 0; }
+.ud-appearance-field > .ud-choice-group { inline-size: auto; max-inline-size: 100%; }
+.ud-appearance-label { font-weight: var(--fw-medium); }
+.ud-appearance-switch { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-4); }
+/* The switch's help is a note, the size of the notes under Thème and Densité. */
+.ud-appearance-switch .ud-appearance-description {
+  font-size: var(--text-sm, 0.875rem);
+  line-height: 1.625;
 }

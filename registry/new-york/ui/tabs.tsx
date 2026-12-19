@@ -32,19 +32,24 @@ const Tabs = React.forwardRef<HTMLDivElement, TabsProps>(({ activationMode = "au
 Tabs.displayName = "Tabs"
 
 /**
- * The two looks (W3-21, D-92 proposed). track: the filled segmented list on --muted, the default in
- * v4.2.0, so no consumer's tabs change on re-add. underline: tabs that switch the sections of a page
- * or a record, as GitHub and Linear draw them: the ud-link-tabs classes of dist/tokens.css (the
- * static twin, LinkTabs), a 44 bar with a hairline at its foot, the current tab in ink at 600 over a
- * 2px --interactive-selected-border bar, its width held by a hidden bold copy of its label, so
- * nothing moves when it becomes current. Never the accent in either.
+ * The two looks (W3-21, D-92). underline, the default since v5.2.0 (Q-03): tabs that switch the
+ * sections of a page or a record, as GitHub and Linear draw them: the ud-link-tabs classes of
+ * dist/tokens.css (the static twin, LinkTabs), a 44 bar with a hairline at its foot, the current tab
+ * in ink at 600 over a 2px --interactive-selected-border bar, its width held by a hidden bold copy of
+ * its label, so nothing moves when it becomes current. track: the filled list on --muted, the default
+ * until v5.1.0; deprecated, it stays for one release. A choice of a few views of the same data is a
+ * ChoiceGroup variant="segmented", not tabs (D-92, D-93). Never the accent in either.
  */
 export type TabsVariant = "track" | "underline"
 
-const TabsVariantContext = React.createContext<TabsVariant>("track")
+const TabsVariantContext = React.createContext<TabsVariant>("underline")
 
 export interface TabsListProps extends Omit<React.ComponentPropsWithoutRef<typeof TabsPrimitive.List>, "className" | "render" | "activateOnFocus" | "loopFocus"> {
   className?: string
+  /**
+   * "underline" (the default since v5.2.0): the sections of a page or a record. "track" is deprecated
+   * and goes in v6.0.0: a choice of a few views of the same data is ChoiceGroup variant="segmented".
+   */
   variant?: TabsVariant
   /** The arrows wrap from the last tab to the first (the default), as Radix's loop. */
   loop?: boolean
@@ -69,7 +74,7 @@ export function keepInView(bar: HTMLElement | null, item: HTMLElement | null) {
 // GrayText and is underlined instead.
 // The underline: the bar keeps the current tab in view as it scrolls sideways (Left and Right move
 // and activate, the automatic mode).
-const TabsList = React.forwardRef<HTMLDivElement, TabsListProps>(({ className, loop = true, variant = "track", ...props }, ref) => {
+const TabsList = React.forwardRef<HTMLDivElement, TabsListProps>(({ className, loop = true, variant = "underline", ...props }, ref) => {
   const activation = React.useContext(TabsActivationContext)
   const bar = React.useRef<HTMLDivElement | null>(null)
   const setRefs = React.useCallback(

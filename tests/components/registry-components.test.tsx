@@ -1081,7 +1081,7 @@ describe("Control states (wave 0)", () => {
   it("disables a tab with the disabled roles, never by opacity", async () => {
     const { container } = render(
       <Tabs defaultValue="one" aria-label="Vues">
-        <TabsList>
+        <TabsList variant="track">
           <TabsTrigger value="one">One</TabsTrigger>
           <TabsTrigger value="two" disabled>Two</TabsTrigger>
         </TabsList>

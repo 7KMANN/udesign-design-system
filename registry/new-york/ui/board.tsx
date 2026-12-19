@@ -27,6 +27,7 @@ import { Button } from "@/components/ui/button"
 import { LONG_PRESS_MS, LONG_PRESS_SLOP } from "@/components/ui/list-row"
 import { Menu, MenuContent, MenuItem, MenuSeparator, MenuSub, MenuSubContent, MenuSubTrigger, MenuTrigger } from "@/components/ui/menu"
 import { Picker } from "@/components/ui/picker"
+import { watchOverflowEdges } from "@/components/ui/overflow-edges"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Spinner } from "@/components/ui/spinner"
 import { useShortcut } from "@/components/ui/use-shortcut"
@@ -434,6 +435,12 @@ const Board = React.forwardRef<HTMLDivElement, BoardProps>(
     // The cards read the highlight and the Tab stop from here, each its own part (Δ-248).
     const [focusStore] = React.useState(() => createFocusStore({ highlight, tabStop }))
     useIsomorphicLayoutEffect(() => focusStore.set({ highlight, tabStop }), [focusStore, highlight, tabStop])
+
+    // v5.2.0: the end that hides columns fades, so a cut column reads as more to come (overflow-edges.ts).
+    React.useEffect(() => {
+      if (!rootRef.current) return
+      return watchOverflowEdges(rootRef.current).stop
+    }, [])
 
     // The card's own controls are reached by keys (A, Shift+F10), never by Tab.
     React.useEffect(() => {

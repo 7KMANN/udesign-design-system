@@ -28,9 +28,11 @@
  * shows four things (D-75: title, due or Overdue, status, owner); where the list is wide enough for
  * one line, the due date, the status and the owner each hold a column, so they line up down the list
  * (Overdue under Overdue). The doubled selectors win over the Pickers' own width utilities. */
-/* The rows start on the line above them ("14 jobs, soonest due first"), at --cell-padding-x. */
+/* The rows start on the page's inset, --surface-padding, as every list does (v5.2.0, P-10): the table's
+ * phone list and the cost lines too, never the cells' 12px. The view bar, the filter bar and the count
+ * above them take the same inset, so one edge runs down the page. */
 #queue-list {
-  --list-row-padding-x: var(--cell-padding-x, 1rem);
+  --list-row-padding-x: var(--surface-padding, 1rem);
 }
 /* Operations leaves the list 44rem beside the peek (--peek-width), and the row there still shows
  * every title of the sample data (the plan's 240px floor for a title, W3-07). So each column is as
@@ -49,10 +51,24 @@
     margin-inline-end: calc(var(--space-2) * -1);
   }
 }
-/* Stacked, on a phone: the owner is its name alone (the avatar is decorative), so the due date, the
-   status and the owner share the row's second line more often (W3-07). */
+/* Stacked, on a phone: the owner is its 24px avatar alone (v5.2.0, P-19), so the trailing group has one
+   width and the status, the column people scan, no longer zigzags with the name's length. The name
+   leaves the sight only: the Picker is still named "Owner: Théo", and the peek shows it in full. */
 @container ud-list-rows (max-width: 39.98rem) {
-  .oq-owner [data-slot="avatar"] { display: none; }
+  /* The avatar alone is 24px: the button keeps the control's width, 44 on touch (D-69). */
+  .oq-owner.oq-owner {
+    min-inline-size: var(--control-height, 2.75rem);
+    justify-content: center;
+  }
+  .oq-owner [data-slot="avatar"] { display: inline-flex; }
+  .oq-owner .oq-person-name {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
 }
 
 /* A page's content column inside its pane: centred, as wide as --content-max allows. */

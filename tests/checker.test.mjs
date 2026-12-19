@@ -387,6 +387,26 @@ test('shell still reads a page with ud- markup and a script by its markup (Δ-25
   assert.deepEqual(hits('a.html', '<html data-design="operations">\n<body><div class="ud-card"></div><script type="module" src="/a.js"></script>'), ['shell:1']);
 });
 
+// v5.2.0 (Q-03): a TabsList drawn as a choice of views (equal columns, or a fill of its own) is a
+// segmented ChoiceGroup in disguise (D-92). A warning: it prints and leaves the exit code alone.
+test('tabs-as-choice warns on a TabsList with grid-cols-* or a background, citing D-92', () => {
+  const found = check([{ file: 'a.tsx', text: 'const a = 1\n<TabsList className="bg-muted/50 border w-full grid grid-cols-2">\n<TabsList className={cn("md:grid-cols-3", x)}>\n' }]);
+  assert.deepEqual(found.map((f) => `${f.rule}:${f.line}:${f.level}`), ['tabs-as-choice:2:warning', 'tabs-as-choice:3:warning']);
+  assert.equal(found[0].cite, 'D-92');
+  assert.match(found[0].message, /ChoiceGroup variant="segmented"/);
+  assert.deepEqual(hits('a.tsx', '<TabsList variant="underline" aria-label="Sections">\n<TabsList className="w-full bg-transparent">\n<TabsList className="max-w-full">'), []);
+  assert.deepEqual(hits('a.tsx', '<TabsList className="grid grid-cols-2"> {/* design-ok: a wizard\'s steps */}'), []);
+});
+
+test('the bin prints a warning and exits 0 when it finds only warnings', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'udesign-check-'));
+  fs.writeFileSync(path.join(dir, 'tabs.tsx'), '<TabsList className="grid grid-cols-2">\n');
+  const bin = new URL('../bin/udesign-check.mjs', import.meta.url);
+  const out = execFileSync(process.execPath, [fileURLToPath(bin), dir], { encoding: 'utf8' });
+  assert.match(out, /tabs\.tsx:1 {2}D-92 {2}tabs-as-choice {2}warning: /);
+  assert.match(out, /udesign-check: 0 finding\(s\) and 1 warning\(s\) in 1 file\(s\)/);
+});
+
 test('design-ok: <reason> on the line or the line above suppresses a finding', () => {
   const css = '/* design-ok: third-party widget timing */\n.a { transition: color 100ms ease; }\n.b { transition: color 90ms ease; } /* design-ok: same */';
   assert.deepEqual(hits('a.css', css), []);

@@ -52,7 +52,6 @@ import { DueDate as DueMark } from '@/components/ui/due-date';
 import { DescriptionDetails, DescriptionList, DescriptionTerm } from '@/components/ui/description-list';
 import { EmptyState } from '@/components/ui/empty-state';
 import { AddFilter, FilterBar, type FilterBarField, FilterDrawer, useFilterBar } from '@/components/ui/filter-bar';
-import { Kbd } from '@/components/ui/kbd';
 import { ListRow, ListRowGroup, ListRowMeta, ListRows } from '@/components/ui/list-row';
 import { Lockup } from '@/components/ui/lockup';
 import { Menu as ActionMenu, MenuContent, MenuGroup, MenuItem, MenuLabel, MenuSeparator, MenuSub, MenuSubContent, MenuSubTrigger, MenuTrigger } from '@/components/ui/menu';
@@ -295,7 +294,7 @@ export function Person({ name, size = 'md' }: { name: string; size?: 'sm' | 'md'
   return (
     <span className="inline-flex min-w-0 max-w-full items-center gap-2">
       <Avatar name={name} size={size} />
-      <span className="truncate">{name}</span>
+      <span className="oq-person-name truncate">{name}</span>
     </span>
   );
 }
@@ -330,21 +329,10 @@ const jobsWord = (count: number) => (count === 1 ? '1 job' : `${count} jobs`);
 const titleOf = (code: string | null) =>
   code ? document.querySelector<HTMLElement>(`#${LIST_ID} li[data-job="${CSS.escape(code)}"] [data-slot="list-row-title"]`) : null;
 
-// The keys as Kbd (W2-10). A keycap is hidden from assistive technology, so the words beside it name
-// the key once for a screen reader.
-function ShortcutHint() {
-  const key = (label: string, kbd: React.ReactNode) => (
-    <>
-      {kbd}
-      <span className="sr-only">{label}</span>
-    </>
-  );
-  return (
-    <p className={`flex items-center gap-1 whitespace-nowrap ${SMALL} ${MUTED}`}>
-      {key('J', <Kbd>J</Kbd>)}{key(' or K', <Kbd>K</Kbd>)} to move, {key('X', <Kbd>X</Kbd>)} to tick, {key('Enter', <Kbd name="enter" lang="en" />)} to open, {key('Escape', <Kbd name="escape" lang="en" />)} to close
-    </p>
-  );
-}
+// The keys of the list (W3-07): J and K move, X ticks, Enter opens, Escape closes. The list names them
+// in aria-keyshortcuts, and the command menu and the help sheet list them; the band above the rows shows
+// no keycap legend (v5.2.0, P-04): five boxes a regular reads once and never needs again.
+const LIST_KEYS = 'J K X Enter Escape';
 
 // ---------------------------------------------------------------------------
 // The peek's body (W4-15): the registry Peek draws the header (the position, Previous and Next, Open
@@ -501,7 +489,11 @@ export function OpsQueue() {
   const groups = groupJobs(sortJobs(matching, sort), views.state.group);
   // Grouped, the list's order is the groups' order, so J and K and the ticks follow what shows.
   const visible = groups ? groups.flatMap((group) => group.jobs) : sortJobs(matching, sort);
-  const sortWords = sort.id === 'code' ? 'by job code' : sort.id === 'client' ? 'by client' : sort.desc ? 'latest first' : 'soonest due first';
+  // The count says what a filter or a search left of the view (P-04): "3 of 14 jobs". Unfiltered, the
+  // list is the view and the band is gone; the sort is the Display menu's to say, and an empty result
+  // is the empty state's.
+  const inViewCount = jobs.filter((job) => inView[view](job) || (showCompleted && view === 'queue' && job.status === 'picked-up')).length;
+  const narrowed = views.state.filters.length > 0 || Boolean(needle);
   const renderRows = (row: (job: Job) => React.ReactNode) =>
     groups
       ? groups.map((group) => (
@@ -896,15 +888,16 @@ export function OpsQueue() {
                 <>
                   {/* The view bar (W3-29, D-91): the saved views as link tabs, then Display (Shift+V). On a
                       phone Display is a section of the Filters drawer. The filter chips follow it (W3-20). */}
-                  <div className="oq-view-bar flex min-h-11 items-center gap-2 border-b border-[var(--border)] px-[var(--cell-padding-x,1rem)]">
+                  <div className="oq-view-bar flex min-h-11 items-center gap-2 border-b border-[var(--border)] px-[var(--surface-padding,1rem)]">
                     <ViewTabs views={views} lang="en" className="min-w-0 flex-1" data-testid="queue-views" />
                     <DisplayOptions views={views} groupBy={QUEUE_GROUPS} sortBy={QUEUE_SORTS} switches={QUEUE_SWITCHES} lang="en" className="max-md:hidden" />
                   </div>
-                  <FilterBar bar={bar} count={visible.length} className="border-b border-[var(--border)]" data-testid="queue-filter-bar" />
-                  <div className={`flex min-h-[var(--touch-target-min)] items-center gap-4 border-b border-[var(--border)] px-[var(--cell-padding-x,1rem)] ${SMALL} ${MUTED}`}>
-                    <p className="m-0 mr-auto"><span className={NUM}>{visible.length}</span> {visible.length === 1 ? 'job' : 'jobs'}, {sortWords}</p>
-                    <span className="max-lg:hidden"><ShortcutHint /></span>
-                  </div>
+                  <FilterBar bar={bar} count={visible.length} className="border-b border-[var(--border)] px-[var(--surface-padding,1rem)]" data-testid="queue-filter-bar" />
+                  {narrowed && visible.length ? (
+                    <p data-testid="queue-count" className={`m-0 flex min-h-[var(--touch-target-min)] items-center border-b border-[var(--border)] px-[var(--surface-padding,1rem)] ${SMALL} ${MUTED}`}>
+                      <span><span className={NUM}>{visible.length}</span> of <span className={NUM}>{inViewCount}</span> {inViewCount === 1 ? 'job' : 'jobs'}</span>
+                    </p>
+                  ) : null}
                   {visible.length ? (
                     <ContextMenu>
                     {/* display: contents, so the list keeps its place; the events still bubble here. */}
@@ -940,6 +933,7 @@ export function OpsQueue() {
                       // keeps its own 16 above: the last row scrolls clear of it (v5.2.0 P-14).
                       className="grow"
                       aria-label={VIEW_TITLE[view]}
+                      aria-keyshortcuts={LIST_KEYS}
                       selection={selection}
                       // The peek keeps a job a filter hides, and the list then has no highlight; a job that
                       // left the list (archived, deleted) hands the highlight to its neighbour, and the peek
