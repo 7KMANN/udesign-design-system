@@ -1,0 +1,424 @@
+[
+  {
+    "id": "s1-checkbox-ink",
+    "group": "selection",
+    "kind": "question",
+    "title": "A ticked box is dark, not gold",
+    "what": "A ticked checkbox now fills with the text colour (near black, light on dark) instead of the gold accent. A tick repeats down a list or a column, and gold is kept for the one main action on a screen. What colour should a ticked box be?",
+    "try": "Tick two jobs: their boxes fill dark with a light tick. Point at a ticked box: it lightens a little; press it: a little more.",
+    "records": [
+      "D-84",
+      "D-09"
+    ],
+    "page": "?page=ops-queue&design=operations",
+    "views": [
+      "light",
+      "dark",
+      "phone"
+    ],
+    "options": [
+      {
+        "value": "ink",
+        "label": "Dark, the text colour (Recommended)",
+        "description": "The accent stays for the one main action; a column of ticks reads calm.",
+        "recommended": true,
+        "asBuilt": true
+      },
+      {
+        "value": "accent",
+        "label": "Gold, the accent, as before",
+        "description": "Ticks stand out more, and compete with the main action."
+      }
+    ],
+    "images": [
+      {
+        "src": "v5-2-0/s1-checkbox-ink-before-1280.png",
+        "label": "Before, light: the cost grid's ticked boxes in gold"
+      },
+      {
+        "src": "v5-2-0/s1-checkbox-ink-1280.png",
+        "label": "After, light: dark boxes"
+      },
+      {
+        "src": "v5-2-0/s1-checkbox-ink-before-dark.png",
+        "label": "Before, dark"
+      },
+      {
+        "src": "v5-2-0/s1-checkbox-ink-dark.png",
+        "label": "After, dark: light boxes with a dark tick"
+      },
+      {
+        "src": "v5-2-0/s1-checkbox-ink-before-375.png",
+        "label": "Before, phone: two ticked jobs"
+      },
+      {
+        "src": "v5-2-0/s1-checkbox-ink-375.png",
+        "label": "After, phone"
+      }
+    ]
+  },
+  {
+    "id": "s1-table-check",
+    "group": "selection",
+    "kind": "change",
+    "title": "The table's checkboxes wait until you need them",
+    "what": "On a computer, the production table no longer shows a checkbox on every row. A row shows its own when you point at it or reach it with the keys, and every row shows them once one is ticked, as the job list already does. Nothing moves when they appear. On a touch screen they stay shown.",
+    "try": "Point at a row: its checkbox appears. Tick it, then move away: every row keeps its checkbox until you clear the selection.",
+    "records": [
+      "Δ-215"
+    ],
+    "page": "?page=ops-table&design=operations",
+    "views": [
+      "light",
+      "dark"
+    ],
+    "images": [
+      {
+        "src": "v5-2-0/s1-table-check-before-1280.png",
+        "label": "Before: a checkbox on every row"
+      },
+      {
+        "src": "v5-2-0/s1-table-check-1280.png",
+        "label": "After, at rest: none"
+      },
+      {
+        "src": "v5-2-0/s1-table-check-before-1280-hover.png",
+        "label": "Before, pointing at a row"
+      },
+      {
+        "src": "v5-2-0/s1-table-check-1280-hover.png",
+        "label": "After, pointing at a row: its checkbox shows"
+      },
+      {
+        "src": "v5-2-0/s1-table-check-before-dark.png",
+        "label": "Before, dark"
+      },
+      {
+        "src": "v5-2-0/s1-table-check-dark.png",
+        "label": "After, dark"
+      }
+    ]
+  },
+  {
+    "id": "s1-check-ring",
+    "group": "selection",
+    "kind": "change",
+    "title": "A row's checkbox: its focus ring fits, and it sits on the job's name",
+    "what": "On a phone, the focus ring around a row's checkbox touched the job's name and was cut by the screen's edge. It now goes round the small box itself. And on a phone the checkbox sits beside the job's name, not halfway between the name and the line under it.",
+    "try": "On a phone, hold a job to start selecting, then move the keyboard focus to the next job's checkbox.",
+    "page": "?page=ops-queue&design=operations",
+    "views": [
+      "phone",
+      "light"
+    ],
+    "images": [
+      {
+        "src": "v5-2-0/s1-check-ring-before-375.png",
+        "label": "Before, phone, twice its size: the ring touches the name and is cut at the left"
+      },
+      {
+        "src": "v5-2-0/s1-check-ring-375.png",
+        "label": "After: the ring round the box, the box beside the name"
+      },
+      {
+        "src": "v5-2-0/s1-check-ring-before-1280.png",
+        "label": "Before, computer, twice its size"
+      },
+      {
+        "src": "v5-2-0/s1-check-ring-1280.png",
+        "label": "After, computer"
+      }
+    ]
+  },
+  {
+    "id": "s1-header-glyphs",
+    "group": "selection",
+    "kind": "question",
+    "title": "Column headings show their sort and menu marks only when you point at them",
+    "what": "Every sortable column heading showed a small up and down mark, and every cost grid heading a small arrow, at all times. Now only the column the table is sorted by shows its arrow; the others show their mark when you point at the heading or reach it with the keys. On a touch screen they all stay. How should the marks show?",
+    "try": "Point at the Client heading: its mark appears. The Due heading keeps its arrow.",
+    "page": "?page=ops-table&design=operations",
+    "views": [
+      "light",
+      "dark"
+    ],
+    "options": [
+      {
+        "value": "on-hover",
+        "label": "Only when pointed at, the sorted arrow always (Recommended)",
+        "recommended": true,
+        "asBuilt": true
+      },
+      {
+        "value": "faint",
+        "label": "Always, but faint",
+        "description": "Calmer than before, but every heading still carries a mark."
+      }
+    ],
+    "images": [
+      {
+        "src": "v5-2-0/s1-header-glyphs-before-1280.png",
+        "label": "Before, twice its size: a mark on every heading"
+      },
+      {
+        "src": "v5-2-0/s1-header-glyphs-1280.png",
+        "label": "After: only the sorted column's arrow"
+      },
+      {
+        "src": "v5-2-0/s1-header-glyphs-1280-hover.png",
+        "label": "After, pointing at Client"
+      },
+      {
+        "src": "v5-2-0/s1-header-glyphs-before-grid-1280.png",
+        "label": "Before, the cost grid's headings"
+      },
+      {
+        "src": "v5-2-0/s1-header-glyphs-grid-1280.png",
+        "label": "After, the cost grid's headings"
+      }
+    ]
+  },
+  {
+    "id": "s1-bulk-bar-room",
+    "group": "selection",
+    "kind": "change",
+    "title": "The selection bar no longer hides the last job",
+    "what": "On a computer, the bar that appears when jobs are ticked covered the last job of the list, and scrolling could not move it clear. Now the end of the list scrolls clear of the bar, with a small gap.",
+    "try": "Tick two jobs, then scroll to the end of the list: the last job shows whole above the bar.",
+    "records": [
+      "D-87"
+    ],
+    "page": "?page=ops-queue&design=operations",
+    "views": [
+      "light"
+    ],
+    "images": [
+      {
+        "src": "v5-2-0/s1-bulk-bar-room-before-1280.png",
+        "label": "Before, 1280 by 800, scrolled to the end"
+      },
+      {
+        "src": "v5-2-0/s1-bulk-bar-room-1280.png",
+        "label": "After"
+      },
+      {
+        "src": "v5-2-0/s1-bulk-bar-room-before-1280x600.png",
+        "label": "Before, 1280 by 600"
+      },
+      {
+        "src": "v5-2-0/s1-bulk-bar-room-1280x600.png",
+        "label": "After, 1280 by 600"
+      }
+    ]
+  },
+  {
+    "id": "s1-phone-groups",
+    "group": "selection",
+    "kind": "change",
+    "title": "On a phone, the production table keeps its groups",
+    "what": "On a phone, a table grouped by status showed one long list with the status on every row. It now shows each group under its heading, with its count, and a tap on the heading folds it, as on a computer. Each job shows its quantity and garment, then the client.",
+    "try": "On a phone, tap the Waiting heading: the group folds. Tap it again.",
+    "page": "?page=ops-table&design=operations",
+    "views": [
+      "phone"
+    ],
+    "images": [
+      {
+        "src": "v5-2-0/s1-phone-groups-before-375.png",
+        "label": "Before, phone"
+      },
+      {
+        "src": "v5-2-0/s1-phone-groups-375.png",
+        "label": "After, phone: the groups under their headings"
+      },
+      {
+        "src": "v5-2-0/s1-phone-groups-before-375-dark.png",
+        "label": "Before, phone, dark"
+      },
+      {
+        "src": "v5-2-0/s1-phone-groups-375-dark.png",
+        "label": "After, phone, dark"
+      }
+    ]
+  },
+  {
+    "id": "s1-table-loading",
+    "group": "selection",
+    "kind": "change",
+    "title": "A loading or empty table: no stray checkbox, and the loading bars sit where the figures will",
+    "what": "While a table loads, its number columns now draw their grey bars on the right, where the figures will come, so nothing jumps. A table that is loading or empty no longer shows a greyed select-all checkbox at its top.",
+    "try": "On the data table page, look at the Loading and the Empty examples.",
+    "records": [
+      "Δ-180"
+    ],
+    "page": "?component=data-table&quadrants=1",
+    "views": [
+      "light"
+    ],
+    "images": [
+      {
+        "src": "v5-2-0/s1-table-loading-before-loading-1280.png",
+        "label": "Before, loading"
+      },
+      {
+        "src": "v5-2-0/s1-table-loading-loading-1280.png",
+        "label": "After, loading: no checkbox; the quantity's bars on the right"
+      },
+      {
+        "src": "v5-2-0/s1-table-loading-before-empty-1280.png",
+        "label": "Before, empty"
+      },
+      {
+        "src": "v5-2-0/s1-table-loading-empty-1280.png",
+        "label": "After, empty"
+      }
+    ]
+  },
+  {
+    "id": "s1-checkbox-field",
+    "group": "selection",
+    "kind": "question",
+    "title": "A checkbox and its words, lined up the same way everywhere",
+    "what": "A checkbox with words beside it now lines its box up with the text above it, and its words sit a short, fixed distance after the box; the whole line ticks it. Each tool used to place them its own way. It comes as a ready-made piece for the tools built with React, matching the one pages without React already have. How should the tools get it?",
+    "try": "On the page, look at 'Lined up with the text above': each box starts where the word Décoration starts. Click a word: its box ticks.",
+    "records": [
+      "D-84"
+    ],
+    "page": "?component=checkbox-field&quadrants=1",
+    "views": [
+      "light",
+      "phone"
+    ],
+    "options": [
+      {
+        "value": "part",
+        "label": "A ready-made checkbox-with-words piece (Recommended)",
+        "description": "One name to reach for; the plain checkbox stays for a box with no words.",
+        "recommended": true,
+        "asBuilt": true
+      },
+      {
+        "value": "label-option",
+        "label": "A words option on the plain checkbox",
+        "description": "One piece fewer, but the checkbox then decides the layout around it."
+      }
+    ],
+    "images": [
+      {
+        "src": "v5-2-0/s1-checkbox-field-before-static-1280.png",
+        "label": "Before: a page without React, its filter sheet, twice its size"
+      },
+      {
+        "src": "v5-2-0/s1-checkbox-field-static-1280.png",
+        "label": "After: the boxes line up with the headings above"
+      },
+      {
+        "src": "v5-2-0/s1-checkbox-field-before-static-375.png",
+        "label": "Before, phone, twice its size"
+      },
+      {
+        "src": "v5-2-0/s1-checkbox-field-static-375.png",
+        "label": "After, phone"
+      },
+      {
+        "src": "v5-2-0/s1-checkbox-field-1280.png",
+        "label": "The new piece (left) and the page without React (right)"
+      },
+      {
+        "src": "v5-2-0/s1-checkbox-field-dark.png",
+        "label": "The same, dark"
+      },
+      {
+        "src": "v5-2-0/s1-checkbox-field-375.png",
+        "label": "The same, phone"
+      }
+    ]
+  },
+  {
+    "id": "s1-ticked-tag",
+    "group": "selection",
+    "kind": "question",
+    "title": "On a ticked job, its status tag stays readable",
+    "what": "When a job is ticked, its row turns beige, and a status tag such as Waiting on payment, itself beige, almost disappeared into it. On a ticked row the tag now sits on white (on dark, the card colour), its words still in their colour. Should the tag change on a ticked row?",
+    "try": "Tick the job that is Waiting on payment.",
+    "page": "?page=ops-queue&design=operations",
+    "views": [
+      "light",
+      "dark"
+    ],
+    "options": [
+      {
+        "value": "card",
+        "label": "The tag on white on a ticked row (Recommended)",
+        "recommended": true,
+        "asBuilt": true
+      },
+      {
+        "value": "as-is",
+        "label": "Leave the tag in its own colour",
+        "description": "The tag reads by its words alone on a ticked row."
+      }
+    ],
+    "images": [
+      {
+        "src": "v5-2-0/s1-ticked-tag-before-1280.png",
+        "label": "Before, twice its size: the tag fades into the ticked row"
+      },
+      {
+        "src": "v5-2-0/s1-ticked-tag-1280.png",
+        "label": "After: the tag on white"
+      },
+      {
+        "src": "v5-2-0/s1-ticked-tag-before-dark.png",
+        "label": "Before, dark"
+      },
+      {
+        "src": "v5-2-0/s1-ticked-tag-dark.png",
+        "label": "After, dark"
+      }
+    ]
+  },
+  {
+    "id": "s1-cost-grid",
+    "group": "selection",
+    "kind": "change",
+    "title": "The cost grid: locked lines line up, and the totals read first",
+    "what": "In the cost grid, a line that is already on an invoice showed its lock before its name, so its words started further in than every other line's. The lock now sits at the end of the cell, and on a phone after the line's figure. The totals, the figures a person opens the grid for, are now in the text colour and a little bolder instead of grey, and the grid reaches the edge of its panel.",
+    "try": "Look at Setup and proof, the invoiced line: its name starts with the others, its lock at the cell's end. Read the Total column.",
+    "records": [
+      "D-112"
+    ],
+    "page": "?page=ops-costs&design=operations",
+    "views": [
+      "light",
+      "dark",
+      "phone"
+    ],
+    "images": [
+      {
+        "src": "v5-2-0/s1-cost-grid-before-1280.png",
+        "label": "Before, light"
+      },
+      {
+        "src": "v5-2-0/s1-cost-grid-1280.png",
+        "label": "After, light: locked lines line up, the totals in the text colour, the grid to the panel's edge"
+      },
+      {
+        "src": "v5-2-0/s1-cost-grid-before-dark.png",
+        "label": "Before, dark"
+      },
+      {
+        "src": "v5-2-0/s1-cost-grid-dark.png",
+        "label": "After, dark"
+      },
+      {
+        "src": "v5-2-0/s1-cost-grid-before-375.png",
+        "label": "Before, phone: the locked lines indent"
+      },
+      {
+        "src": "v5-2-0/s1-cost-grid-375.png",
+        "label": "After, phone: the lock after the figure"
+      }
+    ]
+  }
+]
