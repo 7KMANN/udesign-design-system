@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test"
+import { openCatalog } from "./static-batch2"
 
 // v5.2.0 slice 4 (panels, tokens and static, ECH-527) in a real browser: what the unit tests cannot
 // measure. The peek's header edge (P-13, Q-10) is in peek.spec.ts, the token values in
@@ -72,4 +73,50 @@ test("a code block with a height limit stops at it and scrolls inside (Q-15)", a
     expect(size.height).toBeCloseTo(10 * size.root, 0)
     expect(size.scroll).toBeGreaterThan(size.height)
   }
+})
+
+// Q-08: the static filter row on a phone, the twin of FilterDrawer, in examples/static-catalog.html.
+test("on a phone the static filter row folds into « Filtres (2) » and a bottom sheet with Effacer and Terminé (Q-08)", async ({ page }) => {
+  await openCatalog(page, "operations", "light", 375)
+  const row = page.locator("#filtres-commandes")
+  const trigger = row.locator(".ud-filter-bar-trigger")
+  const sheet = page.locator("#filtres-commandes-tiroir")
+  // The row is the button alone, 44 high, ghost: no fill at rest.
+  await expect(trigger).toHaveText("Filtres (2)")
+  await expect(row.locator(".ud-filter-chip").first()).toBeHidden()
+  const box = await trigger.boundingBox()
+  expect(box!.height).toBeGreaterThanOrEqual(44)
+  expect(await trigger.evaluate((node) => getComputedStyle(node).backgroundColor)).toBe("rgba(0, 0, 0, 0)")
+
+  // Opened from the keys: the bottom sheet, its chips on show, the selects at 16px.
+  await trigger.focus()
+  await page.keyboard.press("Enter")
+  await expect(sheet).toBeVisible()
+  // The sheet slides up as it opens: its bottom edge reaches the window's once it is in.
+  await expect.poll(async () => { const edge = await sheet.boundingBox(); return Math.round(edge!.y + edge!.height) }).toBe(page.viewportSize()!.height)
+  await expect(sheet.locator(".ud-filter-chip")).toHaveCount(2)
+  for (const select of await sheet.locator("select").all()) expect(await select.evaluate((node) => getComputedStyle(node).fontSize)).toBe("16px")
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375)
+
+  // Effacer: no chip, the count says so, the fields are back in + Filtre, which has the focus.
+  await sheet.getByRole("button", { name: "Effacer" }).click()
+  await expect(sheet.locator(".ud-filter-chip")).toHaveCount(0)
+  await expect(page.locator("#filtres-commandes-compte")).toHaveText("0 filtres appliqués")
+  await expect(sheet.locator(".ud-filter-add select")).toBeFocused()
+  await expect(sheet.getByRole("button", { name: "Effacer" })).toBeDisabled()
+
+  // Terminé: closed, the focus back on the button, which says "Filtres".
+  await sheet.getByRole("button", { name: "Terminé" }).click()
+  await expect(sheet).toBeHidden()
+  await expect(trigger).toBeFocused()
+  await expect(trigger).toHaveText("Filtres")
+})
+
+test("from 768px the static filter row with a phone form is the row as before (Q-08)", async ({ page }) => {
+  await openCatalog(page, "operations", "light", 1280)
+  const row = page.locator("#filtres-commandes")
+  await expect(row.locator(".ud-filter-bar-trigger")).toBeHidden()
+  await expect(row.locator(".ud-filter-chip")).toHaveCount(2)
+  await expect(row.locator(".ud-filter-chip").first()).toBeVisible()
+  await expect(row.locator(".ud-filter-add select")).toBeVisible()
 })

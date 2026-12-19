@@ -91,7 +91,7 @@ const MIRROR = {
   search: ["ud-search", "ud-search-clear"],
   "link-tabs": ["ud-link-tabs", "ud-link-tabs-item"],
   // v5.1.0 (Δ-282): the static filter row and its "+ Filtre" select.
-  "filter-bar": ["ud-filter-chip", "ud-filter-chip-field", "ud-filter-chip-op", "ud-filter-chip-value", "ud-filter-chip-remove", "ud-filter-bar", "ud-filter-add"],
+  "filter-bar": ["ud-filter-chip", "ud-filter-chip-field", "ud-filter-chip-op", "ud-filter-chip-value", "ud-filter-chip-remove", "ud-filter-bar", "ud-filter-add", "ud-filter-bar-trigger", "ud-filter-sheet-body"],
   // Wave 3 slice 4 (W3-24 to W3-28, D-91, D-93): ToggleGroup renders these classes itself, so the React
   // group and a static page's checkboxes read one stylesheet (plan 3.10). The segmented ChoiceGroup
   // reads choice-group's classes, under data-variant="segmented".
@@ -1190,4 +1190,15 @@ test("a table's caption starts at the table's start, so a table that scrolls sid
 // --code-block-max-block-size, none by default, and already scrolls both ways (Δ-283).
 test("a code block's scroll box takes --code-block-max-block-size, none by default (Q-15)", () => {
   assert.match(s4Body(".ud-code-block > pre"), /max-block-size:\s*var\(--code-block-max-block-size, none\)/)
+})
+
+// Q-08: the static filter row's phone form. The button shows only under 768px, where the row's chips
+// and "+ Filtre" hide (the script moves them into the sheet while it is open); in the sheet a chip
+// takes a line and its value the rest of it.
+test("the static filter row folds into « Filtres (n) » under 768px, and a chip in its sheet takes a line (Q-08)", () => {
+  assert.match(s4Body(".ud-filter-bar-trigger"), /display:\s*none/)
+  const phone = css.match(/@media \(max-width: 767\.98px\) \{\s*\.ud-filter-bar\[data-drawer\] > \.ud-filter-bar-trigger \{ display: inline-flex; \}\s*\.ud-filter-bar\[data-drawer\] > :is\(\.ud-filter-chip, \.ud-filter-add\) \{ display: none; \}\s*\}/)
+  assert.ok(phone, "under 768px the button shows and the row's chips hide")
+  assert.match(s4Body(".ud-filter-sheet-body > .ud-filter-chip"), /inline-size:\s*100%/)
+  assert.match(s4Body(".ud-filter-sheet-body .ud-filter-chip-value"), /max-inline-size:\s*none/)
 })

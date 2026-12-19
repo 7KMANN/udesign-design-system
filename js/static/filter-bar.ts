@@ -25,9 +25,24 @@
 // - a chip's remove sends a cancelable "ud-filter-remove" { field } and, unless the page cancels it,
 //   takes the chip away and gives the focus to "+ Filtre";
 // - the operator and the value fire their native "change".
+//
+// The phone's form (v5.2.0, Q-08), the twin of FilterDrawer: barMarkup({ drawer: true }) adds a ghost
+// "Filtres (n)" button and a bottom ud-sheet inside the row, after "+ Filtre":
+//
+//     <button class="ud-btn ud-btn-ghost ud-filter-bar-trigger" type="button" data-ud-open="ud-filter-sheet" aria-haspopup="dialog">Filtres (2)</button>
+//     <dialog class="ud-sheet" id="ud-filter-sheet" data-side="bottom" ...> the title, the live line,
+//       <div class="ud-filter-sheet-body"></div>, "Effacer" (data-ud-filter-clear) and "Terminé" (data-ud-close)</dialog>
+//
+// Under 768px the row shows the button alone (css/components.css). The button opens the sheet, and the
+// chips and "+ Filtre" move into it while it is open and back when it closes, keeping their state; the
+// sheet is in the row, so their events still bubble from it. The button's count follows the chips.
+// "Effacer" sends a cancelable "ud-filter-clear" { fields } from the row and, unless the page cancels
+// it, takes every chip away. sheetId names the sheet when a page has two rows. Like every ud-sheet, it
+// needs dist/ud-static.js.
 
 import { FILTER_BAR_WORDS } from "../../registry/new-york/ui/view-state"
-import { attr, claim, esc, within, type StaticLanguage } from "./html"
+import { sheetMarkup } from "./dialog"
+import { attr, claim, esc, pageLanguage, within, type StaticLanguage } from "./html"
 import { kbdPlatform } from "./kbd"
 
 export interface FilterOptionItem {
@@ -61,6 +76,10 @@ export interface FilterBarOptions {
   add?: FilterAddOptions
   /** The words' language, for the row and for each chip and the add that names none. */
   lang?: StaticLanguage
+  /** Under 768px the row folds into "Filtres (n)" and a bottom sheet (v5.2.0, Q-08). */
+  drawer?: boolean
+  /** The sheet's id with drawer, one a page: "ud-filter-sheet" by default. */
+  sheetId?: string
 }
 
 const option = (value: string, label: string, selected: boolean, lang?: string) => `<option value="${esc(value)}"${attr("lang", lang)}${attr("selected", selected)}>${esc(label)}</option>`
@@ -82,11 +101,22 @@ export function addMarkup({ fields, lang = "fr" }: FilterAddOptions): string {
   return `<span class="ud-filter-add"><select aria-label="${esc(words.addRow)}">${option("", `+ ${words.add}`, true)}${fields.map((item) => option(item.id, item.label, false)).join("")}</select></span>`
 }
 
-/** The row: the chips, then "+ Filtre". It wraps. */
-export function barMarkup({ chips = [], add, lang = "fr" }: FilterBarOptions = {}): string {
+/** The phone's button and its bottom sheet, with no close button: "Terminé" closes it, as Escape does. */
+function drawerMarkup(id: string, count: number, lang: StaticLanguage): string {
+  const words = FILTER_BAR_WORDS[lang]
+  const footer = `<button class="ud-btn ud-btn-ghost" type="button" data-ud-filter-clear${attr("disabled", count === 0)}>${esc(words.clear)}</button><button class="ud-btn ud-btn-secondary" type="button" data-ud-close>${esc(words.done)}</button>`
+  return (
+    `<button class="ud-btn ud-btn-ghost ud-filter-bar-trigger" type="button"${attr("data-ud-open", id)} aria-haspopup="dialog">${esc(words.filters(count))}</button>` +
+    sheetMarkup({ id, title: words.title, description: words.live, body: `<div class="ud-filter-sheet-body"></div>`, footer, side: "bottom", hideClose: true, lang })
+  )
+}
+
+/** The row: the chips, then "+ Filtre". It wraps; with drawer it folds on a phone. */
+export function barMarkup({ chips = [], add, lang = "fr", drawer = false, sheetId = "ud-filter-sheet" }: FilterBarOptions = {}): string {
   const words = FILTER_BAR_WORDS[lang]
   const parts = chips.map((chip) => chipMarkup({ ...chip, lang: chip.lang ?? lang })).join("")
-  return `<div class="ud-filter-bar" role="group" aria-label="${esc(words.bar)}">${parts}${add ? addMarkup({ ...add, lang: add.lang ?? lang }) : ""}</div>`
+  const fold = drawer ? drawerMarkup(sheetId, chips.length, lang) : ""
+  return `<div class="ud-filter-bar" role="group" aria-label="${esc(words.bar)}"${attr("data-drawer", drawer)}>${parts}${add ? addMarkup({ ...add, lang: add.lang ?? lang }) : ""}${fold}</div>`
 }
 
 // The keys that move a closed select's choice without opening it, and those that open its list. On a
@@ -146,8 +176,53 @@ function mountRemove(button: HTMLButtonElement): void {
   })
 }
 
-/** Mounts every "+ Filtre" select and every chip's remove button in root. */
+// What moves into the sheet and back: the row's chips and "+ Filtre", in their order.
+const PARTS = ".ud-filter-chip, .ud-filter-add"
+const parts = (from: Element) => Array.from(from.children).filter((child) => child.matches(PARTS))
+
+function mountDrawer(bar: HTMLElement): void {
+  const trigger = bar.querySelector<HTMLButtonElement>(":scope > .ud-filter-bar-trigger")
+  const sheet = bar.querySelector<HTMLDialogElement>(":scope > dialog.ud-sheet")
+  const body = sheet?.querySelector<HTMLElement>(".ud-filter-sheet-body")
+  if (!trigger || !sheet || !body) return
+  const clear = sheet.querySelector<HTMLButtonElement>("[data-ud-filter-clear]")
+  // The words stay in the language the markup wrote the button in; the page's otherwise.
+  const count = () => bar.querySelectorAll(".ud-filter-chip").length
+  const lang = (["fr", "en"] as const).find((language) => FILTER_BAR_WORDS[language].filters(count()) === trigger.textContent) ?? pageLanguage(bar)
+  const sync = () => {
+    const n = count()
+    const text = FILTER_BAR_WORDS[lang].filters(n)
+    if (trigger.textContent !== text) trigger.textContent = text
+    if (clear && clear.disabled !== (n === 0)) clear.disabled = n === 0
+  }
+  // Before the document's opener opens the sheet (this listener is on the button, that one on the document).
+  trigger.addEventListener("click", () => {
+    for (const part of parts(bar)) body.append(part)
+  })
+  sheet.addEventListener("close", () => {
+    for (const part of parts(body)) bar.insertBefore(part, trigger)
+  })
+  clear?.addEventListener("click", () => {
+    const chips = Array.from(bar.querySelectorAll<HTMLElement>(".ud-filter-chip"))
+    const fields = chips.map((chip) => chip.getAttribute("data-field") ?? "")
+    if (!bar.dispatchEvent(new CustomEvent("ud-filter-clear", { bubbles: true, cancelable: true, detail: { fields } }))) return
+    for (const chip of chips) chip.remove()
+    sync()
+    // The button goes off under the focus: "+ Filtre" takes it, else "Terminé".
+    const next = body.querySelector<HTMLElement>(".ud-filter-add:not([hidden]) select") ?? sheet.querySelector<HTMLElement>("[data-ud-close]")
+    next?.focus()
+  })
+  if (typeof MutationObserver === "function") new MutationObserver(sync).observe(bar, { childList: true, subtree: true })
+  // Grown past a phone while it is open: it closes, and the chips are back in the row.
+  const wide = bar.ownerDocument.defaultView?.matchMedia?.("(min-width: 768px)")
+  wide?.addEventListener?.("change", (event) => {
+    if (event.matches && sheet.open) sheet.close()
+  })
+}
+
+/** Mounts every "+ Filtre" select, every chip's remove button and every phone form in root. */
 export function mount(root: ParentNode, platform = kbdPlatform()): void {
   for (const select of within<HTMLSelectElement>(root, ".ud-filter-add select")) if (claim(select, "FilterAdd")) mountAdd(select, platform === "mac")
   for (const button of within<HTMLButtonElement>(root, ".ud-filter-chip button.ud-filter-chip-remove")) if (claim(button, "FilterRemove")) mountRemove(button)
+  for (const bar of within<HTMLElement>(root, ".ud-filter-bar[data-drawer]")) if (claim(bar, "FilterDrawer")) mountDrawer(bar)
 }

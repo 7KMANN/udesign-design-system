@@ -688,6 +688,108 @@ test("Filter bar: + Filtre adds by a choice or Enter, never by arrows on the clo
   assert.equal(doc.activeElement, add, "the focus goes to + Filtre")
 })
 
+// v5.2.0 (Q-08): the phone's form, the twin of FilterDrawer. Under 768px "Filtres (n)" opens the chips
+// in a bottom sheet with "Effacer" and "Terminé"; the sheet sits inside the row, so the chips' events
+// still bubble from it.
+function drawerRow(window, extra = {}) {
+  const doc = window.document
+  doc.body.insertAdjacentHTML("beforeend", window.udStatic.markup.filterBar({
+    drawer: true,
+    sheetId: "f",
+    chips: [
+      { field: "status", label: "Statut", options: STATUS_OPTIONS, value: "production" },
+      { field: "paid", label: "Paiement", single: true, options: PAID_OPTIONS, value: "paye" },
+    ],
+    add: { fields: [{ id: "method", label: "Méthode" }] },
+    ...extra,
+  }))
+  window.udStatic.mount(doc.body)
+  const bar = doc.querySelector(".ud-filter-bar")
+  return { doc, bar, trigger: bar.querySelector(".ud-filter-bar-trigger"), sheet: bar.querySelector("dialog"), body: bar.querySelector(".ud-filter-sheet-body") }
+}
+
+test("Filter bar, the phone's form: « Filtres (n) » and a bottom sheet with Effacer and Terminé, inside the row (Q-08)", () => {
+  const window = page("")
+  const { bar, trigger, sheet, body } = drawerRow(window)
+  assert.equal(bar.hasAttribute("data-drawer"), true)
+  // The row: the chips, "+ Filtre", the button, the sheet.
+  assert.deepEqual([...bar.children].map((child) => child.className), ["ud-filter-chip", "ud-filter-chip", "ud-filter-add", "ud-btn ud-btn-ghost ud-filter-bar-trigger", "ud-sheet"])
+  assert.equal(trigger.tagName, "BUTTON")
+  assert.equal(trigger.getAttribute("type"), "button")
+  assert.equal(trigger.textContent, "Filtres (2)")
+  assert.equal(trigger.getAttribute("data-ud-open"), "f")
+  assert.equal(trigger.getAttribute("aria-haspopup"), "dialog")
+  // The sheet: the bottom one, its title and live line, no close button (Terminé closes it).
+  assert.equal(sheet.id, "f")
+  assert.equal(sheet.getAttribute("data-side"), "bottom")
+  assert.equal(sheet.getAttribute("aria-labelledby"), "f-title")
+  assert.equal(sheet.querySelector("#f-title").textContent, "Filtres")
+  assert.equal(sheet.querySelector("#f-description").textContent, "Les changements s'appliquent tout de suite.")
+  assert.equal(sheet.querySelector(".ud-dialog-close"), null)
+  assert.equal(body.children.length, 0)
+  const footer = [...sheet.querySelector(".ud-dialog-footer").children]
+  assert.deepEqual(footer.map((button) => [button.className, button.textContent]), [["ud-btn ud-btn-ghost", "Effacer"], ["ud-btn ud-btn-secondary", "Terminé"]])
+  assert.equal(footer[0].hasAttribute("data-ud-filter-clear"), true)
+  assert.equal(footer[1].hasAttribute("data-ud-close"), true)
+  // English, nothing set: "Filters", and Clear is off.
+  const english = window.document.createElement("div")
+  english.innerHTML = window.udStatic.markup.filterBar({ drawer: true, lang: "en" })
+  assert.equal(english.querySelector(".ud-filter-bar-trigger").textContent, "Filters")
+  assert.equal(english.querySelector("[data-ud-filter-clear]").disabled, true)
+  assert.equal(english.querySelector("dialog").id, "ud-filter-sheet", "one sheet a page by default")
+})
+
+test("Filter bar, the phone's form: the sheet holds the chips while open, its events reach the row, Effacer clears, Terminé gives the focus back (Q-08)", () => {
+  const window = page("")
+  const { doc, bar, trigger, sheet, body } = drawerRow(window)
+  trigger.focus()
+  trigger.click()
+  assert.equal(sheet.open, true)
+  assert.deepEqual([...body.children].map((child) => child.className), ["ud-filter-chip", "ud-filter-chip", "ud-filter-add"], "the chips and + Filtre move into the sheet")
+  assert.deepEqual([...bar.children].map((child) => child.className), ["ud-btn ud-btn-ghost ud-filter-bar-trigger", "ud-sheet"])
+
+  // Their events still come from the row.
+  const heard = []
+  bar.addEventListener("ud-filter-add", (event) => heard.push(["add", event.target === bar, event.detail.field]))
+  bar.addEventListener("ud-filter-remove", (event) => heard.push(["remove", event.detail.field]))
+  bar.addEventListener("ud-filter-clear", (event) => heard.push(["clear", event.detail.fields.join(",")]))
+  const add = body.querySelector(".ud-filter-add select")
+  add.dispatchEvent(new window.MouseEvent("mousedown", { bubbles: true }))
+  add.value = "method"
+  add.dispatchEvent(new window.Event("change", { bubbles: true }))
+  body.querySelector('[data-field="paid"] .ud-filter-chip-remove').click()
+  assert.deepEqual(heard, [["add", true, "method"], ["remove", "paid"]])
+  assert.equal(doc.activeElement, add, "a remove gives the focus to + Filtre, in the sheet")
+  return Promise.resolve().then(() => {
+    assert.equal(trigger.textContent, "Filtres (1)", "the count follows the chips")
+
+    // Effacer: one cancelable event with every field; then no chip, Effacer off, the focus on + Filtre.
+    const clear = sheet.querySelector("[data-ud-filter-clear]")
+    let cancel = true
+    const stop = (event) => cancel && event.preventDefault()
+    bar.addEventListener("ud-filter-clear", stop)
+    clear.click()
+    assert.equal(body.querySelectorAll(".ud-filter-chip").length, 1, "a cancelled clear keeps the chips")
+    cancel = false
+    clear.click()
+    assert.deepEqual(heard.slice(2), [["clear", "status"], ["clear", "status"]])
+    assert.equal(body.querySelectorAll(".ud-filter-chip").length, 0)
+    return Promise.resolve()
+  }).then(() => {
+    const clear = sheet.querySelector("[data-ud-filter-clear]")
+    assert.equal(clear.disabled, true)
+    assert.equal(trigger.textContent, "Filtres")
+    assert.equal(doc.activeElement, add)
+
+    // Terminé: the sheet closes, + Filtre goes back in the row before the button, the focus to the button.
+    sheet.querySelector("[data-ud-close]").click()
+    assert.equal(sheet.open, false)
+    assert.deepEqual([...bar.children].map((child) => child.className), ["ud-filter-add", "ud-btn ud-btn-ghost ud-filter-bar-trigger", "ud-sheet"])
+    assert.equal(body.children.length, 0)
+    assert.equal(doc.activeElement, trigger)
+  })
+})
+
 test("the catalog's filter row is the markup udStatic.markup.filterBar writes (Δ-282)", () => {
   const window = page("")
   const html = window.udStatic.markup.filterBar({
@@ -696,9 +798,12 @@ test("the catalog's filter row is the markup udStatic.markup.filterBar writes (�
       { field: "paiement", label: "Paiement", single: true, options: [{ value: "paye", label: "Payée" }, { value: "non-paye", label: "Non payée" }], value: "paye" },
     ],
     add: { fields: [{ id: "methode", label: "Méthode" }, { id: "responsable", label: "Responsable" }] },
+    // v5.2.0 (Q-08): the phone's form.
+    drawer: true,
+    sheetId: "filtres-commandes-tiroir",
   })
   const catalog = fs.readFileSync(path.join(root, "examples/static-catalog.html"), "utf8")
-  const row = catalog.match(/<div class="ud-filter-bar"[^>]*>[\s\S]*?<\/div>/)[0]
+  const row = catalog.match(/<div class="ud-filter-bar"[^>]*>[\s\S]*?<\/dialog><\/div>/)[0]
   assert.equal(row.replace(/ id="filtres-commandes" style="[^"]*"/, ""), html)
 })
 

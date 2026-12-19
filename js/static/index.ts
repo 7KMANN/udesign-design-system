@@ -30,6 +30,9 @@
                          bubbling "ud-filter-add" { field } on a choice or Enter, never on the arrows of
                          the closed select; a chip's remove sends a cancelable "ud-filter-remove"
                          { field }, then takes the chip away. The page applies the filters itself.
+                         Its phone form (v5.2.0, Q-08, filterBar({ drawer: true })): "Filtres (n)" opens
+                         the chips in a bottom sheet; "Effacer" sends a cancelable "ud-filter-clear"
+                         { fields }.
    ud-code-block         markup only (v5.1.0, Δ-283): the code exactly as written; its copy is a ud-copy.
    ud-metric-card        markup only (v5.1.0, Δ-284): MetricCard's figure, change, arrow and hidden word.
 

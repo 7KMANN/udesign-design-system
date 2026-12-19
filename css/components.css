@@ -2693,7 +2693,8 @@ html:has(.ud-dialog:modal, .ud-sheet:modal) { overflow: hidden; }
   .ud-checkbox:indeterminate::after,
   .ud-list-group-toggle::before,
   .ud-search-clear::before,
-  .ud-filter-chip-remove::before {
+  .ud-filter-chip-remove::before,
+  .ud-filter-bar-trigger::before {
     forced-color-adjust: none;
     background: CanvasText;
   }
@@ -3800,6 +3801,30 @@ select.ud-filter-chip-op { text-align: center; text-align-last: center; }
   select.ud-filter-chip-op,
   select.ud-filter-chip-value { font-size: 1rem; }
 }
+/* The phone's form (v5.2.0, Q-08), the twin of FilterDrawer: filterBar({ drawer: true }) and
+   filter_bar(drawer=True) add, inside the row, a ghost "Filtres (n)" button with ListFilter's lines and
+   a bottom ud-sheet holding <div class="ud-filter-sheet-body"></div>, "Effacer" and "Terminé". Under
+   768px the row shows the button alone; dist/ud-static.js moves the chips and "+ Filtre" into the
+   sheet while it is open and back when it closes. From 768px the button hides and the row is as
+   before. In the sheet a chip takes a line and its value the rest of it; the selects keep their 16px
+   text (above). */
+.ud-filter-bar-trigger { display: none; padding: 0 var(--control-padding-x-compact, 0.75rem); }
+.ud-filter-bar-trigger::before {
+  content: "";
+  flex-shrink: 0;
+  inline-size: 1rem;
+  block-size: 1rem;
+  background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 6h18'/%3E%3Cpath d='M7 12h10'/%3E%3Cpath d='M10 18h4'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 6h18'/%3E%3Cpath d='M7 12h10'/%3E%3Cpath d='M10 18h4'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+@media (max-width: 767.98px) {
+  .ud-filter-bar[data-drawer] > .ud-filter-bar-trigger { display: inline-flex; }
+  .ud-filter-bar[data-drawer] > :is(.ud-filter-chip, .ud-filter-add) { display: none; }
+}
+.ud-filter-sheet-body { display: grid; justify-items: start; gap: var(--space-3); min-width: 0; }
+.ud-filter-sheet-body > .ud-filter-chip { inline-size: 100%; }
+.ud-filter-sheet-body .ud-filter-chip-value { flex: 1 1 auto; max-inline-size: none; }
 
 /* Code block (v5.1.0, Δ-283 proposed): a block of code someone reads or copies, the twin of CodeBlock,
    which wears these classes itself. <div class="ud-code-block" role="region" aria-label="Script

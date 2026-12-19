@@ -6,18 +6,26 @@ carry lang="en" (operatorLang); the select's name stays French. "+ Filtre" is a
 native select whose first option is the words. dist/ud-static.js sends "ud-filter-add" { field } on a
 choice or Enter (never on the arrows of the closed select) and a cancelable "ud-filter-remove" { field };
 the page applies the filters itself. The words are FILTER_BAR_WORDS of the registry's view-state.ts.
+
+drawer=True (v5.2.0, Q-08) is the phone's form, the twin of FilterDrawer: a ghost "Filtres (n)" button
+and a bottom ud-sheet inside the row, with "Effacer" and "Terminé". Under 768px the row shows the
+button alone; dist/ud-static.js moves the chips and "+ Filtre" into the sheet while it is open and sends
+a cancelable "ud-filter-clear" { fields } on "Effacer". sheet_id names the sheet, one a page.
 """
 from __future__ import annotations
 
 from typing import Any, Dict, List, Mapping, Optional, Sequence
 
 from ._html import attr, esc
+from .dialog import sheet
 
 WORDS = {
     'fr': {'add': 'Filtre', 'addRow': 'Ajouter un filtre', 'is': 'is', 'isNot': 'is not', 'operatorLang': 'en', 'bar': 'Filtres',
-           'operator': 'Opérateur du filtre %s', 'remove': 'Retirer le filtre %s', 'chip': 'Filtre %s'},
+           'operator': 'Opérateur du filtre %s', 'remove': 'Retirer le filtre %s', 'chip': 'Filtre %s',
+           'title': 'Filtres', 'live': "Les changements s'appliquent tout de suite.", 'clear': 'Effacer', 'done': 'Terminé'},
     'en': {'add': 'Filter', 'addRow': 'Add filter', 'is': 'is', 'isNot': 'is not', 'bar': 'Filters',
-           'operator': '%s filter operator', 'remove': 'Remove %s filter', 'chip': '%s filter'},
+           'operator': '%s filter operator', 'remove': 'Remove %s filter', 'chip': '%s filter',
+           'title': 'Filters', 'live': 'Changes apply at once.', 'clear': 'Clear', 'done': 'Done'},
 }
 
 
@@ -49,8 +57,27 @@ def filter_add(fields: Sequence[Mapping[str, Any]], lang: str = 'fr') -> str:
         esc(words['addRow']), _option('', '+ ' + words['add'], True), ''.join(_option(item['id'], item['label'], False) for item in fields))
 
 
-def filter_bar(chips: Optional[List[Dict[str, Any]]] = None, add: Optional[Dict[str, Any]] = None, lang: str = 'fr') -> str:
-    """The row: the chips (filter_chip's options, as dicts), then "+ Filtre" (filter_add's) when given."""
-    parts = ''.join(filter_chip(**dict(chip, lang=chip.get('lang') or lang)) for chip in (chips or []))
+def _drawer(id: str, count: int, lang: str) -> str:
+    """The phone's button and its bottom sheet, with no close button: "Terminé" closes it, as Escape does."""
+    words = WORDS[lang]
+    footer = ('<button class="ud-btn ud-btn-ghost" type="button" data-ud-filter-clear%s>%s</button>'
+              '<button class="ud-btn ud-btn-secondary" type="button" data-ud-close>%s</button>') % (
+        attr('disabled', count == 0), esc(words['clear']), esc(words['done']))
+    label = '%s (%d)' % (words['title'], count) if count else words['title']
+    return ('<button class="ud-btn ud-btn-ghost ud-filter-bar-trigger" type="button"%s aria-haspopup="dialog">%s</button>' % (
+        attr('data-ud-open', id), esc(label))
+        + sheet(id, words['title'], description=words['live'], body='<div class="ud-filter-sheet-body"></div>', footer=footer,
+                side='bottom', hide_close=True, lang=lang))
+
+
+def filter_bar(chips: Optional[List[Dict[str, Any]]] = None, add: Optional[Dict[str, Any]] = None, lang: str = 'fr',
+               drawer: bool = False, sheet_id: str = 'ud-filter-sheet') -> str:
+    """The row: the chips (filter_chip's options, as dicts), then "+ Filtre" (filter_add's) when given.
+
+    drawer=True folds it on a phone into "Filtres (n)" and a bottom sheet (v5.2.0, Q-08)."""
+    chips = chips or []
+    parts = ''.join(filter_chip(**dict(chip, lang=chip.get('lang') or lang)) for chip in chips)
     more = filter_add(**dict(add, lang=add.get('lang') or lang)) if add is not None else ''
-    return '<div class="ud-filter-bar" role="group" aria-label="%s">%s%s</div>' % (esc(WORDS[lang]['bar']), parts, more)
+    fold = _drawer(sheet_id, len(chips), lang) if drawer else ''
+    return '<div class="ud-filter-bar" role="group" aria-label="%s"%s>%s%s%s</div>' % (
+        esc(WORDS[lang]['bar']), attr('data-drawer', drawer is True), parts, more, fold)
