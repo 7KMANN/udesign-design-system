@@ -1,0 +1,1756 @@
+{
+  "id": "v5-2-0",
+  "title": "v5.2.0: Polish",
+  "version": "v5.2.0",
+  "created": "2026-12-19",
+  "source": "docs/superpowers/plans/2026-12-19-v5.2.0-polish-build.md",
+  "intro": "v5.2.0 polishes what the review of every tool on v5 found: ticked boxes in dark ink instead of gold, figures shown together in one block, tabs as a line under the words, calmer dark screens, and smaller fixes to lists, the job page, the side menu and pages without React. Each item shows its page live, with pictures before and after. You already approved the ticked boxes in chat; nothing is released until you answer the rest.",
+  "groups": [
+    {
+      "id": "lists",
+      "title": "Lists, tables and ticks"
+    },
+    {
+      "id": "figures",
+      "title": "Figures"
+    },
+    {
+      "id": "shell",
+      "title": "The shell and the record"
+    },
+    {
+      "id": "panels",
+      "title": "The side panel, dialogs and messages"
+    },
+    {
+      "id": "navigation",
+      "title": "Navigation and tabs"
+    },
+    {
+      "id": "choices",
+      "title": "Choices and settings"
+    },
+    {
+      "id": "dark",
+      "title": "Dark mode"
+    },
+    {
+      "id": "pages",
+      "title": "The queue, the costs and the press screen"
+    },
+    {
+      "id": "static",
+      "title": "Pages without React"
+    }
+  ],
+  "items": [
+    {
+      "id": "s1-checkbox-ink",
+      "group": "lists",
+      "kind": "question",
+      "title": "A ticked box is dark, not gold",
+      "what": "A ticked checkbox now fills with the text colour (near black, light on dark) instead of the gold accent. A tick repeats down a list or a column, and gold is kept for the one main action on a screen. What colour should a ticked box be?",
+      "try": "Tick two jobs: their boxes fill dark with a light tick. Point at a ticked box: it lightens a little; press it: a little more.",
+      "records": [
+        "D-84",
+        "D-09",
+        "Δ-299"
+      ],
+      "page": "?page=ops-queue&design=operations",
+      "views": [
+        "light",
+        "dark",
+        "phone"
+      ],
+      "options": [
+        {
+          "value": "ink",
+          "label": "Dark, the text colour (Recommended)",
+          "description": "The accent stays for the one main action; a column of ticks reads calm.",
+          "recommended": true,
+          "asBuilt": true
+        },
+        {
+          "value": "accent",
+          "label": "Gold, the accent, as before",
+          "description": "Ticks stand out more, and compete with the main action."
+        }
+      ],
+      "images": [
+        {
+          "src": "v5-2-0/s1-checkbox-ink-before-1280.png",
+          "label": "Before, light: the cost grid's ticked boxes in gold"
+        },
+        {
+          "src": "v5-2-0/s1-checkbox-ink-1280.png",
+          "label": "After, light: dark boxes"
+        },
+        {
+          "src": "v5-2-0/s1-checkbox-ink-before-dark.png",
+          "label": "Before, dark"
+        },
+        {
+          "src": "v5-2-0/s1-checkbox-ink-dark.png",
+          "label": "After, dark: light boxes with a dark tick"
+        },
+        {
+          "src": "v5-2-0/s1-checkbox-ink-before-375.png",
+          "label": "Before, phone: two ticked jobs"
+        },
+        {
+          "src": "v5-2-0/s1-checkbox-ink-375.png",
+          "label": "After, phone"
+        }
+      ]
+    },
+    {
+      "id": "s1-table-check",
+      "group": "lists",
+      "kind": "change",
+      "title": "The table's checkboxes wait until you need them",
+      "what": "On a computer, the production table no longer shows a checkbox on every row. A row shows its own when you point at it or reach it with the keys, and every row shows them once one is ticked, as the job list already does. Nothing moves when they appear. On a touch screen they stay shown.",
+      "try": "Point at a row: its checkbox appears. Tick it, then move away: every row keeps its checkbox until you clear the selection.",
+      "records": [
+        "Δ-215",
+        "Δ-300"
+      ],
+      "page": "?page=ops-table&design=operations",
+      "views": [
+        "light",
+        "dark"
+      ],
+      "images": [
+        {
+          "src": "v5-2-0/s1-table-check-before-1280.png",
+          "label": "Before: a checkbox on every row"
+        },
+        {
+          "src": "v5-2-0/s1-table-check-1280.png",
+          "label": "After, at rest: none"
+        },
+        {
+          "src": "v5-2-0/s1-table-check-before-1280-hover.png",
+          "label": "Before, pointing at a row"
+        },
+        {
+          "src": "v5-2-0/s1-table-check-1280-hover.png",
+          "label": "After, pointing at a row: its checkbox shows"
+        },
+        {
+          "src": "v5-2-0/s1-table-check-before-dark.png",
+          "label": "Before, dark"
+        },
+        {
+          "src": "v5-2-0/s1-table-check-dark.png",
+          "label": "After, dark"
+        }
+      ]
+    },
+    {
+      "id": "s1-check-ring",
+      "group": "lists",
+      "kind": "change",
+      "title": "A row's checkbox: its focus ring fits, and it sits on the job's name",
+      "what": "On a phone, the focus ring around a row's checkbox touched the job's name and was cut by the screen's edge. It now goes round the small box itself. And on a phone the checkbox sits beside the job's name, not halfway between the name and the line under it.",
+      "try": "On a phone, hold a job to start selecting, then move the keyboard focus to the next job's checkbox.",
+      "page": "?page=ops-queue&design=operations",
+      "views": [
+        "phone",
+        "light"
+      ],
+      "images": [
+        {
+          "src": "v5-2-0/s1-check-ring-before-375.png",
+          "label": "Before, phone, twice its size: the ring touches the name and is cut at the left"
+        },
+        {
+          "src": "v5-2-0/s1-check-ring-375.png",
+          "label": "After: the ring round the box, the box beside the name"
+        },
+        {
+          "src": "v5-2-0/s1-check-ring-before-1280.png",
+          "label": "Before, computer, twice its size"
+        },
+        {
+          "src": "v5-2-0/s1-check-ring-1280.png",
+          "label": "After, computer"
+        }
+      ],
+      "records": [
+        "Δ-303"
+      ]
+    },
+    {
+      "id": "s1-header-glyphs",
+      "group": "lists",
+      "kind": "question",
+      "title": "Column headings show their sort and menu marks only when you point at them",
+      "what": "Every sortable column heading showed a small up and down mark, and every cost grid heading a small arrow, at all times. Now only the column the table is sorted by shows its arrow; the others show their mark when you point at the heading or reach it with the keys. On a touch screen they all stay. How should the marks show?",
+      "try": "Point at the Client heading: its mark appears. The Due heading keeps its arrow.",
+      "page": "?page=ops-table&design=operations",
+      "views": [
+        "light",
+        "dark"
+      ],
+      "options": [
+        {
+          "value": "on-hover",
+          "label": "Only when pointed at, the sorted arrow always (Recommended)",
+          "recommended": true,
+          "asBuilt": true
+        },
+        {
+          "value": "faint",
+          "label": "Always, but faint",
+          "description": "Calmer than before, but every heading still carries a mark."
+        }
+      ],
+      "images": [
+        {
+          "src": "v5-2-0/s1-header-glyphs-before-1280.png",
+          "label": "Before, twice its size: a mark on every heading"
+        },
+        {
+          "src": "v5-2-0/s1-header-glyphs-1280.png",
+          "label": "After: only the sorted column's arrow"
+        },
+        {
+          "src": "v5-2-0/s1-header-glyphs-1280-hover.png",
+          "label": "After, pointing at Client"
+        },
+        {
+          "src": "v5-2-0/s1-header-glyphs-before-grid-1280.png",
+          "label": "Before, the cost grid's headings"
+        },
+        {
+          "src": "v5-2-0/s1-header-glyphs-grid-1280.png",
+          "label": "After, the cost grid's headings"
+        }
+      ],
+      "records": [
+        "Δ-301"
+      ]
+    },
+    {
+      "id": "s1-bulk-bar-room",
+      "group": "lists",
+      "kind": "change",
+      "title": "The selection bar no longer hides the last job",
+      "what": "On a computer, the bar that appears when jobs are ticked covered the last job of the list, and scrolling could not move it clear. Now the end of the list scrolls clear of the bar, with a small gap.",
+      "try": "Tick two jobs, then scroll to the end of the list: the last job shows whole above the bar.",
+      "records": [
+        "D-87"
+      ],
+      "page": "?page=ops-queue&design=operations",
+      "views": [
+        "light"
+      ],
+      "images": [
+        {
+          "src": "v5-2-0/s1-bulk-bar-room-before-1280.png",
+          "label": "Before, 1280 by 800, scrolled to the end"
+        },
+        {
+          "src": "v5-2-0/s1-bulk-bar-room-1280.png",
+          "label": "After"
+        },
+        {
+          "src": "v5-2-0/s1-bulk-bar-room-before-1280x600.png",
+          "label": "Before, 1280 by 600"
+        },
+        {
+          "src": "v5-2-0/s1-bulk-bar-room-1280x600.png",
+          "label": "After, 1280 by 600"
+        }
+      ]
+    },
+    {
+      "id": "s1-phone-groups",
+      "group": "lists",
+      "kind": "change",
+      "title": "On a phone, the production table keeps its groups",
+      "what": "On a phone, a table grouped by status showed one long list with the status on every row. It now shows each group under its heading, with its count, and a tap on the heading folds it, as on a computer. Each job shows its quantity and garment, then the client.",
+      "try": "On a phone, tap the Waiting heading: the group folds. Tap it again.",
+      "page": "?page=ops-table&design=operations",
+      "views": [
+        "phone"
+      ],
+      "images": [
+        {
+          "src": "v5-2-0/s1-phone-groups-before-375.png",
+          "label": "Before, phone"
+        },
+        {
+          "src": "v5-2-0/s1-phone-groups-375.png",
+          "label": "After, phone: the groups under their headings"
+        },
+        {
+          "src": "v5-2-0/s1-phone-groups-before-375-dark.png",
+          "label": "Before, phone, dark"
+        },
+        {
+          "src": "v5-2-0/s1-phone-groups-375-dark.png",
+          "label": "After, phone, dark"
+        }
+      ],
+      "records": [
+        "Δ-302"
+      ]
+    },
+    {
+      "id": "s1-table-loading",
+      "group": "lists",
+      "kind": "change",
+      "title": "A loading or empty table: no stray checkbox, and the loading bars sit where the figures will",
+      "what": "While a table loads, its number columns now draw their grey bars on the right, where the figures will come, so nothing jumps. A table that is loading or empty no longer shows a greyed select-all checkbox at its top.",
+      "try": "On the data table page, look at the Loading and the Empty examples.",
+      "records": [
+        "Δ-180"
+      ],
+      "page": "?component=data-table&quadrants=1",
+      "views": [
+        "light"
+      ],
+      "images": [
+        {
+          "src": "v5-2-0/s1-table-loading-before-loading-1280.png",
+          "label": "Before, loading"
+        },
+        {
+          "src": "v5-2-0/s1-table-loading-loading-1280.png",
+          "label": "After, loading: no checkbox; the quantity's bars on the right"
+        },
+        {
+          "src": "v5-2-0/s1-table-loading-before-empty-1280.png",
+          "label": "Before, empty"
+        },
+        {
+          "src": "v5-2-0/s1-table-loading-empty-1280.png",
+          "label": "After, empty"
+        }
+      ]
+    },
+    {
+      "id": "s1-checkbox-field",
+      "group": "lists",
+      "kind": "question",
+      "title": "A checkbox and its words, lined up the same way everywhere",
+      "what": "A checkbox with words beside it now lines its box up with the text above it, and its words sit a short, fixed distance after the box; the whole line ticks it. Each tool used to place them its own way. It comes as a ready-made piece for the tools built with React, matching the one pages without React already have. How should the tools get it?",
+      "try": "On the page, look at 'Lined up with the text above': each box starts where the word Décoration starts. Click a word: its box ticks.",
+      "records": [
+        "D-84",
+        "Δ-304"
+      ],
+      "page": "?component=checkbox-field&quadrants=1",
+      "views": [
+        "light",
+        "phone"
+      ],
+      "options": [
+        {
+          "value": "part",
+          "label": "A ready-made checkbox-with-words piece (Recommended)",
+          "description": "One name to reach for; the plain checkbox stays for a box with no words.",
+          "recommended": true,
+          "asBuilt": true
+        },
+        {
+          "value": "label-option",
+          "label": "A words option on the plain checkbox",
+          "description": "One piece fewer, but the checkbox then decides the layout around it."
+        }
+      ],
+      "images": [
+        {
+          "src": "v5-2-0/s1-checkbox-field-before-static-1280.png",
+          "label": "Before: a page without React, its filter sheet, twice its size"
+        },
+        {
+          "src": "v5-2-0/s1-checkbox-field-static-1280.png",
+          "label": "After: the boxes line up with the headings above"
+        },
+        {
+          "src": "v5-2-0/s1-checkbox-field-before-static-375.png",
+          "label": "Before, phone, twice its size"
+        },
+        {
+          "src": "v5-2-0/s1-checkbox-field-static-375.png",
+          "label": "After, phone"
+        },
+        {
+          "src": "v5-2-0/s1-checkbox-field-1280.png",
+          "label": "The new piece (left) and the page without React (right)"
+        },
+        {
+          "src": "v5-2-0/s1-checkbox-field-dark.png",
+          "label": "The same, dark"
+        },
+        {
+          "src": "v5-2-0/s1-checkbox-field-375.png",
+          "label": "The same, phone"
+        }
+      ]
+    },
+    {
+      "id": "s1-ticked-tag",
+      "group": "lists",
+      "kind": "question",
+      "title": "On a ticked job, its status tag stays readable",
+      "what": "When a job is ticked, its row turns beige, and a status tag such as Waiting on payment, itself beige, almost disappeared into it. On a ticked row the tag now sits on white (on dark, the card colour), its words still in their colour. Should the tag change on a ticked row?",
+      "try": "Tick the job that is Waiting on payment.",
+      "page": "?page=ops-queue&design=operations",
+      "views": [
+        "light",
+        "dark"
+      ],
+      "options": [
+        {
+          "value": "card",
+          "label": "The tag on white on a ticked row (Recommended)",
+          "recommended": true,
+          "asBuilt": true
+        },
+        {
+          "value": "as-is",
+          "label": "Leave the tag in its own colour",
+          "description": "The tag reads by its words alone on a ticked row."
+        }
+      ],
+      "images": [
+        {
+          "src": "v5-2-0/s1-ticked-tag-before-1280.png",
+          "label": "Before, twice its size: the tag fades into the ticked row"
+        },
+        {
+          "src": "v5-2-0/s1-ticked-tag-1280.png",
+          "label": "After: the tag on white"
+        },
+        {
+          "src": "v5-2-0/s1-ticked-tag-before-dark.png",
+          "label": "Before, dark"
+        },
+        {
+          "src": "v5-2-0/s1-ticked-tag-dark.png",
+          "label": "After, dark"
+        }
+      ],
+      "records": [
+        "Δ-305"
+      ]
+    },
+    {
+      "id": "s1-cost-grid",
+      "group": "lists",
+      "kind": "change",
+      "title": "The cost grid: locked lines line up, and the totals read first",
+      "what": "In the cost grid, a line that is already on an invoice showed its lock before its name, so its words started further in than every other line's. The lock now sits at the end of the cell, and on a phone after the line's figure. The totals, the figures a person opens the grid for, are now in the text colour and a little bolder instead of grey, and the grid reaches the edge of its panel.",
+      "try": "Look at Setup and proof, the invoiced line: its name starts with the others, its lock at the cell's end. Read the Total column.",
+      "records": [
+        "D-112"
+      ],
+      "page": "?page=ops-costs&design=operations",
+      "views": [
+        "light",
+        "dark",
+        "phone"
+      ],
+      "images": [
+        {
+          "src": "v5-2-0/s1-cost-grid-before-1280.png",
+          "label": "Before, light"
+        },
+        {
+          "src": "v5-2-0/s1-cost-grid-1280.png",
+          "label": "After, light: locked lines line up, the totals in the text colour, the grid to the panel's edge"
+        },
+        {
+          "src": "v5-2-0/s1-cost-grid-before-dark.png",
+          "label": "Before, dark"
+        },
+        {
+          "src": "v5-2-0/s1-cost-grid-dark.png",
+          "label": "After, dark"
+        },
+        {
+          "src": "v5-2-0/s1-cost-grid-before-375.png",
+          "label": "Before, phone: the locked lines indent"
+        },
+        {
+          "src": "v5-2-0/lead-costs-375.png",
+          "label": "After, phone: the lock after the figure, the lines at the page's edge"
+        }
+      ]
+    },
+    {
+      "id": "v520-clear-search",
+      "group": "lists",
+      "kind": "change",
+      "title": "An empty search offers to clear the search",
+      "what": "When a search finds nothing, the button under the message now says \"Clear search\" (\"Effacer la recherche\"), and it clears the search. It said \"Clear filters\" even when no filter was set. When filters left nothing, it still says \"Clear filters\". The job queue says it too.",
+      "try": "Compare 'No results' and 'Filters left nothing'.",
+      "records": [
+        "P-22",
+        "Δ-308"
+      ],
+      "page": "?component=empty-state&design=operations",
+      "views": [
+        "light",
+        "phone"
+      ],
+      "images": [
+        {
+          "src": "v5-2-0/s2-empty-words-before-1280.png",
+          "label": "Before: a search that found nothing offered \"Clear filters\""
+        },
+        {
+          "src": "v5-2-0/s2-empty-words-after-1280.png",
+          "label": "After: \"Clear search\""
+        },
+        {
+          "src": "v5-2-0/s2-empty-words-after-filters-1280.png",
+          "label": "After: when filters left nothing, \"Clear filters\""
+        },
+        {
+          "src": "v5-2-0/s2-empty-words-before-375.png",
+          "label": "Before: phone"
+        },
+        {
+          "src": "v5-2-0/s2-empty-words-after-375.png",
+          "label": "After: phone"
+        }
+      ]
+    },
+    {
+      "id": "v520-resting-state",
+      "group": "lists",
+      "kind": "question",
+      "title": "The state most rows share is plain grey text, not a box on every row",
+      "what": "In Boutique's staff list, \"Pas de brouillon\" sits in a box on 10 of 13 rows. A rule would say: something absent, or the state most rows rest in, is plain grey text or nothing, and a box marks only a state worth seeing. This is a rule for every tool; Boutique follows it once approved.",
+      "records": [
+        "Q-11",
+        "Δ-313"
+      ],
+      "options": [
+        {
+          "value": "rule",
+          "label": "Add the rule: the usual state is plain grey text, a box marks a state worth seeing (Recommended)",
+          "recommended": true,
+          "asBuilt": true
+        },
+        {
+          "value": "boutique-only",
+          "label": "Leave the rule as it is and fix Boutique's lists alone"
+        }
+      ],
+      "images": [
+        {
+          "src": "v5-2-0/s2-resting-before-1280.png",
+          "label": "Today: Boutique's staff list, the same box on most rows"
+        },
+        {
+          "src": "v5-2-0/s2-resting-before-375.png",
+          "label": "Today: Boutique's dashboard, phone"
+        }
+      ]
+    },
+    {
+      "id": "v520-metric-group",
+      "group": "figures",
+      "kind": "question",
+      "title": "Figures shown together sit in one block, split by thin lines",
+      "what": "When a page shows two or more figures side by side, like Boutique's eight totals, they now sit in one block, split by thin lines, one, two or four to a row depending on the room. A figure inside a card no longer draws a box of its own. The figures are also a step smaller on the work pages, so they no longer outsize the page title. You asked about Boutique: \"each items don't have seperation\". How should figures shown together look?",
+      "try": "Look at 'Eight figures in a card', 'Three figures share the row' and 'Four figures, 375px'. Switch to dark: the lines hold.",
+      "records": [
+        "Q-01",
+        "P-02",
+        "Δ-306"
+      ],
+      "page": "?component=metric-group&design=operations",
+      "views": [
+        "light",
+        "dark",
+        "phone"
+      ],
+      "options": [
+        {
+          "value": "one-block-lines",
+          "label": "One block, thin lines between the figures (Recommended)",
+          "description": "Every tool draws figures shown together the same way, and a figure in a card is never a box in a box.",
+          "recommended": true,
+          "asBuilt": true
+        },
+        {
+          "value": "tiles",
+          "label": "Separate tiles, one shade off the card",
+          "description": "Each figure keeps its own box, a shade off the card it sits in. Still a box in a box."
+        }
+      ],
+      "images": [
+        {
+          "src": "v5-2-0/s2-metric-group-before-boutique-375.png",
+          "label": "Before: Boutique's totals, phone. Eight figures with nothing between them"
+        },
+        {
+          "src": "v5-2-0/s2-metric-group-before-row-1280.png",
+          "label": "Before: figures in a card, light. The tiles melt into the card"
+        },
+        {
+          "src": "v5-2-0/s2-metric-group-before-dark-1280.png",
+          "label": "Before: the same, dark"
+        },
+        {
+          "src": "v5-2-0/s2-metric-group-before-375.png",
+          "label": "Before: phone, 375"
+        },
+        {
+          "src": "v5-2-0/s2-metric-group-after-card-1280.png",
+          "label": "After: eight figures in a card, light"
+        },
+        {
+          "src": "v5-2-0/s2-metric-group-after-card-dark-1280.png",
+          "label": "After: the same, dark"
+        },
+        {
+          "src": "v5-2-0/s2-metric-group-after-row-1280.png",
+          "label": "After: three figures share one row"
+        },
+        {
+          "src": "v5-2-0/s2-metric-group-after-375.png",
+          "label": "After: phone, 375. One to a row in a narrow column"
+        },
+        {
+          "src": "v5-2-0/s2-metric-group-after-flat-1280.png",
+          "label": "After: one figure inside a card, with no box of its own"
+        }
+      ]
+    },
+    {
+      "id": "v520-total-band",
+      "group": "figures",
+      "kind": "change",
+      "title": "A table's total row looks the same in light and dark",
+      "what": "In a card, the total row of a table now keeps the card's colour, marked by the line above it and its bold words. It had a lighter band in dark only.",
+      "try": "Compare the Subtotal row in light and dark.",
+      "records": [
+        "Δ-310"
+      ],
+      "page": "?page=ops-record&design=operations",
+      "views": [
+        "light",
+        "dark"
+      ],
+      "images": [
+        {
+          "src": "v5-2-0/s2-total-before-1280.png",
+          "label": "Before: light"
+        },
+        {
+          "src": "v5-2-0/s2-total-before-dark-1280.png",
+          "label": "Before: dark, a lighter band"
+        },
+        {
+          "src": "v5-2-0/s2-total-after-1280.png",
+          "label": "After: light, the table also lines up with its title"
+        },
+        {
+          "src": "v5-2-0/s2-total-after-dark-1280.png",
+          "label": "After: dark"
+        }
+      ]
+    },
+    {
+      "id": "v520-figures-batch",
+      "group": "figures",
+      "kind": "batch",
+      "title": "Two small fixes you can only see up close",
+      "what": "Two fixes that change no layout.",
+      "lines": [
+        "A figure field that saves on leaving it shows the figure the page kept, when the page rounds or caps it (GlobalVision's cost margin: type 120, the page keeps 95, the field shows 95). The example is 'The page keeps another figure'.",
+        "In a list of details, a text you can edit, and a pickup time, now start on the same line as the menus beside them, not one pixel to the right."
+      ],
+      "records": [
+        "Q-14",
+        "Δ-314"
+      ],
+      "images": [
+        {
+          "src": "v5-2-0/s2-kept-after-1280.png",
+          "label": "The field shows the figure the page kept"
+        },
+        {
+          "src": "v5-2-0/s2-property-before-1280.png",
+          "label": "Before: the next step one pixel right of the menus above"
+        },
+        {
+          "src": "v5-2-0/s2-property-after-1280.png",
+          "label": "After: every value on one line"
+        }
+      ]
+    },
+    {
+      "id": "v520-plain-counts",
+      "group": "shell",
+      "kind": "change",
+      "title": "Counts and the empty page's icon lose their grey box",
+      "what": "The number beside a menu item, like Queue 14, is now plain grey text. The grey box around it showed on the white current item and vanished on the beige menu, so the same count looked like two different things. The icon on an empty page has lost its invisible disc the same way.",
+      "try": "Look at the counts in the menu, in light and dark. Search the queue for something that does not exist: the magnifier sits bare above the words.",
+      "records": [
+        "P-07",
+        "Δ-307"
+      ],
+      "page": "?page=ops-queue&design=operations",
+      "views": [
+        "light",
+        "dark"
+      ],
+      "images": [
+        {
+          "src": "v5-2-0/s2-count-before-1280.png",
+          "label": "Before: light. 14 boxed on the current item, the others bare"
+        },
+        {
+          "src": "v5-2-0/s2-count-before-dark-1280.png",
+          "label": "Before: dark. Every count boxed"
+        },
+        {
+          "src": "v5-2-0/s2-count-after-1280.png",
+          "label": "After: light"
+        },
+        {
+          "src": "v5-2-0/s2-count-after-dark-1280.png",
+          "label": "After: dark"
+        },
+        {
+          "src": "v5-2-0/s2-count-before-empty-1280.png",
+          "label": "Before: the empty queue"
+        },
+        {
+          "src": "v5-2-0/s2-count-after-empty-1280.png",
+          "label": "After: the empty queue, the icon bare"
+        },
+        {
+          "src": "v5-2-0/s2-count-before-empty-375.png",
+          "label": "Before: the empty queue, phone"
+        },
+        {
+          "src": "v5-2-0/s2-count-after-empty-375.png",
+          "label": "After: the empty queue, phone"
+        }
+      ]
+    },
+    {
+      "id": "v520-record-once",
+      "group": "shell",
+      "kind": "change",
+      "title": "The job page says each fact once, and its edges line up",
+      "what": "The top of a job page now shows the job's name, its status and the client. The due date stays in the details on the right and comes up at the top only when the job is late. The line down the left of the details now starts at the line under the header, and the table of items lines up with its card's title.",
+      "try": "Look at the top and the details on the right. Set the due date to yesterday: \"Overdue\" comes up under the title.",
+      "records": [
+        "P-11",
+        "Δ-309",
+        "Δ-310"
+      ],
+      "page": "?page=ops-record&design=operations",
+      "views": [
+        "light",
+        "dark",
+        "phone"
+      ],
+      "images": [
+        {
+          "src": "v5-2-0/s2-record-before-1280.png",
+          "label": "Before: light. The due date twice, the right-hand line starting low, the table a little left of its title"
+        },
+        {
+          "src": "v5-2-0/s2-record-after-1280.png",
+          "label": "After: light"
+        },
+        {
+          "src": "v5-2-0/s2-record-before-dark-1280.png",
+          "label": "Before: dark"
+        },
+        {
+          "src": "v5-2-0/s2-record-after-dark-1280.png",
+          "label": "After: dark"
+        },
+        {
+          "src": "v5-2-0/s2-record-before-375.png",
+          "label": "Before: phone, 375"
+        },
+        {
+          "src": "v5-2-0/s2-record-after-375.png",
+          "label": "After: phone, 375"
+        }
+      ]
+    },
+    {
+      "id": "v520-due-ink",
+      "group": "shell",
+      "kind": "change",
+      "title": "A due date that is set reads as a value, not as an empty field",
+      "what": "A due date that is not late or close is now in the same dark text as the other details. In grey it looked like an empty \"pick a date\" field.",
+      "try": "Look at Due in the details on the right, beside Status and Owner.",
+      "records": [
+        "P-12",
+        "Δ-311"
+      ],
+      "page": "?page=ops-record&design=operations",
+      "views": [
+        "light",
+        "dark"
+      ],
+      "images": [
+        {
+          "src": "v5-2-0/s2-due-before-1280.png",
+          "label": "Before: light. Due in grey"
+        },
+        {
+          "src": "v5-2-0/s2-due-after-1280.png",
+          "label": "After: light"
+        },
+        {
+          "src": "v5-2-0/s2-due-before-dark-1280.png",
+          "label": "Before: dark"
+        },
+        {
+          "src": "v5-2-0/s2-due-after-dark-1280.png",
+          "label": "After: dark"
+        }
+      ]
+    },
+    {
+      "id": "v520-record-header",
+      "group": "shell",
+      "kind": "change",
+      "title": "A record's title keeps its room, its status after it",
+      "what": "The example of a record's top now matches the job page: the title, then one status after it, and the category (Brodé) in words under the title. On a phone a long title takes the full width and the status drops under it, where it used to squeeze the title to a narrow strip.",
+      "try": "Look at 'Record, 375px' and 'Record, a long title, 375px'.",
+      "records": [
+        "P-17",
+        "Δ-312"
+      ],
+      "page": "?component=app-shell-header&design=operations",
+      "views": [
+        "light",
+        "phone"
+      ],
+      "images": [
+        {
+          "src": "v5-2-0/s2-header-before-1280.png",
+          "label": "Before: a status before the title and a Brodé tag after it"
+        },
+        {
+          "src": "v5-2-0/s2-header-after-1280.png",
+          "label": "After: one status after the title, Brodé in the line under it"
+        },
+        {
+          "src": "v5-2-0/s2-header-before-375.png",
+          "label": "Before: phone, the title squeezed"
+        },
+        {
+          "src": "v5-2-0/s2-header-after-375.png",
+          "label": "After: phone"
+        },
+        {
+          "src": "v5-2-0/s2-header-after-long-375.png",
+          "label": "After: phone, a long title, the status under it"
+        }
+      ]
+    },
+    {
+      "id": "peek-header-edge",
+      "group": "panels",
+      "kind": "change",
+      "title": "The side panel's header gets its line",
+      "what": "Beside a list, the side panel's header now has the same thin line under it as the list's tabs, so the two halves line up. On a phone the line appears once you scroll the panel, so text no longer slides under the header with no edge.",
+      "try": "On the phone frame, open a job and scroll its panel a little.",
+      "records": [
+        "P-13",
+        "Q-10",
+        "Δ-288"
+      ],
+      "page": "?page=ops-queue&design=operations",
+      "views": [
+        "light",
+        "phone"
+      ],
+      "images": [
+        {
+          "src": "v5-2-0/s4-peek-header-edge-light-before.png",
+          "label": "Before: the line stops where the panel starts"
+        },
+        {
+          "src": "v5-2-0/s4-peek-header-edge-light.png",
+          "label": "After: one line across both"
+        },
+        {
+          "src": "v5-2-0/s4-peek-header-edge-phone-before.png",
+          "label": "Before: scrolled, the text slides under a header with no edge"
+        },
+        {
+          "src": "v5-2-0/s4-peek-header-edge-phone.png",
+          "label": "After: scrolled, the header has its line"
+        }
+      ]
+    },
+    {
+      "id": "peek-title-focus",
+      "group": "panels",
+      "kind": "change",
+      "title": "No ring around the side panel's title",
+      "what": "When the side panel opens, its title no longer shows a ring hugging its letters. The title still takes the focus, so a screen reader starts reading there.",
+      "try": "Open a job in the queue: the panel opens with no ring on its title.",
+      "records": [
+        "P-23",
+        "Δ-289"
+      ],
+      "page": "?page=ops-queue&design=operations",
+      "views": [
+        "light",
+        "phone"
+      ],
+      "images": [
+        {
+          "src": "v5-2-0/s4-peek-title-focus-light-before.png",
+          "label": "Before: a ring 1px from the letters"
+        },
+        {
+          "src": "v5-2-0/s4-peek-title-focus-light.png",
+          "label": "After"
+        },
+        {
+          "src": "v5-2-0/s4-peek-title-focus-phone-before.png",
+          "label": "Before: on a phone"
+        },
+        {
+          "src": "v5-2-0/s4-peek-title-focus-phone.png",
+          "label": "After: on a phone"
+        }
+      ]
+    },
+    {
+      "id": "peek-hydration",
+      "group": "panels",
+      "kind": "change",
+      "title": "A link to a job that is not in the list no longer leaves an empty side panel open",
+      "what": "On the tools whose pages come ready-made from the server, opening a link to a job the list does not hold left its side panel open on nothing after a full page load. It now closes, as it already did everywhere else. Nothing changes on screen otherwise.",
+      "try": "This frame opens on a job that does not exist: the side panel closes at once.",
+      "records": [
+        "Δ-298"
+      ],
+      "page": "?page=ops-queue&design=operations&item=J-0000",
+      "views": [
+        "light"
+      ]
+    },
+    {
+      "id": "dialog-title-size",
+      "group": "panels",
+      "kind": "change",
+      "title": "A dialog's name is bigger than an error inside it",
+      "what": "In the work screens a dialog's title is now one size larger, and the title of an error inside a dialog is the normal text size. « Passer la commande » reads first, and « L'action a échoué » no longer shouts over it.",
+      "try": "Open « Open, refused with its cause ».",
+      "records": [
+        "P-16",
+        "Δ-290"
+      ],
+      "page": "?component=confirm-dialog&quadrants=1",
+      "views": [
+        "light",
+        "phone"
+      ],
+      "images": [
+        {
+          "src": "v5-2-0/s4-dialog-title-size-light-before.png",
+          "label": "Before: the error's title outranks the dialog's"
+        },
+        {
+          "src": "v5-2-0/s4-dialog-title-size-light.png",
+          "label": "After"
+        },
+        {
+          "src": "v5-2-0/s4-dialog-title-size-light-dialog-before.png",
+          "label": "Before: a plain dialog, its title at text size"
+        },
+        {
+          "src": "v5-2-0/s4-dialog-title-size-light-dialog.png",
+          "label": "After: a plain dialog"
+        },
+        {
+          "src": "v5-2-0/s4-dialog-title-size-phone.png",
+          "label": "After: on a phone"
+        }
+      ]
+    },
+    {
+      "id": "undo-toast-line",
+      "group": "panels",
+      "kind": "change",
+      "title": "The undo message keeps to one line",
+      "what": "The undo message no longer shows the Ctrl and Z key pictures beside « Annuler », which pushed the message onto two or three lines. Ctrl+Z still works, and pointing at « Annuler » says so.",
+      "try": "Point at « Annuler » to see Ctrl+Z.",
+      "records": [
+        "P-18",
+        "Δ-291"
+      ],
+      "page": "?component=toaster&quadrants=1",
+      "views": [
+        "light",
+        "phone"
+      ],
+      "images": [
+        {
+          "src": "v5-2-0/s4-undo-toast-line-light-before.png",
+          "label": "Before: the keys push the message to two lines"
+        },
+        {
+          "src": "v5-2-0/s4-undo-toast-line-light.png",
+          "label": "After"
+        },
+        {
+          "src": "v5-2-0/s4-undo-toast-line-phone-before-tool.png",
+          "label": "Before: the status page on a phone, the toast with its keys"
+        },
+        {
+          "src": "v5-2-0/s4-undo-toast-line-phone.png",
+          "label": "After: on a phone"
+        }
+      ]
+    },
+    {
+      "id": "table-caption-start",
+      "group": "panels",
+      "kind": "change",
+      "title": "A table's caption starts at the left",
+      "what": "A table's caption now starts at the left edge instead of the centre. On a phone a wide table scrolls sideways, and a centred caption ended up out of view.",
+      "try": "Look at « With a caption » on the phone frame.",
+      "records": [
+        "Q-12",
+        "Δ-292"
+      ],
+      "page": "?component=table&quadrants=1",
+      "views": [
+        "light",
+        "phone"
+      ],
+      "images": [
+        {
+          "src": "v5-2-0/s4-table-caption-start-light-before.png",
+          "label": "Before: centred on the whole table"
+        },
+        {
+          "src": "v5-2-0/s4-table-caption-start-light.png",
+          "label": "After"
+        },
+        {
+          "src": "v5-2-0/s4-table-caption-start-phone-before.png",
+          "label": "Before: on a phone, the caption off screen"
+        },
+        {
+          "src": "v5-2-0/s4-table-caption-start-phone.png",
+          "label": "After: on a phone"
+        },
+        {
+          "src": "v5-2-0/s4-table-caption-start-phone-before-tool.png",
+          "label": "Before: Parquet on a phone, the caption cut off"
+        }
+      ]
+    },
+    {
+      "id": "code-block-height",
+      "group": "panels",
+      "kind": "change",
+      "title": "A code block can stop at a height",
+      "what": "A block of code can now be given a height; past it the block scrolls inside itself instead of making the page longer. Blocks with no height set do not change.",
+      "try": "Scroll inside « A height limit ».",
+      "records": [
+        "Q-15",
+        "Δ-293"
+      ],
+      "page": "?component=code-block&quadrants=1",
+      "views": [
+        "light",
+        "phone"
+      ],
+      "images": [
+        {
+          "src": "v5-2-0/s4-code-block-height-light-before.png",
+          "label": "Before: the whole response, as long as it is"
+        },
+        {
+          "src": "v5-2-0/s4-code-block-height-light.png",
+          "label": "After: stops at its height and scrolls"
+        },
+        {
+          "src": "v5-2-0/s4-code-block-height-phone-before.png",
+          "label": "Before: on a phone, the whole response"
+        },
+        {
+          "src": "v5-2-0/s4-code-block-height-phone.png",
+          "label": "After: on a phone"
+        }
+      ]
+    },
+    {
+      "id": "v520-tabs-default",
+      "group": "navigation",
+      "kind": "question",
+      "title": "Tabs are a line under the words, unless a screen asks otherwise",
+      "what": "Tabs that switch the sections of a page now show as words with a line under the current one. Until now a screen that did not choose got a grey track with a boxed tab: a third look, close to a segmented choice but not the same. GlobalVision has about 15 such tabs and Boutique 2; they change when each tool takes this version. The design checker also warns where tabs are restyled into a box or a grid, which should be a segmented choice instead. Which look should a screen get when it does not choose?",
+      "try": "In 'With no variant', press the other tabs: the line moves under the current one, and nothing else moves.",
+      "records": [
+        "D-92",
+        "Q-03",
+        "Δ-315"
+      ],
+      "page": "?component=tabs&quadrants=1",
+      "views": [
+        "light",
+        "dark",
+        "phone"
+      ],
+      "options": [
+        {
+          "value": "underline",
+          "label": "The line under the words; the boxed track stays one more version for a screen that asks for it (Recommended)",
+          "recommended": true,
+          "asBuilt": true
+        },
+        {
+          "value": "track",
+          "label": "Keep the boxed track as the default; only add the checker's warning, and each tool moves when it can"
+        }
+      ],
+      "images": [
+        {
+          "src": "v5-2-0/s3-tabs-default-before-1280.png",
+          "label": "Before, 1280: a screen that does not choose gets the boxed track"
+        },
+        {
+          "src": "v5-2-0/s3-tabs-default-after-1280.png",
+          "label": "After, 1280: the line under the words"
+        },
+        {
+          "src": "v5-2-0/s3-tabs-default-before-375.png",
+          "label": "Before, phone"
+        },
+        {
+          "src": "v5-2-0/s3-tabs-default-after-375.png",
+          "label": "After, phone"
+        }
+      ]
+    },
+    {
+      "id": "v520-view-tabs-fade",
+      "group": "navigation",
+      "kind": "change",
+      "title": "The saved views fade at the edge when more are hidden",
+      "what": "When a list has more saved views than fit, the last one shown fades out at the edge, so it is clear there are more to scroll to. Once scrolled, the start fades too.",
+      "try": "On a phone, open the job queue: the views fade at the right edge. Swipe them: the left edge fades.",
+      "records": [
+        "P-09",
+        "Δ-316"
+      ],
+      "page": "?page=ops-queue&design=operations",
+      "views": [
+        "phone",
+        "dark"
+      ],
+      "images": [
+        {
+          "src": "v5-2-0/s3-queue-before-light-375.png",
+          "label": "Before, phone: the views stop cut at the edge"
+        },
+        {
+          "src": "v5-2-0/s3-queue-after-light-375.png",
+          "label": "After, phone: the last view fades out"
+        },
+        {
+          "src": "v5-2-0/s3-queue-after-dark-375.png",
+          "label": "After, phone, dark"
+        }
+      ]
+    },
+    {
+      "id": "v520-board-fade",
+      "group": "navigation",
+      "kind": "change",
+      "title": "The board fades at its edge while columns are hidden past it",
+      "what": "On the board, the column cut at the edge now fades out, so it is clear the board scrolls sideways to more columns. Once scrolled, the start fades too. Pages without React get the same.",
+      "try": "Open the board at a desk width: the last column fades. Scroll the board: the first one fades.",
+      "records": [
+        "P-09",
+        "Δ-316"
+      ],
+      "page": "?page=ops-board&design=operations",
+      "views": [
+        "light",
+        "dark",
+        "phone"
+      ],
+      "images": [
+        {
+          "src": "v5-2-0/s3-board-before-light-1280.png",
+          "label": "Before, 1280: the fourth column is cut with no sign"
+        },
+        {
+          "src": "v5-2-0/s3-board-after-light-1280.png",
+          "label": "After, 1280: it fades out"
+        },
+        {
+          "src": "v5-2-0/s3-board-before-dark-1280.png",
+          "label": "Before, 1280, dark"
+        },
+        {
+          "src": "v5-2-0/s3-board-after-dark-1280.png",
+          "label": "After, 1280, dark"
+        },
+        {
+          "src": "v5-2-0/s3-board-before-light-375.png",
+          "label": "Before, phone"
+        },
+        {
+          "src": "v5-2-0/s3-board-after-light-375.png",
+          "label": "After, phone"
+        }
+      ]
+    },
+    {
+      "id": "v520-nav-chevrons",
+      "group": "navigation",
+      "kind": "change",
+      "title": "In the side menu, an open group's arrow shows only on hover",
+      "what": "In the side menu, the small arrow beside an open group's title now shows only when the pointer is on the title or the keys reach it. A closed group keeps its arrow, so it is still clear it opens. On a phone or a tablet, with no hover, the arrow always shows. Pages without React get the same.",
+      "try": "At a desk width, hover a group's title in the side menu: its arrow appears. Move away: it goes.",
+      "records": [
+        "P-08",
+        "Δ-317"
+      ],
+      "page": "?page=ops-queue&design=operations",
+      "views": [
+        "light",
+        "dark"
+      ],
+      "images": [
+        {
+          "src": "v5-2-0/s3-queue-nav-hover-before-light-1280.png",
+          "label": "Before: every open group shows its arrow"
+        },
+        {
+          "src": "v5-2-0/s3-queue-after-light-1280.png",
+          "label": "After, at rest: no arrow beside an open group"
+        },
+        {
+          "src": "v5-2-0/s3-queue-nav-hover-after-light-1280.png",
+          "label": "After, the pointer on a group's title: its arrow shows"
+        }
+      ]
+    },
+    {
+      "id": "v520-disclosure",
+      "group": "navigation",
+      "kind": "change",
+      "title": "A heading that opens leads with its arrow",
+      "what": "In the work tools, a heading that shows or hides the text under it now starts with its arrow, before the words, as the list groups do. An arrow at the end of a line looked like a link to another page. The shop pages keep the arrow at the end, for questions and answers.",
+      "try": "Open and close a heading: the arrow turns, and the words never move.",
+      "records": [
+        "Q-09",
+        "Δ-318"
+      ],
+      "page": "?component=disclosure&quadrants=1",
+      "views": [
+        "light",
+        "dark",
+        "phone"
+      ],
+      "images": [
+        {
+          "src": "v5-2-0/s3-disclosure-before-1280.png",
+          "label": "Before, 1280: the arrow at the end, in both profiles"
+        },
+        {
+          "src": "v5-2-0/s3-disclosure-after-1280.png",
+          "label": "After, 1280: the arrow first in the work tools, at the end on the shop pages"
+        },
+        {
+          "src": "v5-2-0/s3-disclosure-before-375.png",
+          "label": "Before, phone"
+        },
+        {
+          "src": "v5-2-0/s3-disclosure-after-375.png",
+          "label": "After, phone"
+        }
+      ]
+    },
+    {
+      "id": "v520-appearance",
+      "group": "choices",
+      "kind": "question",
+      "title": "The Appearance setting: one ready-made section, one order, one set of words",
+      "what": "Appearance, the setting for light or dark and for the height of rows, is now one ready-made section that every tool uses, with or without React, instead of five tools drawing it five ways. Both choices are buttons side by side. Each choice applies at once and is kept on the device, under the tool's own name, so a choice people made before carries over. A tool with no rows shows only the theme. Which order and words?",
+      "try": "In 'Operations, with Automatique', press Sombre, then Compacte: the frame changes at once. The note under Densité says which screens open compact.",
+      "records": [
+        "D-70",
+        "D-88",
+        "Q-07",
+        "Δ-320"
+      ],
+      "page": "?component=appearance-settings&quadrants=1",
+      "views": [
+        "light",
+        "dark",
+        "phone"
+      ],
+      "options": [
+        {
+          "value": "light-first",
+          "label": "Thème: Clair, Sombre, Système. Densité: Standard, Compacte, with Automatique first where a screen opens compact. In English: Light, Dark, System; Automatic, Standard, Compact (Recommended)",
+          "recommended": true,
+          "asBuilt": true
+        },
+        {
+          "value": "system-first",
+          "label": "Thème: Système, Clair, Sombre, as Parquet has it; the density as in the first"
+        },
+        {
+          "value": "density-words",
+          "label": "The first order, with the density named by its height: 44 px, 36 px"
+        }
+      ],
+      "images": [
+        {
+          "src": "v5-2-0/s3-appearance-after-1280.png",
+          "label": "After, 1280: the section in each theme, then the same section written without React"
+        },
+        {
+          "src": "v5-2-0/s3-appearance-after-375.png",
+          "label": "After, phone"
+        }
+      ]
+    },
+    {
+      "id": "v520-choice-rows",
+      "group": "choices",
+      "kind": "change",
+      "title": "Priced options read as one box with lines between them",
+      "what": "In the work tools, a list of options chosen by what each carries, such as a placement and its price, now shows as one box with thin lines between the options, as a table does, instead of a separate box for each. The shop pages keep a box for each.",
+      "try": "In 'Rows as one group', press another placement: the chosen one is marked, and the lines stay in place.",
+      "records": [
+        "Q-02",
+        "Δ-319"
+      ],
+      "page": "?component=choice-group&quadrants=1",
+      "views": [
+        "light",
+        "dark",
+        "phone"
+      ],
+      "images": [
+        {
+          "src": "v5-2-0/s3-choice-rows-before-1280.png",
+          "label": "Before, 1280: a box for each option"
+        },
+        {
+          "src": "v5-2-0/s3-choice-rows-after-1280.png",
+          "label": "After, 1280: one box with lines between, in the work tools"
+        },
+        {
+          "src": "v5-2-0/s3-choice-rows-before-375.png",
+          "label": "Before, phone"
+        },
+        {
+          "src": "v5-2-0/s3-choice-rows-after-375.png",
+          "label": "After, phone"
+        }
+      ]
+    },
+    {
+      "id": "dark-tones",
+      "group": "dark",
+      "kind": "question",
+      "title": "Dark mode: fills a step lighter, lines a step quieter",
+      "what": "In the dark work screens the open row, cards in the side panel and the board's columns were almost invisible, while the lines between rows were the loudest thing on screen. The fills are now a little lighter and the lines a little darker, and a card in the side panel sits lighter than the panel instead of sinking into it.",
+      "try": "Look at the open row in the queue, then the board's columns and the table's row lines.",
+      "records": [
+        "P-05",
+        "Δ-287"
+      ],
+      "page": "?page=ops-queue&design=operations",
+      "views": [
+        "dark",
+        "phone"
+      ],
+      "options": [
+        {
+          "value": "as-built",
+          "label": "All five changes, the open row as light as the other states allow (Recommended)",
+          "description": "The open row is a little softer than the review asked: any lighter and a ticked row would look like a pressed one.",
+          "recommended": true,
+          "asBuilt": true
+        },
+        {
+          "value": "review",
+          "label": "All five changes, with the review's lighter open row",
+          "description": "The open row stands out a touch more, but a ticked row and a pressed row then look almost the same."
+        },
+        {
+          "value": "rows-and-lines",
+          "label": "Only the open row and the lines",
+          "description": "Cards in the side panel stay darker than the panel and the board's columns stay faint."
+        }
+      ],
+      "images": [
+        {
+          "src": "v5-2-0/s4-dark-tones-dark-before.png",
+          "label": "Before: the queue in dark (v5.1.0)"
+        },
+        {
+          "src": "v5-2-0/s4-dark-tones-dark.png",
+          "label": "After: the queue in dark"
+        },
+        {
+          "src": "v5-2-0/s4-dark-tones-dark-board-before.png",
+          "label": "Before: the board in dark"
+        },
+        {
+          "src": "v5-2-0/s4-dark-tones-dark-board.png",
+          "label": "After: the board in dark"
+        },
+        {
+          "src": "v5-2-0/s4-dark-tones-dark-table-before.png",
+          "label": "Before: the table in dark"
+        },
+        {
+          "src": "v5-2-0/s4-dark-tones-dark-table.png",
+          "label": "After: the table in dark"
+        },
+        {
+          "src": "v5-2-0/s4-dark-tones-dark-floor-before.png",
+          "label": "Before: the floor in dark, cards in the side panel"
+        },
+        {
+          "src": "v5-2-0/s4-dark-tones-dark-floor.png",
+          "label": "After: the floor in dark"
+        },
+        {
+          "src": "v5-2-0/s4-dark-tones-phone-before.png",
+          "label": "Before: the queue on a phone, dark"
+        },
+        {
+          "src": "v5-2-0/s4-dark-tones-phone.png",
+          "label": "After: the queue on a phone, dark"
+        }
+      ]
+    },
+    {
+      "id": "v520-queue-band",
+      "group": "pages",
+      "kind": "change",
+      "title": "The job queue drops its key legend and its sort sentence",
+      "what": "Above the jobs, the line '14 jobs, soonest due first' and the five key boxes (J, K, X, Enter, Esc) are gone: the order is in the Display menu, and the keys are in the command menu (Ctrl+K) and still work. When a filter or a search is set, a short line says what is left, such as '3 of 14 jobs'. When nothing is left, the empty message speaks alone.",
+      "try": "Open the job queue: the jobs start right under the views. Add the filter Method is DTF: '6 of 14 jobs' shows.",
+      "records": [
+        "P-04"
+      ],
+      "page": "?page=ops-queue&design=operations",
+      "views": [
+        "light",
+        "dark"
+      ],
+      "images": [
+        {
+          "src": "v5-2-0/s3-queue-before-light-1280.png",
+          "label": "Before, 1280: the count, the sort and five key boxes"
+        },
+        {
+          "src": "v5-2-0/s3-queue-after-light-1280.png",
+          "label": "After, 1280: the jobs start under the views"
+        },
+        {
+          "src": "v5-2-0/s3-queue-filtered-before-light-1280.png",
+          "label": "Before, a filter set"
+        },
+        {
+          "src": "v5-2-0/s3-queue-filtered-after-light-1280.png",
+          "label": "After, a filter set: '6 of 14 jobs'"
+        },
+        {
+          "src": "v5-2-0/s3-queue-before-light-375.png",
+          "label": "Before, phone: the count and the sort"
+        },
+        {
+          "src": "v5-2-0/s3-queue-after-light-375.png",
+          "label": "After, phone"
+        }
+      ]
+    },
+    {
+      "id": "v520-list-inset",
+      "group": "pages",
+      "kind": "change",
+      "title": "The job list starts at the same edge as every list",
+      "what": "The jobs started 12 pixels from the edge, the other lists 16. The job list, its views, its filters and its count now start at 16, on a phone and at a desk, so one edge runs down the page. On a phone the cost lines start at the same edge, where they sat twice as far in, and their small menu button no longer makes each line taller.",
+      "try": "On a phone, open the job queue: the views, the first job and the page title start at one edge. Then open the costs: each line starts under the page title.",
+      "records": [
+        "P-10"
+      ],
+      "page": "?page=ops-queue&design=operations",
+      "views": [
+        "phone",
+        "light"
+      ],
+      "images": [
+        {
+          "src": "v5-2-0/s3-queue-before-light-375.png",
+          "label": "Before, phone: the jobs start at 12"
+        },
+        {
+          "src": "v5-2-0/s3-queue-after-light-375.png",
+          "label": "After, phone: at 16, with the rest of the page"
+        },
+        {
+          "src": "v5-2-0/s3-queue-after-light-1280.png",
+          "label": "After, 1280"
+        },
+        {
+          "src": "v5-2-0/s1-cost-grid-before-375.png",
+          "label": "Before, phone: the cost lines start at 32, each line 82 high"
+        },
+        {
+          "src": "v5-2-0/lead-costs-375.png",
+          "label": "After, phone: the cost lines start at 16, each line 70 high"
+        }
+      ]
+    },
+    {
+      "id": "v520-queue-owner-phone",
+      "group": "pages",
+      "kind": "change",
+      "title": "On a phone, a job's owner is its round initial alone",
+      "what": "On a phone each job showed its owner's name, so the status beside it moved with the name's length and the column zigzagged. The owner now shows as its round initial alone, so the statuses line up. The name is still read aloud, and the side panel shows it in full. At a desk nothing changes.",
+      "try": "On a phone, open the job queue: the statuses line up down the list. Press an owner: the choice still names it.",
+      "records": [
+        "P-19"
+      ],
+      "page": "?page=ops-queue&design=operations",
+      "views": [
+        "phone",
+        "dark"
+      ],
+      "images": [
+        {
+          "src": "v5-2-0/s3-queue-before-light-375.png",
+          "label": "Before, phone: the status moves with the owner's name"
+        },
+        {
+          "src": "v5-2-0/s3-queue-after-light-375.png",
+          "label": "After, phone: the initial alone, the statuses in line"
+        },
+        {
+          "src": "v5-2-0/s3-queue-before-dark-375.png",
+          "label": "Before, phone, dark"
+        },
+        {
+          "src": "v5-2-0/s3-queue-after-dark-375.png",
+          "label": "After, phone, dark"
+        }
+      ]
+    },
+    {
+      "id": "v520-queue-tones",
+      "group": "pages",
+      "kind": "change",
+      "title": "'Blanks ordered' and 'In production' no longer share a colour",
+      "what": "In the job queue, 'Blanks ordered' and 'In production' both showed in purple. 'Blanks ordered' now takes blue, as 'Quote sent' does: both wait on someone else. The words still say each status.",
+      "try": "Open the job queue: 'Blanks ordered' is blue, 'In production' purple.",
+      "records": [
+        "v5.2.0 review, small notes"
+      ],
+      "page": "?page=ops-queue&design=operations",
+      "views": [
+        "light",
+        "dark"
+      ],
+      "images": [
+        {
+          "src": "v5-2-0/s3-queue-before-light-1280.png",
+          "label": "Before, 1280: two purple statuses"
+        },
+        {
+          "src": "v5-2-0/s3-queue-after-light-1280.png",
+          "label": "After, 1280"
+        },
+        {
+          "src": "v5-2-0/s3-queue-before-dark-1280.png",
+          "label": "Before, 1280, dark"
+        },
+        {
+          "src": "v5-2-0/s3-queue-after-dark-1280.png",
+          "label": "After, 1280, dark"
+        }
+      ]
+    },
+    {
+      "id": "v520-floor",
+      "group": "pages",
+      "kind": "change",
+      "title": "The press screen: steps two by two, a larger settings title, and only the waiting jobs tagged",
+      "what": "On the press screen, a phone no longer leaves the last step alone on a line: the steps go two by two. 'Press settings' is now as large as its own values, since it is read from across the room. In 'Next in queue', a job that is ready shows no tag; only a job that waits, such as one waiting on patches, says so, and the rows have more room.",
+      "try": "On a phone, open the press screen: the four steps sit in two rows of two. In 'Next in queue', only one job carries a tag.",
+      "records": [
+        "P-24",
+        "Δ-321"
+      ],
+      "page": "?page=ops-floor&design=operations",
+      "views": [
+        "light",
+        "dark",
+        "phone"
+      ],
+      "images": [
+        {
+          "src": "v5-2-0/s3-floor-before-light-1280.png",
+          "label": "Before, 1280"
+        },
+        {
+          "src": "v5-2-0/s3-floor-after-light-1280.png",
+          "label": "After, 1280"
+        },
+        {
+          "src": "v5-2-0/s3-floor-before-dark-1280.png",
+          "label": "Before, 1280, dark"
+        },
+        {
+          "src": "v5-2-0/s3-floor-after-dark-1280.png",
+          "label": "After, 1280, dark"
+        },
+        {
+          "src": "v5-2-0/s3-floor-before-light-375.png",
+          "label": "Before, phone: 'Pack' alone on a line"
+        },
+        {
+          "src": "v5-2-0/s3-floor-after-light-375.png",
+          "label": "After, phone: two by two"
+        }
+      ]
+    },
+    {
+      "id": "static-filter-drawer",
+      "group": "static",
+      "kind": "change",
+      "title": "On a phone, filters fold into one button on pages without React",
+      "what": "On a phone, the filter row of a page without React (the generated pages and the small tools) now folds into one « Filtres (2) » button. It opens a sheet from the bottom with the filters, « Effacer » and « Terminé », as the React lists already do. From tablet width up the row is as before.",
+      "try": "On the phone frame, press « Filtres (2) » above the orders.",
+      "records": [
+        "Q-08",
+        "Δ-294"
+      ],
+      "page": "?component=page-canvas&quadrants=1",
+      "views": [
+        "light",
+        "phone"
+      ],
+      "images": [
+        {
+          "src": "v5-2-0/s4-static-filter-drawer-phone-before-tool.png",
+          "label": "Before: a tool's filters stacked on a phone"
+        },
+        {
+          "src": "v5-2-0/s4-static-filter-drawer-phone.png",
+          "label": "After: one button"
+        },
+        {
+          "src": "v5-2-0/s4-static-filter-drawer-phone-open.png",
+          "label": "After: the sheet, open"
+        },
+        {
+          "src": "v5-2-0/s4-static-filter-drawer-light.png",
+          "label": "From tablet width up: the row as before"
+        }
+      ]
+    },
+    {
+      "id": "static-divided-list",
+      "group": "static",
+      "kind": "change",
+      "title": "Phone lists of cards or people get thin lines between them",
+      "what": "A list of people or cards on a phone, not one of the job lists, can now take the same thin line between items that the job lists got in v5.1.0, so one item's second line never reads as the next item. From tablet width up there is no line.",
+      "try": "On the phone frame, look at « Personnes inscrites ».",
+      "records": [
+        "Q-04",
+        "D-118",
+        "Δ-295"
+      ],
+      "page": "?component=page-canvas&quadrants=1",
+      "views": [
+        "light",
+        "phone"
+      ],
+      "images": [
+        {
+          "src": "v5-2-0/s4-static-divided-list-phone-before-tool.png",
+          "label": "Before: Boutique's people on a phone"
+        },
+        {
+          "src": "v5-2-0/s4-static-divided-list-phone-before.png",
+          "label": "Before: the same list without lines"
+        },
+        {
+          "src": "v5-2-0/s4-static-divided-list-phone.png",
+          "label": "After: on a phone"
+        },
+        {
+          "src": "v5-2-0/s4-static-divided-list-dark.png",
+          "label": "After: on a phone, dark"
+        },
+        {
+          "src": "v5-2-0/s4-static-divided-list-light.png",
+          "label": "From tablet width up: no line"
+        }
+      ]
+    },
+    {
+      "id": "static-row-space",
+      "group": "static",
+      "kind": "change",
+      "title": "In a row that opens nothing, the keyboard reaches its button",
+      "what": "In a list row that opens nothing, such as a machine with its « Arrêter » button, Tab now reaches the button after the row's name, and Space on the name presses it. Before, the keyboard could not reach the button at all.",
+      "try": "Press Tab to the machine row in « Nothing to open », then Space.",
+      "records": [
+        "Q-13",
+        "Δ-296"
+      ],
+      "page": "?component=list-row&quadrants=1",
+      "views": [
+        "light"
+      ],
+      "images": [
+        {
+          "src": "v5-2-0/s4-static-row-space-light-before.png",
+          "label": "The row's name focused: before, Space did nothing"
+        },
+        {
+          "src": "v5-2-0/s4-static-row-space-light.png",
+          "label": "After: Space pressed « Arrêter »"
+        }
+      ]
+    },
+    {
+      "id": "static-helpers",
+      "group": "static",
+      "kind": "batch",
+      "title": "The kit writes four more parts for pages without React",
+      "what": "Pages and Parquet wrote the code for these parts by hand, so they drifted from the kit at each release. The kit now writes them, for the tools in JavaScript and in Python, exactly as it draws them.",
+      "records": [
+        "Q-16",
+        "Δ-297"
+      ],
+      "lines": [
+        "Breadcrumbs: the path to a page, its last step the page itself.",
+        "Specification lists, with a compact form for a record's facts.",
+        "Page numbers: links to each page, or buttons for the page's own script, with « Page 5 sur 12 » on a phone.",
+        "List rows: a link, a button or a plain row, with its second line and its buttons."
+      ]
+    }
+  ]
+}
