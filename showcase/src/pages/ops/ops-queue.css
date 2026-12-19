@@ -55,6 +55,11 @@
    width and the status, the column people scan, no longer zigzags with the name's length. The name
    leaves the sight only: the Picker is still named "Owner: Théo", and the peek shows it in full. */
 @container ud-list-rows (max-width: 39.98rem) {
+  /* The avatar alone is 24px: the button keeps the control's width, 44 on touch (D-69). */
+  .oq-owner.oq-owner {
+    min-inline-size: var(--control-height, 2.75rem);
+    justify-content: center;
+  }
   .oq-owner [data-slot="avatar"] { display: inline-flex; }
   .oq-owner .oq-person-name {
     position: absolute;

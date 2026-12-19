@@ -61,6 +61,8 @@ describe("the queue's phone rows (P-19)", () => {
     const name = rule(stacked, '.oq-owner .oq-person-name')
     expect(name).toMatch(/clip-path:\s*inset\(50%\)/)
     expect(name).toMatch(/position:\s*absolute/)
+    // The avatar alone is 24px: the owner's button keeps the control's width, 44 on touch (D-69).
+    expect(rule(stacked, ".oq-owner.oq-owner")).toMatch(/min-inline-size:\s*var\(--control-height/)
   })
 })
 
