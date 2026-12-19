@@ -599,7 +599,9 @@ export interface PeekTitleProps extends React.HTMLAttributes<HTMLHeadingElement>
 }
 
 // The title: the code in mono, then the title, h2 16/600. It names the peek and takes the focus a
-// press gives it (tabindex -1); in the drawer it is the dialog's title.
+// press gives it (tabindex -1); in the drawer it is the dialog's title. It draws no ring (v5.2.0,
+// P-23): a person cannot act on a heading, and WCAG 2.4.7 covers the parts a keyboard operates. Its
+// transparent outline wins over the browser's own ring (never outline-none: see test-registry.mjs).
 const PeekTitle = React.forwardRef<HTMLHeadingElement, PeekTitleProps>(({ children, className, code, ...props }, ref) => {
   const context = React.useContext(PeekContext)
   const setRef = (node: HTMLHeadingElement | null) => {
@@ -607,7 +609,7 @@ const PeekTitle = React.forwardRef<HTMLHeadingElement, PeekTitleProps>(({ childr
     setPeekRef(ref, node)
   }
   const titleClasses = cn(
-    "m-0 text-[length:1rem] font-semibold leading-[1.5rem] [font-family:var(--font-display)] [outline:2px_solid_transparent] focus-visible:[outline:var(--focus-ring-width,2px)_solid_var(--interactive-focus)] focus-visible:[outline-offset:var(--focus-ring-offset,2px)]",
+    "m-0 text-[length:1rem] font-semibold leading-[1.5rem] [font-family:var(--font-display)] [outline:2px_solid_transparent]",
     className,
   )
   const title =

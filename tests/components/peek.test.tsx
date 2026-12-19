@@ -504,3 +504,23 @@ describe("the header's edge (v5.2.0, P-13, Q-10)", () => {
     }
   })
 })
+
+// v5.2.0 (P-23): the title takes the focus a press or the address gives it (tabindex -1), so a screen
+// reader starts there, but a person cannot act on a heading: it draws no ring, which at 1px from the
+// letters looked like an error. WCAG 2.4.7 covers the parts a keyboard operates; the title is not one.
+describe("the title's focus (v5.2.0, P-23)", () => {
+  it("takes the focus with no ring, docked and in the drawer", async () => {
+    const { unmount } = render(<Harness initial="?item=J-1" mode="docked" />)
+    const docked = document.querySelector<HTMLElement>('[data-slot="peek-title"]')!
+    expect(docked).toHaveAttribute("tabindex", "-1")
+    // A transparent outline, which wins over the browser's own ring, and none drawn on focus.
+    expect(docked.className).toContain("[outline:2px_solid_transparent]")
+    expect(docked.className).not.toContain("focus-visible:[outline")
+    unmount()
+    render(<Harness initial="?item=J-3" mode="drawer" />)
+    await screen.findByRole("dialog", { name: "60 tuques" })
+    const drawer = document.querySelector<HTMLElement>('[data-slot="peek-title"]')!
+    expect(drawer.className).toContain("[outline:2px_solid_transparent]")
+    expect(drawer.className).not.toContain("focus-visible:[outline")
+  })
+})
