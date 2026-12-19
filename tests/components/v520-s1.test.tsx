@@ -386,3 +386,93 @@ describe("the ticked row's tag sits on the card", () => {
     expect(container.querySelector('[data-slot="table-row"]')!.className).toContain("[&[data-state=selected]_[data-slot=badge][data-variant=subtle]]:bg-[var(--card)]")
   })
 })
+
+// P-15 (handed over by slice s2; the code is EditGrid's): the cost grid. A locked row's words start
+// where every row's do, the lock at the cell's end (a figure's at its start, so the figures keep their
+// edge); a computed total is a figure to read, in the text colour at weight 500; on a phone the lock is
+// trailing meta, so a locked row does not indent; the grid fills its pane, its last column taking the
+// rest (the widths stay minimums).
+describe("P-15: the cost grid", () => {
+  type CostLine = { id: string; line: string; qty: number | null; unit: number | null; invoice?: string }
+  const costCol = editGridColumns<CostLine>()
+  const COST_COLUMNS = costCol.columns([
+    costCol.accessor("line", { meta: { label: "Ligne", kind: "text", width: 200 } }),
+    costCol.accessor("qty", { meta: { label: "Qté", kind: "number", width: 96 } }),
+    costCol.accessor((line) => (line.qty ?? 0) * (line.unit ?? 0), { id: "total", meta: { label: "Total", kind: "computed", format: "money", width: 128 } }),
+  ])
+  const LINES: CostLine[] = [
+    { id: "a", line: "Broderie poitrine", qty: 24, unit: 4.5 },
+    { id: "b", line: "Mise en place", qty: 1, unit: 35, invoice: "F-1042" },
+  ]
+  const Costs = () => (
+    <EditGrid<CostLine>
+      aria-label="Coûts"
+      data={LINES}
+      columns={COST_COLUMNS}
+      getRowId={(line) => line.id}
+      locked={(line) => (line.invoice ? `Facturée sur ${line.invoice}` : null)}
+      onCommit={() => undefined}
+    />
+  )
+  const desk = () => vi.stubGlobal("matchMedia", (query: string) => ({ matches: query.includes("min-width: 768px"), media: query, addEventListener() {}, removeEventListener() {} }))
+  const gridCell = (row: number, column: number) => document.querySelector<HTMLElement>(`[data-grid-row="${row}"][data-grid-col="${column}"]`)!
+
+  afterEach(() => vi.unstubAllGlobals())
+
+  it("puts the row's lock after its words, at the cell's end; before a figure, so the figures keep their edge", () => {
+    desk()
+    const { unmount } = render(<Costs />)
+    // The lock is the row heading's, the first cell's.
+    const text = gridCell(2, 0)
+    const value = text.querySelector("[data-grid-value]")!
+    const lock = within(text).getByRole("button", { name: "Facturée sur F-1042" })
+    expect(value.compareDocumentPosition(lock) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(lock.className).toContain("ml-auto")
+    expect(lock.className).not.toContain("-ml-2")
+    unmount()
+    // A grid whose row heading is a figure: the lock takes the cell's start.
+    render(
+      <EditGrid<CostLine>
+        aria-label="Coûts"
+        data={LINES}
+        columns={costCol.columns([costCol.accessor("qty", { meta: { label: "Qté", kind: "number", width: 96 } }), costCol.accessor("line", { meta: { label: "Ligne", kind: "text", width: 200 } })])}
+        getRowId={(line) => line.id}
+        locked={(line) => (line.invoice ? `Facturée sur ${line.invoice}` : null)}
+        onCommit={() => undefined}
+      />,
+    )
+    const figure = within(gridCell(2, 0)).getByRole("button", { name: "Facturée sur F-1042" })
+    expect(figure.className).toContain("order-first")
+    expect(figure.className).toContain("mr-auto")
+  })
+
+  it("draws a computed total in the text colour at weight 500, never muted", () => {
+    desk()
+    render(<Costs />)
+    const total = gridCell(1, 2)
+    expect(total).toHaveAttribute("data-kind", "computed")
+    expect(total.className).toContain("font-medium")
+    expect(total.className).not.toContain("text-[var(--muted-foreground)]")
+  })
+
+  it("lets the grid fill its pane, the last column taking the rest, the widths as minimums", () => {
+    desk()
+    render(<Costs />)
+    const table = document.querySelector<HTMLElement>("table[data-edit-grid]")!
+    expect(table.style.width).toBe("100%")
+    expect(table.style.minWidth).toBe("424px")
+    const cols = [...document.querySelectorAll<HTMLElement>("colgroup col")]
+    expect(cols.map((col) => col.style.width)).toEqual(["200px", "96px", ""])
+  })
+
+  it("on a phone puts the lock in the row's trailing meta, not before its title", () => {
+    vi.stubGlobal("matchMedia", (query: string) => ({ matches: false, media: query, addEventListener() {}, removeEventListener() {} }))
+    const { container } = render(<Costs />)
+    const rows = [...container.querySelectorAll('[data-slot="edit-grid-list"] [data-slot="list-row"]')]
+    expect(rows).toHaveLength(2)
+    const locked = rows[1]
+    expect(locked.querySelector(".ud-list-row-lead")).toBeNull()
+    expect(locked.querySelector('[data-slot="list-row-meta"] svg.lucide-lock')).not.toBeNull()
+    expect(screen.getByRole("button", { name: "Mise en place" })).toHaveAccessibleDescription(/Facturée sur F-1042/)
+  })
+})
