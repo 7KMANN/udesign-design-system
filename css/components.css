@@ -3977,3 +3977,8 @@ select.ud-filter-chip-op { text-align: center; text-align-last: center; }
 .ud-appearance-field > .ud-choice-group { inline-size: auto; max-inline-size: 100%; }
 .ud-appearance-label { font-weight: var(--fw-medium); }
 .ud-appearance-switch { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-4); }
+/* The switch's help is a note, the size of the notes under Thème and Densité. */
+.ud-appearance-switch .ud-appearance-description {
+  font-size: var(--text-sm, 0.875rem);
+  line-height: 1.625;
+}

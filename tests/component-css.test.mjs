@@ -1243,4 +1243,6 @@ test("the Appearance section lays its title, fields and switch on the spacing ro
   assert.match(rule(".ud-appearance-field"), /gap:\s*var\(--space-2\)/)
   assert.match(rule(".ud-appearance-description"), /color:\s*var\(--muted-foreground\)/)
   assert.match(rule(".ud-appearance-switch"), /justify-content:\s*space-between/)
+  // The switch's help is a note, the size of the notes under Thème and Densité, not the section's lead.
+  assert.match(rule(".ud-appearance-switch .ud-appearance-description"), /font-size:\s*var\(--text-sm, 0\.875rem\)/)
 })

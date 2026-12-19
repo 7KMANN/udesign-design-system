@@ -54,7 +54,7 @@ export default examplePage({
       render: () => (
         <FramedExample component="appearance-settings" example="Operations, with Automatique" title="AppearanceSettings in operations, with a screen that opens compact" pin="operations" height="34rem">
           <InFrame>
-            <AppearanceSettings compactScreens={COMPACT} />
+            <AppearanceSettings lang="fr" compactScreens={COMPACT} />
           </InFrame>
         </FramedExample>
       ),
@@ -65,7 +65,7 @@ export default examplePage({
       render: () => (
         <FramedExample component="appearance-settings" example="No density" title="AppearanceSettings with density={false}" pin="presentation" height="18rem">
           <InFrame>
-            <AppearanceSettings density={false} />
+            <AppearanceSettings lang="fr" density={false} />
           </InFrame>
         </FramedExample>
       ),
@@ -80,7 +80,7 @@ export default examplePage({
               <DialogContent>
                 <DialogTitle>Apparence</DialogTitle>
                 <DialogDescription>S’applique à tout l’outil, sur cet appareil.</DialogDescription>
-                <AppearanceSettings heading={false} />
+                <AppearanceSettings lang="fr" heading={false} />
               </DialogContent>
             </Dialog>
           </InFrame>
