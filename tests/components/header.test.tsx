@@ -1,7 +1,7 @@
 import * as React from "react"
 import fs from "node:fs"
 import path from "node:path"
-import { render, screen, within } from "@testing-library/react"
+import { render, screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import axe from "axe-core"
 import { afterEach, describe, expect, it, vi } from "vitest"
@@ -101,7 +101,8 @@ describe("Breadcrumbs (W4-19)", () => {
     expect(chevron).toHaveAttribute("data-slot", "breadcrumbs-menu")
     expect(chevron.closest("li")).toHaveTextContent("En production")
     await user.click(chevron)
-    expect(chevron).toHaveAttribute("aria-expanded", "true")
+    // The menu opens a tick after the click returns (Base UI), so wait for it rather than read it at once.
+    await waitFor(() => expect(chevron).toHaveAttribute("aria-expanded", "true"))
     await user.click(await screen.findByRole("menuitem", { name: "En retard" }))
     expect(pick).toHaveBeenCalledTimes(1)
   })

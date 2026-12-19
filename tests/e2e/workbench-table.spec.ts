@@ -318,6 +318,9 @@ test("a sortable header is a ghost button with its arrow, and aria-sort names th
       const style = getComputedStyle(el)
       return { height: el.getBoundingClientRect().height, fill: style.backgroundColor, colour: style.color }
     })
-  expect(await looks(statik, 'th[aria-sort] .ud-table-sort')).toEqual(await looks(react, 'th[aria-sort] button'))
-  expect(await looks(statik, "th:not([aria-sort]) .ud-table-sort")).toEqual(await looks(react, "th:not([aria-sort]) button"))
+  // The clicked button's hover fill fades out after the mouse leaves (its colour transition), so read
+  // the React side until it rests rather than once: a read mid-fade sees a fill the static one never has.
+  const rest = { sorted: await looks(statik, "th[aria-sort] .ud-table-sort"), unsorted: await looks(statik, "th:not([aria-sort]) .ud-table-sort") }
+  await expect.poll(() => looks(react, "th[aria-sort] button")).toEqual(rest.sorted)
+  await expect.poll(() => looks(react, "th:not([aria-sort]) button")).toEqual(rest.unsorted)
 })
