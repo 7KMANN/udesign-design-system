@@ -258,3 +258,18 @@ edit is the lead's or s1's; here is what it needs, line numbers at `db761fc`.
 - **Pictures for its approval item:** `ops-costs` at 1280 and 375, light; before shots are
   `ops-costs-light-1280` and `ops-costs-light-375-t01` in the v5.2.0 review folder. I wrote no
   approval item for P-15, since its pictures can only be shot once the fix is in.
+
+## Trivia: the record's total band in dark
+
+- **Cause:** the tfoot's band is `--muted` (static `.ud-table tfoot`, React `TableFooter`). In
+  operations light `--muted` is the card's own stone, so the band vanished; in dark it is a step
+  lighter than the card (`#1e1b18` on `#11100e`), so it showed.
+- **Fix:** in a card (`ud-card` or `Card`) the band takes the card's own fill (`background: none`),
+  and the total is marked by its 1px rule and its weight, in both themes. Checked in a browser on
+  OpsRecord: the rule is 1px solid in light and dark (the table collapses its borders), the band
+  transparent.
+- **Decision I made:** "align it with --muted in both" could also mean a visible band in both. On a
+  card in the panel no token gives `--muted`'s step in light, so the band goes in both. The other
+  way: `--canvas-hover` as the band in a card, a step off the card in both themes.
+- **CHANGELOG, Fixed:** a table's total row in a card looks the same in light and dark: the card's
+  fill, its 1px rule and its weight.

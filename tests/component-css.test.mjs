@@ -1203,7 +1203,7 @@ test("the metric group: one surface, cells parted by 1px row dividers by the roo
 })
 
 // v5.2.0 (P-11): the record's sidebar rule starts at the line above the record, and a table in a card
-// keeps the card's inset.
+// keeps the card's inset. Trivia: the total band in a card is the card's own fill in both themes.
 test("the record carries its own top inset on its columns, and a table in a card lines up with the card (v5.2.0, P-11)", () => {
   const plain = css.replace(/\/\*[\s\S]*?\*\//g, "")
   const wide = plain.match(/@media \(min-width: 1024px\) \{\s*\.ud-record \{[\s\S]*?\n\}/)?.[0] ?? ""
@@ -1213,4 +1213,6 @@ test("the record carries its own top inset on its columns, and a table in a card
   // A table in a card: its first and last cells take the card's inset, the static table and the React one.
   assert.match(plain, /:where\(\.ud-card, \[data-slot="card"\]\) :is\(\.ud-table, \[data-slot="table"\]\) :is\(th, td\):first-child \{ padding-inline-start: var\(--surface-padding, 1rem\); \}/)
   assert.match(plain, /:where\(\.ud-card, \[data-slot="card"\]\) :is\(\.ud-table, \[data-slot="table"\]\) :is\(th, td\):last-child \{ padding-inline-end: var\(--surface-padding, 1rem\); \}/)
+  // The total band: in a card, the card's fill and the 1px rule above it, in light and dark alike.
+  assert.match(plain, /:where\(\.ud-card, \[data-slot="card"\]\) :is\(\.ud-table tfoot, \[data-slot="table-footer"\]\) \{ background: none; \}/)
 })

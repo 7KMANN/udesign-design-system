@@ -3022,9 +3022,12 @@ html:has(.ud-dialog:modal, .ud-sheet:modal) { overflow: hidden; }
 
 /* A table in a card (v5.2.0, P-11): its first and last cells take the card's inset, so the table's
    words line up with the card's title and its figures end where the card's text does (they sat 4px
-   left of the title at --cell-padding-x). The static table and the React Table alike. */
+   left of the title at --cell-padding-x). The static table and the React Table alike. Its total band
+   (tfoot) takes the card's own fill there, marked by its 1px rule and its weight: --muted is the
+   card's own tone in light and a step lighter in dark, so the band showed in one theme only. */
 :where(.ud-card, [data-slot="card"]) :is(.ud-table, [data-slot="table"]) :is(th, td):first-child { padding-inline-start: var(--surface-padding, 1rem); }
 :where(.ud-card, [data-slot="card"]) :is(.ud-table, [data-slot="table"]) :is(th, td):last-child { padding-inline-end: var(--surface-padding, 1rem); }
+:where(.ud-card, [data-slot="card"]) :is(.ud-table tfoot, [data-slot="table-footer"]) { background: none; }
 
 /* Timeline: what happened to a record, and the comments on it (W4-26; D-101, Δ-209 proposed). The
    React Timeline renders these classes. Each day a heading over an <ol class="ud-timeline-items">;
