@@ -9,6 +9,14 @@ import type { ComponentSpec, MatrixCell } from '../types';
 const CHOICE = ['chosen', 'not chosen', 'unavailable'] as const;
 const VARIANTS = ['button', 'swatch', 'rows', 'segmented'] as const satisfies readonly NonNullable<ChoiceGroupProps['variant']>[];
 
+// A whole group of rows (the rows-group block): what one row per cell cannot show, the edges between rows.
+const ROWS = [
+  { value: 'chest', label: 'Chest', detail: '$4.00' },
+  { value: 'cap', label: 'Cap', detail: '$6.50' },
+  { value: 'sleeve', label: 'Sleeve', detail: '$3.00' },
+  { value: 'back', label: 'Back', detail: '$8.00', disabled: true },
+];
+
 const choiceFor = (cell: MatrixCell): Choice => ({
   value: 'm',
   label: cell.label,
@@ -37,6 +45,7 @@ export default {
     'Δ-271 (proposed): a row may carry a quiet second line under its label, which describes its radio',
     'D-93 (proposed, amends D-49): a few views or modes in a toolbar are segmented; the knob does not slide',
     'D-83 (proposed): the static ud-choice-group runs the same choice-group-core.ts',
+    'v5.2.0 (Q-02): in operations, rows are one group with dividers between them, never a stack of outlined boxes',
     'DESIGN.md Interaction states: selected is more than a colour shift',
   ],
   axes: [
@@ -83,4 +92,17 @@ export default {
     },
   },
   measure: '[role="radio"]',
+  blocks: [
+    {
+      id: 'rows-group',
+      title: 'Rows, a whole group',
+      note: 'Four rows, the second chosen and the last unavailable: the React group, then the static one. In operations they are one group with a line between rows (Q-02); presentation keeps a box per row.',
+      render: (where) => (
+        <div style={{ display: 'grid', gap: 'var(--space-4)', inlineSize: '20rem', maxInlineSize: '100%' }}>
+          <ChoiceGroup aria-label={where ? `Placement, ${where}` : 'Placement'} variant="rows" choices={ROWS} defaultValue="cap" unavailableLabel="unavailable" />
+          <Markup html={staticChoiceGroup({ label: where ? `Placement, static, ${where}` : 'Placement, static', lang: 'en', variant: 'rows', choices: ROWS, value: 'cap' })} />
+        </div>
+      ),
+    },
+  ],
 } satisfies ComponentSpec;

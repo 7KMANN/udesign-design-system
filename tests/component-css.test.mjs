@@ -1178,3 +1178,28 @@ test("a board fades the end that hides columns, and the start once scrolled (v5.
   assert.match(rule(".ud-board[data-overflow-start]"), /mask-image:\s*linear-gradient\(to right, transparent, black var\(--space-8\)\)/)
   assert.match(rule(".ud-board[data-overflow-start][data-overflow-end]"), /mask-image:\s*linear-gradient\(to right, transparent, black var\(--space-8\), black calc\(100% - var\(--space-8\)\), transparent\)/)
 })
+
+// v5.2.0 (Q-02): in operations, rows are one group, not a stack of outlined boxes: one 1px --border
+// edge with --radius corners on the group, no edge on a row, --row-divider between rows; the chosen
+// row keeps its fill and its 5px mark. The same rules draw the React rows and the static ones, through
+// the data-slot and data-variant both write. Presentation keeps its boxed rows (D-59).
+test("operations draws rows as one group with dividers, for the React and the static twin alike (Q-02)", () => {
+  const bare = css.replace(/\/\*[\s\S]*?\*\//g, "")
+  const rule = (selector) => [...bare.matchAll(/([^{}]*)\{([^{}]*)\}/g)].filter((m) => m[1].split(/,(?![^(]*\))/).some((part) => part.trim() === selector)).map((m) => m[2]).join(";")
+  const OPS = ':is([data-design="operations"], .design-operations)'
+  const ITEMS = '[data-slot="choice-group-items"][data-variant="rows"]'
+  const ROW = `${OPS} ${ITEMS} > [data-slot="choice-group-item"]`
+  const group = rule(`${OPS} ${ITEMS}`)
+  assert.match(group, /gap:\s*0/)
+  assert.match(group, /border:\s*1px solid var\(--border\)/)
+  assert.match(group, /border-radius:\s*var\(--radius\)/)
+  const row = rule(ROW)
+  assert.match(row, /border:\s*0/, "no edge on a row, the unavailable one's dash included")
+  assert.match(row, /border-radius:\s*0/)
+  assert.match(row, /box-shadow:\s*none/, "no inset ring on the chosen row inside the group")
+  assert.match(rule(`${ROW} + [data-slot="choice-group-item"]`), /border-block-start:\s*var\(--row-divider-width, 1px\) solid var\(--row-divider\)/)
+  assert.match(rule(`${ROW}:first-child`), /border-start-start-radius:\s*calc\(var\(--radius\) - 1px\)/)
+  assert.match(rule(`${ROW}:last-child`), /border-end-end-radius:\s*calc\(var\(--radius\) - 1px\)/)
+  assert.match(rule(`${ROW}:focus-visible`), /outline-offset:\s*calc\(var\(--focus-ring-width, 2px\) \* -1\)/, "the ring inside the group's edge")
+  assert.doesNotMatch(bare, /data-design="presentation"[^{}]*choice-group-items/, "presentation keeps its boxed rows")
+})

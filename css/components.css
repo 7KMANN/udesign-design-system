@@ -1744,6 +1744,36 @@ html:has(.ud-dialog:modal, .ud-sheet:modal) { overflow: hidden; }
 }
 .ud-choice[aria-checked="true"] .ud-choice-mark { border: 5px solid var(--interactive-selected-border); }
 .ud-choice-group[data-variant="rows"] .ud-choice-label { flex: 1; min-width: min(8ch, 100%); }
+/* v5.2.0 (Q-02): in operations, rows are one group, not a stack of outlined boxes. The group takes one
+   1px --border edge and --radius corners; a row takes no edge of its own (an unavailable row loses its
+   dash, its struck label and its words stay) and --row-divider sits between rows. The chosen row keeps
+   its fill and its 5px mark, which carry the choice beyond colour; the focus ring sits inside the
+   group's edge. Through data-slot and data-variant, which both write, the same rules draw the React rows
+   and the static ones. Presentation keeps its boxed rows (D-59). */
+:is([data-design="operations"], .design-operations) [data-slot="choice-group-items"][data-variant="rows"] {
+  gap: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+:is([data-design="operations"], .design-operations) [data-slot="choice-group-items"][data-variant="rows"] > [data-slot="choice-group-item"] {
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+:is([data-design="operations"], .design-operations) [data-slot="choice-group-items"][data-variant="rows"] > [data-slot="choice-group-item"] + [data-slot="choice-group-item"] {
+  border-block-start: var(--row-divider-width, 1px) solid var(--row-divider);
+}
+:is([data-design="operations"], .design-operations) [data-slot="choice-group-items"][data-variant="rows"] > [data-slot="choice-group-item"]:first-child {
+  border-start-start-radius: calc(var(--radius) - 1px);
+  border-start-end-radius: calc(var(--radius) - 1px);
+}
+:is([data-design="operations"], .design-operations) [data-slot="choice-group-items"][data-variant="rows"] > [data-slot="choice-group-item"]:last-child {
+  border-end-start-radius: calc(var(--radius) - 1px);
+  border-end-end-radius: calc(var(--radius) - 1px);
+}
+:is([data-design="operations"], .design-operations) [data-slot="choice-group-items"][data-variant="rows"] > [data-slot="choice-group-item"]:focus-visible {
+  outline-offset: calc(var(--focus-ring-width, 2px) * -1);
+}
 .ud-choice-detail {
   min-width: 0;
   margin-inline-start: auto;
