@@ -120,3 +120,37 @@ describe("P-03: the table's checks hide at rest", () => {
     expect(root).not.toHaveAttribute("data-selecting")
   })
 })
+
+// P-21: a loading table draws its number columns' bars at the figures' side, so nothing jumps when they
+// come; a loading or empty table draws no select-all box, only the check column's hidden name.
+describe("P-21: loading and empty tables", () => {
+  it("puts a number column's skeleton bar at the end of its cell", () => {
+    const { container } = render(<Jobs loading />)
+    const row = container.querySelector('tbody tr[data-row="skeleton"]')!
+    const cells = [...row.querySelectorAll("td")]
+    // The check cell, then Travail, Client, Qté (a number) and Étape.
+    const qty = cells[3]
+    expect(qty.className).toContain("text-right")
+    expect(qty.querySelector('[data-slot="skeleton"]')!.className).toContain("ml-auto")
+    expect(cells[1].querySelector('[data-slot="skeleton"]')!.className).not.toContain("ml-auto")
+  })
+
+  it.each([
+    ["loading", { loading: true }],
+    ["empty", { rows: [] as Job[], empty: { cause: "no-results" as const, onClear: () => undefined } }],
+  ])("draws no select-all box on a %s table, and keeps the column", (_, props) => {
+    const { container } = render(<Jobs {...props} />)
+    expect(screen.queryByRole("checkbox")).toBeNull()
+    const head = container.querySelector("thead th")!
+    expect(head.className).toContain("w-[calc(max(0px,calc(var(--cell-padding-x,1rem)_-_(var(--control-height)_-_1.25rem)_/_2))_+_var(--control-height))]")
+    expect(head).toHaveTextContent("Sélection")
+    expect(head.querySelector(".sr-only")).not.toBeNull()
+  })
+
+  it("draws the select-all box again once rows come", () => {
+    const { rerender } = render(<Jobs loading />)
+    expect(screen.queryByRole("checkbox", { name: "Sélectionner les lignes affichées" })).toBeNull()
+    rerender(<Jobs />)
+    expect(screen.getByRole("checkbox", { name: "Sélectionner les lignes affichées" })).toBeEnabled()
+  })
+})

@@ -143,6 +143,8 @@ export interface DataTableWords {
   rowNoun: (count: number) => string
   /** The "•••" column's hidden header. */
   actionsColumn: string
+  /** The check column's hidden header while there is nothing to tick (loading, empty): "Sélection". */
+  checkColumn: string
   loadMore: string
   loading: string
   clear: string
@@ -157,6 +159,7 @@ export const DATA_TABLE_WORDS: Record<"fr" | "en", DataTableWords> = {
     actions: (label) => `Actions pour ${label}`,
     rowNoun: (count) => (count === 1 ? "ligne" : "lignes"),
     actionsColumn: "Actions",
+    checkColumn: "Sélection",
     loadMore: "Afficher 100 de plus",
     loading: "Chargement",
     clear: "Effacer les filtres",
@@ -169,6 +172,7 @@ export const DATA_TABLE_WORDS: Record<"fr" | "en", DataTableWords> = {
     actions: (label) => `Actions for ${label}`,
     rowNoun: (count) => (count === 1 ? "row" : "rows"),
     actionsColumn: "Actions",
+    checkColumn: "Selection",
     loadMore: "Show 100 more",
     loading: "Loading",
     clear: "Clear filters",
@@ -763,13 +767,18 @@ function DataTableInner<TData extends RowData>(
   const head = (
     <TableHeader>
       <TableRow aria-rowindex={virtual || coarsePaged ? 1 : undefined}>
-        {withCheck ? (
+        {withCheck && (loading || order.length === 0) ? (
+          // Nothing to tick (v5.2.0 P-21): no select-all box while the rows load or when there are none,
+          // only the column's hidden name; the cell keeps its width, so nothing moves when they come.
+          <TableHead className={checkCell} sticky={anySticky ? "start" : undefined} stickyOffset={0}>
+            <span className="sr-only">{words.checkColumn}</span>
+          </TableHead>
+        ) : withCheck ? (
           <TableHead className={checkCell} sticky={anySticky ? "start" : undefined} stickyOffset={0}>
             <span data-slot="data-table-check-box" className={headCheckAtRest}>
               <Checkbox
                 className="size-[var(--control-height)]"
                 checked={headerState === "all" ? true : headerState === "some" ? "indeterminate" : false}
-                disabled={order.length === 0}
                 aria-label={words.selectAll}
                 onCheckedChange={() => {
                   if (!selection) return
@@ -836,13 +845,17 @@ function DataTableInner<TData extends RowData>(
           <TableRow key={index} data-row="skeleton">
             {/* The check and the "•••" draw no placeholder: they are controls, not content. The bar is
                 --secondary, one step off the canvas, the work panel's card and a card (on the
-                operations canvas --muted is the canvas itself). */}
+                operations canvas --muted is the canvas itself). A number column's bar sits at the
+                end, where its figures will (v5.2.0 P-21), so nothing jumps when they come. */}
             {withCheck ? <TableCell className={checkCell} /> : null}
-            {leafColumns.map((column) => (
-              <TableCell key={column.id}>
-                <Skeleton className="h-4 w-[70%] bg-[var(--secondary)]" />
-              </TableCell>
-            ))}
+            {leafColumns.map((column) => {
+              const numericColumn = Boolean(column.columnDef.meta?.numeric)
+              return (
+                <TableCell key={column.id} numeric={numericColumn}>
+                  <Skeleton className={cn("h-4 w-[70%] bg-[var(--secondary)]", numericColumn && "ml-auto")} />
+                </TableCell>
+              )
+            })}
             {withActions ? <TableCell /> : null}
           </TableRow>
         ))}
