@@ -3954,3 +3954,18 @@ select.ud-filter-chip-op { text-align: center; text-align-last: center; }
   font-size: var(--text-sm, 0.875rem);
   line-height: var(--text-sm-leading, 1.25rem);
 }
+
+/* Appearance (v5.2.0, Q-07): the Appearance setting's section (D-70), the twin of AppearanceSettings,
+   written by udStatic.markup.appearance and run by dist/ud-static.js. Thème, then Densité, each a
+   label over a segmented ud-choice-group; the React part adds the single keys' switch. A title and its
+   description sit --space-2 apart (D-50), the fields --space-6; the section is no wider than 36rem.
+   <section class="ud-appearance" data-storage-key="…">: the tool's own key, so a kept choice carries
+   over. Each choice applies at once: no save button, no accent. */
+.ud-appearance { display: grid; gap: var(--space-6); max-inline-size: 36rem; }
+.ud-appearance-header { display: grid; gap: var(--space-2); }
+.ud-appearance-title { margin: 0; }
+.ud-appearance-description { margin: 0; color: var(--muted-foreground); }
+.ud-appearance-field { display: grid; gap: var(--space-2); justify-items: start; min-inline-size: 0; }
+.ud-appearance-field > .ud-choice-group { inline-size: auto; max-inline-size: 100%; }
+.ud-appearance-label { font-weight: var(--fw-medium); }
+.ud-appearance-switch { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-4); }

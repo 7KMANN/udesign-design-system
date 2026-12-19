@@ -477,6 +477,7 @@ New in v5.1.0 (unreleased); each line says whether it is in `core`:
 - `committed-input`, in `core`: `CommittedInput`, an always-open field that saves on blur or Enter, never while typing, and only when the value changed; Escape puts it back. Text by default; `kind="number"` or `kind="money"` reads either language's marks and a "$", money rounded to its `decimals` (2, or 3 for a unit cost): `<CommittedInput kind="money" decimals={3} value={cost} onCommit={save} />`. A promise shows a Spinner and `aria-busy`; a refusal puts the value back and says why under the field. It installs `grid-core.ts` beside it, which `core` now holds too.
 - `autocomplete`, in `core`: `Autocomplete`, a free text with suggestions fetched as one types, anchored under the field: an address, a map place, an organization. `<Autocomplete aria-label="Adresse" value={address} onValueChange={setAddress} suggest={(text, signal) => fetchPlaces(text, signal)} onPick={(place) => setPlaceId(place.value)} />`. The text is the value; `suggest` runs 150ms after the last key from two characters, each new text aborts the request before it, and a failure offers "Réessayer". It installs its runner, `autocomplete-core.ts`, and adds no dependency (Base UI is in `core`).
 - `appearance-provider`, in `core`: `AppearanceProvider`, the Appearance setting held once for the whole app (`<AppearanceProvider onChange={saveForUser}>{children}</AppearanceProvider>` in the root layout, with `useAppearance`'s options), and `useAppearanceContext()`, which the settings section and every page read; it throws outside a provider. Its server half is `appearance-script.tsx`, which `use-appearance` installs beside it with no `"use client"`: a server root layout writes `<AppearanceScript />` (`storageKey`, `defaultTheme`, `defaultDensity`, `nonce`) in `<head>` (Δ-274).
+- `appearance-settings`, in `core` (v5.2.0): `AppearanceSettings`, the Appearance section in one order and one set of words, both choices segmented: Thème (Clair, Sombre, Système), Densité (Standard, Compacte, and Automatique first with `compactScreens`), then the switch "Raccourcis d’une touche". It reads the app's `AppearanceProvider`; `density={false}` where a tool has no rows, `shortcuts={false}` where it has no single keys, `account` when the choice is also kept in the account, `heading={false}` in a Dialog that has its own title. Its static twin `ud-appearance` is written by `udStatic.markup.appearance` and Python `appearance()`, and `dist/ud-static.js` applies and keeps the choice under the section's `data-storage-key` (pass the tool's own key, so a kept choice carries over).
 - `fold`, in `core`: `Fold`, a section that folds with its own buttons beside the fold (`<Fold title="Casquettes" meta="3 tailles" actions={…}>…</Fold>`): a region named by its title, the toggle a button in the heading (`headingLevel`, 3 by default), `meta` after the title, `actions` beside the toggle; open by default, `defaultOpen`, or `open` and `onOpenChange`. No static twin: a `ud-disclosure` summary cannot hold buttons (Δ-276).
 - `presence`, not in `core`: `Presence`, who else is viewing a record, from the page's live feed (`<Presence people={viewers} />` in a record's header, `variant="dot"` in a row's meta; in a `ListRow` the dot takes `tabIndex={-1}`, since the row's title stays the list's one Tab stop and its description carries the sentence): three small avatars then "+n", one image named by one sentence with the names in a Tooltip; `lang="en"` or `words` (`PRESENCE_WORDS`). Installs `avatar` and `tooltip` (Δ-277).
 - `code-block`, in `core`: `CodeBlock`, a block of code shown exactly as written, scrolling in its own box that a keyboard reaches, with a ghost `CopyButton` that copies it exactly (`<CodeBlock code={script} label="Script d'installation" />`, `wrap` wraps the lines), and `Code`, the inline code of a sentence. Both wear the static classes `ud-code-block` and `ud-code`, so the token stylesheet draws them; it installs `copy-button`. Static twin: `udStatic.markup.codeBlock({ code, id, label, copy, wrap, lang })` and the Python `code_block`. `PROPOSED Δ-283`
@@ -641,13 +642,17 @@ choice, Standard included, always wins. Compact is the one product default.
   in the root layout calls `useAppearance` once, with its options; the settings section and the
   pages read it with `useAppearanceContext()`, which throws outside a provider (v5.1.0,
   `PROPOSED Δ-274`).
-- **The settings section:** copy `examples/appearance-settings.tsx`, an "Apparence" section with
-  two `ChoiceGroup`s: "Thème" (Clair, Sombre, Système) and "Densité" (Standard, Compacte), and the
-  switch "Raccourcis d'une touche" (pass `shortcuts={false}` for a product with no single keys). A product
-  with a screen that opens compact passes `compactScreens` (for example "le tableau de production"),
-  and "Densité" then offers Automatique first, which keeps that screen compact. The showcase
-  renders it at `examples.html?screen=appearance` (add `&design=presentation` for that profile).
-- **Static pages:** write the attributes on `<html>` yourself; `data-density="compact"` only where
+- **The settings section:** `<AppearanceSettings />` (`@udesign/appearance-settings`, in `core`,
+  v5.2.0), an "Apparence" section with two segmented `ChoiceGroup`s: "Thème" (Clair, Sombre,
+  Système) and "Densité" (Standard, Compacte), and the switch "Raccourcis d'une touche" (pass
+  `shortcuts={false}` for a product with no single keys). A product with a screen that opens compact
+  passes `compactScreens` (for example "le tableau de production"), and "Densité" then offers
+  Automatique first, which keeps that screen compact. `examples/appearance-settings.tsx` shows it in
+  a settings page; the showcase renders it at `examples.html?screen=appearance` (add
+  `&design=presentation` for that profile).
+- **Static pages:** `udStatic.markup.appearance({ storageKey })` (or Python `appearance()`) writes
+  the same section, and `dist/ud-static.js` applies and keeps the choice; elsewhere, write the
+  attributes on `<html>` yourself; `data-density="compact"` only where
   the page wants compact rows.
 
 ## Tailwind compatibility

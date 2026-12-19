@@ -146,6 +146,8 @@ const MIRROR = {
 
   // v5.1.0: shell and record.
   "appearance-provider": "a context for React; a static page writes data-theme and data-density on <html> itself",
+  // v5.2.0 (Q-07): the Appearance section, its static twin written by udStatic.markup.appearance and run by dist/ud-static.js.
+  "appearance-settings": ["ud-appearance", "ud-appearance-header", "ud-appearance-title", "ud-appearance-description", "ud-appearance-field", "ud-appearance-label", "ud-appearance-switch"],
   fold: "its buttons sit beside the toggle, which a static ud-disclosure summary cannot hold; D-83 adds no module for it",
   presence: "who is viewing comes from a live feed and needs script; no static tool shows it",
 
@@ -1228,4 +1230,17 @@ test("an open static nav group's chevron shows on hover or focus where a pointer
   assert.match(bare.slice(at, bare.indexOf("}", at)), /opacity:\s*0/)
   assert.match(bare, /\.ud-nav-group > summary::after \{[^}]*transition:\s*opacity var\(--motion-duration-fast\) var\(--motion-easing-standard\)/)
   assert.doesNotMatch(bare, /\.ud-nav-group:not\(\[open\]\)[^{]*::after\s*\{[^}]*opacity:\s*0/, "a folded group's chevron never hides")
+})
+
+// v5.2.0 (Q-07): the Appearance section. A title and its description --space-2 apart (D-50), a field's
+// label and its choice --space-2 apart, the fields --space-6 apart; the section no wider than 36rem.
+test("the Appearance section lays its title, fields and switch on the spacing roles (Q-07)", () => {
+  const bare = css.replace(/\/\*[\s\S]*?\*\//g, "")
+  const rule = (selector) => [...bare.matchAll(/([^{}]*)\{([^{}]*)\}/g)].filter((m) => m[1].split(/,(?![^(]*\))/).some((part) => part.trim() === selector)).map((m) => m[2]).join(";")
+  assert.match(rule(".ud-appearance"), /gap:\s*var\(--space-6\)/)
+  assert.match(rule(".ud-appearance"), /max-inline-size:\s*36rem/)
+  assert.match(rule(".ud-appearance-header"), /gap:\s*var\(--space-2\)/)
+  assert.match(rule(".ud-appearance-field"), /gap:\s*var\(--space-2\)/)
+  assert.match(rule(".ud-appearance-description"), /color:\s*var\(--muted-foreground\)/)
+  assert.match(rule(".ud-appearance-switch"), /justify-content:\s*space-between/)
 })

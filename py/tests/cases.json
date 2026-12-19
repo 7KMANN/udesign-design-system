@@ -48,6 +48,9 @@
     { "js": "metricCard", "py": "metric_card", "options": { "label": "Reprints <this> week", "value": 3, "change": "−2", "tone": "positive", "trend": "down", "detail": "from \"last\" week", "lang": "en" } },
     { "js": "metricCard", "py": "metric_card", "options": { "label": "Travaux à l'heure", "value": "91 %", "change": "−4 points", "tone": "negative" } },
     { "js": "metricCard", "py": "metric_card", "options": { "label": "Soumissions", "value": 18.0, "change": 0, "lang": "en" } },
-    { "js": "metricCard", "py": "metric_card", "options": { "label": "Kangourous en stock", "value": "1 240", "change": "" } }
+    { "js": "metricCard", "py": "metric_card", "options": { "label": "Kangourous en stock", "value": "1 240", "change": "" } },
+    { "js": "appearance", "py": "appearance", "options": { "compactScreens": "le tableau de production" } },
+    { "js": "appearance", "py": "appearance", "options": { "lang": "en", "density": false, "storageKey": "xk-appearance", "account": true, "defaultTheme": "dark", "id": "reglages-apparence" } },
+    { "js": "appearance", "py": "appearance", "options": { "heading": false, "defaultDensity": "compact", "compactScreens": "l'écran « Presse » & <co>" } }
   ]
 }

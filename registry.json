@@ -393,6 +393,18 @@
       "files": [{ "path": "registry/new-york/ui/appearance-provider.tsx", "type": "registry:component", "target": "components/ui/appearance-provider.tsx" }]
     },
     {
+      "name": "appearance-settings",
+      "type": "registry:component",
+      "title": "AppearanceSettings",
+      "description": "The Appearance setting's section: Thème and Densité as two segmented choices in one order and one set of words, and the single keys' switch, applied at once; the React twin of ud-appearance.",
+      "docs": "<AppearanceSettings compactScreens=\"le tableau de production\" account /> in the settings page, under the app's AppearanceProvider (Δ-274), which holds the setting with the tool's own storageKey, defaults and onChange; it throws outside one. One order and one set of words, both choices ChoiceGroup variant=\"segmented\" (D-93): Thème (Clair, Sombre, Système; Light, Dark, System), then Densité (Standard, Compacte; Automatique first only with compactScreens, D-11 amended), each with its note: Système follows the device, and the density's note says the two heights (44 px and 36 px), what Automatique keeps compact and that touch keeps 44 px. Then the switch Raccourcis d’une touche (D-88). density={false} for a presentation product or a tool with no rows (the switch goes with it, unless shortcuts); shortcuts={false} for a product with no single keys; defaultDensity, the provider's; account says the choice is also kept in the account; heading={false} inside a Dialog whose title says Apparence (the D-119 toolbar button). Each choice applies at once: no save button, no accent. Words follow the nearest lang (APPEARANCE_WORDS, overridable by words). It renders ud-appearance, the static twin: udStatic.markup.appearance and Python appearance() write it, and dist/ud-static.js shows the kept choice, applies a choice on <html> and keeps it under data-storage-key. Its words, order and attributes are appearance-core.ts, which installs beside it. In core. See DESIGN.md \"Appearance: theme and density\" (v5.2.0).",
+      "registryDependencies": ["utils", "@udesign/appearance-provider", "@udesign/use-appearance", "@udesign/choice-group", "@udesign/switch"],
+      "files": [
+        { "path": "registry/new-york/ui/appearance-settings.tsx", "type": "registry:component", "target": "components/ui/appearance-settings.tsx" },
+        { "path": "registry/new-york/ui/appearance-core.ts", "type": "registry:lib", "target": "components/ui/appearance-core.ts" }
+      ]
+    },
+    {
       "name": "use-overlay",
       "type": "registry:hook",
       "title": "useOverlay",
@@ -963,6 +975,8 @@
         { "path": "registry/new-york/ui/use-appearance.ts", "type": "registry:hook", "target": "components/ui/use-appearance.ts" },
         { "path": "registry/new-york/ui/appearance-script.tsx", "type": "registry:component", "target": "components/ui/appearance-script.tsx" },
         { "path": "registry/new-york/ui/appearance-provider.tsx", "type": "registry:component", "target": "components/ui/appearance-provider.tsx" },
+        { "path": "registry/new-york/ui/appearance-settings.tsx", "type": "registry:component", "target": "components/ui/appearance-settings.tsx" },
+        { "path": "registry/new-york/ui/appearance-core.ts", "type": "registry:lib", "target": "components/ui/appearance-core.ts" },
         { "path": "registry/new-york/ui/use-overlay.tsx", "type": "registry:hook", "target": "components/ui/use-overlay.tsx" },
         { "path": "registry/new-york/ui/spinner.tsx", "type": "registry:ui", "target": "components/ui/spinner.tsx" },
         { "path": "registry/new-york/ui/skeleton.tsx", "type": "registry:ui", "target": "components/ui/skeleton.tsx" },

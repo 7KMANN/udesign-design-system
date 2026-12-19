@@ -152,6 +152,28 @@ class FilterBar(unittest.TestCase):
         self.assertNotIn(' lang=', row)
 
 
+class Appearance(unittest.TestCase):
+    """v5.2.0 (Q-07): the Appearance section, the twin of AppearanceSettings."""
+
+    def test_one_order_and_both_choices_segmented(self):
+        html = udstatic.appearance(compact_screens='le tableau de production')
+        self.assertIn('<section class="ud-appearance" data-slot="appearance-settings" data-storage-key="ud-appearance" aria-labelledby="ud-appearance-title">', html)
+        self.assertEqual(html.count('data-variant="segmented"'), 4)
+        order = [html.index('>%s<' % word) for word in ('Clair', 'Sombre', 'Système', 'Automatique', 'Standard', 'Compacte')]
+        self.assertEqual(order, sorted(order))
+        self.assertIn('Automatique met le tableau de production en 36 px et le reste en 44 px.', html)
+
+    def test_its_own_key_no_density_and_no_heading(self):
+        html = udstatic.appearance(storage_key='xk-appearance', density=False, heading=False, lang='en')
+        self.assertTrue(html.startswith('<div class="ud-appearance" data-slot="appearance-settings" data-storage-key="xk-appearance">'))
+        self.assertNotIn('data-field="density"', html)
+        self.assertNotIn('<h2', html)
+        self.assertIn('>Light<', html)
+
+    def test_escapes_the_screens(self):
+        self.assertIn('l&#x27;écran &lt;b&gt;', udstatic.appearance(compact_screens="l'écran <b>"))
+
+
 class SharedCases(unittest.TestCase):
     def test_every_shared_case_renders(self):
         with open(os.path.join(HERE, 'cases.json'), encoding='utf-8') as handle:

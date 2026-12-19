@@ -107,6 +107,8 @@ const requiredItems = [
   // v5.1.0 slice D (Δ-276): Fold, in core. (Δ-277): Presence, by name.
   "fold",
   "presence",
+  // v5.2.0 slice 3 (Q-07): the Appearance section, in core, with appearance-core.ts.
+  "appearance-settings",
   // Wave 4 slice 5 (W4-28 to W4-33): its items here.
   // Wave 5 slice 3 (W5-15, W5-16; D-111 proposed): the Board, not in core, with board-core.ts.
   "board",
@@ -201,7 +203,7 @@ assert.match(files["select.tsx"], /const scrollArrowClasses = "[^"]*min-h-\[var\
 assert.match(files["select.tsx"], /SelectPrimitive\.ScrollUpArrow[\s\S]*?scrollArrowClasses/)
 assert.match(files["select.tsx"], /SelectPrimitive\.ScrollDownArrow[\s\S]*?scrollArrowClasses/)
 
-for (const clientFile of ["select.tsx", "choice-group.tsx", "gallery.tsx", "checkbox.tsx", "switch.tsx", "slider.tsx", "dialog.tsx", "sheet.tsx", "tooltip.tsx", "tabs.tsx", "nav-item.tsx", "use-appearance.ts", "use-overlay.tsx", "popover.tsx", "kbd.tsx", "menu.tsx", "context-menu.tsx", "combobox.tsx", "picker.tsx", "toaster.tsx", "confirm-dialog.tsx", "drawer.tsx", "copy-button.tsx", "due-date.tsx", "relative-time.tsx"]) {
+for (const clientFile of ["appearance-settings.tsx", "select.tsx", "choice-group.tsx", "gallery.tsx", "checkbox.tsx", "switch.tsx", "slider.tsx", "dialog.tsx", "sheet.tsx", "tooltip.tsx", "tabs.tsx", "nav-item.tsx", "use-appearance.ts", "use-overlay.tsx", "popover.tsx", "kbd.tsx", "menu.tsx", "context-menu.tsx", "combobox.tsx", "picker.tsx", "toaster.tsx", "confirm-dialog.tsx", "drawer.tsx", "copy-button.tsx", "due-date.tsx", "relative-time.tsx"]) {
   assert.match(files[clientFile], /^"use client"\r?\n/, `${clientFile} must preserve its App Router client boundary`)
 }
 
@@ -760,6 +762,8 @@ const SLOTS = {
   // v5.1.0 slice D (shell and record): the server-safe script and the provider (Δ-274).
   "appearance-script.tsx": ["appearance-script"],
   "appearance-provider.tsx": [],
+  // v5.2.0 (Q-07): the Appearance section.
+  "appearance-settings.tsx": ["appearance-settings"],
   "fold.tsx": ["fold", "fold-header", "fold-toggle", "fold-title", "fold-meta", "fold-actions", "fold-body"],
   "presence.tsx": ["presence", "presence-dot", "presence-more"],
   // Wave 4 slice 5 (W4-28 to W4-33): its files here.
@@ -906,6 +910,7 @@ const CORE_FILES = [
 
   // v5.2.0 slice 3 (s3): the sideways fade's core (P-09), with ViewTabs; the Appearance settings (Q-07).
   "overflow-edges.ts",
+  "appearance-settings.tsx", "appearance-core.ts",
 
 ]
 assert.deepEqual(core.files.map((file) => path.basename(file.path)).sort(), [...CORE_FILES].sort(), "core must install the complete supported source set, and only it")

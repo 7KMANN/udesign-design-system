@@ -32,6 +32,8 @@
                          { field }, then takes the chip away. The page applies the filters itself.
    ud-code-block         markup only (v5.1.0, Δ-283): the code exactly as written; its copy is a ud-copy.
    ud-metric-card        markup only (v5.1.0, Δ-284): MetricCard's figure, change, arrow and hidden word.
+   ud-appearance         the Appearance section (v5.2.0): shows the choice kept under data-storage-key,
+                         applies each choice on <html> (data-theme, data-density) and keeps it.
    ud-board              marks the end that hides columns (data-overflow-end, and data-overflow-start
                          once scrolled), which fades (v5.2.0); no moves.
 
@@ -39,12 +41,13 @@
    udStatic.markup.<part>(options)         the markup as a string, for parts built at runtime: dialog,
                                            sheet, confirm, toastRegion, choiceGroup, swatchPicker,
                                            productTile, copyButton, checkbox, kbd, filterBar,
-                                           filterChip, filterAdd, codeBlock, metricCard. The
-                                           generators' Python helpers (dist/py/udstatic) write the
-                                           same bytes.
+                                           filterChip, filterAdd, codeBlock, metricCard,
+                                           appearance. The generators' Python helpers
+                                           (dist/py/udstatic) write the same bytes.
 
    Words follow <html lang>: French, or English for en. */
 import { mount as mountAlerts } from "./alert"
+import { markup as appearanceMarkup, mount as mountAppearance } from "./appearance"
 import { mount as mountBoards } from "./board"
 import { markup as checkboxMarkup, mount as mountCheckboxes } from "./checkbox"
 import { markup as choiceGroupMarkup, mount as mountChoiceGroups, swatchMarkup } from "./choice-group"
@@ -63,6 +66,7 @@ function mount(root: ParentNode = document): void {
   mountDialogs(root)
   mountToasts(root)
   mountChoiceGroups(root)
+  mountAppearance(root)
   mountCopy(root)
   mountCheckboxes(root)
   mountKbd(root)
@@ -97,6 +101,7 @@ const udStatic = {
     filterAdd: filterAddMarkup,
     codeBlock: codeBlockMarkup,
     metricCard: metricCardMarkup,
+    appearance: appearanceMarkup,
   },
 }
 

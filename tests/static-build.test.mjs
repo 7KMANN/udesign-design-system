@@ -117,7 +117,7 @@ test("exposes udStatic with mount, open, close, toast, undo, redo and markup for
   const window = page("")
   const api = window.udStatic
   for (const name of ["mount", "open", "close", "toast", "undo", "redo"]) assert.equal(typeof api[name], "function", name)
-  assert.deepEqual(Object.keys(api.markup).sort(), ["checkbox", "choiceGroup", "codeBlock", "confirm", "copyButton", "dialog", "filterAdd", "filterBar", "filterChip", "kbd", "metricCard", "productTile", "sheet", "swatchPicker", "toastRegion"])
+  assert.deepEqual(Object.keys(api.markup).sort(), ["appearance", "checkbox", "choiceGroup", "codeBlock", "confirm", "copyButton", "dialog", "filterAdd", "filterBar", "filterChip", "kbd", "metricCard", "productTile", "sheet", "swatchPicker", "toastRegion"])
   for (const name of ["message", "success", "info", "warning", "error", "undo", "dismiss"]) assert.equal(typeof api.toast[name], "function", `toast.${name}`)
 })
 
@@ -817,4 +817,45 @@ test("Board: a static ud-board marks the end that hides columns, and the start o
   board.dispatchEvent(new window.Event("scroll"))
   assert.ok(board.hasAttribute("data-overflow-start"), "scrolled to its end, the start hides a column")
   assert.ok(!board.hasAttribute("data-overflow-end"))
+})
+
+// v5.2.0 (Q-07): the static Appearance section. Mounted, it shows the stored choice, applies each
+// choice at once on <html> as the hook does, keeps it under the section's own key (a tool's existing
+// key carries over), and follows another tab and the device's scheme.
+test("Appearance: a static ud-appearance shows the stored choice, applies a choice on <html> and keeps it under its own key", async () => {
+  const window = page("", { lang: "fr-CA" })
+  window.localStorage.setItem("xk-appearance", JSON.stringify({ theme: "dark", singleKeys: "off", extra: 1 }))
+  const section = window.document.createElement("div")
+  section.innerHTML = window.udStatic.markup.appearance({ storageKey: "xk-appearance", compactScreens: "le tableau de production" })
+  window.document.body.append(section)
+  window.udStatic.mount(section)
+  const html = window.document.documentElement
+  const radio = (label) => [...section.querySelectorAll('[role="radio"]')].find((button) => button.textContent === label)
+  assert.equal(radio("Sombre").getAttribute("aria-checked"), "true", "the stored theme shows as chosen")
+  assert.equal(radio("Automatique").getAttribute("aria-checked"), "true", "nothing chosen: Automatique")
+  assert.equal(html.getAttribute("data-theme"), "dark")
+  assert.equal(html.getAttribute("data-single-keys"), "off", "the single keys stored by the React twin stay as they were")
+  radio("Clair").click()
+  assert.equal(html.getAttribute("data-theme"), "light")
+  radio("Compacte").click()
+  assert.equal(html.getAttribute("data-density"), "compact")
+  assert.deepEqual(JSON.parse(window.localStorage.getItem("xk-appearance")), { theme: "light", density: "compact", singleKeys: "off" })
+  radio("Automatique").click()
+  assert.equal(html.hasAttribute("data-density"), false)
+  // Another tab chose Système on a device that asks for dark.
+  window.matchMedia = () => ({ matches: true, addEventListener() {}, removeEventListener() {} })
+  window.localStorage.setItem("xk-appearance", JSON.stringify({ theme: "system", density: "default" }))
+  window.dispatchEvent(new window.StorageEvent("storage", { key: "xk-appearance" }))
+  assert.equal(radio("Système").getAttribute("aria-checked"), "true")
+  assert.equal(radio("Standard").getAttribute("aria-checked"), "true")
+  assert.equal(html.getAttribute("data-theme"), "dark")
+  assert.equal(html.getAttribute("data-density"), "default")
+})
+
+test("Appearance: the static section's words follow <html lang>, and its markup is the Python helper's", () => {
+  const window = page("", { lang: "en" })
+  const out = window.udStatic.markup.appearance({ lang: "en", density: false })
+  assert.match(out, /<h2 class="ud-h2 ud-appearance-title" id="ud-appearance-title">Appearance<\/h2>/)
+  assert.match(out, /aria-labelledby="ud-appearance-theme-label"/)
+  assert.doesNotMatch(out, /data-field="density"/)
 })

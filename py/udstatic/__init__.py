@@ -25,7 +25,9 @@ the design system's dist/py/udstatic; never edit the copy. Python 3.8 or later, 
     filter_add
     code_block                    ud-code-block; inline code is <code class="ud-code"> (v5.1.0, Δ-283)
     metric_card                   ud-metric-card, on ud-card (v5.1.0, Δ-284)
+    appearance                    ud-appearance, the Appearance section (v5.2.0)
 """
+from .appearance import appearance
 from .checkbox import checkbox
 from .choice_group import choice_group, swatch_picker
 from .code_block import code_block
@@ -38,6 +40,7 @@ from .product_tile import product_tile
 from .toast import toast_region
 
 __all__ = [
+    'appearance',
     'checkbox',
     'choice_group',
     'code_block',

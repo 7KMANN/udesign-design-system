@@ -74,8 +74,9 @@ describe("the Appearance example (Δ-100, Δ-103)", () => {
   })
 
   it("its title and description sit --space-2 apart (D-50)", () => {
+    // v5.2.0 (Q-07): the registry part's ud-appearance-header, gap --space-2 (tests/component-css.test.mjs).
     render(<AppearanceSettings />)
-    expect(screen.getByRole("heading", { name: "Apparence" }).parentElement).toHaveClass("grid", "gap-2")
+    expect(screen.getByRole("heading", { name: "Apparence" }).parentElement).toHaveClass("ud-appearance-header")
   })
 
   it("the showcase page runs appearanceScript('ud-appearance') in <head>, word for word, before the first paint", () => {
