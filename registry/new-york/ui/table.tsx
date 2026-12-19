@@ -106,7 +106,8 @@ TableFooter.displayName = "TableFooter"
 // Hover lights a body row only, as ud-table does: a header or footer row is not something to
 // act on, and neither is a group heading. A selected row keeps its selected fill under the
 // pointer, and its first cell draws a 2px bar at the row's start, so the selection is more than a
-// colour shift. A box-shadow moves no layout.
+// colour shift. A box-shadow moves no layout. Its tag (a subtle Badge or StatusBadge) sits on --card
+// (v5.2.0), as on a ticked ListRow: a tint nearly merged into the selected fill.
 // Row lines (D-70): a data table draws --row-divider under every body row but the table's last,
 // on the cells, so the line shows with collapsed borders and under a sticky header. A list draws
 // none: it is not a Table.
@@ -116,7 +117,7 @@ TableFooter.displayName = "TableFooter"
 // row, the header row included) and aria-rowindex on each TableRow (from 1, the header row's), as
 // DataTable writes them; both pass through as attributes.
 const TableRow = React.forwardRef<HTMLTableRowElement, React.HTMLAttributes<HTMLTableRowElement>>(
-  ({ className, ...props }, ref) => <tr ref={ref} data-slot="table-row" className={cn("min-h-[var(--touch-target-min)] transition-[background-color] duration-[var(--motion-duration-instant)] ease-[var(--motion-easing-standard)] [tbody>&>*]:border-b-[length:var(--row-divider-width,1px)] [tbody>&>*]:border-b-[var(--row-divider)] [tbody:last-of-type>&:last-child>*]:border-b-0 [tbody>&:not([data-state=selected]):not([data-row=group])]:hover:bg-[var(--interactive-hover)] data-[state=selected]:bg-[var(--interactive-selected)] [&[data-state=selected]>:first-child]:shadow-[inset_2px_0_0_var(--interactive-selected-border)] [&[data-row=group]>th]:h-[var(--row-height,var(--touch-target-min))] [&[data-row=group]>th]:text-[length:var(--text-xs,0.75rem)] [&[data-row=group]>th]:leading-[var(--text-xs-leading,1rem)] [&[data-row=group]>th]:font-semibold [&[data-row=group]>th]:text-[var(--muted-foreground)]", className)} {...props} />,
+  ({ className, ...props }, ref) => <tr ref={ref} data-slot="table-row" className={cn("min-h-[var(--touch-target-min)] transition-[background-color] duration-[var(--motion-duration-instant)] ease-[var(--motion-easing-standard)] [tbody>&>*]:border-b-[length:var(--row-divider-width,1px)] [tbody>&>*]:border-b-[var(--row-divider)] [tbody:last-of-type>&:last-child>*]:border-b-0 [tbody>&:not([data-state=selected]):not([data-row=group])]:hover:bg-[var(--interactive-hover)] data-[state=selected]:bg-[var(--interactive-selected)] [&[data-state=selected]>:first-child]:shadow-[inset_2px_0_0_var(--interactive-selected-border)] [&[data-state=selected]_[data-slot=badge][data-variant=subtle]]:bg-[var(--card)] [&[data-row=group]>th]:h-[var(--row-height,var(--touch-target-min))] [&[data-row=group]>th]:text-[length:var(--text-xs,0.75rem)] [&[data-row=group]>th]:leading-[var(--text-xs-leading,1rem)] [&[data-row=group]>th]:font-semibold [&[data-row=group]>th]:text-[var(--muted-foreground)]", className)} {...props} />,
 )
 TableRow.displayName = "TableRow"
 

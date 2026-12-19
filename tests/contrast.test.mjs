@@ -248,6 +248,13 @@ for (const [themeName, tree] of profiles) {
     assertOrPending(themeName, tree, 'role.background', 'role.foreground', 3);
   });
 
+  // v5.2.0 (the ticked row's tag): on a ticked row or a selected table row a tag sits on --card, its
+  // words in its tone's text, which hold AA there; the card stands off the selected fill.
+  test(`${themeName} a ticked row's tag: its words hold AA on --card, which stands off the selected fill`, () => {
+    for (const tone of ['neutral', 'info', 'success', 'warning', 'danger', 'progress', 'brand']) assertPair(tree, `tone.${tone}.foreground`, 'role.card');
+    assert.notEqual(resolveHex(tree, 'role.card').toLowerCase(), resolveHex(tree, 'interactive.selected').toLowerCase(), 'the card is not the selected fill');
+  });
+
   // Kaleb, 2026-12-12, dark steps "B. One colour per step (Recommended)" (Δ-61): every hover, press
   // and the well show against what they sit on, so no step is 1.00:1. A tab's hover sits in the Tabs
   // list (--muted); the dialog's close button's hover sits on the dialog (--surface-raised); the well

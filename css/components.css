@@ -532,6 +532,9 @@ span.ud-skeleton { display: inline-block; vertical-align: middle; }
 /* A selected row (data-state="selected"): its fill, kept under the pointer, and a 2px bar at its start. */
 .ud-table tbody tr[data-state="selected"] { background: var(--interactive-selected); }
 .ud-table tbody tr[data-state="selected"] > :first-child { box-shadow: inset 2px 0 0 var(--interactive-selected-border); }
+/* Its tag sits on the card (v5.2.0): a tint merged into the selected fill. The words keep their tone. */
+.ud-table tbody tr[data-state="selected"] [data-slot="badge"][data-variant="subtle"],
+.ud-table tbody tr[data-state="selected"] .ud-badge:not(.ud-badge-solid):not(.ud-badge-icon) { background: var(--card); }
 .ud-table th {
   height: var(--table-head-height, var(--row-height, var(--touch-target-min)));
   padding: 0 var(--cell-padding-x, 1rem);
@@ -2400,6 +2403,13 @@ html:has(.ud-dialog:modal, .ud-sheet:modal) { overflow: hidden; }
 .ud-list-row:has(> .ud-list-row-actions [aria-expanded="true"]) { background: var(--interactive-hover); }
 .ud-list-row[data-ticked],
 .ud-list-row:has(> .ud-list-row-check :checked) { background: var(--interactive-selected); color: var(--interactive-selected-foreground); }
+/* A ticked row's tag sits on the card (v5.2.0, the review's trivial line after P-01): a tag's tint, the
+   warning's or the brand's, nearly merged into the selected fill. Its words keep their tone's text,
+   which holds AA on the card; a solid tag and an icon status keep their look. */
+.ud-list-row[data-ticked] [data-slot="badge"][data-variant="subtle"],
+.ud-list-row[data-ticked] .ud-badge:not(.ud-badge-solid):not(.ud-badge-icon),
+.ud-list-row:has(> .ud-list-row-check :checked) [data-slot="badge"][data-variant="subtle"],
+.ud-list-row:has(> .ud-list-row-check :checked) .ud-badge:not(.ud-badge-solid):not(.ud-badge-icon) { background: var(--card); }
 /* A ticked row keeps its fill when it is also highlighted, open or focused (Δ-148: the fill means
    ticked). The open and focused rules above weigh 0,3,0 and 0,4,0; this one 0,5,0. */
 .ud-list-row[data-ticked]:is([data-highlighted], :has(> .ud-list-row-title[aria-current]:not([aria-current="false"])), :has(> .ud-list-row-title:focus-visible)),

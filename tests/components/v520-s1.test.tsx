@@ -10,7 +10,7 @@ import { Checkbox } from "@/components/ui/checkbox"
 import { DataTable, dataTableColumns, type DataTableMobileContext, type DataTableProps } from "@/components/ui/data-table"
 import { EditGrid, editGridColumns } from "@/components/ui/edit-grid"
 import { ListRow, ListRowMeta } from "@/components/ui/list-row"
-import { Table, TableHead, TableHeader, TableRow } from "@/components/ui/table"
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { useSelection } from "@/components/ui/use-selection"
 
 // v5.2.0 slice s1, selection and tables (ECH-527; docs/research/2026-12-components/v5.2.0-review).
@@ -356,5 +356,33 @@ describe("P-06: a row's check rings its square and sits on the title's line", ()
     const divided = '.ud-list-row + .ud-list-row:has(> :is(.ud-list-row-meta, .ud-list-row-controls)) > .ud-list-row-check:not([data-check="custom"])'
     expect(stacked).toContain(divided)
     expect(body(divided)).toMatch(/block-size:\s*calc\(\(var\(--space-2\) - var\(--row-divider-width, 1px\)\) \* 2 \+ 1lh\)/)
+  })
+})
+
+// The ticked row's tag (the review's trivial line, after P-01): on a ticked row or a selected table row
+// a tag's tint nearly merged into the selected fill ("Waiting on payment", warning, on the accent wash;
+// a brand tag is the same colour). There the tag sits on --card, its words in its tone's text. The
+// solid tag and the icon status keep their look.
+describe("the ticked row's tag sits on the card", () => {
+  const ticked = ['.ud-list-row[data-ticked]', ".ud-list-row:has(> .ud-list-row-check :checked)", '.ud-table tbody tr[data-state="selected"]']
+  it("puts a subtle tag, React's and the static one, on --card in a ticked list row and a selected static table row", () => {
+    for (const row of ticked) {
+      for (const tag of ['[data-slot="badge"][data-variant="subtle"]', ".ud-badge:not(.ud-badge-solid):not(.ud-badge-icon)"]) {
+        expect(body(`${row} ${tag}`), `${row} ${tag}`).toMatch(/background:\s*var\(--card\)/)
+      }
+    }
+  })
+
+  it("does the same in the React table's selected row", () => {
+    const { container } = render(
+      <Table>
+        <TableBody>
+          <TableRow data-state="selected">
+            <TableCell>UD-2041</TableCell>
+          </TableRow>
+        </TableBody>
+      </Table>,
+    )
+    expect(container.querySelector('[data-slot="table-row"]')!.className).toContain("[&[data-state=selected]_[data-slot=badge][data-variant=subtle]]:bg-[var(--card)]")
   })
 })
